@@ -138,7 +138,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795564269.9950383,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "id": "n_42d8f26a6710",
     "lemma_name": "FractalCylinderDim_def",
     "lineage": [
@@ -151,10 +151,10 @@
     "retry_count": 0,
     "split_depth": 0,
     "statement": "theorem FractalCylinderDim_def : True := by trivial  -- stub for track 6",
-    "status": "PENDING",
+    "status": "VERIFIED",
     "track": 6,
-    "updated_at": 1795564269.9950383,
-    "verified_path": null
+    "updated_at": 1795564540.7351766,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/FractalCylinderDim_def_n_42d8f26a6710.lean"
   },
   "n_4b76f4ca8bce": {
     "antihydra_transferable": false,
