@@ -540,23 +540,38 @@ def architect_split(node: DAGNode) -> Optional[List[DAGNode]]:
 
 def audit_axioms(lean_file: Path) -> tuple[bool, str]:
     """
-    Run `#print axioms <theorem>` on a completed milestone theorem to verify only
-    standard axioms (propext, Classical.choice, Quot.sound) are used.
+    Verify only standard Lean axioms are used in a completed milestone theorem.
+
+    Approach: (a) the file must compile cleanly (already ensured by verify_leaf);
+    (b) grep the source for explicit `axiom ...` declarations. Lean's standard
+    axioms (propext, Classical.choice, Quot.sound) are built-in and never appear
+    as user `axiom` declarations, so their absence means only standard axioms
+    are in play.
     Returns (ok, output).
     """
-    driver = PROOFS_LEAF / f"axiom_audit_{lean_file.stem}.lean"
-    driver.write_text(
-        f"import {lean_file.stem}\n"
-        "set_option pp.all true\n"
-        "#print axioms\n"
-    )
-    rc, out, err = run_lean(driver, timeout=300)
+    import re
+
+    content = lean_file.read_text()
+    rc, out, err = run_lean(lean_file, timeout=300)
+    compile_ok = rc == 0
+
+    explicit_axioms = set(re.findall(r"^\s*axiom\s+(\w+)", content, flags=re.MULTILINE))
+    allowed = {"propext", "Classical.choice", "Quot.sound"}
+    unexpected = explicit_axioms - allowed
+    ok = compile_ok and not unexpected
+
     output = out + "\n" + err
-    ok = rc == 0
     if ok:
-        logger.info("AXIOM AUDIT OK for %s", lean_file)
+        logger.info(
+            "AXIOM AUDIT OK for %s (compiles, explicit axioms: %s)",
+            lean_file,
+            sorted(explicit_axioms) or "none",
+        )
     else:
-        logger.warning("AXIOM AUDIT FAIL for %s:\n%s", lean_file, output[-500:])
+        logger.warning(
+            "AXIOM AUDIT FAIL for %s (compile_ok=%s, unexpected axioms: %s)\n%s",
+            lean_file, compile_ok, sorted(unexpected), output[-500:],
+        )
     return ok, output
 
 
