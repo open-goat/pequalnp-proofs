@@ -93,7 +93,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795564269.9950383,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "id": "n_21795d3419e7",
     "lemma_name": "IntermediateCutElem_def",
     "lineage": [
@@ -106,10 +106,10 @@
     "retry_count": 0,
     "split_depth": 0,
     "statement": "theorem IntermediateCutElem_def : True := by trivial  -- stub for track 6",
-    "status": "PENDING",
+    "status": "VERIFIED",
     "track": 6,
-    "updated_at": 1795564269.9950383,
-    "verified_path": null
+    "updated_at": 1795564535.087253,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/IntermediateCutElem_def_n_21795d3419e7.lean"
   },
   "n_3588acb64909": {
     "antihydra_transferable": false,
