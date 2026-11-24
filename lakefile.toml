@@ -1,0 +1,6 @@
+name = "collatz-hunter"
+version = "0.1.0"
+
+[[require]]
+name = "mathlib4"
+git = "https://github.com/leanprover-community/mathlib4"
