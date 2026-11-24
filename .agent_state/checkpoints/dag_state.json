@@ -92,7 +92,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795546996.7132344,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "id": "n_4b76f4ca8bce",
     "lemma_name": "root_conjecture",
     "lineage": [
@@ -100,14 +100,14 @@
     ],
     "parent": null,
     "proof_tier": "PA_INDUCTION",
-    "repair_attempts": 0,
+    "repair_attempts": 1,
     "retry_count": 0,
     "split_depth": 0,
     "statement": "sorry  -- root conjecture for track 3",
-    "status": "PENDING",
+    "status": "VERIFIED",
     "track": 3,
-    "updated_at": 1795546996.7132344,
-    "verified_path": null
+    "updated_at": 1795547154.994096,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_3/root_conjecture_n_4b76f4ca8bce.lean"
   },
   "n_7a3cbbd2c429": {
     "antihydra_transferable": false,
