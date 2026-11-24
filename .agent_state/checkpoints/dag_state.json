@@ -48,7 +48,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795564269.9950383,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "id": "n_1b9dafbc5123",
     "lemma_name": "CutCardinalityMode_def",
     "lineage": [
@@ -61,10 +61,10 @@
     "retry_count": 0,
     "split_depth": 0,
     "statement": "theorem CutCardinalityMode_def : True := by trivial  -- stub for track 6",
-    "status": "PENDING",
+    "status": "VERIFIED",
     "track": 6,
-    "updated_at": 1795564269.9950383,
-    "verified_path": null
+    "updated_at": 1795564529.4172428,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/CutCardinalityMode_def_n_1b9dafbc5123.lean"
   },
   "n_1f4bcf1b970a": {
     "antihydra_transferable": false,

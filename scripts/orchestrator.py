@@ -584,7 +584,7 @@ def process_node(node: DAGNode, dag: Dict[str, DAGNode]) -> None:
         return
 
     # Skip if not ready (parent not yet verified) — children await parent.
-    if node.parent and dag.get(node.parent, DAGNode(id="", status="")).status != "VERIFIED":
+    if node.parent and (node.parent not in dag or dag[node.parent].status != "VERIFIED"):
         return
 
     # --- Step A: Empirical falsification gate (before every Lean compile) ---
