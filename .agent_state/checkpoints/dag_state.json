@@ -1,0 +1,200 @@
+{
+  "n_05fbac22f465": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795546996.7132003,
+    "empirical_passed": false,
+    "id": "n_05fbac22f465",
+    "lemma_name": "collatzStep_even_decrease",
+    "lineage": [
+      "t5_bootstrap"
+    ],
+    "parent": null,
+    "proof_tier": "PRA_ELEMENTARY",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "(bootstrapped; see proofs/verified/track_5/basic_collatz.lean)",
+    "status": "VERIFIED",
+    "track": 5,
+    "updated_at": 1795546996.7132006,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/basic_collatz.lean"
+  },
+  "n_0e096f26bc3c": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795546996.7132297,
+    "empirical_passed": false,
+    "id": "n_0e096f26bc3c",
+    "lemma_name": "root_conjecture",
+    "lineage": [
+      "t2_root"
+    ],
+    "parent": null,
+    "proof_tier": "PA_INDUCTION",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "sorry  -- root conjecture for track 2",
+    "status": "PENDING",
+    "track": 2,
+    "updated_at": 1795546996.7132297,
+    "verified_path": null
+  },
+  "n_1f4bcf1b970a": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795546996.713224,
+    "empirical_passed": false,
+    "id": "n_1f4bcf1b970a",
+    "lemma_name": "root_conjecture",
+    "lineage": [
+      "t1_root"
+    ],
+    "parent": null,
+    "proof_tier": "PA_INDUCTION",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "sorry  -- root conjecture for track 1",
+    "status": "PENDING",
+    "track": 1,
+    "updated_at": 1795546996.7132242,
+    "verified_path": null
+  },
+  "n_3588acb64909": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795546996.713185,
+    "empirical_passed": false,
+    "id": "n_3588acb64909",
+    "lemma_name": "collatzStep_pos",
+    "lineage": [
+      "t5_bootstrap"
+    ],
+    "parent": null,
+    "proof_tier": "PRA_ELEMENTARY",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "(bootstrapped; see proofs/verified/track_5/basic_collatz.lean)",
+    "status": "VERIFIED",
+    "track": 5,
+    "updated_at": 1795546996.7131863,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/basic_collatz.lean"
+  },
+  "n_4b76f4ca8bce": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795546996.7132344,
+    "empirical_passed": false,
+    "id": "n_4b76f4ca8bce",
+    "lemma_name": "root_conjecture",
+    "lineage": [
+      "t3_root"
+    ],
+    "parent": null,
+    "proof_tier": "PA_INDUCTION",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "sorry  -- root conjecture for track 3",
+    "status": "PENDING",
+    "track": 3,
+    "updated_at": 1795546996.7132344,
+    "verified_path": null
+  },
+  "n_7a3cbbd2c429": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795546996.7132437,
+    "empirical_passed": true,
+    "id": "n_7a3cbbd2c429",
+    "lemma_name": "root_conjecture",
+    "lineage": [
+      "t5_root"
+    ],
+    "parent": null,
+    "proof_tier": "PA_INDUCTION",
+    "repair_attempts": 3,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "sorry  -- root conjecture for track 5",
+    "status": "VERIFIED",
+    "track": 5,
+    "updated_at": 1795547059.7989004,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/root_conjecture_n_7a3cbbd2c429.lean"
+  },
+  "n_80fb3f1c156e": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795546996.7132113,
+    "empirical_passed": false,
+    "id": "n_80fb3f1c156e",
+    "lemma_name": "collatzStep_one",
+    "lineage": [
+      "t5_bootstrap"
+    ],
+    "parent": null,
+    "proof_tier": "PRA_ELEMENTARY",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "(bootstrapped; see proofs/verified/track_5/basic_collatz.lean)",
+    "status": "VERIFIED",
+    "track": 5,
+    "updated_at": 1795546996.7132113,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/basic_collatz.lean"
+  },
+  "n_bcb69c8dd185": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795546996.71324,
+    "empirical_passed": false,
+    "id": "n_bcb69c8dd185",
+    "lemma_name": "root_conjecture",
+    "lineage": [
+      "t4_root"
+    ],
+    "parent": null,
+    "proof_tier": "PA_INDUCTION",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "sorry  -- root conjecture for track 4",
+    "status": "PENDING",
+    "track": 4,
+    "updated_at": 1795546996.71324,
+    "verified_path": null
+  },
+  "n_cec1d98a9b78": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795546996.7132068,
+    "empirical_passed": false,
+    "id": "n_cec1d98a9b78",
+    "lemma_name": "collatzIter_zero",
+    "lineage": [
+      "t5_bootstrap"
+    ],
+    "parent": null,
+    "proof_tier": "PRA_ELEMENTARY",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "(bootstrapped; see proofs/verified/track_5/basic_collatz.lean)",
+    "status": "VERIFIED",
+    "track": 5,
+    "updated_at": 1795546996.7132068,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/basic_collatz.lean"
+  }
+}
