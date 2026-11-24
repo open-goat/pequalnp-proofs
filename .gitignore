@@ -1,0 +1,7 @@
+.lake/
+.agent_state/logs/
+.agent_state/backups/
+__pycache__/
+*.pyc
+.eln
+*.olean

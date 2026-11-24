@@ -15,52 +15,59 @@ def collatzIter : ℕ → ℕ → ℕ
 theorem collatzStep_pos (n : ℕ) : 0 < n → 0 < collatzStep n := by
   intro hn
   by_cases h : n % 2 = 0
-  · -- even branch: n > 0 and even ⇒ n ≥ 2 ⇒ n / 2 > 0
-    have h₁ : collatzStep n = n / 2 := by
+  · -- even branch: n > 0 and even => n >= 2 => n / 2 > 0
+    have h1 : collatzStep n = n / 2 := by
       dsimp [collatzStep]
       <;> simp [h]
-    rw [h₁]
-    have h₂ : 2 ≤ n := by
-      by_contra h₃
-      have h₄ : n ≤ 1 := by omega
-      have h₅ : n = 0 ∨ n = 1 := by omega
-      rcases h₅ with (rfl | rfl)
+    rw [h1]
+    have h2 : 2 <= n := by
+      by_contra h3
+      have h4 : n <= 1 := by omega
+      have h5 : n = 0 ∨ n = 1 := by omega
+      rcases h5 with (rfl | rfl)
       · exfalso; linarith
-      · norm_num at h ⊢ <;> omega
-    have h₃ : 0 < n / 2 := by
-      apply Nat.div_pos_of_pos_of_le
-      <;> norm_num
-      <;> linarith [h₂]
-    exact h₃
+      · norm_num at h <;> contradiction
+    have h3 : 1 <= n / 2 := by
+      by_contra h4
+      have h5 : n / 2 = 0 := by
+        have h6 : n / 2 < 1 := by linarith
+        omega
+      have h6 : n < 2 := by
+        have h7 : n / 2 = 0 := h5
+        have h8 : n < 2 := by
+          rw [Nat.div_eq_zero_iff_lt] at h7 <;> norm_num at h7 ⊢ <;> omega
+        exact h8
+      linarith
+    linarith
   · -- odd branch: 3 * n + 1 > 0
-    have h₁ : collatzStep n = 3 * n + 1 := by
+    have h1 : collatzStep n = 3 * n + 1 := by
       dsimp [collatzStep]
       <;> simp [h]
-    rw [h₁]
-    have h₂ : 0 < 3 * n + 1 := by
-      have h₃ : 0 < n := hn
+    rw [h1]
+    have h2 : 0 < 3 * n + 1 := by
+      have h3 : 0 < n := hn
       nlinarith
     linarith
 
 -- An even positive step strictly decreases.
 theorem collatzStep_even_decrease (n : ℕ) (hn : 0 < n) (he : n % 2 = 0) :
     collatzStep n < n := by
-  have h₁ : collatzStep n = n / 2 := by
+  have h1 : collatzStep n = n / 2 := by
     dsimp [collatzStep]
     <;> simp [he]
-  rw [h₁]
-  have h₂ : 1 < n := by
-    by_contra h₃
-    have h₄ : n ≤ 1 := by omega
-    have h₅ : n = 0 ∨ n = 1 := by omega
-    rcases h₅ with (rfl | rfl)
+  rw [h1]
+  have h2 : 1 < n := by
+    by_contra h3
+    have h4 : n <= 1 := by omega
+    have h5 : n = 0 ∨ n = 1 := by omega
+    rcases h5 with (rfl | rfl)
     · exfalso; linarith
-    · norm_num at he ⊢ <;> omega
-  have h₃ : n / 2 < n := by
+    · norm_num at he <;> contradiction
+  have h3 : n / 2 < n := by
     apply Nat.div_lt_self
     <;> norm_num
-    <;> linarith
-  exact h₃
+    <;> linarith [h2]
+  exact h3
 
 -- Zero iterations return the input unchanged.
 theorem collatzIter_zero (n : ℕ) : collatzIter 0 n = n := by
