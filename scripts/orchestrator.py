@@ -677,7 +677,7 @@ def ready_nodes(dag: Dict[str, DAGNode]) -> List[DAGNode]:
     """Nodes ready to process, ordered by fast-path velocity priority."""
     ready = [n for n in dag.values()
              if n.status in ("PENDING", "EMPIRICAL_CHECK", "IN_PROGRESS")
-             and (n.parent is None or dag.get(n.parent, DAGNode(id="", status="")).status == "VERIFIED")]
+             and (n.parent is None or (n.parent in dag and dag[n.parent].status == "VERIFIED"))]
 
     # Fast-path: prefer tracks with high recent VERIFIED velocity.
     verified_by_track = {t: 0 for t in range(1, 6)}

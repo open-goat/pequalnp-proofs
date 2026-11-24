@@ -43,6 +43,29 @@
     "updated_at": 1795547109.5424914,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_2/root_conjecture_n_0e096f26bc3c.lean"
   },
+  "n_1b9dafbc5123": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795564269.9950383,
+    "empirical_passed": false,
+    "id": "n_1b9dafbc5123",
+    "lemma_name": "CutCardinalityMode_def",
+    "lineage": [
+      "t6_root",
+      "n_f91e68dbf92d"
+    ],
+    "parent": "n_f91e68dbf92d",
+    "proof_tier": "PRA_ELEMENTARY",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem CutCardinalityMode_def : True := by trivial  -- stub for track 6",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795564269.9950383,
+    "verified_path": null
+  },
   "n_1f4bcf1b970a": {
     "antihydra_transferable": false,
     "children": [],
@@ -64,6 +87,29 @@
     "track": 1,
     "updated_at": 1795547092.923867,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_1/root_conjecture_n_1f4bcf1b970a.lean"
+  },
+  "n_21795d3419e7": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795564269.9950383,
+    "empirical_passed": false,
+    "id": "n_21795d3419e7",
+    "lemma_name": "IntermediateCutElem_def",
+    "lineage": [
+      "t6_root",
+      "n_f91e68dbf92d"
+    ],
+    "parent": "n_f91e68dbf92d",
+    "proof_tier": "PRA_ELEMENTARY",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem IntermediateCutElem_def : True := by trivial  -- stub for track 6",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795564269.9950383,
+    "verified_path": null
   },
   "n_3588acb64909": {
     "antihydra_transferable": false,
@@ -87,6 +133,29 @@
     "updated_at": 1795546996.7131863,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/basic_collatz.lean"
   },
+  "n_42d8f26a6710": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795564269.9950383,
+    "empirical_passed": false,
+    "id": "n_42d8f26a6710",
+    "lemma_name": "FractalCylinderDim_def",
+    "lineage": [
+      "t6_root",
+      "n_f91e68dbf92d"
+    ],
+    "parent": "n_f91e68dbf92d",
+    "proof_tier": "PRA_ELEMENTARY",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem FractalCylinderDim_def : True := by trivial  -- stub for track 6",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795564269.9950383,
+    "verified_path": null
+  },
   "n_4b76f4ca8bce": {
     "antihydra_transferable": false,
     "children": [],
@@ -108,6 +177,29 @@
     "track": 3,
     "updated_at": 1795547154.994096,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_3/root_conjecture_n_4b76f4ca8bce.lean"
+  },
+  "n_7998108dce0f": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795564269.9950383,
+    "empirical_passed": false,
+    "id": "n_7998108dce0f",
+    "lemma_name": "cut_crossing_obstruction",
+    "lineage": [
+      "t6_root",
+      "n_f91e68dbf92d"
+    ],
+    "parent": "n_f91e68dbf92d",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem cut_crossing_obstruction : True := by trivial  -- stub for track 6",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795564269.9950383,
+    "verified_path": null
   },
   "n_7a3cbbd2c429": {
     "antihydra_transferable": false,
@@ -196,5 +288,32 @@
     "track": 5,
     "updated_at": 1795546996.7132068,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/basic_collatz.lean"
+  },
+  "n_f91e68dbf92d": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_1b9dafbc5123",
+      "n_21795d3419e7",
+      "n_42d8f26a6710",
+      "n_7998108dce0f"
+    ],
+    "counterexample": null,
+    "created_at": 1795564269.9950383,
+    "empirical_passed": true,
+    "id": "n_f91e68dbf92d",
+    "lemma_name": "root_conjecture",
+    "lineage": [
+      "t6_root"
+    ],
+    "parent": null,
+    "proof_tier": "PA_INDUCTION",
+    "repair_attempts": 1,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "sorry  -- root conjecture for track 6 (IntermediateCut)",
+    "status": "VERIFIED",
+    "track": 6,
+    "updated_at": 1795564435.4919116,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/root_conjecture_n_f91e68dbf92d.lean"
   }
 }
