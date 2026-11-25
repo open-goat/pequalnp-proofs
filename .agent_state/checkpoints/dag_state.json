@@ -421,6 +421,28 @@
     "updated_at": 1795547261.1116524,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_4/root_conjecture_n_bcb69c8dd185.lean"
   },
+  "n_c72e5e285419": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795572862.0434358,
+    "empirical_passed": true,
+    "id": "n_c72e5e285419",
+    "lemma_name": "carry_chain_exhaustion",
+    "lineage": [
+      "frontier_synthesis"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 1,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem carry_chain_exhaustion (n : \u2115) (h : 0 < n) : (max_consecutive_v2_one_steps n) \u2264 n.bitLength := by sorry",
+    "status": "VERIFIED",
+    "track": 6,
+    "updated_at": 1795572898.3506935,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/carry_chain_exhaustion_n_c72e5e285419.lean"
+  },
   "n_cec1d98a9b78": {
     "antihydra_transferable": false,
     "children": [],
