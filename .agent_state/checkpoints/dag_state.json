@@ -133,6 +133,28 @@
     "updated_at": 1795546996.7131863,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/basic_collatz.lean"
   },
+  "n_4207c8fb239a": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795570031.9694376,
+    "empirical_passed": true,
+    "id": "n_4207c8fb239a",
+    "lemma_name": "padicValNat_two_3n_plus_1_pos",
+    "lineage": [
+      "frontier_synthesis"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem padicValNat_two_3n_plus_1_pos (n : \u2115) (h : n % 2 = 1) : padicValNat 2 (3 * n + 1) \u2265 1 := by sorry",
+    "status": "NEEDS_SPLIT",
+    "track": 6,
+    "updated_at": 1795570629.3352878,
+    "verified_path": null
+  },
   "n_42d8f26a6710": {
     "antihydra_transferable": false,
     "children": [],
@@ -177,6 +199,28 @@
     "track": 3,
     "updated_at": 1795547154.994096,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_3/root_conjecture_n_4b76f4ca8bce.lean"
+  },
+  "n_4bbe87f97c03": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795571497.7464616,
+    "empirical_passed": true,
+    "id": "n_4bbe87f97c03",
+    "lemma_name": "statements",
+    "lineage": [
+      "frontier_synthesis"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 1,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem statements as they would appear in a Lean 4 file with `sorry`, using the terminology of the tracks, even if some definitions are missing (they would be defined elsewhere). The problem says \"Each lemma must be self-contained (import Mathlib), have an exact type signature, and end with `:= by sorry",
+    "status": "VERIFIED",
+    "track": 6,
+    "updated_at": 1795571517.1805952,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/statements_n_4bbe87f97c03.lean"
   },
   "n_6da7f42c054e": {
     "antihydra_transferable": false,
