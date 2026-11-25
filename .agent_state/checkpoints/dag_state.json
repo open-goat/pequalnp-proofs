@@ -387,7 +387,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795568862.9829872,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "id": "n_fc50bd09119c",
     "lemma_name": "frontier_2adic_cylinder_drop",
     "lineage": [
@@ -395,13 +395,13 @@
     ],
     "parent": null,
     "proof_tier": "PRA_ELEMENTARY",
-    "repair_attempts": 0,
+    "repair_attempts": 2,
     "retry_count": 0,
     "split_depth": 0,
     "statement": "theorem frontier_2adic_cylinder_drop (n : \u2115) (h : 0 < n) : 0 < n := by sorry",
-    "status": "PENDING",
+    "status": "VERIFIED",
     "track": 6,
-    "updated_at": 1795568862.9829872,
-    "verified_path": null
+    "updated_at": 1795569318.8049257,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/frontier_2adic_cylinder_drop_n_fc50bd09119c.lean"
   }
 }
