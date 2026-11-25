@@ -483,8 +483,8 @@ def stopping_time_py(n: int, cap: int = 10_000_000) -> Optional[int]:
 def empirical_sweep(lemma_claim: str) -> tuple[bool, Optional[dict]]:
     """
     Translate the lemma's mathematical claim into a fast Python check and test it
-    across n in [1, EMPIRICAL_N_MAX], Mersenne runs 2^k - 1 (k <= 64), and known
-    high-climbers (27, 703, 9780657630).
+    across n in [1, EMPIRICAL_N_MAX], Mersenne runs 2^k - 1 (k <= 512),
+    alternating bit patterns (4^k - 1)//3, and known high-climbers (27, 703, 9780657630).
 
     Returns (passed, counterexample_or_None).
     """
@@ -492,6 +492,9 @@ def empirical_sweep(lemma_claim: str) -> tuple[bool, Optional[dict]]:
     test_inputs += [27, 703, 9780657630]
     for k in range(1, EMPIRICAL_MERSENNE_K_MAX + 1):
         test_inputs.append((1 << k) - 1)
+    # Alternating bit patterns: (4^k - 1) // 3 = 0xAAAA... in binary
+    for k in range(1, EMPIRICAL_MERSENNE_K_MAX + 1):
+        test_inputs.append((4 ** k - 1) // 3)
     # de-duplicate while preserving order
     seen = set()
     uniq: List[int] = []

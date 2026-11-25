@@ -426,7 +426,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795572018.6377885,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "id": "n_e3f5bb808a48",
     "lemma_name": "goodstein_cnf_descent",
     "lineage": [
@@ -434,14 +434,14 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
-    "repair_attempts": 0,
+    "repair_attempts": 1,
     "retry_count": 0,
     "split_depth": 0,
     "statement": "theorem goodstein_cnf_descent (n : \u2115) (hn : n % 2 = 1) : cnf_rank (collatzStep n) < cnf_rank n := by sorry",
-    "status": "PENDING",
+    "status": "VERIFIED",
     "track": 6,
-    "updated_at": 1795572018.6377902,
-    "verified_path": null
+    "updated_at": 1795572163.8073027,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/goodstein_cnf_descent_n_e3f5bb808a48.lean"
   },
   "n_e4aa5d917405": {
     "antihydra_transferable": false,
