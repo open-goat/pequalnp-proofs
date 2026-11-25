@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -73,6 +74,11 @@ PROOF_TIERS = (
     "EPSILON_0_ORDINAL",
     "HYPERINTEGER_OVERSPILL",
 )
+
+# Frontier generation tunables (continuous synthesis when idle).
+FRONTIER_MAX_BATCH = 5          # max pending nodes per synthesis call
+FRONTIER_COOLDOWN = 60.0        # seconds between Architect synthesis calls
+_frontier_last_synth = 0.0      # timestamp of last synthesis (module-level)
 
 # --------------------------------------------------------------------------- #
 # Logging (key never emitted)
@@ -226,6 +232,10 @@ TRACKS = {
         "name": "Computable Collatz Beaver Bounds CB(n) & Reverse Halting Ceilings",
         "focus": "stopping-time/peak-height extremal functions CB_steps(n), CB_peak(n); equivalence of global Collatz convergence with explicit computable upper bound on CB_steps(n).",
     },
+    6: {
+        "name": "Intermediate Ordinal-Fractal Cut Number System (I_cut)",
+        "focus": "Elements above every finite definable integer yet below uncountable infinity; tri-modal cardinality; fractal survival dimension dim_H in [0,1]; Cut-Crossing Obstruction separating finite N from nonstandard bit-reservoirs H in I_cut \\ N.",
+    },
 }
 
 
@@ -270,6 +280,139 @@ def load_or_init_dag() -> Dict[str, DAGNode]:
     else:
         logger.info("Resumed DAG with %d nodes from %s", len(dag), DAG_STATE_PATH)
     return dag
+
+
+# --------------------------------------------------------------------------- #
+# Idle Frontier Generator (continuous synthesis when pending queue is empty)
+# --------------------------------------------------------------------------- #
+def get_verified_theorem_signatures() -> List[str]:
+    """Scan proofs/verified/*.lean for theorem/lemma declarations."""
+    sigs: List[str] = []
+    if not PROOFS_VERIFIED.exists():
+        return sigs
+    for lean_file in PROOFS_VERIFIED.rglob("*.lean"):
+        try:
+            content = lean_file.read_text()
+        except OSError:
+            continue
+        for m in re.finditer(
+            r"^\s*(theorem|lemma)\s+(\w+)\s+([^\n]*?):=\s*by",
+            content, flags=re.MULTILINE,
+        ):
+            sigs.append(f"{m.group(1)} {m.group(2)} {m.group(3).strip()}")
+    return sigs
+
+
+def is_trivial_or_duplicate(statement: str, dag: Dict[str, DAGNode]) -> bool:
+    """Anti-triviality: reject rfl/trivial/tautology lemmas and duplicate names."""
+    s = statement.strip().lower()
+    # Pure definitional / trivial discharges
+    if (":= by rfl" in s or ":= by trivial" in s
+            or ":= by simp" in s or " true := by" in s):
+        return True
+    # Duplicate existing verified lemma name
+    for m in re.finditer(r"(?:theorem|lemma)\s+(\w+)", s):
+        name = m.group(1)
+        for existing in dag.values():
+            if existing.lemma_name == name and existing.status == "VERIFIED":
+                return True
+    return False
+
+
+def generate_frontier_conjectures(dag: Dict[str, DAGNode]) -> List[DAGNode]:
+    """
+    When the pending queue is empty, invoke ARCHITECT_MODEL to synthesize
+    3-5 non-trivial next-tier Lean 4 sub-lemmas bridging verified foundations
+    toward the Collatz obstruction. Returns new DAG nodes (or [] on outage).
+    """
+    global _frontier_last_synth
+    now = time.time()
+    if now - _frontier_last_synth < FRONTIER_COOLDOWN:
+        return []
+    _frontier_last_synth = now
+
+    if not architect_available():
+        logger.warning("ARCHITECT_MODEL unset; cannot synthesize frontier conjectures.")
+        return []
+
+    # Cap: don't flood the queue if there are already pending nodes.
+    pending_count = sum(
+        1 for n in dag.values()
+        if n.status in ("PENDING", "EMPIRICAL_CHECK", "IN_PROGRESS")
+    )
+    if pending_count >= FRONTIER_MAX_BATCH:
+        return []
+
+    # Gather verified theorem signatures for context.
+    verified_sigs = get_verified_theorem_signatures()
+    sigs_text = "\n".join(verified_sigs[:50]) if verified_sigs else "(none yet)"
+
+    # Read METAPROMPT and Track 6 theory for context.
+    metaprompt = ""
+    mp_path = ROOT / "METAPROMPT.md"
+    if mp_path.exists():
+        metaprompt = mp_path.read_text()[:3000]
+    theory = ""
+    theory_path = ROOT / "docs" / "INTERMEDIATE_ORDINAL_CUT_THEORY.md"
+    if theory_path.exists():
+        theory = theory_path.read_text()[:3000]
+
+    prompt = (
+        "You are the 550B Architect for an autonomous Lean 4 Collatz proof DAG.\n"
+        "TASK: Synthesize 3 to 5 genuinely non-trivial next-tier Lean 4 sub-lemmas "
+        "that bridge verified foundations toward proving the Collatz conjecture obstruction.\n"
+        "Target hard open bottlenecks where empirical falsification and proof search get tested:\n"
+        "  A. Quantitative 2-Adic Cylinder Contraction (Track 2/6): spectral/measure contraction bounds "
+        "for surviving odd trajectories across depth-k cylinders (k >= 8).\n"
+        "  B. Carry-Chain Exhaustion Under Odd Acceleration (Track 1/4): upper bound on consecutive "
+        "nu_2(3n+1)=1 upward-climbing steps as function of initial bit-length.\n"
+        "  C. Hereditary Base-2 -> 3 Goodstein-CNF Descent (Track 4/6): CNF ordinal rank alpha < epsilon_0 "
+        "strictly decreases on odd Collatz steps.\n"
+        "  D. Finite-vs.-Hyperinteger Reservoir Separation (Track 3/5/6): unbounded drift requires "
+        "unexhausted nonstandard bit-reservoir H in I_cut \\\\ N.\n"
+        "\nVERIFIED THEOREM SIGNATURES SO FAR:\n" + sigs_text + "\n"
+        "\nMETAPROMPT CONTEXT:\n" + metaprompt + "\n"
+        "\nTRACK 6 THEORY:\n" + theory + "\n"
+        "\nReturn PURE Lean 4 code only. Each lemma must be self-contained (import Mathlib), "
+        "have an exact type signature, and end with `:= by sorry`. "
+        "Do NOT generate trivial rfl/trivial/tautology lemmas. "
+        "Format: `theorem <name> (<params>) : <prop> := by sorry`"
+    )
+
+    try:
+        result = chat_completion(
+            resolve_model("architect"),
+            [{"role": "user", "content": prompt}],
+            temperature=0.3, max_tokens=8192, timeout=180,
+        )
+    except NIMOutageExhausted:
+        logger.warning("Outage during frontier synthesis; will retry later.")
+        return []
+    except Exception as e:
+        logger.warning("Architect frontier synthesis failed: %s", e)
+        return []
+
+    # Parse returned leaf lemmas.
+    children: List[DAGNode] = []
+    for m in re.finditer(r"theorem\s+(\w+)\s+([^\n]*?):=\s*by\s+sorry", result):
+        name = m.group(1)
+        stmt = m.group(0)
+        if is_trivial_or_duplicate(stmt, dag):
+            logger.warning("Frontier rejected trivial/duplicate lemma: %s", name)
+            continue
+        tid = node_id(6, name)
+        children.append(DAGNode(
+            id=tid, track=6, lemma_name=name, statement=stmt,
+            status="PENDING", split_depth=0,
+            proof_tier="EPSILON_0_ORDINAL",
+            lineage=["frontier_synthesis"],
+        ))
+
+    # Cap batch size.
+    children = children[:FRONTIER_MAX_BATCH]
+    if children:
+        logger.info("Frontier synthesis generated %d new pending nodes", len(children))
+    return children
 
 
 # --------------------------------------------------------------------------- #
@@ -680,7 +823,7 @@ def ready_nodes(dag: Dict[str, DAGNode]) -> List[DAGNode]:
              and (n.parent is None or (n.parent in dag and dag[n.parent].status == "VERIFIED"))]
 
     # Fast-path: prefer tracks with high recent VERIFIED velocity.
-    verified_by_track = {t: 0 for t in range(1, 6)}
+    verified_by_track = {t: 0 for t in range(1, 7)}
     for n in dag.values():
         if n.status == "VERIFIED":
             verified_by_track[n.track] = verified_by_track.get(n.track, 0) + 1
@@ -724,8 +867,16 @@ def run_loop() -> int:
             progressed = True
 
         if not progressed:
-            # Nothing ready; wait before polling again.
-            time.sleep(POLL_INTERVAL)
+            # Nothing ready; try idle frontier synthesis via the 550B Architect.
+            new_nodes = generate_frontier_conjectures(dag)
+            if new_nodes:
+                for c in new_nodes:
+                    dag[c.id] = c
+                save_dag(dag)
+                progressed = True
+            else:
+                # Nothing ready; wait before polling again.
+                time.sleep(POLL_INTERVAL)
 
     logger.info("Orchestrator stopped.")
     save_dag(dag)

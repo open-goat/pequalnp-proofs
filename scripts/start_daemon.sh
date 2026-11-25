@@ -12,6 +12,13 @@ if [ -z "${NVIDIA_API_KEY:-}" ]; then
   exit 1
 fi
 
+# Default ARCHITECT_MODEL (550B) if unset; must match a model available at
+# https://integrate.api.nvidia.com/v1 (OpenAI-compatible chat completions).
+if [ -z "${ARCHITECT_MODEL:-}" ]; then
+  export ARCHITECT_MODEL="nvidia/nemotron-3-super-120b-a12b"
+  echo "ARCHITECT_MODEL not set; defaulting to $ARCHITECT_MODEL"
+fi
+
 mkdir -p .agent_state/logs .agent_state/checkpoints
 
 # Gracefully stop any previously running orchestrator first.

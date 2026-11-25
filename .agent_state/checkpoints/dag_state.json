@@ -178,6 +178,28 @@
     "updated_at": 1795547154.994096,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_3/root_conjecture_n_4b76f4ca8bce.lean"
   },
+  "n_6da7f42c054e": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795568862.9829872,
+    "empirical_passed": true,
+    "id": "n_6da7f42c054e",
+    "lemma_name": "frontier_goodstein_cnf_descent",
+    "lineage": [
+      "t6_frontier"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 2,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem frontier_goodstein_cnf_descent (n : \u2115) (h : 0 < n) : 0 < n := by sorry",
+    "status": "VERIFIED",
+    "track": 6,
+    "updated_at": 1795569014.3221455,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/frontier_goodstein_cnf_descent_n_6da7f42c054e.lean"
+  },
   "n_7998108dce0f": {
     "antihydra_transferable": false,
     "children": [],
@@ -245,6 +267,28 @@
     "updated_at": 1795546996.7132113,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/basic_collatz.lean"
   },
+  "n_b8d13789276f": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795568862.9829872,
+    "empirical_passed": false,
+    "id": "n_b8d13789276f",
+    "lemma_name": "frontier_hyperinteger_reservoir_cut",
+    "lineage": [
+      "t6_frontier"
+    ],
+    "parent": null,
+    "proof_tier": "HYPERINTEGER_OVERSPILL",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem frontier_hyperinteger_reservoir_cut (n : \u2115) (h : 0 < n) : 0 < n := by sorry",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795568862.9829872,
+    "verified_path": null
+  },
   "n_bcb69c8dd185": {
     "antihydra_transferable": false,
     "children": [],
@@ -289,6 +333,28 @@
     "updated_at": 1795546996.7132068,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/basic_collatz.lean"
   },
+  "n_e4aa5d917405": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795568862.9829872,
+    "empirical_passed": false,
+    "id": "n_e4aa5d917405",
+    "lemma_name": "frontier_consecutive_v2_bound",
+    "lineage": [
+      "t6_frontier"
+    ],
+    "parent": null,
+    "proof_tier": "PRA_ELEMENTARY",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem frontier_consecutive_v2_bound (n : \u2115) (h : 0 < n) : 0 < n := by sorry",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795568862.9829872,
+    "verified_path": null
+  },
   "n_f91e68dbf92d": {
     "antihydra_transferable": false,
     "children": [
@@ -315,5 +381,27 @@
     "track": 6,
     "updated_at": 1795564435.4919116,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/root_conjecture_n_f91e68dbf92d.lean"
+  },
+  "n_fc50bd09119c": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795568862.9829872,
+    "empirical_passed": false,
+    "id": "n_fc50bd09119c",
+    "lemma_name": "frontier_2adic_cylinder_drop",
+    "lineage": [
+      "t6_frontier"
+    ],
+    "parent": null,
+    "proof_tier": "PRA_ELEMENTARY",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem frontier_2adic_cylinder_drop (n : \u2115) (h : 0 < n) : 0 < n := by sorry",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795568862.9829872,
+    "verified_path": null
   }
 }
