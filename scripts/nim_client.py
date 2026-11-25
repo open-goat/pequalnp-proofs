@@ -152,7 +152,7 @@ def chat_completion(
     *,
     temperature: float = 0.2,
     max_tokens: int = 4096,
-    timeout: float = 120.0,
+    timeout: float = 600.0,
     extra: Optional[dict[str, Any]] = None,
 ) -> str:
     """

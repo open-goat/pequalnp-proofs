@@ -18,6 +18,7 @@ API key read exclusively from os.environ["NVIDIA_API_KEY"]; never logged.
 
 from __future__ import annotations
 
+import concurrent.futures
 import hashlib
 import json
 import os
@@ -343,7 +344,7 @@ def validate_lemma_statement(stmt: str, dag: Dict[str, DAGNode]) -> tuple[bool, 
         return False, f"trivial conclusion: {conclusion}"
 
     # Require at least one project-specific domain identifier
-    domain_ids = ["collatzStep", "collatzIter", "ReachesOne", "IntermediateCutElem",
+    domain_ids = ["collatz", "collatzStep", "collatzIter", "ReachesOne", "IntermediateCutElem",
                   "FractalCylinderDim", "icut_lt", "padicValNat", "CollatzReachesOne",
                   "Antihydra", "antihydra"]
     has_domain = any(did in s for did in domain_ids)
@@ -613,16 +614,21 @@ def verify_leaf(node: DAGNode, lean_file: Path) -> tuple[bool, str]:
     return False, output
 
 
-def dispatch_repair(node: DAGNode, lean_file: Path, error_log: str,
-                    attempts_left: int) -> tuple[bool, str]:
+def _worker_repair_attempt(node: DAGNode, lean_file: Path, error_log: str,
+                           worker_idx: int) -> tuple[bool, str, str]:
     """
-    Ask the 30B worker to repair `lean_file` given `error_log`, up to attempts_left.
-    Returns (fixed, final_output).
+    Single 30B worker repair attempt with a distinct temperature/context.
+    Returns (fixed, code, output).
     """
+    # Vary temperature per worker for diversity: 0.0, 0.3, 0.7
+    temperatures = [0.0, 0.3, 0.7]
+    temp = temperatures[worker_idx % len(temperatures)]
+
     prompt = (
-        "You are a Lean 4 expert. The following file failed to compile.\n"
-        "FILE: " + str(lean_file) + "\n"
-        "COMPILER ERROR LOG:\n" + error_log + "\n"
+        f"You are Lean 4 worker #{worker_idx + 1} of 3 collaborating experts. "
+        f"The following file failed to compile.\n"
+        f"FILE: {lean_file}\n"
+        f"COMPILER ERROR LOG:\n{error_log}\n"
         "Return PURE Lean 4 code only (no English prose) that fixes the file and "
         "discharges all `sorry` stubs using only omega, ring, linarith, simp, norm_num, "
         "induction, modular congruences, padicValNat, WellFounded, Prod.Lex.\n"
@@ -633,42 +639,82 @@ def dispatch_repair(node: DAGNode, lean_file: Path, error_log: str,
         "  - `padicValNat 2 (3 * n + 1) ≥ 1` exactly when `3 * n + 1` is even.\n"
         "Output the complete corrected file content only."
     )
+    try:
+        fixed = chat_completion(
+            resolve_model("worker"),
+            [{"role": "user", "content": prompt}],
+            temperature=temp, max_tokens=2048, timeout=300,
+        )
+    except NIMOutageExhausted:
+        raise
+    except Exception as e:
+        return False, "", str(e)
+
+    # Extract lean code block if wrapped in ```lean ... ```
+    code = fixed
+    if "```lean" in fixed:
+        code = fixed.split("```lean", 1)[1].split("```", 1)[0]
+    elif "```" in fixed:
+        code = fixed.split("```", 1)[1].rsplit("```", 1)[0]
+    code = code.strip()
+
+    ok, output = verify_leaf(node, lean_file)
+    return ok, code, output
+
+
+def dispatch_repair(node: DAGNode, lean_file: Path, error_log: str,
+                    attempts_left: int) -> tuple[bool, str]:
+    """
+    Ask 3 parallel 30B workers to repair `lean_file` given `error_log`,
+    up to attempts_left rounds. Each round launches 3 workers with different
+    temperatures/contexts. Returns (fixed, final_output).
+    """
     for attempt in range(attempts_left):
         node.repair_attempts = attempt + 1
         node.updated_at = time.time()
-        try:
-            fixed = chat_completion(
-                resolve_model("worker"),
-                [{"role": "user", "content": prompt}],
-                temperature=0.0, max_tokens=4096, timeout=120,
-            )
-        except NIMOutageExhausted:
-            logger.warning("Outage during repair for node %s; pausing.", node.id)
-            return False, "NIM outage during repair"
-        except Exception as e:
-            logger.warning("Worker repair call failed for node %s: %s", node.id, e)
-            return False, str(e)
+        logger.info("Repair attempt %d/%d for node %s (%s) - launching 3 parallel workers",
+                    attempt + 1, attempts_left, node.id, node.lemma_name)
 
-        # Extract lean code block if wrapped in ```lean ... ```
-        code = fixed
-        if "```lean" in fixed:
-            code = fixed.split("```lean", 1)[1].split("```", 1)[0]
-        elif "```" in fixed:
-            code = fixed.split("```", 1)[1].rsplit("```", 1)[0]
-        code = code.strip()
+        # Write current error_log to file first so workers see latest state
+        lean_file.write_text(error_log)
 
-        lean_file.write_text(code)
-        ok, output = verify_leaf(node, lean_file)
-        if ok:
-            return True, output
-        error_log = output
+        results: list[tuple[bool, str, str]] = []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+            futures = [
+                pool.submit(_worker_repair_attempt, node, lean_file, error_log, i)
+                for i in range(3)
+            ]
+            for fut in concurrent.futures.as_completed(futures, timeout=310):
+                try:
+                    results.append(fut.result())
+                except NIMOutageExhausted:
+                    logger.warning("Outage during repair for node %s; pausing.", node.id)
+                    return False, "NIM outage during repair"
+                except Exception as e:
+                    logger.warning("Worker future failed for node %s: %s", node.id, e)
+
+        # Try each worker's result in order
+        for fixed, code, output in results:
+            if not fixed:
+                continue
+            lean_file.write_text(code)
+            ok, out2 = verify_leaf(node, lean_file)
+            if ok:
+                logger.info("Worker-supplied fix verified for node %s", node.id)
+                return True, out2
+            error_log = out2
+
+        # All 3 workers failed this round; update error_log and retry
+        if results:
+            error_log = results[-1][2]
+
     return False, error_log
 
 
 # --------------------------------------------------------------------------- #
 # 550B Architect: escalation / bisection / axiom audit
 # --------------------------------------------------------------------------- #
-def architect_split(node: DAGNode) -> Optional[List[DAGNode]]:
+def architect_split(node: DAGNode, dag: Dict[str, DAGNode]) -> Optional[List[DAGNode]]:
     """
     Escalate a stalled node to the 550B Architect to fix the statement or bisect
     into 2-3 smaller isolated sub-lemmas. Max split depth = 5.
@@ -693,11 +739,13 @@ def architect_split(node: DAGNode) -> Optional[List[DAGNode]]:
         "(import Mathlib) and bounded for pure tactics.\n"
     )
     try:
+        logger.info("Architect split: calling 550B model for node %s (%s)", node.id, node.lemma_name)
         result = chat_completion(
             resolve_model("architect"),
             [{"role": "user", "content": prompt}],
-            temperature=0.2, max_tokens=6144, timeout=180,
+            temperature=0.2, max_tokens=4096, timeout=600,
         )
+        logger.info("Architect split: got response for node %s", node.id)
     except NIMOutageExhausted:
         logger.warning("Outage during architect split for node %s.", node.id)
         return None
@@ -725,8 +773,9 @@ def architect_split(node: DAGNode) -> Optional[List[DAGNode]]:
         ))
 
     if children:
-        node.status = "NEEDS_SPLIT"
+        node.status = "SPLIT_COMPLETE"
         node.split_depth = min(node.split_depth + 1, MAX_SPLIT_DEPTH)
+        node.children.extend([c.id for c in children])
         node.updated_at = time.time()
     else:
         # No parsable children; leave for manual triage.
@@ -781,8 +830,9 @@ def process_node(node: DAGNode, dag: Dict[str, DAGNode]) -> None:
     if node.status in ("VERIFIED", "FALSIFIED"):
         return
 
-    # Skip if not ready (parent not yet verified) — children await parent.
-    if node.parent and (node.parent not in dag or dag[node.parent].status != "VERIFIED"):
+    # Skip if not ready (parent not yet verified or split-complete) — children await parent.
+    if node.parent and (node.parent not in dag
+                        or dag[node.parent].status not in ("VERIFIED", "SPLIT_COMPLETE")):
         return
 
     # --- Step A: Empirical falsification gate (before every Lean compile) ---
@@ -839,7 +889,7 @@ def process_node(node: DAGNode, dag: Dict[str, DAGNode]) -> None:
             return
         # Stalled: escalate to 550B Architect.
         logger.warning("Stalled node=%s after repairs; escalating to architect.", node.id)
-        children = architect_split(node)
+        children = architect_split(node, dag)
         save_dag(dag)
         if children:
             for c in children:
@@ -875,7 +925,9 @@ def ready_nodes(dag: Dict[str, DAGNode]) -> List[DAGNode]:
     """Nodes ready to process, ordered by fast-path velocity priority."""
     ready = [n for n in dag.values()
              if n.status in ("PENDING", "EMPIRICAL_CHECK", "IN_PROGRESS")
-             and (n.parent is None or (n.parent in dag and dag[n.parent].status == "VERIFIED"))]
+             and (n.parent is None
+                  or (n.parent in dag
+                      and dag[n.parent].status in ("VERIFIED", "SPLIT_COMPLETE")))]
 
     # Fast-path: prefer tracks with high recent VERIFIED velocity.
     verified_by_track = {t: 0 for t in range(1, 7)}
@@ -922,16 +974,29 @@ def run_loop() -> int:
             progressed = True
 
         if not progressed:
-            # Nothing ready; try idle frontier synthesis via the 550B Architect.
-            new_nodes = generate_frontier_conjectures(dag)
-            if new_nodes:
-                for c in new_nodes:
-                    dag[c.id] = c
-                save_dag(dag)
+            # Nothing ready; bisect NEEDS_SPLIT nodes via the 550B Architect first.
+            split_happened = False
+            for node in list(dag.values()):
+                if node.status == "NEEDS_SPLIT":
+                    children = architect_split(node, dag)
+                    if children:
+                        for c in children:
+                            dag[c.id] = c
+                        split_happened = True
+                    save_dag(dag)
+            if split_happened:
                 progressed = True
             else:
-                # Nothing ready; wait before polling again.
-                time.sleep(POLL_INTERVAL)
+                # Try idle frontier synthesis via the 550B Architect.
+                new_nodes = generate_frontier_conjectures(dag)
+                if new_nodes:
+                    for c in new_nodes:
+                        dag[c.id] = c
+                    save_dag(dag)
+                    progressed = True
+                else:
+                    # Nothing ready; wait before polling again.
+                    time.sleep(POLL_INTERVAL)
 
     logger.info("Orchestrator stopped.")
     save_dag(dag)

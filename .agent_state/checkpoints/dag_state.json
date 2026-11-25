@@ -1,4 +1,28 @@
 {
+  "n_055c283e020d": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795584428.0700479,
+    "empirical_passed": true,
+    "id": "n_055c283e020d",
+    "lemma_name": "collatz_odd_step",
+    "lineage": [
+      "frontier_synthesis",
+      "n_b7524a38ae18",
+      "n_0e178dbaf2f0"
+    ],
+    "parent": "n_0e178dbaf2f0",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 3,
+    "statement": "theorem collatz_odd_step (n : \u2115) (h : n % 2 = 1) : Collatz n = (3 * n + 1) / 2 := by sorry",
+    "status": "IN_PROGRESS",
+    "track": 6,
+    "updated_at": 1795585035.018601,
+    "verified_path": null
+  },
   "n_05fbac22f465": {
     "antihydra_transferable": false,
     "children": [],
@@ -42,6 +66,32 @@
     "track": 2,
     "updated_at": 1795547109.5424914,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_2/root_conjecture_n_0e096f26bc3c.lean"
+  },
+  "n_0e178dbaf2f0": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_055c283e020d",
+      "n_055c283e020d"
+    ],
+    "counterexample": null,
+    "created_at": 1795582676.9635377,
+    "empirical_passed": true,
+    "id": "n_0e178dbaf2f0",
+    "lemma_name": "collatz_odd",
+    "lineage": [
+      "frontier_synthesis",
+      "n_b7524a38ae18"
+    ],
+    "parent": "n_b7524a38ae18",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 3,
+    "statement": "theorem collatz_odd {n : \u2115} (h : n % 2 = 1) : Collatz n = 3 * n + 1 := by sorry",
+    "status": "SPLIT_COMPLETE",
+    "track": 6,
+    "updated_at": 1795584428.0700798,
+    "verified_path": null
   },
   "n_11d68b0b1c62": {
     "antihydra_transferable": false,
@@ -170,11 +220,11 @@
     "proof_tier": "EPSILON_0_ORDINAL",
     "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 0,
+    "split_depth": 1,
     "statement": "theorem padicValNat_two_3n_plus_1_pos (n : \u2115) (h : n % 2 = 1) : padicValNat 2 (3 * n + 1) \u2265 1 := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "SPLIT_COMPLETE",
     "track": 6,
-    "updated_at": 1795570629.3352878,
+    "updated_at": 1795583118.3778327,
     "verified_path": null
   },
   "n_42d8f26a6710": {
@@ -243,6 +293,30 @@
     "track": 6,
     "updated_at": 1795571517.1805952,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/statements_n_4bbe87f97c03.lean"
+  },
+  "n_64c132602a4f": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795584731.7879379,
+    "empirical_passed": true,
+    "id": "n_64c132602a4f",
+    "lemma_name": "collatz_odd_step",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea"
+    ],
+    "parent": "n_eb5ccf86b8ea",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 2,
+    "statement": "theorem collatz_odd_step (n : \u2115) (h : n % 2 = 1) : Collatz n = 3 * n + 1 \u2227 Collatz n > n \u2227 Even (Collatz n) := by sorry",
+    "status": "NEEDS_SPLIT",
+    "track": 6,
+    "updated_at": 1795585017.87479,
+    "verified_path": null
   },
   "n_6da7f42c054e": {
     "antihydra_transferable": false,
@@ -316,7 +390,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795573169.0287573,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "id": "n_7e7f21af6199",
     "lemma_name": "cut_crossing_obstruction_well_founded",
     "lineage": [
@@ -324,13 +398,13 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
-    "repair_attempts": 0,
+    "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 0,
+    "split_depth": 1,
     "statement": "theorem cut_crossing_obstruction_well_founded : WellFounded (\u00b7 < \u00b7 : Ordinal \u2192 Ordinal \u2192 Prop) := by sorry",
-    "status": "PENDING",
+    "status": "NEEDS_SPLIT",
     "track": 6,
-    "updated_at": 1795573169.0287576,
+    "updated_at": 1795584489.6281426,
     "verified_path": null
   },
   "n_7ed3029bda9f": {
@@ -338,7 +412,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795573169.0287309,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "id": "n_7ed3029bda9f",
     "lemma_name": "padicValNat_three_mul_add_one_eq_one",
     "lineage": [
@@ -346,13 +420,13 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
-    "repair_attempts": 0,
+    "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 0,
+    "split_depth": 1,
     "statement": "theorem padicValNat_three_mul_add_one_eq_one {n : \u2115} (h : n % 4 = 3) : padicValNat 2 (3 * n + 1) = 1 := by sorry",
-    "status": "PENDING",
+    "status": "NEEDS_SPLIT",
     "track": 6,
-    "updated_at": 1795573169.0287313,
+    "updated_at": 1795584532.9188454,
     "verified_path": null
   },
   "n_7f0b6c022639": {
@@ -426,7 +500,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795573169.028658,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "id": "n_ac9ac49d0b5e",
     "lemma_name": "carry_chain_bound",
     "lineage": [
@@ -434,13 +508,13 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
-    "repair_attempts": 0,
+    "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 0,
+    "split_depth": 1,
     "statement": "theorem carry_chain_bound (n : \u2115) (h : n % 2 = 1) : \u2203 (k : \u2115), k \u2264 Nat.log 2 n \u2227 (\u2200 i < k, (collatzStep^[i] n) % 2 = 1 \u2227 padicValNat 2 (3 * (collatzStep^[i] n) + 1) = 1) \u2192 False := by sorry",
-    "status": "PENDING",
+    "status": "NEEDS_SPLIT",
     "track": 6,
-    "updated_at": 1795573169.0286582,
+    "updated_at": 1795584549.4271884,
     "verified_path": null
   },
   "n_b7524a38ae18": {
@@ -456,13 +530,13 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
-    "repair_attempts": 0,
+    "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 0,
+    "split_depth": 2,
     "statement": "theorem padicValNat_three_mul_add_one (n : \u2115) (h : n % 2 = 1) : padicValNat 2 (3 * n + 1) \u2265 1 := by sorry",
-    "status": "IN_PROGRESS",
+    "status": "SPLIT_COMPLETE",
     "track": 6,
-    "updated_at": 1795573302.8473687,
+    "updated_at": 1795583118.3778527,
     "verified_path": null
   },
   "n_b8d13789276f": {
@@ -508,6 +582,52 @@
     "track": 4,
     "updated_at": 1795547261.1116524,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_4/root_conjecture_n_bcb69c8dd185.lean"
+  },
+  "n_bdb572a5bfaa": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795582409.0447195,
+    "empirical_passed": true,
+    "id": "n_bdb572a5bfaa",
+    "lemma_name": "collatz_odd_eq",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a"
+    ],
+    "parent": "n_4207c8fb239a",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 1,
+    "statement": "theorem collatz_odd_eq (n : \u2115) (h : n % 2 = 1) : Collatz n = 3 * n + 1 := by sorry",
+    "status": "NEEDS_SPLIT",
+    "track": 6,
+    "updated_at": 1795584592.6541831,
+    "verified_path": null
+  },
+  "n_c5b2a7f95046": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795582409.0449164,
+    "empirical_passed": true,
+    "id": "n_c5b2a7f95046",
+    "lemma_name": "collatz_odd_next",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a"
+    ],
+    "parent": "n_4207c8fb239a",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 1,
+    "statement": "theorem collatz_odd_next (n : \u2115) (h : n % 2 = 1) : Collatz (Collatz n) = (3 * n + 1) / 2 := by sorry",
+    "status": "NEEDS_SPLIT",
+    "track": 6,
+    "updated_at": 1795584651.3789265,
+    "verified_path": null
   },
   "n_c72e5e285419": {
     "antihydra_transferable": false,
@@ -596,6 +716,31 @@
     "track": 6,
     "updated_at": 1795569254.2171504,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/frontier_consecutive_v2_bound_n_e4aa5d917405.lean"
+  },
+  "n_eb5ccf86b8ea": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_64c132602a4f"
+    ],
+    "counterexample": null,
+    "created_at": 1795582409.0449364,
+    "empirical_passed": true,
+    "id": "n_eb5ccf86b8ea",
+    "lemma_name": "collatz_odd_lt",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a"
+    ],
+    "parent": "n_4207c8fb239a",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 2,
+    "statement": "theorem collatz_odd_lt (n : \u2115) (h : n % 2 = 1) : Collatz n < 3 * n + 1 := by sorry",
+    "status": "SPLIT_COMPLETE",
+    "track": 6,
+    "updated_at": 1795584731.7879503,
+    "verified_path": null
   },
   "n_f91e68dbf92d": {
     "antihydra_transferable": false,
