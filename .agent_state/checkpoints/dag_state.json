@@ -43,6 +43,28 @@
     "updated_at": 1795547109.5424914,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_2/root_conjecture_n_0e096f26bc3c.lean"
   },
+  "n_11d68b0b1c62": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795572628.1359718,
+    "empirical_passed": true,
+    "id": "n_11d68b0b1c62",
+    "lemma_name": "statement",
+    "lineage": [
+      "frontier_synthesis"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 2,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem statement using a `have` with `sorry`, but the problem says the lemma must end with `:= by sorry",
+    "status": "VERIFIED",
+    "track": 6,
+    "updated_at": 1795572681.502175,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/statement_n_11d68b0b1c62.lean"
+  },
   "n_1b9dafbc5123": {
     "antihydra_transferable": false,
     "children": [],

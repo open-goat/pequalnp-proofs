@@ -537,6 +537,7 @@ inputs = list(range(1, {EMPIRICAL_N_MAX} + 1))
 inputs += [27, 703, 9780657630]
 for k in range(1, {EMPIRICAL_MERSENNE_K_MAX} + 1):
     inputs.append((1 << k) - 1)
+    inputs.append((4 ** k - 1) // 3)
 
 seen = set()
 uniq = []
@@ -549,12 +550,12 @@ fails = 0
 for n in uniq:
     st = stopping_time(n)
     if st is None:
-        print("COUNTEREXAMPLE n={n} bit_length={n.bit_length()}")
+        print("COUNTEREXAMPLE n={{{n}}} bit_length={{{n.bit_length()}}}")
         fails += 1
         if fails >= 5:
             break
 
-print("tested={len(uniq)} fails={fails}")
+print("tested={{{len(uniq)}}} fails={{{fails}}}")
 sys.exit(1 if fails else 0)
 '''
     path.write_text(content)
