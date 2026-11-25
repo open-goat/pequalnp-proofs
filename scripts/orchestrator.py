@@ -101,13 +101,20 @@ if not logger.handlers:
 # --------------------------------------------------------------------------- #
 # DAG node dataclass
 # --------------------------------------------------------------------------- #
+# Max reframes per parent before escalating to grandparent.
+MAX_REFRAMES = 3
+
+# Terminal statuses that halt processing of a node.
+TERMINAL_STATUSES = {"VERIFIED", "FALSIFIED", "ABANDONED"}
+
+
 @dataclass
 class DAGNode:
     id: str
     track: int                      # 1..5
     lemma_name: str
     statement: str                  # Lean source text (with `sorry` stubs)
-    status: str                     # PENDING | EMPIRICAL_CHECK | IN_PROGRESS | NEEDS_SPLIT | VERIFIED | FALSIFIED
+    status: str                     # PENDING | EMPIRICAL_CHECK | IN_PROGRESS | NEEDS_SPLIT | VERIFIED | FALSIFIED | ABANDONED | SPLIT_COMPLETE
     retry_count: int = 0
     split_depth: int = 0
     repair_attempts: int = 0
@@ -121,6 +128,9 @@ class DAGNode:
     lineage: List[str] = field(default_factory=list)  # ancestor ids
     created_at: float = field(default_factory=time.time)
     updated_at: float = field(default_factory=time.time)
+    # Autonomous backtrack & reframe fields.
+    failed_strategies: List[dict] = field(default_factory=list)  # [{statement, error_trace, depth}]
+    reframe_count: int = 0
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -131,6 +141,8 @@ class DAGNode:
         d.setdefault("proof_tier", "PRA_ELEMENTARY")
         d.setdefault("antihydra_transferable", False)
         d.setdefault("lineage", [])
+        d.setdefault("failed_strategies", [])
+        d.setdefault("reframe_count", 0)
         return DAGNode(**d)
 
 
@@ -721,10 +733,84 @@ def architect_split(node: DAGNode, dag: Dict[str, DAGNode]) -> Optional[List[DAG
     Returns the new child nodes (or None if outage).
     """
     if node.split_depth >= MAX_SPLIT_DEPTH:
-        logger.warning("Node %s at max split depth %d; marking needs split (manual).",
+        # Autonomous backtrack & reframe: instead of halting for human triage,
+        # mark this leaf ABANDONED, record the failed strategy on its parent,
+        # and either re-queue the parent (reframe) or escalate to grandparent.
+        logger.warning("Node %s at max split depth %d; initiating autonomous backtrack.",
                        node.id, MAX_SPLIT_DEPTH)
-        node.status = "NEEDS_SPLIT"
-        node.updated_at = time.time()
+
+        # Record the failed strategy on the parent node.
+        parent_id = node.parent
+        parent = dag.get(parent_id) if parent_id else None
+        if parent is not None:
+            # Append a compact summary of the failed sub-lemma.
+            failed_entry = {
+                "lemma_name": node.lemma_name,
+                "statement": node.statement[:500],
+                "depth": node.split_depth,
+                "repair_attempts": node.repair_attempts,
+                "reason": "max_split_depth_exhausted",
+            }
+            parent.failed_strategies.append(failed_entry)
+            parent.reframe_count += 1
+            parent.updated_at = time.time()
+            logger.info("Recorded failed strategy on parent %s (%s); reframe_count=%d/%d",
+                        parent_id, parent.lemma_name, parent.reframe_count, MAX_REFRAMES)
+
+            # Mark this leaf ABANDONED.
+            node.status = "ABANDONED"
+            node.updated_at = time.time()
+
+            if parent.reframe_count <= MAX_REFRAMES:
+                # Reset parent to PENDING so the Architect re-decomposes it,
+                # using failed_strategies as negative constraints.
+                parent.status = "PENDING"
+                parent.children = []
+                parent.split_depth = 0
+                parent.updated_at = time.time()
+                logger.info("Re-queued parent %s for re-decomposition (reframe %d/%d)",
+                            parent_id, parent.reframe_count, MAX_REFRAMES)
+            else:
+                # Parent exhausted reframes: escalate backtrack one level higher.
+                grandparent_id = parent.parent
+                grandparent = dag.get(grandparent_id) if grandparent_id else None
+                if grandparent is not None:
+                    # Record parent's failure on grandparent.
+                    gp_entry = {
+                        "lemma_name": parent.lemma_name,
+                        "statement": parent.statement[:500],
+                        "depth": parent.split_depth,
+                        "repair_attempts": parent.repair_attempts,
+                        "reason": "max_reframes_exhausted",
+                    }
+                    grandparent.failed_strategies.append(gp_entry)
+                    grandparent.reframe_count += 1
+                    grandparent.updated_at = time.time()
+                    logger.info("Escalated backtrack to grandparent %s (%s); reframe_count=%d/%d",
+                                grandparent_id, grandparent.lemma_name,
+                                grandparent.reframe_count, MAX_REFRAMES)
+
+                    if grandparent.reframe_count <= MAX_REFRAMES:
+                        grandparent.status = "PENDING"
+                        grandparent.children = []
+                        grandparent.split_depth = 0
+                        grandparent.updated_at = time.time()
+                        logger.info("Re-queued grandparent %s for re-decomposition (reframe %d/%d)",
+                                    grandparent_id, grandparent.reframe_count, MAX_REFRAMES)
+                    else:
+                        # Grandparent also exhausted: mark parent ABANDONED.
+                        parent.status = "ABANDONED"
+                        parent.updated_at = time.time()
+                        logger.warning("Grandparent %s exhausted reframes; marking parent %s ABANDONED",
+                                       grandparent_id, parent_id)
+                else:
+                    # No grandparent: mark parent ABANDONED.
+                    parent.status = "ABANDONED"
+                    parent.updated_at = time.time()
+                    logger.warning("No grandparent for %s; marking parent %s ABANDONED",
+                                   parent_id, parent_id)
+
+        # Mark this leaf ABANDONED (already done above).
         return None
 
     prompt = (
@@ -735,6 +821,22 @@ def architect_split(node: DAGNode, dag: Dict[str, DAGNode]) -> Optional[List[DAG
         "Either (a) repair the Lean statement so the 30B worker can discharge it, "
         "or (b) bisect into 2-3 smaller isolated leaf lemmas with exact type "
         "signatures and `sorry` stubs.\n"
+    )
+    # Append failed-strategies as negative constraints when re-decomposing.
+    if node.failed_strategies:
+        prompt += (
+            "\nPREVIOUSLY FAILED DECOMPOSITIONS (do not repeat these):\n"
+        )
+        for fs in node.failed_strategies:
+            prompt += (
+                f"  - {fs['lemma_name']}: {fs['statement'][:200]} "
+                f"(depth={fs['depth']}, reason={fs['reason']})\n"
+            )
+        prompt += (
+            "Synthesize an alternative intermediate invariant or helper lemma split "
+            "that avoids these failed patterns.\n"
+        )
+    prompt += (
         "Return PURE Lean 4 code only. Each leaf lemma must be self-contained "
         "(import Mathlib) and bounded for pure tactics.\n"
     )
@@ -827,7 +929,7 @@ def audit_axioms(lean_file: Path) -> tuple[bool, str]:
 # --------------------------------------------------------------------------- #
 def process_node(node: DAGNode, dag: Dict[str, DAGNode]) -> None:
     """Run one node through the full pipeline: gate -> lean -> verify/repair/escalate."""
-    if node.status in ("VERIFIED", "FALSIFIED"):
+    if node.status in TERMINAL_STATUSES:
         return
 
     # Skip if not ready (parent not yet verified or split-complete) — children await parent.

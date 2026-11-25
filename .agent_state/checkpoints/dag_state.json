@@ -1,10 +1,91 @@
 {
-  "n_055c283e020d": {
+  "n_001c28fba386": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_39e7ac4fd470"
+    ],
+    "counterexample": null,
+    "created_at": 1795590815.9349926,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_001c28fba386",
+    "lemma_name": "collatz_eventually_smaller",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_bdb572a5bfaa",
+      "n_6851400e41dd"
+    ],
+    "parent": "n_6851400e41dd",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 4,
+    "statement": "theorem collatz_eventually_smaller (n : \u2115) (hn : 1 < n) : \u2203 k : \u2115, Collatz.iterate k n < n := by sorry",
+    "status": "SPLIT_COMPLETE",
+    "track": 6,
+    "updated_at": 1795592600.5359075,
+    "verified_path": null
+  },
+  "n_032b8a3e6d15": {
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
+    "created_at": 1795600740.6920643,
+    "empirical_passed": true,
+    "failed_strategies": [
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd (n : \u2115) (h : n % 2 = 1) : collatz n = 3 * n + 1 := by sorry"
+      },
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd (n : \u2115) (h : n % 2 = 1) : collatz n = 3 * n + 1 := by sorry"
+      },
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd (n : \u2115) (h : n % 2 = 1) : collatz n = 3 * n + 1 := by sorry"
+      }
+    ],
+    "id": "n_032b8a3e6d15",
+    "lemma_name": "collatz_two",
+    "lineage": [
+      "frontier_synthesis",
+      "n_ac9ac49d0b5e",
+      "n_0e178dbaf2f0"
+    ],
+    "parent": "n_0e178dbaf2f0",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 3,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem collatz_two : \u2203 k : \u2115, Function.iterate f k 2 = 1 := by sorry",
+    "status": "EMPIRICAL_CHECK",
+    "track": 6,
+    "updated_at": 1795622243.0898185,
+    "verified_path": null
+  },
+  "n_055c283e020d": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_ca15ce6fdbf9",
+      "n_ca15ce6fdbf9"
+    ],
+    "counterexample": null,
     "created_at": 1795584428.0700479,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_055c283e020d",
     "lemma_name": "collatz_odd_step",
     "lineage": [
@@ -14,13 +95,14 @@
     ],
     "parent": "n_0e178dbaf2f0",
     "proof_tier": "EPSILON_0_ORDINAL",
-    "repair_attempts": 0,
+    "reframe_count": 0,
+    "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 3,
+    "split_depth": 4,
     "statement": "theorem collatz_odd_step (n : \u2115) (h : n % 2 = 1) : Collatz n = (3 * n + 1) / 2 := by sorry",
-    "status": "IN_PROGRESS",
+    "status": "SPLIT_COMPLETE",
     "track": 6,
-    "updated_at": 1795585035.018601,
+    "updated_at": 1795587789.366482,
     "verified_path": null
   },
   "n_05fbac22f465": {
@@ -29,6 +111,7 @@
     "counterexample": null,
     "created_at": 1795546996.7132003,
     "empirical_passed": false,
+    "failed_strategies": [],
     "id": "n_05fbac22f465",
     "lemma_name": "collatzStep_even_decrease",
     "lineage": [
@@ -36,6 +119,7 @@
     ],
     "parent": null,
     "proof_tier": "PRA_ELEMENTARY",
+    "reframe_count": 0,
     "repair_attempts": 0,
     "retry_count": 0,
     "split_depth": 0,
@@ -51,6 +135,7 @@
     "counterexample": null,
     "created_at": 1795546996.7132297,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_0e096f26bc3c",
     "lemma_name": "root_conjecture",
     "lineage": [
@@ -58,6 +143,7 @@
     ],
     "parent": null,
     "proof_tier": "PA_INDUCTION",
+    "reframe_count": 0,
     "repair_attempts": 1,
     "retry_count": 0,
     "split_depth": 0,
@@ -70,27 +156,58 @@
   "n_0e178dbaf2f0": {
     "antihydra_transferable": false,
     "children": [
-      "n_055c283e020d",
-      "n_055c283e020d"
+      "n_6c8ecca9b8da",
+      "n_032b8a3e6d15"
     ],
     "counterexample": null,
-    "created_at": 1795582676.9635377,
+    "created_at": 1795592169.3872726,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_0e178dbaf2f0",
     "lemma_name": "collatz_odd",
     "lineage": [
       "frontier_synthesis",
-      "n_b7524a38ae18"
+      "n_ac9ac49d0b5e"
     ],
-    "parent": "n_b7524a38ae18",
+    "parent": "n_ac9ac49d0b5e",
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 8,
     "retry_count": 0,
     "split_depth": 3,
-    "statement": "theorem collatz_odd {n : \u2115} (h : n % 2 = 1) : Collatz n = 3 * n + 1 := by sorry",
+    "statement": "theorem collatz_odd (n : \u2115) (h : n % 2 = 1) : Collatz n = (3 * n + 1) / 2 := by sorry",
     "status": "SPLIT_COMPLETE",
     "track": 6,
-    "updated_at": 1795584428.0700798,
+    "updated_at": 1795600740.6921854,
+    "verified_path": null
+  },
+  "n_0fe71dc9a651": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795594310.9094381,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_0fe71dc9a651",
+    "lemma_name": "collatz_eventually_below",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_bdb572a5bfaa",
+      "n_6851400e41dd",
+      "n_001c28fba386",
+      "n_39e7ac4fd470"
+    ],
+    "parent": "n_39e7ac4fd470",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_eventually_below (n : \u2115) (hn : 0 < n) : \u2203 k, Collatz.iterate k n < n := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.6901498,
     "verified_path": null
   },
   "n_11d68b0b1c62": {
@@ -99,6 +216,7 @@
     "counterexample": null,
     "created_at": 1795572628.1359718,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_11d68b0b1c62",
     "lemma_name": "statement",
     "lineage": [
@@ -106,6 +224,7 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 2,
     "retry_count": 0,
     "split_depth": 0,
@@ -121,6 +240,7 @@
     "counterexample": null,
     "created_at": 1795564269.9950383,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_1b9dafbc5123",
     "lemma_name": "CutCardinalityMode_def",
     "lineage": [
@@ -129,6 +249,7 @@
     ],
     "parent": "n_f91e68dbf92d",
     "proof_tier": "PRA_ELEMENTARY",
+    "reframe_count": 0,
     "repair_attempts": 0,
     "retry_count": 0,
     "split_depth": 0,
@@ -144,6 +265,7 @@
     "counterexample": null,
     "created_at": 1795546996.713224,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_1f4bcf1b970a",
     "lemma_name": "root_conjecture",
     "lineage": [
@@ -151,6 +273,7 @@
     ],
     "parent": null,
     "proof_tier": "PA_INDUCTION",
+    "reframe_count": 0,
     "repair_attempts": 2,
     "retry_count": 0,
     "split_depth": 0,
@@ -160,12 +283,42 @@
     "updated_at": 1795547092.923867,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_1/root_conjecture_n_1f4bcf1b970a.lean"
   },
+  "n_2082669ff3aa": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593944.947009,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_2082669ff3aa",
+    "lemma_name": "collatz_seq_def_odd",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_seq_def_odd (n : \u2115) (h : 0 < n) : Odd n \u2192 collatz_seq n 1 = 3 * n + 1 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.6952796,
+    "verified_path": null
+  },
   "n_21795d3419e7": {
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
     "created_at": 1795564269.9950383,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_21795d3419e7",
     "lemma_name": "IntermediateCutElem_def",
     "lineage": [
@@ -174,6 +327,7 @@
     ],
     "parent": "n_f91e68dbf92d",
     "proof_tier": "PRA_ELEMENTARY",
+    "reframe_count": 0,
     "repair_attempts": 0,
     "retry_count": 0,
     "split_depth": 0,
@@ -183,12 +337,170 @@
     "updated_at": 1795564535.087253,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/IntermediateCutElem_def_n_21795d3419e7.lean"
   },
+  "n_223000b914ed": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593944.9469104,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_223000b914ed",
+    "lemma_name": "collatz_main",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_main : \u2200 n : \u2115, 0 < n \u2192 \u2203 k : \u2115, collatz_seq n k < n := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.699276,
+    "verified_path": null
+  },
+  "n_2b54bc9f1309": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593944.9468608,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_2b54bc9f1309",
+    "lemma_name": "collatz_case_2",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_case_2 : \u2200 n : \u2115, 1 < n \u2192 \u2203 k : \u2115, collatz_seq n k < n := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.7060428,
+    "verified_path": null
+  },
+  "n_30eb67c4d6bb": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_34362b44ffbb"
+    ],
+    "counterexample": null,
+    "created_at": 1795598034.273551,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_30eb67c4d6bb",
+    "lemma_name": "collatz_eventually_decreases",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_bdb572a5bfaa",
+      "n_7da7ef528c0e"
+    ],
+    "parent": "n_7da7ef528c0e",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 4,
+    "statement": "theorem collatz_eventually_decreases (n : \u2115) (h : n \u2260 0) : Function.iterate Collatz n n < n := by sorry",
+    "status": "SPLIT_COMPLETE",
+    "track": 6,
+    "updated_at": 1795599844.5396197,
+    "verified_path": null
+  },
+  "n_34362b44ffbb": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795604251.6934478,
+    "empirical_passed": true,
+    "failed_strategies": [
+      {
+        "depth": 5,
+        "lemma_name": "collatz_eventually_smaller",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_eventually_smaller (n : \u2115) (h : n \u2265 2) : \u2203 k : \u2115, Collatz.iterate k n < n := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_n2_smaller",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_n2_smaller : \u2203 k : \u2115, Collatz.iterate k 2 < 2 := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_n3_smaller",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_n3_smaller : \u2203 k : \u2115, Collatz.iterate k 3 < 3 := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_odd_step_ineq",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_step_ineq (n : \u2115) (h : n % 2 = 1) : n < 3 * n + 1 := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_odd_step_parity",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_step_parity (n : \u2115) (h : n % 2 = 1) : (3 * n + 1) % 2 = 0 := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_n1_no_smaller",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_n1_no_smaller : \u2200 k : \u2115, Collatz.iterate k 1 \u2265 1 := by sorry"
+      }
+    ],
+    "id": "n_34362b44ffbb",
+    "lemma_name": "collatz_odd",
+    "lineage": [
+      "frontier_synthesis",
+      "n_ac9ac49d0b5e",
+      "n_0e178dbaf2f0",
+      "n_032b8a3e6d15"
+    ],
+    "parent": "n_032b8a3e6d15",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 6,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem collatz_odd (n : \u2115) (h : n % 2 = 1) : collatz n = 3 * n + 1 := by sorry",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795622170.9039667,
+    "verified_path": null
+  },
   "n_3588acb64909": {
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
     "created_at": 1795546996.713185,
     "empirical_passed": false,
+    "failed_strategies": [],
     "id": "n_3588acb64909",
     "lemma_name": "collatzStep_pos",
     "lineage": [
@@ -196,6 +508,7 @@
     ],
     "parent": null,
     "proof_tier": "PRA_ELEMENTARY",
+    "reframe_count": 0,
     "repair_attempts": 0,
     "retry_count": 0,
     "split_depth": 0,
@@ -205,12 +518,176 @@
     "updated_at": 1795546996.7131863,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/basic_collatz.lean"
   },
+  "n_373c31097c00": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795590453.3916667,
+    "empirical_passed": true,
+    "failed_strategies": [
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd_step",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_step {n : \u2115} (h : n % 2 = 1) : collatz n = (3 * n + 1) / 2 := by sorry"
+      },
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd_step",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_step {n : \u2115} (h : n % 2 = 1) : collatz n = (3 * n + 1) / 2 := by sorry"
+      },
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd_step",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_step {n : \u2115} (h : n % 2 = 1) : collatz n = (3 * n + 1) / 2 := by sorry"
+      },
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd_step",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_step {n : \u2115} (h : n % 2 = 1) : collatz n = (3 * n + 1) / 2 := by sorry"
+      },
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd_step",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_step {n : \u2115} (h : n % 2 = 1) : collatz n = (3 * n + 1) / 2 := by sorry"
+      },
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd_step",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_step {n : \u2115} (h : n % 2 = 1) : collatz n = (3 * n + 1) / 2 := by sorry"
+      },
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd_step",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_step {n : \u2115} (h : n % 2 = 1) : collatz n = (3 * n + 1) / 2 := by sorry"
+      },
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd_step",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_step {n : \u2115} (h : n % 2 = 1) : collatz n = (3 * n + 1) / 2 := by sorry"
+      },
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd_step",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_step {n : \u2115} (h : n % 2 = 1) : collatz n = (3 * n + 1) / 2 := by sorry"
+      },
+      {
+        "depth": 0,
+        "lemma_name": "collatz_odd_step",
+        "reason": "max_reframes_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_step {n : \u2115} (h : n % 2 = 1) : collatz n = (3 * n + 1) / 2 := by sorry"
+      }
+    ],
+    "id": "n_373c31097c00",
+    "lemma_name": "collatz_odd",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f"
+    ],
+    "parent": "n_64c132602a4f",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 10,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem collatz_odd (n : \u2115) (h : n % 2 = 1) : collatz n = 3 * n + 1 := by sorry",
+    "status": "EMPIRICAL_CHECK",
+    "track": 6,
+    "updated_at": 1795622192.6914146,
+    "verified_path": null
+  },
+  "n_39e7ac4fd470": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795592600.535898,
+    "empirical_passed": true,
+    "failed_strategies": [
+      {
+        "depth": 5,
+        "lemma_name": "collatz_eventually_below",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_eventually_below (n : \u2115) (hn : 0 < n) : \u2203 k, Collatz.iterate k n < n := by sorry"
+      }
+    ],
+    "id": "n_39e7ac4fd470",
+    "lemma_name": "collatz_odd_eq",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_bdb572a5bfaa",
+      "n_6851400e41dd",
+      "n_001c28fba386"
+    ],
+    "parent": "n_001c28fba386",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 1,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem collatz_odd_eq (n : \u2115) (h : n % 2 = 1) : Collatz n = 3 * n + 1 := by sorry",
+    "status": "EMPIRICAL_CHECK",
+    "track": 6,
+    "updated_at": 1795622209.6179721,
+    "verified_path": null
+  },
+  "n_3d7a060e4f62": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795602492.3769355,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_3d7a060e4f62",
+    "lemma_name": "collatz_odd_eq",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_c5b2a7f95046",
+      "n_71bdc58a50e8",
+      "n_30eb67c4d6bb",
+      "n_ca15ce6fdbf9"
+    ],
+    "parent": "n_ca15ce6fdbf9",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_odd_eq (n : \u2115) (h : n % 2 = 1) : Collatz.collatz n = 3 * n + 1 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.7103586,
+    "verified_path": null
+  },
   "n_4207c8fb239a": {
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
     "created_at": 1795570031.9694376,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_4207c8fb239a",
     "lemma_name": "padicValNat_two_3n_plus_1_pos",
     "lineage": [
@@ -218,6 +695,7 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 8,
     "retry_count": 0,
     "split_depth": 1,
@@ -233,6 +711,7 @@
     "counterexample": null,
     "created_at": 1795564269.9950383,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_42d8f26a6710",
     "lemma_name": "FractalCylinderDim_def",
     "lineage": [
@@ -241,6 +720,7 @@
     ],
     "parent": "n_f91e68dbf92d",
     "proof_tier": "PRA_ELEMENTARY",
+    "reframe_count": 0,
     "repair_attempts": 0,
     "retry_count": 0,
     "split_depth": 0,
@@ -256,6 +736,7 @@
     "counterexample": null,
     "created_at": 1795546996.7132344,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_4b76f4ca8bce",
     "lemma_name": "root_conjecture",
     "lineage": [
@@ -263,6 +744,7 @@
     ],
     "parent": null,
     "proof_tier": "PA_INDUCTION",
+    "reframe_count": 0,
     "repair_attempts": 1,
     "retry_count": 0,
     "split_depth": 0,
@@ -278,6 +760,7 @@
     "counterexample": null,
     "created_at": 1795571497.7464616,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_4bbe87f97c03",
     "lemma_name": "statements",
     "lineage": [
@@ -285,6 +768,7 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 1,
     "retry_count": 0,
     "split_depth": 0,
@@ -294,12 +778,100 @@
     "updated_at": 1795571517.1805952,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/statements_n_4bbe87f97c03.lean"
   },
-  "n_64c132602a4f": {
+  "n_4e0acc3d799d": {
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
+    "created_at": 1795593944.946877,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_4e0acc3d799d",
+    "lemma_name": "collatz_base_case",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_base_case : \u2203 k : \u2115, collatz_seq 1 k < 1 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.7138116,
+    "verified_path": null
+  },
+  "n_4f3512f9cf13": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795605940.537201,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_4f3512f9cf13",
+    "lemma_name": "collatz_eventually_smaller",
+    "lineage": [
+      "frontier_synthesis",
+      "n_ac9ac49d0b5e",
+      "n_0e178dbaf2f0",
+      "n_032b8a3e6d15",
+      "n_34362b44ffbb"
+    ],
+    "parent": "n_34362b44ffbb",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_eventually_smaller (n : \u2115) (h : n \u2265 2) : \u2203 k : \u2115, Collatz.iterate k n < n := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.7211914,
+    "verified_path": null
+  },
+  "n_58bbb7d38334": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795605165.5904622,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_58bbb7d38334",
+    "lemma_name": "collatz_odd",
+    "lineage": [
+      "frontier_synthesis",
+      "n_ac9ac49d0b5e",
+      "n_0e178dbaf2f0",
+      "n_6c8ecca9b8da",
+      "n_e448d11285d4"
+    ],
+    "parent": "n_e448d11285d4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_odd (n : \u2115) (h : n % 2 = 1) : collatz n = 3 * n + 1 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.7269802,
+    "verified_path": null
+  },
+  "n_64c132602a4f": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_373c31097c00"
+    ],
+    "counterexample": null,
     "created_at": 1795584731.7879379,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_64c132602a4f",
     "lemma_name": "collatz_odd_step",
     "lineage": [
@@ -309,13 +881,129 @@
     ],
     "parent": "n_eb5ccf86b8ea",
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 2,
+    "split_depth": 3,
     "statement": "theorem collatz_odd_step (n : \u2115) (h : n % 2 = 1) : Collatz n = 3 * n + 1 \u2227 Collatz n > n \u2227 Even (Collatz n) := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "SPLIT_COMPLETE",
     "track": 6,
-    "updated_at": 1795585017.87479,
+    "updated_at": 1795590453.3916774,
+    "verified_path": null
+  },
+  "n_67f9d0e81049": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_34362b44ffbb"
+    ],
+    "counterexample": null,
+    "created_at": 1795598034.2736197,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_67f9d0e81049",
+    "lemma_name": "collatz_even_decreases",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_bdb572a5bfaa",
+      "n_7da7ef528c0e"
+    ],
+    "parent": "n_7da7ef528c0e",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 4,
+    "statement": "theorem collatz_even_decreases (n : \u2115) (h : n \u2260 0) (h\u2082 : n % 2 = 0) : Collatz n < n := by sorry",
+    "status": "SPLIT_COMPLETE",
+    "track": 6,
+    "updated_at": 1795598923.4550667,
+    "verified_path": null
+  },
+  "n_6851400e41dd": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_001c28fba386",
+      "n_001c28fba386"
+    ],
+    "counterexample": null,
+    "created_at": 1795585672.1649554,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_6851400e41dd",
+    "lemma_name": "collatz_one_mod_four_drops",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_bdb572a5bfaa"
+    ],
+    "parent": "n_bdb572a5bfaa",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 3,
+    "statement": "theorem collatz_one_mod_four_drops {n : \u2115} (h : n \u2260 0) (h' : n \u2260 1) (h_mod : n % 4 = 1) : \u2203 k, Collatz.iterate k n < n := by sorry",
+    "status": "SPLIT_COMPLETE",
+    "track": 6,
+    "updated_at": 1795590815.9350004,
+    "verified_path": null
+  },
+  "n_6c8ecca9b8da": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_e448d11285d4"
+    ],
+    "counterexample": null,
+    "created_at": 1795600740.6920357,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_6c8ecca9b8da",
+    "lemma_name": "collatz_base_case",
+    "lineage": [
+      "frontier_synthesis",
+      "n_ac9ac49d0b5e",
+      "n_0e178dbaf2f0"
+    ],
+    "parent": "n_0e178dbaf2f0",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 4,
+    "statement": "theorem collatz_base_case : \u2203 k : \u2115, Function.iterate f k 1 = 1 := by sorry",
+    "status": "SPLIT_COMPLETE",
+    "track": 6,
+    "updated_at": 1795603653.7352033,
+    "verified_path": null
+  },
+  "n_6d127bfa32fc": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593944.947024,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_6d127bfa32fc",
+    "lemma_name": "collatz_main_lemma",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_main_lemma : \u2200 n : \u2115, 0 < n \u2192 \u2203 k : \u2115, collatz_seq n k < n := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.7319343,
     "verified_path": null
   },
   "n_6da7f42c054e": {
@@ -324,6 +1012,7 @@
     "counterexample": null,
     "created_at": 1795568862.9829872,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_6da7f42c054e",
     "lemma_name": "frontier_goodstein_cnf_descent",
     "lineage": [
@@ -331,6 +1020,7 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 2,
     "retry_count": 0,
     "split_depth": 0,
@@ -340,12 +1030,42 @@
     "updated_at": 1795569014.3221455,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/frontier_goodstein_cnf_descent_n_6da7f42c054e.lean"
   },
+  "n_71bdc58a50e8": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_30eb67c4d6bb",
+      "n_30eb67c4d6bb"
+    ],
+    "counterexample": null,
+    "created_at": 1795585765.6934695,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_71bdc58a50e8",
+    "lemma_name": "collatz_odd_lt",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_c5b2a7f95046"
+    ],
+    "parent": "n_c5b2a7f95046",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 3,
+    "statement": "theorem collatz_odd_lt (n : \u2115) (h : n % 2 = 1) : Collatz.collatz n < 3 * n + 1 := by sorry",
+    "status": "SPLIT_COMPLETE",
+    "track": 6,
+    "updated_at": 1795588297.8415165,
+    "verified_path": null
+  },
   "n_7998108dce0f": {
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
     "created_at": 1795564269.9950383,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_7998108dce0f",
     "lemma_name": "cut_crossing_obstruction",
     "lineage": [
@@ -354,6 +1074,7 @@
     ],
     "parent": "n_f91e68dbf92d",
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 0,
     "retry_count": 0,
     "split_depth": 0,
@@ -369,6 +1090,7 @@
     "counterexample": null,
     "created_at": 1795546996.7132437,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_7a3cbbd2c429",
     "lemma_name": "root_conjecture",
     "lineage": [
@@ -376,6 +1098,7 @@
     ],
     "parent": null,
     "proof_tier": "PA_INDUCTION",
+    "reframe_count": 0,
     "repair_attempts": 3,
     "retry_count": 0,
     "split_depth": 0,
@@ -385,12 +1108,165 @@
     "updated_at": 1795547059.7989004,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/root_conjecture_n_7a3cbbd2c429.lean"
   },
-  "n_7e7f21af6199": {
+  "n_7da7ef528c0e": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_30eb67c4d6bb",
+      "n_67f9d0e81049"
+    ],
+    "counterexample": null,
+    "created_at": 1795585672.1652093,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_7da7ef528c0e",
+    "lemma_name": "collatz_eventually_drops",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_bdb572a5bfaa"
+    ],
+    "parent": "n_bdb572a5bfaa",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 3,
+    "statement": "theorem collatz_eventually_drops (n : \u2115) (h\u2081 : n \u2260 0) (h\u2082 : n \u2260 1) : \u2203 k, Collatz.iterate k n < n := by sorry",
+    "status": "SPLIT_COMPLETE",
+    "track": 6,
+    "updated_at": 1795598034.2736385,
+    "verified_path": null
+  },
+  "n_7e3acd6c47a4": {
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
+    "created_at": 1795592390.0183015,
+    "empirical_passed": true,
+    "failed_strategies": [
+      {
+        "depth": 5,
+        "lemma_name": "collatz_seq_def_odd",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_seq_def_odd (n : \u2115) (h : 0 < n) : Odd n \u2192 collatz_seq n 1 = 3 * n + 1 := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_main",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_main : \u2200 n : \u2115, 0 < n \u2192 \u2203 k : \u2115, collatz_seq n k < n := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_case_2",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_case_2 : \u2200 n : \u2115, 1 < n \u2192 \u2203 k : \u2115, collatz_seq n k < n := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_base_case",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_base_case : \u2203 k : \u2115, collatz_seq 1 k < 1 := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_main_lemma",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_main_lemma : \u2200 n : \u2115, 0 < n \u2192 \u2203 k : \u2115, collatz_seq n k < n := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_inductive_step",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_inductive_step : \u2200 n : \u2115, 1 < n \u2192 (\u2200 m : \u2115, 1 < m \u2192 m < n \u2192 \u2203 k : \u2115, collatz_seq m k < m) \u2192 \u2203 k : \u2115, collatz_seq n k < n := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_seq_even",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_seq_even (n : \u2115) (h : 0 < n) (k : \u2115) : Even (collatz_seq n k) \u2192 collatz_seq n (k + 1) = collatz_seq n k / 2 := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_seq_pos",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_seq_pos (n : \u2115) (h : 0 < n) (k : \u2115) : 0 < collatz_seq n k := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_seq_decreases_for_even",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_seq_decreases_for_even (n : \u2115) (h : 0 < n) : Even n \u2192 collatz_seq n 1 < n := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_case_1",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_case_1 : \u2203 k : \u2115, collatz_seq 1 k < 1 := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_eventually_decreases",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_eventually_decreases (n : \u2115) (h : 1 < n) : \u2203 k : \u2115, collatz_seq n k < n := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_seq_odd",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_seq_odd (n : \u2115) (h : 0 < n) (k : \u2115) : Odd (collatz_seq n k) \u2192 collatz_seq n (k + 1) = 3 * collatz_seq n k + 1 := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_seq_def_even",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_seq_def_even (n : \u2115) (h : 0 < n) : Even n \u2192 collatz_seq n 1 = n / 2 := by sorry"
+      }
+    ],
+    "id": "n_7e3acd6c47a4",
+    "lemma_name": "collatz_odd_step",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00"
+    ],
+    "parent": "n_373c31097c00",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 13,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem collatz_odd_step {n : \u2115} (h : n % 2 = 1) : collatz n = (3 * n + 1) / 2 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622170.924517,
+    "verified_path": null
+  },
+  "n_7e7f21af6199": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_0e178dbaf2f0",
+      "n_0e178dbaf2f0"
+    ],
+    "counterexample": null,
     "created_at": 1795573169.0287573,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_7e7f21af6199",
     "lemma_name": "cut_crossing_obstruction_well_founded",
     "lineage": [
@@ -398,21 +1274,25 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 1,
+    "split_depth": 2,
     "statement": "theorem cut_crossing_obstruction_well_founded : WellFounded (\u00b7 < \u00b7 : Ordinal \u2192 Ordinal \u2192 Prop) := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "SPLIT_COMPLETE",
     "track": 6,
-    "updated_at": 1795584489.6281426,
+    "updated_at": 1795585402.817629,
     "verified_path": null
   },
   "n_7ed3029bda9f": {
     "antihydra_transferable": false,
-    "children": [],
+    "children": [
+      "n_0e178dbaf2f0"
+    ],
     "counterexample": null,
     "created_at": 1795573169.0287309,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_7ed3029bda9f",
     "lemma_name": "padicValNat_three_mul_add_one_eq_one",
     "lineage": [
@@ -420,13 +1300,14 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 1,
+    "split_depth": 2,
     "statement": "theorem padicValNat_three_mul_add_one_eq_one {n : \u2115} (h : n % 4 = 3) : padicValNat 2 (3 * n + 1) = 1 := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "SPLIT_COMPLETE",
     "track": 6,
-    "updated_at": 1795584532.9188454,
+    "updated_at": 1795590349.154403,
     "verified_path": null
   },
   "n_7f0b6c022639": {
@@ -435,6 +1316,7 @@
     "counterexample": null,
     "created_at": 1795569858.6974986,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_7f0b6c022639",
     "lemma_name": "consecutive_nu2_one_bound",
     "lineage": [
@@ -442,6 +1324,7 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 1,
     "retry_count": 0,
     "split_depth": 0,
@@ -457,6 +1340,7 @@
     "counterexample": null,
     "created_at": 1795546996.7132113,
     "empirical_passed": false,
+    "failed_strategies": [],
     "id": "n_80fb3f1c156e",
     "lemma_name": "collatzStep_one",
     "lineage": [
@@ -464,6 +1348,7 @@
     ],
     "parent": null,
     "proof_tier": "PRA_ELEMENTARY",
+    "reframe_count": 0,
     "repair_attempts": 0,
     "retry_count": 0,
     "split_depth": 0,
@@ -479,6 +1364,7 @@
     "counterexample": null,
     "created_at": 1795572018.637573,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_88b2053ff587",
     "lemma_name": "signatures",
     "lineage": [
@@ -486,6 +1372,7 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 3,
     "retry_count": 0,
     "split_depth": 0,
@@ -495,12 +1382,244 @@
     "updated_at": 1795572105.4545336,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/signatures_n_88b2053ff587.lean"
   },
-  "n_ac9ac49d0b5e": {
+  "n_8e90fdf1a169": {
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
+    "created_at": 1795605940.53743,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_8e90fdf1a169",
+    "lemma_name": "collatz_n2_smaller",
+    "lineage": [
+      "frontier_synthesis",
+      "n_ac9ac49d0b5e",
+      "n_0e178dbaf2f0",
+      "n_032b8a3e6d15",
+      "n_34362b44ffbb"
+    ],
+    "parent": "n_34362b44ffbb",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_n2_smaller : \u2203 k : \u2115, Collatz.iterate k 2 < 2 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.7373142,
+    "verified_path": null
+  },
+  "n_93ce1c0cb91f": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593944.9468956,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_93ce1c0cb91f",
+    "lemma_name": "collatz_inductive_step",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_inductive_step : \u2200 n : \u2115, 1 < n \u2192 (\u2200 m : \u2115, 1 < m \u2192 m < n \u2192 \u2203 k : \u2115, collatz_seq m k < m) \u2192 \u2203 k : \u2115, collatz_seq n k < n := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.7435837,
+    "verified_path": null
+  },
+  "n_998d6470eda4": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593944.946788,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_998d6470eda4",
+    "lemma_name": "collatz_seq_even",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_seq_even (n : \u2115) (h : 0 < n) (k : \u2115) : Even (collatz_seq n k) \u2192 collatz_seq n (k + 1) = collatz_seq n k / 2 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.747329,
+    "verified_path": null
+  },
+  "n_9a25ef4e8764": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795605940.537455,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_9a25ef4e8764",
+    "lemma_name": "collatz_n3_smaller",
+    "lineage": [
+      "frontier_synthesis",
+      "n_ac9ac49d0b5e",
+      "n_0e178dbaf2f0",
+      "n_032b8a3e6d15",
+      "n_34362b44ffbb"
+    ],
+    "parent": "n_34362b44ffbb",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_n3_smaller : \u2203 k : \u2115, Collatz.iterate k 3 < 3 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.7543902,
+    "verified_path": null
+  },
+  "n_9a2b33217cb9": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593944.9470408,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_9a2b33217cb9",
+    "lemma_name": "collatz_seq_pos",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_seq_pos (n : \u2115) (h : 0 < n) (k : \u2115) : 0 < collatz_seq n k := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.759871,
+    "verified_path": null
+  },
+  "n_9a720b094df1": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593545.8648925,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_9a720b094df1",
+    "lemma_name": "collatz_odd_step_ineq",
+    "lineage": [
+      "frontier_synthesis",
+      "n_7e7f21af6199",
+      "n_0e178dbaf2f0",
+      "n_373c31097c00",
+      "n_34362b44ffbb"
+    ],
+    "parent": "n_34362b44ffbb",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_odd_step_ineq (n : \u2115) (h : n % 2 = 1) : n < 3 * n + 1 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622070.764881,
+    "verified_path": null
+  },
+  "n_a2d2027c53b6": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795592309.2296271,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_a2d2027c53b6",
+    "lemma_name": "collatz_odd_lt",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_bdb572a5bfaa",
+      "n_a9575baaede1"
+    ],
+    "parent": "n_a9575baaede1",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 3,
+    "statement": "theorem collatz_odd_lt (n : \u2115) (h : n % 2 = 1) : Collatz.collatz n < 3 * n + 1 := by sorry",
+    "status": "NEEDS_SPLIT",
+    "track": 6,
+    "updated_at": 1795622170.8809009,
+    "verified_path": null
+  },
+  "n_a9575baaede1": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_a2d2027c53b6"
+    ],
+    "counterexample": null,
+    "created_at": 1795585672.1647985,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_a9575baaede1",
+    "lemma_name": "collatz_even_drops",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_bdb572a5bfaa"
+    ],
+    "parent": "n_bdb572a5bfaa",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 3,
+    "statement": "theorem collatz_even_drops {n : \u2115} (h : n \u2260 0) (h' : n \u2260 1) (h_even : n % 2 = 0) : Collatz n < n := by sorry",
+    "status": "SPLIT_COMPLETE",
+    "track": 6,
+    "updated_at": 1795592309.2296743,
+    "verified_path": null
+  },
+  "n_ac9ac49d0b5e": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_0e178dbaf2f0",
+      "n_0e178dbaf2f0",
+      "n_0e178dbaf2f0",
+      "n_0e178dbaf2f0"
+    ],
+    "counterexample": null,
     "created_at": 1795573169.028658,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_ac9ac49d0b5e",
     "lemma_name": "carry_chain_bound",
     "lineage": [
@@ -508,13 +1627,43 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 1,
+    "split_depth": 2,
     "statement": "theorem carry_chain_bound (n : \u2115) (h : n % 2 = 1) : \u2203 (k : \u2115), k \u2264 Nat.log 2 n \u2227 (\u2200 i < k, (collatzStep^[i] n) % 2 = 1 \u2227 padicValNat 2 (3 * (collatzStep^[i] n) + 1) = 1) \u2192 False := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "SPLIT_COMPLETE",
     "track": 6,
-    "updated_at": 1795584549.4271884,
+    "updated_at": 1795592169.3872836,
+    "verified_path": null
+  },
+  "n_af75b04a40b0": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795602492.3768063,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_af75b04a40b0",
+    "lemma_name": "collatz_odd_lt",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_c5b2a7f95046",
+      "n_71bdc58a50e8",
+      "n_30eb67c4d6bb",
+      "n_ca15ce6fdbf9"
+    ],
+    "parent": "n_ca15ce6fdbf9",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_odd_lt (n : \u2115) (h : n % 2 = 1) : Collatz.collatz n < 3 * n + 1 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622170.8862824,
     "verified_path": null
   },
   "n_b7524a38ae18": {
@@ -523,6 +1672,7 @@
     "counterexample": null,
     "created_at": 1795573169.0285974,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_b7524a38ae18",
     "lemma_name": "padicValNat_three_mul_add_one",
     "lineage": [
@@ -530,6 +1680,7 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 8,
     "retry_count": 0,
     "split_depth": 2,
@@ -545,6 +1696,7 @@
     "counterexample": null,
     "created_at": 1795568862.9829872,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_b8d13789276f",
     "lemma_name": "frontier_hyperinteger_reservoir_cut",
     "lineage": [
@@ -552,6 +1704,7 @@
     ],
     "parent": null,
     "proof_tier": "HYPERINTEGER_OVERSPILL",
+    "reframe_count": 0,
     "repair_attempts": 4,
     "retry_count": 0,
     "split_depth": 0,
@@ -567,6 +1720,7 @@
     "counterexample": null,
     "created_at": 1795546996.71324,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_bcb69c8dd185",
     "lemma_name": "root_conjecture",
     "lineage": [
@@ -574,6 +1728,7 @@
     ],
     "parent": null,
     "proof_tier": "PA_INDUCTION",
+    "reframe_count": 0,
     "repair_attempts": 6,
     "retry_count": 0,
     "split_depth": 0,
@@ -583,12 +1738,47 @@
     "updated_at": 1795547261.1116524,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_4/root_conjecture_n_bcb69c8dd185.lean"
   },
-  "n_bdb572a5bfaa": {
+  "n_bd7e1db9b7cc": {
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
+    "created_at": 1795593545.8648577,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_bd7e1db9b7cc",
+    "lemma_name": "collatz_odd_step_parity",
+    "lineage": [
+      "frontier_synthesis",
+      "n_7e7f21af6199",
+      "n_0e178dbaf2f0",
+      "n_373c31097c00",
+      "n_34362b44ffbb"
+    ],
+    "parent": "n_34362b44ffbb",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_odd_step_parity (n : \u2115) (h : n % 2 = 1) : (3 * n + 1) % 2 = 0 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622170.893664,
+    "verified_path": null
+  },
+  "n_bdb572a5bfaa": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_7da7ef528c0e",
+      "n_a9575baaede1",
+      "n_6851400e41dd",
+      "n_eca4921d54ac",
+      "n_7da7ef528c0e"
+    ],
+    "counterexample": null,
     "created_at": 1795582409.0447195,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_bdb572a5bfaa",
     "lemma_name": "collatz_odd_eq",
     "lineage": [
@@ -597,21 +1787,61 @@
     ],
     "parent": "n_4207c8fb239a",
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 1,
+    "split_depth": 2,
     "statement": "theorem collatz_odd_eq (n : \u2115) (h : n % 2 = 1) : Collatz n = 3 * n + 1 := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "SPLIT_COMPLETE",
     "track": 6,
-    "updated_at": 1795584592.6541831,
+    "updated_at": 1795585672.1652396,
+    "verified_path": null
+  },
+  "n_c446d782b9bd": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593944.9469616,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_c446d782b9bd",
+    "lemma_name": "collatz_seq_decreases_for_even",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_seq_decreases_for_even (n : \u2115) (h : 0 < n) : Even n \u2192 collatz_seq n 1 < n := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622170.8993964,
     "verified_path": null
   },
   "n_c5b2a7f95046": {
     "antihydra_transferable": false,
-    "children": [],
+    "children": [
+      "n_71bdc58a50e8",
+      "n_71bdc58a50e8",
+      "n_71bdc58a50e8",
+      "n_71bdc58a50e8",
+      "n_71bdc58a50e8",
+      "n_71bdc58a50e8",
+      "n_71bdc58a50e8",
+      "n_71bdc58a50e8"
+    ],
     "counterexample": null,
     "created_at": 1795582409.0449164,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_c5b2a7f95046",
     "lemma_name": "collatz_odd_next",
     "lineage": [
@@ -620,13 +1850,14 @@
     ],
     "parent": "n_4207c8fb239a",
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 1,
+    "split_depth": 2,
     "statement": "theorem collatz_odd_next (n : \u2115) (h : n % 2 = 1) : Collatz (Collatz n) = (3 * n + 1) / 2 := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "SPLIT_COMPLETE",
     "track": 6,
-    "updated_at": 1795584651.3789265,
+    "updated_at": 1795585765.6934803,
     "verified_path": null
   },
   "n_c72e5e285419": {
@@ -635,6 +1866,7 @@
     "counterexample": null,
     "created_at": 1795572862.0434358,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_c72e5e285419",
     "lemma_name": "carry_chain_exhaustion",
     "lineage": [
@@ -642,6 +1874,7 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 1,
     "retry_count": 0,
     "split_depth": 0,
@@ -651,12 +1884,84 @@
     "updated_at": 1795572898.3506935,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/carry_chain_exhaustion_n_c72e5e285419.lean"
   },
+  "n_ca15ce6fdbf9": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795598273.2678616,
+    "empirical_passed": true,
+    "failed_strategies": [
+      {
+        "depth": 5,
+        "lemma_name": "collatz_odd_eq",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_eq (n : \u2115) (h : n % 2 = 1) : Collatz.collatz n = 3 * n + 1 := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_odd_lt",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd_lt (n : \u2115) (h : n % 2 = 1) : Collatz.collatz n < 3 * n + 1 := by sorry"
+      }
+    ],
+    "id": "n_ca15ce6fdbf9",
+    "lemma_name": "collatz_eventually_smaller",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_c5b2a7f95046",
+      "n_71bdc58a50e8",
+      "n_30eb67c4d6bb"
+    ],
+    "parent": "n_30eb67c4d6bb",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 2,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem collatz_eventually_smaller (n : \u2115) (h : n \u2260 0) : \u2203 k, Collatz.iterate k n < n := by sorry",
+    "status": "EMPIRICAL_CHECK",
+    "track": 6,
+    "updated_at": 1795622226.3424816,
+    "verified_path": null
+  },
+  "n_cd0042abc58e": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795605940.5373957,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_cd0042abc58e",
+    "lemma_name": "collatz_n1_no_smaller",
+    "lineage": [
+      "frontier_synthesis",
+      "n_ac9ac49d0b5e",
+      "n_0e178dbaf2f0",
+      "n_032b8a3e6d15",
+      "n_34362b44ffbb"
+    ],
+    "parent": "n_34362b44ffbb",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_n1_no_smaller : \u2200 k : \u2115, Collatz.iterate k 1 \u2265 1 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622170.904001,
+    "verified_path": null
+  },
   "n_cec1d98a9b78": {
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
     "created_at": 1795546996.7132068,
     "empirical_passed": false,
+    "failed_strategies": [],
     "id": "n_cec1d98a9b78",
     "lemma_name": "collatzIter_zero",
     "lineage": [
@@ -664,6 +1969,7 @@
     ],
     "parent": null,
     "proof_tier": "PRA_ELEMENTARY",
+    "reframe_count": 0,
     "repair_attempts": 0,
     "retry_count": 0,
     "split_depth": 0,
@@ -679,6 +1985,7 @@
     "counterexample": null,
     "created_at": 1795572018.6377885,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_e3f5bb808a48",
     "lemma_name": "goodstein_cnf_descent",
     "lineage": [
@@ -686,6 +1993,7 @@
     ],
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 1,
     "retry_count": 0,
     "split_depth": 0,
@@ -695,12 +2003,48 @@
     "updated_at": 1795572163.8073027,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/goodstein_cnf_descent_n_e3f5bb808a48.lean"
   },
+  "n_e448d11285d4": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795603653.7351933,
+    "empirical_passed": true,
+    "failed_strategies": [
+      {
+        "depth": 5,
+        "lemma_name": "collatz_odd",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_odd (n : \u2115) (h : n % 2 = 1) : collatz n = 3 * n + 1 := by sorry"
+      }
+    ],
+    "id": "n_e448d11285d4",
+    "lemma_name": "collatz_eventually_decreases",
+    "lineage": [
+      "frontier_synthesis",
+      "n_ac9ac49d0b5e",
+      "n_0e178dbaf2f0",
+      "n_6c8ecca9b8da"
+    ],
+    "parent": "n_6c8ecca9b8da",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 1,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem collatz_eventually_decreases (n : \u2115) (hn : 0 < n) : \u2203 k : \u2115, collatz_iterate k n < n := by sorry",
+    "status": "EMPIRICAL_CHECK",
+    "track": 6,
+    "updated_at": 1795622259.8220382,
+    "verified_path": null
+  },
   "n_e4aa5d917405": {
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
     "created_at": 1795568862.9829872,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_e4aa5d917405",
     "lemma_name": "frontier_consecutive_v2_bound",
     "lineage": [
@@ -708,6 +2052,7 @@
     ],
     "parent": null,
     "proof_tier": "PRA_ELEMENTARY",
+    "reframe_count": 0,
     "repair_attempts": 2,
     "retry_count": 0,
     "split_depth": 0,
@@ -725,6 +2070,7 @@
     "counterexample": null,
     "created_at": 1795582409.0449364,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_eb5ccf86b8ea",
     "lemma_name": "collatz_odd_lt",
     "lineage": [
@@ -733,6 +2079,7 @@
     ],
     "parent": "n_4207c8fb239a",
     "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
     "repair_attempts": 8,
     "retry_count": 0,
     "split_depth": 2,
@@ -740,6 +2087,121 @@
     "status": "SPLIT_COMPLETE",
     "track": 6,
     "updated_at": 1795584731.7879503,
+    "verified_path": null
+  },
+  "n_eca4921d54ac": {
+    "antihydra_transferable": false,
+    "children": [
+      "n_373c31097c00"
+    ],
+    "counterexample": null,
+    "created_at": 1795585672.1650884,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_eca4921d54ac",
+    "lemma_name": "collatz_three_mod_four_drops",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_bdb572a5bfaa"
+    ],
+    "parent": "n_bdb572a5bfaa",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 3,
+    "statement": "theorem collatz_three_mod_four_drops {n : \u2115} (h : n \u2260 0) (h' : n \u2260 1) (h_mod : n % 4 = 3) : \u2203 k, Collatz.iterate k n < n := by sorry",
+    "status": "SPLIT_COMPLETE",
+    "track": 6,
+    "updated_at": 1795589524.3714056,
+    "verified_path": null
+  },
+  "n_f05bd242e681": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593944.9468446,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_f05bd242e681",
+    "lemma_name": "collatz_case_1",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_case_1 : \u2203 k : \u2115, collatz_seq 1 k < 1 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622170.907855,
+    "verified_path": null
+  },
+  "n_f1a2f54cb75e": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593944.9468255,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_f1a2f54cb75e",
+    "lemma_name": "collatz_eventually_decreases",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_eventually_decreases (n : \u2115) (h : 1 < n) : \u2203 k : \u2115, collatz_seq n k < n := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622170.91188,
+    "verified_path": null
+  },
+  "n_f46fcaa0cdd0": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593944.9468071,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_f46fcaa0cdd0",
+    "lemma_name": "collatz_seq_odd",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_seq_odd (n : \u2115) (h : 0 < n) (k : \u2115) : Odd (collatz_seq n k) \u2192 collatz_seq n (k + 1) = 3 * collatz_seq n k + 1 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622170.9189317,
     "verified_path": null
   },
   "n_f91e68dbf92d": {
@@ -753,6 +2215,7 @@
     "counterexample": null,
     "created_at": 1795564269.9950383,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_f91e68dbf92d",
     "lemma_name": "root_conjecture",
     "lineage": [
@@ -760,6 +2223,7 @@
     ],
     "parent": null,
     "proof_tier": "PA_INDUCTION",
+    "reframe_count": 0,
     "repair_attempts": 1,
     "retry_count": 0,
     "split_depth": 0,
@@ -769,12 +2233,42 @@
     "updated_at": 1795564435.4919116,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/root_conjecture_n_f91e68dbf92d.lean"
   },
+  "n_f9234e5a8dce": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795593944.9469936,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_f9234e5a8dce",
+    "lemma_name": "collatz_seq_def_even",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_eb5ccf86b8ea",
+      "n_64c132602a4f",
+      "n_373c31097c00",
+      "n_7e3acd6c47a4"
+    ],
+    "parent": "n_7e3acd6c47a4",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 5,
+    "statement": "theorem collatz_seq_def_even (n : \u2115) (h : 0 < n) : Even n \u2192 collatz_seq n 1 = n / 2 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795622170.9244854,
+    "verified_path": null
+  },
   "n_fc50bd09119c": {
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
     "created_at": 1795568862.9829872,
     "empirical_passed": true,
+    "failed_strategies": [],
     "id": "n_fc50bd09119c",
     "lemma_name": "frontier_2adic_cylinder_drop",
     "lineage": [
@@ -782,6 +2276,7 @@
     ],
     "parent": null,
     "proof_tier": "PRA_ELEMENTARY",
+    "reframe_count": 0,
     "repair_attempts": 2,
     "retry_count": 0,
     "split_depth": 0,
