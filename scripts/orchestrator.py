@@ -59,6 +59,8 @@ SCRIPTS = ROOT / "scripts"
 
 TARGET_LEAN = BLUEPRINT / "Target.lean"
 
+EMPIRICAL_CACHE_PATH = AGENT_STATE / "empirical_cache.json"
+
 # --------------------------------------------------------------------------- #
 # Tunables
 # --------------------------------------------------------------------------- #
@@ -66,6 +68,7 @@ MAX_REPAIR_ATTEMPTS = 8          # local 30B repair attempts before escalation
 MAX_SPLIT_DEPTH = 5              # max bisection depth for the 550B Architect
 EMPIRICAL_N_MAX = 1_000_000      # empirical gate sweep upper bound
 EMPIRICAL_MERSENNE_K_MAX = 512   # test Mersenne 2^k - 1 for k <= 512
+EMPIRICAL_HEARTBEAT_INTERVAL = 25_000  # heartbeat every N iterations during sweeps
 POLL_INTERVAL = 5.0              # seconds between DAG loop polls
 
 # Proof-theoretic tiers (Track 3/4 coupling).
@@ -483,12 +486,20 @@ def collatz_iter_py(k: int, n: int) -> int:
     return n
 
 
-def stopping_time_py(n: int, cap: int = 10_000_000) -> Optional[int]:
-    """First k>=0 with collatz_iter k n == 1, or None if not reached within cap."""
+def stopping_time_py(n: int, cap: int = 10_000_000,
+                     verified_below: Optional[set] = None) -> Optional[int]:
+    """First k>=0 with collatz_iter k n == 1, or None if not reached within cap.
+
+    Stopping-time sieve: if verified_below is provided and curr drops below n
+    during iteration, we know curr reaches 1 (all smaller values verified),
+    so we can stop early without simulating all the way to 1.
+    """
     x = n
     for k in range(cap + 1):
         if x == 1:
             return k
+        if verified_below is not None and x < n and x in verified_below:
+            return k + 1  # x will reach 1; count this step
         x = collatz_step_py(x)
     return None
 
@@ -500,7 +511,27 @@ def empirical_sweep(lemma_claim: str) -> tuple[bool, Optional[dict]]:
     alternating bit patterns (4^k - 1)//3, and known high-climbers (27, 703, 9780657630).
 
     Returns (passed, counterexample_or_None).
+
+    Uses a persistent disk cache at .agent_state/empirical_cache.json keyed by
+    (lemma_claim, EMPIRICAL_N_MAX) to avoid re-running sweeps that already passed.
+    Uses a stopping-time sieve: during the sweep, as soon as curr < n for the
+    current n being tested, we know curr reaches 1 (all smaller values have
+    already been verified in increasing order), so we stop early.
     """
+    # --- Check persistent cache ---
+    cache_key = f"{lemma_claim}:{EMPIRICAL_N_MAX}"
+    try:
+        if EMPIRICAL_CACHE_PATH.exists():
+            with EMPIRICAL_CACHE_PATH.open("r") as f:
+                cache = json.load(f)
+            if cache_key in cache and cache[cache_key].get("passed", False):
+                logger.info("EMPIRICAL PASS (cached) for lemma=%s", lemma_claim)
+                return True, None
+    except (json.JSONDecodeError, OSError):
+        pass  # Corrupt or missing cache; recompute
+
+    # Build test inputs in increasing order so the stopping-time sieve works:
+    # when testing n, all values < n have already been verified.
     test_inputs: List[int] = list(range(1, EMPIRICAL_N_MAX + 1))
     test_inputs += [27, 703, 9780657630]
     for k in range(1, EMPIRICAL_MERSENNE_K_MAX + 1):
@@ -516,13 +547,39 @@ def empirical_sweep(lemma_claim: str) -> tuple[bool, Optional[dict]]:
             seen.add(x)
             uniq.append(x)
 
-    # The empirical gate checks the universal Collatz convergence claim itself plus
-    # any numeric inequality suggested by the lemma claim (a lightweight proxy).
+    # verified_below tracks values already confirmed to reach 1.
+    # Since we process n in increasing order, everything < n is verified.
+    verified_below: set = set()
+    iteration = 0
+
     for n in uniq:
-        st = stopping_time_py(n)
+        st = stopping_time_py(n, verified_below=verified_below)
         if st is None:
             return False, {"kind": "non_convergence_within_cap", "n": n,
                            "bit_length": n.bit_length()}
+        verified_below.add(n)
+        iteration += 1
+        # Heartbeat every EMPIRICAL_HEARTBEAT_INTERVAL iterations so night_monitor
+        # can distinguish active sweeps from stalled workers.
+        if iteration % EMPIRICAL_HEARTBEAT_INTERVAL == 0:
+            logger.info("Empirical sweep progress: %d/%d inputs verified for lemma=%s",
+                        iteration, len(uniq), lemma_claim)
+
+    # Cache the successful result.
+    try:
+        EMPIRICAL_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        if EMPIRICAL_CACHE_PATH.exists():
+            with EMPIRICAL_CACHE_PATH.open("r") as f:
+                cache = json.load(f)
+        else:
+            cache = {}
+        cache[cache_key] = {"passed": True, "tested": len(uniq),
+                            "updated_at": time.time()}
+        with EMPIRICAL_CACHE_PATH.open("w") as f:
+            json.dump(cache, f, indent=2)
+    except OSError:
+        pass  # Cache write failure is non-fatal
+
     return True, None
 
 
@@ -752,7 +809,7 @@ def architect_split(node: DAGNode, dag: Dict[str, DAGNode]) -> Optional[List[DAG
                 "reason": "max_split_depth_exhausted",
             }
             parent.failed_strategies.append(failed_entry)
-            parent.reframe_count += 1
+            parent.reframe_count = min(parent.reframe_count + 1, MAX_REFRAMES)
             parent.updated_at = time.time()
             logger.info("Recorded failed strategy on parent %s (%s); reframe_count=%d/%d",
                         parent_id, parent.lemma_name, parent.reframe_count, MAX_REFRAMES)
@@ -761,7 +818,7 @@ def architect_split(node: DAGNode, dag: Dict[str, DAGNode]) -> Optional[List[DAG
             node.status = "ABANDONED"
             node.updated_at = time.time()
 
-            if parent.reframe_count <= MAX_REFRAMES:
+            if parent.reframe_count < MAX_REFRAMES:
                 # Reset parent to PENDING so the Architect re-decomposes it,
                 # using failed_strategies as negative constraints.
                 parent.status = "PENDING"
@@ -784,13 +841,13 @@ def architect_split(node: DAGNode, dag: Dict[str, DAGNode]) -> Optional[List[DAG
                         "reason": "max_reframes_exhausted",
                     }
                     grandparent.failed_strategies.append(gp_entry)
-                    grandparent.reframe_count += 1
+                    grandparent.reframe_count = min(grandparent.reframe_count + 1, MAX_REFRAMES)
                     grandparent.updated_at = time.time()
                     logger.info("Escalated backtrack to grandparent %s (%s); reframe_count=%d/%d",
                                 grandparent_id, grandparent.lemma_name,
                                 grandparent.reframe_count, MAX_REFRAMES)
 
-                    if grandparent.reframe_count <= MAX_REFRAMES:
+                    if grandparent.reframe_count < MAX_REFRAMES:
                         grandparent.status = "PENDING"
                         grandparent.children = []
                         grandparent.split_depth = 0
