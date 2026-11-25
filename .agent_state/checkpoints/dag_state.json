@@ -272,7 +272,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795568862.9829872,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "id": "n_b8d13789276f",
     "lemma_name": "frontier_hyperinteger_reservoir_cut",
     "lineage": [
@@ -280,14 +280,14 @@
     ],
     "parent": null,
     "proof_tier": "HYPERINTEGER_OVERSPILL",
-    "repair_attempts": 0,
+    "repair_attempts": 4,
     "retry_count": 0,
     "split_depth": 0,
     "statement": "theorem frontier_hyperinteger_reservoir_cut (n : \u2115) (h : 0 < n) : 0 < n := by sorry",
-    "status": "PENDING",
+    "status": "VERIFIED",
     "track": 6,
-    "updated_at": 1795568862.9829872,
-    "verified_path": null
+    "updated_at": 1795569187.8272824,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/frontier_hyperinteger_reservoir_cut_n_b8d13789276f.lean"
   },
   "n_bcb69c8dd185": {
     "antihydra_transferable": false,
