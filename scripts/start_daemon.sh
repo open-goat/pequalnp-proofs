@@ -15,7 +15,7 @@ fi
 # Default ARCHITECT_MODEL (550B) if unset; must match a model available at
 # https://integrate.api.nvidia.com/v1 (OpenAI-compatible chat completions).
 if [ -z "${ARCHITECT_MODEL:-}" ]; then
-  export ARCHITECT_MODEL="nvidia/nemotron-3-super-120b-a12b"
+  export ARCHITECT_MODEL="nvidia/nemotron-3-ultra-550b-a55b"
   echo "ARCHITECT_MODEL not set; defaulting to $ARCHITECT_MODEL"
 fi
 

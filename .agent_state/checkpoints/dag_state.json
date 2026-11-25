@@ -245,6 +245,28 @@
     "updated_at": 1795547059.7989004,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/root_conjecture_n_7a3cbbd2c429.lean"
   },
+  "n_7f0b6c022639": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795569858.6974986,
+    "empirical_passed": true,
+    "id": "n_7f0b6c022639",
+    "lemma_name": "consecutive_nu2_one_bound",
+    "lineage": [
+      "frontier_synthesis"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 1,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem consecutive_nu2_one_bound {n k : \u2115} (hn_odd : n % 2 = 1) (h : \u2200 i < k, (collatzIter (2 * i) n) % 2 = 1 \u2227 (collatzIter (2 * i) n) % 4 = 3) : n \u2265 2 ^ (k + 1) - 1 := by sorry",
+    "status": "VERIFIED",
+    "track": 6,
+    "updated_at": 1795569899.963013,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/consecutive_nu2_one_bound_n_7f0b6c022639.lean"
+  },
   "n_80fb3f1c156e": {
     "antihydra_transferable": false,
     "children": [],
