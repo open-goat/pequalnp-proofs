@@ -311,6 +311,50 @@
     "updated_at": 1795547059.7989004,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/root_conjecture_n_7a3cbbd2c429.lean"
   },
+  "n_7e7f21af6199": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795573169.0287573,
+    "empirical_passed": false,
+    "id": "n_7e7f21af6199",
+    "lemma_name": "cut_crossing_obstruction_well_founded",
+    "lineage": [
+      "frontier_synthesis"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem cut_crossing_obstruction_well_founded : WellFounded (\u00b7 < \u00b7 : Ordinal \u2192 Ordinal \u2192 Prop) := by sorry",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795573169.0287576,
+    "verified_path": null
+  },
+  "n_7ed3029bda9f": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795573169.0287309,
+    "empirical_passed": false,
+    "id": "n_7ed3029bda9f",
+    "lemma_name": "padicValNat_three_mul_add_one_eq_one",
+    "lineage": [
+      "frontier_synthesis"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem padicValNat_three_mul_add_one_eq_one {n : \u2115} (h : n % 4 = 3) : padicValNat 2 (3 * n + 1) = 1 := by sorry",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795573169.0287313,
+    "verified_path": null
+  },
   "n_7f0b6c022639": {
     "antihydra_transferable": false,
     "children": [],
@@ -376,6 +420,50 @@
     "track": 6,
     "updated_at": 1795572105.4545336,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/signatures_n_88b2053ff587.lean"
+  },
+  "n_ac9ac49d0b5e": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795573169.028658,
+    "empirical_passed": false,
+    "id": "n_ac9ac49d0b5e",
+    "lemma_name": "carry_chain_bound",
+    "lineage": [
+      "frontier_synthesis"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem carry_chain_bound (n : \u2115) (h : n % 2 = 1) : \u2203 (k : \u2115), k \u2264 Nat.log 2 n \u2227 (\u2200 i < k, (collatzStep^[i] n) % 2 = 1 \u2227 padicValNat 2 (3 * (collatzStep^[i] n) + 1) = 1) \u2192 False := by sorry",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795573169.0286582,
+    "verified_path": null
+  },
+  "n_b7524a38ae18": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795573169.0285974,
+    "empirical_passed": true,
+    "id": "n_b7524a38ae18",
+    "lemma_name": "padicValNat_three_mul_add_one",
+    "lineage": [
+      "frontier_synthesis"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem padicValNat_three_mul_add_one (n : \u2115) (h : n % 2 = 1) : padicValNat 2 (3 * n + 1) \u2265 1 := by sorry",
+    "status": "IN_PROGRESS",
+    "track": 6,
+    "updated_at": 1795573302.8473687,
+    "verified_path": null
   },
   "n_b8d13789276f": {
     "antihydra_transferable": false,
