@@ -333,6 +333,28 @@
     "updated_at": 1795546996.7132113,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/basic_collatz.lean"
   },
+  "n_88b2053ff587": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795572018.637573,
+    "empirical_passed": true,
+    "id": "n_88b2053ff587",
+    "lemma_name": "signatures",
+    "lineage": [
+      "frontier_synthesis"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 3,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem signatures so far are mostly trivial (e.g., `n = n`, `n < n + 1`, `True`). We need to produce Lean 4 code with exact type signatures and `:= by sorry",
+    "status": "VERIFIED",
+    "track": 6,
+    "updated_at": 1795572105.4545336,
+    "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/signatures_n_88b2053ff587.lean"
+  },
   "n_b8d13789276f": {
     "antihydra_transferable": false,
     "children": [],
@@ -398,6 +420,28 @@
     "track": 5,
     "updated_at": 1795546996.7132068,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_5/basic_collatz.lean"
+  },
+  "n_e3f5bb808a48": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795572018.6377885,
+    "empirical_passed": false,
+    "id": "n_e3f5bb808a48",
+    "lemma_name": "goodstein_cnf_descent",
+    "lineage": [
+      "frontier_synthesis"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem goodstein_cnf_descent (n : \u2115) (hn : n % 2 = 1) : cnf_rank (collatzStep n) < cnf_rank n := by sorry",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795572018.6377902,
+    "verified_path": null
   },
   "n_e4aa5d917405": {
     "antihydra_transferable": false,

@@ -63,8 +63,8 @@ TARGET_LEAN = BLUEPRINT / "Target.lean"
 # --------------------------------------------------------------------------- #
 MAX_REPAIR_ATTEMPTS = 8          # local 30B repair attempts before escalation
 MAX_SPLIT_DEPTH = 5              # max bisection depth for the 550B Architect
-EMPIRICAL_N_MAX = 100_000        # empirical gate sweep upper bound
-EMPIRICAL_MERSENNE_K_MAX = 64    # test Mersenne 2^k - 1 for k <= 64
+EMPIRICAL_N_MAX = 1_000_000      # empirical gate sweep upper bound
+EMPIRICAL_MERSENNE_K_MAX = 512   # test Mersenne 2^k - 1 for k <= 512
 POLL_INTERVAL = 5.0              # seconds between DAG loop polls
 
 # Proof-theoretic tiers (Track 3/4 coupling).
@@ -319,6 +319,47 @@ def is_trivial_or_duplicate(statement: str, dag: Dict[str, DAGNode]) -> bool:
     return False
 
 
+def validate_lemma_statement(stmt: str, dag: Dict[str, DAGNode]) -> tuple[bool, str]:
+    """
+    Anti-tautology validation for Architect-generated lemmas.
+    Returns (is_valid, reason).
+    """
+    s = stmt.strip()
+
+    # Reject known trivial conclusions (the part after ':' and before ':= by')
+    if ":= by" not in s:
+        return False, "missing := by structure"
+    before_by = s.rsplit(":= by", 1)[0]
+    colon_idx = before_by.rfind(":")
+    if colon_idx < 0:
+        return False, "no conclusion found"
+    conclusion = before_by[colon_idx + 1:].strip()
+
+    trivial_conclusions = {
+        "True", "n < n + 1", "n <= n", "0 < n + 1", "0 <= n",
+        "n = n", "n == n", "n % 2 = 0 ∨ n % 2 = 1", "n % 2 = 0 ∨ n % 2 = 1",
+    }
+    if conclusion in trivial_conclusions:
+        return False, f"trivial conclusion: {conclusion}"
+
+    # Require at least one project-specific domain identifier
+    domain_ids = ["collatzStep", "collatzIter", "ReachesOne", "IntermediateCutElem",
+                  "FractalCylinderDim", "icut_lt", "padicValNat", "CollatzReachesOne",
+                  "Antihydra", "antihydra"]
+    has_domain = any(did in s for did in domain_ids)
+    if not has_domain:
+        return False, "no project-specific domain identifier"
+
+    # Check for duplicate existing verified lemma name
+    for m in re.finditer(r"(?:theorem|lemma)\s+(\w+)", s):
+        name = m.group(1)
+        for existing in dag.values():
+            if existing.lemma_name == name and existing.status == "VERIFIED":
+                return False, f"duplicate verified lemma name: {name}"
+
+    return True, "valid"
+
+
 def generate_frontier_conjectures(dag: Dict[str, DAGNode]) -> List[DAGNode]:
     """
     When the pending queue is empty, invoke ARCHITECT_MODEL to synthesize
@@ -397,8 +438,9 @@ def generate_frontier_conjectures(dag: Dict[str, DAGNode]) -> List[DAGNode]:
     for m in re.finditer(r"theorem\s+(\w+)\s+([^\n]*?):=\s*by\s+sorry", result):
         name = m.group(1)
         stmt = m.group(0)
-        if is_trivial_or_duplicate(stmt, dag):
-            logger.warning("Frontier rejected trivial/duplicate lemma: %s", name)
+        valid, reason = validate_lemma_statement(stmt, dag)
+        if not valid:
+            logger.warning("Frontier rejected lemma %s: %s", name, reason)
             continue
         tid = node_id(6, name)
         children.append(DAGNode(
@@ -580,6 +622,11 @@ def dispatch_repair(node: DAGNode, lean_file: Path, error_log: str,
         "Return PURE Lean 4 code only (no English prose) that fixes the file and "
         "discharges all `sorry` stubs using only omega, ring, linarith, simp, norm_num, "
         "induction, modular congruences, padicValNat, WellFounded, Prod.Lex.\n"
+        "PADIC VALUATION HINTS (Mathlib 4):\n"
+        "  - For `padicValNat 2 m > 0`: use `padicValNat.pos_iff.mpr ?by omega, by omega`\n"
+        "    (requires `2 ≥ 1`, `m ≠ 0`, and `2 ∣ m`).\n"
+        "  - `3 * n + 1` is even iff `n % 2 = 1` (n is odd).\n"
+        "  - `padicValNat 2 (3 * n + 1) ≥ 1` exactly when `3 * n + 1` is even.\n"
         "Output the complete corrected file content only."
     )
     for attempt in range(attempts_left):
@@ -660,6 +707,10 @@ def architect_split(node: DAGNode) -> Optional[List[DAGNode]]:
     for m in re.finditer(r"theorem\s+(\w+)\s+([^\n]*?):=\s*by\s+sorry", result):
         name = m.group(1)
         stmt = m.group(0)
+        valid, reason = validate_lemma_statement(stmt, dag)
+        if not valid:
+            logger.warning("Architect split rejected lemma %s: %s", name, reason)
+            continue
         cid = node_id(node.track, name, node.split_depth + 1)
         children.append(DAGNode(
             id=cid, track=node.track, lemma_name=name, statement=stmt,
