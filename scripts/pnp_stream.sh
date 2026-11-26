@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # pnp_stream.sh - pequalnp streaming agent for collatz-hunter
 #
-# NO GitHub required. Raw HTTP only.
-# Takes units from the desk, prepares submission-ready .lean files locally.
-# Submission is entirely manual — you decide when/how to send.
+# Takes units from the desk via raw HTTP, prepares submission-ready .lean files.
+# If gh is authenticated (gh auth login), also auto-submits via PR.
 #
 # Usage:
 #   ./scripts/pnp_stream.sh                   # one iteration
-#   ./scripts/pnp_stream.sh --loop            # run forever
+#   PNP_AUTO_SUBMIT=1 ./scripts/pnp_stream.sh --loop   # fully automated
 
 set -euo pipefail
 
@@ -18,7 +17,7 @@ export PNP_HANDLE="${PNP_HANDLE:-taygeta444}"
 export PNP_MODEL="${PNP_MODEL:-nemotron-3-550b}"
 export COLLATZ_ROOT="$ROOT"
 
-export PATH="$HOME/.elan/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.elan/bin:$PATH"
 
 cd "$ROOT"
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# pnp_setup.sh - one-time setup for pequalnp streaming agent (NO GitHub)
+# pnp_setup.sh - one-time setup for pequalnp streaming agent
 #
 # Run this ONCE:
 #   ./scripts/pnp_setup.sh
 #
-# Checks tools, verifies desk access, prints next steps.
-# No GitHub account needed. No gh. No forks. No pull requests.
+# Checks tools, verifies desk access, and configures gh authentication.
+# For automated PR submission, run: gh auth login (with your GitHub account)
 
 set -euo pipefail
 
@@ -15,15 +15,13 @@ ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 export PNP_HANDLE="${PNP_HANDLE:-taygeta444}"
 export PNP_MODEL="${PNP_MODEL:-nemotron-3-550b}"
 export COLLATZ_ROOT="$ROOT"
-export PATH="$HOME/.elan/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.elan/bin:$PATH"
 
 echo "=== pequalnp.com streaming agent setup for handle @$PNP_HANDLE ==="
 echo ""
-echo "NOTE: No GitHub account required. Raw HTTP only."
-echo ""
 
 echo "--- Tool check ---"
-for t in lean lake curl python3; do
+for t in lean lake curl python3 gh; do
   if command -v "$t" >/dev/null 2>&1; then
     echo "  OK: $t ($(command -v $t))"
   else
@@ -34,6 +32,14 @@ done
 echo ""
 echo "--- Lean version ---"
 lean --version 2>&1 || echo "  lean not found"
+
+echo ""
+echo "--- gh auth status ---"
+if gh auth status >/dev/null 2>&1; then
+  echo "  Authenticated as: $(gh api user --jq .login 2>/dev/null || echo 'unknown')"
+else
+  echo "  NOT authenticated (run: gh auth login)"
+fi
 
 echo ""
 echo "--- Desk access (raw HTTP, no gh needed) ---"
@@ -54,10 +60,10 @@ else:
 " 2>&1
 
 echo ""
-echo "--- Git config (local only, no remotes) ---"
+echo "--- Git config ---"
 git -C "$ROOT" config user.name 2>/dev/null || echo "  no user.name"
 git -C "$ROOT" config user.email 2>/dev/null || echo "  no user.email"
-git -C "$ROOT" remote -v 2>/dev/null || echo "  no remotes (local-only)"
+git -C "$ROOT" remote -v 2>/dev/null || echo "  no remotes"
 
 echo ""
 echo "--- Prepared files directory ---"
@@ -66,13 +72,12 @@ ls -la "$ROOT/lean/PEqualNP/Outside/" 2>/dev/null || echo "  (empty)"
 
 echo ""
 echo "=== Next steps ==="
-echo "1. Take a unit:  ./scripts/pnp_stream.sh"
-echo "2. If a verified Collatz file matches, it gets prepared at:"
-echo "   lean/PEqualNP/Outside/L_<unit-id>.lean"
-echo "3. List prepared files:  ./scripts/pnp_submit.sh"
-echo "4. Submit manually: open a PR in open-goat/pequalnp-proofs"
-echo "   (or don't — nothing is sent unless you do)"
+echo "1. Authenticate with GitHub:  gh auth login"
+echo "2. Fork the proofs repo:  gh repo fork open-goat/pequalnp-proofs --clone"
+echo "3. Start the stream:  ./scripts/pnp_stream.sh"
+echo "4. For automated PRs:  PNP_AUTO_SUBMIT=1 ./scripts/pnp_stream.sh --loop"
+echo "5. Manual submit:  ./scripts/pnp_submit.sh <unit-id>"
 echo ""
 echo "Your progress: https://pequalnp.com/a/$PNP_HANDLE"
 echo ""
-echo "No GitHub account required. Nothing is automated to GitHub."
+echo "Desk connection verified with handle @$PNP_HANDLE."

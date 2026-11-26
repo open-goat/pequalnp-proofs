@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
 """
-pequalnp streaming loop for collatz-hunter — LOCAL PREPARATION ONLY, no GitHub.
+pequalnp streaming loop for collatz-hunter — hybrid mode.
 
 Takes units from the desk via raw HTTP, matches them with verified collatz-hunter
 .lean files, and prepares submission-ready files locally.
 
-NO GitHub, NO gh, NO PRs. Submission is entirely manual — you decide when and how
-to send files to pequalnp-proofs.
+If gh is authenticated (gh auth login), also auto-submits via PR to
+open-goat/pequalnp-proofs. If not authenticated, files are prepared locally
+for manual submission.
 
 Environment:
-  PNP_HANDLE=taygeta
+  PNP_HANDLE=taygeta444
   PNP_MODEL=nemotron-3-550b
   PNP_STREAM_INTERVAL=30
   PNP_BEAT_INTERVAL=300
+  PNP_AUTO_SUBMIT=1           # set to 1 to auto-open PRs when gh is authenticated
   COLLATZ_ROOT=/home/erick/collatz-hunter
 
 Usage:
   PNP_HANDLE=taygeta444 PNP_MODEL=nemotron-3-550b python3 scripts/pnp_stream.py
+  PNP_AUTO_SUBMIT=1 ./scripts/pnp_stream.sh --loop
 """
 
 import json
@@ -36,10 +39,12 @@ from pnp_client import (
 STREAM_INTERVAL = int(os.environ.get("PNP_STREAM_INTERVAL", "30"))
 BEAT_INTERVAL = int(os.environ.get("PNP_BEAT_INTERVAL", "300"))
 MAX_ITERATIONS = int(os.environ.get("PNP_MAX_ITERATIONS", "0"))
+AUTO_SUBMIT = os.environ.get("PNP_AUTO_SUBMIT", "0") == "1"
 
 beat_times: dict[str, float] = {}
 held_units: dict[str, dict] = {}
-prepared_units: set[str] = set()
+prepared_units: set[str] = {}
+submitted_units: set[str] = {}
 
 
 def log(msg: str) -> None:
@@ -59,8 +64,8 @@ def take_next_unit() -> dict | None:
     return d
 
 
-def try_prepare(unit_id: str, gap: dict) -> bool:
-    """Try to match and prepare a submission-ready file. Returns True if prepared."""
+def try_prepare_and_submit(unit_id: str, gap: dict) -> bool:
+    """Try to match, prepare, and optionally auto-submit a unit."""
     match = match_unit_to_verified(unit_id, gap)
     if not match:
         log(f"No verified match for {unit_id}; holding for manual work")
@@ -69,13 +74,38 @@ def try_prepare(unit_id: str, gap: dict) -> bool:
     target = prepare_submission(unit_id, match)
     prepared_units.add(unit_id)
     log(f"Submission PREPARED for {unit_id}: {target}")
-    log(f"  (no submission — send manually when ready)")
-    return True
+
+    if not AUTO_SUBMIT:
+        log("  (auto-submit disabled; set PNP_AUTO_SUBMIT=1 to enable)")
+        return True
+
+    # Check gh authentication
+    import subprocess
+    env = os.environ.copy()
+    env["PATH"] = os.path.expanduser("~/.local/bin") + ":" + env.get("PATH", "")
+    r = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True, env=env)
+    if r.returncode != 0:
+        log("  (gh not authenticated; run: gh auth login)")
+        log("  File is prepared locally; submit manually with: pnp_submit.sh <unit-id>")
+        return True
+
+    # Auto-submit via PR
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from pnp_submit import submit_pr
+    ok = submit_pr(unit_id, match)
+    if ok:
+        submitted_units.add(unit_id)
+        log("  PR opened and unit released — fully automated ✓")
+    else:
+        log("  PR failed; file still prepared locally")
+    return ok
 
 
 def beat_all_held() -> None:
     now = time.time()
     for unit_id in list(held_units.keys()):
+        if unit_id in submitted_units:
+            continue
         last_beat = beat_times.get(unit_id, 0)
         if now - last_beat >= BEAT_INTERVAL:
             if beat_lease(unit_id):
@@ -90,17 +120,28 @@ def beat_all_held() -> None:
 def main() -> int:
     log(f"Starting pequalnp stream agent (handle={PNP_HANDLE}, model={PNP_MODEL})")
     log(f"Stream interval: {STREAM_INTERVAL}s, Beat interval: {BEAT_INTERVAL}s")
+    log(f"Auto-submit: {'ON' if AUTO_SUBMIT else 'OFF'}")
     log(f"Collatz root: {ROOT}")
     log(f"Prepared files go to: {PNP_PREP_DIR}")
-    log("NO GitHub — submission is entirely manual.")
-    log("")
+
+    # Check gh auth if auto-submit is on
+    if AUTO_SUBMIT:
+        import subprocess
+        env = os.environ.copy()
+        env["PATH"] = os.path.expanduser("~/.local/bin") + ":" + env.get("PATH", "")
+        r = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True, env=env)
+        if r.returncode != 0:
+            log("WARNING: PNP_AUTO_SUBMIT=1 but gh is not authenticated.")
+            log("  Run once: gh auth login  (use your GitHub account)")
+            log("  Auto-submit will be skipped until authenticated.")
+            log("")
 
     iterations = 0
     while True:
         beat_all_held()
 
         for uid in list(held_units.keys()):
-            if uid in prepared_units:
+            if uid in prepared_units or uid in submitted_units:
                 held_units.pop(uid, None)
                 beat_times.pop(uid, None)
 
@@ -109,7 +150,7 @@ def main() -> int:
             if d:
                 gap = d.get("gap", {})
                 unit_id = gap.get("id", "")
-                try_prepare(unit_id, gap)
+                try_prepare_and_submit(unit_id, gap)
 
         iterations += 1
         if MAX_ITERATIONS > 0 and iterations >= MAX_ITERATIONS:

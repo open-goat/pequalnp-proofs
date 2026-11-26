@@ -274,14 +274,25 @@ def list_verified_lean() -> list[Path]:
     return sorted(pv.rglob("*.lean"))
 
 
+def _norm_name(name: str) -> str:
+    """Normalize a lemma name for matching: strip L_ prefix, lowercase, strip underscores."""
+    n = name.lower()
+    if n.startswith("l_"):
+        n = n[2:]
+    return n.replace("_", "")
+
+
 def find_dag_node(lemma_name: str) -> dict | None:
     dag_path = ROOT / ".agent_state" / "checkpoints" / "dag_state.json"
     if not dag_path.exists():
         return None
     with open(dag_path) as f:
         dag = json.load(f)
+    target = _norm_name(lemma_name)
     for v in dag.values():
-        if v.get("lemma_name") == lemma_name and v.get("status") == "VERIFIED":
+        if v.get("status") != "VERIFIED":
+            continue
+        if _norm_name(v.get("lemma_name", "")) == target:
             return v
     return None
 
@@ -290,11 +301,12 @@ def match_unit_to_verified(unit_id: str, gap: dict) -> Path | None:
     """Find a verified .lean file matching this unit's lemma/module name."""
     module = gap.get("module", "")
     lemma_name = module.split(".")[-1] if module else ""
+    target = _norm_name(lemma_name)
 
     for f in list_verified_lean():
         stem = f.stem
         base = stem.rsplit("_n_", 1)[0] if "_n_" in stem else stem
-        if base == lemma_name or lemma_name in base or base in lemma_name:
+        if _norm_name(base) == target:
             node = find_dag_node(lemma_name) or find_dag_node(base)
             if node:
                 return f
