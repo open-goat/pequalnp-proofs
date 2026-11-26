@@ -38,6 +38,7 @@ from pnp_client import (
 
 STREAM_INTERVAL = int(os.environ.get("PNP_STREAM_INTERVAL", "30"))
 BEAT_INTERVAL = int(os.environ.get("PNP_BEAT_INTERVAL", "300"))
+NO_MATCH_DELAY = int(os.environ.get("PNP_NO_MATCH_DELAY", "30"))  # seconds between non-matching unit attempts
 MAX_ITERATIONS = int(os.environ.get("PNP_MAX_ITERATIONS", "0"))
 AUTO_SUBMIT = os.environ.get("PNP_AUTO_SUBMIT", "0") == "1"
 
@@ -154,7 +155,13 @@ def main() -> int:
             if d:
                 gap = d.get("gap", {})
                 unit_id = gap.get("id", "")
-                try_prepare_and_submit(unit_id, gap)
+                matched = try_prepare_and_submit(unit_id, gap)
+                if not matched:
+                    # No match found — wait longer before taking another unit
+                    # to avoid hammering the desk with the same non-matching unit
+                    log(f"No match; waiting {NO_MATCH_DELAY}s before next unit attempt")
+                    time.sleep(NO_MATCH_DELAY)
+                    continue
 
         iterations += 1
         if MAX_ITERATIONS > 0 and iterations >= MAX_ITERATIONS:

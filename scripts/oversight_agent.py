@@ -28,6 +28,8 @@ import sys
 import time
 import subprocess
 import argparse
+import urllib.request
+import urllib.error
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -104,23 +106,33 @@ Respond with ONLY the action name, e.g. "restart_node" or "no_action".
     }
 
     try:
-        req = urllib.request.Request(
-            f"{NVIDIA_BASE_URL}/chat/completions",
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Authorization": f"Bearer {NVIDIA_API_KEY}",
-                "Content-Type": "application/json",
-            },
-        )
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            result = json.loads(resp.read().decode("utf-8"))
-        content = result["choices"][0]["message"]["content"]
-        if content is None:
-            log("Architect model returned empty content")
-            return "no_action"
-        action = content.strip().lower()
-        log(f"Architect recommendation: {action}")
-        return action
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(
+                    f"{NVIDIA_BASE_URL}/chat/completions",
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={
+                        "Authorization": f"Bearer {NVIDIA_API_KEY}",
+                        "Content-Type": "application/json",
+                    },
+                )
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    result = json.loads(resp.read().decode("utf-8"))
+                content = result["choices"][0]["message"]["content"]
+                if content is None:
+                    log("Architect model returned empty content")
+                    return "no_action"
+                action = content.strip().lower()
+                log(f"Architect recommendation: {action}")
+                return action
+            except urllib.error.HTTPError as e:
+                if e.code == 429 and attempt < 2:
+                    wait = 2 ** (attempt + 1)
+                    log(f"Architect model rate limited (429), retrying in {wait}s")
+                    time.sleep(wait)
+                    continue
+                raise
+        return "no_action"
     except Exception as e:
         log(f"Architect model error: {e}")
         return "no_action"
