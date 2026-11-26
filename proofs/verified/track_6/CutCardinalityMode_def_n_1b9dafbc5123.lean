@@ -1,1 +1,0 @@
-theorem CutCardinalityMode_def : True := by trivial  -- stub for track 6
