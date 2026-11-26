@@ -160,9 +160,9 @@
     "retry_count": 0,
     "split_depth": 2,
     "statement": "theorem collatz_odd_le (n : \u2115) (h : n % 2 = 1) : Collatz n \u2264 3 * n + 1 := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "ABANDONED",
     "track": 6,
-    "updated_at": 1795670918.5353167,
+    "updated_at": 1795706984.0729735,
     "verified_path": null
   },
   "n_0e096f26bc3c": {
@@ -405,9 +405,9 @@
     "retry_count": 0,
     "split_depth": 0,
     "statement": "sorry  -- root conjecture for track 1",
-    "status": "VERIFIED",
+    "status": "REJECTED_TRIVIAL",
     "track": 1,
-    "updated_at": 1795547092.923867,
+    "updated_at": 1795672550.9030232,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_1/root_conjecture_n_1f4bcf1b970a.lean"
   },
   "n_2082669ff3aa": {
@@ -661,13 +661,13 @@
     "parent": "n_fe0fb57e70c7",
     "proof_tier": "EPSILON_0_ORDINAL",
     "reframe_count": 0,
-    "repair_attempts": 0,
+    "repair_attempts": 8,
     "retry_count": 0,
     "split_depth": 4,
     "statement": "theorem collatz_odd (n : \u2115) (h : n % 2 = 1) : Collatz n = 3 * n + 1 := by sorry",
-    "status": "IN_PROGRESS",
+    "status": "ABANDONED",
     "track": 6,
-    "updated_at": 1795672459.7374547,
+    "updated_at": 1795706984.113535,
     "verified_path": null
   },
   "n_3588acb64909": {
@@ -761,15 +761,12 @@
     "statement": "theorem collatz_base_case : \u2203 k : \u2115, collatz_seq 1 k = 1 := by sorry",
     "status": "NEEDS_SPLIT",
     "track": 6,
-    "updated_at": 1795671697.5789778,
+    "updated_at": 1795709353.767287,
     "verified_path": null
   },
   "n_39e7ac4fd470": {
     "antihydra_transferable": false,
-    "children": [
-      "n_6c4506eee1a5",
-      "n_39082a35c217"
-    ],
+    "children": [],
     "counterexample": null,
     "created_at": 1795665911.4278789,
     "empirical_passed": true,
@@ -780,6 +777,13 @@
         "reason": "max_split_depth_exhausted",
         "repair_attempts": 8,
         "statement": "theorem collatz_base_case : \u2203 k : \u2115, collatz_seq 1 k = 1 := by sorry"
+      },
+      {
+        "depth": 5,
+        "lemma_name": "collatz_even_step",
+        "reason": "max_split_depth_exhausted",
+        "repair_attempts": 8,
+        "statement": "theorem collatz_even_step {n : \u2115} (h : n \u2260 0) (h\u2082 : n % 2 = 0) : collatz_seq n 1 = n / 2 := by sorry"
       }
     ],
     "id": "n_39e7ac4fd470",
@@ -797,14 +801,14 @@
     ],
     "parent": "n_373c31097c00",
     "proof_tier": "EPSILON_0_ORDINAL",
-    "reframe_count": 1,
+    "reframe_count": 2,
     "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 1,
+    "split_depth": 0,
     "statement": "theorem collatz_odd_eq (n : \u2115) (h : n % 2 = 1) : Collatz n = 3 * n + 1 := by sorry",
-    "status": "SPLIT_COMPLETE",
+    "status": "ABANDONED",
     "track": 6,
-    "updated_at": 1795670614.1855023,
+    "updated_at": 1795706984.0493407,
     "verified_path": null
   },
   "n_3a89bff41b11": {
@@ -812,7 +816,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795672224.6367128,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "failed_strategies": [],
     "id": "n_3a89bff41b11",
     "lemma_name": "collatz_well_defined",
@@ -840,13 +844,13 @@
     "parent": "n_c0a637aed258",
     "proof_tier": "EPSILON_0_ORDINAL",
     "reframe_count": 0,
-    "repair_attempts": 0,
+    "repair_attempts": 8,
     "retry_count": 0,
     "split_depth": 3,
     "statement": "theorem collatz_well_defined (n : \u2115) (hn : n > 0) : \u2200 k : \u2115, collatz_seq n k > 0 := by sorry",
-    "status": "PENDING",
+    "status": "ABANDONED",
     "track": 6,
-    "updated_at": 1795672224.6367133,
+    "updated_at": 1795706984.0833666,
     "verified_path": null
   },
   "n_3d7a060e4f62": {
@@ -999,9 +1003,9 @@
     "retry_count": 0,
     "split_depth": 0,
     "statement": "theorem statements as they would appear in a Lean 4 file with `sorry`, using the terminology of the tracks, even if some definitions are missing (they would be defined elsewhere). The problem says \"Each lemma must be self-contained (import Mathlib), have an exact type signature, and end with `:= by sorry",
-    "status": "VERIFIED",
+    "status": "REJECTED_TRIVIAL",
     "track": 6,
-    "updated_at": 1795571517.1805952,
+    "updated_at": 1795672550.9039547,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/statements_n_4bbe87f97c03.lean"
   },
   "n_4bfc3b73124e": {
@@ -1142,7 +1146,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795672224.6367395,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "failed_strategies": [],
     "id": "n_5fc58a4524d2",
     "lemma_name": "collatz_base_cases",
@@ -1170,13 +1174,13 @@
     "parent": "n_c0a637aed258",
     "proof_tier": "EPSILON_0_ORDINAL",
     "reframe_count": 0,
-    "repair_attempts": 0,
+    "repair_attempts": 8,
     "retry_count": 0,
     "split_depth": 3,
     "statement": "theorem collatz_base_cases (n : \u2115) (hn : n > 0) (h : n \u2264 10) : \u2203 k, collatz_seq n k = 1 := by sorry",
-    "status": "PENDING",
+    "status": "ABANDONED",
     "track": 6,
-    "updated_at": 1795672224.6367395,
+    "updated_at": 1795706984.0902646,
     "verified_path": null
   },
   "n_64c132602a4f": {
@@ -1215,9 +1219,9 @@
     "retry_count": 0,
     "split_depth": 2,
     "statement": "theorem collatz_odd_step (n : \u2115) (h : n % 2 = 1) : Collatz n = 3 * n + 1 := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "ABANDONED",
     "track": 6,
-    "updated_at": 1795672005.8735766,
+    "updated_at": 1795706984.0781043,
     "verified_path": null
   },
   "n_67f9d0e81049": {
@@ -1308,7 +1312,7 @@
     "statement": "theorem collatz_seq_one_zero : collatz_seq 1 0 = 1 := by sorry",
     "status": "NEEDS_SPLIT",
     "track": 6,
-    "updated_at": 1795671474.0123754,
+    "updated_at": 1795709494.049108,
     "verified_path": null
   },
   "n_6c8ecca9b8da": {
@@ -1387,9 +1391,9 @@
     "retry_count": 0,
     "split_depth": 0,
     "statement": "theorem frontier_goodstein_cnf_descent (n : \u2115) (h : 0 < n) : 0 < n := by sorry",
-    "status": "VERIFIED",
+    "status": "REJECTED_TRIVIAL",
     "track": 6,
-    "updated_at": 1795569014.3221455,
+    "updated_at": 1795672550.90421,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/frontier_goodstein_cnf_descent_n_6da7f42c054e.lean"
   },
   "n_71bdc58a50e8": {
@@ -1426,7 +1430,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795672224.6367626,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "failed_strategies": [],
     "id": "n_72c20dd6e4c2",
     "lemma_name": "collatz_inductive_step",
@@ -1454,13 +1458,13 @@
     "parent": "n_c0a637aed258",
     "proof_tier": "EPSILON_0_ORDINAL",
     "reframe_count": 0,
-    "repair_attempts": 0,
+    "repair_attempts": 8,
     "retry_count": 0,
     "split_depth": 3,
     "statement": "theorem collatz_inductive_step (n : \u2115) (hn : n > 10) (ih : \u2200 m : \u2115, 0 < m \u2192 m < n \u2192 \u2203 k, collatz_seq m k = 1) : \u2203 k, collatz_seq n k = 1 := by sorry",
-    "status": "PENDING",
+    "status": "ABANDONED",
     "track": 6,
-    "updated_at": 1795672224.6367629,
+    "updated_at": 1795706984.100111,
     "verified_path": null
   },
   "n_7647d7057051": {
@@ -1526,7 +1530,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795672459.6609857,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "failed_strategies": [],
     "id": "n_79c781bb2086",
     "lemma_name": "collatz_eventually_below",
@@ -1544,13 +1548,13 @@
     "parent": "n_a2d2027c53b6",
     "proof_tier": "EPSILON_0_ORDINAL",
     "reframe_count": 0,
-    "repair_attempts": 0,
+    "repair_attempts": 8,
     "retry_count": 0,
     "split_depth": 4,
     "statement": "theorem collatz_eventually_below (n : \u2115) (hn : 1 < n) : \u2203 k, Collatz.iterate k n < n := by sorry",
-    "status": "PENDING",
+    "status": "ABANDONED",
     "track": 6,
-    "updated_at": 1795672459.6609857,
+    "updated_at": 1795706984.1204813,
     "verified_path": null
   },
   "n_79e9dd4cae67": {
@@ -1827,7 +1831,7 @@
     "children": [],
     "counterexample": null,
     "created_at": 1795667518.926069,
-    "empirical_passed": false,
+    "empirical_passed": true,
     "failed_strategies": [],
     "id": "n_84bb18d613ac",
     "lemma_name": "collatz_even_step",
@@ -1846,13 +1850,13 @@
     "parent": "n_39e7ac4fd470",
     "proof_tier": "EPSILON_0_ORDINAL",
     "reframe_count": 0,
-    "repair_attempts": 0,
+    "repair_attempts": 8,
     "retry_count": 0,
     "split_depth": 5,
     "statement": "theorem collatz_even_step {n : \u2115} (h : n \u2260 0) (h\u2082 : n % 2 = 0) : collatz_seq n 1 = n / 2 := by sorry",
-    "status": "PENDING",
+    "status": "ABANDONED",
     "track": 6,
-    "updated_at": 1795667518.9260693,
+    "updated_at": 1795704245.6062374,
     "verified_path": null
   },
   "n_88b2053ff587": {
@@ -2156,9 +2160,9 @@
     "retry_count": 0,
     "split_depth": 4,
     "statement": "theorem collatz_conjecture (n : \u2115) (hn : n > 0) : 1 \u2208 collatzSeq n := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "ABANDONED",
     "track": 6,
-    "updated_at": 1795670967.2534082,
+    "updated_at": 1795706984.106977,
     "verified_path": null
   },
   "n_a9575baaede1": {
@@ -2325,9 +2329,9 @@
     "retry_count": 0,
     "split_depth": 0,
     "statement": "sorry  -- root conjecture for track 4",
-    "status": "VERIFIED",
+    "status": "REJECTED_TRIVIAL",
     "track": 4,
-    "updated_at": 1795547261.1116524,
+    "updated_at": 1795672550.9051263,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_4/root_conjecture_n_bcb69c8dd185.lean"
   },
   "n_bd7e1db9b7cc": {
@@ -2523,9 +2527,9 @@
     "retry_count": 0,
     "split_depth": 0,
     "statement": "theorem carry_chain_exhaustion (n : \u2115) (h : 0 < n) : (max_consecutive_v2_one_steps n) \u2264 n.bitLength := by sorry",
-    "status": "VERIFIED",
+    "status": "REJECTED_TRIVIAL",
     "track": 6,
-    "updated_at": 1795572898.3506935,
+    "updated_at": 1795672550.9053588,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/carry_chain_exhaustion_n_c72e5e285419.lean"
   },
   "n_ca15ce6fdbf9": {
@@ -2681,9 +2685,9 @@
     "retry_count": 0,
     "split_depth": 2,
     "statement": "theorem collatz_eventually_lt (n : \u2115) (h : n \u2260 0) : \u2203 k, (collatz^[k]) n < n := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "ABANDONED",
     "track": 6,
-    "updated_at": 1795670861.3329306,
+    "updated_at": 1795706984.0673661,
     "verified_path": null
   },
   "n_d77537bb9fb2": {
@@ -2806,9 +2810,9 @@
     "retry_count": 0,
     "split_depth": 0,
     "statement": "theorem frontier_consecutive_v2_bound (n : \u2115) (h : 0 < n) : 0 < n := by sorry",
-    "status": "VERIFIED",
+    "status": "REJECTED_TRIVIAL",
     "track": 6,
-    "updated_at": 1795569254.2171504,
+    "updated_at": 1795672550.906044,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/frontier_consecutive_v2_bound_n_e4aa5d917405.lean"
   },
   "n_eb5ccf86b8ea": {
@@ -2839,9 +2843,9 @@
     "retry_count": 0,
     "split_depth": 1,
     "statement": "theorem collatz_odd_lt (n : \u2115) (h : n % 2 = 1) : Collatz.collatz n < 3 * n + 1 := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "ABANDONED",
     "track": 6,
-    "updated_at": 1795670773.8129807,
+    "updated_at": 1795706984.0591671,
     "verified_path": null
   },
   "n_eca4921d54ac": {
@@ -3107,9 +3111,9 @@
     "retry_count": 0,
     "split_depth": 0,
     "statement": "theorem frontier_2adic_cylinder_drop (n : \u2115) (h : 0 < n) : 0 < n := by sorry",
-    "status": "VERIFIED",
+    "status": "REJECTED_TRIVIAL",
     "track": 6,
-    "updated_at": 1795569318.8049257,
+    "updated_at": 1795672550.9063013,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/frontier_2adic_cylinder_drop_n_fc50bd09119c.lean"
   },
   "n_fe0fb57e70c7": {

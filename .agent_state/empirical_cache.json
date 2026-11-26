@@ -158,5 +158,30 @@
     "passed": true,
     "tested": 1000996,
     "updated_at": 1795672008.6408498
+  },
+  "theorem collatz_well_defined (n : \u2115) (hn : n > 0) : \u2200 k : \u2115, collatz_seq n k > 0 := by sorry:1000000": {
+    "passed": true,
+    "tested": 1000996,
+    "updated_at": 1795672553.6108992
+  },
+  "theorem collatz_base_cases (n : \u2115) (hn : n > 0) (h : n \u2264 10) : \u2203 k, collatz_seq n k = 1 := by sorry:1000000": {
+    "passed": true,
+    "tested": 1000996,
+    "updated_at": 1795672777.677961
+  },
+  "theorem collatz_inductive_step (n : \u2115) (hn : n > 10) (ih : \u2200 m : \u2115, 0 < m \u2192 m < n \u2192 \u2203 k, collatz_seq m k = 1) : \u2203 k, collatz_seq n k = 1 := by sorry:1000000": {
+    "passed": true,
+    "tested": 1000996,
+    "updated_at": 1795673067.4479716
+  },
+  "theorem collatz_eventually_below (n : \u2115) (hn : 1 < n) : \u2203 k, Collatz.iterate k n < n := by sorry:1000000": {
+    "passed": true,
+    "tested": 1000996,
+    "updated_at": 1795673690.0717847
+  },
+  "theorem collatz_even_step {n : \u2115} (h : n \u2260 0) (h\u2082 : n % 2 = 0) : collatz_seq n 1 = n / 2 := by sorry:1000000": {
+    "passed": true,
+    "tested": 1000996,
+    "updated_at": 1795704025.2900872
   }
 }

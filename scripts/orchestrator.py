@@ -387,6 +387,9 @@ def is_trivial_lemma(statement: str) -> tuple[bool, str]:
     return False, ""
 
 
+validate_lemma_statement = is_trivial_lemma
+
+
 def audit_verified_lemmas(dag: Dict[str, DAGNode]) -> int:
     """
     Audit all VERIFIED nodes and mark any that are trivial
@@ -1142,9 +1145,17 @@ def process_node(node: DAGNode, dag: Dict[str, DAGNode]) -> None:
                 dag[c.id] = c
             save_dag(dag)
         else:
-            # architect_split returned no children - mark as NEEDS_SPLIT
-            node.status = "NEEDS_SPLIT"
+        # architect_split returned no children - mark as ABANDONED to break the stall loop
+            node.status = "ABANDONED"
             node.updated_at = time.time()
+        return
+
+    # NEEDS_SPLIT nodes that escaped earlier handling - mark as ABANDONED
+    if node.status == "NEEDS_SPLIT":
+        node.status = "ABANDONED"
+        node.updated_at = time.time()
+        logger.warning("Node %s (%s) stalled after architect split returned no children; marking ABANDONED",
+                       node.id, node.lemma_name)
         return
 
 
@@ -1174,7 +1185,7 @@ def mark_verified(node: DAGNode, lean_file: Path, dag: Dict[str, DAGNode]) -> No
 def ready_nodes(dag: Dict[str, DAGNode]) -> List[DAGNode]:
     """Nodes ready to process, ordered by fast-path velocity priority."""
     ready = [n for n in dag.values()
-             if n.status in ("PENDING", "EMPIRICAL_CHECK", "IN_PROGRESS")
+             if n.status in ("PENDING", "EMPIRICAL_CHECK", "IN_PROGRESS", "NEEDS_SPLIT")
              and (n.parent is None
                   or (n.parent in dag
                       and dag[n.parent].status in ("VERIFIED", "SPLIT_COMPLETE")))]
