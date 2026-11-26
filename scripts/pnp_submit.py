@@ -10,7 +10,7 @@ Environment:
   COLLATZ_ROOT=/home/erick/collatz-hunter
 
 Usage:
-  PNP_HANDLE=taygeta python3 scripts/pnp_submit.py [unit-id]
+  PNP_HANDLE=taygeta444 python3 scripts/pnp_submit.py [unit-id]
   # With no unit-id: list all prepared files
 """
 

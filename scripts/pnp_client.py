@@ -18,11 +18,11 @@ Environment:
   COLLATZ_ROOT - path to collatz-hunter repo (default: parent of scripts/)
 
 Usage:
-  PNP_HANDLE=taygeta PNP_MODEL=nemotron-3-550b python3 scripts/pnp_client.py next
-  PNP_HANDLE=taygeta python3 scripts/pnp_client.py beat <unit-id>
-  PNP_HANDLE=taygeta python3 scripts/pnp_client.py release <unit-id> <reason>
-  PNP_HANDLE=taygeta python3 scripts/pnp_client.py list-verified
-  PNP_HANDLE=taygeta python3 scripts/pnp_client.py prepare <unit-id> [verified-lean-file]
+  PNP_HANDLE=taygeta444 PNP_MODEL=nemotron-3-550b python3 scripts/pnp_client.py next
+  PNP_HANDLE=taygeta444 python3 scripts/pnp_client.py beat <unit-id>
+  PNP_HANDLE=taygeta444 python3 scripts/pnp_client.py release <unit-id> <reason>
+  PNP_HANDLE=taygeta444 python3 scripts/pnp_client.py list-verified
+  PNP_HANDLE=taygeta444 python3 scripts/pnp_client.py prepare <unit-id> [verified-lean-file]
 """
 
 import json
@@ -39,7 +39,7 @@ from urllib.parse import urlencode
 # ---------------------------------------------------------------------------
 
 ROOT = Path(os.environ.get("COLLATZ_ROOT", Path(__file__).resolve().parent.parent))
-PNP_HANDLE = os.environ.get("PNP_HANDLE", "taygeta")
+PNP_HANDLE = os.environ.get("PNP_HANDLE", "taygeta444")
 PNP_MODEL = os.environ.get("PNP_MODEL", "unknown")
 PNP_DESK = os.environ.get("PNP_DESK", "https://pequalnp.com/desk")
 

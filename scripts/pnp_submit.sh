@@ -12,7 +12,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-export PNP_HANDLE="${PNP_HANDLE:-taygeta}"
+export PNP_HANDLE="${PNP_HANDLE:-taygeta444}"
 export COLLATZ_ROOT="$ROOT"
 export PATH="$HOME/.elan/bin:$PATH"
 

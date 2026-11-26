@@ -16,7 +16,7 @@ Environment:
   COLLATZ_ROOT=/home/erick/collatz-hunter
 
 Usage:
-  PNP_HANDLE=taygeta PNP_MODEL=nemotron-3-550b python3 scripts/pnp_stream.py
+  PNP_HANDLE=taygeta444 PNP_MODEL=nemotron-3-550b python3 scripts/pnp_stream.py
 """
 
 import json
