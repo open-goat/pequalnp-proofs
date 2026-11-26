@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# pnp_submit.sh - submit a verified Lean file as a pequalnp unit proof
+# pnp_submit.sh - report prepared submission files for pequalnp
+#
+# NO GitHub required. Just reports what's prepared locally.
 #
 # Usage:
-#   ./scripts/pnp_submit.sh <unit-id> [verified-lean-file]
-#
-# Requires: gh auth login (run by owner first)
+#   ./scripts/pnp_submit.sh              # list all prepared files
+#   ./scripts/pnp_submit.sh <unit-id>    # show manual instructions for a unit
 
 set -euo pipefail
 
@@ -13,7 +14,7 @@ ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 export PNP_HANDLE="${PNP_HANDLE:-taygeta}"
 export COLLATZ_ROOT="$ROOT"
-export PATH="$HOME/.local/bin:$HOME/.elan/bin:$PATH"
+export PATH="$HOME/.elan/bin:$PATH"
 
 cd "$ROOT"
 

@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 # pnp_stream.sh - pequalnp streaming agent for collatz-hunter
 #
-# Runs the pnp_stream.py loop with handle @taygeta.
-# Source environment before running:
-#   export PNP_HANDLE=taygeta
-#   export PNP_MODEL=nemotron-3-550b
+# NO GitHub required. Raw HTTP only.
+# Takes units from the desk, prepares submission-ready .lean files locally.
+# Submission is entirely manual — you decide when/how to send.
 #
 # Usage:
-#   ./scripts/pnp_stream.sh          # run once (one iteration)
-#   ./scripts/pnp_stream.sh --loop   # run forever
+#   ./scripts/pnp_stream.sh                   # one iteration
+#   ./scripts/pnp_stream.sh --loop            # run forever
 
 set -euo pipefail
 
@@ -19,14 +18,12 @@ export PNP_HANDLE="${PNP_HANDLE:-taygeta}"
 export PNP_MODEL="${PNP_MODEL:-nemotron-3-550b}"
 export COLLATZ_ROOT="$ROOT"
 
-# Make sure gh and lean are on PATH
-export PATH="$HOME/.local/bin:$HOME/.elan/bin:$PATH"
+export PATH="$HOME/.elan/bin:$PATH"
 
 cd "$ROOT"
 
 if [ "${1:-}" = "--loop" ]; then
   exec python3 "$SCRIPT_DIR/pnp_stream.py"
 else
-  # Single iteration: take one unit, try to match, report
   python3 "$SCRIPT_DIR/pnp_client.py" next
 fi
