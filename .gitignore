@@ -1,7 +1,20 @@
+# Build cache
 .lake/
-.agent_state/logs/
-.agent_state/backups/
+*.olean
+*.ir
+*.ilean
+
+# Agent state (local only)
+.agent_state/
+
+# Python
 __pycache__/
 *.pyc
+*.pyo
+
+# Editor
 .eln
-*.olean
+.vscode/
+
+# OS
+.DS_Store
