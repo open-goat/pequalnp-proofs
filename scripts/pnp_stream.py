@@ -65,10 +65,14 @@ def take_next_unit() -> dict | None:
 
 
 def try_prepare_and_submit(unit_id: str, gap: dict) -> bool:
-    """Try to match, prepare, and optionally auto-submit a unit."""
+    """Try to match, prepare, and optionally auto-submit a unit.
+    Releases the unit immediately if no match is found, so the agent
+    can keep cycling through units until a match is found.
+    """
     match = match_unit_to_verified(unit_id, gap)
     if not match:
-        log(f"No verified match for {unit_id}; holding for manual work")
+        log(f"No verified match for {unit_id}; releasing and taking next")
+        release_unit(unit_id, "other")
         return False
 
     target = prepare_submission(unit_id, match)

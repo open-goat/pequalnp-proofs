@@ -114,7 +114,11 @@ Respond with ONLY the action name, e.g. "restart_node" or "no_action".
         )
         with urllib.request.urlopen(req, timeout=60) as resp:
             result = json.loads(resp.read().decode("utf-8"))
-        action = result["choices"][0]["message"]["content"].strip().lower()
+        content = result["choices"][0]["message"]["content"]
+        if content is None:
+            log("Architect model returned empty content")
+            return "no_action"
+        action = content.strip().lower()
         log(f"Architect recommendation: {action}")
         return action
     except Exception as e:
