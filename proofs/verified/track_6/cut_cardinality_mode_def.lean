@@ -22,4 +22,7 @@ theorem cut_cardinality_mode_cases (m : CutCardinalityMode) :
     m = CutCardinalityMode.decidableCollapsible ∨
     m = CutCardinalityMode.undecidableModelSensitive ∨
     m = CutCardinalityMode.dualInternalExternal := by
-  cases m <;> or_inl <;> or_inr <;> or_inl <;> or_inr <;> rfl
+  cases m with
+  | decidableCollapsible => exact Or.inl rfl
+  | undecidableModelSensitive => exact Or.inr (Or.inl rfl)
+  | dualInternalExternal => exact Or.inr (Or.inr rfl)
