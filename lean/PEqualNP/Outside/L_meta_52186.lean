@@ -4507,26 +4507,66 @@ lemma grade2Ok : ∀ e ∈ grade2, ImpB [] e.1 (e.2 + 1) 1 := (apB (apB (apB (ap
 def gradeAll2 := grade2 ++ gradeAll3
 lemma gradeAllOk2 : ∀ e ∈ gradeAll2, ImpB [] e.1 (e.2 + 1) 1 := apB grade2Ok gradeAllOk3
 def total1 : List (ℕ × ℕ) := [(1, 13), (2, 13), (4, 12), (8, 13), (16, 12), (32, 13), (64, 13), (128, 11)]
-def total1Chunk0 : List (ℕ × ℕ) := [(1, 13), (2, 13), (4, 12), (8, 13)]
+def total1Piece0 : List (ℕ × ℕ) := [(1, 13)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma total1Chunk0Test : total1Chunk0.all (fun e => okE [] (pr totalAll2 e.1) e) = true := by decide +kernel
-lemma total1Chunk0Ok : ∀ e ∈ total1Chunk0, Imp [] e.1 e.2 := okAll (T := totalAll2) total1Chunk0Test totalAllOk2
-def total1Chunk1 : List (ℕ × ℕ) := [(16, 12), (32, 13), (64, 13), (128, 11)]
+lemma total1Piece0Test : total1Piece0.all (fun e => okE [] (pr totalAll2 e.1) e) = true := by decide +kernel
+lemma total1Piece0Ok : ∀ e ∈ total1Piece0, Imp [] e.1 e.2 := okAll (T := totalAll2) total1Piece0Test totalAllOk2
+def total1Piece1 : List (ℕ × ℕ) := [(2, 13)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma total1Chunk1Test : total1Chunk1.all (fun e => okE [] (pr totalAll2 e.1) e) = true := by decide +kernel
-lemma total1Chunk1Ok : ∀ e ∈ total1Chunk1, Imp [] e.1 e.2 := okAll (T := totalAll2) total1Chunk1Test totalAllOk2
-lemma total1Ok : ∀ e ∈ total1, Imp [] e.1 e.2 := (apI total1Chunk0Ok total1Chunk1Ok)
+lemma total1Piece1Test : total1Piece1.all (fun e => okE [] (pr totalAll2 e.1) e) = true := by decide +kernel
+lemma total1Piece1Ok : ∀ e ∈ total1Piece1, Imp [] e.1 e.2 := okAll (T := totalAll2) total1Piece1Test totalAllOk2
+def total1Piece2 : List (ℕ × ℕ) := [(4, 12)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma total1Piece2Test : total1Piece2.all (fun e => okE [] (pr totalAll2 e.1) e) = true := by decide +kernel
+lemma total1Piece2Ok : ∀ e ∈ total1Piece2, Imp [] e.1 e.2 := okAll (T := totalAll2) total1Piece2Test totalAllOk2
+def total1Piece3 : List (ℕ × ℕ) := [(8, 13)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma total1Piece3Test : total1Piece3.all (fun e => okE [] (pr totalAll2 e.1) e) = true := by decide +kernel
+lemma total1Piece3Ok : ∀ e ∈ total1Piece3, Imp [] e.1 e.2 := okAll (T := totalAll2) total1Piece3Test totalAllOk2
+def total1Piece4 : List (ℕ × ℕ) := [(16, 12)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma total1Piece4Test : total1Piece4.all (fun e => okE [] (pr totalAll2 e.1) e) = true := by decide +kernel
+lemma total1Piece4Ok : ∀ e ∈ total1Piece4, Imp [] e.1 e.2 := okAll (T := totalAll2) total1Piece4Test totalAllOk2
+def total1Piece5 : List (ℕ × ℕ) := [(32, 13)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma total1Piece5Test : total1Piece5.all (fun e => okE [] (pr totalAll2 e.1) e) = true := by decide +kernel
+lemma total1Piece5Ok : ∀ e ∈ total1Piece5, Imp [] e.1 e.2 := okAll (T := totalAll2) total1Piece5Test totalAllOk2
+def total1Piece6 : List (ℕ × ℕ) := [(64, 13)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma total1Piece6Test : total1Piece6.all (fun e => okE [] (pr totalAll2 e.1) e) = true := by decide +kernel
+lemma total1Piece6Ok : ∀ e ∈ total1Piece6, Imp [] e.1 e.2 := okAll (T := totalAll2) total1Piece6Test totalAllOk2
+def total1Piece7 : List (ℕ × ℕ) := [(128, 11)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma total1Piece7Test : total1Piece7.all (fun e => okE [] (pr totalAll2 e.1) e) = true := by decide +kernel
+lemma total1Piece7Ok : ∀ e ∈ total1Piece7, Imp [] e.1 e.2 := okAll (T := totalAll2) total1Piece7Test totalAllOk2
+lemma total1Ok : ∀ e ∈ total1, Imp [] e.1 e.2 := (apI total1Piece0Ok (apI total1Piece1Ok (apI total1Piece2Ok (apI total1Piece3Ok (apI total1Piece4Ok (apI total1Piece5Ok (apI total1Piece6Ok total1Piece7Ok)))))))
 def totalAll1 := total1 ++ totalAll2
 lemma totalAllOk1 : ∀ e ∈ totalAll1, Imp [] e.1 e.2 := apI total1Ok totalAllOk2
 def grade1 : List (ℕ × ℕ) := [(8, 13), (32, 13), (128, 11)]
-def grade1Chunk0 : List (ℕ × ℕ) := [(8, 13), (32, 13), (128, 11)]
+def grade1Piece0 : List (ℕ × ℕ) := [(8, 13)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma grade1Chunk0Test : grade1Chunk0.all (okB gradeAll2 total1 totalAll2) = true := by decide +kernel
-lemma grade1Chunk0Ok : ∀ e ∈ grade1Chunk0, ImpB [] e.1 (e.2 + 1) 1 := okAllB (B := gradeAll2) (A := total1) (T := totalAll2) grade1Chunk0Test gradeAllOk2 total1Ok totalAllOk2
-lemma grade1Ok : ∀ e ∈ grade1, ImpB [] e.1 (e.2 + 1) 1 := grade1Chunk0Ok
+lemma grade1Piece0Test : grade1Piece0.all (okB gradeAll2 total1 totalAll2) = true := by decide +kernel
+lemma grade1Piece0Ok : ∀ e ∈ grade1Piece0, ImpB [] e.1 (e.2 + 1) 1 := okAllB (B := gradeAll2) (A := total1) (T := totalAll2) grade1Piece0Test gradeAllOk2 total1Ok totalAllOk2
+def grade1Piece1 : List (ℕ × ℕ) := [(32, 13)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma grade1Piece1Test : grade1Piece1.all (okB gradeAll2 total1 totalAll2) = true := by decide +kernel
+lemma grade1Piece1Ok : ∀ e ∈ grade1Piece1, ImpB [] e.1 (e.2 + 1) 1 := okAllB (B := gradeAll2) (A := total1) (T := totalAll2) grade1Piece1Test gradeAllOk2 total1Ok totalAllOk2
+def grade1Piece2 : List (ℕ × ℕ) := [(128, 11)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma grade1Piece2Test : grade1Piece2.all (okB gradeAll2 total1 totalAll2) = true := by decide +kernel
+lemma grade1Piece2Ok : ∀ e ∈ grade1Piece2, ImpB [] e.1 (e.2 + 1) 1 := okAllB (B := gradeAll2) (A := total1) (T := totalAll2) grade1Piece2Test gradeAllOk2 total1Ok totalAllOk2
+lemma grade1Ok : ∀ e ∈ grade1, ImpB [] e.1 (e.2 + 1) 1 := (apB grade1Piece0Ok (apB grade1Piece1Ok grade1Piece2Ok))
 def gradeAll1 := grade1 ++ gradeAll2
 lemma gradeAllOk1 : ∀ e ∈ gradeAll1, ImpB [] e.1 (e.2 + 1) 1 := apB grade1Ok gradeAllOk2
 def rt := total1 ++ total2 ++ total3
