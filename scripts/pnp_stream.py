@@ -141,6 +141,30 @@ def main() -> int:
             log("  Auto-submit will be skipped until authenticated.")
             log("")
 
+    # Run initial batch submission of all verified .lean files as individual PRs
+    if AUTO_SUBMIT:
+        import subprocess
+        env = os.environ.copy()
+        env["PATH"] = os.path.expanduser("~/.local/bin") + ":" + env.get("PATH", "")
+        r = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True, env=env)
+        if r.returncode == 0:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from pnp_submit import submit_pr as _submit_pr
+            files = list_verified_lean()
+            log(f"Running initial batch submission of {len(files)} verified .lean files as individual PRs")
+            for f in sorted(files):
+                unit_id = f.stem
+                if unit_id in submitted_units:
+                    continue
+                print(f"[pnp-submit] Unit: {unit_id}")
+                print(f"[pnp-submit] File: {f}")
+                ok = _submit_pr(unit_id, f)
+                if ok:
+                    submitted_units.add(unit_id)
+                    log(f"  ✓ PR opened for {f.relative_to(ROOT)}")
+                else:
+                    log(f"  ✗ PR failed for {f.relative_to(ROOT)}")
+
     iterations = 0
     while True:
         beat_all_held()
