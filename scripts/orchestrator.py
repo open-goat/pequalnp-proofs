@@ -360,7 +360,7 @@ def _trivial_conclusion_patterns() -> list[str]:
     ]
 
 
-def is_trivial_lemma(statement: str) -> tuple[bool, str]:
+def is_trivial_lemma(statement: str, dag: dict | None = None) -> tuple[bool, str]:
     """
     Check if a lemma statement is trivial/trivial-to-prove.
     Returns (is_trivial, reason).
