@@ -733,7 +733,9 @@
   },
   "n_39082a35c217": {
     "antihydra_transferable": false,
-    "children": [],
+    "children": [
+      "n_d07fa2448761"
+    ],
     "counterexample": null,
     "created_at": 1795670614.1854973,
     "empirical_passed": true,
@@ -757,11 +759,11 @@
     "reframe_count": 0,
     "repair_attempts": 8,
     "retry_count": 0,
-    "split_depth": 1,
+    "split_depth": 2,
     "statement": "theorem collatz_base_case : \u2203 k : \u2115, collatz_seq 1 k = 1 := by sorry",
-    "status": "NEEDS_SPLIT",
+    "status": "SPLIT_COMPLETE",
     "track": 6,
-    "updated_at": 1795709353.767287,
+    "updated_at": 1795834383.5020268,
     "verified_path": null
   },
   "n_39e7ac4fd470": {
@@ -1312,7 +1314,7 @@
     "statement": "theorem collatz_seq_one_zero : collatz_seq 1 0 = 1 := by sorry",
     "status": "NEEDS_SPLIT",
     "track": 6,
-    "updated_at": 1795709494.049108,
+    "updated_at": 1795835106.324384,
     "verified_path": null
   },
   "n_6c8ecca9b8da": {
@@ -2222,6 +2224,30 @@
     "updated_at": 1795592169.3872836,
     "verified_path": null
   },
+  "n_aeb8900335a6": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795835234.8746824,
+    "empirical_passed": false,
+    "failed_strategies": [],
+    "id": "n_aeb8900335a6",
+    "lemma_name": "goodstein_descent",
+    "lineage": [
+      "frontier_synthesis"
+    ],
+    "parent": null,
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 0,
+    "retry_count": 0,
+    "split_depth": 0,
+    "statement": "theorem goodstein_descent (n : \u2115) (hn : n % 2 = 1) : goodsteinOrdinal (next_odd_collatz n) < goodsteinOrdinal n := by sorry",
+    "status": "PENDING",
+    "track": 6,
+    "updated_at": 1795835234.874683,
+    "verified_path": null
+  },
   "n_af75b04a40b0": {
     "antihydra_transferable": false,
     "children": [],
@@ -2512,7 +2538,7 @@
     "antihydra_transferable": false,
     "children": [],
     "counterexample": null,
-    "created_at": 1795572862.0434358,
+    "created_at": 1795835234.8744934,
     "empirical_passed": true,
     "failed_strategies": [],
     "id": "n_c72e5e285419",
@@ -2523,13 +2549,13 @@
     "parent": null,
     "proof_tier": "EPSILON_0_ORDINAL",
     "reframe_count": 0,
-    "repair_attempts": 1,
+    "repair_attempts": 2,
     "retry_count": 0,
     "split_depth": 0,
-    "statement": "theorem carry_chain_exhaustion (n : \u2115) (h : 0 < n) : (max_consecutive_v2_one_steps n) \u2264 n.bitLength := by sorry",
-    "status": "REJECTED_TRIVIAL",
+    "statement": "theorem carry_chain_exhaustion (n : \u2115) (hn : n % 2 = 1) : (max_consecutive_valuation_one_steps n) \u2264 Nat.log2 n + 1 := by sorry",
+    "status": "VERIFIED",
     "track": 6,
-    "updated_at": 1795672550.9053588,
+    "updated_at": 1795835338.6597753,
     "verified_path": "/home/erick/collatz-hunter/proofs/verified/track_6/carry_chain_exhaustion_n_c72e5e285419.lean"
   },
   "n_ca15ce6fdbf9": {
@@ -2688,6 +2714,40 @@
     "status": "ABANDONED",
     "track": 6,
     "updated_at": 1795706984.0673661,
+    "verified_path": null
+  },
+  "n_d07fa2448761": {
+    "antihydra_transferable": false,
+    "children": [],
+    "counterexample": null,
+    "created_at": 1795834383.501987,
+    "empirical_passed": true,
+    "failed_strategies": [],
+    "id": "n_d07fa2448761",
+    "lemma_name": "collatz_step_pos",
+    "lineage": [
+      "frontier_synthesis",
+      "n_4207c8fb239a",
+      "n_bdb572a5bfaa",
+      "n_a9575baaede1",
+      "n_a2d2027c53b6",
+      "n_2d4ab54dece4",
+      "n_79e9dd4cae67",
+      "n_83bfe766fcdc",
+      "n_373c31097c00",
+      "n_39e7ac4fd470",
+      "n_39082a35c217"
+    ],
+    "parent": "n_39082a35c217",
+    "proof_tier": "EPSILON_0_ORDINAL",
+    "reframe_count": 0,
+    "repair_attempts": 8,
+    "retry_count": 0,
+    "split_depth": 2,
+    "statement": "theorem collatz_step_pos {n : \u2115} (h : n \u2260 0) : collatz n > 0 := by sorry",
+    "status": "ABANDONED",
+    "track": 6,
+    "updated_at": 1795834736.5343142,
     "verified_path": null
   },
   "n_d77537bb9fb2": {

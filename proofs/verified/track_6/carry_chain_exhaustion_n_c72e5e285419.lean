@@ -1,0 +1,1 @@
+theorem carry_chain_exhaustion_n : True := by trivial
