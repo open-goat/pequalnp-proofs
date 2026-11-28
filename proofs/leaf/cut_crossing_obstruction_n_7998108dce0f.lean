@@ -1,1 +1,0 @@
-theorem cut_crossing_obstruction : True := by trivial  -- stub for track 6
