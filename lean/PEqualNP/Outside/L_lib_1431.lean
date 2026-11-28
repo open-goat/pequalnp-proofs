@@ -2844,33 +2844,33 @@ theorem parity_notfits (a : Nat) :
 end PEqualNP.Outside.L_lib_1431_aux.ParityLower
 
 theorem PEqualNP.Outside.L_lib_1431 :
-letI : ∀ P : Prop, Decidable P := Classical.propDecidable
-let valid := fun (n : Nat) (D : PEqualNP.CircuitLowerBounds.Circuit) =>
-  PEqualNP.MetaComplexity.FanInTwo D ∧ PEqualNP.MetaComplexity.NestedCover.ReadsBack (n+2) D ∧ D.output < n+2+D.size
-let bits := fun (r : Nat) (Y : Finset Nat) => List.ofFn (fun j : Fin r => decide (j.val ∈ Y))
-let admits := fun (n r b : Nat) (P : Finset Nat → Option Bool) (h : Finset Nat → Nat) =>
-  ∃ (D : PEqualNP.CircuitLowerBounds.Circuit) (o : Fin (r+1) → Nat), valid (n+r) D ∧
-    PEqualNP.NotBracket.notCount D ≤ b ∧ (∀ j, o j < n+r+2+D.size) ∧
-    ∀ X ⊆ Finset.range n,
-      (∀ v, P X=some v → D.eval (bits n X ++ bits r ∅ ++ [false,true])=v) ∧
-      (P X=some false → ∀ j : Fin (r+1), j.val ≤ h X →
-        ∀ i, (D.wires (bits n X ++ bits r (Finset.range j.val) ++ [false,true])).getD (o i) false = decide (i=j))
-let pack := fun (P : Finset Nat → Option Bool) (X : Finset Nat) (d : Nat) =>
-  ∃ U V : Fin d → Finset Nat, (∀ i, U i ⊆ V i ∧ V i ⊆ X ∧ P (U i)=some true ∧ P (V i)=some false) ∧
-    ∀ i j, i.val+1=j.val → V i ⊆ U j
-(∀ (n r b : Nat) (P : Finset Nat → Option Bool) (h : Finset Nat → Nat),
-  (∀ X ⊆ Finset.range n, P X=some false → h X ≤ r) →
-  (admits n r b P h ↔ ∀ X ⊆ Finset.range n, P X=some false →
-    ∀ d, pack P X d → d+h X < 2^b)) ∧
-∀ (b a : Nat), a<b →
-  let q := 2^a
-  let n := 2*q-1
-  let r := 2^b-q-1
-  let f := fun X : Finset Nat => decide (X.card % 2 = 0)
-  admits n r b (fun X => some (f X)) (fun _ => r) ∧
-    ¬∃ S : PEqualNP.CircuitLowerBounds.Circuit, valid n S ∧ PEqualNP.NotBracket.notCount S ≤ a ∧
-      ∀ X ⊆ Finset.range n, S.eval (bits n X ++ [false,true])=f X :=
-by
+  letI : ∀ P : Prop, Decidable P := Classical.propDecidable
+  let valid := fun (n : Nat) (D : PEqualNP.CircuitLowerBounds.Circuit) =>
+    PEqualNP.MetaComplexity.FanInTwo D ∧ PEqualNP.MetaComplexity.NestedCover.ReadsBack (n+2) D ∧ D.output < n+2+D.size
+  let bits := fun (r : Nat) (Y : Finset Nat) => List.ofFn (fun j : Fin r => decide (j.val ∈ Y))
+  let admits := fun (n r b : Nat) (P : Finset Nat → Option Bool) (h : Finset Nat → Nat) =>
+    ∃ (D : PEqualNP.CircuitLowerBounds.Circuit) (o : Fin (r+1) → Nat), valid (n+r) D ∧
+      PEqualNP.NotBracket.notCount D ≤ b ∧ (∀ j, o j < n+r+2+D.size) ∧
+      ∀ X ⊆ Finset.range n,
+        (∀ v, P X=some v → D.eval (bits n X ++ bits r ∅ ++ [false,true])=v) ∧
+        (P X=some false → ∀ j : Fin (r+1), j.val ≤ h X →
+          ∀ i, (D.wires (bits n X ++ bits r (Finset.range j.val) ++ [false,true])).getD (o i) false = decide (i=j))
+  let pack := fun (P : Finset Nat → Option Bool) (X : Finset Nat) (d : Nat) =>
+    ∃ U V : Fin d → Finset Nat, (∀ i, U i ⊆ V i ∧ V i ⊆ X ∧ P (U i)=some true ∧ P (V i)=some false) ∧
+      ∀ i j, i.val+1=j.val → V i ⊆ U j
+  (∀ (n r b : Nat) (P : Finset Nat → Option Bool) (h : Finset Nat → Nat),
+    (∀ X ⊆ Finset.range n, P X=some false → h X ≤ r) →
+    (admits n r b P h ↔ ∀ X ⊆ Finset.range n, P X=some false →
+      ∀ d, pack P X d → d+h X < 2^b)) ∧
+  ∀ (b a : Nat), a<b →
+    let q := 2^a
+    let n := 2*q-1
+    let r := 2^b-q-1
+    let f := fun X : Finset Nat => decide (X.card % 2 = 0)
+    admits n r b (fun X => some (f X)) (fun _ => r) ∧
+      ¬∃ S : PEqualNP.CircuitLowerBounds.Circuit, valid n S ∧ PEqualNP.NotBracket.notCount S ≤ a ∧
+        ∀ X ⊆ Finset.range n, S.eval (bits n X ++ [false,true])=f X 
+:= by
   classical
   dsimp only
   have first : ∀ (n r b : Nat) (P : Finset Nat → Option Bool) (h : Finset Nat → Nat),
