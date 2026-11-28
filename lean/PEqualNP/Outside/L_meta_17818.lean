@@ -1957,8 +1957,7 @@ private lemma N6 {C : Circuit} {bit : Bool} {c : Fin 27} (hr : ReadsBack 27 C)
  .rintro ⟨w, hw, hu, hn⟩
   exact ⟨⟨w, hw, hu⟩, hn⟩
 private lemma I2 {C : Circuit} {bit : Bool} {c : Fin 27} (hr : ReadsBack 27 C)
-  {w j : ℕ} (h : OrReaches 27 C w j) : b7 C bit c (27 + j) ⊆ b7 C bit c w :=
-by
+  {w j : ℕ} (h : OrReaches 27 C w j) : b7 C bit c (27 + j) ⊆ b7 C bit c w := by
  intro i hi
  obtain ⟨ha, hb⟩ := mem_inter.mp hi
  exact mem_inter.mpr ⟨j9 hr h ha, hb⟩
