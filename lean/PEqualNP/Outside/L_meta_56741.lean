@@ -3236,48 +3236,276 @@ theorem hcsBuildsBin {rows : Nat} (raw : List (BitVec rows)) (bank : List Word)
       obtain ⟨xs, len, built, reach⟩ := ih (hcsStep raw g) bank sub1 (fun g' hg' => hfan g' (List.mem_cons_of_mem _ hg'))
       refine ⟨xs, ?_, built, reach⟩
       simp only [countNonNot, h_not, isNotOp, ite_true, Nat.zero_add]; exact len
+
+def memB (l : List Word) (x : Word) : Bool :=
+  List.rec false (fun a _ r => Nat.beq x a || r) l
+theorem natBeqEq (a b : Nat) : Nat.beq a b = (a == b) := by
+  cases h : Nat.beq a b
+  · have hne : a ≠ b := Nat.ne_of_beq_eq_false h
+    simp [hne]
+  · have he : a = b := Nat.eq_of_beq_eq_true h
+    simp [he]
+theorem memBEq (l : List Word) (x : Word) : memB l x = l.contains x := by
+  induction l with
+  | nil => rfl
+  | cons a t ih =>
+    change (Nat.beq x a || memB t x) = (a :: t).contains x
+    rw [ih, natBeqEq, List.contains_cons]
+def availFast (bank : List Word) (v : Word) : Bool :=
+  Nat.beq v 0 || memB bank v
+theorem availFastEq (bank : List Word) (v : Word) : availFast bank v = availableNormB bank v := by
+  simp only [availFast, availableNormB, natBeqEq, memBEq]
+def maskFlatFast (mask word : Word) : Bool :=
+  dagForceWord (word &&& mask) (fun v => Nat.beq v 0 || Nat.beq v mask)
+theorem maskFlatFastEq (mask word : Word) : maskFlatFast mask word = maskFlatF mask word := by
+  simp only [maskFlatFast, maskFlatF, natBeqEq]
+def flatCountFast (mask : Word) (words : List Word) : Nat :=
+  List.rec 0 (fun word _ count => if maskFlatFast mask word then count + 1 else count) words
+theorem flatCountFastEq (mask : Word) (words : List Word) : flatCountFast mask words = flatCountF mask words := by
+  simp only [flatCountFast, flatCountF, maskFlatFastEq]
+def stockWordFast (mask : Word) (nstock needed : List Word) (word : Word) : List Word :=
+  dagForceWord (normWordFast mask (word &&& mask)) (fun v =>
+    if availFast nstock v || memB needed v then needed else v :: needed)
+theorem stockWordFastEq (mask : Word) (nstock needed : List Word) (word : Word) :
+    stockWordFast mask nstock needed word = stockWordBinF mask nstock needed word := by
+  simp only [stockWordFast, stockWordBinF, availFastEq, memBEq]
+def recipeStartFast (mask : Word) (nstock words : List Word) : List Word :=
+  (List.rec (motive := fun _ => List Word → List Word) id
+    (fun word _ next seen => next (stockWordFast mask nstock seen word)) words) []
+theorem recipeStartFastEq (mask : Word) (nstock words : List Word) :
+    recipeStartFast mask nstock words = recipeStartBinF mask nstock words := by
+  simp only [recipeStartFast, recipeStartBinF, stockWordFastEq]
+def recipeClosureFast (mask : Word) (nstock : List Word) (history : List (Word × Word × Word))
+    (start : List Word) : List Word :=
+  List.rec (motive := fun _ => List Word → List Word) id
+    (fun (out, a, b) _ next seen =>
+      next (dagForceWord (normWordFast mask (out &&& mask)) (fun vo =>
+        if memB seen vo then
+          stockWordFast mask nstock (stockWordFast mask nstock seen a) b else seen)))
+    history start
+theorem recipeClosureFastEq (mask : Word) (nstock : List Word) (history : List (Word × Word × Word))
+    (start : List Word) :
+    recipeClosureFast mask nstock history start = recipeClosureBinF mask nstock history start := by
+  simp only [recipeClosureFast, recipeClosureBinF, stockWordFastEq, memBEq]
+def recipeGateFast (mask : Word) (nbank : List Word) (v ma mb : Word) : Bool :=
+  availFast nbank (normWordFast mask ma) && availFast nbank (normWordFast mask mb) &&
+    (Nat.beq v (normWordFast mask (ma &&& mb)) || Nat.beq v (normWordFast mask (ma ||| mb)) ||
+     Nat.beq v (normWordFast mask (ma &&& (mask ^^^ mb))) || Nat.beq v (normWordFast mask ((mask ^^^ ma) &&& mb)))
+theorem recipeGateFastEq (mask : Word) (nbank : List Word) (v ma mb : Word) :
+    recipeGateFast mask nbank v ma mb = recipeGateBinNorm mask nbank v ma mb := by
+  simp only [recipeGateFast, recipeGateBinNorm, availFastEq, natBeqEq]
+def replayFast (mask : Word) (needed : List Word) : List (Word × Word × Word) → List Word → List Word
+  | [], _ => []
+  | (w, a, b) :: rs, nbank =>
+      dagForceWord (normWordFast mask (w &&& mask)) (fun v =>
+        if memB needed v && !availFast nbank v then
+          dagForceWord (a &&& mask) (fun ma =>
+            dagForceWord (b &&& mask) (fun mb =>
+              if recipeGateFast mask nbank v ma mb then
+                v :: replayFast mask needed rs (v :: nbank)
+              else replayFast mask needed rs nbank))
+        else replayFast mask needed rs nbank)
+theorem replayFastEq (mask : Word) (needed : List Word) :
+    ∀ (rs : List (Word × Word × Word)) (nbank : List Word),
+      replayFast mask needed rs nbank = replayRecipesBinF mask needed rs nbank := by
+  intro rs
+  induction rs with
+  | nil => intro nbank; rfl
+  | cons r rs ih =>
+    intro nbank
+    obtain ⟨w, a, b⟩ := r
+    simp only [replayFast, replayRecipesBinF, memBEq, availFastEq, recipeGateFastEq, ih]
+def boundClosesFast (state : RowState) (bound : Bound) : Bool :=
+  let (mask, nstock, lower, _) := bound
+  let (fuel, ws, history) := state
+  dagForceWord (fuel - flatCountFast mask ws) (fun remaining =>
+    if Nat.blt remaining lower then
+      dagForceWords (recipeStartFast mask nstock ws) (fun start =>
+        if Nat.blt (start.length + remaining) lower then
+          dagForceWords (recipeClosureFast mask nstock history start) (fun needed =>
+            if Nat.blt (needed.length + remaining) lower then
+              dagForceWords (replayFast mask needed history.reverse nstock) (fun replay =>
+                Nat.blt (replay.length + remaining) lower &&
+                  dagForceWords (replay ++ nstock) (fun bank =>
+                    ws.all (fun w => dagForceWord (normWordFast mask (w &&& mask)) (fun v =>
+                      availFast bank v))))
+            else false)
+        else false)
+    else false)
+theorem boundClosesFastEq (state : RowState) (bound : Bound) :
+    boundClosesFast state bound = dagBoundClosesBinNoHdr state bound := by
+  simp only [boundClosesFast, dagBoundClosesBinNoHdr, flatCountFastEq, recipeStartFastEq,
+    recipeClosureFastEq, replayFastEq, availFastEq, dagForceWordsEq]
+def knownClosesFast (bounds : List Bound) (state : RowState) : Bool :=
+  List.rec false (fun bound _ later => boundClosesFast state bound || later) bounds
+theorem knownClosesFastEq (bounds : List Bound) :
+    knownClosesFast bounds = dagKnownClosesBinNoHdr bounds := by
+  funext state
+  simp only [knownClosesFast, dagKnownClosesBinNoHdr, boundClosesFastEq]
+def dagLocalFast (_mask goal ngoal negGoal : Word) (cut : CutCheck) (state : RowState) : Bool :=
+  let (fuel, ws, _) := state
+  ws.length > fuel + 1 ||
+    (!memB ws ngoal &&
+      (Nat.beq fuel 0 || cut state || !dagPartition false ws goal negGoal))
+theorem dagLocalFastEq (mask goal ngoal negGoal : Word) (cut : CutCheck) (state : RowState) :
+    dagLocalFast mask goal ngoal negGoal cut state = dagLocalBinFast mask goal ngoal negGoal cut state := by
+  simp only [dagLocalFast, dagLocalBinFast, memBEq, natBeqEq]
+def dagDirectChildFast (mask : Word) (state : RowState) (a b _op keep x y out : Nat) : Option RowState :=
+  let (fuel, ws, history) := state
+  if fuel == 0 || b ≥ ws.length || a ≥ b then none
+  else if Nat.beq out 0 || Nat.beq out mask || memB ws out then none
+  else
+    let rest := keepWord (keep.testBit 1) y (keepWord (keep.testBit 0) x ws)
+    some (fuel - 1, insertWord out rest, (out, x, y) :: history)
+theorem dagDirectChildFastEq (mask : Word) (state : RowState) (a b op keep x y out : Nat) :
+    dagDirectChildFast mask state a b op keep x y out = dagDirectChildBin mask state a b op keep x y out := by
+  simp only [dagDirectChildFast, dagDirectChildBin, memBEq, natBeqEq]
+theorem bitAgree (out p n : Nat) :
+    Nat.beq (((out >>> p) ^^^ (out >>> n)) &&& 1) 0 = (out.testBit p == out.testBit n) := by
+  have hp : out.testBit p = (out >>> p).testBit 0 := by simp
+  have hn : out.testBit n = (out >>> n).testBit 0 := by simp
+  rw [hp, hn, natBeqEq]
+  generalize out >>> p = a
+  generalize out >>> n = b
+  have hx : ((a ^^^ b) &&& 1) = if (a.testBit 0 ^^ b.testBit 0) then 1 else 0 := by
+    rw [← Nat.testBit_xor, Nat.and_one_is_mod, Nat.testBit_zero]
+    rcases Nat.mod_two_eq_zero_or_one (a ^^^ b) with h | h <;> simp [h]
+  rw [hx]
+  cases a.testBit 0 <;> cases b.testBit 0 <;> rfl
+def ppF (packed marks erased out : Word) (code : Nat) : Bool :=
+  dagForceWord (code &&& 511) (fun p =>
+    dagForceWord (code >>> 9) (fun n =>
+      Nat.beq (((out >>> p) ^^^ (out >>> n)) &&& 1) 0 &&
+        Nat.beq ((((packed >>> p) ^^^ (packed >>> n)) &&& marks) &&& (marks ^^^ erased)) 0))
+theorem ppFEq (packed marks erased out : Word) (code : Nat) :
+    ppF packed marks erased out code = dagPackedPair256 packed marks erased out false code := by
+  simp only [ppF, dagPackedPair256, dagForceWordEq, Bool.false_eq_true, ↓reduceIte]
+  rw [bitAgree, Nat.and_xor_distrib_right]
+def skF (sample : DagSample) (full : Word) (counts : DagCounts)
+    (xC yC outC packed marks aBit bBit out : Word) (ka kb : Bool) : Bool :=
+  let dx := if ka then 0 else xC
+  let dy := if kb then 0 else yC
+  let rest := counts.2.2 ||| (counts.2.1 ^^^ (counts.2.1 &&& dx &&& dy)) |||
+    (counts.1 ^^^ (counts.1 &&& (dx ||| dy)))
+  dagForceWord ((rest ||| outC) ^^^ full) (fun missing =>
+    if Nat.beq missing 0 then false
+    else dagForceWord (dagHighest7 missing) (fun idx =>
+      if Nat.blt idx sample.2 then
+        dagForceWord (unpack sample.1 18 idx) (fun code =>
+          ppF packed marks (dagOmitted256 aBit bBit ka kb) out code)
+      else false))
+theorem skFEq (sample : DagSample) (full : Word) (counts : DagCounts)
+    (xC yC outC packed marks aBit bBit out : Word) (ka kb : Bool) :
+    skF sample full counts xC yC outC packed marks aBit bBit out ka kb =
+      dagSampleKill256 sample full counts xC yC outC packed marks aBit bBit out false ka kb := by
+  simp only [skF, dagSampleKill256, ppFEq]
+def dagCheckChildrenFast (mask goal : Word) (cut : CutCheck)
+    (reference : Nat → RowState → Bool) (state : RowState) (sample : DagSample) (tags : List DagSignals) : Bool :=
+  let n := state.2.1.length
+  dagForceWord (normWordFast mask goal) (fun ngoal =>
+  dagForceWord (mask ^^^ goal) (fun negGoal =>
+  (n ≤ 64) && !memB state.2.1 ngoal &&
+  dagForceWord (dagPackWords256 state.2.1) (fun packed =>
+    dagForceWord (dagLaneMarks256 n) (fun marks =>
+      dagForceCache tags (fun tags =>
+    dagForceWord (fullMask sample.2) (fun full =>
+      dagCountSigns false full tags (fun normal =>
+        treeBlock 0 n (fun a =>
+          dagForceWord (state.2.1.getD a 0) (fun x =>
+            dagForceWord (1 <<< (256 * a)) (fun aBit =>
+              let xs := tags.getD a (0, 0)
+              dagForceWord (dagSignalContrast false full xs) (fun xC =>
+                treeBlock (a + 1) (n - (a + 1)) (fun b =>
+                  dagForceWord (state.2.1.getD b 0) (fun y =>
+                    dagForceWord (1 <<< (256 * b)) (fun bBit =>
+                      let ys := tags.getD b (0, 0)
+                      dagForceWord (dagSignalContrast false full ys) (fun yC =>
+                        treeBlock 0 4 (fun op =>
+                          dagForceWord (normBinOp4Fast mask op x y) (fun out =>
+                            if Nat.beq out 0 || Nat.beq out mask || memB state.2.1 out then true else
+                            dagForceWord (binOp4 full op xs.1 ys.1) (fun up =>
+                              dagForceWord (binOp4 full op xs.2 ys.2) (fun down =>
+                                dagForceWord (dagSignalContrast false full (up, down)) (fun outC =>
+                                  treeBlock 0 4 (fun keep =>
+                                    let ka := keep.testBit 0
+                                    let kb := keep.testBit 1
+                                    let nAfter := n - (if ka then 0 else 1) - (if kb then 0 else 1) + 1
+                                    if Nat.blt state.1 nAfter then true
+                                    else if skF sample full normal xC yC outC packed marks aBit bBit out ka kb then true
+                                    else match dagDirectChildFast mask state a b op keep x y out with
+                                    | none => true
+                                    | some (fuel, ws, history) => dagForceWords ws (fun forced =>
+                                      let child := (fuel, forced, history)
+                                      let token := gateTokenBin a b op keep
+                                      reference token child || dagLocalFast mask goal ngoal negGoal cut child))))))))))))))))))))))
+theorem dagCheckChildrenFastEq (mask goal : Word) (cut : CutCheck)
+    (reference : Nat → RowState → Bool) (state : RowState) (sample : DagSample) (tags : List DagSignals) :
+    dagCheckChildrenFast mask goal cut reference state sample tags =
+      dagCheckChildrenBin mask goal cut reference state sample tags := by
+  simp only [dagCheckChildrenFast, dagCheckChildrenBin, memBEq, natBeqEq, dagDirectChildFastEq, dagLocalFastEq, skFEq]
+def dagCheckNodeFast (mask goal : Word) (nodeBounds : Nat → List Bound)
+    (count : Nat) (states : Nat → Option RowState) (moves : Array WordMove) (linkList : DagLinkList)
+    (sample : DagSample) (tags : Nat → List DagSignals) (i : Nat) : Bool :=
+  match states i with
+  | none => false
+  | some (fuel, ws, history) =>
+    dagForceWord goal (fun goal' =>
+      dagFilterForceBoundsBin goal' (nodeBounds i) (fun activeBounds =>
+        dagForceLinkList (linkList (i + 1)) (fun nlinks =>
+          dagForceWords ws (fun forced =>
+            dagStateOK mask forced && dagCheckChildrenFast mask goal' (knownClosesFast activeBounds)
+              (dagRefBin mask count states moves (fun _ tok => dagFindLink nlinks tok) 0)
+              (fuel, forced, history) sample (tags i)))))
+theorem dagCheckNodeFastEq (mask goal : Word) (nodeBounds : Nat → List Bound)
+    (count : Nat) (states : Nat → Option RowState) (moves : Array WordMove) (linkList : DagLinkList)
+    (sample : DagSample) (tags : Nat → List DagSignals) :
+    dagCheckNodeFast mask goal nodeBounds count states moves linkList sample tags =
+      dagCheckNodeBin mask goal nodeBounds count states moves linkList sample tags := by
+  funext i
+  simp only [dagCheckNodeFast, dagCheckNodeBin, dagCheckChildrenFastEq, knownClosesFastEq]
+
 end PEqualNP.Outside.L_meta_56741.Contraction
 
 namespace PEqualNP.Outside.L_meta_56741.Cert
 open PEqualNP.Outside.L_meta_56741.Contraction
 
-def qS0 : WordMoveStep := ([(0x9999999999999999999999999999999999999999999999999999999999999999, 0), (0x2222222222222222222222222222222222222222222222222222222222222222, 1)], [(0x4444444444444444444444444444444444444444444444444444444444444444, 1)])
-def qS1 : WordMoveStep := ([(0xff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ff, 0), (0xff000000ff000000ff000000ff000000ff000000ff000000ff000000ff00, 8)], [(0xff000000ff000000ff000000ff000000ff000000ff000000ff000000ff0000, 8)])
-def qS2 : WordMoveStep := ([(0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff, 0)], [(0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00, 8)])
-def qS3 : WordMoveStep := ([(0xffffffff00000000ffffffff00000000ffffffff00000000ffffffff, 0)], [(0xffffffff00000000ffffffff00000000ffffffff00000000ffffffff00000000, 32)])
-def qS4 : WordMoveStep := ([(0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, 0), (0x5555555555555555555555555555555555555555555555555555555555555555, 16)], [])
-def qS5 : WordMoveStep := ([(0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc, 0), (0x3333333333333333333333333333333333333333333333333333333333333333, 8)], [])
-def qS6 : WordMoveStep := ([(0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff, 0)], [(0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000, 16)])
-def qS7 : WordMoveStep := ([(0x5555555555555555555555555555555555555555555555555555555555555555, 1)], [(0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, 1)])
-def qS8 : WordMoveStep := ([(0xcc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33, 0), (0xcc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc, 6)], [(0x3300330033003300330033003300330033003300330033003300330033003300, 6)])
-def qS9 : WordMoveStep := ([(0xf00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00f, 0), (0xf000f000f000f000f000f000f000f000f000f000f000f000f000f000f000f0, 4)], [(0xf000f000f000f000f000f000f000f000f000f000f000f000f000f000f000f00, 4)])
-def qS10 : WordMoveStep := ([(0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f, 0)], [(0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0, 4)])
-def qS11 : WordMoveStep := ([(0xffffffffffffffff0000000000000000ffffffffffffffff, 0)], [(0xffffffffffffffff0000000000000000ffffffffffffffff0000000000000000, 64)])
-def qS12 : WordMoveStep := ([(0xcccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333, 0), (0xcccc0000cccc0000cccc0000cccc0000cccc0000cccc0000cccc0000cccc, 14)], [(0x3333000033330000333300003333000033330000333300003333000033330000, 14)])
-def qS13 : WordMoveStep := ([(0xf0f00f0ff0f00f0ff0f00f0ff0f00f0ff0f00f0ff0f00f0ff0f00f0ff0f00f0f, 0), (0xf0f00000f0f00000f0f00000f0f00000f0f00000f0f00000f0f00000f0f0, 12)], [(0xf0f00000f0f00000f0f00000f0f00000f0f00000f0f00000f0f00000f0f0000, 12)])
-def qS14 : WordMoveStep := ([(0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f, 4)], [(0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0, 4)])
-def qS15 : WordMoveStep := ([(0xa5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5, 0), (0xa0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a, 3)], [(0x5050505050505050505050505050505050505050505050505050505050505050, 3)])
-def qS16 : WordMoveStep := ([(0xaa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55, 0), (0xaa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa, 7)], [(0x5500550055005500550055005500550055005500550055005500550055005500, 7)])
-def qS17 : WordMoveStep := ([(0xffff00000000ffffffff00000000ffffffff00000000ffffffff00000000ffff, 0), (0xffff000000000000ffff000000000000ffff000000000000ffff0000, 16)], [(0xffff000000000000ffff000000000000ffff000000000000ffff00000000, 16)])
-def qS18 : WordMoveStep := ([(0xcccccccc33333333cccccccc33333333cccccccc33333333cccccccc33333333, 0), (0xcccccccc00000000cccccccc00000000cccccccc00000000cccccccc, 30)], [(0x3333333300000000333333330000000033333333000000003333333300000000, 30)])
-def qS19 : WordMoveStep := ([(0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3, 0), (0xc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c, 2)], [(0x3030303030303030303030303030303030303030303030303030303030303030, 2)])
-def qS20 : WordMoveStep := ([(0xffffffff0000000000000000ffffffffffffffff0000000000000000ffffffff, 0), (0xffffffff000000000000000000000000ffffffff00000000, 32)], [(0xffffffff000000000000000000000000ffffffff0000000000000000, 32)])
-def qS21 : WordMoveStep := ([(0xffffffff00000000ffffffff0000000000000000ffffffff00000000ffffffff, 0), (0xffffffff00000000ffffffff00000000, 96)], [(0xffffffff00000000ffffffff00000000000000000000000000000000, 96)])
-def qS22 : WordMoveStep := ([(0xffffffffffffffff00000000000000000000000000000000ffffffffffffffff, 0), (0xffffffffffffffff0000000000000000, 64)], [(0xffffffffffffffff00000000000000000000000000000000, 64)])
-def qS23 : WordMoveStep := ([(0xffff0000ffff00000000ffff0000ffffffff0000ffff00000000ffff0000ffff, 0), (0xffff0000ffff00000000000000000000ffff0000ffff0000, 48)], [(0xffff0000ffff00000000000000000000ffff0000ffff0000000000000000, 48)])
-def qS24 : WordMoveStep := ([], [(0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 8)])
-def qS25 : WordMoveStep := ([], [(0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 4)])
-def qS26 : WordMoveStep := ([(0xff00ff0000ff00ffff00ff0000ff00ffff00ff0000ff00ffff00ff0000ff00ff, 0), (0xff00ff0000000000ff00ff0000000000ff00ff0000000000ff00ff00, 24)], [(0xff00ff0000000000ff00ff0000000000ff00ff0000000000ff00ff00000000, 24)])
-def qS27 : WordMoveStep := ([(0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff, 16)], [(0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000, 16)])
-def qS28 : WordMoveStep := ([(0xffffffffffffffffffffffffffffffff, 0)], [(0xffffffffffffffffffffffffffffffff00000000000000000000000000000000, 128)])
-def qS29 : WordMoveStep := ([(0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff, 8)], [(0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00, 8)])
-def qS30 : WordMoveStep := ([(0xffff0000ffff0000ffff0000ffff00000000ffff0000ffff0000ffff0000ffff, 0), (0xffff0000ffff0000ffff0000ffff0000, 112)], [(0xffff0000ffff0000ffff0000ffff00000000000000000000000000000000, 112)])
-def qS31 : WordMoveStep := ([(0xcccccccccccccccccccccccccccccccc33333333333333333333333333333333, 0), (0xcccccccccccccccccccccccccccccccc, 126)], [(0x3333333333333333333333333333333300000000000000000000000000000000, 126)])
-def qS32 : WordMoveStep := ([(0xff00ff00ff00ff0000ff00ff00ff00ffff00ff00ff00ff0000ff00ff00ff00ff, 0), (0xff00ff00ff00ff000000000000000000ff00ff00ff00ff00, 56)], [(0xff00ff00ff00ff000000000000000000ff00ff00ff00ff0000000000000000, 56)])
-def qS33 : WordMoveStep := ([(0xaaaa5555aaaa5555aaaa5555aaaa5555aaaa5555aaaa5555aaaa5555aaaa5555, 0), (0xaaaa0000aaaa0000aaaa0000aaaa0000aaaa0000aaaa0000aaaa0000aaaa, 15)], [(0x5555000055550000555500005555000055550000555500005555000055550000, 15)])
-def qS34 : WordMoveStep := ([(0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, 0), (0x5555555555555555555555555555555555555555555555555555555555555555, 32)], [])
-def qS35 : WordMoveStep := ([(0xaaaaaaaa55555555aaaaaaaa55555555aaaaaaaa55555555aaaaaaaa55555555, 0), (0xaaaaaaaa00000000aaaaaaaa00000000aaaaaaaa00000000aaaaaaaa, 31)], [(0x5555555500000000555555550000000055555555000000005555555500000000, 31)])
-def qS36 : WordMoveStep := ([(0xf0f0f0f00f0f0f0ff0f0f0f00f0f0f0ff0f0f0f00f0f0f0ff0f0f0f00f0f0f0f, 0), (0xf0f0f0f000000000f0f0f0f000000000f0f0f0f000000000f0f0f0f0, 28)], [(0xf0f0f0f000000000f0f0f0f000000000f0f0f0f000000000f0f0f0f00000000, 28)])
+def qS0 : WordMoveStep := ([(0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff, 0)], [(0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00, 8)])
+def qS1 : WordMoveStep := ([(0xffffffff00000000ffffffff00000000ffffffff00000000ffffffff, 0)], [(0xffffffff00000000ffffffff00000000ffffffff00000000ffffffff00000000, 32)])
+def qS2 : WordMoveStep := ([(0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, 0), (0x5555555555555555555555555555555555555555555555555555555555555555, 16)], [])
+def qS3 : WordMoveStep := ([(0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc, 0), (0x3333333333333333333333333333333333333333333333333333333333333333, 8)], [])
+def qS4 : WordMoveStep := ([(0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff, 0)], [(0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000, 16)])
+def qS5 : WordMoveStep := ([(0x5555555555555555555555555555555555555555555555555555555555555555, 1)], [(0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, 1)])
+def qS6 : WordMoveStep := ([(0xcc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33cc33, 0), (0xcc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc00cc, 6)], [(0x3300330033003300330033003300330033003300330033003300330033003300, 6)])
+def qS7 : WordMoveStep := ([(0xf00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00f, 0), (0xf000f000f000f000f000f000f000f000f000f000f000f000f000f000f000f0, 4)], [(0xf000f000f000f000f000f000f000f000f000f000f000f000f000f000f000f00, 4)])
+def qS8 : WordMoveStep := ([(0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f, 0)], [(0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0, 4)])
+def qS9 : WordMoveStep := ([(0xffffffffffffffff0000000000000000ffffffffffffffff, 0)], [(0xffffffffffffffff0000000000000000ffffffffffffffff0000000000000000, 64)])
+def qS10 : WordMoveStep := ([(0xcccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333cccc3333, 0), (0xcccc0000cccc0000cccc0000cccc0000cccc0000cccc0000cccc0000cccc, 14)], [(0x3333000033330000333300003333000033330000333300003333000033330000, 14)])
+def qS11 : WordMoveStep := ([(0xf0f00f0ff0f00f0ff0f00f0ff0f00f0ff0f00f0ff0f00f0ff0f00f0ff0f00f0f, 0), (0xf0f00000f0f00000f0f00000f0f00000f0f00000f0f00000f0f00000f0f0, 12)], [(0xf0f00000f0f00000f0f00000f0f00000f0f00000f0f00000f0f00000f0f0000, 12)])
+def qS12 : WordMoveStep := ([(0xff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ff, 0), (0xff000000ff000000ff000000ff000000ff000000ff000000ff000000ff00, 8)], [(0xff000000ff000000ff000000ff000000ff000000ff000000ff000000ff0000, 8)])
+def qS13 : WordMoveStep := ([(0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f, 4)], [(0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0, 4)])
+def qS14 : WordMoveStep := ([(0xa5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5, 0), (0xa0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a, 3)], [(0x5050505050505050505050505050505050505050505050505050505050505050, 3)])
+def qS15 : WordMoveStep := ([(0xaa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55aa55, 0), (0xaa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa, 7)], [(0x5500550055005500550055005500550055005500550055005500550055005500, 7)])
+def qS16 : WordMoveStep := ([(0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3, 0), (0xc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c, 2)], [(0x3030303030303030303030303030303030303030303030303030303030303030, 2)])
+def qS17 : WordMoveStep := ([(0x9999999999999999999999999999999999999999999999999999999999999999, 0), (0x2222222222222222222222222222222222222222222222222222222222222222, 1)], [(0x4444444444444444444444444444444444444444444444444444444444444444, 1)])
+def qS18 : WordMoveStep := ([(0xffffffff0000000000000000ffffffffffffffff0000000000000000ffffffff, 0), (0xffffffff000000000000000000000000ffffffff00000000, 32)], [(0xffffffff000000000000000000000000ffffffff0000000000000000, 32)])
+def qS19 : WordMoveStep := ([(0xffffffff00000000ffffffff0000000000000000ffffffff00000000ffffffff, 0), (0xffffffff00000000ffffffff00000000, 96)], [(0xffffffff00000000ffffffff00000000000000000000000000000000, 96)])
+def qS20 : WordMoveStep := ([(0xffffffffffffffff00000000000000000000000000000000ffffffffffffffff, 0), (0xffffffffffffffff0000000000000000, 64)], [(0xffffffffffffffff00000000000000000000000000000000, 64)])
+def qS21 : WordMoveStep := ([(0xffff00000000ffffffff00000000ffffffff00000000ffffffff00000000ffff, 0), (0xffff000000000000ffff000000000000ffff000000000000ffff0000, 16)], [(0xffff000000000000ffff000000000000ffff000000000000ffff00000000, 16)])
+def qS22 : WordMoveStep := ([(0xffff0000ffff00000000ffff0000ffffffff0000ffff00000000ffff0000ffff, 0), (0xffff0000ffff00000000000000000000ffff0000ffff0000, 48)], [(0xffff0000ffff00000000000000000000ffff0000ffff0000000000000000, 48)])
+def qS23 : WordMoveStep := ([], [(0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 8)])
+def qS24 : WordMoveStep := ([], [(0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, 4)])
+def qS25 : WordMoveStep := ([(0xff00ff0000ff00ffff00ff0000ff00ffff00ff0000ff00ffff00ff0000ff00ff, 0), (0xff00ff0000000000ff00ff0000000000ff00ff0000000000ff00ff00, 24)], [(0xff00ff0000000000ff00ff0000000000ff00ff0000000000ff00ff00000000, 24)])
+def qS26 : WordMoveStep := ([(0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff, 16)], [(0xffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000ffff0000, 16)])
+def qS27 : WordMoveStep := ([(0xffffffffffffffffffffffffffffffff, 0)], [(0xffffffffffffffffffffffffffffffff00000000000000000000000000000000, 128)])
+def qS28 : WordMoveStep := ([(0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff, 8)], [(0xff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00, 8)])
+def qS29 : WordMoveStep := ([(0xffff0000ffff0000ffff0000ffff00000000ffff0000ffff0000ffff0000ffff, 0), (0xffff0000ffff0000ffff0000ffff0000, 112)], [(0xffff0000ffff0000ffff0000ffff00000000000000000000000000000000, 112)])
+def qS30 : WordMoveStep := ([(0xcccccccc33333333cccccccc33333333cccccccc33333333cccccccc33333333, 0), (0xcccccccc00000000cccccccc00000000cccccccc00000000cccccccc, 30)], [(0x3333333300000000333333330000000033333333000000003333333300000000, 30)])
+def qS31 : WordMoveStep := ([(0xff00ff00ff00ff0000ff00ff00ff00ffff00ff00ff00ff0000ff00ff00ff00ff, 0), (0xff00ff00ff00ff000000000000000000ff00ff00ff00ff00, 56)], [(0xff00ff00ff00ff000000000000000000ff00ff00ff00ff0000000000000000, 56)])
+def qS32 : WordMoveStep := ([(0xaaaa5555aaaa5555aaaa5555aaaa5555aaaa5555aaaa5555aaaa5555aaaa5555, 0), (0xaaaa0000aaaa0000aaaa0000aaaa0000aaaa0000aaaa0000aaaa0000aaaa, 15)], [(0x5555000055550000555500005555000055550000555500005555000055550000, 15)])
+def qS33 : WordMoveStep := ([(0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, 0), (0x5555555555555555555555555555555555555555555555555555555555555555, 32)], [])
+def qS34 : WordMoveStep := ([(0xaaaaaaaa55555555aaaaaaaa55555555aaaaaaaa55555555aaaaaaaa55555555, 0), (0xaaaaaaaa00000000aaaaaaaa00000000aaaaaaaa00000000aaaaaaaa, 31)], [(0x5555555500000000555555550000000055555555000000005555555500000000, 31)])
+def qS35 : WordMoveStep := ([(0xf0f0f0f00f0f0f0ff0f0f0f00f0f0f0ff0f0f0f00f0f0f0ff0f0f0f00f0f0f0f, 0), (0xf0f0f0f000000000f0f0f0f000000000f0f0f0f000000000f0f0f0f0, 28)], [(0xf0f0f0f000000000f0f0f0f000000000f0f0f0f000000000f0f0f0f00000000, 28)])
+def qS36 : WordMoveStep := ([(0xcccccccccccccccccccccccccccccccc33333333333333333333333333333333, 0), (0xcccccccccccccccccccccccccccccccc, 126)], [(0x3333333333333333333333333333333300000000000000000000000000000000, 126)])
 def qS37 : WordMoveStep := ([(0xaaaaaaaaaaaaaaaa5555555555555555aaaaaaaaaaaaaaaa5555555555555555, 0), (0xaaaaaaaaaaaaaaaa0000000000000000aaaaaaaaaaaaaaaa, 63)], [(0x5555555555555555000000000000000055555555555555550000000000000000, 63)])
 def qS38 : WordMoveStep := ([(0xf0f0f0f0f0f0f0f00f0f0f0f0f0f0f0ff0f0f0f0f0f0f0f00f0f0f0f0f0f0f0f, 0), (0xf0f0f0f0f0f0f0f00000000000000000f0f0f0f0f0f0f0f0, 60)], [(0xf0f0f0f0f0f0f0f00000000000000000f0f0f0f0f0f0f0f0000000000000000, 60)])
 def qS39 : WordMoveStep := ([(0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f, 0), (0xf0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0, 64)], [])
@@ -3297,14 +3525,12 @@ def q0L : DagLinkList := dagExtractLinks 0x9 0x3 2 1 2 1 1
 def q0D : Forest := fun i => decodeNode 1 3 0x6 i
 def q0T := dagTraceTagsBin q0M 4 (dagTagBases q0N 0xa5 0xcc 4) 2 q0D
 def q0St := dagTraceBin q0M q0N 2 q0D
-def q0Mp0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 0, 2, 4, 3, 5, 6, 7] 0 i.val)
-def q0Mi0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 0, 2, 4, 3, 5, 6, 7] 0 i.val)
-def q0Mv := dagMoves ([([qS0, qS1], q0Mp0, q0Mi0)] : List (DagMoveRecord 256))
+def q0Mv := dagMoves ([] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q0A : DagMovesOK q0M q0G 256 q0Mv := dagMovesOfCheck (by decide +kernel)
 def q0NB : Nat → List Bound := dagNodeBounds q0C.toArray 0x0 0x0 2 1 1
-def q0Ck := dagCheckNodeBin q0M q0G q0NB 1 q0St q0Mv q0L q0S q0T
+def q0Ck := dagCheckNodeFast q0M q0G q0NB 1 q0St q0Mv q0L q0S q0T
 def q0RA (token : Nat) : Bool :=
   let s := rootState q0N 2 token
   !dagAllowedRootBin q0M q0E s.2.1 || dagLocalBin q0M q0G (dagKnownClosesBin q0G q0C) s ||
@@ -3316,7 +3542,10 @@ theorem q0R : dagCheckRootsBin q0M q0G (dagKnownClosesBin q0G q0C) q0E (dagRefBi
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q0B0 : treeBlock 0 1 q0Ck = true := by decide +kernel
-theorem q0Bk : treeBlock 0 1 q0Ck = true := q0B0
+theorem q0Bf : treeBlock 0 1 q0Ck = true := q0B0
+theorem q0Bk : treeBlock 0 1 (dagCheckNodeBin q0M q0G q0NB 1 q0St q0Mv q0L q0S q0T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q0Bf
 theorem q0K : KnownBin q0C := (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -3338,42 +3567,42 @@ abbrev q1W : List Word := projectDAGStock q1M qBase [0, 1]
 def q1F : Bound := (q1M, q1W, 3, q1G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q1Bin : BinLower q1M q1W q1G 3 := dagShiftLowerBin (width := 256) [qS2, qS3, qS4, qS5] q0Bin (by decide +kernel)
+theorem q1Bin : BinLower q1M q1W q1G 3 := dagShiftLowerBin (width := 256) [qS0, qS1, qS2, qS3] q0Bin (by decide +kernel)
 def q2M : Word := 0x1010000020200
 abbrev q2G : Word := qGoal &&& q2M
 abbrev q2W : List Word := projectDAGStock q2M qBase [0, 3]
 def q2F : Bound := (q2M, q2W, 3, q2G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q2Bin : BinLower q2M q2W q2G 3 := dagShiftLowerBin (width := 256) [qS6, qS3, qS7, qS8, qS9, qS4, qS5] q0Bin (by decide +kernel)
+theorem q2Bin : BinLower q2M q2W q2G 3 := dagShiftLowerBin (width := 256) [qS4, qS1, qS5, qS6, qS7, qS2, qS3] q0Bin (by decide +kernel)
 def q3M : Word := 0x120000000000120000
 abbrev q3G : Word := qGoal &&& q3M
 abbrev q3W : List Word := projectDAGStock q3M qBase [0, 4]
 def q3F : Bound := (q3M, q3W, 3, q3G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q3Bin : BinLower q3M q3W q3G 3 := dagShiftLowerBin (width := 256) [qS10, qS11, qS12, qS13, qS1, qS4, qS5] q0Bin (by decide +kernel)
+theorem q3Bin : BinLower q3M q3W q3G 3 := dagShiftLowerBin (width := 256) [qS8, qS9, qS10, qS11, qS12, qS2, qS3] q0Bin (by decide +kernel)
 def q4M : Word := 0x1000000020001000000020000
 abbrev q4G : Word := qGoal &&& q4M
 abbrev q4W : List Word := projectDAGStock q4M qBase [0, 4]
 def q4F : Bound := (q4M, q4W, 3, q4G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q4Bin : BinLower q4M q4W q4G 3 := dagShiftLowerBin (width := 256) [qS3, qS11, qS12, qS13, qS1, qS4, qS5] q0Bin (by decide +kernel)
+theorem q4Bin : BinLower q4M q4W q4G 3 := dagShiftLowerBin (width := 256) [qS1, qS9, qS10, qS11, qS12, qS2, qS3] q0Bin (by decide +kernel)
 def q5M : Word := 0x1100000000001100000
 abbrev q5G : Word := qGoal &&& q5M
 abbrev q5W : List Word := projectDAGStock q5M qBase [2, 4]
 def q5F : Bound := (q5M, q5W, 3, q5G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q5Bin : BinLower q5M q5W q5G 3 := dagShiftLowerBin (width := 256) [qS2, qS11, qS14, qS15, qS12, qS1, qS4, qS5] q0Bin (by decide +kernel)
+theorem q5Bin : BinLower q5M q5W q5G 3 := dagShiftLowerBin (width := 256) [qS0, qS9, qS13, qS14, qS10, qS12, qS2, qS3] q0Bin (by decide +kernel)
 def q6M : Word := 0x1000001000001000001000000
 abbrev q6G : Word := qGoal &&& q6M
 abbrev q6W : List Word := projectDAGStock q6M qBase [3, 4]
 def q6F : Bound := (q6M, q6W, 3, q6G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q6Bin : BinLower q6M q6W q6G 3 := dagShiftLowerBin (width := 256) [qS3, qS11, qS16, qS12, qS9, qS1, qS4, qS5] q0Bin (by decide +kernel)
+theorem q6Bin : BinLower q6M q6W q6G 3 := dagShiftLowerBin (width := 256) [qS1, qS9, qS15, qS10, qS7, qS12, qS2, qS3] q0Bin (by decide +kernel)
 def q7M : Word := 0x5000500050005
 abbrev q7G : Word := qGoal &&& q7M
 abbrev q7W : List Word := projectDAGStock q7M qBase [1, 4, 5]
@@ -3382,26 +3611,16 @@ def q7E := unpackWitnesses q7W [17440, 286752, 548880]
 abbrev q7N : List Word := normStock q7M q7W
 def q7C : List Bound := []
 def q7S : DagSample := (0x80484022010880412100c02030, 6)
-def q7L : DagLinkList := dagExtractLinks 0x9 0x7 2 1 3 1 3
+def q7L : DagLinkList := dagExtractLinks 0x9 0x7 2 1 3 1 1
 def q7D : Forest := fun i => decodeNode 1 4 0xe i
 def q7T := dagTraceTagsBin q7M 6 (dagTagBases q7N 0x3624 0x337ad 6) 3 q7D
 def q7St := dagTraceBin q7M q7N 3 q7D
-def q7Mp0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 1, 2, 3, 5, 4, 6, 7] 0 i.val)
-def q7Mi0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 1, 2, 3, 5, 4, 6, 7] 0 i.val)
-def q7Mp1 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 5, 6, 7] 0 i.val)
-def q7Mi1 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 5, 6, 7] 0 i.val)
-def q7Mp2 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 1, 4, 6, 7] 0 i.val)
-def q7Mi2 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 5, 1, 6, 7] 0 i.val)
-def q7Mp3 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 5, 1, 6, 7] 0 i.val)
-def q7Mi3 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 1, 4, 6, 7] 0 i.val)
-def q7Mp4 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 4, 1, 6, 7] 0 i.val)
-def q7Mi4 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 4, 1, 6, 7] 0 i.val)
-def q7Mv := dagMoves ([([qS17], q7Mp0, q7Mi0), ([qS12], q7Mp1, q7Mi1), ([qS18, qS17], q7Mp2, q7Mi2), ([qS12, qS17], q7Mp3, q7Mi3), ([qS18], q7Mp4, q7Mi4)] : List (DagMoveRecord 256))
+def q7Mv := dagMoves ([] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q7A : DagMovesOK q7M q7G 256 q7Mv := dagMovesOfCheck (by decide +kernel)
 def q7NB : Nat → List Bound := dagNodeBounds q7C.toArray 0x0 0x0 2 1 1
-def q7Ck := dagCheckNodeBin q7M q7G q7NB 1 q7St q7Mv q7L q7S q7T
+def q7Ck := dagCheckNodeFast q7M q7G q7NB 1 q7St q7Mv q7L q7S q7T
 def q7RA (token : Nat) : Bool :=
   let s := rootState q7N 3 token
   !dagAllowedRootBin q7M q7E s.2.1 || dagLocalBin q7M q7G (dagKnownClosesBin q7G q7C) s ||
@@ -3413,7 +3632,10 @@ theorem q7R : dagCheckRootsBin q7M q7G (dagKnownClosesBin q7G q7C) q7E (dagRefBi
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q7B0 : treeBlock 0 1 q7Ck = true := by decide +kernel
-theorem q7Bk : treeBlock 0 1 q7Ck = true := q7B0
+theorem q7Bf : treeBlock 0 1 q7Ck = true := q7B0
+theorem q7Bk : treeBlock 0 1 (dagCheckNodeBin q7M q7G q7NB 1 q7St q7Mv q7L q7S q7T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q7Bf
 theorem q7K : KnownBin q7C := (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -3435,287 +3657,287 @@ abbrev q8W : List Word := projectDAGStock q8M qBase [2, 4, 5]
 def q8F : Bound := (q8M, q8W, 4, q8G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q8Bin : BinLower q8M q8W q8G 4 := dagShiftLowerBin (width := 256) [qS19] q7Bin (by decide +kernel)
+theorem q8Bin : BinLower q8M q8W q8G 4 := dagShiftLowerBin (width := 256) [qS16] q7Bin (by decide +kernel)
 def q9M : Word := 0x3030000000000000303
 abbrev q9G : Word := qGoal &&& q9M
 abbrev q9W : List Word := projectDAGStock q9M qBase [0, 3, 6]
 def q9F : Bound := (q9M, q9W, 4, q9G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q9Bin : BinLower q9M q9W q9G 4 := dagShiftLowerBin (width := 256) [qS0, qS1, qS20] q7Bin (by decide +kernel)
+theorem q9Bin : BinLower q9M q9W q9G 4 := dagShiftLowerBin (width := 256) [qS17, qS12, qS18] q7Bin (by decide +kernel)
 def q10M : Word := 0x500050000000000050005
 abbrev q10G : Word := qGoal &&& q10M
 abbrev q10W : List Word := projectDAGStock q10M qBase [1, 4, 6]
 def q10F : Bound := (q10M, q10W, 4, q10G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q10Bin : BinLower q10M q10W q10G 4 := dagShiftLowerBin (width := 256) [qS20] q7Bin (by decide +kernel)
+theorem q10Bin : BinLower q10M q10W q10G 4 := dagShiftLowerBin (width := 256) [qS18] q7Bin (by decide +kernel)
 def q11M : Word := 0x30300000000000000000000000000000303
 abbrev q11G : Word := qGoal &&& q11M
 abbrev q11W : List Word := projectDAGStock q11M qBase [0, 3, 7]
 def q11F : Bound := (q11M, q11W, 4, q11G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q11Bin : BinLower q11M q11W q11G 4 := dagShiftLowerBin (width := 256) [qS0, qS1, qS21, qS22] q7Bin (by decide +kernel)
+theorem q11Bin : BinLower q11M q11W q11G 4 := dagShiftLowerBin (width := 256) [qS17, qS12, qS19, qS20] q7Bin (by decide +kernel)
 def q12M : Word := 0x5000500000000000000000000000000050005
 abbrev q12G : Word := qGoal &&& q12M
 abbrev q12W : List Word := projectDAGStock q12M qBase [1, 4, 7]
 def q12F : Bound := (q12M, q12W, 4, q12G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q12Bin : BinLower q12M q12W q12G 4 := dagShiftLowerBin (width := 256) [qS21, qS22] q7Bin (by decide +kernel)
+theorem q12Bin : BinLower q12M q12W q12G 4 := dagShiftLowerBin (width := 256) [qS19, qS20] q7Bin (by decide +kernel)
 def q13M : Word := 0x30000000300000000000000000000000300000003
 abbrev q13G : Word := qGoal &&& q13M
 abbrev q13W : List Word := projectDAGStock q13M qBase [0, 5, 7]
 def q13F : Bound := (q13M, q13W, 4, q13G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q13Bin : BinLower q13M q13W q13G 4 := dagShiftLowerBin (width := 256) [qS0, qS17, qS21, qS22] q7Bin (by decide +kernel)
+theorem q13Bin : BinLower q13M q13W q13G 4 := dagShiftLowerBin (width := 256) [qS17, qS21, qS19, qS20] q7Bin (by decide +kernel)
 def q14M : Word := 0x50000000500000000000000000000000500000005
 abbrev q14G : Word := qGoal &&& q14M
 abbrev q14W : List Word := projectDAGStock q14M qBase [1, 5, 7]
 def q14F : Bound := (q14M, q14W, 4, q14G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q14Bin : BinLower q14M q14W q14G 4 := dagShiftLowerBin (width := 256) [qS17, qS21, qS22] q7Bin (by decide +kernel)
+theorem q14Bin : BinLower q14M q14W q14G 4 := dagShiftLowerBin (width := 256) [qS21, qS19, qS20] q7Bin (by decide +kernel)
 def q15M : Word := 0x100010001000100000000000000000001000100010001
 abbrev q15G : Word := qGoal &&& q15M
 abbrev q15W : List Word := projectDAGStock q15M qBase [4, 5, 7]
 def q15F : Bound := (q15M, q15W, 4, q15G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q15Bin : BinLower q15M q15W q15G 4 := dagShiftLowerBin (width := 256) [qS12, qS13, qS1, qS17, qS21, qS22] q7Bin (by decide +kernel)
+theorem q15Bin : BinLower q15M q15W q15G 4 := dagShiftLowerBin (width := 256) [qS10, qS11, qS12, qS21, qS19, qS20] q7Bin (by decide +kernel)
 def q16M : Word := 0x3000000000000000300000000000000030000000000000003
 abbrev q16G : Word := qGoal &&& q16M
 abbrev q16W : List Word := projectDAGStock q16M qBase [0, 6, 7]
 def q16F : Bound := (q16M, q16W, 4, q16G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q16Bin : BinLower q16M q16W q16G 4 := dagShiftLowerBin (width := 256) [qS0, qS23, qS21] q7Bin (by decide +kernel)
+theorem q16Bin : BinLower q16M q16W q16G 4 := dagShiftLowerBin (width := 256) [qS17, qS22, qS19] q7Bin (by decide +kernel)
 def q17M : Word := 0x10001000000000001000100000000000100010000000000010001
 abbrev q17G : Word := qGoal &&& q17M
 abbrev q17W : List Word := projectDAGStock q17M qBase [4, 6, 7]
 def q17F : Bound := (q17M, q17W, 4, q17G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q17Bin : BinLower q17M q17W q17G 4 := dagShiftLowerBin (width := 256) [qS12, qS13, qS1, qS23, qS21] q7Bin (by decide +kernel)
+theorem q17Bin : BinLower q17M q17W q17G 4 := dagShiftLowerBin (width := 256) [qS10, qS11, qS12, qS22, qS19] q7Bin (by decide +kernel)
 def q18M : Word := 0x500050005000500
 abbrev q18G : Word := qGoal &&& q18M
 abbrev q18W : List Word := projectDAGStock q18M qBase [1, 4, 5]
 def q18F : Bound := (q18M, q18W, 4, q18G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q18Bin : BinLower q18M q18W q18G 4 := dagShiftLowerBin (width := 256) [qS24] q7Bin (by decide +kernel)
+theorem q18Bin : BinLower q18M q18W q18G 4 := dagShiftLowerBin (width := 256) [qS23] q7Bin (by decide +kernel)
 def q19M : Word := 0x1100110011001100
 abbrev q19G : Word := qGoal &&& q19M
 abbrev q19W : List Word := projectDAGStock q19M qBase [2, 4, 5]
 def q19F : Bound := (q19M, q19W, 4, q19G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q19Bin : BinLower q19M q19W q19G 4 := dagShiftLowerBin (width := 256) [qS24, qS19] q7Bin (by decide +kernel)
+theorem q19Bin : BinLower q19M q19W q19G 4 := dagShiftLowerBin (width := 256) [qS23, qS16] q7Bin (by decide +kernel)
 def q20M : Word := 0x303000000000000000000000000000003030
 abbrev q20G : Word := qGoal &&& q20M
 abbrev q20W : List Word := projectDAGStock q20M qBase [0, 3, 7]
 def q20F : Bound := (q20M, q20W, 4, q20G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q20Bin : BinLower q20M q20W q20G 4 := dagShiftLowerBin (width := 256) [qS25, qS0, qS1, qS21, qS22] q7Bin (by decide +kernel)
+theorem q20Bin : BinLower q20M q20W q20G 4 := dagShiftLowerBin (width := 256) [qS24, qS17, qS12, qS19, qS20] q7Bin (by decide +kernel)
 def q21M : Word := 0x30000000000000003000000000000000300000000000000030
 abbrev q21G : Word := qGoal &&& q21M
 abbrev q21W : List Word := projectDAGStock q21M qBase [0, 6, 7]
 def q21F : Bound := (q21M, q21W, 4, q21G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q21Bin : BinLower q21M q21W q21G 4 := dagShiftLowerBin (width := 256) [qS25, qS0, qS23, qS21] q7Bin (by decide +kernel)
+theorem q21Bin : BinLower q21M q21W q21G 4 := dagShiftLowerBin (width := 256) [qS24, qS17, qS22, qS19] q7Bin (by decide +kernel)
 def q22M : Word := 0x50000000000000005000000000000000500000000000000050
 abbrev q22G : Word := qGoal &&& q22M
 abbrev q22W : List Word := projectDAGStock q22M qBase [1, 6, 7]
 def q22F : Bound := (q22M, q22W, 4, q22G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q22Bin : BinLower q22M q22W q22G 4 := dagShiftLowerBin (width := 256) [qS25, qS23, qS21] q7Bin (by decide +kernel)
+theorem q22Bin : BinLower q22M q22W q22G 4 := dagShiftLowerBin (width := 256) [qS24, qS22, qS19] q7Bin (by decide +kernel)
 def q23M : Word := 0x5000500000000000050005
 abbrev q23G : Word := qGoal &&& q23M
 abbrev q23W : List Word := projectDAGStock q23M qBase [1, 2, 4]
 def q23F : Bound := (q23M, q23W, 4, q23G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q23Bin : BinLower q23M q23W q23G 4 := dagShiftLowerBin (width := 256) [qS11, qS9, qS26, qS17] q7Bin (by decide +kernel)
+theorem q23Bin : BinLower q23M q23W q23G 4 := dagShiftLowerBin (width := 256) [qS9, qS7, qS25, qS21] q7Bin (by decide +kernel)
 def q24M : Word := 0xc0300000c03
 abbrev q24G : Word := qGoal &&& q24M
 abbrev q24W : List Word := projectDAGStock q24M qBase [0, 1, 5]
 def q24F : Bound := (q24M, q24W, 4, q24G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q24Bin : BinLower q24M q24W q24G 4 := dagShiftLowerBin (width := 256) [qS2, qS15, qS19, qS9, qS1] q7Bin (by decide +kernel)
+theorem q24Bin : BinLower q24M q24W q24G 4 := dagShiftLowerBin (width := 256) [qS0, qS14, qS16, qS7, qS12] q7Bin (by decide +kernel)
 def q25M : Word := 0x300300003003
 abbrev q25G : Word := qGoal &&& q25M
 abbrev q25W : List Word := projectDAGStock q25M qBase [0, 2, 5]
 def q25F : Bound := (q25M, q25W, 4, q25G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q25Bin : BinLower q25M q25W q25G 4 := dagShiftLowerBin (width := 256) [qS2, qS0, qS9, qS1] q7Bin (by decide +kernel)
+theorem q25Bin : BinLower q25M q25W q25G 4 := dagShiftLowerBin (width := 256) [qS0, qS17, qS7, qS12] q7Bin (by decide +kernel)
 def q26M : Word := 0x50000000500000000500000005
 abbrev q26G : Word := qGoal &&& q26M
 abbrev q26W : List Word := projectDAGStock q26M qBase [1, 2, 5]
 def q26F : Bound := (q26M, q26W, 4, q26G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q26Bin : BinLower q26M q26W q26G 4 := dagShiftLowerBin (width := 256) [qS11, qS9, qS1] q7Bin (by decide +kernel)
+theorem q26Bin : BinLower q26M q26W q26G 4 := dagShiftLowerBin (width := 256) [qS9, qS7, qS12] q7Bin (by decide +kernel)
 def q27M : Word := 0x300000303000003
 abbrev q27G : Word := qGoal &&& q27M
 abbrev q27W : List Word := projectDAGStock q27M qBase [0, 3, 5]
 def q27F : Bound := (q27M, q27W, 4, q27G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q27Bin : BinLower q27M q27W q27G 4 := dagShiftLowerBin (width := 256) [qS6, qS0, qS1] q7Bin (by decide +kernel)
+theorem q27Bin : BinLower q27M q27W q27G 4 := dagShiftLowerBin (width := 256) [qS4, qS17, qS12] q7Bin (by decide +kernel)
 def q28M : Word := 0x100010001000100001000100010001
 abbrev q28G : Word := qGoal &&& q28M
 abbrev q28W : List Word := projectDAGStock q28M qBase [2, 4, 5]
 def q28F : Bound := (q28M, q28W, 4, q28G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q28Bin : BinLower q28M q28W q28G 4 := dagShiftLowerBin (width := 256) [qS11, qS19] q7Bin (by decide +kernel)
+theorem q28Bin : BinLower q28M q28W q28G 4 := dagShiftLowerBin (width := 256) [qS9, qS16] q7Bin (by decide +kernel)
 def q29M : Word := 0xc030000000000000c03
 abbrev q29G : Word := qGoal &&& q29M
 abbrev q29W : List Word := projectDAGStock q29M qBase [0, 1, 6]
 def q29F : Bound := (q29M, q29W, 4, q29G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q29Bin : BinLower q29M q29W q29G 4 := dagShiftLowerBin (width := 256) [qS2, qS15, qS19, qS9, qS1, qS20] q7Bin (by decide +kernel)
+theorem q29Bin : BinLower q29M q29W q29G 4 := dagShiftLowerBin (width := 256) [qS0, qS14, qS16, qS7, qS12, qS18] q7Bin (by decide +kernel)
 def q30M : Word := 0xa000500000000000a0005
 abbrev q30G : Word := qGoal &&& q30M
 abbrev q30W : List Word := projectDAGStock q30M qBase [0, 1, 6]
 def q30F : Bound := (q30M, q30W, 4, q30G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q30Bin : BinLower q30M q30W q30G 4 := dagShiftLowerBin (width := 256) [qS6, qS15, qS19, qS9, qS1, qS20] q7Bin (by decide +kernel)
+theorem q30Bin : BinLower q30M q30W q30G 4 := dagShiftLowerBin (width := 256) [qS4, qS14, qS16, qS7, qS12, qS18] q7Bin (by decide +kernel)
 def q31M : Word := 0x2100210000000000210021
 abbrev q31G : Word := qGoal &&& q31M
 abbrev q31W : List Word := projectDAGStock q31M qBase [0, 4, 6]
 def q31F : Bound := (q31M, q31W, 4, q31G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q31Bin : BinLower q31M q31W q31G 4 := dagShiftLowerBin (width := 256) [qS10, qS0, qS20] q7Bin (by decide +kernel)
+theorem q31Bin : BinLower q31M q31W q31G 4 := dagShiftLowerBin (width := 256) [qS8, qS17, qS18] q7Bin (by decide +kernel)
 def q32M : Word := 0x100110010000000010011001
 abbrev q32G : Word := qGoal &&& q32M
 abbrev q32W : List Word := projectDAGStock q32M qBase [2, 4, 6]
 def q32F : Bound := (q32M, q32W, 4, q32G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q32Bin : BinLower q32M q32W q32G 4 := dagShiftLowerBin (width := 256) [qS2, qS19, qS20] q7Bin (by decide +kernel)
+theorem q32Bin : BinLower q32M q32W q32G 4 := dagShiftLowerBin (width := 256) [qS0, qS16, qS18] q7Bin (by decide +kernel)
 def q33M : Word := 0x50000000000000000500000000000000500000000000000005
 abbrev q33G : Word := qGoal &&& q33M
 abbrev q33W : List Word := projectDAGStock q33M qBase [1, 2, 7]
 def q33F : Bound := (q33M, q33W, 4, q33G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q33Bin : BinLower q33M q33W q33G 4 := dagShiftLowerBin (width := 256) [qS11, qS9, qS1, qS21, qS22] q7Bin (by decide +kernel)
+theorem q33Bin : BinLower q33M q33W q33G 4 := dagShiftLowerBin (width := 256) [qS9, qS7, qS12, qS19, qS20] q7Bin (by decide +kernel)
 def q34M : Word := 0x21002100000000000000000000000000210021
 abbrev q34G : Word := qGoal &&& q34M
 abbrev q34W : List Word := projectDAGStock q34M qBase [0, 4, 7]
 def q34F : Bound := (q34M, q34W, 4, q34G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q34Bin : BinLower q34M q34W q34G 4 := dagShiftLowerBin (width := 256) [qS10, qS0, qS21, qS22] q7Bin (by decide +kernel)
+theorem q34Bin : BinLower q34M q34W q34G 4 := dagShiftLowerBin (width := 256) [qS8, qS17, qS19, qS20] q7Bin (by decide +kernel)
 def q35M : Word := 0x1001100100000000000000000000000010011001
 abbrev q35G : Word := qGoal &&& q35M
 abbrev q35W : List Word := projectDAGStock q35M qBase [2, 4, 7]
 def q35F : Bound := (q35M, q35W, 4, q35G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q35Bin : BinLower q35M q35W q35G 4 := dagShiftLowerBin (width := 256) [qS2, qS19, qS21, qS22] q7Bin (by decide +kernel)
+theorem q35Bin : BinLower q35M q35W q35G 4 := dagShiftLowerBin (width := 256) [qS0, qS16, qS19, qS20] q7Bin (by decide +kernel)
 def q36M : Word := 0x100010000000000001000100000000001000100000000000010001
 abbrev q36G : Word := qGoal &&& q36M
 abbrev q36W : List Word := projectDAGStock q36M qBase [2, 4, 7]
 def q36F : Bound := (q36M, q36W, 4, q36G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q36Bin : BinLower q36M q36W q36G 4 := dagShiftLowerBin (width := 256) [qS11, qS19, qS21, qS22] q7Bin (by decide +kernel)
+theorem q36Bin : BinLower q36M q36W q36G 4 := dagShiftLowerBin (width := 256) [qS9, qS16, qS19, qS20] q7Bin (by decide +kernel)
 def q37M : Word := 0x10010000100100000000000000000000100100001001
 abbrev q37G : Word := qGoal &&& q37M
 abbrev q37W : List Word := projectDAGStock q37M qBase [2, 5, 7]
 def q37F : Bound := (q37M, q37W, 4, q37G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q37Bin : BinLower q37M q37W q37G 4 := dagShiftLowerBin (width := 256) [qS2, qS19, qS17, qS21, qS22] q7Bin (by decide +kernel)
+theorem q37Bin : BinLower q37M q37W q37G 4 := dagShiftLowerBin (width := 256) [qS0, qS16, qS21, qS19, qS20] q7Bin (by decide +kernel)
 def q38M : Word := 0x1000000010000000010000000100000010000000100000000100000001
 abbrev q38G : Word := qGoal &&& q38M
 abbrev q38W : List Word := projectDAGStock q38M qBase [2, 5, 7]
 def q38F : Bound := (q38M, q38W, 4, q38G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q38Bin : BinLower q38M q38W q38G 4 := dagShiftLowerBin (width := 256) [qS11, qS19, qS17, qS21, qS22] q7Bin (by decide +kernel)
+theorem q38Bin : BinLower q38M q38W q38G 4 := dagShiftLowerBin (width := 256) [qS9, qS16, qS21, qS19, qS20] q7Bin (by decide +kernel)
 def q39M : Word := 0x50005000a000a
 abbrev q39G : Word := qGoal &&& q39M
 abbrev q39W : List Word := projectDAGStock q39M qBase [0, 1, 4]
 def q39F : Bound := (q39M, q39W, 4, q39G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q39Bin : BinLower q39M q39W q39G 4 := dagShiftLowerBin (width := 256) [qS3, qS7, qS15, qS19, qS9, qS26, qS17] q7Bin (by decide +kernel)
+theorem q39Bin : BinLower q39M q39W q39G 4 := dagShiftLowerBin (width := 256) [qS1, qS5, qS14, qS16, qS7, qS25, qS21] q7Bin (by decide +kernel)
 def q40M : Word := 0x3030000000003030000
 abbrev q40G : Word := qGoal &&& q40M
 abbrev q40W : List Word := projectDAGStock q40M qBase [0, 3, 4]
 def q40F : Bound := (q40M, q40W, 4, q40G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q40Bin : BinLower q40M q40W q40G 4 := dagShiftLowerBin (width := 256) [qS11, qS27, qS0, qS26, qS17] q7Bin (by decide +kernel)
+theorem q40Bin : BinLower q40M q40W q40G 4 := dagShiftLowerBin (width := 256) [qS9, qS26, qS17, qS25, qS21] q7Bin (by decide +kernel)
 def q41M : Word := 0x30300000000000000000000000003030000
 abbrev q41G : Word := qGoal &&& q41M
 abbrev q41W : List Word := projectDAGStock q41M qBase [0, 3, 4]
 def q41F : Bound := (q41M, q41W, 4, q41G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q41Bin : BinLower q41M q41W q41G 4 := dagShiftLowerBin (width := 256) [qS28, qS27, qS0, qS26, qS17] q7Bin (by decide +kernel)
+theorem q41Bin : BinLower q41M q41W q41G 4 := dagShiftLowerBin (width := 256) [qS27, qS26, qS17, qS25, qS21] q7Bin (by decide +kernel)
 def q42M : Word := 0x500050000000005000500
 abbrev q42G : Word := qGoal &&& q42M
 abbrev q42W : List Word := projectDAGStock q42M qBase [1, 3, 4]
 def q42F : Bound := (q42M, q42W, 4, q42G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q42Bin : BinLower q42M q42W q42G 4 := dagShiftLowerBin (width := 256) [qS11, qS29, qS26, qS17] q7Bin (by decide +kernel)
+theorem q42Bin : BinLower q42M q42W q42G 4 := dagShiftLowerBin (width := 256) [qS9, qS28, qS25, qS21] q7Bin (by decide +kernel)
 def q43M : Word := 0x5000500000000000000000000000005000500
 abbrev q43G : Word := qGoal &&& q43M
 abbrev q43W : List Word := projectDAGStock q43M qBase [1, 3, 4]
 def q43F : Bound := (q43M, q43W, 4, q43G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q43Bin : BinLower q43M q43W q43G 4 := dagShiftLowerBin (width := 256) [qS28, qS29, qS26, qS17] q7Bin (by decide +kernel)
+theorem q43Bin : BinLower q43M q43W q43G 4 := dagShiftLowerBin (width := 256) [qS27, qS28, qS25, qS21] q7Bin (by decide +kernel)
 def q44M : Word := 0x11000000110011000000110000
 abbrev q44G : Word := qGoal &&& q44M
 abbrev q44W : List Word := projectDAGStock q44M qBase [2, 4, 5]
 def q44F : Bound := (q44M, q44W, 4, q44G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q44Bin : BinLower q44M q44W q44G 4 := dagShiftLowerBin (width := 256) [qS11, qS19] q7Bin (by decide +kernel)
+theorem q44Bin : BinLower q44M q44W q44G 4 := dagShiftLowerBin (width := 256) [qS9, qS16] q7Bin (by decide +kernel)
 def q45M : Word := 0x30300000000003030000
 abbrev q45G : Word := qGoal &&& q45M
 abbrev q45W : List Word := projectDAGStock q45M qBase [0, 2, 3]
 def q45F : Bound := (q45M, q45W, 4, q45G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q45Bin : BinLower q45M q45W q45G 4 := dagShiftLowerBin (width := 256) [qS6, qS11, qS0, qS13, qS26] q7Bin (by decide +kernel)
+theorem q45Bin : BinLower q45M q45W q45G 4 := dagShiftLowerBin (width := 256) [qS4, qS9, qS17, qS11, qS25] q7Bin (by decide +kernel)
 def q46M : Word := 0x11000000110022000000220000
 abbrev q46G : Word := qGoal &&& q46M
 abbrev q46W : List Word := projectDAGStock q46M qBase [0, 2, 5]
 def q46F : Bound := (q46M, q46W, 4, q46G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q46Bin : BinLower q46M q46W q46G 4 := dagShiftLowerBin (width := 256) [qS6, qS11, qS0, qS9, qS1] q7Bin (by decide +kernel)
+theorem q46Bin : BinLower q46M q46W q46G 4 := dagShiftLowerBin (width := 256) [qS4, qS9, qS17, qS7, qS12] q7Bin (by decide +kernel)
 def q47M : Word := 0x11000000111100000011000000
 abbrev q47G : Word := qGoal &&& q47M
 abbrev q47W : List Word := projectDAGStock q47M qBase [2, 3, 5]
 def q47F : Bound := (q47M, q47W, 4, q47G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q47Bin : BinLower q47M q47W q47G 4 := dagShiftLowerBin (width := 256) [qS6, qS11, qS19, qS1] q7Bin (by decide +kernel)
+theorem q47Bin : BinLower q47M q47W q47G 4 := dagShiftLowerBin (width := 256) [qS4, qS9, qS16, qS12] q7Bin (by decide +kernel)
 def q48M : Word := 0x303000000000000000003030000
 abbrev q48G : Word := qGoal &&& q48M
 abbrev q48W : List Word := projectDAGStock q48M qBase [0, 3, 4]
 def q48F : Bound := (q48M, q48W, 4, q48G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q48Bin : BinLower q48M q48W q48G 4 := dagShiftLowerBin (width := 256) [qS3, qS11, qS27, qS0, qS26, qS17] q7Bin (by decide +kernel)
+theorem q48Bin : BinLower q48M q48W q48G 4 := dagShiftLowerBin (width := 256) [qS1, qS9, qS26, qS17, qS25, qS21] q7Bin (by decide +kernel)
 def q49M : Word := 0x500050005000500000000000000000005000500050005
 abbrev q49G : Word := qGoal &&& q49M
 abbrev q49W : List Word := projectDAGStock q49M qBase [1, 4, 5, 7]
@@ -3724,7 +3946,7 @@ def q49E := unpackWitnesses q49W [66688, 336000, 606336, 868384]
 abbrev q49N : List Word := normStock q49M q49W
 def q49C : List Bound := [q12F, q7F, q14F, q15F]
 def q49S : DagSample := (0x100884030080c020124020804124024020900120804224028040a0, 12)
-def q49L : DagLinkList := dagExtractLinks 0x884420300789e02c01 0x68300504c3c8420c83234442044323304e320420303e020328183369433194236103311023010130000f 9 4 12 3 5
+def q49L : DagLinkList := dagExtractLinks 0x884420300789e02c01 0x68300a098b2108641924442088648c13910210303e04065060cdca1999423620664408c08098000f 9 4 12 3 4
 def q49D : Forest := fun i => decodeNode 3 15 0x10614131a19203e4064804c8078 i
 def q49T := dagTraceTagsBin q49M 12 (dagTagBases q49N 0x63388f1f8f44 0xfb3cef3fef5d 12) 6 q49D
 def q49St := dagTraceBin q49M q49N 6 q49D
@@ -3734,38 +3956,22 @@ def q49Mp1 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 1, 2, 3, 5,
 def q49Mi1 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 1, 2, 3, 5, 4, 6, 7] 0 i.val)
 def q49Mp2 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 1, 2, 3, 7, 4, 6, 5] 0 i.val)
 def q49Mi2 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 1, 2, 3, 5, 7, 6, 4] 0 i.val)
-def q49Mp3 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 1, 2, 3, 5, 7, 6, 4] 0 i.val)
-def q49Mi3 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 1, 2, 3, 7, 4, 6, 5] 0 i.val)
-def q49Mp4 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 1, 2, 3, 7, 5, 6, 4] 0 i.val)
-def q49Mi4 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 1, 2, 3, 7, 5, 6, 4] 0 i.val)
-def q49Mp5 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 5, 6, 7] 0 i.val)
-def q49Mi5 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 5, 6, 7] 0 i.val)
-def q49Mp6 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 7, 6, 5] 0 i.val)
-def q49Mi6 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 7, 6, 5] 0 i.val)
-def q49Mp7 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 1, 4, 6, 7] 0 i.val)
-def q49Mi7 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 5, 1, 6, 7] 0 i.val)
-def q49Mp8 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 7, 2, 3, 1, 4, 6, 5] 0 i.val)
-def q49Mi8 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 5, 7, 6, 1] 0 i.val)
-def q49Mp9 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 1, 7, 6, 4] 0 i.val)
-def q49Mi9 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 7, 1, 6, 5] 0 i.val)
-def q49Mp10 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 7, 2, 3, 1, 5, 6, 4] 0 i.val)
-def q49Mi10 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 7, 5, 6, 1] 0 i.val)
-def q49Mp11 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 5, 1, 6, 7] 0 i.val)
-def q49Mi11 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 1, 4, 6, 7] 0 i.val)
-def q49Mp12 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 7, 1, 6, 5] 0 i.val)
-def q49Mi12 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 1, 7, 6, 4] 0 i.val)
-def q49Mp13 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 4, 1, 6, 7] 0 i.val)
-def q49Mi13 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 4, 1, 6, 7] 0 i.val)
-def q49Mp14 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 7, 2, 3, 4, 1, 6, 5] 0 i.val)
-def q49Mi14 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 4, 7, 6, 1] 0 i.val)
-def q49Mp15 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 7, 1, 6, 4] 0 i.val)
-def q49Mi15 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 7, 1, 6, 4] 0 i.val)
-def q49Mv := dagMoves ([([qS21], q49Mp0, q49Mi0), ([qS17], q49Mp1, q49Mi1), ([qS30, qS21], q49Mp2, q49Mi2), ([qS17, qS21], q49Mp3, q49Mi3), ([qS30], q49Mp4, q49Mi4), ([qS12], q49Mp5, q49Mi5), ([qS12, qS21], q49Mp6, q49Mi6), ([qS18, qS17], q49Mp7, q49Mi7), ([qS31, qS30, qS21], q49Mp8, q49Mi8), ([qS18, qS17, qS21], q49Mp9, q49Mi9), ([qS31, qS30], q49Mp10, q49Mi10), ([qS12, qS17], q49Mp11, q49Mi11), ([qS12, qS30, qS21], q49Mp12, q49Mi12), ([qS18], q49Mp13, q49Mi13), ([qS31, qS21], q49Mp14, q49Mi14), ([qS18, qS30], q49Mp15, q49Mi15)] : List (DagMoveRecord 256))
+def q49Mp3 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 5, 6, 7] 0 i.val)
+def q49Mi3 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 5, 6, 7] 0 i.val)
+def q49Mp4 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 7, 6, 5] 0 i.val)
+def q49Mi4 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 7, 6, 5] 0 i.val)
+def q49Mp5 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 5, 1, 6, 7] 0 i.val)
+def q49Mi5 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 1, 4, 6, 7] 0 i.val)
+def q49Mp6 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 7, 1, 6, 5] 0 i.val)
+def q49Mi6 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 1, 7, 6, 4] 0 i.val)
+def q49Mp7 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 7, 1, 6, 4] 0 i.val)
+def q49Mi7 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 7, 1, 6, 4] 0 i.val)
+def q49Mv := dagMoves ([([qS19], q49Mp0, q49Mi0), ([qS21], q49Mp1, q49Mi1), ([qS29, qS19], q49Mp2, q49Mi2), ([qS10], q49Mp3, q49Mi3), ([qS10, qS19], q49Mp4, q49Mi4), ([qS10, qS21], q49Mp5, q49Mi5), ([qS10, qS29, qS19], q49Mp6, q49Mi6), ([qS30, qS29], q49Mp7, q49Mi7)] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q49A : DagMovesOK q49M q49G 256 q49Mv := dagMovesOfCheck (by decide +kernel)
 def q49NB : Nat → List Bound := dagNodeBounds q49C.toArray 0x16ac4a9105204 0x63e1e1 7 3 2
-def q49Ck := dagCheckNodeBin q49M q49G q49NB 7 q49St q49Mv q49L q49S q49T
+def q49Ck := dagCheckNodeFast q49M q49G q49NB 7 q49St q49Mv q49L q49S q49T
 def q49RA (token : Nat) : Bool :=
   let s := rootState q49N 6 token
   !dagAllowedRootBin q49M q49E s.2.1 || dagLocalBin q49M q49G (dagKnownClosesBin q49G q49C) s ||
@@ -3777,7 +3983,10 @@ theorem q49R : dagCheckRootsBin q49M q49G (dagKnownClosesBin q49G q49C) q49E (da
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q49B0 : treeBlock 0 7 q49Ck = true := by decide +kernel
-theorem q49Bk : treeBlock 0 7 q49Ck = true := q49B0
+theorem q49Bf : treeBlock 0 7 q49Ck = true := q49B0
+theorem q49Bk : treeBlock 0 7 (dagCheckNodeBin q49M q49G q49NB 7 q49St q49Mv q49L q49S q49T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q49Bf
 theorem q49K : KnownBin q49C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q15Bin) q14Bin) q7Bin) q12Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -3806,12 +4015,12 @@ def q50T := dagTraceTagsBin q50M 16 (dagTagBases q50N 0xcf1780eb39746b9c 0xd7d7a
 def q50St := dagTraceBin q50M q50N 5 q50D
 def q50Mp0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 5, 6, 7] 0 i.val)
 def q50Mi0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 5, 6, 7] 0 i.val)
-def q50Mv := dagMoves ([([qS12], q50Mp0, q50Mi0)] : List (DagMoveRecord 256))
+def q50Mv := dagMoves ([([qS10], q50Mp0, q50Mi0)] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q50A : DagMovesOK q50M q50G 256 q50Mv := dagMovesOfCheck (by decide +kernel)
 def q50NB : Nat → List Bound := dagNodeBounds q50C.toArray 0x2082081d652343 0x9109 6 2 2
-def q50Ck := dagCheckNodeBin q50M q50G q50NB 9 q50St q50Mv q50L q50S q50T
+def q50Ck := dagCheckNodeFast q50M q50G q50NB 9 q50St q50Mv q50L q50S q50T
 def q50RA (token : Nat) : Bool :=
   let s := rootState q50N 5 token
   !dagAllowedRootBin q50M q50E s.2.1 || dagLocalBin q50M q50G (dagKnownClosesBin q50G q50C) s ||
@@ -3823,7 +4032,10 @@ theorem q50R : dagCheckRootsBin q50M q50G (dagKnownClosesBin q50G q50C) q50E (da
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q50B0 : treeBlock 0 9 q50Ck = true := by decide +kernel
-theorem q50Bk : treeBlock 0 9 q50Ck = true := q50B0
+theorem q50Bf : treeBlock 0 9 q50Ck = true := q50B0
+theorem q50Bk : treeBlock 0 9 (dagCheckNodeBin q50M q50G q50NB 9 q50St q50Mv q50L q50S q50T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q50Bf
 theorem q50K : KnownBin q50C := (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q1Bin) q39Bin) q2Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -3845,210 +4057,210 @@ abbrev q51W : List Word := projectDAGStock q51M qBase [0, 3, 6, 7]
 def q51F : Bound := (q51M, q51W, 7, q51G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q51Bin : BinLower q51M q51W q51G 7 := dagShiftLowerBin (width := 256) [qS0, qS1, qS20] q49Bin (by decide +kernel)
+theorem q51Bin : BinLower q51M q51W q51G 7 := dagShiftLowerBin (width := 256) [qS17, qS12, qS18] q49Bin (by decide +kernel)
 def q52M : Word := 0x50005000000000005000500000000000500050000000000050005
 abbrev q52G : Word := qGoal &&& q52M
 abbrev q52W : List Word := projectDAGStock q52M qBase [1, 4, 6, 7]
 def q52F : Bound := (q52M, q52W, 7, q52G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q52Bin : BinLower q52M q52W q52G 7 := dagShiftLowerBin (width := 256) [qS20] q49Bin (by decide +kernel)
+theorem q52Bin : BinLower q52M q52W q52G 7 := dagShiftLowerBin (width := 256) [qS18] q49Bin (by decide +kernel)
 def q53M : Word := 0x3030000000000000303000000000000030300000000000003030
 abbrev q53G : Word := qGoal &&& q53M
 abbrev q53W : List Word := projectDAGStock q53M qBase [0, 3, 6, 7]
 def q53F : Bound := (q53M, q53W, 7, q53G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q53Bin : BinLower q53M q53W q53G 7 := dagShiftLowerBin (width := 256) [qS25, qS0, qS1, qS20] q49Bin (by decide +kernel)
+theorem q53Bin : BinLower q53M q53W q53G 7 := dagShiftLowerBin (width := 256) [qS24, qS17, qS12, qS18] q49Bin (by decide +kernel)
 def q54M : Word := 0x500050005000500005000500050005
 abbrev q54G : Word := qGoal &&& q54M
 abbrev q54W : List Word := projectDAGStock q54M qBase [1, 2, 4, 5]
 def q54F : Bound := (q54M, q54W, 7, q54G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q54Bin : BinLower q54M q54W q54G 7 := dagShiftLowerBin (width := 256) [qS11, qS9, qS32, qS23, qS20, qS22] q49Bin (by decide +kernel)
+theorem q54Bin : BinLower q54M q54W q54G 7 := dagShiftLowerBin (width := 256) [qS9, qS7, qS31, qS22, qS18, qS20] q49Bin (by decide +kernel)
 def q55M : Word := 0x5000500000500050500050000050005
 abbrev q55G : Word := qGoal &&& q55M
 abbrev q55W : List Word := projectDAGStock q55M qBase [1, 3, 4, 6]
 def q55F : Bound := (q55M, q55W, 7, q55G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q55Bin : BinLower q55M q55W q55G 7 := dagShiftLowerBin (width := 256) [qS3, qS26, qS17, qS22] q49Bin (by decide +kernel)
+theorem q55Bin : BinLower q55M q55W q55G 7 := dagShiftLowerBin (width := 256) [qS1, qS25, qS21, qS20] q49Bin (by decide +kernel)
 def q56M : Word := 0x500050000000000005000500000000005000500000000000050005
 abbrev q56G : Word := qGoal &&& q56M
 abbrev q56W : List Word := projectDAGStock q56M qBase [1, 2, 4, 7]
 def q56F : Bound := (q56M, q56W, 7, q56G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q56Bin : BinLower q56M q56W q56G 7 := dagShiftLowerBin (width := 256) [qS11, qS9, qS26, qS17] q49Bin (by decide +kernel)
+theorem q56Bin : BinLower q56M q56W q56G 7 := dagShiftLowerBin (width := 256) [qS9, qS7, qS25, qS21] q49Bin (by decide +kernel)
 def q57M : Word := 0xc0300000c03000000000000000000000c0300000c03
 abbrev q57G : Word := qGoal &&& q57M
 abbrev q57W : List Word := projectDAGStock q57M qBase [0, 1, 5, 7]
 def q57F : Bound := (q57M, q57W, 7, q57G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q57Bin : BinLower q57M q57W q57G 7 := dagShiftLowerBin (width := 256) [qS2, qS15, qS19, qS9, qS1] q49Bin (by decide +kernel)
+theorem q57Bin : BinLower q57M q57W q57G 7 := dagShiftLowerBin (width := 256) [qS0, qS14, qS16, qS7, qS12] q49Bin (by decide +kernel)
 def q58M : Word := 0x30030000300300000000000000000000300300003003
 abbrev q58G : Word := qGoal &&& q58M
 abbrev q58W : List Word := projectDAGStock q58M qBase [0, 2, 5, 7]
 def q58F : Bound := (q58M, q58W, 7, q58G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q58Bin : BinLower q58M q58W q58G 7 := dagShiftLowerBin (width := 256) [qS2, qS0, qS9, qS1] q49Bin (by decide +kernel)
+theorem q58Bin : BinLower q58M q58W q58G 7 := dagShiftLowerBin (width := 256) [qS0, qS17, qS7, qS12] q49Bin (by decide +kernel)
 def q59M : Word := 0x3000000030000000030000000300000030000000300000000300000003
 abbrev q59G : Word := qGoal &&& q59M
 abbrev q59W : List Word := projectDAGStock q59M qBase [0, 2, 5, 7]
 def q59F : Bound := (q59M, q59W, 7, q59G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q59Bin : BinLower q59M q59W q59G 7 := dagShiftLowerBin (width := 256) [qS11, qS0, qS9, qS1] q49Bin (by decide +kernel)
+theorem q59Bin : BinLower q59M q59W q59G 7 := dagShiftLowerBin (width := 256) [qS9, qS17, qS7, qS12] q49Bin (by decide +kernel)
 def q60M : Word := 0x5000000050000000050000000500000050000000500000000500000005
 abbrev q60G : Word := qGoal &&& q60M
 abbrev q60W : List Word := projectDAGStock q60M qBase [1, 2, 5, 7]
 def q60F : Bound := (q60M, q60W, 7, q60G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q60Bin : BinLower q60M q60W q60G 7 := dagShiftLowerBin (width := 256) [qS11, qS9, qS1] q49Bin (by decide +kernel)
+theorem q60Bin : BinLower q60M q60W q60G 7 := dagShiftLowerBin (width := 256) [qS9, qS7, qS12] q49Bin (by decide +kernel)
 def q61M : Word := 0x30000030300000300000000000000000300000303000003
 abbrev q61G : Word := qGoal &&& q61M
 abbrev q61W : List Word := projectDAGStock q61M qBase [0, 3, 5, 7]
 def q61F : Bound := (q61M, q61W, 7, q61G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q61Bin : BinLower q61M q61W q61G 7 := dagShiftLowerBin (width := 256) [qS6, qS0, qS1] q49Bin (by decide +kernel)
+theorem q61Bin : BinLower q61M q61W q61G 7 := dagShiftLowerBin (width := 256) [qS4, qS17, qS12] q49Bin (by decide +kernel)
 def q62M : Word := 0x2100210021002100000000000000000021002100210021
 abbrev q62G : Word := qGoal &&& q62M
 abbrev q62W : List Word := projectDAGStock q62M qBase [0, 4, 5, 7]
 def q62F : Bound := (q62M, q62W, 7, q62G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q62Bin : BinLower q62M q62W q62G 7 := dagShiftLowerBin (width := 256) [qS10, qS0] q49Bin (by decide +kernel)
+theorem q62Bin : BinLower q62M q62W q62G 7 := dagShiftLowerBin (width := 256) [qS8, qS17] q49Bin (by decide +kernel)
 def q63M : Word := 0x5000500000000000000000005000500050005000000000000000000050005
 abbrev q63G : Word := qGoal &&& q63M
 abbrev q63W : List Word := projectDAGStock q63M qBase [1, 4, 5, 7]
 def q63F : Bound := (q63M, q63W, 7, q63G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q63Bin : BinLower q63M q63W q63G 7 := dagShiftLowerBin (width := 256) [qS11] q49Bin (by decide +kernel)
+theorem q63Bin : BinLower q63M q63W q63G 7 := dagShiftLowerBin (width := 256) [qS9] q49Bin (by decide +kernel)
 def q64M : Word := 0x100110011001100100000000000000001001100110011001
 abbrev q64G : Word := qGoal &&& q64M
 abbrev q64W : List Word := projectDAGStock q64M qBase [2, 4, 5, 7]
 def q64F : Bound := (q64M, q64W, 7, q64G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q64Bin : BinLower q64M q64W q64G 7 := dagShiftLowerBin (width := 256) [qS2, qS19] q49Bin (by decide +kernel)
+theorem q64Bin : BinLower q64M q64W q64G 7 := dagShiftLowerBin (width := 256) [qS0, qS16] q49Bin (by decide +kernel)
 def q65M : Word := 0x10001000100010000100010001000100100010001000100001000100010001
 abbrev q65G : Word := qGoal &&& q65M
 abbrev q65W : List Word := projectDAGStock q65M qBase [2, 4, 5, 7]
 def q65F : Bound := (q65M, q65W, 7, q65G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q65Bin : BinLower q65M q65W q65G 7 := dagShiftLowerBin (width := 256) [qS11, qS19] q49Bin (by decide +kernel)
+theorem q65Bin : BinLower q65M q65W q65G 7 := dagShiftLowerBin (width := 256) [qS9, qS16] q49Bin (by decide +kernel)
 def q66M : Word := 0xc030000000000000c030000000000000c030000000000000c03
 abbrev q66G : Word := qGoal &&& q66M
 abbrev q66W : List Word := projectDAGStock q66M qBase [0, 1, 6, 7]
 def q66F : Bound := (q66M, q66W, 7, q66G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q66Bin : BinLower q66M q66W q66G 7 := dagShiftLowerBin (width := 256) [qS2, qS15, qS19, qS9, qS1, qS20] q49Bin (by decide +kernel)
+theorem q66Bin : BinLower q66M q66W q66G 7 := dagShiftLowerBin (width := 256) [qS0, qS14, qS16, qS7, qS12, qS18] q49Bin (by decide +kernel)
 def q67M : Word := 0xa000500000000000a000500000000000a000500000000000a0005
 abbrev q67G : Word := qGoal &&& q67M
 abbrev q67W : List Word := projectDAGStock q67M qBase [0, 1, 6, 7]
 def q67F : Bound := (q67M, q67W, 7, q67G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q67Bin : BinLower q67M q67W q67G 7 := dagShiftLowerBin (width := 256) [qS6, qS15, qS19, qS9, qS1, qS20] q49Bin (by decide +kernel)
+theorem q67Bin : BinLower q67M q67W q67G 7 := dagShiftLowerBin (width := 256) [qS4, qS14, qS16, qS7, qS12, qS18] q49Bin (by decide +kernel)
 def q68M : Word := 0x3000003000000000300000300000000030000030000000003000003
 abbrev q68G : Word := qGoal &&& q68M
 abbrev q68W : List Word := projectDAGStock q68M qBase [0, 3, 6, 7]
 def q68F : Bound := (q68M, q68W, 7, q68G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q68Bin : BinLower q68M q68W q68G 7 := dagShiftLowerBin (width := 256) [qS6, qS0, qS1, qS20] q49Bin (by decide +kernel)
+theorem q68Bin : BinLower q68M q68W q68G 7 := dagShiftLowerBin (width := 256) [qS4, qS17, qS12, qS18] q49Bin (by decide +kernel)
 def q69M : Word := 0x50000000005000005000000000500000500000000050000050000000005
 abbrev q69G : Word := qGoal &&& q69M
 abbrev q69W : List Word := projectDAGStock q69M qBase [1, 3, 6, 7]
 def q69F : Bound := (q69M, q69W, 7, q69G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q69Bin : BinLower q69M q69W q69G 7 := dagShiftLowerBin (width := 256) [qS3, qS1, qS20] q49Bin (by decide +kernel)
+theorem q69Bin : BinLower q69M q69W q69G 7 := dagShiftLowerBin (width := 256) [qS1, qS12, qS18] q49Bin (by decide +kernel)
 def q70M : Word := 0x210021000000000021002100000000002100210000000000210021
 abbrev q70G : Word := qGoal &&& q70M
 abbrev q70W : List Word := projectDAGStock q70M qBase [0, 4, 6, 7]
 def q70F : Bound := (q70M, q70W, 7, q70G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q70Bin : BinLower q70M q70W q70G 7 := dagShiftLowerBin (width := 256) [qS10, qS0, qS20] q49Bin (by decide +kernel)
+theorem q70Bin : BinLower q70M q70W q70G 7 := dagShiftLowerBin (width := 256) [qS8, qS17, qS18] q49Bin (by decide +kernel)
 def q71M : Word := 0x10011001000000001001100100000000100110010000000010011001
 abbrev q71G : Word := qGoal &&& q71M
 abbrev q71W : List Word := projectDAGStock q71M qBase [2, 4, 6, 7]
 def q71F : Bound := (q71M, q71W, 7, q71G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q71Bin : BinLower q71M q71W q71G 7 := dagShiftLowerBin (width := 256) [qS2, qS19, qS20] q49Bin (by decide +kernel)
+theorem q71Bin : BinLower q71M q71W q71G 7 := dagShiftLowerBin (width := 256) [qS0, qS16, qS18] q49Bin (by decide +kernel)
 def q72M : Word := 0x33330000000033330000
 abbrev q72G : Word := qGoal &&& q72M
 abbrev q72W : List Word := projectDAGStock q72M qBase [0, 2, 3, 4]
 def q72F : Bound := (q72M, q72W, 6, q72G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q72Bin : BinLower q72M q72W q72G 6 := dagShiftLowerBin (width := 256) [qS11, qS33, qS12, qS13, qS1, qS34] q50Bin (by decide +kernel)
+theorem q72Bin : BinLower q72M q72W q72G 6 := dagShiftLowerBin (width := 256) [qS9, qS32, qS10, qS11, qS12, qS33] q50Bin (by decide +kernel)
 def q73M : Word := 0x333300000000000000000000000033330000
 abbrev q73G : Word := qGoal &&& q73M
 abbrev q73W : List Word := projectDAGStock q73M qBase [0, 2, 3, 4]
 def q73F : Bound := (q73M, q73W, 6, q73G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q73Bin : BinLower q73M q73W q73G 6 := dagShiftLowerBin (width := 256) [qS28, qS33, qS12, qS13, qS1, qS34] q50Bin (by decide +kernel)
+theorem q73Bin : BinLower q73M q73W q73G 6 := dagShiftLowerBin (width := 256) [qS27, qS32, qS10, qS11, qS12, qS33] q50Bin (by decide +kernel)
 def q74M : Word := 0x1111111122222222
 abbrev q74G : Word := qGoal &&& q74M
 abbrev q74W : List Word := projectDAGStock q74M qBase [0, 2, 3, 4]
 def q74F : Bound := (q74M, q74W, 6, q74G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q74Bin : BinLower q74M q74W q74G 6 := dagShiftLowerBin (width := 256) [qS3, qS19, qS34] q50Bin (by decide +kernel)
+theorem q74Bin : BinLower q74M q74W q74G 6 := dagShiftLowerBin (width := 256) [qS1, qS16, qS33] q50Bin (by decide +kernel)
 def q75M : Word := 0x33000000330033000000330000
 abbrev q75G : Word := qGoal &&& q75M
 abbrev q75W : List Word := projectDAGStock q75M qBase [0, 2, 4, 5]
 def q75F : Bound := (q75M, q75W, 6, q75G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q75Bin : BinLower q75M q75W q75G 6 := dagShiftLowerBin (width := 256) [qS11, qS27, qS33, qS19, qS1, qS17, qS34] q50Bin (by decide +kernel)
+theorem q75Bin : BinLower q75M q75W q75G 6 := dagShiftLowerBin (width := 256) [qS9, qS26, qS32, qS16, qS12, qS21, qS33] q50Bin (by decide +kernel)
 def q76M : Word := 0x303000003030303000003030000
 abbrev q76G : Word := qGoal &&& q76M
 abbrev q76W : List Word := projectDAGStock q76M qBase [0, 3, 4, 5]
 def q76F : Bound := (q76M, q76W, 6, q76G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q76Bin : BinLower q76M q76W q76G 6 := dagShiftLowerBin (width := 256) [qS11, qS33, qS12, qS13, qS26, qS17, qS34] q50Bin (by decide +kernel)
+theorem q76Bin : BinLower q76M q76W q76G 6 := dagShiftLowerBin (width := 256) [qS9, qS32, qS10, qS11, qS25, qS21, qS33] q50Bin (by decide +kernel)
 def q77M : Word := 0x500050005000500000000000000000500050005000500
 abbrev q77G : Word := qGoal &&& q77M
 abbrev q77W : List Word := projectDAGStock q77M qBase [1, 3, 4, 5]
 def q77F : Bound := (q77M, q77W, 7, q77G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q77Bin : BinLower q77M q77W q77G 7 := dagShiftLowerBin (width := 256) [qS28, qS29, qS32, qS23, qS20, qS22] q49Bin (by decide +kernel)
+theorem q77Bin : BinLower q77M q77W q77G 7 := dagShiftLowerBin (width := 256) [qS27, qS28, qS31, qS22, qS18, qS20] q49Bin (by decide +kernel)
 def q78M : Word := 0x1111000011111111000011110000
 abbrev q78G : Word := qGoal &&& q78M
 abbrev q78W : List Word := projectDAGStock q78M qBase [2, 3, 4, 5]
 def q78F : Bound := (q78M, q78W, 6, q78G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q78Bin : BinLower q78M q78W q78G 6 := dagShiftLowerBin (width := 256) [qS11, qS27, qS33, qS19, qS13, qS17, qS34] q50Bin (by decide +kernel)
+theorem q78Bin : BinLower q78M q78W q78G 6 := dagShiftLowerBin (width := 256) [qS9, qS26, qS32, qS16, qS11, qS21, qS33] q50Bin (by decide +kernel)
 def q79M : Word := 0x1111000000000000111100001111000000000000111100000000
 abbrev q79G : Word := qGoal &&& q79M
 abbrev q79W : List Word := projectDAGStock q79M qBase [2, 3, 5, 6]
 def q79F : Bound := (q79M, q79W, 6, q79G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q79Bin : BinLower q79M q79W q79G 6 := dagShiftLowerBin (width := 256) [qS28, qS35, qS8, qS36, qS26, qS23, qS34] q50Bin (by decide +kernel)
+theorem q79Bin : BinLower q79M q79W q79G 6 := dagShiftLowerBin (width := 256) [qS27, qS34, qS6, qS35, qS25, qS22, qS33] q50Bin (by decide +kernel)
 def q80M : Word := 0x50050000000000005005000000000000500500000000000050050
 abbrev q80G : Word := qGoal &&& q80M
 abbrev q80W : List Word := projectDAGStock q80M qBase [1, 2, 6, 7]
 def q80F : Bound := (q80M, q80W, 7, q80G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q80Bin : BinLower q80M q80W q80G 7 := dagShiftLowerBin (width := 256) [qS6, qS14, qS9, qS1, qS20] q49Bin (by decide +kernel)
+theorem q80Bin : BinLower q80M q80W q80G 7 := dagShiftLowerBin (width := 256) [qS4, qS13, qS7, qS12, qS18] q49Bin (by decide +kernel)
 def q81M : Word := 0xf0f0f0f0f0f0f0f
 abbrev q81G : Word := qGoal &&& q81M
 abbrev q81W : List Word := projectDAGStock q81M qBase [0, 1, 3, 4, 5]
@@ -4063,12 +4275,12 @@ def q81T := dagTraceTagsBin q81M 26 (dagTagBases q81N 0x308436ec96f25f82073f1d27
 def q81St := dagTraceBin q81M q81N 6 q81D
 def q81Mp0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 5, 6, 7] 0 i.val)
 def q81Mi0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 5, 6, 7] 0 i.val)
-def q81Mv := dagMoves ([([qS12], q81Mp0, q81Mi0)] : List (DagMoveRecord 256))
+def q81Mv := dagMoves ([([qS10], q81Mp0, q81Mi0)] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q81A : DagMovesOK q81M q81G 256 q81Mv := dagMovesOfCheck (by decide +kernel)
 def q81NB : Nat → List Bound := dagNodeBounds q81C.toArray 0x4072a9084 0x9378 7 3 2
-def q81Ck := dagCheckNodeBin q81M q81G q81NB 5 q81St q81Mv q81L q81S q81T
+def q81Ck := dagCheckNodeFast q81M q81G q81NB 5 q81St q81Mv q81L q81S q81T
 def q81RA (token : Nat) : Bool :=
   let s := rootState q81N 6 token
   !dagAllowedRootBin q81M q81E s.2.1 || dagLocalBin q81M q81G (dagKnownClosesBin q81G q81C) s ||
@@ -4080,7 +4292,10 @@ theorem q81R : dagCheckRootsBin q81M q81G (dagKnownClosesBin q81G q81C) q81E (da
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q81B0 : treeBlock 0 5 q81Ck = true := by decide +kernel
-theorem q81Bk : treeBlock 0 5 q81Ck = true := q81B0
+theorem q81Bf : treeBlock 0 5 q81Ck = true := q81B0
+theorem q81Bk : treeBlock 0 5 (dagCheckNodeBin q81M q81G q81NB 5 q81St q81Mv q81L q81S q81T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q81Bf
 theorem q81K : KnownBin q81C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q27Bin) q24Bin) q18Bin) q7Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4104,7 +4319,7 @@ def q82E := unpackWitnesses q82W [33344, 296000, 561216, 827456, 1093656]
 abbrev q82N : List Word := normStock q82M q82W
 def q82C : List Bound := [q10F, q9F, q40F, q29F, q30F]
 def q82S : DagSample := (0x14022510c16022130502c14090182c301a0182406130c0643009050682219088241009201042012011088042019040209041208048051080241010482050201402241, 30)
-def q82L : DagLinkList := dagExtractLinks 0x1c0e070363b0d86c36165923543801 0x170b8980c430108701d1403224056422f474521087c1d0ca342906832880bc14130201f53c43270670d10c1a11e204fc2086480fc8819a202f420460807c08098001f 9 4 12 4 3
+def q82L : DagLinkList := dagExtractLinks 0x1c0e070363b0d86c36165923543801 0x170b8980c430108701d1403224055c22f374521087c1d0c9b42906832680bc14130201f43c4327066cd10c1a11d204fa2086480fc8819a202f420460807c08098001f 9 4 12 4 3
 def q82D : Forest := fun i => decodeNode 4 16 0x85c90194015443e34323832204c203e2423101f1013101f0 i
 def q82T := dagTraceTagsBin q82M 30 (dagTagBases q82N 0x28421ceee4b78f5f4103e3f0e93bfc47ffd108 0x2b4e7ceef137d75f4b1bf5f8ec9bfebfffdbbd 30) 7 q82D
 def q82St := dagTraceBin q82M q82N 7 q82D
@@ -4112,22 +4327,18 @@ def q82Mp0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1,
 def q82Mi0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 4, 2, 3, 1, 5, 6, 7] 0 i.val)
 def q82Mp1 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 0, 2, 4, 3, 5, 6, 7] 0 i.val)
 def q82Mi1 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 0, 2, 4, 3, 5, 6, 7] 0 i.val)
-def q82Mp2 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 0, 2, 1, 3, 5, 6, 7] 0 i.val)
-def q82Mi2 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 3, 2, 4, 0, 5, 6, 7] 0 i.val)
-def q82Mp3 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 6, 7] 0 i.val)
-def q82Mi3 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 6, 7] 0 i.val)
-def q82Mp4 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 4, 2, 0, 1, 5, 6, 7] 0 i.val)
-def q82Mi4 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 4, 2, 0, 1, 5, 6, 7] 0 i.val)
-def q82Mp5 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 3, 2, 4, 0, 5, 6, 7] 0 i.val)
-def q82Mi5 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 0, 2, 1, 3, 5, 6, 7] 0 i.val)
-def q82Mp6 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 3, 2, 1, 0, 5, 6, 7] 0 i.val)
-def q82Mi6 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 3, 2, 1, 0, 5, 6, 7] 0 i.val)
-def q82Mv := dagMoves ([([qS12], q82Mp0, q82Mi0), ([qS0, qS1], q82Mp1, q82Mi1), ([qS33, qS12, qS1], q82Mp2, q82Mi2), ([qS16], q82Mp3, q82Mi3), ([qS16, qS12], q82Mp4, q82Mi4), ([qS0, qS8, qS1], q82Mp5, q82Mi5), ([qS33, qS8], q82Mp6, q82Mi6)] : List (DagMoveRecord 256))
+def q82Mp2 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 6, 7] 0 i.val)
+def q82Mi2 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 6, 7] 0 i.val)
+def q82Mp3 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 4, 2, 0, 1, 5, 6, 7] 0 i.val)
+def q82Mi3 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 4, 2, 0, 1, 5, 6, 7] 0 i.val)
+def q82Mp4 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 3, 2, 4, 0, 5, 6, 7] 0 i.val)
+def q82Mi4 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 0, 2, 1, 3, 5, 6, 7] 0 i.val)
+def q82Mv := dagMoves ([([qS10], q82Mp0, q82Mi0), ([qS17, qS12], q82Mp1, q82Mi1), ([qS15], q82Mp2, q82Mi2), ([qS15, qS10], q82Mp3, q82Mi3), ([qS17, qS6, qS12], q82Mp4, q82Mi4)] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q82A : DagMovesOK q82M q82G 256 q82Mv := dagMovesOfCheck (by decide +kernel)
 def q82NB : Nat → List Bound := dagNodeBounds q82C.toArray 0x90907469685a5858432b1302 0x2304028140a041 8 3 3
-def q82Ck := dagCheckNodeBin q82M q82G q82NB 12 q82St q82Mv q82L q82S q82T
+def q82Ck := dagCheckNodeFast q82M q82G q82NB 12 q82St q82Mv q82L q82S q82T
 def q82RA (token : Nat) : Bool :=
   let s := rootState q82N 7 token
   !dagAllowedRootBin q82M q82E s.2.1 || dagLocalBin q82M q82G (dagKnownClosesBin q82G q82C) s ||
@@ -4139,7 +4350,10 @@ theorem q82R : dagCheckRootsBin q82M q82G (dagKnownClosesBin q82G q82C) q82E (da
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q82B0 : treeBlock 0 12 q82Ck = true := by decide +kernel
-theorem q82Bk : treeBlock 0 12 q82Ck = true := q82B0
+theorem q82Bf : treeBlock 0 12 q82Ck = true := q82B0
+theorem q82Bk : treeBlock 0 12 (dagCheckNodeBin q82M q82G q82NB 12 q82St q82Mv q82L q82S q82T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q82Bf
 theorem q82K : KnownBin q82C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q30Bin) q29Bin) q40Bin) q9Bin) q10Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4199,12 +4413,12 @@ def q83Mp14 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 7, 2, 3, 4
 def q83Mi14 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 4, 7, 6, 1] 0 i.val)
 def q83Mp15 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 7, 1, 6, 4] 0 i.val)
 def q83Mi15 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 5, 2, 3, 7, 1, 6, 4] 0 i.val)
-def q83Mv := dagMoves ([([qS21], q83Mp0, q83Mi0), ([qS17], q83Mp1, q83Mi1), ([qS30, qS21], q83Mp2, q83Mi2), ([qS17, qS21], q83Mp3, q83Mi3), ([qS30], q83Mp4, q83Mi4), ([qS12], q83Mp5, q83Mi5), ([qS12, qS21], q83Mp6, q83Mi6), ([qS18, qS17], q83Mp7, q83Mi7), ([qS31, qS30, qS21], q83Mp8, q83Mi8), ([qS18, qS17, qS21], q83Mp9, q83Mi9), ([qS31, qS30], q83Mp10, q83Mi10), ([qS12, qS17], q83Mp11, q83Mi11), ([qS12, qS30, qS21], q83Mp12, q83Mi12), ([qS18], q83Mp13, q83Mi13), ([qS31, qS21], q83Mp14, q83Mi14), ([qS18, qS30], q83Mp15, q83Mi15)] : List (DagMoveRecord 256))
+def q83Mv := dagMoves ([([qS19], q83Mp0, q83Mi0), ([qS21], q83Mp1, q83Mi1), ([qS29, qS19], q83Mp2, q83Mi2), ([qS21, qS19], q83Mp3, q83Mi3), ([qS29], q83Mp4, q83Mi4), ([qS10], q83Mp5, q83Mi5), ([qS10, qS19], q83Mp6, q83Mi6), ([qS30, qS21], q83Mp7, q83Mi7), ([qS36, qS29, qS19], q83Mp8, q83Mi8), ([qS30, qS21, qS19], q83Mp9, q83Mi9), ([qS36, qS29], q83Mp10, q83Mi10), ([qS10, qS21], q83Mp11, q83Mi11), ([qS10, qS29, qS19], q83Mp12, q83Mi12), ([qS30], q83Mp13, q83Mi13), ([qS36, qS19], q83Mp14, q83Mi14), ([qS30, qS29], q83Mp15, q83Mi15)] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q83A : DagMovesOK q83M q83G 256 q83Mv := dagMovesOfCheck (by decide +kernel)
 def q83NB : Nat → List Bound := dagNodeBounds q83C.toArray 0xbf02fb1bec2fb0be86f91be42f90be06f80be02f80be02f71bd86f51bd42f50bd42f50bd42f41bd02f40bd02f40bcc6f21bc82f20bc82f20bc46f01bbc6ee1bb82ee0bb46ec1bac6ea1ba82ea0ba82e91ba42e90ba06e80b9c6e70b986e51b942e50b942e50b906e31b886e20b882e20b846e10b842e01b7c6df0b7c2de1b746dd0b742dd0b742dd0b706d75b50ed31b486d20b3cecd2b342cd0b28ec91b242c81b14ec32b04abe3af82bb3ae86b91ae06b71ad86b60ad46b50ac8eaf3ab0eac0aac6a83a9c6a61a946a41a8c6a21a7929e0a61a980a602971a5c2961a582960a4ce921a4468e3a2ce883a18a851a1068319f967d19e8e7919e427819dc67619d827519d427509d067319c867119c427109c067009c026f19bc26c39ac66b09ac2683994e6239846601978a5d195da5709586551950654094c652194464e393464c192c64a19246481920248091c646190ce43090c23f48e5a3818e023718d0e3138b522b28ac22a1895624188c620388021f187c21f087861d187421c186c61b0860e1808602153848e0f3830e0a2820a0718186051810603180c202180460107f15fc07dd5f707d85f337c0def17b85ed17b05ec07ac5ea17a45e817a01e7179c1e7079c1e617945e057699d647491ce47291c647091be46ecdb746c95ac66ac5a6568919d5661593563598c162c588360d57c75dd57345bd16b459d162557915b355d154354114c451994244f553b24d953244b552b249d123447d11a54591133440d0c441d50343fd0fa53d54f413cc4f033ad4e653854dc5355cd143350c7630d0bf42ed0b742c94ae42a90a7328d0a03271096624188c421d485220147a61d906f71a1c61716d8574141c48811103d70d9c3060a9826407dc17804580b60158005 0x117000711100001101500002dd177558c3758c500ecb0c085122b05b110d98cb2200111b057054504cb0000040dca19a74100521d156a19a1231a10309a2165a514000006465141e270131070130100dc9451900004341100531009719e102371050121ea109a01a059a21440a105020230971071071041070104002d1d7401237102727021062660055500b8375c37458354bc10b813581352835b705b075403b403dc298c318b23d352423513541bb4503c31b4c318b443241c6a2193648a1a4123602124512541b261931a69a6136293a6d3093a424159a23169a162834646628309a14628346420d12541e4213710620713242353702c9462649064909e3789a31434630287032301492401e2310632471020419a019a231421d02530e320a32074012271021704237412945210d831702374102710268342622834523b5842385b402385d416823162583464a12364219a364219a836421624137062419602834627083621034623074162308471623062834562834162834062834 14 4 4
-def q83Ck := dagCheckNodeBin q83M q83G q83NB 368 q83St q83Mv q83L q83S q83T
+def q83Ck := dagCheckNodeFast q83M q83G q83NB 368 q83St q83Mv q83L q83S q83T
 def q83RA (token : Nat) : Bool :=
   let s := rootState q83N 9 token
   !dagAllowedRootBin q83M q83E s.2.1 || dagLocalBin q83M q83G (dagKnownClosesBin q83G q83C) s ||
@@ -4282,7 +4496,10 @@ theorem q83B336 : treeBlock 336 16 q83Ck = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q83B352 : treeBlock 352 16 q83Ck = true := by decide +kernel
-theorem q83Bk : treeBlock 0 368 q83Ck = true := (@treeBlock_merge 0 192 176 q83Ck (@treeBlock_merge 0 96 96 q83Ck (@treeBlock_merge 0 48 48 q83Ck (@treeBlock_merge 0 32 16 q83Ck (@treeBlock_merge 0 16 16 q83Ck q83B0 q83B16) q83B32) (@treeBlock_merge 48 32 16 q83Ck (@treeBlock_merge 48 16 16 q83Ck q83B48 q83B64) q83B80)) (@treeBlock_merge 96 48 48 q83Ck (@treeBlock_merge 96 32 16 q83Ck (@treeBlock_merge 96 16 16 q83Ck q83B96 q83B112) q83B128) (@treeBlock_merge 144 32 16 q83Ck (@treeBlock_merge 144 16 16 q83Ck q83B144 q83B160) q83B176))) (@treeBlock_merge 192 96 80 q83Ck (@treeBlock_merge 192 48 48 q83Ck (@treeBlock_merge 192 32 16 q83Ck (@treeBlock_merge 192 16 16 q83Ck q83B192 q83B208) q83B224) (@treeBlock_merge 240 32 16 q83Ck (@treeBlock_merge 240 16 16 q83Ck q83B240 q83B256) q83B272)) (@treeBlock_merge 288 48 32 q83Ck (@treeBlock_merge 288 32 16 q83Ck (@treeBlock_merge 288 16 16 q83Ck q83B288 q83B304) q83B320) (@treeBlock_merge 336 16 16 q83Ck q83B336 q83B352))))
+theorem q83Bf : treeBlock 0 368 q83Ck = true := (@treeBlock_merge 0 192 176 q83Ck (@treeBlock_merge 0 96 96 q83Ck (@treeBlock_merge 0 48 48 q83Ck (@treeBlock_merge 0 32 16 q83Ck (@treeBlock_merge 0 16 16 q83Ck q83B0 q83B16) q83B32) (@treeBlock_merge 48 32 16 q83Ck (@treeBlock_merge 48 16 16 q83Ck q83B48 q83B64) q83B80)) (@treeBlock_merge 96 48 48 q83Ck (@treeBlock_merge 96 32 16 q83Ck (@treeBlock_merge 96 16 16 q83Ck q83B96 q83B112) q83B128) (@treeBlock_merge 144 32 16 q83Ck (@treeBlock_merge 144 16 16 q83Ck q83B144 q83B160) q83B176))) (@treeBlock_merge 192 96 80 q83Ck (@treeBlock_merge 192 48 48 q83Ck (@treeBlock_merge 192 32 16 q83Ck (@treeBlock_merge 192 16 16 q83Ck q83B192 q83B208) q83B224) (@treeBlock_merge 240 32 16 q83Ck (@treeBlock_merge 240 16 16 q83Ck q83B240 q83B256) q83B272)) (@treeBlock_merge 288 48 32 q83Ck (@treeBlock_merge 288 32 16 q83Ck (@treeBlock_merge 288 16 16 q83Ck q83B288 q83B304) q83B320) (@treeBlock_merge 336 16 16 q83Ck q83B336 q83B352))))
+theorem q83Bk : treeBlock 0 368 (dagCheckNodeBin q83M q83G q83NB 368 q83St q83Mv q83L q83S q83T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q83Bf
 theorem q83K : KnownBin q83C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q14Bin) q38Bin) q36Bin) q28Bin) q26Bin) q33Bin) q54Bin) q12Bin) q65Bin) q15Bin) q49Bin) q56Bin) q60Bin) q23Bin) q7Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4316,12 +4533,12 @@ def q84Mp1 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4,
 def q84Mi1 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 6, 7] 0 i.val)
 def q84Mp2 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 5, 0, 4, 2, 6, 7] 0 i.val)
 def q84Mi2 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 5, 0, 4, 2, 6, 7] 0 i.val)
-def q84Mv := dagMoves ([([qS36], q84Mp0, q84Mi0), ([qS16], q84Mp1, q84Mi1), ([qS16, qS36], q84Mp2, q84Mi2)] : List (DagMoveRecord 256))
+def q84Mv := dagMoves ([([qS35], q84Mp0, q84Mi0), ([qS15], q84Mp1, q84Mi1), ([qS15, qS35], q84Mp2, q84Mi2)] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q84A : DagMovesOK q84M q84G 256 q84Mv := dagMovesOfCheck (by decide +kernel)
 def q84NB : Nat → List Bound := dagNodeBounds q84C.toArray 0x3f01f80fc07dc7ec3f51fa0fd03e81f40fa07d03e81f31f90fc83e41f20f907c83e41f20f907c83e41f20f907c83e41f20f907c83e41f20f907c83e41f11f887c43e21f10f887c43e21f10f887c43e21f10f80fbc7de1ee1f707b83dc1ee0f68fa8fce7e70f30f947ca1e41f18f8c3c43e11f00f7c7be1df0ef0f783ba3db2ed0f683b23d81eb8f587aa3d50ea0f503a63d30e81f38b9c1cc2e49f207901c71e3871c38c3c51e287107863c30e18704b821c10df1ef47783bc0dd8eec3761ba1dd06e47721b90dc0edc76a5b23d906c47603b00d78eb4b583ab1d586a4b503a71d21e8c7443a20d08e807401a00d0068034019f1cf867c33e19f0cf0e7833c19e0cf067473839a2cd06647303962ca164c7243911c80e3c71c38d1c51e20b0e3861c306147083813c00dfc6fa57d0be85f42f837b1bd0de46ee5770bb0dd82ea3741ba05cc6e43711b885c42de56f0b70db46da16c1b58d8e2c075d3ad1d5ceaa5523a81534e947473a1a4f5a7293279724a5648b2138db45d22690b8849418e048fe47c33d4de46e99722b811b88d936b9350d9eacb4641b1897d0b955aa2c515c6ab3532a8193a69a34b224551c6895422a010f6a77438b1b50cb06052cb9550a0a4c4233109078c39319b0bd052c263112079030c1440730218088004 0x4044b206016345803404805075959809134343588394d94014140248357201403a0ca020b2018b722b1200b621358a4a6087076b21b857671511621406066a117105333b00566281534071430834352033714537203037437db949830bdd924d925704b4858143098741391a285136137d924d928357449358b130d924d25794d944d9d621570946214961921349409943718513262543850acb2187a0b210ab2a1350a40a30228531a27013ca00ca6a02b8512b6728157230546085a5702c6a06a35c0ca10ca813570a9721b685721b94162851c6a0a3546cca10ca13703a2928513b2379147236a026141b20270413b612b926146a1b20b621b621 13 4 4
-def q84Ck := dagCheckNodeBin q84M q84G q84NB 294 q84St q84Mv q84L q84S q84T
+def q84Ck := dagCheckNodeFast q84M q84G q84NB 294 q84St q84Mv q84L q84S q84T
 def q84RA (token : Nat) : Bool :=
   let s := rootState q84N 8 token
   !dagAllowedRootBin q84M q84E s.2.1 || dagLocalBin q84M q84G (dagKnownClosesBin q84G q84C) s ||
@@ -4387,7 +4604,10 @@ theorem q84B272 : treeBlock 272 16 q84Ck = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q84B288 : treeBlock 288 6 q84Ck = true := by decide +kernel
-theorem q84Bk : treeBlock 0 294 q84Ck = true := (@treeBlock_merge 0 160 134 q84Ck (@treeBlock_merge 0 80 80 q84Ck (@treeBlock_merge 0 48 32 q84Ck (@treeBlock_merge 0 32 16 q84Ck (@treeBlock_merge 0 16 16 q84Ck q84B0 q84B16) q84B32) (@treeBlock_merge 48 16 16 q84Ck q84B48 q84B64)) (@treeBlock_merge 80 48 32 q84Ck (@treeBlock_merge 80 32 16 q84Ck (@treeBlock_merge 80 16 16 q84Ck q84B80 q84B96) q84B112) (@treeBlock_merge 128 16 16 q84Ck q84B128 q84B144))) (@treeBlock_merge 160 80 54 q84Ck (@treeBlock_merge 160 48 32 q84Ck (@treeBlock_merge 160 32 16 q84Ck (@treeBlock_merge 160 16 16 q84Ck q84B160 q84B176) q84B192) (@treeBlock_merge 208 16 16 q84Ck q84B208 q84B224)) (@treeBlock_merge 240 32 22 q84Ck (@treeBlock_merge 240 16 16 q84Ck q84B240 q84B256) (@treeBlock_merge 272 16 6 q84Ck q84B272 q84B288))))
+theorem q84Bf : treeBlock 0 294 q84Ck = true := (@treeBlock_merge 0 160 134 q84Ck (@treeBlock_merge 0 80 80 q84Ck (@treeBlock_merge 0 48 32 q84Ck (@treeBlock_merge 0 32 16 q84Ck (@treeBlock_merge 0 16 16 q84Ck q84B0 q84B16) q84B32) (@treeBlock_merge 48 16 16 q84Ck q84B48 q84B64)) (@treeBlock_merge 80 48 32 q84Ck (@treeBlock_merge 80 32 16 q84Ck (@treeBlock_merge 80 16 16 q84Ck q84B80 q84B96) q84B112) (@treeBlock_merge 128 16 16 q84Ck q84B128 q84B144))) (@treeBlock_merge 160 80 54 q84Ck (@treeBlock_merge 160 48 32 q84Ck (@treeBlock_merge 160 32 16 q84Ck (@treeBlock_merge 160 16 16 q84Ck q84B160 q84B176) q84B192) (@treeBlock_merge 208 16 16 q84Ck q84B208 q84B224)) (@treeBlock_merge 240 32 22 q84Ck (@treeBlock_merge 240 16 16 q84Ck q84B240 q84B256) (@treeBlock_merge 272 16 6 q84Ck q84B272 q84B288))))
+theorem q84Bk : treeBlock 0 294 (dagCheckNodeBin q84M q84G q84NB 294 q84St q84Mv q84L q84S q84T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q84Bf
 theorem q84K : KnownBin q84C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q46Bin) q45Bin) q78Bin) q48Bin) q47Bin) q5Bin) q3Bin) q76Bin) q4Bin) q44Bin) q6Bin) q75Bin) q72Bin) q40Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4409,56 +4629,56 @@ abbrev q85W : List Word := projectDAGStock q85M qBase [0, 2, 3, 4, 5]
 def q85F : Bound := (q85M, q85W, 7, q85G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q85Bin : BinLower q85M q85W q85G 7 := dagShiftLowerBin (width := 256) [qS19] q81Bin (by decide +kernel)
+theorem q85Bin : BinLower q85M q85W q85G 7 := dagShiftLowerBin (width := 256) [qS16] q81Bin (by decide +kernel)
 def q86M : Word := 0x333333330000000033333333
 abbrev q86G : Word := qGoal &&& q86M
 abbrev q86W : List Word := projectDAGStock q86M qBase [0, 2, 3, 4, 6]
 def q86F : Bound := (q86M, q86W, 7, q86G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q86Bin : BinLower q86M q86W q86G 7 := dagShiftLowerBin (width := 256) [qS33, qS12, qS13, qS1, qS20] q81Bin (by decide +kernel)
+theorem q86Bin : BinLower q86M q86W q86G 7 := dagShiftLowerBin (width := 256) [qS32, qS10, qS11, qS12, qS18] q81Bin (by decide +kernel)
 def q87M : Word := 0x3333000033330000333300003333
 abbrev q87G : Word := qGoal &&& q87M
 abbrev q87W : List Word := projectDAGStock q87M qBase [0, 2, 3, 5, 6]
 def q87F : Bound := (q87M, q87W, 7, q87G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q87Bin : BinLower q87M q87W q87G 7 := dagShiftLowerBin (width := 256) [qS35, qS8, qS9, qS23] q81Bin (by decide +kernel)
+theorem q87Bin : BinLower q87M q87W q87G 7 := dagShiftLowerBin (width := 256) [qS34, qS6, qS7, qS22] q81Bin (by decide +kernel)
 def q88M : Word := 0x11111111111111111111111111111111
 abbrev q88G : Word := qGoal &&& q88M
 abbrev q88W : List Word := projectDAGStock q88M qBase [2, 3, 4, 5, 6]
 def q88F : Bound := (q88M, q88W, 7, q88G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q88Bin : BinLower q88M q88W q88G 7 := dagShiftLowerBin (width := 256) [qS37, qS19, qS38, qS17] q81Bin (by decide +kernel)
+theorem q88Bin : BinLower q88M q88W q88G 7 := dagShiftLowerBin (width := 256) [qS37, qS16, qS38, qS21] q81Bin (by decide +kernel)
 def q89M : Word := 0xf0f0f0f0000000000000000000000000f0f0f0f
 abbrev q89G : Word := qGoal &&& q89M
 abbrev q89W : List Word := projectDAGStock q89M qBase [0, 1, 3, 4, 7]
 def q89F : Bound := (q89M, q89W, 8, q89G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q89Bin : BinLower q89M q89W q89G 8 := dagShiftLowerBin (width := 256) [qS22] q82Bin (by decide +kernel)
+theorem q89Bin : BinLower q89M q89W q89G 8 := dagShiftLowerBin (width := 256) [qS20] q82Bin (by decide +kernel)
 def q90M : Word := 0x3333333300000000000000000000000033333333
 abbrev q90G : Word := qGoal &&& q90M
 abbrev q90W : List Word := projectDAGStock q90M qBase [0, 2, 3, 4, 7]
 def q90F : Bound := (q90M, q90W, 7, q90G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q90Bin : BinLower q90M q90W q90G 7 := dagShiftLowerBin (width := 256) [qS33, qS12, qS13, qS1, qS21, qS22] q81Bin (by decide +kernel)
+theorem q90Bin : BinLower q90M q90W q90G 7 := dagShiftLowerBin (width := 256) [qS32, qS10, qS11, qS12, qS19, qS20] q81Bin (by decide +kernel)
 def q91M : Word := 0x500050000050005050005000005000505000500000500050500050000050005
 abbrev q91G : Word := qGoal &&& q91M
 abbrev q91W : List Word := projectDAGStock q91M qBase [1, 3, 4, 6, 7]
 def q91F : Bound := (q91M, q91W, 10, q91G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q91Bin : BinLower q91M q91W q91G 10 := dagShiftLowerBin (width := 256) [qS3, qS9, qS20, qS39] q83Bin (by decide +kernel)
+theorem q91Bin : BinLower q91M q91W q91G 10 := dagShiftLowerBin (width := 256) [qS1, qS7, qS18, qS39] q83Bin (by decide +kernel)
 def q92M : Word := 0x33003300330033000000000000000000330033003300330
 abbrev q92G : Word := qGoal &&& q92M
 abbrev q92W : List Word := projectDAGStock q92M qBase [0, 2, 4, 5, 7]
 def q92F : Bound := (q92M, q92W, 9, q92G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q92Bin : BinLower q92M q92W q92G 9 := dagShiftLowerBin (width := 256) [qS2, qS13, qS40, qS22, qS41] q84Bin (by decide +kernel)
+theorem q92Bin : BinLower q92M q92W q92G 9 := dagShiftLowerBin (width := 256) [qS0, qS11, qS40, qS20, qS41] q84Bin (by decide +kernel)
 def q93M : Word := 0x55555555555555555555555555555555
 abbrev q93G : Word := qGoal &&& q93M
 abbrev q93W : List Word := projectDAGStock q93M qBase [1, 2, 3, 4, 5, 6]
@@ -4476,7 +4696,7 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q93A : DagMovesOK q93M q93G 256 q93Mv := dagMovesOfCheck (by decide +kernel)
 def q93NB : Nat → List Bound := dagNodeBounds q93C.toArray 0x2e170b858ab343994a643198539588963d9706a06 0x81104480c46116508d1a022832cd434a42 9 3 3
-def q93Ck := dagCheckNodeBin q93M q93G q93NB 18 q93St q93Mv q93L q93S q93T
+def q93Ck := dagCheckNodeFast q93M q93G q93NB 18 q93St q93Mv q93L q93S q93T
 def q93RA (token : Nat) : Bool :=
   let s := rootState q93N 8 token
   !dagAllowedRootBin q93M q93E s.2.1 || dagLocalBin q93M q93G (dagKnownClosesBin q93G q93C) s ||
@@ -4491,7 +4711,10 @@ theorem q93B0 : treeBlock 0 16 q93Ck = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q93B16 : treeBlock 16 2 q93Ck = true := by decide +kernel
-theorem q93Bk : treeBlock 0 18 q93Ck = true := (@treeBlock_merge 0 16 2 q93Ck q93B0 q93B16)
+theorem q93Bf : treeBlock 0 18 q93Ck = true := (@treeBlock_merge 0 16 2 q93Ck q93B0 q93B16)
+theorem q93Bk : treeBlock 0 18 (dagCheckNodeBin q93M q93G q93NB 18 q93St q93Mv q93L q93S q93T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q93Bf
 theorem q93K : KnownBin q93C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q54Bin) q78Bin) q55Bin) q26Bin) q88Bin) q18Bin) q10Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4521,12 +4744,12 @@ def q94T := dagTraceTagsBin q94M 59 (dagTagBases q94N 0x31bdfb8423e23f3f4fa6d25b
 def q94St := dagTraceBin q94M q94N 9 q94D
 def q94Mp0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 1, 3, 2, 0, 7, 6, 5] 0 i.val)
 def q94Mi0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 1, 3, 2, 0, 7, 6, 5] 0 i.val)
-def q94Mv := dagMoves ([([qS33, qS9, qS21], q94Mp0, q94Mi0)] : List (DagMoveRecord 256))
+def q94Mv := dagMoves ([([qS32, qS7, qS19], q94Mp0, q94Mi0)] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q94A : DagMovesOK q94M q94G 256 q94Mv := dagMovesOfCheck (by decide +kernel)
 def q94NB : Nat → List Bound := dagNodeBounds q94C.toArray 0xa50a50a32a30a21a11a109e39b39929729529419229208d58948187f27a57647427227026e26c26a26826626335f45c35755254d54944634153893443222992361f41961540f6078007 0x5605301b424321311201703bd320b45621801653640a580707010101021100f62017303211703db4123431a2420130127301cb4538126c91626ea43215809425702501945210a2609812369423a107feca958 12 4 4
-def q94Ck := dagCheckNodeBin q94M q94G q94NB 49 q94St q94Mv q94L q94S q94T
+def q94Ck := dagCheckNodeFast q94M q94G q94NB 49 q94St q94Mv q94L q94S q94T
 def q94RA (token : Nat) : Bool :=
   let s := rootState q94N 9 token
   !dagAllowedRootBin q94M q94E s.2.1 || dagLocalBin q94M q94G (dagKnownClosesBin q94G q94C) s ||
@@ -4547,7 +4770,10 @@ theorem q94B32 : treeBlock 32 16 q94Ck = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q94B48 : treeBlock 48 1 q94Ck = true := by decide +kernel
-theorem q94Bk : treeBlock 0 49 q94Ck = true := (@treeBlock_merge 0 32 17 q94Ck (@treeBlock_merge 0 16 16 q94Ck q94B0 q94B16) (@treeBlock_merge 32 16 1 q94Ck q94B32 q94B48))
+theorem q94Bf : treeBlock 0 49 q94Ck = true := (@treeBlock_merge 0 32 17 q94Ck (@treeBlock_merge 0 16 16 q94Ck q94B0 q94B16) (@treeBlock_merge 32 16 1 q94Ck q94B32 q94B48))
+theorem q94Bk : treeBlock 0 49 (dagCheckNodeBin q94M q94G q94NB 49 q94St q94Mv q94L q94S q94T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q94Bf
 theorem q94K : KnownBin q94C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q92Bin) q62Bin) q25Bin) q64Bin) q37Bin) q90Bin) q85Bin) q58Bin) q11Bin) q13Bin) q61Bin) q74Bin) q73Bin) q19Bin) q20Bin) q8Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4571,7 +4797,7 @@ def q95E := unpackWitnesses q95W [66176, 328832, 594048, 860288, 1147008, 140908
 abbrev q95N : List Word := normStock q95M q95W
 def q95C : List Bound := [q52F, q9F, q51F, q82F, q89F, q11F, q41F, q16F, q10F, q12F, q40F, q42F, q66F, q67F, q43F, q68F]
 def q95S : DagSample := (0x20c02016030500504830120c12010980c240308800140009005128148a08944305808a4430980884c140b05024060b0c06806090184c30190c024141a08864220920104044220108064104120804805108205020140224104025008108048048240208068100824108840220148201048209040240228100a0402414030080c0, 57)
-def q95L : DagLinkList := dagExtractLinks 0xb682da0b682da0b682da0b682da0b682da0b682da0b606d80b602d80b602d80b602d80b50ad02b402d00b28eca0b206c61b106c21b082c20b082c20af0eba1ae06b80ad86b60ad06b40ad02b40ad02b40ad02b40ac86b20ac82b01ab0aac0aa0aa61a982a41a886a20a882a20a70e982a50a8c4a18e822a0827479a965e695163cc8e863628b16206868e0e6828a0437f8df837d09ea5790de02768dda072a1ca07091c206f0db446c09aa36a81a62679198363197c85c95609568d5a054154844f191543e38d7131249f3222c72b153c1dc00b4001 0xf0c6c0ee8404e60400ea03d0ee0351ec8300ec4300e00300ecc6c0ea8400eac400e083c1e68400e64400e803c0e64440e405c0e48400e206c0e0c6c0d44305de8501de8400ca4300de4280c64300c40200c24300dc06c0da05c0d604c8dcc620dcc420dac500d6c408d8c6e8d6c620d8c4e0d6c425ca8501ca8400d48304d285c0d284c5c88501c88404c84500c84404ac0500ac0400cc03c4d007c0d006c4ce05c0ce04c0cc03c0c68400ca8321c28304aa0410ba03d0c80350c6c401c28304c24405b804d0b803d9c485e9c28521c483e1c28328c445e8c24520c443e0c2432cbe05fca80534be03f4a80330c44204c28400c28300c107c1bc8300bc4304b005c0900305ba8501ba8404ba4500ba44048e05008e0404bac500be8501b88408bcc6e8bac620bcc4e0bac428b88620b88420b0c484b085c0b707c4ae85009083c0b4c6d0b2c6c4aec4d4aec5c08ec4c0b084c4ae84d0ae83d1aac500aa8500a645008e44c0ac4440ab0500a8c500a406c08ec400a206c0a70504a047c0a006c9a48621a48428a44620a44428a206e8a00620a204e0a004249e07c09e06c19c03c09c02c09a05d09604d08e03d89ac6209ac4289406e09404e899053098c43096c5008ec4009406c49206c09205c890c6e88ec62090c4e08ec4258684118683108c02e58485118484108a83106c42208802e06402208284108683908483317c83106242207802e07402303402208305017c84006043047c05002a02097e86e97c86217e84e17c84205e43087e06e87c06207e04e07c04208043907e42105c01247c84107c83105a42207a02e02a022878c62078c4287646e07644e87507207505287007e07206c07005e06e04c56285016284016c83215a83046245006244006c43205a43044605143405004604103404006a03e05603d04803c06803906603506403203803102a030862c62062c4286086206084205e83085c46e85a46205c44e05a442c5406fc4406345404f44404305203d858c7e856c72058c5e056c52036c4d95487215485215284085447205445205244085007ec4207205005e44205203604102804084e86f84c86e84a86384886204e84f04c84e04a84304884202883d847072047052944c72144c5284487204485284247e84047204245e04045203644d02844c83a07e83807203e06d03c06c03a05e03805203604d834c62034c4282e06f82c06e82a06203205d03005c02e04f02c04e02a04202803d522441122431126429124423118421422041022031026029024023018021012013822c62022c4282086302084301e83101042281c06e81a06381806201c04e01a04301804201602e014023008022a13463213053812c63012c43d10862310852510842110832c10462210452410442010432c0e06fc0c06ec0a063c0806220e05f20c05e20a05320805240e04f40c04e40a04340804200e03f00c03e00a033008032a07053206c43806853006833d04453304443504433104423c0405320404340403300402300201300003f 14 5 13 7 4
+def q95L : DagLinkList := dagExtractLinks 0xb682da0b682da0b682da0b682da0b682da0b682da0b606d80b602d80b602d80b602d80b50ad02b402d00b28eca0b206c61b106c21b082c20b082c20af0eba1ae06b80ad86b60ad06b40ad02b40ad02b40ad02b40ac86b20ac82b01ab0aac0aa0aa61a982a41a886a20a882a20a70e982a50a8c4a18e822a0827479a965e695163cc8e863628b16206868e0e6828a0437f8df837d09ea5790de02768dda072a1ca07091c206f0db446c09aa36a81a62679198363197c85c95609568d5a054154844f191543e38d7131249f3222c72b153c1dc00b4001 0xf0c6c0ee8404e60400ea03d0ee0351ec8300ec4300e00300ecc6c0ea8400eac400e083c1e68400e64400e803c0e64440e405c0e48400e206c0e0c6c0d44305de8501de8400ca4300de4280c64300c40200c24300dc06c0da05c0d604c6dcc620dcc420dac500d6c406d8c6e6d6c620d8c4e0d6c425ca8501ca8400d48304d285c0d284c5c88501c88404c84500c84404ac0500ac0400cc03c4d007c0d006c4ce05c0ce04c0cc03c0c68400ca8321c28304aa0410ba03d0c80350c6c401c28304c24405b804d0b803d7c485e7c28521c483e1c28326c445e6c24520c443e0c24329be05f9a80534be03f4a80330c44204c28400c28300c107c1bc8300bc4304b005c0900305ba8501ba8404ba4500ba44048e05008e0404bac500be8501b88406bcc6e6bac620bcc4e0bac426b88620b88420b0c484b085c0b707c4ae85009083c0b4c6d0b2c6c4aec4d4aec5c08ec4c0b084c4ae84d0ae83d1aac500aa8500a645008e44c0ac4440ab0500a8c500a406c08ec400a206c0a70504a047c0a006c7a48621a48426a44620a44426a206e6a00620a204e0a004249e07c09e06c19c03c09c02c09a05d09604d08e03d69ac6209ac4269406e09404e699053098c43096c5008ec4009406c49206c09205c690c6e68ec62090c4e08ec4258684118683108c02e58485118484108a83106c42208802e06402208284108683908483317c83106242207802e07402303402208305017c84006043047c05002a02077e86e77c86217e84e17c84205e43067e06e67c06207e04e07c04208043907e42105c01247c84107c83105a42207a02e02a022678c62078c4267646e07644e67507207505267007e07206c07005e06e04c56285016284016c83215a83046245006244006c43205a43044605143405004604103404006a03e05603d04803c06803906603506403203803102a030662c62062c4266086206084205e83065c46e65a46205c44e05a44295406f94406345404f44404305203d658c7e656c72058c5e056c52036c4d75487215485215284065447205445205244065007e94207205005e44205203604102804064e86f64c86e64a86364886204e84f04c84e04a84304884202883d647072047052744c72144c5264487204485264247e64047204245e04045203644d02844c63a07e63807203e06d03c06c03a05e03805203604d634c62034c4262e06f62c06e62a06203205d03005c02e04f02c04e02a04202803d522441122431126429124423118421422041022031026029024023018021012013622c62022c4262086302084301e83101042261c06e61a06361806201c04e01a04301804201602e014023008022813463213053612c63012c43a1086231085251084211083291046221045241044201043290e06f90c06e90a06390806220e05f20c05e20a05320805240e04f40c04e40a04340804200e03f00c03e00a033008032807053206c43606853006833a0445330444350443310442390405320404340403300402300201300003f 14 5 13 7 4
 def q95D : Forest := fun i => decodeNode 7 20 0x6366d01ae46365f6205d01e5722256420530365163649214436213a6283962738621384183742636036330263301e334193201ab2620312102f4182e83e2d4282b6272a6212a4212a83e28636a7636274262641ea5222248282362823828212211f0271f0211f0361d0161d6211a62199628180361802e16627156211501714418930171341c92419928281121c8f2108f4188d0170d6210c2270c8290b0360b02f0b0260b2190a01f0a01c8a01a8a0190a621094210941809227092210962f0862908229082200802f0842787427074218742107829064290622f0622906036860360602f0602906026866210502e8502e0502785027050210501e8501484011846210342183418830270302183021030170301183621822190201f8201f02019820190241981011810098101f80 i
 def q95T := dagTraceTagsBin q95M 57 (dagTagBases q95N 0x3ffea108df1cfc7cfcf25b9df1e7fb96541079ef8ffc24c1d27f9dfc7c6ea7ffe007fff0f8acfffffe8884 0x3ffead39df7cfc7dfcf89badfae7fc0654b1faefd7fa93c1d93fadfebeffffffeb6ffffdfffffffffedddd 57) 10 q95D
 def q95St := dagTraceBin q95M q95N 10 q95D
@@ -4585,32 +4811,22 @@ def q95Mp3 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 0, 2, 4, 3,
 def q95Mi3 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 0, 2, 4, 3, 5, 6, 7] 0 i.val)
 def q95Mp4 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 0, 2, 4, 3, 5, 7, 6] 0 i.val)
 def q95Mi4 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 0, 2, 4, 3, 5, 7, 6] 0 i.val)
-def q95Mp5 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 0, 2, 1, 3, 5, 6, 7] 0 i.val)
-def q95Mi5 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 3, 2, 4, 0, 5, 6, 7] 0 i.val)
-def q95Mp6 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 0, 2, 1, 3, 5, 7, 6] 0 i.val)
-def q95Mi6 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 3, 2, 4, 0, 5, 7, 6] 0 i.val)
-def q95Mp7 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 6, 7] 0 i.val)
-def q95Mi7 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 6, 7] 0 i.val)
-def q95Mp8 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 7, 6] 0 i.val)
-def q95Mi8 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 7, 6] 0 i.val)
-def q95Mp9 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 4, 2, 0, 1, 5, 6, 7] 0 i.val)
-def q95Mi9 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 4, 2, 0, 1, 5, 6, 7] 0 i.val)
-def q95Mp10 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 4, 2, 0, 1, 5, 7, 6] 0 i.val)
-def q95Mi10 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 4, 2, 0, 1, 5, 7, 6] 0 i.val)
-def q95Mp11 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 3, 2, 4, 0, 5, 6, 7] 0 i.val)
-def q95Mi11 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 0, 2, 1, 3, 5, 6, 7] 0 i.val)
-def q95Mp12 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 3, 2, 4, 0, 5, 7, 6] 0 i.val)
-def q95Mi12 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 0, 2, 1, 3, 5, 7, 6] 0 i.val)
-def q95Mp13 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 3, 2, 1, 0, 5, 6, 7] 0 i.val)
-def q95Mi13 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 3, 2, 1, 0, 5, 6, 7] 0 i.val)
-def q95Mp14 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 3, 2, 1, 0, 5, 7, 6] 0 i.val)
-def q95Mi14 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 3, 2, 1, 0, 5, 7, 6] 0 i.val)
-def q95Mv := dagMoves ([([qS22], q95Mp0, q95Mi0), ([qS12], q95Mp1, q95Mi1), ([qS12, qS22], q95Mp2, q95Mi2), ([qS0, qS1], q95Mp3, q95Mi3), ([qS0, qS1, qS22], q95Mp4, q95Mi4), ([qS33, qS12, qS1], q95Mp5, q95Mi5), ([qS33, qS12, qS1, qS22], q95Mp6, q95Mi6), ([qS16], q95Mp7, q95Mi7), ([qS16, qS22], q95Mp8, q95Mi8), ([qS16, qS12], q95Mp9, q95Mi9), ([qS16, qS12, qS22], q95Mp10, q95Mi10), ([qS0, qS8, qS1], q95Mp11, q95Mi11), ([qS0, qS8, qS1, qS22], q95Mp12, q95Mi12), ([qS33, qS8], q95Mp13, q95Mi13), ([qS33, qS8, qS22], q95Mp14, q95Mi14)] : List (DagMoveRecord 256))
+def q95Mp5 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 6, 7] 0 i.val)
+def q95Mi5 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 6, 7] 0 i.val)
+def q95Mp6 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 7, 6] 0 i.val)
+def q95Mi6 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 7, 6] 0 i.val)
+def q95Mp7 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 4, 2, 0, 1, 5, 6, 7] 0 i.val)
+def q95Mi7 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 4, 2, 0, 1, 5, 6, 7] 0 i.val)
+def q95Mp8 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 3, 2, 4, 0, 5, 6, 7] 0 i.val)
+def q95Mi8 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 0, 2, 1, 3, 5, 6, 7] 0 i.val)
+def q95Mp9 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [1, 3, 2, 4, 0, 5, 7, 6] 0 i.val)
+def q95Mi9 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [4, 0, 2, 1, 3, 5, 7, 6] 0 i.val)
+def q95Mv := dagMoves ([([qS20], q95Mp0, q95Mi0), ([qS10], q95Mp1, q95Mi1), ([qS10, qS20], q95Mp2, q95Mi2), ([qS17, qS12], q95Mp3, q95Mi3), ([qS17, qS12, qS20], q95Mp4, q95Mi4), ([qS15], q95Mp5, q95Mi5), ([qS15, qS20], q95Mp6, q95Mi6), ([qS15, qS10], q95Mp7, q95Mi7), ([qS17, qS6, qS12], q95Mp8, q95Mi8), ([qS17, qS6, qS12, qS20], q95Mp9, q95Mi9)] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q95A : DagMovesOK q95M q95G 256 q95Mv := dagMovesOfCheck (by decide +kernel)
 def q95NB : Nat → List Bound := dagNodeBounds q95C.toArray 0x1680b315982cc1660b19d886c41611b085806c01600af8d74ab835c0ad8d6c2b07553a82d34e947482a315146883431a1850867e73e19e8ce8e7053539994c86641311980cbc65a52d0960cb025812b194949ca4691f48d2c5921ef0d284a4116008fc47d13dcdea4f327893b51d82e9371b3849b8ad57673b2918aac055daae496e4b525a0ac115e2ab4532a8553e49b44c1a4991c88a44322018f887753a19c10d8869332a17d8b2c51824c118c82a3981b18c905aa27611a07d032c12706a8214088004 0xdcdc212115111751dc1971029015063251811043212dc21f2510f5061012202b7a653a8144a037951794132070145010351632064701e150116602184176a36dc2401014702196b5102a3605129401152069380275023841602043020402335201e021572b6025614015323eb06701652143510250264603262032b032065265307814307714320b96143024a6230515017806175816302401501674302360142402340325140326514032437024310243024302 13 4 4
-def q95Ck := dagCheckNodeBin q95M q95G q95NB 121 q95St q95Mv q95L q95S q95T
+def q95Ck := dagCheckNodeFast q95M q95G q95NB 121 q95St q95Mv q95L q95S q95T
 def q95RA (token : Nat) : Bool :=
   let s := rootState q95N 10 token
   !dagAllowedRootBin q95M q95E s.2.1 || dagLocalBin q95M q95G (dagKnownClosesBin q95G q95C) s ||
@@ -4643,7 +4859,10 @@ theorem q95B96 : treeBlock 96 16 q95Ck = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q95B112 : treeBlock 112 9 q95Ck = true := by decide +kernel
-theorem q95Bk : treeBlock 0 121 q95Ck = true := (@treeBlock_merge 0 64 57 q95Ck (@treeBlock_merge 0 32 32 q95Ck (@treeBlock_merge 0 16 16 q95Ck q95B0 q95B16) (@treeBlock_merge 32 16 16 q95Ck q95B32 q95B48)) (@treeBlock_merge 64 32 25 q95Ck (@treeBlock_merge 64 16 16 q95Ck q95B64 q95B80) (@treeBlock_merge 96 16 9 q95Ck q95B96 q95B112)))
+theorem q95Bf : treeBlock 0 121 q95Ck = true := (@treeBlock_merge 0 64 57 q95Ck (@treeBlock_merge 0 32 32 q95Ck (@treeBlock_merge 0 16 16 q95Ck q95B0 q95B16) (@treeBlock_merge 32 16 16 q95Ck q95B32 q95B48)) (@treeBlock_merge 64 32 25 q95Ck (@treeBlock_merge 64 16 16 q95Ck q95B64 q95B80) (@treeBlock_merge 96 16 9 q95Ck q95B96 q95B112)))
+theorem q95Bk : treeBlock 0 121 (dagCheckNodeBin q95M q95G q95NB 121 q95St q95Mv q95L q95S q95T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q95Bf
 theorem q95K : KnownBin q95C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q68Bin) q43Bin) q67Bin) q66Bin) q42Bin) q40Bin) q12Bin) q10Bin) q16Bin) q41Bin) q11Bin) q89Bin) q82Bin) q51Bin) q9Bin) q52Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4677,12 +4896,12 @@ def q96Mp1 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4,
 def q96Mi1 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 6, 7] 0 i.val)
 def q96Mp2 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 7, 6] 0 i.val)
 def q96Mi2 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [3, 1, 2, 0, 4, 5, 7, 6] 0 i.val)
-def q96Mv := dagMoves ([([qS22], q96Mp0, q96Mi0), ([qS16], q96Mp1, q96Mi1), ([qS16, qS22], q96Mp2, q96Mi2)] : List (DagMoveRecord 256))
+def q96Mv := dagMoves ([([qS20], q96Mp0, q96Mi0), ([qS15], q96Mp1, q96Mi1), ([qS15, qS20], q96Mp2, q96Mi2)] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q96A : DagMovesOK q96M q96G 256 q96Mv := dagMovesOfCheck (by decide +kernel)
 def q96NB : Nat → List Bound := dagNodeBounds q96C.toArray 0x8410821041983104608409811022044017d6fa1f0bd97a2f25e0bc0780f01dcbb8762e35c0b796e2da5ad351676cc594b28642c4988310612bb16d2ae50a99125a1e3f878cde98e2ca4d87f8c713a19c1b006 0x281270133801720864538790695041110475201c2a21435b20713021b21b5280113421a26085160274343076390645a956042a621354635016023514096354903564 11 3 4
-def q96Ck := dagCheckNodeBin q96M q96G q96NB 60 q96St q96Mv q96L q96S q96T
+def q96Ck := dagCheckNodeFast q96M q96G q96NB 60 q96St q96Mv q96L q96S q96T
 def q96RA (token : Nat) : Bool :=
   let s := rootState q96N 9 token
   !dagAllowedRootBin q96M q96E s.2.1 || dagLocalBin q96M q96G (dagKnownClosesBin q96G q96C) s ||
@@ -4703,7 +4922,10 @@ theorem q96B32 : treeBlock 32 16 q96Ck = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q96B48 : treeBlock 48 12 q96Ck = true := by decide +kernel
-theorem q96Bk : treeBlock 0 60 q96Ck = true := (@treeBlock_merge 0 32 28 q96Ck (@treeBlock_merge 0 16 16 q96Ck q96B0 q96B16) (@treeBlock_merge 32 16 12 q96Ck q96B32 q96B48))
+theorem q96Bf : treeBlock 0 60 q96Ck = true := (@treeBlock_merge 0 32 28 q96Ck (@treeBlock_merge 0 16 16 q96Ck q96B0 q96B16) (@treeBlock_merge 32 16 12 q96Ck q96B32 q96B48))
+theorem q96Bk : treeBlock 0 60 (dagCheckNodeBin q96M q96G q96NB 60 q96St q96Mv q96L q96S q96T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q96Bf
 theorem q96K : KnownBin q96C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q35Bin) q32Bin) q34Bin) q71Bin) q11Bin) q9Bin) q70Bin) q86Bin) q51Bin) q90Bin) q31Bin) q17Bin) q53Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4731,14 +4953,12 @@ def q97L : DagLinkList := dagExtractLinks 0xcc61 0x1493043f 4 2 7 2 1
 def q97D : Forest := fun i => decodeNode 2 9 0x4960afc i
 def q97T := dagTraceTagsBin q97M 36 (dagTagBases q97N 0x971fc9ee783c632ddfa0f8f61fffc671fe1e5f897fff17fffe9328 0xa35ff9ee753de38ddfad7bf77fffee7dff7e5fa43fffaffffef99d 36) 8 q97D
 def q97St := dagTraceBin q97M q97N 8 q97D
-def q97Mp0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [6, 1, 2, 3, 5, 4, 0, 7] 0 i.val)
-def q97Mi0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [6, 1, 2, 3, 5, 4, 0, 7] 0 i.val)
-def q97Mv := dagMoves ([([qS37, qS17], q97Mp0, q97Mi0)] : List (DagMoveRecord 256))
+def q97Mv := dagMoves ([] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q97A : DagMovesOK q97M q97G 256 q97Mv := dagMovesOfCheck (by decide +kernel)
 def q97NB : Nat → List Bound := dagNodeBounds q97C.toArray 0x10d906 0x43422d48 7 3 3
-def q97Ck := dagCheckNodeBin q97M q97G q97NB 3 q97St q97Mv q97L q97S q97T
+def q97Ck := dagCheckNodeFast q97M q97G q97NB 3 q97St q97Mv q97L q97S q97T
 def q97RA (token : Nat) : Bool :=
   let s := rootState q97N 8 token
   !dagAllowedRootBin q97M q97E s.2.1 || dagLocalBin q97M q97G (dagKnownClosesBin q97G q97C) s ||
@@ -4750,7 +4970,10 @@ theorem q97R : dagCheckRootsBin q97M q97G (dagKnownClosesBin q97G q97C) q97E (da
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q97B0 : treeBlock 0 3 q97Ck = true := by decide +kernel
-theorem q97Bk : treeBlock 0 3 q97Ck = true := q97B0
+theorem q97Bf : treeBlock 0 3 q97Ck = true := q97B0
+theorem q97Bk : treeBlock 0 3 (dagCheckNodeBin q97M q97G q97NB 3 q97St q97Mv q97L q97S q97T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q97Bf
 theorem q97K : KnownBin q97C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q70Bin) q62Bin) q59Bin) q13Bin) q21Bin) q16Bin) q8Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4772,21 +4995,21 @@ abbrev q98W : List Word := projectDAGStock q98M qBase [0, 2, 3, 5, 6, 7]
 def q98F : Bound := (q98M, q98W, 10, q98G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q98Bin : BinLower q98M q98W q98G 10 := dagShiftLowerBin (width := 256) [qS16, qS32, qS17] q96Bin (by decide +kernel)
+theorem q98Bin : BinLower q98M q98W q98G 10 := dagShiftLowerBin (width := 256) [qS15, qS31, qS21] q96Bin (by decide +kernel)
 def q99M : Word := 0x555500005555000055550000555500005555000055550000555500005555
 abbrev q99G : Word := qGoal &&& q99M
 abbrev q99W : List Word := projectDAGStock q99M qBase [1, 2, 3, 5, 6, 7]
 def q99F : Bound := (q99M, q99W, 9, q99G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q99Bin : BinLower q99M q99W q99G 9 := dagShiftLowerBin (width := 256) [qS9, qS30, qS20] q93Bin (by decide +kernel)
+theorem q99Bin : BinLower q99M q99W q99G 9 := dagShiftLowerBin (width := 256) [qS7, qS29, qS18] q93Bin (by decide +kernel)
 def q100M : Word := 0x1111111111111111111111111111111111111111111111111111111111111111
 abbrev q100G : Word := qGoal &&& q100M
 abbrev q100W : List Word := projectDAGStock q100M qBase [2, 3, 4, 5, 6, 7]
 def q100F : Bound := (q100M, q100W, 10, q100G)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem q100Bin : BinLower q100M q100W q100G 10 := dagShiftLowerBin (width := 256) [qS37, qS42, qS17] q94Bin (by decide +kernel)
+theorem q100Bin : BinLower q100M q100W q100G 10 := dagShiftLowerBin (width := 256) [qS37, qS42, qS21] q94Bin (by decide +kernel)
 def q101M : Word := 0xffffffffffffffffffffffffffffffff
 abbrev q101G : Word := qGoal &&& q101M
 abbrev q101W : List Word := projectDAGStock q101M qBase [0, 1, 2, 3, 4, 5, 6]
@@ -4804,7 +5027,7 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q101A : DagMovesOK q101M q101G 256 q101Mv := dagMovesOfCheck (by decide +kernel)
 def q101NB : Nat → List Bound := dagNodeBounds q101C.toArray 0x16da86 0x14588a9d18 7 3 3
-def q101Ck := dagCheckNodeBin q101M q101G q101NB 3 q101St q101Mv q101L q101S q101T
+def q101Ck := dagCheckNodeFast q101M q101G q101NB 3 q101St q101Mv q101L q101S q101T
 def q101RA (token : Nat) : Bool :=
   let s := rootState q101N 10 token
   !dagAllowedRootBin q101M q101E s.2.1 || dagLocalBin q101M q101G (dagKnownClosesBin q101G q101C) s ||
@@ -4819,7 +5042,10 @@ theorem q101R : dagCheckRootsBin q101M q101G (dagKnownClosesBin q101G q101C) q10
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q101B0 : treeBlock 0 3 q101Ck = true := by decide +kernel
-theorem q101Bk : treeBlock 0 3 q101Ck = true := q101B0
+theorem q101Bf : treeBlock 0 3 q101Ck = true := q101B0
+theorem q101Bk : treeBlock 0 3 (dagCheckNodeBin q101M q101G q101NB 3 q101St q101Mv q101L q101S q101T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q101Bf
 theorem q101K : KnownBin q101C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q93Bin) q81Bin) q84Bin) q54Bin) q18Bin) q87Bin) q82Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4847,14 +5073,12 @@ def q102L : DagLinkList := dagExtractLinks 0x10840e1 0x7655130c7f 5 2 7 2 1
 def q102D : Forest := fun i => decodeNode 3 10 0xb2689867f8 i
 def q102T := dagTraceTagsBin q102M 58 (dagTagBases q102N 0x3f8423e3fe47ee79e4b75e3a67b77e24104ff76f1ffff2e93e7e3ef87fff7ff80cf1ffe1e7ffffbc44ffffc407fffffff49328 0x3fb4e7ebffc7ee70f1375efa73b77f04b1d7ff6fdffff2ec9ebefefdffff7ffadcf7fff7e7ffffbd127fffeafffffffff7b99d 58) 11 q102D
 def q102St := dagTraceBin q102M q102N 11 q102D
-def q102Mp0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [6, 1, 2, 3, 5, 4, 0, 7] 0 i.val)
-def q102Mi0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [6, 1, 2, 3, 5, 4, 0, 7] 0 i.val)
-def q102Mv := dagMoves ([([qS37, qS17], q102Mp0, q102Mi0)] : List (DagMoveRecord 256))
+def q102Mv := dagMoves ([] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q102A : DagMovesOK q102M q102G 256 q102Mv := dagMovesOfCheck (by decide +kernel)
 def q102NB : Nat → List Bound := dagNodeBounds q102C.toArray 0xa24111008 0x443444ba143bba708b 9 4 3
-def q102Ck := dagCheckNodeBin q102M q102G q102NB 4 q102St q102Mv q102L q102S q102T
+def q102Ck := dagCheckNodeFast q102M q102G q102NB 4 q102St q102Mv q102L q102S q102T
 def q102RA (token : Nat) : Bool :=
   let s := rootState q102N 11 token
   !dagAllowedRootBin q102M q102E s.2.1 || dagLocalBin q102M q102G (dagKnownClosesBin q102G q102C) s ||
@@ -4869,7 +5093,10 @@ theorem q102R : dagCheckRootsBin q102M q102G (dagKnownClosesBin q102G q102C) q10
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q102B0 : treeBlock 0 4 q102Ck = true := by decide +kernel
-theorem q102Bk : treeBlock 0 4 q102Ck = true := q102B0
+theorem q102Bf : treeBlock 0 4 q102Ck = true := q102B0
+theorem q102Bk : treeBlock 0 4 (dagCheckNodeBin q102M q102G q102NB 4 q102St q102Mv q102L q102S q102T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q102Bf
 theorem q102K : KnownBin q102C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q97Bin) q98Bin) q96Bin) q53Bin) q51Bin) q100Bin) q94Bin) q84Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4899,12 +5126,12 @@ def q103T := dagTraceTagsBin q103M 96 (dagTagBases q103N 0x7ffff4df9fff0f0b3fc9c
 def q103St := dagTraceBin q103M q103N 11 q103D
 def q103Mp0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 1, 3, 2, 7, 6, 5, 4] 0 i.val)
 def q103Mi0 (i : Fin 256) : Fin 256 := Fin.ofNat 256 (permuteAxes [0, 1, 3, 2, 7, 6, 5, 4] 0 i.val)
-def q103Mv := dagMoves ([([qS9, qS30, qS20], q103Mp0, q103Mi0)] : List (DagMoveRecord 256))
+def q103Mv := dagMoves ([([qS7, qS29, qS18], q103Mp0, q103Mi0)] : List (DagMoveRecord 256))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q103A : DagMovesOK q103M q103G 256 q103Mv := dagMovesOfCheck (by decide +kernel)
 def q103NB : Nat → List Bound := dagNodeBounds q103C.toArray 0xbc06f00bb8aee0bb46ec1bac6ea1ba82e91ba42e90b9cae61b946e50b942e50b942e50b942e50b906e40b8c6e21b882e11b716da2b646d54b452cd4b2cacb0b286c73b10ec13b006bf1af86bc2ae4eb90ae06b71ad4ab14ab8eab3aa0ea53a8529d4a6ca9a1a5ce952a4ca912a3528c1a2c6883a1127e69f0a7b19e867829d8a7429cc67219bce6e19b466b29a866a09a4668199c6661990a61398065f197c25d296ca5a1964656394ce530940e4f193c24f0930e48491124048f4e3c18e8a3828d8a3428b9a2b389d2243884e1d4868e164854613283960b38159ff67e95f467bd5ec37999e247791da47555d3273d1cb47249c6370cdc036ed5b926d51ae76a91a6468199d3668d9826589933640d8c4624d86360cd7e55ddd7435bd56b458a55d5559d542544d4e3525546350cd3e54ecd3744c1d2c4499923347951a4455512343cd0c34211053408cff33ed0f653c54ec5395ce053710d75341cca630a0bd52e50b092a98a46275c97624948d5219c7f71ed07921d506f619a4606165c527139048610d43e50e543450b5c28508981b7051c0d701d8007 0x33884218c01008085084b284e03a02409c022ac0b09c412082821c205804b1d8c30a400300c6384023004139cca508eb1180b5082752c0620048018454004210448590a0594ea00d0a5ace0080401896502c4803403104200a8004344d0204c49601120021880131c201a040185006a05200900009a483cc14094010041494e03854a408e13acc0128260aca7008a702ca208ce429c2b0044b38ca01046b5848502c2462ce928c851ad040810b011270046a5982219029000c2300c1184ca81cc2518e3304e60a8a710d0031086185615086618560310c231c06118221a0c2004660804141caa480a70312a1a42a81d02510c5018a13810220c860046b285490118b3886502c882a401201210142a200a9020850140c225a3410a061469011250154920168200681002b3102b00c204802408cc4300e6010e602868101430a00a189002a902090060a004500612858653c024958a624a3380815140c38e402b8e429c4b31541231238a4a371c853846b62ca920468011211b10401868098850894c30cae19c4620c462184828c5531ca9018e50058920c8602461484aa0308c218a048d2520125610603112501103081e248474414800a8492900f030c32a98920e292158e1ce25231234944c198850248c1ce2c490a3 14 4 5
-def q103Ck := dagCheckNodeBin q103M q103G q103NB 234 q103St q103Mv q103L q103S q103T
+def q103Ck := dagCheckNodeFast q103M q103G q103NB 234 q103St q103Mv q103L q103S q103T
 def q103RA (token : Nat) : Bool :=
   let s := rootState q103N 11 token
   !dagAllowedRootBin q103M q103E s.2.1 || dagLocalBin q103M q103G (dagKnownClosesBin q103G q103C) s ||
@@ -4961,7 +5188,10 @@ theorem q103B208 : treeBlock 208 16 q103Ck = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q103B224 : treeBlock 224 10 q103Ck = true := by decide +kernel
-theorem q103Bk : treeBlock 0 234 q103Ck = true := (@treeBlock_merge 0 128 106 q103Ck (@treeBlock_merge 0 64 64 q103Ck (@treeBlock_merge 0 32 32 q103Ck (@treeBlock_merge 0 16 16 q103Ck q103B0 q103B16) (@treeBlock_merge 32 16 16 q103Ck q103B32 q103B48)) (@treeBlock_merge 64 32 32 q103Ck (@treeBlock_merge 64 16 16 q103Ck q103B64 q103B80) (@treeBlock_merge 96 16 16 q103Ck q103B96 q103B112))) (@treeBlock_merge 128 64 42 q103Ck (@treeBlock_merge 128 32 32 q103Ck (@treeBlock_merge 128 16 16 q103Ck q103B128 q103B144) (@treeBlock_merge 160 16 16 q103Ck q103B160 q103B176)) (@treeBlock_merge 192 32 10 q103Ck (@treeBlock_merge 192 16 16 q103Ck q103B192 q103B208) q103B224)))
+theorem q103Bf : treeBlock 0 234 q103Ck = true := (@treeBlock_merge 0 128 106 q103Ck (@treeBlock_merge 0 64 64 q103Ck (@treeBlock_merge 0 32 32 q103Ck (@treeBlock_merge 0 16 16 q103Ck q103B0 q103B16) (@treeBlock_merge 32 16 16 q103Ck q103B32 q103B48)) (@treeBlock_merge 64 32 32 q103Ck (@treeBlock_merge 64 16 16 q103Ck q103B64 q103B80) (@treeBlock_merge 96 16 16 q103Ck q103B96 q103B112))) (@treeBlock_merge 128 64 42 q103Ck (@treeBlock_merge 128 32 32 q103Ck (@treeBlock_merge 128 16 16 q103Ck q103B128 q103B144) (@treeBlock_merge 160 16 16 q103Ck q103B160 q103B176)) (@treeBlock_merge 192 32 10 q103Ck (@treeBlock_merge 192 16 16 q103Ck q103B192 q103B208) q103B224)))
+theorem q103Bk : treeBlock 0 234 (dagCheckNodeBin q103M q103G q103NB 234 q103St q103Mv q103L q103S q103T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q103Bf
 theorem q103K : KnownBin q103C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q63Bin) q60Bin) q54Bin) q91Bin) q69Bin) q83Bin) q80Bin) q77Bin) q55Bin) q44Bin) q93Bin) q26Bin) q12Bin) q99Bin) q14Bin) q22Bin) q79Bin) q100Bin) q52Bin) q49Bin) q10Bin) q78Bin) q18Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4993,7 +5223,7 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q104A : DagMovesOK q104M q104G 256 q104Mv := dagMovesOfCheck (by decide +kernel)
 def q104NB : Nat → List Bound := dagNodeBounds q104C.toArray 0xa39d0d27e93c39d14d926672f4952c9564471e48d9c5d22690c783ac095f50f647923b19d26e63719b795aeed256633211888be65bbabe152ca4550225e51f089642a1fd8f4a74636b999cbee55a282922082e3c51ab8bd852c2090bc83e00f0007 0x2a210030942f204645100b1840320460218444a8cf128203116a4bc26220232080320c442810122c03088a60110678980184403100c184cb0086400c80190020c401710e912004719607110e010615004118041104e922962280ea0b9623a403208e8014220806b2810b7184700d2a21d06788030b4c22a542024ce581267a4e01a1a8280264300110c8311c0c28464114080a186789a1180aa2818162c4518404128e00950d0806c708e900c2229c030b460504509080d2a4ea81d021aca04b446395201b44c08ce02c1a718125 13 4 5
-def q104Ck := dagCheckNodeBin q104M q104G q104NB 60 q104St q104Mv q104L q104S q104T
+def q104Ck := dagCheckNodeFast q104M q104G q104NB 60 q104St q104Mv q104L q104S q104T
 def q104RA (token : Nat) : Bool :=
   let s := rootState q104N 13 token
   !dagAllowedRootBin q104M q104E s.2.1 || dagLocalBin q104M q104G (dagKnownClosesBin q104G q104C) s ||
@@ -5023,7 +5253,10 @@ theorem q104B32 : treeBlock 32 16 q104Ck = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q104B48 : treeBlock 48 12 q104Ck = true := by decide +kernel
-theorem q104Bk : treeBlock 0 60 q104Ck = true := (@treeBlock_merge 0 32 28 q104Ck (@treeBlock_merge 0 16 16 q104Ck q104B0 q104B16) (@treeBlock_merge 32 16 12 q104Ck q104B32 q104B48))
+theorem q104Bf : treeBlock 0 60 q104Ck = true := (@treeBlock_merge 0 32 28 q104Ck (@treeBlock_merge 0 16 16 q104Ck q104B0 q104B16) (@treeBlock_merge 32 16 12 q104Ck q104B32 q104B48))
+theorem q104Bk : treeBlock 0 60 (dagCheckNodeBin q104M q104G q104NB 60 q104St q104Mv q104L q104S q104T) = true := by
+  rw [← dagCheckNodeFastEq]
+  exact q104Bf
 theorem q104K : KnownBin q104C := (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (extendKnownBin (show KnownBin [] from fun _ h => False.elim (List.not_mem_nil h)) q82Bin) q57Bin) q102Bin) q73Bin) q59Bin) q103Bin) q81Bin) q54Bin) q53Bin) q83Bin) q77Bin) q101Bin) q87Bin) q94Bin) q18Bin) q98Bin) q84Bin) q49Bin) q95Bin)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
