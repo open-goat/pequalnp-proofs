@@ -52,7 +52,7 @@ def git(args: list[str], check: bool = True) -> subprocess.CompletedProcess:
     """Run a git command with PATH including ~/.local/bin."""
     env = os.environ.copy()
     env["PATH"] = os.path.expanduser("~/.local/bin") + ":" + env.get("PATH", "")
-    return subprocess.run(["git"] + args, capture_output=True, text=True, check=check, env=env)
+    return subprocess.run(["git"] + args, capture_output=True, text=True, check=check, env=env, cwd=ROOT)
 
 
 def gh_authenticated() -> bool:

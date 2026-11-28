@@ -323,8 +323,12 @@ def prepare_submission(unit_id: str, lean_file: Path) -> Path:
     target = PNP_PREP_DIR / f"L_{unit_id}.lean"
 
     state = load_state(unit_id) or {}
-    with open(STATE_DIR / f"{unit_id}.json") as f:
-        d = json.load(f)
+    gap_path = STATE_DIR / f"{unit_id}.json"
+    if gap_path.exists():
+        with open(gap_path) as f:
+            d = json.load(f)
+    else:
+        d = {}
     gap = d.get("gap", {})
     module = gap.get("module", f"PEqualNP.Outside.L_{unit_id}")
     statement = gap.get("statement", "")
