@@ -3466,57 +3466,63 @@ theorem dagCheckNodeFastEq (mask goal : Word) (nodeBounds : Nat → List Bound)
   simp only [dagCheckNodeFast, dagCheckNodeBin, dagCheckChildrenFastEq, knownClosesFastEq]
 
 
-theorem childShapeBin {mask token : Nat} {state child : RowState}
-    (eval : childStateBin mask token state = some child) :
-    ∃ z x y rest, child = (state.1 - 1, insertWord z rest, (z, x, y) :: state.2.2) ∧
-      ∀ w ∈ rest, w ∈ state.2.1 := by
-  obtain ⟨fuel, ws, history⟩ := state
-  let keep := token % 4
-  let op := token / 4 % 4
-  let a := token / (4 * 4 * 64)
-  let b := token / (4 * 4) % 64
-  let x := ws.getD a 0
-  let y := ws.getD b 0
-  let z := normBinOp4 mask op x y
-  let rest := keepWord (keep.testBit 1) y (keepWord (keep.testBit 0) x ws)
-  let bad : Bool := fuel == 0 || b ≥ ws.length || a ≥ b
-  let stale : Bool := z == 0 || z == mask || ws.contains z
-  change (if bad then none else if stale then none else
-    some (fuel - 1, insertWord z rest, (z, x, y) :: history)) = some child at eval
-  by_cases hb : bad = true
-  · simp [hb] at eval
-  by_cases hs : stale = true
-  · simp [hb, hs] at eval
-  have eq : (fuel - 1, insertWord z rest, (z, x, y) :: history) = child := by simpa [hb, hs] using eval
-  refine ⟨z, x, y, rest, eq.symm, ?_⟩
-  intro w hw
-  apply keepSubset (keep.testBit 0) x ws w
-  exact keepSubset (keep.testBit 1) y _ w hw
-def cutEntryV2 (state : RowState) (b : Bound) : Option Bound :=
+theorem flatCountCons (m a : Word) (t : List Word) :
+    flatCount m (a :: t) = flatCount m t + (if maskFlat m a then 1 else 0) := by
+  change (if maskFlat m a then flatCount m t + 1 else flatCount m t) = _
+  split <;> rfl
+theorem flatCountErase (m x : Word) (ws : List Word) :
+    flatCount m ws ≤ flatCount m (ws.erase x) + (if maskFlat m x then 1 else 0) := by
+  induction ws with
+  | nil => exact Nat.zero_le _
+  | cons a t ih =>
+    by_cases h : a = x
+    · subst h
+      rw [List.erase_cons_head, flatCountCons]
+    · rw [List.erase_cons_tail (by simpa using h), flatCountCons, flatCountCons]
+      omega
+theorem flatCountInsert (m z : Word) (ws : List Word) :
+    flatCount m (insertWord z ws) = flatCount m ws + (if maskFlat m z then 1 else 0) := by
+  induction ws with
+  | nil => exact flatCountCons m z []
+  | cons a t ih =>
+    change flatCount m (if z ≤ a then z :: a :: t else a :: insertWord z t) = _
+    split
+    · rw [flatCountCons]
+    · rw [flatCountCons, ih, flatCountCons]
+      omega
+theorem flatCountKeep (m x : Word) (save : Bool) (ws : List Word) :
+    flatCount m ws ≤ flatCount m (keepWord save x ws) +
+      (if save then 0 else if maskFlat m x then 1 else 0) := by
+  cases save
+  · exact flatCountErase m x ws
+  · exact Nat.le_refl _
+abbrev EntryV3 := Word × List Word × Nat × Nat × Nat
+def cutEntryV3 (state : RowState) (b : Bound) : Option EntryV3 :=
   if state.2.1.all (fun w => availFast
       (replayFast b.1 (recipeClosureFast b.1 b.2.1 state.2.2 (recipeStartFast b.1 b.2.1 state.2.1))
         state.2.2.reverse b.2.1 ++ b.2.1) (normWordFast b.1 (w &&& b.1))) then
     some (b.1, replayFast b.1 (recipeClosureFast b.1 b.2.1 state.2.2 (recipeStartFast b.1 b.2.1 state.2.1))
         state.2.2.reverse b.2.1 ++ b.2.1, b.2.2.1,
       (replayFast b.1 (recipeClosureFast b.1 b.2.1 state.2.2 (recipeStartFast b.1 b.2.1 state.2.1))
-        state.2.2.reverse b.2.1).length)
+        state.2.2.reverse b.2.1).length, flatCountFast b.1 state.2.1)
   else none
-def cutPrepV2 (state : RowState) (bounds : List Bound) : List Bound :=
-  List.rec [] (fun b _ rest => match cutEntryV2 state b with
+def cutPrepV3 (state : RowState) (bounds : List Bound) : List EntryV3 :=
+  List.rec [] (fun b _ rest => match cutEntryV3 state b with
     | some e => e :: rest
     | none => rest) bounds
-def cutPrepForceV2 (state : RowState) (bounds : List Bound) (cont : List Bound → Bool) : Bool :=
-  (List.rec (motive := fun _ => (List Bound → Bool) → Bool) (fun k => k [])
+def cutPrepForceV3 (state : RowState) (bounds : List Bound) (cont : List EntryV3 → Bool) : Bool :=
+  (List.rec (motive := fun _ => (List EntryV3 → Bool) → Bool) (fun k => k [])
     (fun b _ next k =>
       dagForceWords (replayFast b.1 (recipeClosureFast b.1 b.2.1 state.2.2 (recipeStartFast b.1 b.2.1 state.2.1))
           state.2.2.reverse b.2.1) (fun replayP =>
         dagForceWords (replayP ++ b.2.1) (fun bankP =>
           dagForceWord replayP.length (fun lenP =>
-            if state.2.1.all (fun w => availFast bankP (normWordFast b.1 (w &&& b.1))) then
-              next (fun rest => k ((b.1, bankP, b.2.2.1, lenP) :: rest))
-            else next k)))) bounds) cont
-theorem cutPrepForceV2Eq (state : RowState) (bounds : List Bound) (cont : List Bound → Bool) :
-    cutPrepForceV2 state bounds cont = cont (cutPrepV2 state bounds) := by
+            dagForceWord (flatCountFast b.1 state.2.1) (fun flatP =>
+              if state.2.1.all (fun w => availFast bankP (normWordFast b.1 (w &&& b.1))) then
+                next (fun rest => k ((b.1, bankP, b.2.2.1, lenP, flatP) :: rest))
+              else next k))))) bounds) cont
+theorem cutPrepForceV3Eq (state : RowState) (bounds : List Bound) (cont : List EntryV3 → Bool) :
+    cutPrepForceV3 state bounds cont = cont (cutPrepV3 state bounds) := by
   induction bounds generalizing cont with
   | nil => rfl
   | cons b bs ih =>
@@ -3524,44 +3530,54 @@ theorem cutPrepForceV2Eq (state : RowState) (bounds : List Bound) (cont : List B
           state.2.2.reverse b.2.1) (fun replayP =>
         dagForceWords (replayP ++ b.2.1) (fun bankP =>
           dagForceWord replayP.length (fun lenP =>
-            if state.2.1.all (fun w => availFast bankP (normWordFast b.1 (w &&& b.1))) then
-              cutPrepForceV2 state bs (fun rest => cont ((b.1, bankP, b.2.2.1, lenP) :: rest))
-            else cutPrepForceV2 state bs cont))) =
-      cont (match cutEntryV2 state b with
-        | some e => e :: cutPrepV2 state bs
-        | none => cutPrepV2 state bs)
-    simp only [dagForceWordsEq, dagForceWordEq, cutEntryV2, ih]
+            dagForceWord (flatCountFast b.1 state.2.1) (fun flatP =>
+              if state.2.1.all (fun w => availFast bankP (normWordFast b.1 (w &&& b.1))) then
+                cutPrepForceV3 state bs (fun rest => cont ((b.1, bankP, b.2.2.1, lenP, flatP) :: rest))
+              else cutPrepForceV3 state bs cont)))) =
+      cont (match cutEntryV3 state b with
+        | some e => e :: cutPrepV3 state bs
+        | none => cutPrepV3 state bs)
+    simp only [dagForceWordsEq, dagForceWordEq, cutEntryV3, ih]
     split <;> rfl
-def entryClosesV2 (child : RowState) (e : Bound) : Bool :=
-  match child.2.2 with
-  | [] => false
-  | (out, x, y) :: _ =>
-    dagForceWord (e.2.2.2 + (child.1 - flatCountFast e.1 child.2.1)) (fun base =>
-      if Nat.blt base e.2.2.1 then
-        dagForceWord (normWordFast e.1 (out &&& e.1)) (fun v =>
-          if availFast e.2.1 v then true
-          else Nat.blt (base + 1) e.2.2.1 && recipeGateFast e.1 e.2.1 v (x &&& e.1) (y &&& e.1))
-      else false)
-def entriesCloseV2 (pre : List Bound) (child : RowState) : Bool :=
-  List.rec false (fun e _ later => entryClosesV2 child e || later) pre
-def cutV2 (pre active : List Bound) : CutCheck :=
-  fun child => entriesCloseV2 pre child || knownClosesFast active child
-theorem entryClosesV2Sound {mask target token : Word} {s child : RowState} {b e : Bound}
+def earlyEntryV3 (cfuel : Nat) (ka kb : Bool) (x y out : Word) (e : EntryV3) : Bool :=
+  dagForceWord (e.2.2.2.1 + (cfuel - (e.2.2.2.2
+      - (if ka then 0 else if maskFlatFast e.1 x then 1 else 0)
+      - (if kb then 0 else if maskFlatFast e.1 y then 1 else 0)
+      + (if maskFlatFast e.1 out then 1 else 0)))) (fun base =>
+    if Nat.blt base e.2.2.1 then
+      dagForceWord (normWordFast e.1 (out &&& e.1)) (fun v =>
+        if availFast e.2.1 v then true
+        else Nat.blt (base + 1) e.2.2.1 && recipeGateFast e.1 e.2.1 v (x &&& e.1) (y &&& e.1))
+    else false)
+def earlyV3 (pre : List EntryV3) (cfuel : Nat) (ka kb : Bool) (x y out : Word) : Bool :=
+  List.rec false (fun e _ later => earlyEntryV3 cfuel ka kb x y out e || later) pre
+theorem earlyEntryV3Sound {mask target fuel : Word} {ws : List Word}
+    {history : List (Word × Word × Word)} {ka kb : Bool} {x y z : Word} {b : Bound} {e : EntryV3}
     (known : BinLower b.1 b.2.1 b.2.2.2 b.2.2.1)
     (submask : mask &&& b.1 = b.1)
     (hdr : dagBoundHeaderOK target b = true)
-    (eval : childStateBin mask token s = some child)
-    (viable : BinViable mask target child)
-    (he : cutEntryV2 s (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2) = some e) :
-    entryClosesV2 child e = false := by
-  obtain ⟨z, x, y, rest, rfl, hrest⟩ := childShapeBin eval
-  obtain ⟨fuel, ws, history⟩ := s
+    (viable : BinViable mask target
+      (fuel - 1, insertWord z (keepWord kb y (keepWord ka x ws)), (z, x, y) :: history))
+    (he : cutEntryV3 (fuel, ws, history) (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2) = some e) :
+    earlyEntryV3 (fuel - 1) ka kb x y z e = false := by
   obtain ⟨cut, stock, minimum, goal⟩ := b
   obtain ⟨nd, k, steps, live⟩ := viable
+  have hrest : ∀ w ∈ keepWord kb y (keepWord ka x ws), w ∈ ws := by
+    intro w hw
+    apply keepSubset ka x ws w
+    exact keepSubset kb y _ w hw
+  generalize hr : keepWord kb y (keepWord ka x ws) = rest at nd steps live hrest
+  have hflat : flatCount cut ws - (if ka then 0 else if maskFlat cut x then 1 else 0)
+      - (if kb then 0 else if maskFlat cut y then 1 else 0) + (if maskFlat cut z then 1 else 0)
+      ≤ flatCount cut (insertWord z rest) := by
+    have h1 := flatCountKeep cut x ka ws
+    have h2 := flatCountKeep cut y kb (keepWord ka x ws)
+    rw [hr] at h2
+    rw [flatCountInsert]
+    omega
   change (insertWord z rest).Nodup at nd
   change k ≤ fuel - 1 at steps
   change LiveBin mask target k (insertWord z rest).toFinset at live
-  change ∀ w ∈ rest, w ∈ ws at hrest
   simp only [dagBoundHeaderOK, Bool.and_eq_true, beq_iff_eq, bne_iff_ne] at hdr
   obtain ⟨⟨goalEq, nonzero⟩, nonflat⟩ := hdr
   let nstock := stock.map (normWord cut)
@@ -3589,9 +3605,9 @@ theorem entryClosesV2Sound {mask target token : Word} {s child : RowState} {b e 
       some (cut, replayFast cut (recipeClosureFast cut nstock history (recipeStartFast cut nstock ws))
         history.reverse nstock ++ nstock, minimum,
         (replayFast cut (recipeClosureFast cut nstock history (recipeStartFast cut nstock ws))
-          history.reverse nstock).length)
+          history.reverse nstock).length, flatCountFast cut ws)
     else none) = some e at he
-  simp only [replayFastEq, availFastEq, normWordFast_eq] at he
+  simp only [replayFastEq, availFastEq, normWordFast_eq, flatCountFastEq, flatCountF_eq] at he
   split at he
   · rename_i okP
     injection he with he
@@ -3600,18 +3616,25 @@ theorem entryClosesV2Sound {mask target token : Word} {s child : RowState} {b e 
       availableNormB_spec (restrictWord cut v) hbank (List.all_eq_true.mp okP v hv)
     apply Bool.eq_false_iff.mpr
     intro hc
-    change dagForceWord (replayP.length + (fuel - 1 - flatCountFast cut (insertWord z rest))) (fun base =>
+    change dagForceWord (replayP.length + (fuel - 1 - (flatCount cut ws
+        - (if ka then 0 else if maskFlatFast cut x then 1 else 0)
+        - (if kb then 0 else if maskFlatFast cut y then 1 else 0)
+        + (if maskFlatFast cut z then 1 else 0)))) (fun base =>
       if Nat.blt base minimum then
         dagForceWord (normWordFast cut (z &&& cut)) (fun v =>
           if availFast (replayP ++ nstock) v then true
           else Nat.blt (base + 1) minimum && recipeGateFast cut (replayP ++ nstock) v (x &&& cut) (y &&& cut))
       else false) = true at hc
-    simp only [dagForceWordEq, flatCountFastEq, flatCountF_eq, normWordFast_eq, availFastEq,
+    simp only [dagForceWordEq, maskFlatFastEq, maskFlatF_eq, normWordFast_eq, availFastEq,
       recipeGateFastEq] at hc
+    generalize hBdef : replayP.length + (fuel - 1 - (flatCount cut ws
+        - (if ka then 0 else if maskFlat cut x then 1 else 0)
+        - (if kb then 0 else if maskFlat cut y then 1 else 0)
+        + (if maskFlat cut z then 1 else 0))) = base at hc
     split at hc
     · rename_i hbase
-      have hbase' : replayP.length + (fuel - 1 - flatCount cut (insertWord z rest)) < minimum :=
-        Nat.blt_eq.mp hbase
+      have hbase3 := Nat.blt_eq.mp hbase
+      have hbase' : replayP.length + (fuel - 1 - flatCount cut (insertWord z rest)) < minimum := by omega
       split at hc
       · rename_i hav
         have supply : ∀ w ∈ projectedStock cut (insertWord z rest).toFinset, AvBin cut (replayP ++ stock) w := by
@@ -3635,8 +3658,8 @@ theorem entryClosesV2Sound {mask target token : Word} {s child : RowState} {b e 
         omega
       · rename_i hnav
         obtain ⟨hlen2, hgate⟩ := Bool.and_eq_true_iff.mp hc
-        have hlen2' : replayP.length + (fuel - 1 - flatCount cut (insertWord z rest)) + 1 < minimum :=
-          Nat.blt_eq.mp hlen2
+        have hlen3 := Nat.blt_eq.mp hlen2
+        have hlen2' : replayP.length + (fuel - 1 - flatCount cut (insertWord z rest)) + 1 < minimum := by omega
         have gate : GateBin cut (replayP ++ stock) (normWord cut (z &&& cut)) :=
           recipeGateBinNorm_spec (restrictWord cut x) (restrictWord cut y) hbank hgate
         have hrep2 : WordBuildsBin cut stock (replayP ++ [normWord cut (z &&& cut)]) :=
@@ -3668,39 +3691,145 @@ theorem entryClosesV2Sound {mask target token : Word} {s child : RowState} {b e 
         omega
     · cases hc
   · cases he
-theorem cutV2Sound {mask target token : Word} {bounds : List Bound} {s child : RowState}
+theorem earlyV3Sound {mask target fuel : Word} {ws : List Word}
+    {history : List (Word × Word × Word)} {ka kb : Bool} {x y z : Word} {bounds : List Bound}
     (known : ∀ b ∈ bounds, BinLower b.1 b.2.1 b.2.2.2 b.2.2.1)
     (submask : ∀ b ∈ bounds, mask &&& b.1 = b.1)
     (hdr : ∀ b ∈ bounds, dagBoundHeaderOK target b = true)
-    (eval : childStateBin mask token s = some child)
-    (viable : BinViable mask target child) :
-    cutV2 (cutPrepV2 s (bounds.map (fun b => (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2))))
-      (bounds.map (fun b => (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2))) child = false := by
-  have old := knownClosesBinNoHdrSound (state := child) known submask hdr viable
-  have fresh : entriesCloseV2 (cutPrepV2 s
-      (bounds.map (fun b => (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2)))) child = false := by
-    clear old
-    induction bounds with
-    | nil => rfl
-    | cons b bs ih =>
-      have ihh := ih (fun c hc => known c (List.mem_cons_of_mem _ hc))
-        (fun c hc => submask c (List.mem_cons_of_mem _ hc))
-        (fun c hc => hdr c (List.mem_cons_of_mem _ hc))
-      change entriesCloseV2 (match cutEntryV2 s (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2) with
-        | some e => e :: cutPrepV2 s (bs.map (fun b => (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2)))
-        | none => cutPrepV2 s (bs.map (fun b => (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2)))) child = false
-      cases he : cutEntryV2 s (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2) with
-      | none => exact ihh
-      | some e =>
-        change (entryClosesV2 child e || entriesCloseV2 (cutPrepV2 s
-          (bs.map (fun b => (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2)))) child) = false
-        rw [entryClosesV2Sound (known b List.mem_cons_self) (submask b List.mem_cons_self)
-          (hdr b List.mem_cons_self) eval viable he, ihh]
-        rfl
-  change (entriesCloseV2 _ child || knownClosesFast _ child) = false
-  rw [fresh, knownClosesFastEq, old]
-  rfl
-def dagCheckNodeV2 (mask goal : Word) (nodeBounds : Nat → List Bound)
+    (viable : BinViable mask target
+      (fuel - 1, insertWord z (keepWord kb y (keepWord ka x ws)), (z, x, y) :: history)) :
+    earlyV3 (cutPrepV3 (fuel, ws, history)
+      (bounds.map (fun b => (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2)))) (fuel - 1) ka kb x y z = false := by
+  induction bounds with
+  | nil => rfl
+  | cons b bs ih =>
+    have ihh := ih (fun c hc => known c (List.mem_cons_of_mem _ hc))
+      (fun c hc => submask c (List.mem_cons_of_mem _ hc))
+      (fun c hc => hdr c (List.mem_cons_of_mem _ hc))
+    change earlyV3 (match cutEntryV3 (fuel, ws, history) (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2) with
+      | some e => e :: cutPrepV3 (fuel, ws, history) (bs.map (fun b => (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2)))
+      | none => cutPrepV3 (fuel, ws, history) (bs.map (fun b => (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2))))
+      (fuel - 1) ka kb x y z = false
+    cases he : cutEntryV3 (fuel, ws, history) (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2) with
+    | none => exact ihh
+    | some e =>
+      change (earlyEntryV3 (fuel - 1) ka kb x y z e || earlyV3 (cutPrepV3 (fuel, ws, history)
+        (bs.map (fun b => (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2)))) (fuel - 1) ka kb x y z) = false
+      rw [earlyEntryV3Sound (known b List.mem_cons_self) (submask b List.mem_cons_self)
+        (hdr b List.mem_cons_self) viable he, ihh]
+      rfl
+theorem directChildShape {mask fuel : Word} {ws : List Word} {history : List (Word × Word × Word)}
+    {a b op keep x y out : Nat} {child : RowState}
+    (h : dagDirectChildBin mask (fuel, ws, history) a b op keep x y out = some child) :
+    child = (fuel - 1, insertWord out (keepWord (keep.testBit 1) y (keepWord (keep.testBit 0) x ws)),
+      (out, x, y) :: history) := by
+  dsimp only [dagDirectChildBin] at h
+  split at h
+  · cases h
+  · split at h
+    · cases h
+    · exact (Option.some.inj h).symm
+def dagCheckChildrenV3 (mask goal : Word) (cut : CutCheck) (pre : List EntryV3)
+    (reference : Nat → RowState → Bool) (state : RowState) (sample : DagSample) (tags : List DagSignals) : Bool :=
+  let n := state.2.1.length
+  dagForceWord (normWordFast mask goal) (fun ngoal =>
+  dagForceWord (mask ^^^ goal) (fun negGoal =>
+  (n ≤ 64) && !memB state.2.1 ngoal &&
+  dagForceWord (dagPackWords256 state.2.1) (fun packed =>
+    dagForceWord (dagLaneMarks256 n) (fun marks =>
+      dagForceCache tags (fun tags =>
+    dagForceWord (fullMask sample.2) (fun full =>
+      dagCountSigns false full tags (fun normal =>
+        treeBlock 0 n (fun a =>
+          dagForceWord (state.2.1.getD a 0) (fun x =>
+            dagForceWord (1 <<< (256 * a)) (fun aBit =>
+              let xs := tags.getD a (0, 0)
+              dagForceWord (dagSignalContrast false full xs) (fun xC =>
+                treeBlock (a + 1) (n - (a + 1)) (fun b =>
+                  dagForceWord (state.2.1.getD b 0) (fun y =>
+                    dagForceWord (1 <<< (256 * b)) (fun bBit =>
+                      let ys := tags.getD b (0, 0)
+                      dagForceWord (dagSignalContrast false full ys) (fun yC =>
+                        treeBlock 0 4 (fun op =>
+                          dagForceWord (normBinOp4Fast mask op x y) (fun out =>
+                            if Nat.beq out 0 || Nat.beq out mask || memB state.2.1 out then true else
+                            dagForceWord (binOp4 full op xs.1 ys.1) (fun up =>
+                              dagForceWord (binOp4 full op xs.2 ys.2) (fun down =>
+                                dagForceWord (dagSignalContrast false full (up, down)) (fun outC =>
+                                  treeBlock 0 4 (fun keep =>
+                                    let ka := keep.testBit 0
+                                    let kb := keep.testBit 1
+                                    let nAfter := n - (if ka then 0 else 1) - (if kb then 0 else 1) + 1
+                                    if Nat.blt state.1 nAfter then true
+                                    else if skF sample full normal xC yC outC packed marks aBit bBit out ka kb then true
+                                    else if earlyV3 pre (state.1 - 1) ka kb x y out then true
+                                    else match dagDirectChildFast mask state a b op keep x y out with
+                                    | none => true
+                                    | some (fuel, ws, history) => dagForceWords ws (fun forced =>
+                                      let child := (fuel, forced, history)
+                                      let token := gateTokenBin a b op keep
+                                      reference token child || dagLocalFast mask goal ngoal negGoal cut child))))))))))))))))))))))
+theorem dagChildAtV3 {mask goal : Word} {cut : CutCheck} {pre : List EntryV3} {ref : Nat → RowState → Bool}
+    {state child : RowState} {sample : DagSample} {tags : List DagSignals} {a b op keep : Nat}
+    (checked : dagCheckChildrenV3 mask goal cut pre ref state sample tags = true)
+    (svalid : dagSampleValid mask goal sample = true)
+    (ha : a < state.2.1.length) (hab : a < b) (hb : b < state.2.1.length) (hop : op < 4) (hk : keep < 4)
+    (eval : childStateBin mask (gateTokenBin a b op keep) state = some child)
+    (masked : Masked mask goal) (viable : BinViable mask goal child) (nd : state.2.1.Nodup)
+    (openChild : dagLocalBin mask goal cut child = false)
+    (noEarly : earlyV3 pre (state.1 - 1) (keep.testBit 0) (keep.testBit 1) (state.2.1.getD a 0)
+      (state.2.1.getD b 0) (normBinOp4 mask op (state.2.1.getD a 0) (state.2.1.getD b 0)) = false) :
+    ref (gateTokenBin a b op keep) child = true := by
+  simp only [dagCheckChildrenV3, memBEq, natBeqEq, skFEq, dagDirectChildFastEq, dagLocalFastEq] at checked
+  have narrow : Nat.blt state.1 (state.2.1.length - (if keep.testBit 0 then 0 else 1) - (if keep.testBit 1 then 0 else 1) + 1) = false := by
+    apply Bool.eq_false_iff.mpr
+    intro h
+    have hlt : state.1 < state.2.1.length - (if keep.testBit 0 then 0 else 1) - (if keep.testBit 1 then 0 else 1) + 1 := Nat.blt_eq.mp h
+    have hb64 : b < 64 := by
+      simp only [dagForceWordEq, dagForceCacheEq, dagCountSignsEq, normWordFast_eq,
+        Bool.and_eq_true, decide_eq_true_eq] at checked
+      omega
+    obtain ⟨ke, _, _, _⟩ := gateTokenBinFields (a := a) hb64 hop hk
+    have hpos : 0 < state.1 := by
+      rcases state with ⟨sf, sws, shist⟩
+      by_contra! hz
+      have h0 : sf = 0 := by omega
+      subst h0
+      simp [childStateBin] at eval
+    have hwide : dagTooWideBin state.2.1.length state.1 (gateTokenBin a b op keep) = true := by
+      simp only [dagTooWideBin, dagSizeFloorBin, ke, decide_eq_true_eq]
+      omega
+    have tooMany := dagWideChildBin eval hwide
+    obtain ⟨f, w, path⟩ := child
+    simp [dagLocalBin, tooMany] at openChild
+  simp only [dagForceCacheEq, dagForceWordEq, dagCountSignsEq, normWordFast_eq, normBinOp4Fast_eq,
+    Bool.and_eq_true, decide_eq_true_eq] at checked
+  have width := checked.1.1
+  have atA := treeBlock_at checked.2 (i := a) (Nat.zero_le _) (by simpa using ha)
+  have atB := treeBlock_at atA (i := b) (by omega) (by omega)
+  have atOp := treeBlock_at atB (i := op) (Nat.zero_le _) (by simpa using hop)
+  have fields := dagDirectChildBinEq (mask := mask) (state := state) (a := a) (b := b) (op := op)
+    (keep := keep) (by omega) hop hk
+  have direct := fields.trans eval
+  have notStale : (normBinOp4 mask op (state.2.1.getD a 0) (state.2.1.getD b 0) == 0 ||
+      normBinOp4 mask op (state.2.1.getD a 0) (state.2.1.getD b 0) == mask ||
+      state.2.1.contains (normBinOp4 mask op (state.2.1.getD a 0) (state.2.1.getD b 0))) = false := by
+    apply Bool.eq_false_iff.mpr
+    intro hs
+    rcases state with ⟨f, ws, hist⟩
+    dsimp only [dagDirectChildBin] at hs direct
+    by_cases hbad : (f == 0 || b ≥ ws.length || a ≥ b) = true
+    · simp only [hbad, ite_true] at direct; cases direct
+    · simp only [Bool.not_eq_true] at hbad
+      simp only [hbad, Bool.false_eq_true, ite_false, hs, ite_true] at direct
+      cases direct
+  simp only [notStale, Bool.false_eq_true, ite_false] at atOp
+  have atKeep := treeBlock_at atOp (i := keep) (Nat.zero_le _) (by simpa using hk)
+  have early := fun full counts xC yC outC => dagEarlyOpenBin256 full counts xC yC outC masked viable nd svalid direct
+  rcases child with ⟨fuel, ws, history⟩
+  simpa only [narrow, Bool.false_eq_true, ite_false, fields, eval, dagForceWordsEq, early, noEarly,
+    dagLocalBinFast_eq, openChild, Bool.or_false] using atKeep
+def dagCheckNodeV3 (mask goal : Word) (nodeBounds : Nat → List Bound)
     (count : Nat) (states : Nat → Option RowState) (moves : Array WordMove) (linkList : DagLinkList)
     (sample : DagSample) (tags : Nat → List DagSignals) (i : Nat) : Bool :=
   match states i with
@@ -3710,11 +3839,11 @@ def dagCheckNodeV2 (mask goal : Word) (nodeBounds : Nat → List Bound)
       dagFilterForceBoundsBin goal' (nodeBounds i) (fun activeBounds =>
         dagForceLinkList (linkList (i + 1)) (fun nlinks =>
           dagForceWords ws (fun forced =>
-            cutPrepForceV2 (fuel, forced, history) activeBounds (fun pre =>
-              dagStateOK mask forced && dagCheckChildrenFast mask goal' (cutV2 pre activeBounds)
+            cutPrepForceV3 (fuel, forced, history) activeBounds (fun pre =>
+              dagStateOK mask forced && dagCheckChildrenV3 mask goal' (knownClosesFast activeBounds) pre
                 (dagRefBin mask count states moves (fun _ tok => dagFindLink nlinks tok) 0)
                 (fuel, forced, history) sample (tags i))))))
-theorem dagAllNodesV2 {mask goal : Word} {width fuel count : Nat}
+theorem dagAllNodesV3 {mask goal : Word} {width fuel count : Nat}
     {nstock : List Word} {nodeBounds : Nat → List Bound} {forest : Forest} {moves : Array WordMove}
     {linkList : DagLinkList} {sample : DagSample} {tags : Nat → List DagSignals}
     (maskBounds : Masked (fullMask width) mask)
@@ -3723,7 +3852,7 @@ theorem dagAllNodesV2 {mask goal : Word} {width fuel count : Nat}
     (known : ∀ i b, b ∈ nodeBounds i → BinLower b.1 b.2.1 b.2.2.2 b.2.2.1)
     (submask : ∀ i b, b ∈ nodeBounds i → mask &&& b.1 = b.1)
     (autos : DagMovesOK mask goal width moves)
-    (verified : treeBlock 0 count (dagCheckNodeV2 mask goal nodeBounds count
+    (verified : treeBlock 0 count (dagCheckNodeV3 mask goal nodeBounds count
       (dagTraceBin mask nstock fuel forest) moves linkList sample tags) = true) :
     ∀ cap i saved, i < count → dagTraceBin mask nstock fuel forest i = some saved →
       saved.1 = cap → ∀ k, k ≤ cap → ¬LiveBin mask goal k saved.2.1.toFinset := by
@@ -3736,30 +3865,47 @@ theorem dagAllNodesV2 {mask goal : Word} {width fuel count : Nat}
     let states := dagTraceBin mask nstock fuel forest
     change states i = some s at stateEq
     have checked := treeBlock_at verified (Nat.zero_le i) (by simpa using iBound)
-    change dagCheckNodeV2 mask goal nodeBounds count states moves linkList sample tags i = true at checked
-    simp only [dagCheckNodeV2, stateEq, dagForceWordEq, dagFilterForceBoundsBinEq, dagForceLinkListEq,
-      dagForceWordsEq, cutPrepForceV2Eq, dagCheckChildrenFastEq, Bool.and_eq_true] at checked
+    change dagCheckNodeV3 mask goal nodeBounds count states moves linkList sample tags i = true at checked
+    simp only [dagCheckNodeV3, stateEq, dagForceWordEq, dagFilterForceBoundsBinEq, dagForceLinkListEq,
+      dagForceWordsEq, cutPrepForceV3Eq, Bool.and_eq_true] at checked
     obtain ⟨nd, masked⟩ := dagStateOKSpec checked.1
     have ok := checked.2
     have viable : BinViable mask goal s := ⟨nd, k, sFuel ▸ kBound, live⟩
     have scanned := ok
-    simp only [dagCheckChildrenBin, dagForceWordEq, normWordFast_eq, Bool.and_eq_true, decide_eq_true_eq] at scanned
+    simp only [dagCheckChildrenV3, memBEq, dagForceWordEq, normWordFast_eq, Bool.and_eq_true, decide_eq_true_eq] at scanned
     have wide := scanned.1.1
     have absent := scanned.1.2
     rcases wordProgressBin wide viable with hit | ⟨child, possible, cv⟩
     · simp [hit] at absent
     obtain ⟨a, b, op, keep, ha, hab, hb, hop, hk, eval⟩ := possible
-    have r := dagChildAtBin ok svalid ha hab hb hop hk eval goalMask cv nd
-      (dagLocalBinOpen goalMask cv (cutV2Sound
+    have hb64 : b < 64 := by
+      change b < words.length at hb
+      change words.length ≤ 64 at wide
+      omega
+    have fields := dagDirectChildBinEq (mask := mask) (state := s) (a := a) (b := b) (op := op)
+      (keep := keep) hb64 hop hk
+    have shape := directChildShape (fields.trans eval)
+    have cv' := cv
+    rw [shape] at cv'
+    have cutOpen : knownClosesFast (((nodeBounds i).filter (dagBoundHeaderOK goal)).map
+        (fun b => (b.1, b.2.1.map (normWord b.1), b.2.2.1, b.2.2.2))) child = false := by
+      rw [knownClosesFastEq]
+      exact knownClosesBinNoHdrSound
         (fun b hb => known i b (List.mem_filter.mp hb).1)
         (fun b hb => submask i b (List.mem_filter.mp hb).1)
-        (fun b hb => (List.mem_filter.mp hb).2) eval cv))
+        (fun b hb => (List.mem_filter.mp hb).2) cv
+    have r := dagChildAtV3 ok svalid ha hab hb hop hk eval goalMask cv nd
+      (dagLocalBinOpen goalMask cv cutOpen)
+      (earlyV3Sound
+        (fun b hb => known i b (List.mem_filter.mp hb).1)
+        (fun b hb => submask i b (List.mem_filter.mp hb).1)
+        (fun b hb => (List.mem_filter.mp hb).2) cv')
     have ⟨less, cm⟩ := childStateBinData eval masked
     have below : child.1 < cap := sFuel ▸ less
     obtain ⟨_, k', fits, clive⟩ := cv
     obtain ⟨j, dest, bound, restore, fuelEq, tail⟩ := dagLinkedBin maskBounds autos cm r clive
     exact ih child.1 below j dest bound restore fuelEq k' fits tail
-theorem lowerDagV2 {mask goal : Word} {width fuel count : Nat}
+theorem lowerDagV3 {mask goal : Word} {width fuel count : Nat}
     {stock : List Word} {forest : Forest} {moves : Array WordMove} {linkList : DagLinkList}
     {sample : DagSample} {tags : Nat → List DagSignals}
     {bounds : List Bound} {nodeBounds : Nat → List Bound} {witnesses : List Witness}
@@ -3776,7 +3922,7 @@ theorem lowerDagV2 {mask goal : Word} {width fuel count : Nat}
       (dagRefBin mask count (dagTraceBin mask (normStock mask stock) fuel forest) moves
         (fun p tok => dagFindLink (linkList p) tok) 0)
       (normStock mask stock) fuel = true)
-    (nodeCheck : treeBlock 0 count (dagCheckNodeV2 mask goal nodeBounds
+    (nodeCheck : treeBlock 0 count (dagCheckNodeV3 mask goal nodeBounds
       count (dagTraceBin mask (normStock mask stock) fuel forest) moves linkList sample tags) = true) :
     BinLower mask stock goal (fuel + 1) := by
   intro values build hit
@@ -3809,7 +3955,7 @@ theorem lowerDagV2 {mask goal : Word} {width fuel count : Nat}
     dagRefBin mask count (dagTraceBin mask nstock fuel forest) moves
       (fun p tok => dagFindLink (linkList p) tok) 0 token state) = true at checked
   simp only [allowed, openRoot, Bool.not_true, Bool.false_or] at checked
-  have finish := dagAllNodesV2 maskBounds goalMask svalid
+  have finish := dagAllNodesV3 maskBounds goalMask svalid
     (fun i b hb => known b (nodeSub i b hb)) (fun i b hb => submasks b (nodeSub i b hb)) autos nodeCheck
   have fits : k ≤ fuel := by omega
   have still : LiveBin mask goal k state.2.1.toFinset := by rwa [eq']
@@ -3872,7 +4018,7 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q0A : DagMovesOK q0M q0G 256 q0Mv := dagMovesOfCheck (by decide +kernel)
 def q0NB : Nat → List Bound := dagNodeBounds q0C.toArray 0x0 0x0 2 1 1
-def q0Ck := dagCheckNodeV2 q0M q0G q0NB 1 q0St q0Mv q0L q0S q0T
+def q0Ck := dagCheckNodeV3 q0M q0G q0NB 1 q0St q0Mv q0L q0S q0T
 def q0RA (token : Nat) : Bool :=
   let s := rootState q0N 3 token
   !dagAllowedRootBin q0M q0E s.2.1 || dagLocalBin q0M q0G (dagKnownClosesBin q0G q0C) s ||
@@ -3889,7 +4035,7 @@ theorem q0K : KnownBin q0C := (show KnownBin [] from fun _ h => False.elim (List
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q0Bin : BinLower q0M q0W q0G 4 := by
-  apply lowerDagV2 _ _ _ _ q0A _ _ _ q0K _ (fun _ b hb => dagNodeBounds_mem b hb) q0R q0Bk
+  apply lowerDagV3 _ _ _ _ q0A _ _ _ q0K _ (fun _ b hb => dagNodeBounds_mem b hb) q0R q0Bk
   · unfold Masked; decide +kernel
   · unfold Masked; decide +kernel
   · unfold properWord; decide +kernel
@@ -4073,7 +4219,7 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q21A : DagMovesOK q21M q21G 256 q21Mv := dagMovesOfCheck (by decide +kernel)
 def q21NB : Nat → List Bound := dagNodeBounds q21C.toArray 0x16ac4a9105204 0x63e1e1 7 3 2
-def q21Ck := dagCheckNodeV2 q21M q21G q21NB 7 q21St q21Mv q21L q21S q21T
+def q21Ck := dagCheckNodeV3 q21M q21G q21NB 7 q21St q21Mv q21L q21S q21T
 def q21RA (token : Nat) : Bool :=
   let s := rootState q21N 6 token
   !dagAllowedRootBin q21M q21E s.2.1 || dagLocalBin q21M q21G (dagKnownClosesBin q21G q21C) s ||
@@ -4090,7 +4236,7 @@ theorem q21K : KnownBin q21C := (extendKnownBin (extendKnownBin (extendKnownBin 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q21Bin : BinLower q21M q21W q21G 7 := by
-  apply lowerDagV2 _ _ _ _ q21A _ _ _ q21K _ (fun _ b hb => dagNodeBounds_mem b hb) q21R q21Bk
+  apply lowerDagV3 _ _ _ _ q21A _ _ _ q21K _ (fun _ b hb => dagNodeBounds_mem b hb) q21R q21Bk
   · unfold Masked; decide +kernel
   · unfold Masked; decide +kernel
   · unfold properWord; decide +kernel
@@ -4241,7 +4387,7 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q35A : DagMovesOK q35M q35G 256 q35Mv := dagMovesOfCheck (by decide +kernel)
 def q35NB : Nat → List Bound := dagNodeBounds q35C.toArray 0x2a61a982a51a942a41a902a40a8c6a21a882a20a882a11a842a10a842a01a7c69f0a7869d1a7429c1a6c69b0a6c29b0a686991a642981a602971a5c2961a582951a506940a4c6930a4c2930a4c2921a482920a482911a406900a402900a402900a3c68f0a3c28f0a3868d1a3428c1a2c68b0a2c28b0a2868a0a2828a0a2828a0a246863a182851a0167f19f0e7b19ec27a19dce7529c8e7119c426e39b826e09b466c19b0269399ca65299426419902622984660198025d397065b196865919606571958653394865209446501934e4c192c64a191ce47091c241690424018f4e3948dca3708cd23218bce2f08ad22568942241890224088c622188821f3870e19385ca1708586151850614083d60e18382095818e03380860118005ff17fc1fe17f81fd17f41fc17f01fc07ec5fa17dcdf707d85f517d41f237c81f207bcdeb47a0de53788ddf37749dc176c5da17609d717585d517505cf573c1ce17381c957241c81714dc4170c5c307085c117005bf16fc1be16f81be06f45ba36e45b816dc5b706d85b516d05b406cc5b306cc1b306c85b116b15a6668919e4661994464118c46211844604d7d45e517545c516e35a9165558515c556c55a155cd525535547651854154f153574c512d44a15235479517744d10f442d10654090fe43e18f443b98ea43954e3237d0db435d0d3433d0ca53154c142f50ba32dccb342c0cac42a4ca5427d89962550905238889521508051f887951cd86f41a1c6261790577141c49710d83d60e503270aa026407dc17804580b60158005 0x93023200c030003e0e0009998828a294da9543d9082d82d2d8279403382920808a2c05122208212eb3c01d83020ca2a51203012bc30230ca303ba0ed30b6130283070c320a2020e03a5021ea7201a3232066160820210c0810e320b320830b3042043030040300409b13079b1306932066088080830767022200a5849da57949578d208d50487405940595349528958296546825b5125812a302401a401c849194c0c132514910e4291ed1b4d504814c510291025a5614201052c30265301a7130d6130b176430781012e07310a4021a230a421a50421120ea75201a201765416163907810621012701860b4037b4036b320b380421481b437c84b436e426309b51307b51306b307651476775184b3067514676651425198745149682514961a2546152a406152c607514e7065146120757630516170a426170a54261707610b437610b543761076514976514276514076514 14 4 4
-def q35Ck := dagCheckNodeV2 q35M q35G q35NB 325 q35St q35Mv q35L q35S q35T
+def q35Ck := dagCheckNodeV3 q35M q35G q35NB 325 q35St q35Mv q35L q35S q35T
 def q35RA (token : Nat) : Bool :=
   let s := rootState q35N 9 token
   !dagAllowedRootBin q35M q35E s.2.1 || dagLocalBin q35M q35G (dagKnownClosesBin q35G q35C) s ||
@@ -4318,7 +4464,7 @@ theorem q35K : KnownBin q35C := (extendKnownBin (extendKnownBin (extendKnownBin 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q35Bin : BinLower q35M q35W q35G 10 := by
-  apply lowerDagV2 _ _ _ _ q35A _ _ _ q35K _ (fun _ b hb => dagNodeBounds_mem b hb) q35R q35Bk
+  apply lowerDagV3 _ _ _ _ q35A _ _ _ q35K _ (fun _ b hb => dagNodeBounds_mem b hb) q35R q35Bk
   · unfold Masked; decide +kernel
   · unfold Masked; decide +kernel
   · unfold properWord; decide +kernel
@@ -4402,7 +4548,7 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q41A : DagMovesOK q41M q41G 256 q41Mv := dagMovesOfCheck (by decide +kernel)
 def q41NB : Nat → List Bound := dagNodeBounds q41C.toArray 0xbf085f842fc217e10bf085f842fc217e10bf085f842fc037df1bef85f7c2fbe17df0bef85f7c2fbe17df0bee95f6cafb437d73beb0df582faa37d41bea05f502fa637d30be90df482fa417d20be88df442fa037d00be805f402f9e37ce1be705f382f9857cb1be50df282f9057c80be38df1c2f8c37c60be215f0c6f8617c21be08df042f8037bf1bdf85efc2f7e17be1bde15ee8af7237b81bdb15eccef6437b02bd78deb4af5657a92bd40de98af4a37a32bd095e7caf3a579c1bcd15e646f3037971bcb0de546f2837931bc90de482f2237901bc805e402f1e378f0bc695e2caf1437882bc38de186f0c17860bc305e182f0c17851bc195e086f00577f1bbe95df06ef637792bbb95dd4aee657712bb795db0eed6376a1bb415d94eec657621bb105d846ec217601bb005d802ebe375e1bae8dd706eb637592bac0dd602eae37561bab05d546ea837531ba985d4c2ea617521ba88dd406ea0174f1ba695d342e9a174b2ba495d242e8e57443ba18dcfd2e7a57394b9b95cd86e6857322b9815cb4ee56572b0b9585ca86e5237272b9295c88ee3e771a5b8c8dc606e2e37161b8a8dc4cae2437102b878dc3c2e1c37095b8485c206e0c57042b8205c102e0637021b808dbfcadfe16fe1b7e8dbf42dfa16fc1b7badbd86dea36f32b781dbc02de016ef1b770dbb0add816eb1b7585bac2dd436e91b740db9c6dc876e31b6fa5b74adba16dc1b6d8db686db416da0b6c8db606dae36d61b6a8db542daa16d50b6a0db4c6da436d11b680db38ad9a36cb2b6585b286d8e76c61b628db106d8636c30b6185b086d7e76be1b5e15ae8ad7236b90b5c85ae06d6e36b70b5b0dad46d6476b20b579dab86d5a36a94b5395a94ad4476a11b500da802d3e369f0b4f85a74ad38369a2b4b9da54ad2476920b488da406d1a768a3b4325a0cecfcb67d1b3c2d9cd6cdcb66b3b32b598cacc2565e3b2cad958eca676503b271592cec9436473b2295908ec7c963c2b1bad8d4ac6476311b171d8b0ac5456282b1315890ac4636212b0f958696c3056153b07b582d2c1256072b029580cac0075fe2afe157e4ebee55f61afa8d7ccabe255ef2af4b57a42bce55e34aefa5770ebb455d82aeb157582baa35d23ae79d7386b9675cb0ae3a5714ab8655c21ae0156fc6b7a55bc1add156e0ab6e35b61adb056d0ab6635b21ad88d6c06b5c55ad1ad5956a4ab5035a62ad19d684ab3a959a3acc8d65cab2a55941ac915640ab1a758c1ac49d6116b0455802abe9d5ecaaf255754ab91d5bceada556b2ab4955a06ace35670ab30d5982aca35641ab18d5886ac2355d4aae0d56c6aae95534aa81d534ea9655492aa40d518aa8855422aa0154f4ea7475364a98ad4b52a5475282a93154892a3e751b4a8c1d454ea26550f4a852d4156a0474ff3a7da53d969e674f12a77953b4a9d474e82a731538ce9bcb4db3a6c9535ca9aa54d32a689533ca994b4c73a6295305297a94b94a5b952d0e96454af3a561d2a4e94c74a42a5115279293494946a482522d691254863a419d200e8fc547c2a3c251d128e4546d5a351d19ce8c874622a3015174e8b654592a2c0d15c68ac34551a2995144a89c744d1a251d120a88c54433a2095100687c543b3a1ba50d86862b42d4a151d095684654212a0f1d06ce83254163a0a15044e81a940a3a0325010a80453ff39fd2cfe0a7ec53f249f79cfb0e7d453e739f294f88e7c053dc49ed14f5ce7aa53d419e98cf4867a413cf39e694f25278c73c429e114ef9277673b749d9a4ec8675e73ac39d424e912742739d49cd94e64a730339629ca14e48a71e738b49c41ce0d66fe937b49bc1cdd4e6e4736f39b61cda126ce336529b11cd7ce6b6935749aa1cd48a6a0534e29a59cd24a68e534529a11ccfce674b336499a14cc4e65e532e199614ca8a65053262990acc78e6385318498a24c412616b309298394c1866085300497e9cbeca5f252f7297a1cbc4e5dc72eb397494ba065ce32e5297194b8865be72dc396d8cb6865b232d7296a1cb41259e32cd296594b24a58e52c5296194af9657852ba295aacac5255e52ae195614aa8a55052a4495114a84653a929c194e04a6c65307296294a8ca48e51e728b494494a1ca50c3284294114a00a4fe327e193e149e124ec527339381c9bc64da526c19358c9a864d2326549320c984e4ba925a392d0495564a4724e4925249192482b23d491c2c8cd6458f228491224884e43a9219490aa48416418920759021c804e3f6d1f748f92c7bce3d691e748f0b476da3ae91d348e894738e392b1c728e294708e38231bf28de1c6dd6362d1ad48d2c4688e340519d38cd1c65ce32a519238c79c634a316518838c314610a302717d48bd945e4a2ea917238b79c5a962d2316638b28c58ca2c2515b68ac9455522a0b15008a714530a290914538a194500e280113f189f844f8627a3139489b944dc226c31333896b44aca24e9121688f94474a23651192889b443d2218710b18850c41ce208710318810c40461fc70fc287e043f021f630f658799c3c0e1da70ea387414398a1c670e0386dac360e1ac50d5186a8435421a830d13866a4328e18c90c1585f942e5a16a90b41859142c0a15e30ad2855942a4a14c70a338510c27ce13c309d184e0c26c61325099084c0c2512120908c4844242112102707e383d241e0a0e6b06f48361c1a120cc506158300c17c60bc305d182e0c168a0ae7056182a8c15060a63052182814138a098504b182494118e08a304148200c0fc607a5039481aa40c8e062302c581424098a044901f380e94068e0305016280a8c04ca022500e38059c024a00c700337ff2bfecdff06ff717fa1bfc4dfe02fee27f59bfa49fd02fe627f213f84dfbc6fdb37ec1bf54dfa82fd227e723f2cdf924fc727e21bf089f7e6fbd27de0bee4df6e4fb617da8bed05f644fb027d69bea8df522fa817d38be90df462f9e57cd23e555f228f8f27c693e19df048f7d57bca3dd8dee48f6d57b593d91debccf5b37aba3d549e9ecf4e17a59bd1d1e84af3b779ba3cc59e5c6f2b37941bc989e484f2317910bc845e3e4f1e178e13c521e1eaf0967831bc091e004eff177f0bbf09df62efa177c13be01dee2ef7077a1bbc4dddc6ee9577393b949dc64ee0376e9bb6c9dae8ed5276993b359d8ecec0775c43acd5d5caea777503ba711d308e96274923a3cdd14ae846740239e5dce6ce6e57359b98e1cc06e5c472c23954dca46e4f37243b905dc7c6e3b371c1b8d4dc60ae2d3713b3890dc444e1d570ca38551c246e0f37061b8289c0e6e043700237f4dbf0adf266f6337999bc48ddc66ebab7495b98cdc666dfbb6f0db6ccdaf76d5a36a0db4a6da056ce236611b24cd8e46c4ab6115afccd7a46ba335c4dade4d6b46b3a35859aba8d5766aa935451a96cd4746a293508da804d3b569ba34c59a5a8d2946922b484da3c6d18668a9b44c9a206d0c4683334109a044d00267f133f099f26cf54678a33b519d28ce546702b374d9ab0ccf6664b331519846cbd565ca32d519628caa7651bb27d1930ec935647a3230d90eac82563f231e918ee6c725635bb19598c46c60262f1317098b44c57362a1b13d5890ec41761e2b0e11864cc2d5612c3079d8366c17460a1b03998148c0555ffb2fe597e6cbf035f532f9917c66bdd65eca2f4d979e8bca55e1baef95772abb545d82aeb8974b2ba145ccc2e58d7266b9125c6a2e251708ab7f55bda2de0d6e6ab7125b792dad16ccab6425af32d6196a6ab4d65a3b2d095676eb383599aacbd16568b256590a2c78d632ab145587aac259606cafe557bbabc1d5da6ae8557132b7195b08ad53568a2b38d5948ac5556192b00d5788ab75559a2ac4955e4aab455492a91553eaa99654b92a495518ca8a254232a04d4f6ca78353b129c914daaa685531aa97d14b68a5745292a93914984a493522a291054808a3d351ca28d51460aa288510ba87514328a154508a282d940ac9ff64fd2a7d553dec9e964f2a277d93b689d744ea1a735d38ec9c254deaa6e8d368c9ad74d3b2689533c899a44ca3263d5314a98284bdba5d592e2896f24b43a59112bae95a34aaaa545129c694a44a2aa501527a6938549a9a4bd9254a92734921a488923e6919648aa2439d212a9072481a23fd11f688f8347a223c111da68e76471a2380d1b6a8d74469a233d1194a8c9146482311517728b29457222a9114aa89e744a522411112e882743f221da10e2a86a7432aa18510b8a8566427421219082e83b641a3a0b5d050a825340f3a065502c68115405b201d1006880033fe99fdd8fea47f143f539f918fc267df23ecb1f550fa0a7ce23e431f0d4f7e87ba53db99ed0cf5cc7a863d221e84cf36c79563c919e3ccf12c78543bfb1de94eee677253b721daccecac76143ad39d518e9ea74963a0c1cf14e6ea734339821cb10e4ea721638db1c51ce1cc7095382a1c08cdf8c6f66377b9bad0dce86df836cb1b4d8d9ca6c8636221afd4d6f06b5235919abccd54a6a8235299a814d3a66976349a1a3d0d14a684633fa99e58cec666e83352198dccbac658532a219410c9886466321998ee0c7066335318198b4cc546625530ec1868cc2c86115306a18250c0c65ff72fcb17d8cbe845ef52f3c17858bb4e5d462e82171a8b7d05b862d8b96a9cb4aa59c92cc216510b1cc58952c1b15f94af4857462b8995b50ad4656282ae31555caa0a54d32a3b15094a7c853b329c194d10a62652b62932948cca40651c428c214510a20850a62832140cca0064fa627b213bdc9d4a4e1926db135d09a2c4c89261a92f9496944b13256a1299c944849e424ca9249c918c4857240a11f148f264763239211b548d0a463522eb1159c89b2445821ec10d608592424820eb9059c81d040591ffb0ff0c7e723ea91f140f7187b083cea1e3b8f0d077e83b871da20eb9875483a821d130e7cc72f039071c440e0d46fac37581b828da986caa35e71abb8d41c692e343619eb0ce14664c32a8191b8c75862ec30f818438c0985f8c2f66177b8b9a45c0c2db516a38b32058ae2be715c30acd455ac2a85151a8a75852ce290614620a198504827b713a389b5c4cce25f712b4893a048b223d811b388b64447421d610bb083e0412c20450fe407ca83d501e190ecc0746039301c270ddb86ce035341a270cdb86558319218660c0305e982e8c16c80b2b8579c2b0c15080a440505c271213080944048d423ac1167088a8429c20500fd507b383c181d880e5706ec0359c19b20c7605f482cec15700a7405128266412120897040c01e9c0e6e06c70333018180b2e051802628112007720365017b809e0040e01a600a30035c00ce0006 0xc40c40c31030030450827000802010400c10400010000410000010c10400012000400010000400400400400400410000400410010410410000410410430430410c10410440400c10430470c00400400400400430400c104104e1010c40010410400030000410410400410001c004134004004004d04400304134d08004200d0c11c11001c30440410c404d1001010c404004d1020c30470c11c710104739224100100138104105204104139208004104004e1c10414810471c71ce1c11c40c05830430c90000000c10000001c00000ca2400ca2800001000410010010000000020400800410020030420000420400000050c51060014d400d0c51491820cd0c518510310318930500625110300108318014408b0061032c51020c019400004600b1820c02df1575c92c52403451420011420050050805cb0800833061420000420400420404c000200100100100200100c18508024008100c18504200c1850000820000530130010014c17140020410400400400440830402c004428004a0015030015410c10c10450013470410801c00840d400304914004304050108104100304000000100004d0400014c31210081410050010430410000010c114004110300034424100150104910404004d10005d00110200004004304004004004129900a04000d0c004900e04938158004100004004a0010010011000438414400c120408004408004004204000110300140004608700d00100a0400514c00460c12c02c60810020010800570810082c008120004004004004200100100144004b04608008004004004004004004102074108008100006040004d0c004724004004904004000150601450004d0010010401020010804011840800c10900010830402c005004024100124000105008101008004340181d08004204080306000101000380005000500104104304304500104408000100108100200010310a0440032813451020050030430401420c10030432850433430400ce0c10c10450c50010cd0c11400430c10c14c304d1400432810c17400c10010c11430c13450ca04e0c12810011430431000400410411000440440012840030011001000c11000c40012871010011010030441000c11c40010c11040010ca0430410010c128110a0440012842811090080400472840012842811012011ca1012800c110a1810442840011030430060481c00430531c10c10c11842070c128a0440481c128910004310604804328004004100114000100165500304e0400011000433850401400483870030440c53810431811431000440040040040031000440010011100410470411c10401c10072c11c11c11473874c10481c004004101300100e1c20010c17014884c10124c101404004004000149300148004e1c20410520014810071001000524c00440120010070070070410070010c71001c004d1c01c034100104334004014134d1030400c11400c134004d1030013400c11030011090c00470030511000c10840c100700304d14210300110a0011000440c004200d04200d04d0800c11020013470810043400030461020c100d1c31440c11800c00440c004700a0510840c10020c40460040c00471810c30470c11c00460c404d0c304d04304134308d10100334404500010304604d14408300710a1031031c40c14031c30431c11c30430411c30470c10c70c11c40c11c900004608d0002811c00460c11400470404c11c11ce48624101a0522410121890400010013924c13920ce04708105205220705204108004e48604200005208005218504201400004004004e4911c204e4870ce1c109404201c24005205208148104e4874c13921c00470c11c30470c70473870400c70830401c72413471d408100508e0040c71000c71090c01831d01090c01840c05872403471c90090042840c14030490015010014050141c20400840081020010830400880011000c20071871024844881020061c200e0800470800012011c20000000000c01800c300000400300a4c06d00db1832882400ca2862872431082400d60032842400430180534001d400a50301b0082402401c00000c30030161c00c02800d61c02911000430c058700a28058a2402801c02400c70c024024000110400110004400110100100140458a1162800400430401001000d004105400004000000140014004500104000005404c1020012c204030304200318210d00110c1030460801020012020c100508028400118200a1870c21011081020c60402c61c30805c200b00204004b2011820001410c50010c61020034061c40800c40800d01020162840031c40101c10800800000100004004061c40c200110308019010308018710a4070c10800810020824004000530130450831061420c18840440494414c004004701104005404d30218500b1831420061440c200b3020c41852403c52400464440013c21850490172c20c01851820074075000011d40014400471812c04061c22c018200b7d72c52460193c508004f14200144005f5cb3061420020013c00813c200124004900100f04c1853c20013cc18504200f00108004204008004f01108104900e48704200108008109824005824004950005400128004f0010014000505013c200140005610a0011440d10013c05480811020c100b14124054f2140011442800472840011442810141471030011421030402c40011440800c61851020c10020c11c21c10401c51c10d01475012070813850520800830071472410051020032c00c60841412401440800c648004005250005208005234510004574004d3051020000457410195450800481c20410050800403c808004200804e1c33c20522400520800452430404820423813850470800583401810c43020c43075011030010c10531c014060004d10004144310710300300185300184545300100170d30814408100d14408c01714204b0050c10030401420c10011030040c005100170d3081440013451032400480c004e3052470011490c00582400462440c614024524101358a00160a0010c004409d00154d30808004d3052470420010400011ca04a0c00430016980c004615908a0401850192020460830403430013cc1c938118424100b18809524101a08910304028004920004300110244304000844114300144604808b0060450830062c42020030014060832c01822c00c004b18064709420004604808b0170800482c00815d920f08004f2c20015c12c200f20004b08604000154f2c81460010882400572060452c20020013c004005d0420060c004934a00118708b00928004900128904050004004d0c004b1c20400011020cb0011840800c10900c00460800d004610308b00408300118404308b0090400800c141d08004008a40d1440810050010c30401420c10062021000011852861400840cc1c00c42881430014401050812988534430010d105c0130431810c508001a4420430c508e3800ce0450ce0ca14218a3820050c304d28115304a38d1410c504628a04a04e00304a0450130433860450cd1811422810cd1400431420011830c11432013822030450800460c32810c17400433811850cd18508a7050010c61422850010c01420d81002811000c15411c00471000451840010c11040030440c005a10004364510900604a6550020462041c00c40402840c004400a0551c900804d1031c00474440010c51010131001812040011872860440800c40010c400218120004728400128428115500108620710920004620404a10318a0442810870011881474c80460081474c10141850431011880461ca2c608010301a1410c404620a2051c44400431460440800d954214120e14400005954e1c00c11811403870c11850061434000c41860401040011190871091c00440011870811c65010070461d53881d304e1531c154804120704070004e2070020484c100e1871420404884c101404900805250100e1c20410921840014940401001c40c14401c40070c10070800431c70013470040c71000c50cd00100d10300118510928c64100d3051c40c264010300110a0011c40c004c1440d104018710304d3050801030013d52021800470833450401030016485450060812042400451020c11801092800440c00420033410831011803461c11420c02c60840c01446820c10040c604500544408304018110314200718114304d0cd1851010c04061031c40c11030421c42430070411031c20c11cb0c71c900730508600004724004704c1421801c60c11401c005a05520700204624101218904050154f2000813925010061c20481c20527000400813061410804861410803c008108004e48704200130614200108008148e4941c10040c01c40930401c40830072011c20c10073474412411c13051c20060021cc1c54821800871411801840070d01090c018c1470440c00842430063470180c95804040c63400541c40830071000c240e14004708d1440800483850870401c20062060801d338704e20708018108400838610220500608710d0121123461440880021c00462063821c50061422002061021c018200738700204e2060451c200901b18040311b1850c000a4002882460c01802861400840c72431082400c524100314444100344300161b2091800db18a6cb18400214320900a2061010800c54c10800d01d400a6c82400c00561831c02c40800430162854471010800c058a1c90040c12400041861004040162854471010800c458a1030064000c419d0540071000c201034c14408101714204b00508008014304200c20304608400c1850830061403020c43070c608434004434c2040c61410806c81830812c02061420c020610b0c20101870c22c05cb00205b5cb20118508008014314118a1420011830800c419018400228408058a0031844070021060400840800d000340c1440c218014408300640710200318c14218018008c1850420040800d068005c2510490012400530014cc1850c201a44005c30005800118510914100915600158500118c1400511494410110434412cc18508014200178f18214904f1980015cf2c224118500f1c60022cf24004f18108b01f5cf2c51820407853c204f4490017d73cb30614108008005e3c204c18578f0813c20013c008160524004608951800160250900160614950005614004c1460015800490013c20014022c100f1820011442800451020c00552051c20011851c40c108b0081cf2c05420552051cf0800451c428108b0101471030422c01440c608004765514720204510318200740b1471020c04051c40c608b01615828004300174d3051022000595523081420015cf2c520200114a2000812000813923cc1871422014853c800204c1806060831103051c40c01430016980e300144068104389370004324004c28424614100654808c14068c0c408504014824004c2854400451023084410180084413061514c069130004c04620508030614420201a4420cc0402481821410061081420060852110060c524018508a0403cb1480860012c60880450061082c201a1420c100809918524005518500b2024481420011852c80803c818008b5c83cb0800573cb2061420012462822c00c22c10101831022c06c81970c50801881440830062050910c01891420c018524128e18314220534218a0401420dc1530010ce1850c10881510c20480050831850c204800214318400914129500708604834418004728b1870801031136850010d95471400421885471510010882051c418b0800c714101508620b1c62050802c81c61440800d954e1c30460852000441821d539320704e1870011422061010801cb1c01033051092860403051cd1032c21803056840c204065520c14018205521130500204610304c14200f5481421800462c40c21401000431821cf3051c60020553c81cc14004608c1853c00421840c10801cc1461c200b3051c61030801810850081471880801851020081852c22006c81891410036c61440800c81061420031850014436cb2060021432c71060021431471840800db20318c0450803081840c21406cb2060c21400401420c41800850c40c630508030615101a30614005118525300c05130614201a31118214018915130018500958630508004f19130508004f30614b0805de2cf24218505e3c01822df5cb15e18f0817d72c030615e3c20581495060022c230500f18008b5481473c60022df3cc20614200130228624500c0881a414901a0831853005481803050884461403023061480802091850803c818b08501b20614908300600508854b1c600508854f20c1462c00861420086c81850020db3081850c200c08614f4403cc1850803061422402de3c630508f20614c00278f306142 17 4 6
-def q41Ck := dagCheckNodeV2 q41M q41G q41NB 1796 q41St q41Mv q41L q41S q41T
+def q41Ck := dagCheckNodeV3 q41M q41G q41NB 1796 q41St q41Mv q41L q41S q41T
 def q41RA (token : Nat) : Bool :=
   let s := rootState q41N 12 token
   !dagAllowedRootBin q41M q41E s.2.1 || dagLocalBin q41M q41G (dagKnownClosesBin q41G q41C) s ||
@@ -4758,7 +4904,7 @@ theorem q41K : KnownBin q41C := (extendKnownBin (extendKnownBin (extendKnownBin 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem q41Bin : BinLower q41M q41W q41G 13 := by
-  apply lowerDagV2 _ _ _ _ q41A _ _ _ q41K _ (fun _ b hb => dagNodeBounds_mem b hb) q41R q41Bk
+  apply lowerDagV3 _ _ _ _ q41A _ _ _ q41K _ (fun _ b hb => dagNodeBounds_mem b hb) q41R q41Bk
   · unfold Masked; decide +kernel
   · unfold Masked; decide +kernel
   · unfold properWord; decide +kernel
