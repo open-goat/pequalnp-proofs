@@ -908,8 +908,8 @@ theorem PEqualNP.Outside.L_meta_60355 : ∀ n : Nat,
         Finset.image_empty, Finset.notMem_empty, or_false]
       rfl
     rw [eq]
-    simp only [GraphSampleDistance.fitsAt, reqEq, GraphSeedSamples.cover, id, Finset.card_empty, mul_zero,
-      add_zero, exists_eq_right]
+    simp only [GraphSampleDistance.fitsAt, reqEq, GraphSeedSamples.cover, id, Finset.card_empty, mul_zero, add_zero,
+      exists_eq_right]
     rfl
   have validEq (D : ℕ) (w : W' → ℕ) : valid' D w ↔ L_meta_60355_aux.valid D w := by
     unfold valid' L_meta_60355_aux.valid
