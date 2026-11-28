@@ -44,8 +44,8 @@ AUTO_SUBMIT = os.environ.get("PNP_AUTO_SUBMIT", "0") == "1"
 
 beat_times: dict[str, float] = {}
 held_units: dict[str, dict] = {}
-prepared_units: set[str] = {}
-submitted_units: set[str] = {}
+prepared_units: set[str] = set()
+submitted_units: set[str] = set()
 
 
 def log(msg: str) -> None:
