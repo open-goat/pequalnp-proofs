@@ -175,22 +175,68 @@ end CrownAntichain
 
 namespace CrownBridge
 
-inductive Expr (α : Type*) where
-  | atom (a : α)
-  | node (inter : Bool) (l r : Expr α)
+def Child {α : Type*} : α ⊕ Bool → Type
+  | .inl _ => Empty
+  | .inr _ => Bool
 
-def Expr.leaves {α : Type*} : Expr α → List α
-  | .atom a => [a]
-  | .node _ l r => l.leaves ++ r.leaves
+abbrev Expr (α : Type*) := WType (@Child α)
 
-def Expr.eval {β : Type*} : Expr (Set β) → Set β
-  | .atom a => a
-  | .node inter l r => if inter then l.eval ∩ r.eval else l.eval ∪ r.eval
+def Expr.atom {α : Type*} (a : α) : Expr α :=
+  WType.mk (.inl a) (fun x : Empty => x.elim)
+
+def Expr.node {α : Type*} (i : Bool) (l r : Expr α) : Expr α :=
+  WType.mk (.inr i) (fun b : Bool => if b then r else l)
+
+noncomputable def Expr.fold {α γ : Type*} (leaf : α → γ) (join : Bool → γ → γ → γ) : Expr α → γ :=
+  WType.rec (motive := fun _ => γ) (fun
+    | .inl a, _, _ => leaf a
+    | .inr i, _, child => join i (child false) (child true))
+
+@[simp] theorem Expr.fold_atom {α γ : Type*} (leaf : α → γ) (join : Bool → γ → γ → γ)
+    (a : α) : Expr.fold leaf join (.atom a) = leaf a := rfl
+
+@[simp] theorem Expr.fold_node {α γ : Type*} (leaf : α → γ) (join : Bool → γ → γ → γ)
+    (i : Bool) (l r : Expr α) : Expr.fold leaf join (.node i l r) =
+      join i (Expr.fold leaf join l) (Expr.fold leaf join r) := rfl
+
+theorem Expr.induct {α : Type*} {motive : Expr α → Prop}
+    (atom : ∀ a, motive (Expr.atom a))
+    (node : ∀ i l r, motive l → motive r → motive (Expr.node i l r))
+    (e : Expr α) : motive e := by
+  induction e with
+  | mk label children ih =>
+    cases label with
+    | inl a =>
+      have heq : children = (fun x : Empty => (x.elim : Expr α)) := by
+        funext x
+        exact x.elim
+      rw [heq]
+      exact atom a
+    | inr i =>
+      have heq : Expr.node i (children false) (children true) = WType.mk (.inr i) children := by
+        apply congrArg (@WType.mk (α ⊕ Bool) (@Child α) (Sum.inr i))
+        funext x
+        cases x <;> rfl
+      rw [← heq]
+      exact node i _ _ (ih false) (ih true)
+
+noncomputable def Expr.leaves {α : Type*} : Expr α → List α :=
+  Expr.fold (fun a => [a]) (fun _ l r => l ++ r)
+
+noncomputable def Expr.eval {β : Type*} : Expr (Set β) → Set β :=
+  Expr.fold id (fun i l r => if i then l ∩ r else l ∪ r)
+
+theorem Expr.leaves_atom {α : Type*} (a : α) : (Expr.atom a).leaves = [a] := rfl
+theorem Expr.leaves_node {α : Type*} (i : Bool) (l r : Expr α) :
+    (Expr.node i l r).leaves = l.leaves ++ r.leaves := rfl
+theorem Expr.eval_atom {β : Type*} (a : Set β) : (Expr.atom a).eval = a := rfl
+theorem Expr.eval_node {β : Type*} (i : Bool) (l r : Expr (Set β)) :
+    (Expr.node i l r).eval = (if i then l.eval ∩ r.eval else l.eval ∪ r.eval) := rfl
 
 theorem Expr.mono {β : Type*} (e : Expr (Set β)) {p q : β}
     (h : ∀ s ∈ e.leaves, p ∈ s → q ∈ s) (hp : p ∈ e.eval) : q ∈ e.eval := by
-  induction e with
-  | atom s => exact h s (by simp [Expr.leaves]) hp
+  induction e using CrownBridge.Expr.induct with
+  | atom s => exact h s (by simp [Expr.leaves_atom]) hp
   | node j l r hl hr =>
     have h₁ := hl (fun s hs => h s (List.mem_append_left _ hs))
     have h₂ := hr (fun s hs => h s (List.mem_append_right _ hs))
@@ -198,30 +244,34 @@ theorem Expr.mono {β : Type*} (e : Expr (Set β)) {p q : β}
     | false => exact Or.imp h₁ h₂ hp
     | true => exact ⟨h₁ hp.1, h₂ hp.2⟩
 
-def Expr.subst {α : Type*} [DecidableEq α] (t a b : α) (i : Bool) : Expr α → Expr α
-  | .atom v => if v = t then .node i (.atom a) (.atom b) else .atom v
-  | .node j l r => .node j (l.subst t a b i) (r.subst t a b i)
+noncomputable def Expr.subst {α : Type*} [DecidableEq α] (t a b : α) (i : Bool) : Expr α → Expr α :=
+  Expr.fold (fun v => if v = t then .node i (.atom a) (.atom b) else .atom v) Expr.node
+
+theorem Expr.subst_atom {α : Type*} [DecidableEq α] (t a b v : α) (i : Bool) :
+    (Expr.atom v).subst t a b i = (if v = t then .node i (.atom a) (.atom b) else .atom v) := rfl
+theorem Expr.subst_node {α : Type*} [DecidableEq α] (t a b : α) (i j : Bool) (l r : Expr α) :
+    (Expr.node j l r).subst t a b i = .node j (l.subst t a b i) (r.subst t a b i) := rfl
 
 private theorem Expr.subst_eval {β : Type*} [DecidableEq (Set β)] (a b : Set β) (i : Bool)
     (e : Expr (Set β)) (t : Set β) (ht : t = if i then a ∩ b else a ∪ b) :
     (e.subst t a b i).eval = e.eval := by
-  induction e with
+  induction e using CrownBridge.Expr.induct with
   | atom v =>
     by_cases h : v = t
-    · simpa [Expr.subst, h, Expr.eval] using ht.symm
-    · simp [Expr.subst, h, Expr.eval]
-  | node j l r hl hr => simp only [Expr.subst, Expr.eval, hl, hr]
+    · simpa [Expr.subst_atom, Expr.subst_node, h, Expr.eval_atom, Expr.eval_node] using ht.symm
+    · simp [Expr.subst_atom, h, Expr.eval_atom]
+  | node j l r hl hr => simp only [Expr.subst_node, Expr.eval_node, hl, hr]
 
 private theorem Expr.subst_mem {α : Type*} [DecidableEq α] (e : Expr α) (t a b : α)
     (i : Bool) (x : α) (hx : x ∈ (e.subst t a b i).leaves) :
     (x ∈ e.leaves ∧ x ≠ t) ∨ x = a ∨ x = b := by
-  induction e with
+  induction e using CrownBridge.Expr.induct with
   | atom v =>
     by_cases hv : v = t
-    · simpa [Expr.subst, hv, Expr.leaves] using Or.inr (a := x = v ∧ x ≠ t)
-        (show x = a ∨ x = b by simpa [Expr.subst, hv, Expr.leaves] using hx)
-    · have h : x = v := by simpa [Expr.subst, hv, Expr.leaves] using hx
-      exact Or.inl ⟨by simp [h, Expr.leaves], h ▸ hv⟩
+    · simpa [Expr.subst_atom, Expr.subst_node, hv, Expr.leaves_atom, Expr.leaves_node] using Or.inr (a := x = v ∧ x ≠ t)
+        (show x = a ∨ x = b by simpa [Expr.subst_atom, Expr.subst_node, hv, Expr.leaves_atom, Expr.leaves_node] using hx)
+    · have h : x = v := by simpa [Expr.subst_atom, Expr.subst_node, hv, Expr.leaves_atom, Expr.leaves_node] using hx
+      exact Or.inl ⟨by simp [h, Expr.leaves_atom], h ▸ hv⟩
   | node j l r hl hr =>
     rcases List.mem_append.mp hx with hx | hx
     · rcases hl hx with h | h
@@ -233,9 +283,9 @@ private theorem Expr.subst_mem {α : Type*} [DecidableEq α] (e : Expr α) (t a 
 
 private theorem Expr.subst_length {α : Type*} [DecidableEq α] (e : Expr α) (t a b : α)
     (i : Bool) : (e.subst t a b i).leaves.length = e.leaves.length + e.leaves.count t := by
-  induction e with
-  | atom v => by_cases h : v = t <;> simp [Expr.subst, Expr.leaves, h]
-  | node j l r hl hr => simp only [Expr.subst, Expr.leaves, List.length_append,
+  induction e using CrownBridge.Expr.induct with
+  | atom v => by_cases h : v = t <;> simp [Expr.subst_atom, Expr.leaves_atom, Expr.leaves_node, h]
+  | node j l r hl hr => simp only [Expr.subst_node, Expr.leaves_node, List.length_append,
       List.count_append, hl, hr]; omega
 
 def Step {β : Type*} (A : Set (Set β)) (g : Set β × Set β × Bool) : Set (Set β) :=
@@ -252,8 +302,8 @@ theorem extract {β : Type*} [DecidableEq (Set β)] (gs : List (Set β × Set β
       (e.leaves.toFinset.card = gs.length + 1 →
         e.leaves.Nodup ∧ e.leaves.length = gs.length + 1) := by
   induction gs generalizing A with
-  | nil => exact ⟨.atom t, rfl, by simpa [Expr.leaves] using ht, by simp [Expr.leaves],
-      by simp [Expr.leaves]⟩
+  | nil => exact ⟨.atom t, rfl, by simpa [Expr.leaves_atom, Expr.leaves_node] using ht, by simp [Expr.leaves_atom],
+      by simp [Expr.leaves_atom]⟩
   | cons g gs ih =>
     obtain ⟨e, he, hbase, hsize, htight⟩ := ih (Step A g) ht
     let v := if g.2.2 then g.1 ∩ g.2.1 else g.1 ∪ g.2.1
@@ -344,33 +394,36 @@ namespace CrownFormula
 
 open CrownBridge
 
-def value {α : Type*} (e : Expr α) (f : α → Bool) : Bool :=
-  match e with
-  | .atom a => f a
-  | .node true l r => value l f && value r f
-  | .node false l r => value l f || value r f
+noncomputable def value {α : Type*} (e : Expr α) (f : α → Bool) : Bool :=
+  Expr.fold f (fun i l r => if i then l && r else l || r) e
+
+theorem value_atom {α : Type*} (a : α) (f : α → Bool) : value (.atom a) f = f a := rfl
+theorem value_or {α : Type*} (l r : Expr α) (f : α → Bool) :
+    value (.node false l r) f = (value l f || value r f) := rfl
+theorem value_and {α : Type*} (l r : Expr α) (f : α → Bool) :
+    value (.node true l r) f = (value l f && value r f) := rfl
 
 theorem value_congr {α : Type*} (e : Expr α) {f g : α → Bool}
     (h : ∀ a ∈ e.leaves, f a = g a) : value e f = value e g := by
-  induction e with
-  | atom a => exact h a (by simp [Expr.leaves])
+  induction e using CrownBridge.Expr.induct with
+  | atom a => exact h a (by simp [Expr.leaves_atom])
   | node inter l r ihl ihr =>
     have hl := ihl fun a ha => h a (List.mem_append_left _ ha)
     have hr := ihr fun a ha => h a (List.mem_append_right _ ha)
-    cases inter <;> simp only [value, hl, hr]
+    cases inter <;> simp only [value_or, value_and, hl, hr]
 
 theorem value_monotone_on {α : Type*} (e : Expr α) {f g : α → Bool}
     (h : ∀ a ∈ e.leaves, f a = true → g a = true)
     (hf : value e f = true) : value e g = true := by
-  induction e with
-  | atom a => exact h a (by simp [Expr.leaves]) hf
+  induction e using CrownBridge.Expr.induct with
+  | atom a => exact h a (by simp [Expr.leaves_atom]) hf
   | node inter l r ihl ihr =>
     have hl := ihl fun a ha => h a (List.mem_append_left _ ha)
     have hr := ihr fun a ha => h a (List.mem_append_right _ ha)
     cases inter
-    · simp only [value, Bool.or_eq_true] at hf ⊢
+    · simp only [value_or, Bool.or_eq_true] at hf ⊢
       exact hf.imp hl hr
-    · simp only [value, Bool.and_eq_true] at hf ⊢
+    · simp only [value_and, Bool.and_eq_true] at hf ⊢
       exact ⟨hl hf.1, hr hf.2⟩
 
 theorem value_monotone {α : Type*} (e : Expr α) {f g : α → Bool}
@@ -379,12 +432,12 @@ theorem value_monotone {α : Type*} (e : Expr α) {f g : α → Bool}
 
 theorem value_membership {β : Type*} (e : Expr (Set β)) (p : β) (f : Set β → Bool)
     (h : ∀ a ∈ e.leaves, f a = true ↔ p ∈ a) : value e f = true ↔ p ∈ e.eval := by
-  induction e with
-  | atom a => exact h a (by simp [Expr.leaves])
+  induction e using CrownBridge.Expr.induct with
+  | atom a => exact h a (by simp [Expr.leaves_atom])
   | node inter l r ihl ihr =>
     have hl := ihl fun a ha => h a (List.mem_append_left _ ha)
     have hr := ihr fun a ha => h a (List.mem_append_right _ ha)
-    cases inter <;> simp [value, Expr.eval, hl, hr]
+    cases inter <;> simp [value_or, value_and, Expr.eval_node, hl, hr]
 
 def drop {α : Type*} [DecidableEq α] (f : α → Bool) (a : α) : α → Bool :=
   fun b => if b = a then false else f b
@@ -427,10 +480,10 @@ theorem reduce {α : Type*} [DecidableEq α] (e : Expr α) (active : α → Bool
     (hn : e.leaves.Nodup) (hpos : value e active = true) (hmin : Necessary e active)
     (fixed : α → Bool) :
     ∃ req : Finset α, (∀ a ∈ req, a ∈ e.leaves ∧ active a = true) ∧ Fits e active fixed req := by
-  induction e with
+  induction e using CrownBridge.Expr.induct with
   | atom a =>
     change active a = true at hpos
-    exact ⟨{a}, by simp [Expr.leaves, hpos], by intro f; simp [value, on, hpos]⟩
+    exact ⟨{a}, by simp [Expr.leaves_atom, hpos], by intro f; simp [value_atom, on, hpos]⟩
   | node inter l r ihl ihr =>
     obtain ⟨hnl, hnr, hsep⟩ := List.nodup_append'.mp hn
     have out_right (a) (ha : a ∈ l.leaves) : a ∉ r.leaves :=
@@ -442,19 +495,19 @@ theorem reduce {α : Type*} [DecidableEq α] (e : Expr α) (active : α → Bool
     have memr (a) (ha : a ∈ r.leaves) : a ∈ (Expr.node inter l r).leaves :=
       List.mem_append_right _ ha
     cases inter
-    · simp only [value, Bool.or_eq_true] at hpos
+    · simp only [value_or, Bool.or_eq_true] at hpos
       have ml : Necessary l active := by
         intro a ha hact
         have hz := hmin a (meml a ha) hact
         cases h : value l (drop active a) with
         | false => rfl
-        | true => simp [value, h] at hz
+        | true => simp [value_or, h] at hz
       have mr : Necessary r active := by
         intro a ha hact
         have hz := hmin a (memr a ha) hact
         cases h : value r (drop active a) with
         | false => rfl
-        | true => simp [value, h] at hz
+        | true => simp [value_or, h] at hz
       rcases hpos with hl | hr
       · have hright : ∀ a ∈ r.leaves, active a = false := by
           intro a ha
@@ -463,7 +516,7 @@ theorem reduce {α : Type*} [DecidableEq α] (e : Expr α) (active : α → Bool
           | true =>
             have hz := hmin a (memr a ha) hact
             have hw := (drop_other l active a (out_left a ha)).trans hl
-            simp [value, hw] at hz
+            simp [value_or, hw] at hz
         obtain ⟨req, hreq, hfit⟩ := ihl hnl hl ml
         cases hfix : value r fixed with
         | false =>
@@ -471,11 +524,11 @@ theorem reduce {α : Type*} [DecidableEq α] (e : Expr α) (active : α → Bool
           · intro a ha
             exact ⟨meml a (hreq a ha).1, (hreq a ha).2⟩
           · intro f
-            simpa [value, value_fixed r active fixed f hright, hfix] using hfit f
+            simpa [value_atom, value_or, value_and, value_fixed r active fixed f hright, hfix] using hfit f
         | true =>
           refine ⟨∅, by simp, ?_⟩
           intro f
-          simp [value, value_fixed r active fixed f hright, hfix]
+          simp [value_or, value_fixed r active fixed f hright, hfix]
       · have hleft : ∀ a ∈ l.leaves, active a = false := by
           intro a ha
           cases hact : active a with
@@ -483,7 +536,7 @@ theorem reduce {α : Type*} [DecidableEq α] (e : Expr α) (active : α → Bool
           | true =>
             have hz := hmin a (meml a ha) hact
             have hw := (drop_other r active a (out_right a ha)).trans hr
-            simp [value, hw] at hz
+            simp [value_or, hw] at hz
         obtain ⟨req, hreq, hfit⟩ := ihr hnr hr mr
         cases hfix : value l fixed with
         | false =>
@@ -491,21 +544,21 @@ theorem reduce {α : Type*} [DecidableEq α] (e : Expr α) (active : α → Bool
           · intro a ha
             exact ⟨memr a (hreq a ha).1, (hreq a ha).2⟩
           · intro f
-            simpa [value, value_fixed l active fixed f hleft, hfix] using hfit f
+            simpa [value_atom, value_or, value_and, value_fixed l active fixed f hleft, hfix] using hfit f
         | true =>
           refine ⟨∅, by simp, ?_⟩
           intro f
-          simp [value, value_fixed l active fixed f hleft, hfix]
-    · simp only [value, Bool.and_eq_true] at hpos
+          simp [value_or, value_fixed l active fixed f hleft, hfix]
+    · simp only [value_and, Bool.and_eq_true] at hpos
       obtain ⟨hl, hr⟩ := hpos
       have ml : Necessary l active := by
         intro a ha hact
         have hw := (drop_other r active a (out_right a ha)).trans hr
-        simpa [value, hw] using hmin a (meml a ha) hact
+        simpa [value_atom, value_or, value_and, hw] using hmin a (meml a ha) hact
       have mr : Necessary r active := by
         intro a ha hact
         have hw := (drop_other l active a (out_left a ha)).trans hl
-        simpa [value, hw] using hmin a (memr a ha) hact
+        simpa [value_atom, value_or, value_and, hw] using hmin a (memr a ha) hact
       obtain ⟨sl, hsl, hfl⟩ := ihl hnl hl ml
       obtain ⟨sr, hsr, hfr⟩ := ihr hnr hr mr
       refine ⟨sl ∪ sr, ?_, ?_⟩
@@ -514,7 +567,7 @@ theorem reduce {α : Type*} [DecidableEq α] (e : Expr α) (active : α → Bool
         · exact ⟨meml a (hsl a ha).1, (hsl a ha).2⟩
         · exact ⟨memr a (hsr a ha).1, (hsr a ha).2⟩
       · intro f
-        simp only [value, Bool.and_eq_true, hfl f, hfr f]
+        simp only [value_and, Bool.and_eq_true, hfl f, hfr f]
         constructor
         · rintro ⟨ha, hb⟩ a hm
           rcases Finset.mem_union.mp hm with hm | hm
@@ -556,10 +609,7 @@ def Shape (f : Code) : Prop := ∃ p : Fin 4 → Fin 5, Function.Injective p ∧
   (∀ k, p k ≠ 0) ∧ EqInactive f (p 0) (p 1) ∧
   (EqInactive f (p 2) (p 3) ∨ (SubInactive f (p 2) (p 3) ∧ AllInactive f (p 3)))
 
-abbrev P (i j : Fin 5) : Prop := (i, j) ∈ CrownAntichain.target
-
-instance (i j : Fin 5) : Decidable (P i j) :=
-  inferInstanceAs (Decidable (Nat.testBit 30235073 (5 * i.val + j.val) = true))
+abbrev P (i j : Fin 5) : Prop := Nat.testBit 30235073 (5 * i.val + j.val) = true
 
 def Rectangular (r c : Code) : Prop := ∀ i i' j j',
   EqInactive r i i' → EqInactive c j j' → P i j → P i' j' → P i j' ∧ P i' j
@@ -830,8 +880,8 @@ def mask (f : Code) (i : Fin 5) : B := BitVec.ofBoolListLE [f i 0, f i 1, f i 2,
   rw [← BitVec.getLsbD_eq_getElem]
   exact bit f i k
 
-private def Sep (a b : B) := a &&& ~~~b ≠ 0
-private def Inc (a b : B) := Sep a b ∧ Sep b a
+private abbrev Sep (a b : B) := a &&& ~~~b ≠ 0
+private abbrev Inc (a b : B) := Sep a b ∧ Sep b a
 private def Five (z a b c d : B) := Inc z a ∧ Inc z b ∧ Inc z c ∧ Inc z d ∧
   Inc a b ∧ Inc a c ∧ Inc a d ∧ Inc b c ∧ Inc b d ∧ Inc c d
 private theorem five {f : Code} (h : Anti f) : Five (mask f 0) (mask f 1) (mask f 2) (mask f 3) (mask f 4) := by
@@ -845,14 +895,11 @@ private theorem five {f : Code} (h : Anti f) : Five (mask f 0) (mask f 1) (mask 
     inc 1 2 (by decide), inc 1 3 (by decide), inc 1 4 (by decide), inc 2 3 (by decide),
     inc 2 4 (by decide), inc 3 4 (by decide)⟩
 
-private def Two (a : B) := a = 3 ∨ a = 5 ∨ a = 6 ∨ a = 9 ∨ a = 10 ∨ a = 12
-
-private instance (a b : B) : Decidable (Sep a b) := by unfold Sep; infer_instance
-private instance (a b : B) : Decidable (Inc a b) := by unfold Inc; infer_instance
-private instance (a : B) : Decidable (Two a) := by unfold Two; infer_instance
+private abbrev Two (a : B) := a = 3 ∨ a = 5 ∨ a = 6 ∨ a = 9 ∨ a = 10 ∨ a = 12
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 4096 in
+set_option synthInstance.maxSize 2048 in
 private theorem weight_root : ∀ z : B, ¬ Two z →
     ∀ a : B, Inc z a → ∀ b : B, Inc z b → Inc a b →
     ∀ c : B, Inc z c → Inc a c → Inc b c →
@@ -883,15 +930,10 @@ theorem weight_two (f : Code) (h : Anti f) (i : Fin 5) :
     fin_cases i <;> first | exact w.1 | exact w.2.1 | exact w.2.2.1 | exact w.2.2.2.1 | exact w.2.2.2.2
   simpa only [bit] using all (mask f i) wi
 
-private def E (z a b : B) := a &&& ~~~z = b &&& ~~~z
-private def S (z a b : B) := a &&& ~~~z &&& ~~~b = 0
-private def O (z a : B) := a &&& z = 0
-private def G (z a b c d : B) := E z a b ∧ (E z c d ∨ (S z c d ∧ O z d) ∨ (S z d c ∧ O z c))
-
-private instance (z a b : B) : Decidable (E z a b) := by unfold E; infer_instance
-private instance (z a b : B) : Decidable (S z a b) := by unfold S; infer_instance
-private instance (z a : B) : Decidable (O z a) := by unfold O; infer_instance
-private instance (z a b c d : B) : Decidable (G z a b c d) := by unfold G; infer_instance
+private abbrev E (z a b : B) := a &&& ~~~z = b &&& ~~~z
+private abbrev S (z a b : B) := a &&& ~~~z &&& ~~~b = 0
+private abbrev O (z a : B) := a &&& z = 0
+private abbrev G (z a b c d : B) := E z a b ∧ (E z c d ∨ (S z c d ∧ O z d) ∨ (S z d c ∧ O z c))
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 4096 in
@@ -950,9 +992,7 @@ private theorem flag_bit : ∀ k l : Fin 4, (flag k).getLsbD l.val = decide (l =
 @[simp] private theorem flag_elem (k l : Fin 4) : (flag k)[l.val] = decide (l = k) := by
   rw [← BitVec.getLsbD_eq_getElem]
   exact flag_bit k l
-private def Drop (z m a : B) := z &&& ~~~m &&& ~~~a = 0
-
-private instance (z m a : B) : Decidable (Drop z m a) := by unfold Drop; infer_instance
+private abbrev Drop (z m a : B) := z &&& ~~~m &&& ~~~a = 0
 
 set_option maxHeartbeats 5000000 in
 set_option maxRecDepth 4096 in
@@ -1008,21 +1048,25 @@ private theorem atCell_leafSet (r c : Fin 4 → Set (Fin 5)) (i j : Fin 5)
     CrownReduced.atCell (coding r) (coding c) i j a = true ↔ (i,j) ∈ leafSet r c a := by
   cases a <;> simp [CrownReduced.atCell, coding, leafSet, row, col]
 
-private def relabel {α β : Type*} (f : α → β) : Expr α → Expr β
-  | .atom a => .atom (f a)
-  | .node inter l r => .node inter (relabel f l) (relabel f r)
+private noncomputable def relabel {α β : Type*} (f : α → β) : Expr α → Expr β :=
+  Expr.fold (fun a => .atom (f a)) Expr.node
+
+private theorem relabel_atom {α β : Type*} (f : α → β) (a : α) :
+    relabel f (.atom a) = .atom (f a) := rfl
+private theorem relabel_node {α β : Type*} (f : α → β) (i : Bool) (l r : Expr α) :
+    relabel f (.node i l r) = .node i (relabel f l) (relabel f r) := rfl
 
 private theorem relabel_leaves {α β : Type*} (f : α → β) (e : Expr α) :
     (relabel f e).leaves = e.leaves.map f := by
-  induction e with
+  induction e using CrownBridge.Expr.induct with
   | atom a => rfl
-  | node inter l r hl hr => simp [relabel, Expr.leaves, hl, hr]
+  | node inter l r hl hr => simp [relabel_node, Expr.leaves_node, hl, hr]
 
 private theorem relabel_value {α β : Type*} (f : α → β) (e : Expr α) (g : β → Bool) :
     CrownFormula.value (relabel f e) g = CrownFormula.value e (g ∘ f) := by
-  induction e with
+  induction e using CrownBridge.Expr.induct with
   | atom a => rfl
-  | node inter l r hl hr => cases inter <;> simp [relabel, CrownFormula.value, hl, hr]
+  | node inter l r hl hr => cases inter <;> simp [relabel_node, CrownFormula.value_or, CrownFormula.value_and, hl, hr]
 
 theorem extractIndexedFull (gs : List (Set Point × Set Point × Bool))
     (hg : gs.length ≤ 7) (ht : target ∈ gs.foldl Step sources) :
@@ -1073,7 +1117,7 @@ theorem extractIndexedFull (gs : List (Set Point × Set Point × Bool))
       (CrownReduced.atCell (coding r) (coding c) i j ∘ index) (by
         intro a ha
         exact (atCell_leafSet r c i j (index a)).trans (by rw [hindex a ha]))
-    simpa only [he] using hmemb
+    simpa [he, CrownAntichain.target, CrownBlocks.P] using hmemb
 
 theorem extractIndexed (gs : List (Set Point × Set Point × Bool))
     (hg : gs.length ≤ 7) (ht : target ∈ gs.foldl Step sources) :
@@ -1117,11 +1161,11 @@ end CrownSeven
 
 end PEqualNP.Outside.L_meta_61517
 
-theorem PEqualNP.Outside.L_meta_61517 : (¬ (∃ gs : List ((Set (Fin 5 × Fin 5)) × (Set (Fin 5 × Fin 5)) × Bool),
+theorem PEqualNP.Outside.L_meta_61517 : ¬ (∃ gs : List ((Set (Fin 5 × Fin 5)) × (Set (Fin 5 × Fin 5)) × Bool),
   gs.length ≤ 7 ∧
   {p : Fin 5 × Fin 5 | Nat.testBit 30235073 (5 * p.1.val + p.2.val) = true} ∈
     gs.foldl
       (fun (A : Set (Set (Fin 5 × Fin 5))) (g : (Set (Fin 5 × Fin 5)) × (Set (Fin 5 × Fin 5)) × Bool) =>
         A ∪ {z | g.1 ∈ A ∧ g.2.1 ∈ A ∧ z = (if g.2.2 then g.1 ∩ g.2.1 else g.1 ∪ g.2.1)})
-      {t | (∃ a : Set (Fin 5), t = {p | p.1 ∈ a}) ∨ (∃ a : Set (Fin 5), t = {p | p.2 ∈ a})})) :=
+      {t | (∃ a : Set (Fin 5), t = {p | p.1 ∈ a}) ∨ (∃ a : Set (Fin 5), t = {p | p.2 ∈ a})}) :=
   PEqualNP.Outside.L_meta_61517.CrownSeven.literal_refutes
