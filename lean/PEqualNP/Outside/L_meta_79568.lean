@@ -1,10 +1,8 @@
 import PEqualNP.Defs
-import PEqualNP.Library.LRAT.LinkN2
 
 namespace PEqualNP.Outside.L_meta_79568.Helpers
 
-open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity PEqualNP.Library.LRAT
-  PEqualNP.Library.LRAT.LinkN
+open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 
 def f_0 (x : Fin 5 → Bool) : Bool := (4007717088 : ℕ).testBit (tableIndex x)
 def f_1 (x : Fin 4 → Bool) : Bool := (57472 : ℕ).testBit (tableIndex x)
@@ -994,182 +992,390 @@ theorem size_ge_add_two_of_restrict {n : ℕ} (f : (Fin (n + 1) → Bool) → Bo
     omega
 
 
+section ExactN3
 
+abbrev B8 := Bool × Bool × Bool × Bool × Bool × Bool × Bool × Bool
 
-noncomputable section
+def const0 : B8 := (false, false, false, false, false, false, false, false)
+def const1 : B8 := (true, true, true, true, true, true, true, true)
+def var0 : B8 := (false, true, false, true, false, true, false, true)
+def var1 : B8 := (false, false, true, true, false, false, true, true)
+def var2 : B8 := (false, false, false, false, true, true, true, true)
+def base8 : List B8 := [var0, var1, var2]
 
-abbrev Cont2 := Trie → Nat → Bool → Nat → Nat → Bool
+def not8 (a : B8) : B8 :=
+  (!a.1, !a.2.1, !a.2.2.1, !a.2.2.2.1, !a.2.2.2.2.1, !a.2.2.2.2.2.1, !a.2.2.2.2.2.2.1, !a.2.2.2.2.2.2.2)
 
-def findBit (R : Nat) : Nat :=
-  Nat.rec (motive := fun _ => Nat → Nat) (fun lo => lo)
-    (fun i ih lo =>
-      ih (Bool.rec lo (Nat.add lo (Nat.shiftLeft 1 i))
-        (Nat.ble (Nat.shiftLeft 1 (Nat.add lo (Nat.shiftLeft 1 i))) R)))
-    12 0
+def and8 (a b : B8) : B8 :=
+  (a.1 && b.1, a.2.1 && b.2.1, a.2.2.1 && b.2.2.1, a.2.2.2.1 && b.2.2.2.1,
+   a.2.2.2.2.1 && b.2.2.2.2.1, a.2.2.2.2.2.1 && b.2.2.2.2.2.1,
+   a.2.2.2.2.2.2.1 && b.2.2.2.2.2.2.1, a.2.2.2.2.2.2.2 && b.2.2.2.2.2.2.2)
 
-def stepRead2 (k : Cont2) (db : Trie) (id C F x : Nat) : Bool :=
-  Bool.rec
-    (Bool.rec (k db id false (setBit C x) F) (k db id true C C) (Nat.beq x (nat_lit 0)))
-    (k db (Nat.succ x) false C F)
-    (Nat.beq id (nat_lit 0))
+def or8 (a b : B8) : B8 :=
+  (a.1 || b.1, a.2.1 || b.2.1, a.2.2.1 || b.2.2.1, a.2.2.2.1 || b.2.2.2.1,
+   a.2.2.2.2.1 || b.2.2.2.2.1, a.2.2.2.2.2.1 || b.2.2.2.2.2.1,
+   a.2.2.2.2.2.2.1 || b.2.2.2.2.2.2.1, a.2.2.2.2.2.2.2 || b.2.2.2.2.2.2.2)
 
-def stepR2 (k : Cont2) (db : Trie) (id C F R : Nat) : Bool :=
-  Bool.rec
-    (Bool.rec false (k db id true C (setBit F (neg (findBit R))))
-      (Nat.beq R (Nat.shiftLeft (nat_lit 1) (findBit R))))
-    (Bool.rec (k (db.set 64 (Nat.sub id 1) (some C)) 0 false 0 0) true (Nat.beq C (nat_lit 0)))
-    (Nat.beq R (nat_lit 0))
+def bitsOfFn3 (f : (Fin 3 → Bool) → Bool) : B8 :=
+  (f (fun i => (0 : ℕ).testBit i.val),
+   f (fun i => (1 : ℕ).testBit i.val),
+   f (fun i => (2 : ℕ).testBit i.val),
+   f (fun i => (3 : ℕ).testBit i.val),
+   f (fun i => (4 : ℕ).testBit i.val),
+   f (fun i => (5 : ℕ).testBit i.val),
+   f (fun i => (6 : ℕ).testBit i.val),
+   f (fun i => (7 : ℕ).testBit i.val))
 
-def stepHint2 (k : Cont2) (db : Trie) (id C F x : Nat) : Bool :=
-  Option.rec false (fun D => stepR2 k db id C F (Nat.xor D (Nat.land D F))) (db.get x)
+def wireVec3 (gs : List Gate) (k : ℕ) : B8 :=
+  bitsOfFn3 (fun x => (gs.foldl (fun w g => w ++ [g.op.eval (g.inputs.map fun i => w.getD i false)]) (List.ofFn x)).getD k false)
 
-def tokenStep2 (k : Cont2) (x : Nat) : Cont2 := fun db id mode C F =>
-  Bool.rec (stepRead2 k db id C F x) (stepHint2 k db id C F x) mode
+def isConst8 (v : B8) : Bool := (v == const0) || (v == const1)
 
-def stop2 : Cont2 := fun _ _ _ _ _ => false
+def memAnyPair (ws : List B8) (p : B8 → B8 → Bool) : Bool :=
+  match ws with
+  | [] => false
+  | a :: rest => rest.any (fun b => p a b) || memAnyPair rest p
 
-def runWord2 (W M fuel w : Nat) (k : Cont2) : Cont2 :=
-  Nat.rec (motive := fun _ => Nat → Cont2) (fun _ => k)
-    (fun _ ih w =>
-      Bool.rec (tokenStep2 (ih (Nat.shiftRight w W)) (Nat.land w M)) k (Nat.beq w (nat_lit 1)))
-    fuel w
+def canMake1 (ws : List B8) (t : B8) : Bool :=
+  isConst8 t || ws.contains t ||
+  ws.any (fun a => not8 a == t) ||
+  memAnyPair ws (fun a b => (and8 a b == t) || (or8 a b == t))
 
-def runW2 (e : Cont2) (W : Nat) (words : List Nat) : Cont2 :=
-  List.rec (motive := fun _ => Cont2) e
-    (fun w _ k => runWord2 W (Nat.sub (Nat.shiftLeft (nat_lit 1) W) (nat_lit 1)) fuelW w k) words
+def pairOutputs (ws : List B8) : List B8 :=
+  match ws with
+  | [] => []
+  | a :: rest => rest.flatMap (fun b => [and8 a b, or8 a b]) ++ pairOutputs rest
 
-def checkW2 (F : List (List Nat)) (fk : List Nat) (W : Nat) (words : List Nat) : Bool :=
-  runW2 stop2 W words (loadF F fk .nil) 0 false 0 0
+def nextWords8 (ws : List B8) : List B8 :=
+  (ws.map not8) ++ pairOutputs ws
 
-end
+def canReach8 : ℕ → List B8 → B8 → Bool
+  | 0, ws, t => isConst8 t || ws.contains t
+  | 1, ws, t => canMake1 ws t
+  | s + 2, ws, t =>
+    canMake1 ws t || (nextWords8 ws).any (fun y => !(isConst8 y) && !(ws.contains y) && canReach8 (s + 1) (y :: ws) t)
 
-section Soundness
+theorem bitsOfFn3_congr {f g : (Fin 3 → Bool) → Bool} (h : ∀ x, f x = g x) :
+    bitsOfFn3 f = bitsOfFn3 g := by
+  have hfg : f = g := funext h
+  rw [hfg]
 
-variable (a : Nat → Bool)
+theorem bitsOfFn3_not (f : (Fin 3 → Bool) → Bool) :
+    bitsOfFn3 (fun x => !(f x)) = not8 (bitsOfFn3 f) := rfl
 
-def HintInv2 (C F : Nat) : Prop :=
-  (∀ x, bit C x = true → litVal a x = false) → BitsFalse a F
+theorem bitsOfFn3_and (f g : (Fin 3 → Bool) → Bool) :
+    bitsOfFn3 (fun x => f x && g x) = and8 (bitsOfFn3 f) (bitsOfFn3 g) := rfl
 
-def Good2 (Q : Prop) (k : Cont2) : Prop :=
-  ∀ db id mode C F, db.All (MaskSat a) → (mode = true → HintInv2 a C F) →
-    k db id mode C F = true → Q
+theorem bitsOfFn3_or (f g : (Fin 3 → Bool) → Bool) :
+    bitsOfFn3 (fun x => f x || g x) = or8 (bitsOfFn3 f) (bitsOfFn3 g) := rfl
 
-theorem stop2_good (Q : Prop) : Good2 a Q stop2 := by
-  intro _ _ _ _ _ _ _ h
-  exact absurd h (by simp [stop2])
+theorem bitsOfFn3_false : bitsOfFn3 (fun _ => false) = const0 := rfl
+theorem bitsOfFn3_true : bitsOfFn3 (fun _ => true) = const1 := rfl
 
-theorem tokenStep2_good {Q : Prop} {k : Cont2} (hk : Good2 a Q k) (x : Nat) :
-    Good2 a Q (tokenStep2 k x) := by
-  intro db id mode C F hdb hinv h
-  change Bool.rec (stepRead2 k db id C F x) (stepHint2 k db id C F x) mode = true at h
-  cases mode with
-  | false =>
-    change Bool.rec
-      (Bool.rec (k db id false (setBit C x) F) (k db id true C C) (Nat.beq x 0))
-      (k db (Nat.succ x) false C F) (Nat.beq id 0) = true at h
-    cases hi : Nat.beq id 0
-    · rw [hi] at h
-      cases hx : Nat.beq x 0
-      · rw [hx] at h
-        exact hk db id false _ F hdb (by simp) h
-      · rw [hx] at h
-        exact hk db id true C C hdb (fun _ hC => hC) h
-    · rw [hi] at h
-      exact hk db _ false C F hdb (by simp) h
-  | true =>
-    have hinv := hinv rfl
-    change Option.rec false (fun D => stepR2 k db id C F (Nat.xor D (Nat.land D F)))
-      (db.get x) = true at h
-    cases hg : db.get x with
-    | none => rw [hg] at h; exact absurd h (by simp)
-    | some D =>
-      rw [hg] at h
-      have hD : MaskSat a D := Trie.All.get hdb hg
-      change Bool.rec
-        (Bool.rec false (k db id true C (setBit F (neg (findBit (Nat.xor D (Nat.land D F))))))
-          (Nat.beq (Nat.xor D (Nat.land D F))
-            (Nat.shiftLeft 1 (findBit (Nat.xor D (Nat.land D F))))))
-        (Bool.rec (k (db.set 64 (Nat.sub id 1) (some C)) 0 false 0 0) true (Nat.beq C 0))
-        (Nat.beq (Nat.xor D (Nat.land D F)) 0) = true at h
-      cases hU : Nat.beq (Nat.xor D (Nat.land D F)) 0
-      · rw [hU] at h
-        cases hu : Nat.beq (Nat.xor D (Nat.land D F))
-            (Nat.shiftLeft 1 (findBit (Nat.xor D (Nat.land D F))))
-        · rw [hu] at h; exact absurd h (by simp)
-        · rw [hu] at h
-          refine hk db id true C _ hdb (fun _ hC => ?_) h
-          have hF := hinv hC
-          obtain ⟨w, hw, hwv⟩ := witness_U a hF hD
-          rw [Nat.eq_of_beq_eq_true hu, bit_pow, decide_eq_true_eq] at hw
-          intro l hl
-          rw [bit_setBit, Bool.or_eq_true, decide_eq_true_eq] at hl
-          rcases hl with hl | hl
-          · exact hF l hl
-          · rw [← hl, hw, litVal_neg, hwv]; rfl
-      · rw [hU] at h
-        have hCsat : MaskSat a C := by
-          apply Classical.byContradiction
-          intro hn
-          have hC : ∀ y, bit C y = true → litVal a y = false := by
-            intro y hy
-            cases hv : litVal a y
-            · rfl
-            · exact absurd ⟨y, hy, hv⟩ hn
-          obtain ⟨w, hw, _⟩ := witness_U a (hinv hC) hD
-          rw [Nat.eq_of_beq_eq_true hU, bit_zero] at hw
-          exact absurd hw (by simp)
-        cases hC0 : Nat.beq C 0
-        · rw [hC0] at h
-          exact hk _ _ false 0 0
-            (Trie.All.set 64 _ hdb (fun c hc => by cases hc; exact hCsat)) (by simp) h
-        · obtain ⟨w, hw, _⟩ := hCsat
-          rw [Nat.eq_of_beq_eq_true hC0, bit_zero] at hw
-          exact absurd hw (by simp)
+theorem and8_comm (a b : B8) : and8 a b = and8 b a := by
+  rcases a with ⟨_,_,_,_,_,_,_,_⟩; rcases b with ⟨_,_,_,_,_,_,_,_⟩; simp [and8, Bool.and_comm]
+theorem or8_comm (a b : B8) : or8 a b = or8 b a := by
+  rcases a with ⟨_,_,_,_,_,_,_,_⟩; rcases b with ⟨_,_,_,_,_,_,_,_⟩; simp [or8, Bool.or_comm]
+theorem and8_self (a : B8) : and8 a a = a := by rcases a with ⟨_,_,_,_,_,_,_,_⟩; simp [and8]
+theorem or8_self (a : B8) : or8 a a = a := by rcases a with ⟨_,_,_,_,_,_,_,_⟩; simp [or8]
+theorem and8_const0 (a : B8) : and8 const0 a = const0 := by rcases a with ⟨_,_,_,_,_,_,_,_⟩; simp [and8, const0]
+theorem and8_const1 (a : B8) : and8 const1 a = a := by rcases a with ⟨_,_,_,_,_,_,_,_⟩; simp [and8, const1]
+theorem and8_eq_const0 (a : B8) : and8 a const0 = const0 := by rcases a with ⟨_,_,_,_,_,_,_,_⟩; simp [and8, const0]
+theorem and8_eq_const1 (a : B8) : and8 a const1 = a := by rcases a with ⟨_,_,_,_,_,_,_,_⟩; simp [and8, const1]
+theorem or8_const0 (a : B8) : or8 const0 a = a := by rcases a with ⟨_,_,_,_,_,_,_,_⟩; simp [or8, const0]
+theorem or8_const1 (a : B8) : or8 const1 a = const1 := by rcases a with ⟨_,_,_,_,_,_,_,_⟩; simp [or8, const1]
+theorem or8_eq_const0 (a : B8) : or8 a const0 = a := by rcases a with ⟨_,_,_,_,_,_,_,_⟩; simp [or8, const0]
+theorem or8_eq_const1 (a : B8) : or8 a const1 = const1 := by rcases a with ⟨_,_,_,_,_,_,_,_⟩; simp [or8, const1]
 
-theorem runWord2_good {Q : Prop} (W M : Nat) {k : Cont2} (hk : Good2 a Q k) :
-    ∀ fuel w, Good2 a Q (runWord2 W M fuel w k)
-  | 0, _ => hk
-  | fuel + 1, w => by
-    change Good2 a Q (Bool.rec (tokenStep2 (runWord2 W M fuel (Nat.shiftRight w W) k)
-      (Nat.land w M)) k (Nat.beq w 1))
-    cases Nat.beq w 1
-    · exact tokenStep2_good a (runWord2_good W M hk fuel _) _
-    · exact hk
+theorem memAnyPair_of_ne {ws : List B8} {p : B8 → B8 → Bool}
+    (hsym : ∀ a b, p a b = p b a)
+    {a b : B8} (ha : a ∈ ws) (hb : b ∈ ws) (hne : a ≠ b) (hp : p a b = true) :
+    memAnyPair ws p = true := by
+  induction ws with
+  | nil => cases ha
+  | cons x xs ih =>
+    simp only [memAnyPair, Bool.or_eq_true, List.any_eq_true]
+    simp only [List.mem_cons] at ha hb
+    rcases ha with rfl | ha <;> rcases hb with rfl | hb
+    · exact absurd rfl hne
+    · exact Or.inl ⟨b, hb, hp⟩
+    · exact Or.inl ⟨a, ha, by rw [hsym]; exact hp⟩
+    · exact Or.inr (ih ha hb)
 
-theorem runW2_good {Q : Prop} {e : Cont2} (he : Good2 a Q e) (W : Nat) :
-    ∀ words : List Nat, Good2 a Q (runW2 e W words)
-  | [] => he
-  | w :: ws => by
-    have h := runWord2_good a W (Nat.sub (Nat.shiftLeft 1 W) 1) (runW2_good he W ws) fuelW w
-    exact h
+theorem mem_pairOutputs_of_ne {ws : List B8} {a b : B8}
+    (ha : a ∈ ws) (hb : b ∈ ws) (hne : a ≠ b) :
+    and8 a b ∈ pairOutputs ws ∧ or8 a b ∈ pairOutputs ws := by
+  induction ws with
+  | nil => cases ha
+  | cons x xs ih =>
+    simp only [pairOutputs, List.mem_append, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
+    simp only [List.mem_cons] at ha hb
+    rcases ha with rfl | ha <;> rcases hb with rfl | hb
+    · exact absurd rfl hne
+    · exact ⟨Or.inl ⟨b, hb, Or.inl rfl⟩, Or.inl ⟨b, hb, Or.inr rfl⟩⟩
+    · exact ⟨Or.inl ⟨a, ha, Or.inl (and8_comm a b)⟩, Or.inl ⟨a, ha, Or.inr (or8_comm a b)⟩⟩
+    · exact ⟨Or.inr (ih ha hb).1, Or.inr (ih ha hb).2⟩
 
-end Soundness
+theorem mem_pairOutputs_elim {ws : List B8} {y : B8} (h : y ∈ pairOutputs ws) :
+    ∃ a ∈ ws, ∃ b ∈ ws, y = and8 a b ∨ y = or8 a b := by
+  induction ws with
+  | nil => cases h
+  | cons x xs ih =>
+    simp only [pairOutputs, List.mem_append, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false] at h
+    rcases h with ⟨b, hb, rfl | rfl⟩ | h
+    · exact ⟨x, List.mem_cons_self, b, List.mem_cons_of_mem _ hb, Or.inl rfl⟩
+    · exact ⟨x, List.mem_cons_self, b, List.mem_cons_of_mem _ hb, Or.inr rfl⟩
+    · obtain ⟨a, ha, b, hb, heq⟩ := ih h
+      exact ⟨a, List.mem_cons_of_mem _ ha, b, List.mem_cons_of_mem _ hb, heq⟩
 
-theorem checkW2_sound (F : List (List Nat)) (fk : List Nat) (W : Nat) (words : List Nat)
-    (h : checkW2 F fk W words = true) : ¬ FormulaSat F := by
-  rintro ⟨a, ha⟩
-  exact runW2_good a (stop2_good a False) W words _ _ false 0 0
-    (loadF_all a F fk (t := .nil) trivial ha) (by simp) h
+theorem canReach8_succ : ∀ (s : ℕ) (ws : List B8) (t : B8),
+    canReach8 s ws t = true → canReach8 (s + 1) ws t = true
+  | 0, ws, t, h => by
+    simp only [canReach8, Bool.or_eq_true, List.contains_eq_mem, decide_eq_true_eq] at h
+    simp only [canReach8, canMake1, Bool.or_eq_true, List.contains_eq_mem, decide_eq_true_eq]
+    exact Or.inl (Or.inl h)
+  | 1, ws, t, h => by
+    simp only [canReach8, Bool.or_eq_true]; exact Or.inl h
+  | s + 2, ws, t, h => by
+    rw [canReach8] at h
+    rw [canReach8]
+    simp only [Bool.or_eq_true, Bool.and_eq_true, List.any_eq_true] at h ⊢
+    rcases h with h | ⟨y, hy, ⟨hc, hm⟩, hyr⟩
+    · exact Or.inl h
+    · exact Or.inr ⟨y, hy, ⟨hc, hm⟩, canReach8_succ (s + 1) (y :: ws) t hyr⟩
 
+theorem canReach8_step {s : ℕ} {ws : List B8} {y t : B8}
+    (hy : isConst8 y = true ∨ y ∈ ws ∨ y ∈ nextWords8 ws)
+    (h : canReach8 s (if isConst8 y || ws.contains y then ws else y :: ws) t = true) :
+    canReach8 (s + 1) ws t = true := by
+  split_ifs at h with hskip
+  · exact canReach8_succ s ws t h
+  · simp only [Bool.or_eq_true, not_or] at hskip
+    have hnotc : !(isConst8 y) = true := by
+      cases hc : isConst8 y; rfl; exact absurd hc hskip.1
+    have hnotm : !(ws.contains y) = true := by
+      cases hm : ws.contains y; rfl; exact absurd hm hskip.2
+    have hnotmem : y ∉ ws := by
+      intro hm; exact hskip.2 (by rw [List.contains_eq_mem]; exact decide_eq_true hm)
+    have hym : y ∈ nextWords8 ws := by
+      rcases hy with hc | hm | hn
+      · exact absurd hc hskip.1
+      · exact absurd hm hnotmem
+      · exact hn
+    cases s with
+    | zero =>
+      simp only [canReach8, Bool.or_eq_true, List.contains_eq_mem, decide_eq_true_eq, List.mem_cons] at h
+      simp only [canReach8, canMake1, Bool.or_eq_true, List.contains_eq_mem, decide_eq_true_eq, List.any_eq_true, beq_iff_eq]
+      rcases h with hc | rfl | hm
+      · exact Or.inl (Or.inl (Or.inl hc))
+      · simp only [nextWords8, List.mem_append, List.mem_map] at hym
+        rcases hym with ⟨a, ha, rfl⟩ | hp
+        · exact Or.inl (Or.inr ⟨a, ha, rfl⟩)
+        · obtain ⟨a, ha, b, hb, rfl | rfl⟩ := mem_pairOutputs_elim hp
+          · by_cases hab : a = b
+            · subst hab; rw [and8_self a]; exact Or.inl (Or.inl (Or.inr ha))
+            · exact Or.inr (memAnyPair_of_ne (fun u v => by rw [and8_comm u v, or8_comm u v]) ha hb hab (by simp))
+          · by_cases hab : a = b
+            · subst hab; rw [or8_self a]; exact Or.inl (Or.inl (Or.inr ha))
+            · exact Or.inr (memAnyPair_of_ne (fun u v => by rw [and8_comm u v, or8_comm u v]) ha hb hab (by simp))
+      · exact Or.inl (Or.inl (Or.inr hm))
+    | succ s' =>
+      rw [canReach8]
+      simp only [Bool.or_eq_true, Bool.and_eq_true, List.any_eq_true]
+      exact Or.inr ⟨y, hym, ⟨hnotc, hnotm⟩, h⟩
 
+theorem wireVec3_nil (k : ℕ) : isConst8 (wireVec3 [] k) = true ∨ wireVec3 [] k ∈ base8 := by
+  have h0 : wireVec3 [] 0 = var0 := rfl
+  have h1 : wireVec3 [] 1 = var1 := rfl
+  have h2 : wireVec3 [] 2 = var2 := rfl
+  match k with
+  | 0 => rw [h0]; right; simp [base8]
+  | 1 => rw [h1]; right; simp [base8]
+  | 2 => rw [h2]; right; simp [base8]
+  | k + 3 =>
+    have hge : wireVec3 [] (k + 3) = const0 := by
+      have : wireVec3 [] (k + 3) = bitsOfFn3 (fun _ => false) := by
+        unfold wireVec3
+        apply bitsOfFn3_congr
+        intro x
+        simp only [List.foldl_nil]
+        exact List.getD_eq_default _ _ (by simp)
+      rw [this, bitsOfFn3_false]
+    rw [hge]; left; rfl
 
-def F_2 : List (List Nat) := LinkN.enc2 3 3 (LinkN.rowFun 3 f_2) (List.range (2 ^ 3))
+theorem wireVec3_append_gate_step (pre : List Gate) (g : Gate) (ws : List B8)
+    (hpre : ∀ k, isConst8 (wireVec3 pre k) = true ∨ wireVec3 pre k ∈ ws)
+    (hg_op : g.op = .and ∨ g.op = .or ∨ g.op = .not)
+    (hg_len : g.inputs.length ≤ 2) :
+    let y := wireVec3 (pre ++ [g]) (3 + pre.length)
+    isConst8 y = true ∨ y ∈ ws ∨ y ∈ nextWords8 ws := by
+  dsimp only
+  have hval : wireVec3 (pre ++ [g]) (3 + pre.length) =
+      bitsOfFn3 (fun x => g.op.eval (g.inputs.map fun i =>
+        (pre.foldl (fun w g0 => w ++ [g0.op.eval (g0.inputs.map fun u => w.getD u false)]) (List.ofFn x)).getD i false)) := by
+    unfold wireVec3
+    apply bitsOfFn3_congr
+    intro x
+    have hlen : (pre.foldl (fun w g0 => w ++ [g0.op.eval (g0.inputs.map fun u => w.getD u false)])
+        (List.ofFn x)).length = 3 + pre.length := by
+      have := wires_length pre (List.ofFn x)
+      simpa [Circuit.wires] using this
+    simp only [List.foldl_append, List.foldl_cons, List.foldl_nil, list_getD_append_right, hlen]
+    simp
+  rw [hval]
+  cases hi : g.inputs with
+  | nil =>
+    rcases hg_op with hop | hop | hop <;> rw [hop]
+    · simp only [List.map_nil, GateOp.eval, List.all_nil, bitsOfFn3_true]; left; rfl
+    · simp only [List.map_nil, GateOp.eval, List.any_nil, bitsOfFn3_false]; left; rfl
+    · simp only [List.map_nil, GateOp.eval, List.headD_nil, Bool.not_false, bitsOfFn3_true]; left; rfl
+  | cons a rest =>
+    cases rest with
+    | nil =>
+      rcases hg_op with hop | hop | hop <;> rw [hop]
+      · simp only [List.map_cons, List.map_nil, GateOp.eval, List.all_cons, List.all_nil, id_eq, Bool.and_true]
+        rcases hpre a with hc | hm; exact Or.inl hc; exact Or.inr (Or.inl hm)
+      · simp only [List.map_cons, List.map_nil, GateOp.eval, List.any_cons, List.any_nil, id_eq, Bool.or_false]
+        rcases hpre a with hc | hm; exact Or.inl hc; exact Or.inr (Or.inl hm)
+      · simp only [List.map_cons, List.map_nil, GateOp.eval, List.headD_cons]
+        rw [bitsOfFn3_not]
+        change isConst8 (not8 (wireVec3 pre a)) = true ∨ not8 (wireVec3 pre a) ∈ ws ∨ not8 (wireVec3 pre a) ∈ nextWords8 ws
+        rcases hpre a with hc | hm
+        · simp only [isConst8, Bool.or_eq_true, beq_iff_eq] at hc
+          rcases hc with h0 | h1 <;> [rw [h0]; rw [h1]] <;> (left; rfl)
+        · right; right; simp only [nextWords8, List.mem_append, List.mem_map]; exact Or.inl ⟨_, hm, rfl⟩
+    | cons b rest2 =>
+      cases rest2 with
+      | nil =>
+        rcases hg_op with hop | hop | hop <;> rw [hop]
+        · simp only [List.map_cons, List.map_nil, GateOp.eval, List.all_cons, List.all_nil, id_eq, Bool.and_true]
+          rw [bitsOfFn3_and]
+          change isConst8 (and8 (wireVec3 pre a) (wireVec3 pre b)) = true ∨ and8 (wireVec3 pre a) (wireVec3 pre b) ∈ ws ∨ and8 (wireVec3 pre a) (wireVec3 pre b) ∈ nextWords8 ws
+          have hpa := hpre a; have hpb := hpre b
+          set ua := wireVec3 pre a; set ub := wireVec3 pre b
+          rcases hpa with hca | hma
+          · simp only [isConst8, Bool.or_eq_true, beq_iff_eq] at hca
+            rcases hca with h0 | h1
+            · rw [h0, and8_const0 ub]; left; rfl
+            · rw [h1, and8_const1 ub]; rcases hpb with hc | hm; exact Or.inl hc; exact Or.inr (Or.inl hm)
+          · rcases hpb with hcb | hmb
+            · simp only [isConst8, Bool.or_eq_true, beq_iff_eq] at hcb
+              rcases hcb with h0 | h1
+              · rw [h0, and8_eq_const0 ua]; left; rfl
+              · rw [h1, and8_eq_const1 ua]; exact Or.inr (Or.inl hma)
+            · by_cases hab : ua = ub
+              · rw [hab, and8_self ub]; exact Or.inr (Or.inl hmb)
+              · right; right; simp only [nextWords8, List.mem_append]
+                exact Or.inr (mem_pairOutputs_of_ne hma hmb hab).1
+        · simp only [List.map_cons, List.map_nil, GateOp.eval, List.any_cons, List.any_nil, id_eq, Bool.or_false]
+          rw [bitsOfFn3_or]
+          change isConst8 (or8 (wireVec3 pre a) (wireVec3 pre b)) = true ∨ or8 (wireVec3 pre a) (wireVec3 pre b) ∈ ws ∨ or8 (wireVec3 pre a) (wireVec3 pre b) ∈ nextWords8 ws
+          have hpa := hpre a; have hpb := hpre b
+          set ua := wireVec3 pre a; set ub := wireVec3 pre b
+          rcases hpa with hca | hma
+          · simp only [isConst8, Bool.or_eq_true, beq_iff_eq] at hca
+            rcases hca with h0 | h1
+            · rw [h0, or8_const0 ub]; rcases hpb with hc | hm; exact Or.inl hc; exact Or.inr (Or.inl hm)
+            · rw [h1, or8_const1 ub]; left; rfl
+          · rcases hpb with hcb | hmb
+            · simp only [isConst8, Bool.or_eq_true, beq_iff_eq] at hcb
+              rcases hcb with h0 | h1
+              · rw [h0, or8_eq_const0 ua]; exact Or.inr (Or.inl hma)
+              · rw [h1, or8_eq_const1 ua]; left; rfl
+            · by_cases hab : ua = ub
+              · rw [hab, or8_self ub]; exact Or.inr (Or.inl hmb)
+              · right; right; simp only [nextWords8, List.mem_append]
+                exact Or.inr (mem_pairOutputs_of_ne hma hmb hab).2
+        · simp only [List.map_cons, List.map_nil, GateOp.eval, List.headD_cons]
+          rw [bitsOfFn3_not]
+          change isConst8 (not8 (wireVec3 pre a)) = true ∨ not8 (wireVec3 pre a) ∈ ws ∨ not8 (wireVec3 pre a) ∈ nextWords8 ws
+          rcases hpre a with hc | hm
+          · simp only [isConst8, Bool.or_eq_true, beq_iff_eq] at hc
+            rcases hc with h0 | h1 <;> [rw [h0]; rw [h1]] <;> (left; rfl)
+          · right; right; simp only [nextWords8, List.mem_append, List.mem_map]; exact Or.inl ⟨_, hm, rfl⟩
+      | cons c rest3 =>
+        rw [hi] at hg_len; simp at hg_len
 
-def c_Kw_2 : List Nat := [
-0x1000000000000383700000068000000291c67000066000000281b00000000651ac20000640000c1000000270f0000000063194700000000000062184600000007c00061bf450000be000000bd0000000000000000000000bc36bb00000000ba00603500000000b9b8000000b700000000b600b55f00000000b4440000000000b300b24300000000420000b10000b0af000000000000000000000000000000000041ae000000000000adac00000000ab000000002600000000aa00a90000000000a85e0000a70000000000250000000034a6a50000000033000032000000000000001700000000a4000016000000a300005d000000a200000000240000a10000003100000000a000003000000000009f00230000000000000000009e9d9c009b9a00005c00995b0098000000009700000096005a0000009500000000009400000000009300929190000000000000000000008f00008e0000008d000000008c0000000000008b8a00008900002f888700000000000e000059008600000d0058850000008400150000008300820c57000000000022000014000000002100000013000081122e201f1e00800000000000000000002d000000562c000000007f000000000055545300000000400000000000003f00007e3e3d3c000000000000003b007d7c7b000000007a797852000051775000001100762b3a4f061d010205030804,
-0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f0ef00000000000000000000000000004e0000000000000000000000000000eeed000000ec00eb750000eae9e800000000e7000000000000000be6e5e4e3e200e1e000dfde00dd000000000000394d4c4b74737271dc0000000000706f6e00004adb496d100000da6cd9d8d70000d6d5d4d30000d22a0a09006b6ad100d0000000cf00000000ce000000cd000000cccb0000cac90000c8c7c600c56900c4c348]
+theorem wireVec3_append_gate_other (pre : List Gate) (g : Gate) (k : ℕ) (hne : k ≠ 3 + pre.length) :
+    wireVec3 (pre ++ [g]) k = wireVec3 pre k := by
+  unfold wireVec3
+  apply bitsOfFn3_congr
+  intro x
+  have hlen : (pre.foldl (fun w g0 => w ++ [g0.op.eval (g0.inputs.map fun u => w.getD u false)])
+      (List.ofFn x)).length = 3 + pre.length := by
+    have := wires_length pre (List.ofFn x)
+    simpa [Circuit.wires] using this
+  simp only [List.foldl_append, List.foldl_cons, List.foldl_nil, list_getD_append_right, hlen, hne, ite_false]
+  split_ifs with hlt
+  · rfl
+  · rw [List.getD_eq_default _ _ (by omega)]
 
-noncomputable def c_K_2 : List Nat := unpack 8 c_Kw_2
+theorem canReach8_of_gates (pre post : List Gate) (ws : List B8) (t : B8)
+    (hpre : ∀ k, isConst8 (wireVec3 pre k) = true ∨ wireVec3 pre k ∈ ws)
+    (hpost : ∀ g ∈ post, (g.op = .and ∨ g.op = .or ∨ g.op = .not) ∧ g.inputs.length ≤ 2)
+    (hout : ∃ k, wireVec3 (pre ++ post) k = t) :
+    canReach8 post.length ws t = true := by
+  induction post generalizing pre ws with
+  | nil =>
+    simp only [List.length_nil, List.append_nil, canReach8, Bool.or_eq_true, List.contains_eq_mem, decide_eq_true_eq] at hout ⊢
+    rcases hout with ⟨k, rfl⟩
+    exact hpre k
+  | cons g gs ih =>
+    have hg := hpost g List.mem_cons_self
+    have hgs : ∀ g0 ∈ gs, (g0.op = .and ∨ g0.op = .or ∨ g0.op = .not) ∧ g0.inputs.length ≤ 2 :=
+      fun g0 h0 => hpost g0 (List.mem_cons_of_mem _ h0)
+    set y := wireVec3 (pre ++ [g]) (3 + pre.length)
+    have hy := wireVec3_append_gate_step pre g ws hpre hg.1 hg.2
+    set ws' := if isConst8 y || ws.contains y then ws else y :: ws
+    have hpre' : ∀ k, isConst8 (wireVec3 (pre ++ [g]) k) = true ∨ wireVec3 (pre ++ [g]) k ∈ ws' := by
+      intro k
+      by_cases hk : k = 3 + pre.length
+      · subst hk
+        dsimp only [ws']
+        split_ifs with hskip
+        · simp only [Bool.or_eq_true, List.contains_eq_mem, decide_eq_true_eq] at hskip; exact hskip
+        · exact Or.inr List.mem_cons_self
+      · rw [wireVec3_append_gate_other pre g k hk]
+        rcases hpre k with hc | hm
+        · exact Or.inl hc
+        · right; dsimp only [ws']; split_ifs; exact hm; exact List.mem_cons_of_mem _ hm
+    have hout' : ∃ k, wireVec3 ((pre ++ [g]) ++ gs) k = t := by
+      simpa [List.append_assoc] using hout
+    have hrec := ih (pre ++ [g]) ws' hpre' hgs hout'
+    simpa [List.length_cons] using canReach8_step hy hrec
 
-def c_Sw_2 : List Nat := [
-0x11d04c12c4a2184e008eb000bf23c1f0781d2c8be30c0052243110011ac3d0f03b10422110c3210800024310ca8138051d0731c871218011ac77138660b422110c302c0e08c263140c0681509cc70341b058283202e0d8002fc8f07c1e074310dcc92100090c432a028200030205d140211183010c3f01c480d02b310320a804144251fc093bc660884430c230980c0681509cc70341b058283202e0d8310dcc92100f02c0e3142d000bf23c1f0781d0024310ca80a0a51dc1c0a48a224a400c080c8390b4002fc8f07c1e074491a84f0400090c0820c510107714400220868207f08024040030945102c0e314080c839010093b84d03c450bc420f807120350b0160a0c821068000c960c434a0a80a0a3138011ac541782b0d02c0d4071385b268592549726047120b02480060da2625a9635ad63daf645b14a4660046b3a4e839c0048926490a80a44e2f47f0e086001916c5292a4470e086138bc22047324011ac552e485198c714c522d48218cc501c4821c803b40a3c0840024332c8f0e086014742449023caf0046b0f43c0ecae001a30a02321c051d09d2709b00128ac04e138c2394e438ce23c0e62180052884350860012b1d0d3218002ac6b3488600027120002fc4803c8711cc93a874008b2190a1318262804e308da1b06b210a531400e8c86000bf120e0378f02184732474294022c86227cc409ca231c00e8d4521066210002fc4837cdd370f031c022c861278680a0a332000e8d43294cf29400740c9338a5001ce320cd29400730c7330a5001cb318ca29400720c5320a5001c7310c629400714681a0a5001c330cd83c000534c235cf0000cd2fcd63c00011cb2340f00030c294c3294691acc232c682fcd5314b2344d9324c731000f0cf0,
-0x1064c604c183101205c6831402018c32c828210070d8480380090808030011ac2e09c5a17c2b0d0151940c000bf028f00501931813060c4048171a0c70080630cb20a08401c361200e06c009098c0941517c5a1342e1940c08808084330a804024370440f0680d19c160d42c01c361200e320002fc0a3c014064c604c183101205c6831c02018c32c82821000908a306c030cc39044081a84f09010080002fc0a3c0840501931813060c4048171a002018c32c8281003a0024263c83068011ac2e1f8b7170643183f10c30188c40f8420bc611a002018c32c82821000908250381c0a48d2a8833045c2e096014741c0db218c622ca700c400e80d124040880c084460c0430fc011ac270ec26020070d8480e02e310251fc090dc1103c0b000bf0280630cf021056038c515c1a31c5806cc80024210c28014741cc721c486000284a0a709c0309424040a61d8041343b0c40b038c50301a31c0d06cc8080450bc420f8841a07f02469000a810cc901886094a3098011ac5417823098c50ac340542731c2c0d4160a0c8210002a04308c380bcb124c450803102c0e3140c068c70341b320790e0682100010cc901a094a4250ec302cc9411821310840004332529095870e06f0cc75070291b86d00182e08870dc03090101003a0107808825001896358f01888611868243100c5d140ab1ec006340661808214220046b154ba0542731c53148b608c2631402018b218022104310b8c321000908290d8011ac3d0f03b000a888c310447d1042218038014741304b12886000bf0501931813060c4048171a0022c84e0280630cf021000908a90b82e11c310dc84014741304b128860d8c9000bf1580e31457068c71601b32000328a910c4e11c2e0d8310dcc921005,
-0x10c800008010000000c0601c04000020042a0240080c002a40000400014040100802805000840247f0200a002080001c0246f0186e1b40000087028810280b001890045100406000830146331405002490282900000424090240000089020080000001c073b00b0140002406384f00280b000480142d0040b001820086c02800e0c00000bf01c0601402000c802c44004005200a23c01000cb01c1f0040031c0607801000c50141d0040030c020a833044040240f000bf028f021014064c604c183101205c680080630cb20a07c1e8ad0940c00242004b4164051d070218011ac2e09c9906c5b2ec1619c0d068c808cc002ca82301c0a48e2b04900c240400402437044220940803c21080002fc0a3c014]
+theorem size_ge_of_not_canReach8 (s : ℕ) (f : (Fin 3 → Bool) → Bool)
+    (hno : canReach8 s base8 (bitsOfFn3 f) = false) :
+    ∀ t : ℕ, HasCircuitSize 3 f t → s + 1 ≤ t := by
+  intro t ⟨C, hfan, hsz, hev⟩
+  by_contra hlt
+  have hle : C.gates.length ≤ s := by
+    have : C.gates.length ≤ t := hsz
+    omega
+  have hpost : ∀ g ∈ C.gates, (g.op = .and ∨ g.op = .or ∨ g.op = .not) ∧ g.inputs.length ≤ 2 := by
+    intro g hg
+    have h1 := hfan g hg
+    exact ⟨by simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using h1.1, h1.2⟩
+  have hout : ∃ k, wireVec3 ([] ++ C.gates) k = bitsOfFn3 f := by
+    refine ⟨C.output, ?_⟩
+    unfold wireVec3
+    apply bitsOfFn3_congr
+    intro x
+    simp only [List.nil_append]
+    exact hev x
+  have hreach := canReach8_of_gates [] C.gates base8 (bitsOfFn3 f)
+    wireVec3_nil hpost hout
+  have hup : ∀ d, canReach8 (C.gates.length + d) base8 (bitsOfFn3 f) = true := by
+    intro d
+    induction d with
+    | zero => simpa using hreach
+    | succ d ih => exact canReach8_succ _ _ _ ih
+  have hs := hup (s - C.gates.length)
+  rw [show C.gates.length + (s - C.gates.length) = s by omega] at hs
+  rw [hno] at hs
+  cases hs
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem unsat_2 : ¬ FormulaSat F_2 :=
-  checkW2_sound F_2 c_K_2 10 c_Sw_2 (by decide +kernel)
+end ExactN3
 
 theorem f_2_eq : (fun x : Fin 3 → Bool => f_1 (insertBit ⟨2, by omega⟩ true x)) = f_2 := by
   funext x
@@ -1180,8 +1386,10 @@ theorem f_1_eq : (fun x : Fin 4 → Bool => f_0 (insertBit ⟨2, by omega⟩ fal
   revert x
   decide +kernel
 
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
 theorem lower_2 : ∀ t : ℕ, HasCircuitSize 3 f_2 t → 4 ≤ t :=
-  LinkN.size_of_unsat2 3 3 f_2 (List.range (2 ^ 3)) (fun _ h => List.mem_range.1 h) unsat_2
+  size_ge_of_not_canReach8 3 f_2 (by decide +kernel)
 theorem lower_1 : ∀ t : ℕ, HasCircuitSize 4 f_1 t → 5 ≤ t := by
   exact size_ge_add_one_of_restrict f_1 ⟨2, by omega⟩ true
     ⟨(fun k : Fin 3 => (3 : ℕ).testBit k.val), by decide⟩
