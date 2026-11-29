@@ -1243,7 +1243,7 @@ set_option maxHeartbeats 1500000 in
 set_option maxRecDepth 2000 in
 theorem PEqualNP.Outside.L_lib_3101 :
 letI : ∀ P : Prop, Decidable P := Classical.propDecidable
-∀ q n m D : Nat, 2 ≤ q → 0 < m → 0 < D →
+  ∀ q n m D : Nat, 2 ≤ q → 0 < m → 0 < D →
   let Q := Fin q
   let V := Fin n
   let J := Fin m
