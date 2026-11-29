@@ -916,3 +916,4 @@ end PEqualNP.Outside.V_meta_71295__k8.Helpers
 theorem PEqualNP.Outside.V_meta_71295__k8 : PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => (14327742463 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) 8 ∧
   ∀ t : ℕ, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => (14327742463 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) t → 8 ≤ t :=
   ⟨PEqualNP.Outside.V_meta_71295__k8.Helpers.upperHalf, PEqualNP.Outside.V_meta_71295__k8.Helpers.lower_0⟩
+-- recheck after runner fault
