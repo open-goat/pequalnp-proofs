@@ -1098,6 +1098,17 @@ def node (f : Nat → List W → Bool) (d : Bool) (l m g e n z : Nat) (v : List 
     (Bool.rec (motive := fun _ => Bool) (go (pair (f1 h)) xs) (go (pair (f2 h)) xs) (Nat.ble (Nat.succ n) e)) (Nat.ble n e))
     (mkX d l (wst d l v) v))
   (mid f m g e (Nat.pred n) z v)
+def orbitKey (s : Nat) : Nat :=
+  bif Nat.beq (Nat.land s (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0xa1140) 64) 0x0) 64) 0x400) 64) 0x40000000000000) 64) 0x0) 64) 0x0) 64) 0x7e54000000004480)) 0 then ((((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x18001) 64) 0x8000000000000000) 64) 0x170000f000110014) 64) 0x4c000000000000) 64) 0xc000) 64) 0x2c0000000001300) 64) 0x150000070000000) 64) 0x6000038000a000) 64) 0x2407010000000) 64) 0x1000000000054000) 64) 0x48000) 64) 0xa000000b020001c) 64) 0x4940) 64) 0x900000) 64) 0x0) 64) 0x3400020000180000) 64) 0x530000002010) 64) 0x2c000400d0000) 64) 0x102c0a1800000000) >>> (5 * (s % 234))) &&& 31)) else s
+
+def isAfter (v : List W) (s : Nat) : Bool := v.all (fun w => !Nat.beq w.r 0 || Nat.ble (orbitKey w.s) (orbitKey s))
+def orderedMid (f : Nat → List W → Bool) (m g e n z : Nat) (v : List W) (a c : W) (da dc s x y : Nat) : Bool :=
+  (Bool.rec (motive := fun _ => Bool) (false) ((st (Nat.sub (Nat.add z (Nat.land a.c c.c)) (Nat.lor x y)) (fun z => kids (child f g) e n z a.c c.c a.s c.s (Nat.beq da 0) (Nat.beq dc 0) (fun h => bif isAfter v s then put m s x y v h else false)))) (Nat.beq (Nat.land (Nat.sub (Nat.add z (Nat.land a.c c.c)) (Nat.lor x y)) g) g))
+def orderedNode (f : Nat → List W → Bool) (d : Bool) (l m g e n z : Nat) (v : List W) (go : (X → X → Bool) → List X → Bool) : Bool :=
+  (fun h => (fun xs => Bool.rec (motive := fun _ => Bool) (go (pair (f0 h)) xs)
+    (Bool.rec (motive := fun _ => Bool) (go (pair (f1 h)) xs) (go (pair (f2 h)) xs) (Nat.ble (Nat.succ n) e)) (Nat.ble n e))
+    (mkX d l (wst d l v) v))
+  (orderedMid f m g e (Nat.pred n) z v)
 def prd (t : Nat) (h : Nat → Bool) : Bool := Nat.rec (motive := fun _ => Bool) false (fun s _ => h s) t
 def cv (d : Bool) (l : Nat) (v : List W) (b : Bool) : Bool :=
   Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false b (Nat.beq (cov d l v) l)) b d
@@ -1121,7 +1132,7 @@ def look1 (l m g K : Nat) (fuel : Nat) : Nat → Nat → Nat → List W → Bool
   Nat.rec (motive := fun _ => Nat → Nat → Nat → List W → Bool) (fun _ _ _ _ => true)
     (fun _ ih k t z v => Bool.rec (motive := fun _ => Bool) (tst (pos t) l (Nat.sub (Nat.succ k) t) v (fun y =>
       Bool.rec (motive := fun _ => Bool) (mv (look l m g K) l m g k t z v y) true
-        (node (ih (Nat.sub k 1) t) (pos t) l m g (Nat.sub (Nat.sub k t) y) v.length z v pairsS))) true (Nat.ble v.length 1)) fuel
+        (orderedNode (ih (Nat.sub k 1) t) (pos t) l m g (Nat.sub (Nat.sub k t) y) v.length z v pairsS))) true (Nat.ble v.length 1)) fuel
 end core
 lemma bR (c e t : Bool) : (Bool.rec (motive := fun _ => Bool) e t c : Bool) = bif c then t else e := by cases c <;> rfl
 lemma st_eq (n : ℕ) (f : ℕ → Bool) : st n f = f n := by cases n <;> rfl
@@ -1754,6 +1765,10 @@ lemma node_eq (f : ℕ → List W → Bool) (d : Bool) (l m g e n z : ℕ) (v : 
     node f d l m g e n z v go = go (pair (modeF n e (mid f m g e (Nat.pred n) z v))) (v.map (mkx d l (wst d l v))) := by
   rw [← mkX_eq]; unfold node modeF
   cases Nat.ble n e <;> cases Nat.ble (Nat.succ n) e <;> rfl
+lemma orderedNode_eq (f : ℕ → List W → Bool) (d : Bool) (l m g e n z : ℕ) (v : List W) (go : (X → X → Bool) → List X → Bool) :
+    orderedNode f d l m g e n z v go = go (pair (modeF n e (orderedMid f m g e (Nat.pred n) z v))) (v.map (mkx d l (wst d l v))) := by
+  rw [← mkX_eq]; unfold orderedNode modeF
+  cases Nat.ble n e <;> cases Nat.ble (Nat.succ n) e <;> rfl
 lemma modeF_false {n e : ℕ} {h : W → W → ℕ → ℕ → ℕ → ℕ → ℕ → Bool} {a c : W} {da dc : ℕ} {s x y : ℕ}
     (hf : modeF n e h a c da dc s x y = false) (h0 : ¬ n ≤ e → da = 0 ∧ dc = 0) (h1 : ¬ n + 1 ≤ e → da = 0 ∨ dc = 0) :
     h a c da dc s x y = false := by
@@ -1790,6 +1805,21 @@ lemma put_eq {m : ℕ} {o : W} {v : List W} (ho : Nat.lor o.a o.b = o.c) (hr : o
   have hb1 : Nat.beq o.s m = false := Bool.eq_false_iff.2 fun h => h1 (Nat.eq_of_beq_eq_true h)
   simp only [put, st_eq, hb0, hb1, ho]
   rw [← hr]
+lemma orderedPairFalse {n e m g z : ℕ} {v : List W} {f : ℕ → List W → Bool}
+    {d : Bool} {l o : ℕ} {a c : W} {d' : Bool}
+    (h : pair (modeF n e (orderedMid f m g e (Nat.pred n) z v)) (mkx d l o a) (mkx d l o c) = false)
+    (ho : isAfter v (op d' a.s c.s) = true) :
+    modeF n e (mid f m g e (Nat.pred n) z v) a c (dfc d d' l o a c) (dfc d d' l o c a)
+      (opW d' a c).s (opW d' a c).a (opW d' a c).b = false := by
+  have hp := pair_false h d'
+  have hmid : ∀ da dc : ℕ, orderedMid f m g e (Nat.pred n) z v a c da dc (opW d' a c).s (opW d' a c).a (opW d' a c).b =
+      mid f m g e (Nat.pred n) z v a c da dc (opW d' a c).s (opW d' a c).a (opW d' a c).b := by
+    intro da dc
+    have hso : isAfter v (opW d' a c).s = true := by rw [opW_s]; exact ho
+    simp only [orderedMid, mid, hso, Bool.cond_true]
+  unfold modeF at hp ⊢
+  cases h0 : Nat.ble n e <;> cases h1 : Nat.ble (Nat.succ n) e <;>
+    simp only [h0, h1, Bool.cond_false, Bool.cond_true, f0, f1, f2, hmid] at hp ⊢ <;> exact hp
 lemma mid_false {f : ℕ → List W → Bool} {m g e n z : ℕ} {v : List W} {a c : W} {da dc : ℕ} {d' : Bool}
     (h : mid f m g e n z v a c da dc (opW d' a c).s (opW d' a c).a (opW d' a c).b = false)
     (hg : Nat.beq (Nat.land (z + (a.c &&& c.c) - (opW d' a c).c) g) g = true) :
@@ -2282,10 +2312,12 @@ end sound
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
-lemma gate_sound {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {a c : W} {d' : Bool}
+lemma gateDirection {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {a c : W} {d' : Bool}
     (hs : StOk P T l (k + 1) z v S) (hm : Min R m T (k' + 1) t S) (hk : k' ≤ k) (hd : d = pos' t) (hn : n = v.length)
     (hSe : S'.card ≤ e) (hb : Bi R d' a.s c.s S S') (hl : Live R m T k' t S') (ha : a ∈ v) (hc : c ∈ v)
-    (hp : pair (modeF n e (mid f m g e (Nat.pred n) z v)) (mkx d l (wst d l v) a) (mkx d l (wst d l v) c) = false) :
+    (hp : modeF n e (mid f m g e (Nat.pred n) z v) a c
+       (dfc d d' l (wst d l v) a c) (dfc d d' l (wst d l v) c a)
+       (opW d' a c).s (opW d' a c).a (opW d' a c).b = false) :
     ∃ z' r, f z' r = false ∧ StOk P T l k z' r S' ∧ ∀ w ∈ r, w = opW d' a c ∨ w ∈ v := by
   subst hd hn
   have hmin := hb.min hl hm.2
@@ -2297,7 +2329,6 @@ lemma gate_sound {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {
   have ho1 : (opW d' a c).s ≠ m := fun e => hfr (by rw [← opW_s, e]; simp [C])
   obtain ⟨r0, hr0, hins⟩ := ins_spec (opW d' a c) v hosS
   obtain ⟨s1, s2, s3, s4⟩ := shape_all hosS hr0 hs.rep.1 ha hc hb.1
-  have hp := pair_false hp d'
   generalize hoa : dfc (pos' t) d' l (wst (pos' t) l v) a c = da at hp
   generalize hoc : dfc (pos' t) d' l (wst (pos' t) l v) c a = dc at hp
   have filt : ∀ {x y : W}, (∀ i, (Nat.land (sp (pos' t) l x.s) (wst (pos' t) l v)).testBit i = true → bif d' then y.s.testBit (NN + i) = false else y.s.testBit i = true) →
@@ -2360,6 +2391,12 @@ lemma gate_sound {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {
     have hlen := s1.len; simp only [Bool.cond_false] at hlen
     have hmid := mid_false (modeF_false hp (fun h => ⟨fa q1, fc q2⟩) (fun h => Or.inl (fa q1))) hguard
     exact fin (fun h => by rw [hput, rm_eq]) (by simpa using c3) c4 ((kids_false hmid).1 (b0 (fa q1)) (b0 (fc q2)))
+lemma gate_sound {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {a c : W} {d' : Bool}
+    (hs : StOk P T l (k + 1) z v S) (hm : Min R m T (k' + 1) t S) (hk : k' ≤ k) (hd : d = pos' t) (hn : n = v.length)
+    (hSe : S'.card ≤ e) (hb : Bi R d' a.s c.s S S') (hl : Live R m T k' t S') (ha : a ∈ v) (hc : c ∈ v)
+    (hp : pair (modeF n e (mid f m g e (Nat.pred n) z v)) (mkx d l (wst d l v) a) (mkx d l (wst d l v) c) = false) :
+    ∃ z' r, f z' r = false ∧ StOk P T l k z' r S' ∧ ∀ w ∈ r, w = opW d' a c ∨ w ∈ v :=
+  gateDirection X hs hm hk hd hn hSe hb hl ha hc (pair_false hp d')
 end sound
 def notW (m : ℕ) (a : W) : W := ⟨a.s ^^^ m, a.b, a.a, a.c, 0⟩
 section sound
@@ -2693,6 +2730,22 @@ lemma node_bi {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v :
     exact ⟨z', r, h1, h2, fun w hw => (h3 w hw).imp (fun e => ⟨by rw [e, opW_s], by rw [e, opW_r]⟩) id⟩
   · obtain ⟨z', r, h1, h2, h3⟩ := gate_sound X hs hm hk hd hn hSe hb.symm hl hc ha h
     exact ⟨z', r, h1, h2, fun w hw => (h3 w hw).imp (fun e => ⟨by rw [e, opW_s, op_comm], by rw [e, opW_r]⟩) id⟩
+lemma orderedNode_bi {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {x y : ℕ} {d' : Bool}
+    {go : (L_meta_53008.X → L_meta_53008.X → Bool) → List L_meta_53008.X → Bool}
+    (hs : StOk P T l (k + 1) z v S) (hm : Min R m T (k' + 1) t S) (hk : k' ≤ k) (hd : d = pos' t) (hn : n = v.length)
+    (hSe : S'.card ≤ e) (hb : Bi R d' x y S S') (hl : Live R m T k' t S')
+    (ho : isAfter v (op d' x y) = true)
+    (hgo : ∀ h xs, go h xs = false → ∀ a c : W, a ∈ v → c ∈ v → a.s = x → c.s = y → xs = v.map (mkx d l (wst d l v)) →
+      h (mkx d l (wst d l v) a) (mkx d l (wst d l v) c) = false ∨ h (mkx d l (wst d l v) c) (mkx d l (wst d l v) a) = false)
+    (hp : orderedNode f d l m g e n z v go = false) : ∃ z' r, f z' r = false ∧ StOk P T l k z' r S' ∧ ∀ w ∈ r, (w.s = op d' x y ∧ w.r = 0) ∨ w ∈ v := by
+  rw [orderedNode_eq] at hp
+  obtain ⟨a, ha, rfl⟩ := hs.rep.mem.1 hb.sub.1
+  obtain ⟨c, hc, rfl⟩ := hs.rep.mem.1 hb.sub.2.1
+  rcases hgo _ _ hp a c ha hc rfl rfl rfl with h | h
+  · obtain ⟨z', r, h1, h2, h3⟩ := gateDirection X hs hm hk hd hn hSe hb hl ha hc (orderedPairFalse h ho)
+    exact ⟨z', r, h1, h2, fun w hw => (h3 w hw).imp (fun e => ⟨by rw [e, opW_s], by rw [e, opW_r]⟩) id⟩
+  · obtain ⟨z', r, h1, h2, h3⟩ := gateDirection X hs hm hk hd hn hSe hb.symm hl hc ha (orderedPairFalse h (by rwa [op_comm d' c.s a.s]))
+    exact ⟨z', r, h1, h2, fun w hw => (h3 w hw).imp (fun e => ⟨by rw [e, opW_s, op_comm], by rw [e, opW_r]⟩) id⟩
 lemma mv_sound (hR : RR R) {F : ℕ → ℕ → ℕ → List W → Bool}
     (hF : ∀ (k t z : ℕ) (v : List W) (S : Finset ℕ), F k t z v = false → StOk P T l k z v S → Cod R v → ∀ k' ≤ k, ¬ Min R m T k' t S)
     {k t z y : ℕ} {v : List W} {S : Finset ℕ} (hs : StOk P T l k z v S) (hcod : Cod R v) (hlen : 2 ≤ v.length)
@@ -2912,46 +2965,183 @@ lemma Min.Z {m T k t : ℕ} {S : Finset ℕ} (h : Min R m T k t S) : Min Z0 m T 
 lemma NK.toR {m T k t : ℕ} {S : Finset ℕ} (h : NK Z0 m T k t S) : NK R m T k t S :=
   ⟨fun d a b S1 k0 e hb hl => h.1 d a b S1 k0 e (hb.rel fun d a b _ => al0 d a b) (hl.rel fun d a b _ => al0 d a b),
     fun a S1 k0 t0 e e' hu hl => h.2 a S1 k0 t0 e e' hu (hl.rel fun d a b _ => al0 d a b)⟩
+-- Independent gates on primary inputs can be checked in increasing output order.
+inductive PrimarySchedule (R : ℕ → ℕ) (m T t : ℕ) : ℕ → Finset ℕ → List ℕ → Prop
+  | done {k S} : Live R m T k t S → PrimarySchedule R m T t k S []
+  | next {k a b d S S' xs} : R a ≠ 0 → R b ≠ 0 → R (op d a b) = 0 →
+      op d a b ∉ S → Bi Z0 d a b S S' → PrimarySchedule R m T t k S' xs →
+      PrimarySchedule R m T t (k+1) S (op d a b :: xs)
+
+lemma PrimarySchedule.live {R : ℕ → ℕ} {m T t k : ℕ} {S : Finset ℕ} {xs : List ℕ}
+    (h : PrimarySchedule R m T t k S xs) : Live Z0 m T k t S := by
+  induction h with
+  | done h => exact h.rel fun d a b _ => al0 d a b
+  | next ha hb ho hf step sched ih => exact step.live ih
+
+lemma schedule_exists {R : ℕ → ℕ} {m T t k : ℕ} {S : Finset ℕ}
+    (hR : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R d a b)
+    (hl : Live Z0 m T k t S)
+    (hmW : ∀ q < k, ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) :
+    ∃ xs, PrimarySchedule R m T t k S xs := by
+  induction k generalizing S with
+  | zero =>
+    rcases front hR hl hmW with h | ⟨n, _, _, _, _, eqn, _⟩
+    · exact ⟨[], .done h⟩
+    · omega
+  | succ k ih =>
+    rcases front hR hl hmW with h | ⟨n, d, a, b, S1, en, ha, hc, hb, hl1⟩
+    · exact ⟨[], .done h⟩
+    have hn : n = k := by omega
+    subst n
+    have fres : op d a b ∉ C m ({x | R x ≠ 0} ∪ (S : Set ℕ)) := by
+      intro hout
+      apply hmW k (by omega)
+      refine hl1.sol.mono le_rfl ?_
+      intro x hx
+      have hx' := hb.sub.2.2 hx
+      simp only [Finset.mem_insert] at hx'
+      rcases hx' with rfl | hx'
+      · exact hout
+      · exact Or.inl (Or.inr hx')
+    have unmarked : R (op d a b) = 0 := by
+      by_contra h; exact fres (Or.inl (Or.inl h))
+    have fresh : op d a b ∉ S := fun h => fres (Or.inl (Or.inr h))
+    obtain ⟨xs, tail⟩ := ih hl1 (by
+      intro q hq hs'
+      refine hmW (q + 1) (by omega) (.bi (d := d) (a := a) (b := b) (Or.inl (Or.inr hb.sub.1))
+        (Or.inl (Or.inr hb.sub.2.1)) (al0 _ _ _) (hs'.mono le_rfl ?_))
+      rintro x ((hx | hx) | hx)
+      · exact Or.inr (Or.inl (Or.inl hx))
+      · have hx' := hb.sub.2.2 hx
+        simp only [Finset.mem_insert] at hx'
+        rcases hx' with rfl | hx'
+        · exact Or.inl rfl
+        · exact Or.inr (Or.inl (Or.inr hx'))
+      · exact Or.inr (Or.inr hx))
+    exact ⟨_, .next ha hc unmarked fresh hb tail⟩
+
+lemma swapPrimary {R : ℕ → ℕ} {d e : Bool} {a b x y : ℕ} {S V U : Finset ℕ}
+    (ha : R a ≠ 0) (hb : R b ≠ 0) (hx : R x ≠ 0) (hy : R y ≠ 0)
+    (ho : R (op d a b) = 0) (hp : R (op e x y) = 0)
+    (fo : op d a b ∉ S) (fp : op e x y ∉ V)
+    (first : Bi Z0 d a b S V) (second : Bi Z0 e x y V U) :
+    ∃ W, op e x y ∉ S ∧ op d a b ∉ W ∧ Bi Z0 e x y S W ∧ Bi Z0 d a b W U := by
+  obtain ⟨hab, A, rfl, rfl, al1⟩ := first
+  obtain ⟨hxy, B, eqAB, rfl, al2⟩ := second
+  let o := op d a b
+  let p := op e x y
+  change o ∉ insert a (insert b A) at fo
+  change p ∉ insert o A at fp
+  change insert o A = insert x (insert y B) at eqAB
+  have nox : o ≠ x := fun h => hx (h ▸ ho)
+  have noy : o ≠ y := fun h => hy (h ▸ ho)
+  have npa : p ≠ a := fun h => ha (h ▸ hp)
+  have npb : p ≠ b := fun h => hb (h ▸ hp)
+  have splits : ∀ z, (z = o ∨ z ∈ A) ↔ (z = x ∨ z = y ∨ z ∈ B) := by
+    intro z
+    simpa only [Finset.mem_insert] using Finset.ext_iff.mp eqAB z
+  simp only [Finset.mem_insert, not_or] at fo fp
+  have oB : o ∈ B := ((splits o).mp (Or.inl rfl)).resolve_left nox |>.resolve_left noy
+  let D := B.erase o
+  have Aeq : A = insert x (insert y D) := by
+    ext z
+    simp only [D, Finset.mem_insert, Finset.mem_erase]
+    by_cases h : z = o
+    · subst z
+      simp [fo.2.2, nox, noy]
+    · simpa [h] using splits z
+  refine ⟨insert a (insert b (insert p D)), ?_, ?_, ?_, ?_⟩
+  · simpa only [Finset.mem_insert, not_or] using And.intro npa (And.intro npb fp.2)
+  · change o ∉ insert a (insert b (insert p D))
+    simp [D, fo.1, fo.2.1, Ne.symm fp.1]
+  · refine ⟨hxy, insert a (insert b D), ?_, ?_, al2⟩
+    · rw [Aeq]
+      ext z
+      simp only [Finset.mem_insert]
+      tauto
+    · ext z
+      simp only [Finset.mem_insert]
+      tauto
+  · refine ⟨hab, insert p D, rfl, ?_, al1⟩
+    change insert p B = insert o (insert p (B.erase o))
+    rw [Finset.insert_comm o p, Finset.insert_erase oB]
+
+lemma PrimarySchedule.permute {R : ℕ → ℕ} {m T t k : ℕ} {S : Finset ℕ} {xs ys : List ℕ}
+    (h : PrimarySchedule R m T t k S xs) (p : xs.Perm ys) :
+    PrimarySchedule R m T t k S ys := by
+  induction p generalizing k S with
+  | nil => exact h
+  | cons a _ ih =>
+    cases h with
+    | next ha hb ho fo st tail => exact .next ha hb ho fo st (ih tail)
+  | swap a b xs =>
+    cases h with
+    | next ha hb ho fo st tail =>
+      cases tail with
+      | next hx hy hp fp st2 tail2 =>
+        obtain ⟨W, fw, fw', st', st2'⟩ := swapPrimary ha hb hx hy ho hp fo fp st st2
+        exact .next hx hy hp fw st' (.next ha hb ho fw' st2' tail2)
+  | trans _ _ ih1 ih2 => exact ih2 (ih1 h)
+
+lemma orderedSchedule {R : ℕ → ℕ} {m T t k : ℕ} {S : Finset ℕ}
+    (hR : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R d a b)
+    (hl : Live Z0 m T k t S)
+    (hmW : ∀ q < k, ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) :
+    ∃ xs, PrimarySchedule R m T t k S xs ∧ xs.Pairwise (fun x y => orbitKey x ≤ orbitKey y) := by
+  letI : Std.Total (fun a b : Nat => orbitKey a ≤ orbitKey b) := ⟨fun a b => Nat.le_total _ _⟩
+  letI : IsTrans Nat (fun a b : Nat => orbitKey a ≤ orbitKey b) := ⟨fun _ _ _ => Nat.le_trans⟩
+  obtain ⟨xs,h⟩ := schedule_exists hR hl hmW
+  exact ⟨_, h.permute (List.mergeSort_perm xs (fun a b => decide (orbitKey a ≤ orbitKey b))).symm,
+    List.pairwise_mergeSort' (fun x y : Nat => orbitKey x ≤ orbitKey y) xs⟩
+
+
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
 lemma one_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R d a b) {K : ℕ} {f : ℕ → ℕ → ℕ → List W → Bool}
     (hF : ∀ (k t z : ℕ) (v : List W) (S : Finset ℕ), f k t z v = false → StOk P T l k z v S → (∀ w ∈ v, w.r = R w.s) →
-      ∀ k' ≤ k, Live Z0 m T k' t S → (∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) → False)
+      ∀ k' ≤ k, ∀ (xs : List ℕ), PrimarySchedule R m T t k' S xs → xs.Pairwise (fun a b => orbitKey a ≤ orbitKey b) → (∀ w ∈ v, w.r = 0 → ∀ s ∈ xs, orbitKey w.s ≤ orbitKey s) → (∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) → False)
     {k t z y : ℕ} {v : List W} {S : Finset ℕ} (hs : StOk P T l k z v S) (hcod : ∀ w ∈ v, w.r = R w.s) (hlen : 2 ≤ v.length)
-    {k' : ℕ} (hk : k' ≤ k) (hl : Live Z0 m T k' t S) (hmW : ∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ))))
+    {k' : ℕ} (hk : k' ≤ k) (xs : List ℕ) (sched : PrimarySchedule R m T t k' S xs) (sorted : xs.Pairwise (fun a b => orbitKey a ≤ orbitKey b))
+    (older : ∀ w ∈ v, w.r = 0 → ∀ s ∈ xs, orbitKey w.s ≤ orbitKey s) (hmW : ∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ))))
     (hy : y = 0 ∨ (y = 1 ∧ v.length + t = k ∧ NK Z0 m T k' t S))
     (h2 : mv (look l m g K) l m g k t z v y = false)
     (h1 : ∀ a ∈ v, ∀ c ∈ v, a.s ≠ c.s → a.r ≠ 0 → c.r ≠ 0 → ∃ go : (L_meta_53008.X → L_meta_53008.X → Bool) → List L_meta_53008.X → Bool,
-      node (f (k - 1) t) (pos' t) l m g (k - t - y) v.length z v go = false ∧
+      orderedNode (f (k - 1) t) (pos' t) l m g (k - t - y) v.length z v go = false ∧
       ∀ h, go h (v.map (mkx (pos' t) l (wst (pos' t) l v))) = false →
         h (mkx (pos' t) l (wst (pos' t) l v) a) (mkx (pos' t) l (wst (pos' t) l v) c) = false ∨
         h (mkx (pos' t) l (wst (pos' t) l v) c) (mkx (pos' t) l (wst (pos' t) l v) a) = false) : False := by
+  have hl := sched.live
   have hmin : Min Z0 m T k' t S := ⟨hl, fun q hq hs => hmW q hq (hs.mono le_rfl (C_mono Set.subset_union_right))⟩
   have hcard := hs.rep.card
-  rcases front hR2 hl hmW with hlR | ⟨k0, d, a, b, S1, rfl, ha, hb', hb, hl1⟩
+  rcases sched with ⟨hlR⟩ | @⟨k0, a, b, d, _, S1, rest, ha, hb', hfr, _, hb, tailSch⟩
   · exact mv_sound X hR (look_sound X hR K) hs (fun w hw => Or.inr (hcod w hw)) hlen h2 k' hk ⟨hlR, hmin.2⟩ (hy.imp id fun ⟨q1, q2, q3⟩ => ⟨q1, q2, q3.toR⟩)
-  · obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  · have hl1 := tailSch.live
+    obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
     obtain ⟨wa, hwa, rfl⟩ := hs.rep.mem.1 hb.sub.1
     obtain ⟨wb, hwb, rfl⟩ := hs.rep.mem.1 hb.sub.2.1
     obtain ⟨go, hg1, hg2⟩ := h1 wa hwa wb hwb hb.1 (by rw [hcod wa hwa]; exact ha) (by rw [hcod wb hwb]; exact hb')
-    obtain ⟨z', r, hf, hst, hmem⟩ := node_bi X hs hmin (by omega) rfl rfl (NK.sizeB hcard hmin hk hb hl1 hy) hb hl1 (fun h xs hp a c ha hc hax hcy hxs => by
+    have hafter : isAfter v (op d wa.s wb.s) = true := by
+      apply List.all_eq_true.mpr
+      intro w hw
+      by_cases hr : w.r = 0
+      · simp only [hr, Nat.beq_refl, Bool.not_true, Bool.false_or]
+        exact Nat.ble_eq_true_of_le (older w hw hr _ (List.mem_cons_self))
+      · have hn : Nat.beq w.r 0 = false := Bool.eq_false_iff.2 (fun he => hr (Nat.eq_of_beq_eq_true he))
+        simp [hn]
+    obtain ⟨z', r, hf, hst, hmem⟩ := orderedNode_bi X hs hmin (by omega) rfl rfl (NK.sizeB hcard hmin hk hb hl1 hy) hb hl1 hafter (fun h xs hp a c ha hc hax hcy hxs => by
       subst hxs
       rw [hs.rep.inj ha hwa hax, hs.rep.inj hc hwb hcy]
       exact hg2 h hp) hg1
-    have hfr : R (op d wa.s wb.s) = 0 := by
-      by_contra hne
-      refine hmW k0 (by omega) (hl1.sol.mono le_rfl fun x hx => ?_)
-      have hx' := hb.sub.2.2 hx
-      simp only [Finset.mem_insert] at hx'
-      rcases hx' with rfl | hx'
-      · exact Or.inl (Or.inl hne)
-      · exact Or.inl (Or.inr hx')
-    refine hF _ _ _ _ _ hf hst ?_ k0 (by simpa using hk) hl1 ?_
+    refine hF _ _ _ _ _ hf hst ?_ k0 (by simpa using hk) rest tailSch (List.pairwise_cons.mp sorted).2 ?_ ?_
     · intro w hw
       rcases hmem w hw with ⟨e1, e2⟩ | h
       · rw [e1, e2, hfr]
       · exact hcod w h
+    · intro w hw hr s hs'
+      rcases hmem w hw with ⟨e1, _⟩ | h
+      · rw [e1]; exact (List.pairwise_cons.mp sorted).1 s hs'
+      · exact older w h hr s (List.mem_cons_of_mem _ hs')
     · intro q hq hs'
       refine hmW (q + 1) (by omega) (.bi (d := d) (a := wa.s) (b := wb.s) (Or.inl (Or.inr hb.sub.1)) (Or.inl (Or.inr hb.sub.2.1)) (al0 _ _ _) (hs'.mono le_rfl ?_))
       rintro x ((hx | hx) | hx)
@@ -2967,14 +3157,14 @@ lemma or_false' {a b : Bool} (h : (Bool.rec (motive := fun _ => Bool) b true a :
   cases a <;> simp_all
 theorem look1_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R d a b) {K : ℕ} : ∀ (fuel k t z : ℕ) (v : List W) (S : Finset ℕ),
     look1 l m g K fuel k t z v = false → StOk P T l k z v S → (∀ w ∈ v, w.r = R w.s) →
-      ∀ k' ≤ k, Live Z0 m T k' t S → (∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) → False := by
+      ∀ k' ≤ k, ∀ (xs : List ℕ), PrimarySchedule R m T t k' S xs → xs.Pairwise (fun a b => orbitKey a ≤ orbitKey b) → (∀ w ∈ v, w.r = 0 → ∀ s ∈ xs, orbitKey w.s ≤ orbitKey s) → (∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) → False := by
   intro fuel
   induction fuel with
   | zero => intro k t z v S h; simp [look1] at h
   | succ fuel ih =>
-    intro k t z v S h hs hcod k' hk hl hmW
+    intro k t z v S h hs hcod k' hk xs sched sorted older hmW
     change (Bool.rec (motive := fun _ => Bool) (tst (pos t) l (k + 1 - t) v (fun y => Bool.rec (motive := fun _ => Bool) (mv (look l m g K) l m g k t z v y) true
-        (node (look1 l m g K fuel (k - 1) t) (pos t) l m g (k - t - y) v.length z v pairsS))) true (Nat.ble v.length 1) : Bool) = false at h
+        (orderedNode (look1 l m g K fuel (k - 1) t) (pos t) l m g (k - t - y) v.length z v pairsS))) true (Nat.ble v.length 1) : Bool) = false at h
     rw [bR, pos_eq] at h
     cases h0 : Nat.ble v.length 1 with
     | true => rw [h0] at h; simp at h
@@ -2983,12 +3173,13 @@ theorem look1_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R
       have hlen : 2 ≤ v.length := by
         by_contra hc
         rw [Nat.ble_eq_true_of_le (by omega)] at h0; simp at h0
+      have hl := sched.live
       have hmin : Min Z0 m T k' t S := ⟨hl, fun q hq hs => hmW q hq (hs.mono le_rfl (C_mono Set.subset_union_right))⟩
       obtain ⟨y, hFy, hyk⟩ := tst_sound X hs hmin hk
       have hy := (hFy _).symm.trans h
       beta_reduce at hy
       obtain ⟨hy1, hy2⟩ := or_false' X hy
-      refine one_sound X hR hR2 ih hs hcod hlen hk hl hmW hyk hy2 fun a ha c hc hne har hcr => ⟨pairsS, hy1, fun h hp => ?_⟩
+      refine one_sound X hR hR2 ih hs hcod hlen hk xs sched sorted older hmW hyk hy2 fun a ha c hc hne har hcr => ⟨pairsS, hy1, fun h hp => ?_⟩
       exact pairs_any hp (fs_mem (List.mem_map_of_mem ha) har) (fs_mem (List.mem_map_of_mem hc) hcr) (fun e => hne (congrArg L_meta_53008.X.s e))
 end sound
 def rawP : List ℕ := [bigNat_3, bigNat_4, bigNat_5, bigNat_6, bigNat_7, bigNat_8, bigNat_9, bigNat_10]
@@ -3132,7 +3323,7 @@ def pairsC (H : ℕ) (h : X → X → Bool) (xs : List X) : Bool :=
 def topC (l m g K H ph k t z : ℕ) (v : List W) : Bool :=
   Bool.rec (motive := fun _ => Bool) (tst (pos t) l (Nat.sub (Nat.succ k) t) v (fun y =>
     Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (mv (look l m g K) l m g k t z v y) (Nat.beq ph 1)) true
-      (node (look1 l m g K K (Nat.sub k 1) t) (pos t) l m g (Nat.sub (Nat.sub k t) y) v.length z v (fun h xs => pairsC H h (fs xs))))) true (Nat.ble v.length 1)
+      (orderedNode (look1 l m g K K (Nat.sub k 1) t) (pos t) l m g (Nat.sub (Nat.sub k t) y) v.length z v (fun h xs => pairsC H h (fs xs))))) true (Nat.ble v.length 1)
 def hasP (p : ℕ) (v : List W) : Bool := Bool.rec (motive := fun _ => Bool)
   (List.rec (motive := fun _ => Bool) false (fun w _ ih => Bool.rec (motive := fun _ => Bool) ih true (Nat.beq w.s p)) v) true (Nat.beq p 0)
 def startv (l m g B K t p H ph : ℕ) (v : List W) : Bool :=
@@ -3307,18 +3498,18 @@ section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
 lemma topC_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R d a b) {K k t z : ℕ} {v : List W} {S : Finset ℕ} {M : List (ℕ × ℕ)}
-    (hM : mFull M = true) (h : ∀ p ∈ M, topC l m g K p.1 p.2 k t z v = false) (hs : StOk P T l k z v S) (hcod : ∀ w ∈ v, w.r = R w.s)
+    (hM : mFull M = true) (h : ∀ p ∈ M, topC l m g K p.1 p.2 k t z v = false) (hs : StOk P T l k z v S) (hcod : ∀ w ∈ v, w.r = R w.s) (hmarked : ∀ w ∈ v, w.r ≠ 0)
     {k' : ℕ} (hk : k' ≤ k) (hl : Live Z0 m T k' t S) (hmW : ∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) : False := by
   simp only [mFull, Bool.and_eq_true, List.all_eq_true, List.mem_range, List.any_eq_true] at hM
   obtain ⟨hM1, p0, hp0, hp1⟩ := hM
   have un : ∀ p ∈ M, 2 ≤ v.length ∧ tst (pos' t) l (k + 1 - t) v (fun y =>
       Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (mv (look l m g K) l m g k t z v y) (Nat.beq p.2 1)) true
-      (node (look1 l m g K K (k - 1) t) (pos' t) l m g (k - t - y) v.length z v (fun h xs => pairsC p.1 h (fs xs)))) = false := by
+      (orderedNode (look1 l m g K K (k - 1) t) (pos' t) l m g (k - t - y) v.length z v (fun h xs => pairsC p.1 h (fs xs)))) = false := by
     intro p hp
     have h := h p hp
     change (Bool.rec (motive := fun _ => Bool) (tst (pos t) l (k + 1 - t) v (fun y =>
       Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (mv (look l m g K) l m g k t z v y) (Nat.beq p.2 1)) true
-      (node (look1 l m g K K (k - 1) t) (pos t) l m g (k - t - y) v.length z v (fun h xs => pairsC p.1 h (fs xs))))) true (Nat.ble v.length 1) : Bool) = false at h
+      (orderedNode (look1 l m g K K (k - 1) t) (pos t) l m g (k - t - y) v.length z v (fun h xs => pairsC p.1 h (fs xs))))) true (Nat.ble v.length 1) : Bool) = false at h
     rw [bR, pos_eq] at h
     cases h0 : Nat.ble v.length 1 with
     | true => rw [h0] at h; simp at h
@@ -3330,7 +3521,9 @@ lemma topC_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R d 
   have hmin : Min Z0 m T k' t S := ⟨hl, fun q hq hs => hmW q hq (hs.mono le_rfl (C_mono Set.subset_union_right))⟩
   obtain ⟨y, hFy, hyk⟩ := tst_sound X hs hmin hk
   have un2 := fun p hp => (hFy _).symm.trans (un p hp).2
-  refine one_sound X hR hR2 (K := K) (f := look1 l m g K K) (look1_sound X hR hR2 (K := K) K) hs hcod (un p0 hp0).1 hk hl hmW hyk ?_ ?_
+  obtain ⟨xs, sched, sorted⟩ := orderedSchedule hR2 hl hmW
+  have older : ∀ w ∈ v, w.r = 0 → ∀ s ∈ xs, orbitKey w.s ≤ orbitKey s := fun w hw hr => False.elim (hmarked w hw hr)
+  refine one_sound X hR hR2 (K := K) (f := look1 l m g K K) (look1_sound X hR hR2 (K := K) K) hs hcod (un p0 hp0).1 hk xs sched sorted older hmW hyk ?_ ?_
   · have := (or_false' X (un2 p0 hp0)).2
     rw [bR, hp1, cond_true] at this; exact this
   · intro a ha c hc hne har hcr
@@ -3541,7 +3734,11 @@ theorem imp_of_live {E Q : List (ℕ × ℕ)} {Z L k t : ℕ} {S : Finset ℕ}
     have h3 := anySub_false (by simp) h2 v hsub hcov
     simp only [startv, bR, hhas, hble, Bool.cond_true] at h3
     exact child_sound X (f := fun z r => topC (lz Z) (mz Z) _ (L - 1) p.1 p.2 (L - 1) t z r) (fun h => rfl) hst hm (by omega) h3
-  refine topC_sound X (RZ_R E Z) (RZ_R2 E Z) hMf all hst hcod (by omega) hl ?_
+  refine topC_sound X (RZ_R E Z) (RZ_R2 E Z) hMf all hst hcod (by
+    intro w hw
+    obtain ⟨x, _, rfl⟩ := a2 w (hsub.subset hw)
+    change 3 ≠ 0
+    decide) (by omega) hl ?_
   intro q hq hs
   rw [RZ_set] at hs
   refine hmin q hq (hs.mono le_rfl ?_)
@@ -3682,7 +3879,11 @@ theorem imp_of {E Q : List (ℕ × ℕ)} {Z L : ℕ} (hE : E = [] ∨ ∃ e ∈ 
     have h3 := anySub_false (by simp) h2 v hsub hcov
     simp only [startv, bR, hhas, hble, Bool.cond_true] at h3
     exact child_sound X (f := fun z r => topC (lz Z) (mz Z) _ (L - 1) p.1 p.2 (L - 1) t z r) (fun h => rfl) hst hm (by omega) h3
-  refine topC_sound X (RZ_R E Z) (RZ_R2 E Z) hMf all hst hcod (by omega) hl ?_
+  refine topC_sound X (RZ_R E Z) (RZ_R2 E Z) hMf all hst hcod (by
+    intro w hw
+    obtain ⟨x, _, rfl⟩ := a2 w (hsub.subset hw)
+    change 3 ≠ 0
+    decide) (by omega) hl ?_
   intro q hq hs
   rw [RZ_set] at hs
   refine Nat.find_min hex (show q < Nat.find hex by omega) (hs.mono le_rfl ?_)
@@ -3702,7 +3903,7 @@ lemma imp_okE {E Q : List (ℕ × ℕ)} {e : ℕ × ℕ} (hE : E = [] ∨ ∃ e'
 def rt3 : List (ℕ × ℕ) := [(7, 6), (11, 7), (19, 7), (35, 6), (67, 7), (131, 7), (13, 7), (21, 8), (37, 6), (69, 8), (133, 7), (25, 7), (41, 7), (73, 6), (137, 6), (49, 7), (81, 8), (145, 7), (97, 7), (161, 7), (193, 6), (14, 7), (22, 6), (38, 6), (70, 7), (134, 6), (26, 8), (42, 8), (74, 8), (138, 7), (50, 6), (82, 8), (146, 6), (98, 8), (162, 7), (194, 7), (28, 6), (44, 6), (76, 6), (140, 6), (52, 6), (84, 8), (148, 6), (100, 7), (164, 7), (196, 6), (56, 6), (88, 8), (152, 6), (104, 8), (168, 7), (200, 6), (112, 8), (176, 7), (208, 8), (224, 7)]
 def rt2 : List (ℕ × ℕ) := [(3, 10), (5, 10), (9, 9), (17, 10), (33, 9), (65, 10), (129, 10), (6, 9), (10, 10), (18, 9), (34, 9), (66, 10), (130, 10), (12, 8), (20, 9), (36, 8), (68, 10), (132, 9), (24, 9), (40, 10), (72, 9), (136, 9), (48, 9), (80, 11), (144, 9), (96, 10), (160, 10), (192, 9)]
 def rt1_0 : List (ℕ × ℕ) := [(1, 12), (2, 12), (4, 12), (8, 12), (16, 12), (32, 12)]
-def rt1_1 : List (ℕ × ℕ) := [(64, 13)]
+def rt1_1 : List (ℕ × ℕ) := [(64, 12)]
 def rt1_2 : List (ℕ × ℕ) := [(128, 13)]
 def rt1 : List (ℕ × ℕ) := rt1_0 ++ (rt1_1 ++ rt1_2)
 def pr (T : List (ℕ × ℕ)) (Z : ℕ) : List (ℕ × ℕ) := T.filter (fun e => Nat.beq (Nat.land Z e.1) Z && !Nat.beq Z e.1)
@@ -3752,243 +3953,9 @@ lemma lowerOne {Q : List (ℕ × ℕ)} {z k t : ℕ} (h : chk [] Q z k t FF 1 = 
   ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact h⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem drop64Count0Part0 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash0 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part1 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash1 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part2 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash2 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part3 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash3 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part4 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash4 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part5 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash5 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part6 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash6 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part7 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash7 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part8 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash8 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part9 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash9 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part10 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash10 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part11 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash11 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part12 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash12 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part13 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash13 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part14 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash14 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part15 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 lowerHash15 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count0Part16 : chk [] (pr (rt2 ++ rt3) 64) 64 12 0 0 1 = false := by decide +kernel
-lemma drop64Count0 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] (pr (rt2 ++ rt3) 64) 64 12 0 p.1 p.2 = false := by
-  refine ⟨[(lowerHash0, 0), (lowerHash1, 0), (lowerHash2, 0), (lowerHash3, 0), (lowerHash4, 0), (lowerHash5, 0), (lowerHash6, 0), (lowerHash7, 0), (lowerHash8, 0), (lowerHash9, 0), (lowerHash10, 0), (lowerHash11, 0), (lowerHash12, 0), (lowerHash13, 0), (lowerHash14, 0), (lowerHash15, 0), (0, 1)], lowerCover, fun p hp => ?_⟩
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · subst h; exact drop64Count0Part0
-  · subst h; exact drop64Count0Part1
-  · subst h; exact drop64Count0Part2
-  · subst h; exact drop64Count0Part3
-  · subst h; exact drop64Count0Part4
-  · subst h; exact drop64Count0Part5
-  · subst h; exact drop64Count0Part6
-  · subst h; exact drop64Count0Part7
-  · subst h; exact drop64Count0Part8
-  · subst h; exact drop64Count0Part9
-  · subst h; exact drop64Count0Part10
-  · subst h; exact drop64Count0Part11
-  · subst h; exact drop64Count0Part12
-  · subst h; exact drop64Count0Part13
-  · subst h; exact drop64Count0Part14
-  · subst h; exact drop64Count0Part15
-  · subst h; exact drop64Count0Part16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part0 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash0 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part1 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash1 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part2 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash2 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part3 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash3 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part4 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash4 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part5 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash5 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part6 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash6 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part7 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash7 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part8 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash8 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part9 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash9 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part10 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash10 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part11 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash11 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part12 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash12 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part13 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash13 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part14 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash14 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part15 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 lowerHash15 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count1Part16 : chk [] (pr (rt2 ++ rt3) 64) 64 12 1 0 1 = false := by decide +kernel
-lemma drop64Count1 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] (pr (rt2 ++ rt3) 64) 64 12 1 p.1 p.2 = false := by
-  refine ⟨[(lowerHash0, 0), (lowerHash1, 0), (lowerHash2, 0), (lowerHash3, 0), (lowerHash4, 0), (lowerHash5, 0), (lowerHash6, 0), (lowerHash7, 0), (lowerHash8, 0), (lowerHash9, 0), (lowerHash10, 0), (lowerHash11, 0), (lowerHash12, 0), (lowerHash13, 0), (lowerHash14, 0), (lowerHash15, 0), (0, 1)], lowerCover, fun p hp => ?_⟩
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · subst h; exact drop64Count1Part0
-  · subst h; exact drop64Count1Part1
-  · subst h; exact drop64Count1Part2
-  · subst h; exact drop64Count1Part3
-  · subst h; exact drop64Count1Part4
-  · subst h; exact drop64Count1Part5
-  · subst h; exact drop64Count1Part6
-  · subst h; exact drop64Count1Part7
-  · subst h; exact drop64Count1Part8
-  · subst h; exact drop64Count1Part9
-  · subst h; exact drop64Count1Part10
-  · subst h; exact drop64Count1Part11
-  · subst h; exact drop64Count1Part12
-  · subst h; exact drop64Count1Part13
-  · subst h; exact drop64Count1Part14
-  · subst h; exact drop64Count1Part15
-  · subst h; exact drop64Count1Part16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part0 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash0 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part1 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash1 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part2 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash2 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part3 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash3 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part4 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash4 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part5 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash5 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part6 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash6 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part7 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash7 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part8 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash8 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part9 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash9 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part10 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash10 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part11 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash11 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part12 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash12 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part13 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash13 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part14 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash14 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part15 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 lowerHash15 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Count2Part16 : chk [] (pr (rt2 ++ rt3) 64) 64 12 2 0 1 = false := by decide +kernel
-lemma drop64Count2 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] (pr (rt2 ++ rt3) 64) 64 12 2 p.1 p.2 = false := by
-  refine ⟨[(lowerHash0, 0), (lowerHash1, 0), (lowerHash2, 0), (lowerHash3, 0), (lowerHash4, 0), (lowerHash5, 0), (lowerHash6, 0), (lowerHash7, 0), (lowerHash8, 0), (lowerHash9, 0), (lowerHash10, 0), (lowerHash11, 0), (lowerHash12, 0), (lowerHash13, 0), (lowerHash14, 0), (lowerHash15, 0), (0, 1)], lowerCover, fun p hp => ?_⟩
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · subst h; exact drop64Count2Part0
-  · subst h; exact drop64Count2Part1
-  · subst h; exact drop64Count2Part2
-  · subst h; exact drop64Count2Part3
-  · subst h; exact drop64Count2Part4
-  · subst h; exact drop64Count2Part5
-  · subst h; exact drop64Count2Part6
-  · subst h; exact drop64Count2Part7
-  · subst h; exact drop64Count2Part8
-  · subst h; exact drop64Count2Part9
-  · subst h; exact drop64Count2Part10
-  · subst h; exact drop64Count2Part11
-  · subst h; exact drop64Count2Part12
-  · subst h; exact drop64Count2Part13
-  · subst h; exact drop64Count2Part14
-  · subst h; exact drop64Count2Part15
-  · subst h; exact drop64Count2Part16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop64Rest : okT [] (pr (rt2 ++ rt3) 64) 64 13 [3, 4, 5, 6, 7, 8, 9, 10, 11, 12] = true := by decide +kernel
-lemma drop64 : Imp [] 64 13 := by
-  refine imp_of (Or.inl rfl) (Q := (pr (rt2 ++ rt3) 64)) (by decide +kernel) (by decide) (fun e he => apI i2 i3 e (List.mem_of_mem_filter he)) (Or.inr ?_)
-  intro t ht
-  have h := drop64Rest
-  simp only [okT, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, Bool.not_eq_true'] at h
-  obtain ⟨h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := h
-  interval_cases t
-  · exact drop64Count0
-  · exact drop64Count1
-  · exact drop64Count2
-  · exact lowerOne h3
-  · exact lowerOne h4
-  · exact lowerOne h5
-  · exact lowerOne h6
-  · exact lowerOne h7
-  · exact lowerOne h8
-  · exact lowerOne h9
-  · exact lowerOne h10
-  · exact lowerOne h11
-  · exact lowerOne h12
+lemma drop64 : Imp [] 64 12 :=
+  imp_okE (e := (64,12)) (Q := pr (rt2 ++ rt3) 64) (Or.inl rfl) (by decide +kernel)
+    (fun e he => apI i2 i3 e (List.mem_of_mem_filter he))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem drop128Count0Part0 : chk [] (pr (rt2 ++ rt3) 128) 128 12 0 lowerHash0 0 = false := by decide +kernel
@@ -4061,78 +4028,6 @@ lemma drop128Count0 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M,
   · subst h; exact drop128Count0Part14
   · subst h; exact drop128Count0Part15
   · subst h; exact drop128Count0Part16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part0 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash0 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part1 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash1 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part2 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash2 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part3 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash3 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part4 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash4 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part5 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash5 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part6 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash6 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part7 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash7 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part8 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash8 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part9 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash9 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part10 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash10 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part11 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash11 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part12 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash12 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part13 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash13 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part14 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash14 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part15 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 lowerHash15 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop128Count1Part16 : chk [] (pr (rt2 ++ rt3) 128) 128 12 1 0 1 = false := by decide +kernel
-lemma drop128Count1 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] (pr (rt2 ++ rt3) 128) 128 12 1 p.1 p.2 = false := by
-  refine ⟨[(lowerHash0, 0), (lowerHash1, 0), (lowerHash2, 0), (lowerHash3, 0), (lowerHash4, 0), (lowerHash5, 0), (lowerHash6, 0), (lowerHash7, 0), (lowerHash8, 0), (lowerHash9, 0), (lowerHash10, 0), (lowerHash11, 0), (lowerHash12, 0), (lowerHash13, 0), (lowerHash14, 0), (lowerHash15, 0), (0, 1)], lowerCover, fun p hp => ?_⟩
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · subst h; exact drop128Count1Part0
-  · subst h; exact drop128Count1Part1
-  · subst h; exact drop128Count1Part2
-  · subst h; exact drop128Count1Part3
-  · subst h; exact drop128Count1Part4
-  · subst h; exact drop128Count1Part5
-  · subst h; exact drop128Count1Part6
-  · subst h; exact drop128Count1Part7
-  · subst h; exact drop128Count1Part8
-  · subst h; exact drop128Count1Part9
-  · subst h; exact drop128Count1Part10
-  · subst h; exact drop128Count1Part11
-  · subst h; exact drop128Count1Part12
-  · subst h; exact drop128Count1Part13
-  · subst h; exact drop128Count1Part14
-  · subst h; exact drop128Count1Part15
-  · subst h; exact drop128Count1Part16
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem drop128Count2Part0 : chk [] (pr (rt2 ++ rt3) 128) 128 12 2 lowerHash0 0 = false := by decide +kernel
@@ -4208,184 +4103,9 @@ lemma drop128Count2 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M,
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem drop128Rest : okT [] (pr (rt2 ++ rt3) 128) 128 13 [3, 4, 5, 6, 7, 8, 9, 10, 11, 12] = true := by decide +kernel
-lemma drop128 : Imp [] 128 13 := by
-  refine imp_of (Or.inl rfl) (Q := (pr (rt2 ++ rt3) 128)) (by decide +kernel) (by decide) (fun e he => apI i2 i3 e (List.mem_of_mem_filter he)) (Or.inr ?_)
-  intro t ht
-  have h := drop128Rest
-  simp only [okT, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, Bool.not_eq_true'] at h
-  obtain ⟨h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := h
-  interval_cases t
-  · exact drop128Count0
-  · exact drop128Count1
-  · exact drop128Count2
-  · exact lowerOne h3
-  · exact lowerOne h4
-  · exact lowerOne h5
-  · exact lowerOne h6
-  · exact lowerOne h7
-  · exact lowerOne h8
-  · exact lowerOne h9
-  · exact lowerOne h10
-  · exact lowerOne h11
-  · exact lowerOne h12
-lemma i1 : ∀ e ∈ rt1, Imp [] e.1 e.2 := by
-  refine apI (okAll r1_0 (apI i2 i3)) (apI ?_ ?_)
-  · intro e he
-    simp only [rt1_1, List.mem_singleton] at he
-    subst e
-    exact drop64
-  · intro e he
-    simp only [rt1_2, List.mem_singleton] at he
-    subst e
-    exact drop128
-lemma ir : ∀ e ∈ rt, Imp [] e.1 e.2 := apI (apI i1 i2) i3
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem root_p : pOk 0 rt = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part0 : chk [] rt 0 14 0 lowerHash0 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part1 : chk [] rt 0 14 0 lowerHash1 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part2 : chk [] rt 0 14 0 lowerHash2 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part3 : chk [] rt 0 14 0 lowerHash3 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part4 : chk [] rt 0 14 0 lowerHash4 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part5 : chk [] rt 0 14 0 lowerHash5 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part6 : chk [] rt 0 14 0 lowerHash6 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part7 : chk [] rt 0 14 0 lowerHash7 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part8 : chk [] rt 0 14 0 lowerHash8 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part9 : chk [] rt 0 14 0 lowerHash9 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part10 : chk [] rt 0 14 0 lowerHash10 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part11 : chk [] rt 0 14 0 lowerHash11 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part12 : chk [] rt 0 14 0 lowerHash12 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part13 : chk [] rt 0 14 0 lowerHash13 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part14 : chk [] rt 0 14 0 lowerHash14 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part15 : chk [] rt 0 14 0 lowerHash15 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count0Part16 : chk [] rt 0 14 0 0 1 = false := by decide +kernel
-lemma drop0Count0 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 14 0 p.1 p.2 = false := by
-  refine ⟨[(lowerHash0, 0), (lowerHash1, 0), (lowerHash2, 0), (lowerHash3, 0), (lowerHash4, 0), (lowerHash5, 0), (lowerHash6, 0), (lowerHash7, 0), (lowerHash8, 0), (lowerHash9, 0), (lowerHash10, 0), (lowerHash11, 0), (lowerHash12, 0), (lowerHash13, 0), (lowerHash14, 0), (lowerHash15, 0), (0, 1)], lowerCover, fun p hp => ?_⟩
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · subst h; exact drop0Count0Part0
-  · subst h; exact drop0Count0Part1
-  · subst h; exact drop0Count0Part2
-  · subst h; exact drop0Count0Part3
-  · subst h; exact drop0Count0Part4
-  · subst h; exact drop0Count0Part5
-  · subst h; exact drop0Count0Part6
-  · subst h; exact drop0Count0Part7
-  · subst h; exact drop0Count0Part8
-  · subst h; exact drop0Count0Part9
-  · subst h; exact drop0Count0Part10
-  · subst h; exact drop0Count0Part11
-  · subst h; exact drop0Count0Part12
-  · subst h; exact drop0Count0Part13
-  · subst h; exact drop0Count0Part14
-  · subst h; exact drop0Count0Part15
-  · subst h; exact drop0Count0Part16
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part0 : chk [] rt 0 14 1 lowerHash0 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part1 : chk [] rt 0 14 1 lowerHash1 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part2 : chk [] rt 0 14 1 lowerHash2 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part3 : chk [] rt 0 14 1 lowerHash3 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part4 : chk [] rt 0 14 1 lowerHash4 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part5 : chk [] rt 0 14 1 lowerHash5 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part6 : chk [] rt 0 14 1 lowerHash6 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part7 : chk [] rt 0 14 1 lowerHash7 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part8 : chk [] rt 0 14 1 lowerHash8 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part9 : chk [] rt 0 14 1 lowerHash9 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part10 : chk [] rt 0 14 1 lowerHash10 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part11 : chk [] rt 0 14 1 lowerHash11 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part12 : chk [] rt 0 14 1 lowerHash12 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part13 : chk [] rt 0 14 1 lowerHash13 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part14 : chk [] rt 0 14 1 lowerHash14 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part15 : chk [] rt 0 14 1 lowerHash15 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem drop0Count1Part16 : chk [] rt 0 14 1 0 1 = false := by decide +kernel
-lemma drop0Count1 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 14 1 p.1 p.2 = false := by
-  refine ⟨[(lowerHash0, 0), (lowerHash1, 0), (lowerHash2, 0), (lowerHash3, 0), (lowerHash4, 0), (lowerHash5, 0), (lowerHash6, 0), (lowerHash7, 0), (lowerHash8, 0), (lowerHash9, 0), (lowerHash10, 0), (lowerHash11, 0), (lowerHash12, 0), (lowerHash13, 0), (lowerHash14, 0), (lowerHash15, 0), (0, 1)], lowerCover, fun p hp => ?_⟩
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · subst h; exact drop0Count1Part0
-  · subst h; exact drop0Count1Part1
-  · subst h; exact drop0Count1Part2
-  · subst h; exact drop0Count1Part3
-  · subst h; exact drop0Count1Part4
-  · subst h; exact drop0Count1Part5
-  · subst h; exact drop0Count1Part6
-  · subst h; exact drop0Count1Part7
-  · subst h; exact drop0Count1Part8
-  · subst h; exact drop0Count1Part9
-  · subst h; exact drop0Count1Part10
-  · subst h; exact drop0Count1Part11
-  · subst h; exact drop0Count1Part12
-  · subst h; exact drop0Count1Part13
-  · subst h; exact drop0Count1Part14
-  · subst h; exact drop0Count1Part15
-  · subst h; exact drop0Count1Part16
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem drop0Count2Part0 : chk [] rt 0 14 2 lowerHash0 0 = false := by decide +kernel
@@ -4533,28 +4253,6 @@ lemma drop0Count3 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, c
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem drop0Rest : okT [] rt 0 15 [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] = true := by decide +kernel
-lemma iroot : Imp [] 0 15 := by
-  refine imp_ts (Or.inl rfl) (Q := rt) (by decide +kernel) (by decide) ir ?_
-  intro t ht
-  have h := drop0Rest
-  simp only [okT, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, Bool.not_eq_true'] at h
-  obtain ⟨h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩ := h
-  interval_cases t
-  · exact drop0Count0
-  · exact drop0Count1
-  · exact drop0Count2
-  · exact drop0Count3
-  · exact lowerOne h4
-  · exact lowerOne h5
-  · exact lowerOne h6
-  · exact lowerOne h7
-  · exact lowerOne h8
-  · exact lowerOne h9
-  · exact lowerOne h10
-  · exact lowerOne h11
-  · exact lowerOne h12
-  · exact lowerOne h13
-  · exact lowerOne h14
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 section circuit
 variable (m : ℕ)
@@ -4730,12 +4428,6 @@ theorem bridge (D : PEqualNP.CircuitLowerBounds.Circuit) (hD : PEqualNP.MetaComp
   exact ex_sol (mz 0) gates init (C (mz 0) (WZ [] 0))
     hinit_mem (Or.inr (Set.mem_insert _ _)) (Or.inr (Set.mem_insert_of_mem _ rfl))
     hD ⟨out, hout⟩
-theorem final : ∀ t : ℕ, PEqualNP.MetaComplexity.HasCircuitSize 8 (fun x : Fin 8 → Bool => (x 0 && x 2) || (x 1 && x 3) || (x 0 && x 4) || (x 1 && x 4) || (x 2 && x 4) || (x 0 && x 5) || (x 1 && x 5) || (x 2 && x 5) || (x 3 && x 5) || (x 0 && x 6) || (x 1 && x 6) || (x 3 && x 6) || (x 4 && x 6) || (x 0 && x 7) || (x 1 && x 7) || (x 2 && x 7) || (x 3 && x 7) || (x 4 && x 7) || (x 5 && x 7)) t → 15 ≤ t := by
-  rintro t ⟨D, hD, hs, hf⟩
-  by_contra hlt
-  have hlt' : t < 15 := by omega
-  exact iroot D.size (by omega) (bridge D hD hf)
-
 theorem fanInTwo_of {gates : List Gate} {o : ℕ}
     (h : ∀ g ∈ gates, (g.op = GateOp.and ∨ g.op = GateOp.or ∨ g.op = GateOp.not) ∧ g.inputs.length ≤ 2) :
     FanInTwo ⟨gates, o⟩ := by
@@ -5003,6 +4695,11 @@ lemma seedBinarySingle {Q : List (ℕ × ℕ)} {z c : ℕ}
   exact Or.inr (by simpa using checked)
 
 
+def OrderedCovered (R : Nat → Nat) (m T k t : Nat) (S : Finset Nat) (M : List (Nat × Nat)) : Prop :=
+  ∃ xs, PrimarySchedule R m T t k S xs ∧ xs.Pairwise (fun a b => orbitKey a ≤ orbitKey b) ∧
+    ∀ a b, R a ≠ 0 → R b ≠ 0 → a ≠ b → (∃ d, xs.head? = some (op d a b)) →
+      ∃ p ∈ M, hb p.1 (a+b) = true
+
 namespace Binary
 noncomputable section
 def nots (f : Nat → Nat → List W → Bool) (m g e n z q : Nat) (v r : List W) : Bool :=
@@ -5022,11 +4719,11 @@ def look1 (l m g K : Nat) (fuel : Nat) : Nat → Nat → Nat → List W → Bool
   Nat.rec (motive := fun _ => Nat → Nat → Nat → List W → Bool) (fun _ _ _ _ => true)
     (fun _ ih k t z v => Bool.rec (motive := fun _ => Bool) (tst (pos t) l (Nat.sub (Nat.succ k) t) v (fun y =>
       Bool.rec (motive := fun _ => Bool) (mv (look l m g K) l m g k t z v y) true
-        (node (ih (Nat.sub k 1) t) (pos t) l m g (Nat.sub (Nat.sub k t) y) v.length z v pairsS))) true (Nat.ble v.length 1)) fuel
+        (orderedNode (ih (Nat.sub k 1) t) (pos t) l m g (Nat.sub (Nat.sub k t) y) v.length z v pairsS))) true (Nat.ble v.length 1)) fuel
 def topC (l m g K H ph k t z : ℕ) (v : List W) : Bool :=
   Bool.rec (motive := fun _ => Bool) (tst (pos t) l (Nat.sub (Nat.succ k) t) v (fun y =>
     Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (mv (look l m g K) l m g k t z v y) (Nat.beq ph 1)) true
-      (node (look1 l m g K K (Nat.sub k 1) t) (pos t) l m g (Nat.sub (Nat.sub k t) y) v.length z v (fun h xs => pairsC H h (fs xs))))) true (Nat.ble v.length 1)
+      (orderedNode (look1 l m g K K (Nat.sub k 1) t) (pos t) l m g (Nat.sub (Nat.sub k t) y) v.length z v (fun h xs => pairsC H h (fs xs))))) true (Nat.ble v.length 1)
 def startv (l m g B K t p H ph : ℕ) (v : List W) : Bool :=
   Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false
     (child (fun z r => topC l m g K H ph K t z r) g (fun h => h v) (Nat.sub B (sumc v)))
@@ -5477,10 +5174,12 @@ variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma gate_sound {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {a c : W} {d' : Bool}
+lemma gateDirection {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {a c : W} {d' : Bool}
     (hs : StOk t P T l (k + 1) z v S) (hm : Min R m T (k' + 1) t S) (hk : k' ≤ k) (hd : d = pos' t) (hn : n = v.length)
     (hSe : S'.card ≤ e) (hb : Bi R d' a.s c.s S S') (hl : Live R m T k' t S') (ha : a ∈ v) (hc : c ∈ v)
-    (hp : pair (modeF n e (mid f m g e (Nat.pred n) z v)) (mkx d l (wst d l v) a) (mkx d l (wst d l v) c) = false) :
+    (hp : modeF n e (mid f m g e (Nat.pred n) z v) a c
+       (dfc d d' l (wst d l v) a c) (dfc d d' l (wst d l v) c a)
+       (opW d' a c).s (opW d' a c).a (opW d' a c).b = false) :
     ∃ z' r, f z' r = false ∧ StOk t P T l k z' r S' ∧ ∀ w ∈ r, w = opW d' a c ∨ w ∈ v := by
   subst hd hn
   have hmin := hb.min hl hm.2
@@ -5492,7 +5191,6 @@ lemma gate_sound {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {
   have ho1 : (opW d' a c).s ≠ m := fun e => hfr (by rw [← opW_s, e]; simp [C])
   obtain ⟨r0, hr0, hins⟩ := ins_spec (opW d' a c) v hosS
   obtain ⟨s1, s2, s3, s4⟩ := shape_all hosS hr0 hs.rep.1 ha hc hb.1
-  have hp := pair_false hp d'
   generalize hoa : dfc (pos' t) d' l (wst (pos' t) l v) a c = da at hp
   generalize hoc : dfc (pos' t) d' l (wst (pos' t) l v) c a = dc at hp
   have filt : ∀ {x y : W}, (∀ i, (Nat.land (sp (pos' t) l x.s) (wst (pos' t) l v)).testBit i = true → bif d' then y.s.testBit (NN + i) = false else y.s.testBit i = true) →
@@ -5555,6 +5253,12 @@ lemma gate_sound {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {
     have hlen := s1.len; simp only [Bool.cond_false] at hlen
     have hmid := mid_false (modeF_false hp (fun h => ⟨fa q1, fc q2⟩) (fun h => Or.inl (fa q1))) hguard
     exact fin (fun h => by rw [hput, rm_eq]) (by simpa using c3) c4 ((kids_false hmid).1 (b0 (fa q1)) (b0 (fc q2)))
+lemma gate_sound {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {a c : W} {d' : Bool}
+    (hs : StOk t P T l (k + 1) z v S) (hm : Min R m T (k' + 1) t S) (hk : k' ≤ k) (hd : d = pos' t) (hn : n = v.length)
+    (hSe : S'.card ≤ e) (hb : Bi R d' a.s c.s S S') (hl : Live R m T k' t S') (ha : a ∈ v) (hc : c ∈ v)
+    (hp : pair (modeF n e (mid f m g e (Nat.pred n) z v)) (mkx d l (wst d l v) a) (mkx d l (wst d l v) c) = false) :
+    ∃ z' r, f z' r = false ∧ StOk t P T l k z' r S' ∧ ∀ w ∈ r, w = opW d' a c ∨ w ∈ v :=
+  gateDirection X hs hm hk hd hn hSe hb hl ha hc (pair_false hp d')
 end sound
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
@@ -5796,6 +5500,22 @@ lemma node_bi {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v :
     exact ⟨z', r, h1, h2, fun w hw => (h3 w hw).imp (fun e => ⟨by rw [e, opW_s], by rw [e, opW_r]⟩) id⟩
   · obtain ⟨z', r, h1, h2, h3⟩ := gate_sound X hs hm hk hd hn hSe hb.symm hl hc ha h
     exact ⟨z', r, h1, h2, fun w hw => (h3 w hw).imp (fun e => ⟨by rw [e, opW_s, op_comm], by rw [e, opW_r]⟩) id⟩
+lemma orderedNode_bi {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {x y : ℕ} {d' : Bool}
+    {go : (L_meta_53008.X → L_meta_53008.X → Bool) → List L_meta_53008.X → Bool}
+    (hs : StOk t P T l (k + 1) z v S) (hm : Min R m T (k' + 1) t S) (hk : k' ≤ k) (hd : d = pos' t) (hn : n = v.length)
+    (hSe : S'.card ≤ e) (hb : Bi R d' x y S S') (hl : Live R m T k' t S')
+    (ho : isAfter v (op d' x y) = true)
+    (hgo : ∀ h xs, go h xs = false → ∀ a c : W, a ∈ v → c ∈ v → a.s = x → c.s = y → xs = v.map (mkx d l (wst d l v)) →
+      h (mkx d l (wst d l v) a) (mkx d l (wst d l v) c) = false ∨ h (mkx d l (wst d l v) c) (mkx d l (wst d l v) a) = false)
+    (hp : orderedNode f d l m g e n z v go = false) : ∃ z' r, f z' r = false ∧ StOk t P T l k z' r S' ∧ ∀ w ∈ r, (w.s = op d' x y ∧ w.r = 0) ∨ w ∈ v := by
+  rw [orderedNode_eq] at hp
+  obtain ⟨a, ha, rfl⟩ := hs.rep.mem.1 hb.sub.1
+  obtain ⟨c, hc, rfl⟩ := hs.rep.mem.1 hb.sub.2.1
+  rcases hgo _ _ hp a c ha hc rfl rfl rfl with h | h
+  · obtain ⟨z', r, h1, h2, h3⟩ := gateDirection X hs hm hk hd hn hSe hb hl ha hc (orderedPairFalse h ho)
+    exact ⟨z', r, h1, h2, fun w hw => (h3 w hw).imp (fun e => ⟨by rw [e, opW_s], by rw [e, opW_r]⟩) id⟩
+  · obtain ⟨z', r, h1, h2, h3⟩ := gateDirection X hs hm hk hd hn hSe hb.symm hl hc ha (orderedPairFalse h (by rwa [op_comm d' c.s a.s]))
+    exact ⟨z', r, h1, h2, fun w hw => (h3 w hw).imp (fun e => ⟨by rw [e, opW_s, op_comm], by rw [e, opW_r]⟩) id⟩
 end sound
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
@@ -5914,41 +5634,48 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma one_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R d a b) {K : ℕ} {f : ℕ → ℕ → ℕ → List W → Bool}
     (hF : ∀ (k t z : ℕ) (v : List W) (S : Finset ℕ), f k t z v = false → StOk t P T l k z v S → (∀ w ∈ v, w.r = R w.s) →
-      ∀ k' ≤ k, Live Z0 m T k' t S → (∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) → False)
+      ∀ k' ≤ k, ∀ (xs : List ℕ), PrimarySchedule R m T t k' S xs → xs.Pairwise (fun a b => orbitKey a ≤ orbitKey b) → (∀ w ∈ v, w.r = 0 → ∀ s ∈ xs, orbitKey w.s ≤ orbitKey s) → (∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) → False)
     {k t z y : ℕ} {v : List W} {S : Finset ℕ} (hs : StOk t P T l k z v S) (hcod : ∀ w ∈ v, w.r = R w.s) (hlen : 2 ≤ v.length)
-    {k' : ℕ} (hk : k' ≤ k) (hl : Live Z0 m T k' t S) (hmW : ∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ))))
+    {k' : ℕ} (hk : k' ≤ k) (xs : List ℕ) (sched : PrimarySchedule R m T t k' S xs) (sorted : xs.Pairwise (fun a b => orbitKey a ≤ orbitKey b))
+    (older : ∀ w ∈ v, w.r = 0 → ∀ s ∈ xs, orbitKey w.s ≤ orbitKey s) (hmW : ∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ))))
     (hy : y = 0 ∨ (y = 1 ∧ v.length + t = k ∧ NK Z0 m T k' t S))
     (h2 : mv (look l m g K) l m g k t z v y = false)
-    (h1 : ∀ a ∈ v, ∀ c ∈ v, a.s ≠ c.s → a.r ≠ 0 → c.r ≠ 0 → ∃ go : (L_meta_53008.X → L_meta_53008.X → Bool) → List L_meta_53008.X → Bool,
-      node (f (k - 1) t) (pos' t) l m g (k - t - y) v.length z v go = false ∧
+    (h1 : ∀ a ∈ v, ∀ c ∈ v, a.s ≠ c.s → a.r ≠ 0 → c.r ≠ 0 → (∃ d, xs.head? = some (op d a.s c.s)) → ∃ go : (L_meta_53008.X → L_meta_53008.X → Bool) → List L_meta_53008.X → Bool,
+      orderedNode (f (k - 1) t) (pos' t) l m g (k - t - y) v.length z v go = false ∧
       ∀ h, go h (v.map (mkx (pos' t) l (wst (pos' t) l v))) = false →
         h (mkx (pos' t) l (wst (pos' t) l v) a) (mkx (pos' t) l (wst (pos' t) l v) c) = false ∨
         h (mkx (pos' t) l (wst (pos' t) l v) c) (mkx (pos' t) l (wst (pos' t) l v) a) = false) : False := by
+  have hl := sched.live
   have hmin : Min Z0 m T k' t S := ⟨hl, fun q hq hs => hmW q hq (hs.mono le_rfl (C_mono Set.subset_union_right))⟩
   have hcard := hs.rep.card
-  rcases front hR2 hl hmW with hlR | ⟨k0, d, a, b, S1, rfl, ha, hb', hb, hl1⟩
+  rcases sched with ⟨hlR⟩ | @⟨k0, a, b, d, _, S1, rest, ha, hb', hfr, _, hb, tailSch⟩
   · exact mv_sound X hR (look_sound X hR K) hs (fun w hw => Or.inr (hcod w hw)) hlen h2 k' hk ⟨hlR, hmin.2⟩ (hy.imp id fun ⟨q1, q2, q3⟩ => ⟨q1, q2, q3.toR⟩)
-  · obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  · have hl1 := tailSch.live
+    obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
     obtain ⟨wa, hwa, rfl⟩ := hs.rep.mem.1 hb.sub.1
     obtain ⟨wb, hwb, rfl⟩ := hs.rep.mem.1 hb.sub.2.1
-    obtain ⟨go, hg1, hg2⟩ := h1 wa hwa wb hwb hb.1 (by rw [hcod wa hwa]; exact ha) (by rw [hcod wb hwb]; exact hb')
-    obtain ⟨z', r, hf, hst, hmem⟩ := node_bi X hs hmin (by omega) rfl rfl (NK.sizeB hcard hmin hk hb hl1 hy) hb hl1 (fun h xs hp a c ha hc hax hcy hxs => by
+    obtain ⟨go, hg1, hg2⟩ := h1 wa hwa wb hwb hb.1 (by rw [hcod wa hwa]; exact ha) (by rw [hcod wb hwb]; exact hb') ⟨d, rfl⟩
+    have hafter : isAfter v (op d wa.s wb.s) = true := by
+      apply List.all_eq_true.mpr
+      intro w hw
+      by_cases hr : w.r = 0
+      · simp only [hr, Nat.beq_refl, Bool.not_true, Bool.false_or]
+        exact Nat.ble_eq_true_of_le (older w hw hr _ (List.mem_cons_self))
+      · have hn : Nat.beq w.r 0 = false := Bool.eq_false_iff.2 (fun he => hr (Nat.eq_of_beq_eq_true he))
+        simp [hn]
+    obtain ⟨z', r, hf, hst, hmem⟩ := orderedNode_bi X hs hmin (by omega) rfl rfl (NK.sizeB hcard hmin hk hb hl1 hy) hb hl1 hafter (fun h xs hp a c ha hc hax hcy hxs => by
       subst hxs
       rw [hs.rep.inj ha hwa hax, hs.rep.inj hc hwb hcy]
       exact hg2 h hp) hg1
-    have hfr : R (op d wa.s wb.s) = 0 := by
-      by_contra hne
-      refine hmW k0 (by omega) (hl1.sol.mono le_rfl fun x hx => ?_)
-      have hx' := hb.sub.2.2 hx
-      simp only [Finset.mem_insert] at hx'
-      rcases hx' with rfl | hx'
-      · exact Or.inl (Or.inl hne)
-      · exact Or.inl (Or.inr hx')
-    refine hF _ _ _ _ _ hf hst ?_ k0 (by simpa using hk) hl1 ?_
+    refine hF _ _ _ _ _ hf hst ?_ k0 (by simpa using hk) rest tailSch (List.pairwise_cons.mp sorted).2 ?_ ?_
     · intro w hw
       rcases hmem w hw with ⟨e1, e2⟩ | h
       · rw [e1, e2, hfr]
       · exact hcod w h
+    · intro w hw hr s hs'
+      rcases hmem w hw with ⟨e1, _⟩ | h
+      · rw [e1]; exact (List.pairwise_cons.mp sorted).1 s hs'
+      · exact older w h hr s (List.mem_cons_of_mem _ hs')
     · intro q hq hs'
       refine hmW (q + 1) (by omega) (.bi (d := d) (a := wa.s) (b := wb.s) (Or.inl (Or.inr hb.sub.1)) (Or.inl (Or.inr hb.sub.2.1)) (al0 _ _ _) (hs'.mono le_rfl ?_))
       rintro x ((hx | hx) | hx)
@@ -5967,14 +5694,14 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem look1_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R d a b) {K : ℕ} : ∀ (fuel k t z : ℕ) (v : List W) (S : Finset ℕ),
     look1 l m g K fuel k t z v = false → StOk t P T l k z v S → (∀ w ∈ v, w.r = R w.s) →
-      ∀ k' ≤ k, Live Z0 m T k' t S → (∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) → False := by
+      ∀ k' ≤ k, ∀ (xs : List ℕ), PrimarySchedule R m T t k' S xs → xs.Pairwise (fun a b => orbitKey a ≤ orbitKey b) → (∀ w ∈ v, w.r = 0 → ∀ s ∈ xs, orbitKey w.s ≤ orbitKey s) → (∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) → False := by
   intro fuel
   induction fuel with
   | zero => intro k t z v S h; simp [look1] at h
   | succ fuel ih =>
-    intro k t z v S h hs hcod k' hk hl hmW
+    intro k t z v S h hs hcod k' hk xs sched sorted older hmW
     change (Bool.rec (motive := fun _ => Bool) (tst (pos t) l (k + 1 - t) v (fun y => Bool.rec (motive := fun _ => Bool) (mv (look l m g K) l m g k t z v y) true
-        (node (look1 l m g K fuel (k - 1) t) (pos t) l m g (k - t - y) v.length z v pairsS))) true (Nat.ble v.length 1) : Bool) = false at h
+        (orderedNode (look1 l m g K fuel (k - 1) t) (pos t) l m g (k - t - y) v.length z v pairsS))) true (Nat.ble v.length 1) : Bool) = false at h
     rw [bR, pos_eq] at h
     cases h0 : Nat.ble v.length 1 with
     | true => rw [h0] at h; simp at h
@@ -5983,12 +5710,13 @@ theorem look1_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R
       have hlen : 2 ≤ v.length := by
         by_contra hc
         rw [Nat.ble_eq_true_of_le (by omega)] at h0; simp at h0
+      have hl := sched.live
       have hmin : Min Z0 m T k' t S := ⟨hl, fun q hq hs => hmW q hq (hs.mono le_rfl (C_mono Set.subset_union_right))⟩
       obtain ⟨y, hFy, hyk⟩ := tst_sound X hs hmin hk
       have hy := (hFy _).symm.trans h
       beta_reduce at hy
       obtain ⟨hy1, hy2⟩ := or_false' X hy
-      refine one_sound X hR hR2 ih hs hcod hlen hk hl hmW hyk hy2 fun a ha c hc hne har hcr => ⟨pairsS, hy1, fun h hp => ?_⟩
+      refine one_sound X hR hR2 ih hs hcod hlen hk xs sched sorted older hmW hyk hy2 fun a ha c hc hne har hcr _ => ⟨pairsS, hy1, fun h hp => ?_⟩
       exact pairs_any hp (fs_mem (List.mem_map_of_mem ha) har) (fs_mem (List.mem_map_of_mem hc) hcr) (fun e => hne (congrArg L_meta_53008.X.s e))
 end sound
 section sound
@@ -5997,18 +5725,17 @@ include X
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma topC_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R d a b) {K k t z : ℕ} {v : List W} {S : Finset ℕ} {M : List (ℕ × ℕ)}
-    (hM : mFull M = true) (h : ∀ p ∈ M, topC l m g K p.1 p.2 k t z v = false) (hs : StOk t P T l k z v S) (hcod : ∀ w ∈ v, w.r = R w.s)
-    {k' : ℕ} (hk : k' ≤ k) (hl : Live Z0 m T k' t S) (hmW : ∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) : False := by
-  simp only [mFull, Bool.and_eq_true, List.all_eq_true, List.mem_range, List.any_eq_true] at hM
-  obtain ⟨hM1, p0, hp0, hp1⟩ := hM
+    (hu : ∃ p ∈ M, Nat.beq p.2 1 = true) (h : ∀ p ∈ M, topC l m g K p.1 p.2 k t z v = false) (hs : StOk t P T l k z v S) (hcod : ∀ w ∈ v, w.r = R w.s) (hmarked : ∀ w ∈ v, w.r ≠ 0)
+    {k' : ℕ} (hk : k' ≤ k) (hl : Live Z0 m T k' t S) (hmW : ∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) (choice : OrderedCovered R m T k' t S M) : False := by
+  obtain ⟨p0,hp0,hp1⟩ := hu
   have un : ∀ p ∈ M, 2 ≤ v.length ∧ tst (pos' t) l (k + 1 - t) v (fun y =>
       Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (mv (look l m g K) l m g k t z v y) (Nat.beq p.2 1)) true
-      (node (look1 l m g K K (k - 1) t) (pos' t) l m g (k - t - y) v.length z v (fun h xs => pairsC p.1 h (fs xs)))) = false := by
+      (orderedNode (look1 l m g K K (k - 1) t) (pos' t) l m g (k - t - y) v.length z v (fun h xs => pairsC p.1 h (fs xs)))) = false := by
     intro p hp
     have h := h p hp
     change (Bool.rec (motive := fun _ => Bool) (tst (pos t) l (k + 1 - t) v (fun y =>
       Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (mv (look l m g K) l m g k t z v y) (Nat.beq p.2 1)) true
-      (node (look1 l m g K K (k - 1) t) (pos t) l m g (k - t - y) v.length z v (fun h xs => pairsC p.1 h (fs xs))))) true (Nat.ble v.length 1) : Bool) = false at h
+      (orderedNode (look1 l m g K K (k - 1) t) (pos t) l m g (k - t - y) v.length z v (fun h xs => pairsC p.1 h (fs xs))))) true (Nat.ble v.length 1) : Bool) = false at h
     rw [bR, pos_eq] at h
     cases h0 : Nat.ble v.length 1 with
     | true => rw [h0] at h; simp at h
@@ -6020,12 +5747,13 @@ lemma topC_sound (hR : RR R) (hR2 : ∀ d a b, (R a = 0 ∨ R b = 0) → Al R d 
   have hmin : Min Z0 m T k' t S := ⟨hl, fun q hq hs => hmW q hq (hs.mono le_rfl (C_mono Set.subset_union_right))⟩
   obtain ⟨y, hFy, hyk⟩ := tst_sound X hs hmin hk
   have un2 := fun p hp => (hFy _).symm.trans (un p hp).2
-  refine one_sound X hR hR2 (K := K) (f := look1 l m g K K) (look1_sound X hR hR2 (K := K) K) hs hcod (un p0 hp0).1 hk hl hmW hyk ?_ ?_
+  obtain ⟨xs, sched, sorted, atlas⟩ := choice
+  have older : ∀ w ∈ v, w.r = 0 → ∀ s ∈ xs, orbitKey w.s ≤ orbitKey s := fun w hw hr => False.elim (hmarked w hw hr)
+  refine one_sound X hR hR2 (K := K) (f := look1 l m g K K) (look1_sound X hR hR2 (K := K) K) hs hcod (un p0 hp0).1 hk xs sched sorted older hmW hyk ?_ ?_
   · have := (or_false' X (un2 p0 hp0)).2
     rw [bR, hp1, cond_true] at this; exact this
-  · intro a ha c hc hne har hcr
-    obtain ⟨p, hpM, hpb⟩ := hM1 ((a.s + c.s) % MM) (Nat.mod_lt _ (by decide))
-    rw [← hb_mod] at hpb
+  · intro a ha c hc hne har hcr hhead
+    obtain ⟨p,hpM,hpb⟩ := atlas a.s c.s (by rwa [← hcod a ha]) (by rwa [← hcod c hc]) hne hhead
     refine ⟨_, (or_false' X (un2 p hpM)).1, fun h hp => ?_⟩
     have hpw := pairsC_false hp
     have : Std.Symm (fun a b : L_meta_53008.X => hb p.1 (a.s + b.s) = true → (h a b = false ∨ h b a = false)) :=
@@ -6049,12 +5777,14 @@ lemma pk16Bin (Q : List (ℕ × ℕ)) (K : ℕ) : pL (Q.map fun e => 16 + (K - e
   omega
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem imp_of_live {E Q : List (ℕ × ℕ)} {Z L k t : ℕ} {S : Finset ℕ}
+theorem impCovered {E Q : List (ℕ × ℕ)} {Z L k t : ℕ} {S : Finset ℕ}
     (hE : E = [] ∨ ∃ e ∈ six, E = [e] ∧ Imp [] Z L) (hp : pOk Z Q = true) (hL : L ≤ 16)
     (hI : ∀ e ∈ Q, ∀ q < e.2, ¬ GateBudget (mz e.1) (tz e.1) q 1 (C (mz e.1) (WZ E e.1))) (ht : t = 1)
     (hk : k < L) (hS : (S : Set ℕ) ⊆ C (mz Z) (WZ E Z)) (hl : Live Z0 (mz Z) (tz Z) k t S)
     (hmin : ∀ q < k, ¬ Sol Z0 (mz Z) (tz Z) q (C (mz Z) (WZ E Z)))
-    (hb : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk E Q Z (L - 1) t p.1 p.2 = false) : False := by
+    (M : List (ℕ × ℕ)) (hu : ∃ p ∈ M, Nat.beq p.2 1 = true)
+    (hchk : ∀ p ∈ M, chk E Q Z (L - 1) t p.1 p.2 = false)
+    (choose : OrderedCovered (RZ E Z) (mz Z) (tz Z) k t S M) : False := by
   simp only [pOk, Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true] at hp
   obtain ⟨⟨hp0, hp1⟩, hp2⟩ := hp
   have nb : ∀ {x y : ℕ}, Nat.beq x y = false → x ≠ y := fun h e => by rw [e, Nat.beq_refl] at h; simp at h
@@ -6105,7 +5835,6 @@ theorem imp_of_live {E Q : List (ℕ × ℕ)} {Z L k t : ℕ} {S : Finset ℕ}
       · exact Or.inl ⟨w, by simp [rawL, hw], rfl⟩
       · have hx : xw e &&& mz Z ∈ S := by simpa using hx
         exact absurd (show pwr [e] Z ∈ S from hx) hc.2
-  obtain ⟨M, hMf, hchk⟩ := hb
   obtain ⟨a1, a2, a3⟩ := avl_spec (PZ Q) (mz Z) (rawL E)
   set v := (avl (PZ Q) (mz Z) (rawL E)).filter (fun w => decide (w.s ∈ S)) with hv
   have hsub : v.Sublist (avl (PZ Q) (mz Z) (rawL E)) := List.filter_sublist
@@ -6177,7 +5906,11 @@ theorem imp_of_live {E Q : List (ℕ × ℕ)} {Z L k t : ℕ} {S : Finset ℕ}
     have h3 := anySub_false (by simp) h2 v hsub hcov
     simp only [startv, bR, hhas, hble, Bool.cond_true] at h3
     exact child_sound X (f := fun z r => topC (lz Z) (mz Z) _ (L - 1) p.1 p.2 (L - 1) t z r) (fun h => rfl) hst hm (by omega) h3
-  refine topC_sound X (RZ_R E Z) (RZ_R2 E Z) hMf all hst hcod (by omega) hl ?_
+  refine topC_sound X (RZ_R E Z) (RZ_R2 E Z) hu all hst hcod (by
+    intro w hw
+    obtain ⟨x, _, rfl⟩ := a2 w (hsub.subset hw)
+    change 3 ≠ 0
+    decide) (by omega) hl ?_ choose
   intro q hq hs
   rw [RZ_set] at hs
   refine hmin q hq (hs.mono le_rfl ?_)
@@ -6185,10 +5918,63 @@ theorem imp_of_live {E Q : List (ℕ × ℕ)} {Z L k t : ℕ} {S : Finset ℕ}
   · exact Or.inl hx
   · exact Or.inl (hSW hx)
   · exact Or.inr hx
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem imp_of_live {E Q : List (ℕ × ℕ)} {Z L k t : ℕ} {S : Finset ℕ}
+    (hE : E = [] ∨ ∃ e ∈ six, E = [e] ∧ Imp [] Z L) (hp : pOk Z Q = true) (hL : L ≤ 16)
+    (hI : ∀ e ∈ Q, ∀ q < e.2, ¬ GateBudget (mz e.1) (tz e.1) q 1 (C (mz e.1) (WZ E e.1))) (ht : t = 1)
+    (hk : k < L) (hS : (S : Set ℕ) ⊆ C (mz Z) (WZ E Z)) (hl : Live Z0 (mz Z) (tz Z) k t S)
+    (hmin : ∀ q < k, ¬ Sol Z0 (mz Z) (tz Z) q (C (mz Z) (WZ E Z)))
+    (hb : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk E Q Z (L - 1) t p.1 p.2 = false) : False := by
+  obtain ⟨M,hfull,hchk⟩ := hb
+  simp only [mFull, Bool.and_eq_true, List.all_eq_true, List.mem_range, List.any_eq_true] at hfull
+  refine impCovered hE hp hL hI ht hk hS hl hmin M hfull.2 hchk ?_
+  have hbound : ∀ q < k, ¬ Sol Z0 (mz Z) (tz Z) q (C (mz Z) ({x | RZ E Z x ≠ 0} ∪ (S : Set ℕ))) := by
+    intro q hq hs
+    apply hmin q hq
+    apply hs.mono le_rfl
+    rw [RZ_set]
+    rintro x ((hx | hx) | hx)
+    · exact Or.inl hx
+    · exact hS hx
+    · exact Or.inr hx
+  obtain ⟨xs,sc,hs⟩ := orderedSchedule (RZ_R2 E Z) hl hbound
+  refine ⟨xs,sc,hs,?_⟩
+  intro a b _ _ _ _
+  obtain ⟨p,hp,hpb⟩ := hfull.1 ((a+b) % MM) (Nat.mod_lt _ (by decide))
+  exact ⟨p,hp,by rwa [hb_mod]⟩
+
 end Binary
 
-lemma directPrTotal {z : ℕ} : ∀ q ∈ pr rt z, Imp [] q.1 q.2 :=
-  fun q h => ir q (List.mem_filter.mp h).1
+-- Take a shortest computation before distinguishing its number of negations.
+-- With exactly one negation, projected binary-gate bounds strengthen the search.
+lemma impMixed {Q B : List (ℕ × ℕ)} {Z L : ℕ}
+    (hp : pOk Z Q = true) (hpB : pOk Z B = true) (hL : L ≤ 16)
+    (totals : ∀ e ∈ Q, Imp [] e.1 e.2) (binary : ∀ e ∈ B, SeedBinaryImp [] e.1 e.2)
+    (one : Binary.chk [] B Z (L - 1) 1 FF 1 = false)
+    (others : ∀ t < L, t ≠ 1 → ∃ M : List (ℕ × ℕ), mFull M = true ∧
+      ∀ p ∈ M, chk [] Q Z (L - 1) t p.1 p.2 = false) : Imp [] Z L := by
+  intro q hq hsol
+  classical
+  have hex : ∃ i, Sol Z0 (mz Z) (tz Z) i (C (mz Z) (WZ [] Z)) := ⟨q, hsol⟩
+  obtain ⟨k, hkle, t, S, hS, hl⟩ := (Nat.find_spec hex).live
+  have hmin : ∀ i < k, ¬ Sol Z0 (mz Z) (tz Z) i (C (mz Z) (WZ [] Z)) :=
+    fun i hi => Nat.find_min hex (lt_of_lt_of_le hi hkle)
+  have hk : k < L := lt_of_le_of_lt (hkle.trans (Nat.find_min' hex hsol)) hq
+  by_cases ht : t = 1
+  · subst t
+    apply Binary.imp_of_live (Or.inl rfl) hpB hL binary rfl hk hS hl hmin
+    exact ⟨[(FF, 1)], ffull, by simpa using one⟩
+  · have hm : Min Z0 (mz Z) (tz Z) k t S := ⟨hl, fun i hi hs => hmin i hi
+        (hs.mono le_rfl (fun _ h => h.elim (fun h' => hS h') Or.inr))⟩
+    exact imp_of_live (Or.inl rfl) hp hL totals hk hS hl hmin
+      (Or.inr (others t (lt_of_le_of_lt hm.size.2 hk) ht))
+
+lemma directLowerTotal {z : ℕ}
+    (known : (pr rt z).all (fun q => (rt2 ++ rt3).contains q) = true) :
+    ∀ q ∈ pr rt z, Imp [] q.1 q.2 :=
+  fun q h => apI i2 i3 q (List.contains_iff_mem.mp (List.all_eq_true.mp known q h))
 lemma directPrMarked {tab : List (ℕ × ℕ)} {z : ℕ}
     (h : (pr rt z).all (fun q => tab.contains q) = true)
     (bounds : ∀ q ∈ tab, SeedBinaryImp [] q.1 q.2) :
@@ -6197,6 +5983,88 @@ lemma directPrMarked {tab : List (ℕ × ℕ)} {z : ℕ}
 lemma directMarkedJoin {A B : List (ℕ × ℕ)}
     (a : ∀ p ∈ A, SeedBinaryImp [] p.1 p.2) (b : ∀ p ∈ B, SeedBinaryImp [] p.1 p.2) :
     ∀ p ∈ A ++ B, SeedBinaryImp [] p.1 p.2 := fun p hp => (List.mem_append.mp hp).elim (a p) (b p)
+noncomputable def core4Good (p : Nat × Nat) : Bool :=
+  okE [] [] p && (pOk p.1 [] && decide (p.2 + 1 ≤ 16) && !chk [] [] p.1 p.2 1 FF 1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma core4Good_imp {p : Nat × Nat} (h : core4Good p = true) : SeedBinaryImp [] p.1 p.2 := by
+  simp only [core4Good, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at h
+  have b := imp_okE (Or.inl rfl) h.1 (by simp)
+  apply seedBinarySingle (Q := []) b (by simp) h.2.1.1 h.2.1.2
+  refine ⟨[(FF,1)], ffull, ?_⟩
+  intro k hk
+  have he := List.mem_singleton.mp hk
+  subst k
+  exact h.2.2
+def core4Part0 : List (Nat × Nat) := [(240, 3), (232, 5), (228, 4), (226, 4), (225, 4), (216, 5), (212, 5)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem core4Part0Check : core4Part0.all core4Good = true := by decide +kernel
+def core4Part1 : List (Nat × Nat) := [(210, 5), (209, 5), (204, 3), (202, 5), (201, 3), (198, 4), (197, 5)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem core4Part1Check : core4Part1.all core4Good = true := by decide +kernel
+def core4Part2 : List (Nat × Nat) := [(195, 4), (184, 4), (180, 5), (178, 4), (177, 4), (172, 5), (170, 5)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem core4Part2Check : core4Part2.all core4Good = true := by decide +kernel
+def core4Part3 : List (Nat × Nat) := [(169, 5), (166, 5), (165, 5), (163, 4), (156, 3), (154, 5), (153, 4)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem core4Part3Check : core4Part3.all core4Good = true := by decide +kernel
+def core4Part4 : List (Nat × Nat) := [(150, 3), (149, 5), (147, 4), (142, 5), (141, 5), (139, 4), (135, 4)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem core4Part4Check : core4Part4.all core4Good = true := by decide +kernel
+def core4Part5 : List (Nat × Nat) := [(120, 5), (116, 5), (114, 5), (113, 5), (108, 5), (106, 7), (105, 5)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem core4Part5Check : core4Part5.all core4Good = true := by decide +kernel
+def core4Part6 : List (Nat × Nat) := [(102, 5), (101, 5), (99, 5), (92, 5), (90, 7), (89, 5), (86, 5)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem core4Part6Check : core4Part6.all core4Good = true := by decide +kernel
+def core4Part7 : List (Nat × Nat) := [(85, 7), (83, 5), (78, 5), (77, 5), (75, 5), (71, 5), (60, 3)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem core4Part7Check : core4Part7.all core4Good = true := by decide +kernel
+def core4Part8 : List (Nat × Nat) := [(58, 5), (57, 4), (54, 3), (53, 5), (51, 4), (46, 5), (45, 5)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem core4Part8Check : core4Part8.all core4Good = true := by decide +kernel
+def core4Part9 : List (Nat × Nat) := [(43, 5), (39, 3), (30, 5), (29, 5), (27, 4), (23, 5), (15, 4)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem core4Part9Check : core4Part9.all core4Good = true := by decide +kernel
+def core4Restrictions : List (Nat × Nat) := core4Part0 ++ core4Part1 ++ core4Part2 ++ core4Part3 ++ core4Part4 ++ core4Part5 ++ core4Part6 ++ core4Part7 ++ core4Part8 ++ core4Part9
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem core4Binary {p : Nat × Nat} (hp : p ∈ core4Restrictions) : SeedBinaryImp [] p.1 p.2 := by
+  have checks : core4Restrictions.all core4Good = true := by
+    simp [core4Restrictions, core4Part0Check, core4Part1Check, core4Part2Check, core4Part3Check, core4Part4Check, core4Part5Check, core4Part6Check, core4Part7Check, core4Part8Check, core4Part9Check]
+  exact core4Good_imp (List.all_eq_true.mp checks _ hp)
+def core4Tab (z : Nat) := pr (rt ++ core4Restrictions) z
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma core4TabBinary {z : Nat}
+    (h : ∀ p ∈ pr rt z, SeedBinaryImp [] p.1 p.2) :
+    ∀ p ∈ core4Tab z, SeedBinaryImp [] p.1 p.2 := by
+  intro p hp
+  unfold core4Tab pr at hp
+  obtain ⟨hm, ht⟩ := List.mem_filter.mp hp
+  rcases List.mem_append.mp hm with hr | h4
+  · exact h p (List.mem_filter.mpr ⟨hr,ht⟩)
+  · exact core4Binary h4
+
+
+lemma directRichMark {z c : ℕ} (hbase : Imp [] z c) (stable : c+1 ≤ 16)
+    (hp : pOk z (core4Tab z) = true) (prior : ∀ q ∈ pr rt z, SeedBinaryImp [] q.1 q.2)
+    (branches : ∃ M : List (ℕ × ℕ), mFull M = true ∧
+      ∀ p ∈ M, Binary.chk [] (core4Tab z) z c 1 p.1 p.2 = false) : SeedBinaryImp [] z c := by
+  apply seedBinaryTight hbase
+  intro V hV hl
+  exact Binary.imp_of_live (L := c+1) (Or.inl rfl) hp stable (core4TabBinary prior) rfl (by omega) hV hl hbase
+    (by simpa using branches)
 lemma directMarkOne {z c : ℕ} (hbase : Imp [] z c) (stable : c+1 ≤ 16)
     (hp : pOk z (pr rt z) = true) (prior : ∀ q ∈ pr rt z, SeedBinaryImp [] q.1 q.2)
     (branches : ∃ M : List (ℕ × ℕ), mFull M = true ∧
@@ -6211,392 +6079,392 @@ theorem directCheck7 : chk [] (pr rt 7) 7 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound7 : SeedBinaryImp [] 7 6 :=
-  seedBinarySingle (Q := pr rt 7) (ir (7,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck7⟩
+  seedBinarySingle (Q := pr rt 7) (apI i2 i3 (7,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck7⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck11 : chk [] (pr rt 11) 11 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound11 : SeedBinaryImp [] 11 7 :=
-  seedBinarySingle (Q := pr rt 11) (ir (11,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck11⟩
+  seedBinarySingle (Q := pr rt 11) (apI i2 i3 (11,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck11⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck19 : chk [] (pr rt 19) 19 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound19 : SeedBinaryImp [] 19 7 :=
-  seedBinarySingle (Q := pr rt 19) (ir (19,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck19⟩
+  seedBinarySingle (Q := pr rt 19) (apI i2 i3 (19,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck19⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck35 : chk [] (pr rt 35) 35 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound35 : SeedBinaryImp [] 35 6 :=
-  seedBinarySingle (Q := pr rt 35) (ir (35,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck35⟩
+  seedBinarySingle (Q := pr rt 35) (apI i2 i3 (35,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck35⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck67 : chk [] (pr rt 67) 67 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound67 : SeedBinaryImp [] 67 7 :=
-  seedBinarySingle (Q := pr rt 67) (ir (67,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck67⟩
+  seedBinarySingle (Q := pr rt 67) (apI i2 i3 (67,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck67⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck131 : chk [] (pr rt 131) 131 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound131 : SeedBinaryImp [] 131 7 :=
-  seedBinarySingle (Q := pr rt 131) (ir (131,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck131⟩
+  seedBinarySingle (Q := pr rt 131) (apI i2 i3 (131,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck131⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck13 : chk [] (pr rt 13) 13 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound13 : SeedBinaryImp [] 13 7 :=
-  seedBinarySingle (Q := pr rt 13) (ir (13,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck13⟩
+  seedBinarySingle (Q := pr rt 13) (apI i2 i3 (13,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck13⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck21 : chk [] (pr rt 21) 21 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound21 : SeedBinaryImp [] 21 8 :=
-  seedBinarySingle (Q := pr rt 21) (ir (21,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck21⟩
+  seedBinarySingle (Q := pr rt 21) (apI i2 i3 (21,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck21⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck37 : chk [] (pr rt 37) 37 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound37 : SeedBinaryImp [] 37 6 :=
-  seedBinarySingle (Q := pr rt 37) (ir (37,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck37⟩
+  seedBinarySingle (Q := pr rt 37) (apI i2 i3 (37,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck37⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck69 : chk [] (pr rt 69) 69 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound69 : SeedBinaryImp [] 69 8 :=
-  seedBinarySingle (Q := pr rt 69) (ir (69,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck69⟩
+  seedBinarySingle (Q := pr rt 69) (apI i2 i3 (69,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck69⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck133 : chk [] (pr rt 133) 133 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound133 : SeedBinaryImp [] 133 7 :=
-  seedBinarySingle (Q := pr rt 133) (ir (133,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck133⟩
+  seedBinarySingle (Q := pr rt 133) (apI i2 i3 (133,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck133⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck25 : chk [] (pr rt 25) 25 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound25 : SeedBinaryImp [] 25 7 :=
-  seedBinarySingle (Q := pr rt 25) (ir (25,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck25⟩
+  seedBinarySingle (Q := pr rt 25) (apI i2 i3 (25,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck25⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck41 : chk [] (pr rt 41) 41 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound41 : SeedBinaryImp [] 41 7 :=
-  seedBinarySingle (Q := pr rt 41) (ir (41,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck41⟩
+  seedBinarySingle (Q := pr rt 41) (apI i2 i3 (41,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck41⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck73 : chk [] (pr rt 73) 73 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound73 : SeedBinaryImp [] 73 6 :=
-  seedBinarySingle (Q := pr rt 73) (ir (73,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck73⟩
+  seedBinarySingle (Q := pr rt 73) (apI i2 i3 (73,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck73⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck137 : chk [] (pr rt 137) 137 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound137 : SeedBinaryImp [] 137 6 :=
-  seedBinarySingle (Q := pr rt 137) (ir (137,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck137⟩
+  seedBinarySingle (Q := pr rt 137) (apI i2 i3 (137,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck137⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck49 : chk [] (pr rt 49) 49 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound49 : SeedBinaryImp [] 49 7 :=
-  seedBinarySingle (Q := pr rt 49) (ir (49,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck49⟩
+  seedBinarySingle (Q := pr rt 49) (apI i2 i3 (49,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck49⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck81 : chk [] (pr rt 81) 81 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound81 : SeedBinaryImp [] 81 8 :=
-  seedBinarySingle (Q := pr rt 81) (ir (81,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck81⟩
+  seedBinarySingle (Q := pr rt 81) (apI i2 i3 (81,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck81⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck145 : chk [] (pr rt 145) 145 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound145 : SeedBinaryImp [] 145 7 :=
-  seedBinarySingle (Q := pr rt 145) (ir (145,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck145⟩
+  seedBinarySingle (Q := pr rt 145) (apI i2 i3 (145,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck145⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck97 : chk [] (pr rt 97) 97 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound97 : SeedBinaryImp [] 97 7 :=
-  seedBinarySingle (Q := pr rt 97) (ir (97,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck97⟩
+  seedBinarySingle (Q := pr rt 97) (apI i2 i3 (97,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck97⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck161 : chk [] (pr rt 161) 161 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound161 : SeedBinaryImp [] 161 7 :=
-  seedBinarySingle (Q := pr rt 161) (ir (161,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck161⟩
+  seedBinarySingle (Q := pr rt 161) (apI i2 i3 (161,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck161⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck193 : chk [] (pr rt 193) 193 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound193 : SeedBinaryImp [] 193 6 :=
-  seedBinarySingle (Q := pr rt 193) (ir (193,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck193⟩
+  seedBinarySingle (Q := pr rt 193) (apI i2 i3 (193,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck193⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck14 : chk [] (pr rt 14) 14 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound14 : SeedBinaryImp [] 14 7 :=
-  seedBinarySingle (Q := pr rt 14) (ir (14,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck14⟩
+  seedBinarySingle (Q := pr rt 14) (apI i2 i3 (14,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck14⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck22 : chk [] (pr rt 22) 22 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound22 : SeedBinaryImp [] 22 6 :=
-  seedBinarySingle (Q := pr rt 22) (ir (22,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck22⟩
+  seedBinarySingle (Q := pr rt 22) (apI i2 i3 (22,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck22⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck38 : chk [] (pr rt 38) 38 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound38 : SeedBinaryImp [] 38 6 :=
-  seedBinarySingle (Q := pr rt 38) (ir (38,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck38⟩
+  seedBinarySingle (Q := pr rt 38) (apI i2 i3 (38,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck38⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck70 : chk [] (pr rt 70) 70 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound70 : SeedBinaryImp [] 70 7 :=
-  seedBinarySingle (Q := pr rt 70) (ir (70,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck70⟩
+  seedBinarySingle (Q := pr rt 70) (apI i2 i3 (70,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck70⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck134 : chk [] (pr rt 134) 134 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound134 : SeedBinaryImp [] 134 6 :=
-  seedBinarySingle (Q := pr rt 134) (ir (134,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck134⟩
+  seedBinarySingle (Q := pr rt 134) (apI i2 i3 (134,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck134⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck26 : chk [] (pr rt 26) 26 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound26 : SeedBinaryImp [] 26 8 :=
-  seedBinarySingle (Q := pr rt 26) (ir (26,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck26⟩
+  seedBinarySingle (Q := pr rt 26) (apI i2 i3 (26,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck26⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck42 : chk [] (pr rt 42) 42 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound42 : SeedBinaryImp [] 42 8 :=
-  seedBinarySingle (Q := pr rt 42) (ir (42,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck42⟩
+  seedBinarySingle (Q := pr rt 42) (apI i2 i3 (42,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck42⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck74 : chk [] (pr rt 74) 74 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound74 : SeedBinaryImp [] 74 8 :=
-  seedBinarySingle (Q := pr rt 74) (ir (74,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck74⟩
+  seedBinarySingle (Q := pr rt 74) (apI i2 i3 (74,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck74⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck138 : chk [] (pr rt 138) 138 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound138 : SeedBinaryImp [] 138 7 :=
-  seedBinarySingle (Q := pr rt 138) (ir (138,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck138⟩
+  seedBinarySingle (Q := pr rt 138) (apI i2 i3 (138,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck138⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck50 : chk [] (pr rt 50) 50 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound50 : SeedBinaryImp [] 50 6 :=
-  seedBinarySingle (Q := pr rt 50) (ir (50,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck50⟩
+  seedBinarySingle (Q := pr rt 50) (apI i2 i3 (50,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck50⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck82 : chk [] (pr rt 82) 82 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound82 : SeedBinaryImp [] 82 8 :=
-  seedBinarySingle (Q := pr rt 82) (ir (82,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck82⟩
+  seedBinarySingle (Q := pr rt 82) (apI i2 i3 (82,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck82⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck146 : chk [] (pr rt 146) 146 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound146 : SeedBinaryImp [] 146 6 :=
-  seedBinarySingle (Q := pr rt 146) (ir (146,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck146⟩
+  seedBinarySingle (Q := pr rt 146) (apI i2 i3 (146,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck146⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck98 : chk [] (pr rt 98) 98 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound98 : SeedBinaryImp [] 98 8 :=
-  seedBinarySingle (Q := pr rt 98) (ir (98,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck98⟩
+  seedBinarySingle (Q := pr rt 98) (apI i2 i3 (98,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck98⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck162 : chk [] (pr rt 162) 162 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound162 : SeedBinaryImp [] 162 7 :=
-  seedBinarySingle (Q := pr rt 162) (ir (162,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck162⟩
+  seedBinarySingle (Q := pr rt 162) (apI i2 i3 (162,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck162⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck194 : chk [] (pr rt 194) 194 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound194 : SeedBinaryImp [] 194 7 :=
-  seedBinarySingle (Q := pr rt 194) (ir (194,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck194⟩
+  seedBinarySingle (Q := pr rt 194) (apI i2 i3 (194,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck194⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck28 : chk [] (pr rt 28) 28 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound28 : SeedBinaryImp [] 28 6 :=
-  seedBinarySingle (Q := pr rt 28) (ir (28,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck28⟩
+  seedBinarySingle (Q := pr rt 28) (apI i2 i3 (28,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck28⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck44 : chk [] (pr rt 44) 44 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound44 : SeedBinaryImp [] 44 6 :=
-  seedBinarySingle (Q := pr rt 44) (ir (44,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck44⟩
+  seedBinarySingle (Q := pr rt 44) (apI i2 i3 (44,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck44⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck76 : chk [] (pr rt 76) 76 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound76 : SeedBinaryImp [] 76 6 :=
-  seedBinarySingle (Q := pr rt 76) (ir (76,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck76⟩
+  seedBinarySingle (Q := pr rt 76) (apI i2 i3 (76,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck76⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck140 : chk [] (pr rt 140) 140 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound140 : SeedBinaryImp [] 140 6 :=
-  seedBinarySingle (Q := pr rt 140) (ir (140,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck140⟩
+  seedBinarySingle (Q := pr rt 140) (apI i2 i3 (140,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck140⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck52 : chk [] (pr rt 52) 52 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound52 : SeedBinaryImp [] 52 6 :=
-  seedBinarySingle (Q := pr rt 52) (ir (52,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck52⟩
+  seedBinarySingle (Q := pr rt 52) (apI i2 i3 (52,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck52⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck84 : chk [] (pr rt 84) 84 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound84 : SeedBinaryImp [] 84 8 :=
-  seedBinarySingle (Q := pr rt 84) (ir (84,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck84⟩
+  seedBinarySingle (Q := pr rt 84) (apI i2 i3 (84,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck84⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck148 : chk [] (pr rt 148) 148 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound148 : SeedBinaryImp [] 148 6 :=
-  seedBinarySingle (Q := pr rt 148) (ir (148,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck148⟩
+  seedBinarySingle (Q := pr rt 148) (apI i2 i3 (148,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck148⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck100 : chk [] (pr rt 100) 100 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound100 : SeedBinaryImp [] 100 7 :=
-  seedBinarySingle (Q := pr rt 100) (ir (100,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck100⟩
+  seedBinarySingle (Q := pr rt 100) (apI i2 i3 (100,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck100⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck164 : chk [] (pr rt 164) 164 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound164 : SeedBinaryImp [] 164 7 :=
-  seedBinarySingle (Q := pr rt 164) (ir (164,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck164⟩
+  seedBinarySingle (Q := pr rt 164) (apI i2 i3 (164,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck164⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck196 : chk [] (pr rt 196) 196 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound196 : SeedBinaryImp [] 196 6 :=
-  seedBinarySingle (Q := pr rt 196) (ir (196,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck196⟩
+  seedBinarySingle (Q := pr rt 196) (apI i2 i3 (196,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck196⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck56 : chk [] (pr rt 56) 56 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound56 : SeedBinaryImp [] 56 6 :=
-  seedBinarySingle (Q := pr rt 56) (ir (56,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck56⟩
+  seedBinarySingle (Q := pr rt 56) (apI i2 i3 (56,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck56⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck88 : chk [] (pr rt 88) 88 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound88 : SeedBinaryImp [] 88 8 :=
-  seedBinarySingle (Q := pr rt 88) (ir (88,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck88⟩
+  seedBinarySingle (Q := pr rt 88) (apI i2 i3 (88,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck88⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck152 : chk [] (pr rt 152) 152 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound152 : SeedBinaryImp [] 152 6 :=
-  seedBinarySingle (Q := pr rt 152) (ir (152,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck152⟩
+  seedBinarySingle (Q := pr rt 152) (apI i2 i3 (152,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck152⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck104 : chk [] (pr rt 104) 104 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound104 : SeedBinaryImp [] 104 8 :=
-  seedBinarySingle (Q := pr rt 104) (ir (104,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck104⟩
+  seedBinarySingle (Q := pr rt 104) (apI i2 i3 (104,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck104⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck168 : chk [] (pr rt 168) 168 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound168 : SeedBinaryImp [] 168 7 :=
-  seedBinarySingle (Q := pr rt 168) (ir (168,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck168⟩
+  seedBinarySingle (Q := pr rt 168) (apI i2 i3 (168,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck168⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck200 : chk [] (pr rt 200) 200 6 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound200 : SeedBinaryImp [] 200 6 :=
-  seedBinarySingle (Q := pr rt 200) (ir (200,6) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck200⟩
+  seedBinarySingle (Q := pr rt 200) (apI i2 i3 (200,6) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck200⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck112 : chk [] (pr rt 112) 112 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound112 : SeedBinaryImp [] 112 8 :=
-  seedBinarySingle (Q := pr rt 112) (ir (112,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck112⟩
+  seedBinarySingle (Q := pr rt 112) (apI i2 i3 (112,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck112⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck176 : chk [] (pr rt 176) 176 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound176 : SeedBinaryImp [] 176 7 :=
-  seedBinarySingle (Q := pr rt 176) (ir (176,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck176⟩
+  seedBinarySingle (Q := pr rt 176) (apI i2 i3 (176,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck176⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck208 : chk [] (pr rt 208) 208 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound208 : SeedBinaryImp [] 208 8 :=
-  seedBinarySingle (Q := pr rt 208) (ir (208,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck208⟩
+  seedBinarySingle (Q := pr rt 208) (apI i2 i3 (208,8) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck208⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem directCheck224 : chk [] (pr rt 224) 224 7 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound224 : SeedBinaryImp [] 224 7 :=
-  seedBinarySingle (Q := pr rt 224) (ir (224,7) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck224⟩
+  seedBinarySingle (Q := pr rt 224) (apI i2 i3 (224,7) (by decide +kernel)) (directLowerTotal (by decide +kernel)) (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck224⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBounds3 : ∀ p ∈ rt3, SeedBinaryImp [] p.1 p.2 := by
@@ -6661,200 +6529,200 @@ lemma directBounds3 : ∀ p ∈ rt3, SeedBinaryImp [] p.1 p.2 := by
   · exact directBound224
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck3 : chk [] (pr rt 3) 3 10 1 FF 1 = false := by decide +kernel
+theorem directCheck3 : Binary.chk [] (core4Tab 3) 3 10 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound3 : SeedBinaryImp [] 3 10 :=
-  seedBinarySingle (Q := pr rt 3) (ir (3,10) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck3⟩
+  directRichMark (apI i2 i3 (3,10) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck3⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck5 : chk [] (pr rt 5) 5 10 1 FF 1 = false := by decide +kernel
+theorem directCheck5 : Binary.chk [] (core4Tab 5) 5 10 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound5 : SeedBinaryImp [] 5 10 :=
-  seedBinarySingle (Q := pr rt 5) (ir (5,10) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck5⟩
+  directRichMark (apI i2 i3 (5,10) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck5⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck9 : chk [] (pr rt 9) 9 9 1 FF 1 = false := by decide +kernel
+theorem directCheck9 : Binary.chk [] (core4Tab 9) 9 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound9 : SeedBinaryImp [] 9 9 :=
-  seedBinarySingle (Q := pr rt 9) (ir (9,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck9⟩
+  directRichMark (apI i2 i3 (9,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck9⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck17 : chk [] (pr rt 17) 17 10 1 FF 1 = false := by decide +kernel
+theorem directCheck17 : Binary.chk [] (core4Tab 17) 17 10 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound17 : SeedBinaryImp [] 17 10 :=
-  seedBinarySingle (Q := pr rt 17) (ir (17,10) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck17⟩
+  directRichMark (apI i2 i3 (17,10) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck17⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck33 : chk [] (pr rt 33) 33 9 1 FF 1 = false := by decide +kernel
+theorem directCheck33 : Binary.chk [] (core4Tab 33) 33 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound33 : SeedBinaryImp [] 33 9 :=
-  seedBinarySingle (Q := pr rt 33) (ir (33,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck33⟩
+  directRichMark (apI i2 i3 (33,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck33⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck65 : chk [] (pr rt 65) 65 10 1 FF 1 = false := by decide +kernel
+theorem directCheck65 : Binary.chk [] (core4Tab 65) 65 10 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound65 : SeedBinaryImp [] 65 10 :=
-  seedBinarySingle (Q := pr rt 65) (ir (65,10) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck65⟩
+  directRichMark (apI i2 i3 (65,10) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck65⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck129 : chk [] (pr rt 129) 129 10 1 FF 1 = false := by decide +kernel
+theorem directCheck129 : Binary.chk [] (core4Tab 129) 129 10 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound129 : SeedBinaryImp [] 129 10 :=
-  seedBinarySingle (Q := pr rt 129) (ir (129,10) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck129⟩
+  directRichMark (apI i2 i3 (129,10) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck129⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck6 : chk [] (pr rt 6) 6 9 1 FF 1 = false := by decide +kernel
+theorem directCheck6 : Binary.chk [] (core4Tab 6) 6 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound6 : SeedBinaryImp [] 6 9 :=
-  seedBinarySingle (Q := pr rt 6) (ir (6,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck6⟩
+  directRichMark (apI i2 i3 (6,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck6⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck10 : chk [] (pr rt 10) 10 10 1 FF 1 = false := by decide +kernel
+theorem directCheck10 : Binary.chk [] (core4Tab 10) 10 10 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound10 : SeedBinaryImp [] 10 10 :=
-  seedBinarySingle (Q := pr rt 10) (ir (10,10) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck10⟩
+  directRichMark (apI i2 i3 (10,10) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck10⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck18 : chk [] (pr rt 18) 18 9 1 FF 1 = false := by decide +kernel
+theorem directCheck18 : Binary.chk [] (core4Tab 18) 18 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound18 : SeedBinaryImp [] 18 9 :=
-  seedBinarySingle (Q := pr rt 18) (ir (18,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck18⟩
+  directRichMark (apI i2 i3 (18,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck18⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck34 : chk [] (pr rt 34) 34 9 1 FF 1 = false := by decide +kernel
+theorem directCheck34 : Binary.chk [] (core4Tab 34) 34 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound34 : SeedBinaryImp [] 34 9 :=
-  seedBinarySingle (Q := pr rt 34) (ir (34,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck34⟩
+  directRichMark (apI i2 i3 (34,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck34⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck66 : chk [] (pr rt 66) 66 10 1 FF 1 = false := by decide +kernel
+theorem directCheck66 : Binary.chk [] (core4Tab 66) 66 10 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound66 : SeedBinaryImp [] 66 10 :=
-  seedBinarySingle (Q := pr rt 66) (ir (66,10) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck66⟩
+  directRichMark (apI i2 i3 (66,10) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck66⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck130 : chk [] (pr rt 130) 130 10 1 FF 1 = false := by decide +kernel
+theorem directCheck130 : Binary.chk [] (core4Tab 130) 130 10 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound130 : SeedBinaryImp [] 130 10 :=
-  seedBinarySingle (Q := pr rt 130) (ir (130,10) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck130⟩
+  directRichMark (apI i2 i3 (130,10) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck130⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck12 : chk [] (pr rt 12) 12 8 1 FF 1 = false := by decide +kernel
+theorem directCheck12 : Binary.chk [] (core4Tab 12) 12 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound12 : SeedBinaryImp [] 12 8 :=
-  seedBinarySingle (Q := pr rt 12) (ir (12,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck12⟩
+  directRichMark (apI i2 i3 (12,8) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck12⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck20 : chk [] (pr rt 20) 20 9 1 FF 1 = false := by decide +kernel
+theorem directCheck20 : Binary.chk [] (core4Tab 20) 20 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound20 : SeedBinaryImp [] 20 9 :=
-  seedBinarySingle (Q := pr rt 20) (ir (20,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck20⟩
+  directRichMark (apI i2 i3 (20,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck20⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck36 : chk [] (pr rt 36) 36 8 1 FF 1 = false := by decide +kernel
+theorem directCheck36 : Binary.chk [] (core4Tab 36) 36 8 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound36 : SeedBinaryImp [] 36 8 :=
-  seedBinarySingle (Q := pr rt 36) (ir (36,8) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck36⟩
+  directRichMark (apI i2 i3 (36,8) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck36⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck68 : chk [] (pr rt 68) 68 10 1 FF 1 = false := by decide +kernel
+theorem directCheck68 : Binary.chk [] (core4Tab 68) 68 10 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound68 : SeedBinaryImp [] 68 10 :=
-  seedBinarySingle (Q := pr rt 68) (ir (68,10) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck68⟩
+  directRichMark (apI i2 i3 (68,10) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck68⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck132 : chk [] (pr rt 132) 132 9 1 FF 1 = false := by decide +kernel
+theorem directCheck132 : Binary.chk [] (core4Tab 132) 132 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound132 : SeedBinaryImp [] 132 9 :=
-  seedBinarySingle (Q := pr rt 132) (ir (132,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck132⟩
+  directRichMark (apI i2 i3 (132,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck132⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck24 : chk [] (pr rt 24) 24 9 1 FF 1 = false := by decide +kernel
+theorem directCheck24 : Binary.chk [] (core4Tab 24) 24 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound24 : SeedBinaryImp [] 24 9 :=
-  seedBinarySingle (Q := pr rt 24) (ir (24,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck24⟩
+  directRichMark (apI i2 i3 (24,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck24⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck40 : chk [] (pr rt 40) 40 10 1 FF 1 = false := by decide +kernel
+theorem directCheck40 : Binary.chk [] (core4Tab 40) 40 10 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound40 : SeedBinaryImp [] 40 10 :=
-  seedBinarySingle (Q := pr rt 40) (ir (40,10) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck40⟩
+  directRichMark (apI i2 i3 (40,10) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck40⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck72 : chk [] (pr rt 72) 72 9 1 FF 1 = false := by decide +kernel
+theorem directCheck72 : Binary.chk [] (core4Tab 72) 72 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound72 : SeedBinaryImp [] 72 9 :=
-  seedBinarySingle (Q := pr rt 72) (ir (72,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck72⟩
+  directRichMark (apI i2 i3 (72,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck72⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck136 : chk [] (pr rt 136) 136 9 1 FF 1 = false := by decide +kernel
+theorem directCheck136 : Binary.chk [] (core4Tab 136) 136 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound136 : SeedBinaryImp [] 136 9 :=
-  seedBinarySingle (Q := pr rt 136) (ir (136,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck136⟩
+  directRichMark (apI i2 i3 (136,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck136⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck48 : chk [] (pr rt 48) 48 9 1 FF 1 = false := by decide +kernel
+theorem directCheck48 : Binary.chk [] (core4Tab 48) 48 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound48 : SeedBinaryImp [] 48 9 :=
-  seedBinarySingle (Q := pr rt 48) (ir (48,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck48⟩
+  directRichMark (apI i2 i3 (48,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck48⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck80 : Binary.chk [] (pr rt 80) 80 11 1 FF 1 = false := by decide +kernel
+theorem directCheck80 : Binary.chk [] (core4Tab 80) 80 11 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound80 : SeedBinaryImp [] 80 11 :=
-  directMarkOne (ir (80,11) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck80⟩
+  directRichMark (apI i2 i3 (80,11) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck80⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck144 : chk [] (pr rt 144) 144 9 1 FF 1 = false := by decide +kernel
+theorem directCheck144 : Binary.chk [] (core4Tab 144) 144 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound144 : SeedBinaryImp [] 144 9 :=
-  seedBinarySingle (Q := pr rt 144) (ir (144,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck144⟩
+  directRichMark (apI i2 i3 (144,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck144⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck96 : chk [] (pr rt 96) 96 10 1 FF 1 = false := by decide +kernel
+theorem directCheck96 : Binary.chk [] (core4Tab 96) 96 10 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound96 : SeedBinaryImp [] 96 10 :=
-  seedBinarySingle (Q := pr rt 96) (ir (96,10) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck96⟩
+  directRichMark (apI i2 i3 (96,10) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck96⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck160 : chk [] (pr rt 160) 160 10 1 FF 1 = false := by decide +kernel
+theorem directCheck160 : Binary.chk [] (core4Tab 160) 160 10 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound160 : SeedBinaryImp [] 160 10 :=
-  seedBinarySingle (Q := pr rt 160) (ir (160,10) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck160⟩
+  directRichMark (apI i2 i3 (160,10) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck160⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck192 : chk [] (pr rt 192) 192 9 1 FF 1 = false := by decide +kernel
+theorem directCheck192 : Binary.chk [] (core4Tab 192) 192 9 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound192 : SeedBinaryImp [] 192 9 :=
-  seedBinarySingle (Q := pr rt 192) (ir (192,9) (by decide +kernel)) directPrTotal (by decide +kernel) (by decide) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck192⟩
+  directRichMark (apI i2 i3 (192,9) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt3) (by decide +kernel) directBounds3) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck192⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBounds2 : ∀ p ∈ rt2, SeedBinaryImp [] p.1 p.2 := by
@@ -6891,46 +6759,86 @@ lemma directBounds2 : ∀ p ∈ rt2, SeedBinaryImp [] p.1 p.2 := by
   · exact directBound192
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck1 : Binary.chk [] (pr rt 1) 1 12 1 FF 1 = false := by decide +kernel
+theorem projectedOne128 : Binary.chk [] (pr rt 128) 128 12 1 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma drop128 : Imp [] 128 13 := by
+  apply impMixed (Z := 128) (L := 13) (Q := pr (rt2 ++ rt3) 128) (B := pr rt 128)
+      (by decide +kernel) (by decide +kernel) (by decide)
+      (fun e he => apI i2 i3 e (List.mem_of_mem_filter he))
+      (directPrMarked (tab := rt2 ++ rt3) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) projectedOne128
+  intro t ht hne
+  have h := drop128Rest
+  simp only [okT, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, Bool.not_eq_true'] at h
+  obtain ⟨h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := h
+  match t with
+  | 0 => exact drop128Count0
+  | 1 => exact (hne rfl).elim
+  | 2 => exact drop128Count2
+  | 3 => exact lowerOne h3
+  | 4 => exact lowerOne h4
+  | 5 => exact lowerOne h5
+  | 6 => exact lowerOne h6
+  | 7 => exact lowerOne h7
+  | 8 => exact lowerOne h8
+  | 9 => exact lowerOne h9
+  | 10 => exact lowerOne h10
+  | 11 => exact lowerOne h11
+  | 12 => exact lowerOne h12
+  | _ + 13 => omega
+lemma i1 : ∀ e ∈ rt1, Imp [] e.1 e.2 := by
+  refine apI (okAll r1_0 (apI i2 i3)) (apI ?_ ?_)
+  · intro e he
+    simp only [rt1_1, List.mem_singleton] at he
+    subst e
+    exact drop64
+  · intro e he
+    simp only [rt1_2, List.mem_singleton] at he
+    subst e
+    exact drop128
+lemma ir : ∀ e ∈ rt, Imp [] e.1 e.2 := apI (apI i1 i2) i3
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem directCheck1 : Binary.chk [] (core4Tab 1) 1 12 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound1 : SeedBinaryImp [] 1 12 :=
-  directMarkOne (ir (1,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck1⟩
+  directRichMark (ir (1,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck1⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck2 : Binary.chk [] (pr rt 2) 2 12 1 FF 1 = false := by decide +kernel
+theorem directCheck2 : Binary.chk [] (core4Tab 2) 2 12 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound2 : SeedBinaryImp [] 2 12 :=
-  directMarkOne (ir (2,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck2⟩
+  directRichMark (ir (2,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck2⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck4 : Binary.chk [] (pr rt 4) 4 12 1 FF 1 = false := by decide +kernel
+theorem directCheck4 : Binary.chk [] (core4Tab 4) 4 12 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound4 : SeedBinaryImp [] 4 12 :=
-  directMarkOne (ir (4,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck4⟩
+  directRichMark (ir (4,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck4⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck8 : Binary.chk [] (pr rt 8) 8 12 1 FF 1 = false := by decide +kernel
+theorem directCheck8 : Binary.chk [] (core4Tab 8) 8 12 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound8 : SeedBinaryImp [] 8 12 :=
-  directMarkOne (ir (8,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck8⟩
+  directRichMark (ir (8,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck8⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck16 : Binary.chk [] (pr rt 16) 16 12 1 FF 1 = false := by decide +kernel
+theorem directCheck16 : Binary.chk [] (core4Tab 16) 16 12 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound16 : SeedBinaryImp [] 16 12 :=
-  directMarkOne (ir (16,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck16⟩
+  directRichMark (ir (16,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck16⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem directCheck32 : Binary.chk [] (pr rt 32) 32 12 1 FF 1 = false := by decide +kernel
+theorem directCheck32 : Binary.chk [] (core4Tab 32) 32 12 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBound32 : SeedBinaryImp [] 32 12 :=
-  directMarkOne (ir (32,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck32⟩
+  directRichMark (ir (32,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck32⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directBounds1 : ∀ p ∈ rt1_0, SeedBinaryImp [] p.1 p.2 := by
@@ -6945,294 +6853,535 @@ lemma directBounds1 : ∀ p ∈ rt1_0, SeedBinaryImp [] p.1 p.2 := by
   · exact directBound32
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H33binary13 : Binary.chk [] (pr rt 64) 64 13 1 0x200000000 0 = false := by decide +kernel
+theorem directCheck64 : Binary.chk [] (core4Tab 64) 64 12 1 FF 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H34binary13 : Binary.chk [] (pr rt 64) 64 13 1 0x400000000 0 = false := by decide +kernel
+lemma directBound64 : SeedBinaryImp [] 64 12 :=
+  directRichMark (ir (64,12) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := (rt2 ++ rt3)) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) ⟨[(FF,1)],ffull,by intro q hq; simp only [List.mem_singleton] at hq; subst q; exact directCheck64⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H37binary13 : Binary.chk [] (pr rt 64) 64 13 1 0x2000000000 0 = false := by decide +kernel
+theorem coreZ128H35binary13 : Binary.chk [] (core4Tab 128) 128 13 1 0x800000000 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H38binary13 : Binary.chk [] (pr rt 64) 64 13 1 0x4000000000 0 = false := by decide +kernel
+theorem coreZ128H38binary13 : Binary.chk [] (core4Tab 128) 128 13 1 0x4000000000 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H39binary13 : Binary.chk [] (pr rt 64) 64 13 1 0x8000000000 0 = false := by decide +kernel
+theorem coreZ128H67binary13 : Binary.chk [] (core4Tab 128) 128 13 1 (Nat.lor (Nat.shiftLeft 0x8 64) 0x0) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H79binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft 0x8000 64) 0x0) 0 = false := by decide +kernel
+theorem coreZ128H72binary13 : Binary.chk [] (core4Tab 128) 128 13 1 (Nat.lor (Nat.shiftLeft 0x100 64) 0x0) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H82binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft 0x40000 64) 0x0) 0 = false := by decide +kernel
+theorem coreZ128H75binary13 : Binary.chk [] (core4Tab 128) 128 13 1 (Nat.lor (Nat.shiftLeft 0x800 64) 0x0) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H83binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft 0x80000 64) 0x0) 0 = false := by decide +kernel
+theorem coreZ128H107binary13 : Binary.chk [] (core4Tab 128) 128 13 1 (Nat.lor (Nat.shiftLeft 0x80000000000 64) 0x0) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H84binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft 0x100000 64) 0x0) 0 = false := by decide +kernel
+theorem coreZ128H128binary13 : Binary.chk [] (core4Tab 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H85binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft 0x200000 64) 0x0) 0 = false := by decide +kernel
+theorem coreZ128H131binary13 : Binary.chk [] (core4Tab 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x8 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H87binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft 0x800000 64) 0x0) 0 = false := by decide +kernel
+theorem coreZ128H156binary13 : Binary.chk [] (core4Tab 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10000000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H88binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft 0x1000000 64) 0x0) 0 = false := by decide +kernel
+theorem coreZ128H159binary13 : Binary.chk [] (core4Tab 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x80000000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H89binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft 0x2000000 64) 0x0) 0 = false := by decide +kernel
+theorem coreZ128H161binary13 : Binary.chk [] (core4Tab 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x200000000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H96binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft 0x100000000 64) 0x0) 0 = false := by decide +kernel
+theorem coreZ128H163binary13 : Binary.chk [] (core4Tab 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x800000000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ64H141binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x2000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ64H142binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x4000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ64H145binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x20000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ64H146binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x40000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ64H147binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x80000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ64H999binary13 : Binary.chk [] (pr rt 64) 64 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3fffff 64) 0xfffffffffff19fff) 64) 0xfffffffefc437fff) 64) 0xffffff19ffffffff) 1 = false := by decide +kernel
-def coreZ64M : List (Nat × Nat) := [(0x200000000, 0), (0x400000000, 0), (0x2000000000, 0), (0x4000000000, 0), (0x8000000000, 0), ((Nat.lor (Nat.shiftLeft 0x8000 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x40000 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x80000 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x100000 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x200000 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x800000 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x1000000 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x2000000 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x100000000 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x2000 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x4000 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x20000 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x40000 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x80000 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3fffff 64) 0xfffffffffff19fff) 64) 0xfffffffefc437fff) 64) 0xffffff19ffffffff), 1)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ64BinaryCover : ∃ M : List (Nat × Nat), mFull M = true ∧
-    ∀ p ∈ M, Binary.chk [] (pr rt 64) 64 13 1 p.1 p.2 = false := by
-  refine ⟨coreZ64M, by decide +kernel, ?_⟩
-  intro p hp
-  simp only [coreZ64M, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · subst h; exact coreZ64H33binary13
-  · subst h; exact coreZ64H34binary13
-  · subst h; exact coreZ64H37binary13
-  · subst h; exact coreZ64H38binary13
-  · subst h; exact coreZ64H39binary13
-  · subst h; exact coreZ64H79binary13
-  · subst h; exact coreZ64H82binary13
-  · subst h; exact coreZ64H83binary13
-  · subst h; exact coreZ64H84binary13
-  · subst h; exact coreZ64H85binary13
-  · subst h; exact coreZ64H87binary13
-  · subst h; exact coreZ64H88binary13
-  · subst h; exact coreZ64H89binary13
-  · subst h; exact coreZ64H96binary13
-  · subst h; exact coreZ64H141binary13
-  · subst h; exact coreZ64H142binary13
-  · subst h; exact coreZ64H145binary13
-  · subst h; exact coreZ64H146binary13
-  · subst h; exact coreZ64H147binary13
-  · subst h; exact coreZ64H999binary13
-
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma directBound64 : SeedBinaryImp [] 64 13 := directMarkOne (ir (64,13) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt2 ++ rt3) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) coreZ64BinaryCover
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H35binary13 : Binary.chk [] (pr rt 128) 128 13 1 0x800000000 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H38binary13 : Binary.chk [] (pr rt 128) 128 13 1 0x4000000000 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H43binary13 : Binary.chk [] (pr rt 128) 128 13 1 0x80000000000 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H67binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft 0x8 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H70binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft 0x40 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H71binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft 0x80 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H72binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft 0x100 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H75binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft 0x800 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H107binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft 0x80000000000 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H128binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H131binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x8 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H156binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10000000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H159binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x80000000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H161binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x200000000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H163binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x800000000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H164binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1000000000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H168binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10000000000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H191binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x8000000000000000 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H196binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10 64) 0x0) 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H201binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x200 64) 0x0) 64) 0x0) 64) 0x0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem coreZ128H999binary13 : Binary.chk [] (pr rt 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3ffdef 64) 0x7ffffee56ffffff6) 64) 0xfffff7fffffff637) 64) 0xfffff7b7ffffffff) 1 = false := by decide +kernel
+theorem coreZ128H999binary13 : Binary.chk [] (core4Tab 128) 128 13 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3ffdef 64) 0x7ffffee56ffffff6) 64) 0xfffff7fffffff637) 64) 0xfffff7b7ffffffff) 1 = false := by decide +kernel
 def coreZ128M : List (Nat × Nat) := [(0x800000000, 0), (0x4000000000, 0), (0x80000000000, 0), ((Nat.lor (Nat.shiftLeft 0x8 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x40 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x80 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x100 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x800 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft 0x80000000000 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x8 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10000000 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x80000000 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x200000000 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x800000000 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1000000000 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10000000000 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x8000000000000000 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10 64) 0x0) 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x200 64) 0x0) 64) 0x0) 64) 0x0), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3ffdef 64) 0x7ffffee56ffffff6) 64) 0xfffff7fffffff637) 64) 0xfffff7b7ffffffff), 1)]
+def rowPull (x : Nat) (I : List Nat) : Nat :=
+  I.foldr (fun i y => (y <<< 1) ||| (x.testBit i).toNat) 0
+lemma rowPull_bit (s : Nat) (I : List Nat) (i : Nat) :
+    (rowPull s I).testBit i = (I[i]?).any s.testBit := by
+  induction I generalizing i with
+  | nil => simp [rowPull]
+  | cons x xs ih =>
+    change ((rowPull s xs <<< 1) ||| (s.testBit x).toNat).testBit i = _
+    cases i with
+    | zero => cases h : s.testBit x <;> simp [Nat.testBit_or, Nat.testBit_shiftLeft, h]
+    | succ i =>
+      cases h : s.testBit x <;> simp [Nat.testBit_or, Nat.testBit_shiftLeft, h, ih, Nat.testBit_one_eq_true_iff_self_eq_zero]
+lemma rowPull_or (x y : Nat) (I : List Nat) :
+    rowPull (x ||| y) I = rowPull x I ||| rowPull y I := by
+  apply Nat.eq_of_testBit_eq; intro i
+  simp only [rowPull_bit, Nat.testBit_or]
+  cases e : I[i]? <;> simp [Nat.testBit_or]
+lemma rowPull_and (x y : Nat) (I : List Nat) :
+    rowPull (x &&& y) I = rowPull x I &&& rowPull y I := by
+  apply Nat.eq_of_testBit_eq; intro i
+  simp only [rowPull_bit, Nat.testBit_and]
+  cases e : I[i]? <;> simp [Nat.testBit_and]
+lemma rowPull_xor (x y : Nat) (I : List Nat) :
+    rowPull (x ^^^ y) I = rowPull x I ^^^ rowPull y I := by
+  apply Nat.eq_of_testBit_eq; intro i
+  simp only [rowPull_bit, Nat.testBit_xor]
+  cases e : I[i]? <;> simp [Nat.testBit_xor]
+
+structure WireRelabel (m T : Nat) where
+  act : Nat → Nat
+  op_map : ∀ d a b, act (op d a b) = op d (act a) (act b)
+  neg_map : ∀ a, act (a ^^^ m) = (act a ^^^ m)
+  target_map : act T = T
+
+lemma WireRelabel.mapLive {m T k t : Nat} {V : Finset Nat} (p : WireRelabel m T)
+    (h : Live Z0 m T k t V) (hinv : ∀ x ∈ V, p.act (p.act x) = x) :
+    Live Z0 m T k t (V.image p.act) := by
+  induction h with
+  | stop => simpa [p.target_map] using (Live.stop (R := Z0) (m := m) (T := T))
+  | @un k t a U h ih =>
+    have ha := hinv a (by simp)
+    have hu : ∀ x ∈ U, p.act (p.act x) = x := fun x hx => hinv x (by simp [hx])
+    have hs : ∀ x ∈ insert (a ^^^ m) U, p.act (p.act x) = x := by
+      intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | hmem
+      · rw [p.neg_map, p.neg_map, ha]
+      · exact hu _ hmem
+    simpa only [Finset.image_insert] using
+      (Live.un (a := p.act a) (U := U.image p.act) (by simpa [p.neg_map] using ih hs))
+  | @bi k t d a b U hne ha h ih =>
+    have hv := hinv a (by simp)
+    have hw := hinv b (by simp)
+    have hn : p.act a ≠ p.act b := fun e => hne (hv.symm.trans ((congrArg p.act e).trans hw))
+    have hs : ∀ x ∈ insert (op d a b) U, p.act (p.act x) = x := by
+      intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | hmem
+      · rw [p.op_map, p.op_map, hv, hw]
+      · exact hinv _ (by simp [hmem])
+    simpa only [Finset.image_insert] using
+      (Live.bi (d := d) (U := U.image p.act) hn (al0 _ _ _) (by simpa [p.op_map] using ih hs))
+
+lemma WireRelabel.mapBi {m T a b : Nat} {d : Bool} {S S1 : Finset Nat}
+    (p : WireRelabel m T) (h : Bi Z0 d a b S S1) (hinv : ∀ x ∈ S, p.act (p.act x) = x) :
+    Bi Z0 d (p.act a) (p.act b) (S.image p.act) (S1.image p.act) ∧
+    ∀ x ∈ S1, p.act (p.act x) = x := by
+  rcases h with ⟨hab, U, rfl, rfl, _⟩
+  have ha := hinv a (by simp)
+  have hb := hinv b (by simp)
+  constructor
+  · exact ⟨fun e => hab (ha.symm.trans ((congrArg p.act e).trans hb)), U.image p.act,
+      by simp, by simp [p.op_map], al0 _ _ _⟩
+  · intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | hu
+    · rw [p.op_map, p.op_map, ha, hb]
+    · exact hinv _ (by simp [hu])
+
+
+
+def orbitRows : List Nat :=
+  [3, 2, 1, 0, 5, 4, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 15, 31, 30, 33, 32, 21, 20, 23, 22, 40, 44, 43, 42, 41, 45, 17, 16, 19, 18, 34, 38, 37, 36, 35, 39, 24, 28, 27, 26, 25, 29, 47, 46, 49, 48, 1412, 1412, 1412, 1412, 1412, 1412] ++
+  [1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 1412, 1412, 93, 93, 1412, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 1412, 1412, 77, 77, 1412, 99, 99, 1412, 96, 96, 1412, 235, 235, 235, 235, 235, 235, 235, 235, 235, 235] ++
+  [235, 1412, 1412, 222, 222, 222, 222, 222, 222, 222, 222, 222, 222, 222, 1412, 1412, 248, 1412, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1412, 1412, 268, 1412, 252, 252, 1412, 250, 1412, 270, 270, 1412, 166, 166, 166, 166, 166, 166, 166, 166, 166, 166, 166, 1412, 1412, 153, 153] ++
+  [153, 153, 153, 153, 153, 153, 153, 153, 153, 1412, 1412, 179, 1412, 196, 196, 196, 196, 196, 196, 196, 196, 196, 196, 196, 1412, 1412, 209, 1412, 181, 181, 181, 181, 181, 181, 181, 181, 181, 181, 181, 1412, 1412, 194, 1412, 211, 1412, 292, 1412, 290, 1412, 297, 1412, 294, 294, 1412, 115, 115] ++
+  [115, 115, 115, 115, 115, 115, 115, 115, 115, 1412, 1412, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 1412, 1412, 128, 1412, 148, 1412, 145, 145, 1412, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 1412, 1412, 143, 1412, 150, 150, 1412, 273, 273, 273, 273, 273, 273, 273] ++
+  [273, 273, 273, 273, 1412, 1412, 288, 1412, 286, 1412, 215, 1412, 213, 1412, 219, 219, 1412, 217, 1412, 299, 299, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412] ++
+  [1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412] ++
+  [1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 80, 64, 235, 222, 255, 166, 153, 196, 181, 115, 102, 130, 273, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 80, 235, 166, 115, 1412, 1412, 64, 222, 153, 102, 1412, 1412, 80, 93, 64, 77, 235, 222, 248, 255, 166, 153] ++
+  [179, 196, 181, 115, 102, 128, 130, 273, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 80, 255, 196, 1412, 1412, 80, 93, 64, 96, 235, 222, 255, 268, 166, 153, 196, 209, 181, 115, 102, 145, 130, 273, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 64, 181, 130, 1412, 1412, 80, 64, 77, 99] ++
+  [235, 222, 255, 252, 166, 153, 196, 181, 194, 115, 102, 130, 143, 273, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 80, 64, 99, 96, 235, 222, 255, 270, 166, 153, 196, 181, 211, 115, 102, 130, 150, 273, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 235, 222, 255, 273, 1412, 1412, 80, 64] ++
+  [235, 222, 255, 252, 250, 270, 166, 153, 196, 181, 294, 115, 102, 130, 273, 286, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 166, 153, 196, 181, 1412, 1412, 80, 64, 235, 222, 255, 166, 153, 196, 181, 292, 290, 297, 294, 115, 102, 130, 273, 299, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412] ++
+  [115, 102, 130, 273, 1412, 80, 64, 235, 222, 255, 166, 153, 196, 181, 115, 102, 148, 145, 130, 150, 273, 288, 219, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 80, 64, 235, 222, 255, 166, 153, 196, 181, 115, 102, 130, 273, 215, 213, 219, 217, 299, 1412, 1412, 1412, 1412, 1412, 1412, 1412] ++
+  [1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412] ++
+  [1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 770, 787, 772, 790, 775, 774, 776, 779, 780, 777, 778, 1412, 1412, 772] ++
+  [775, 1412, 770, 771, 772, 775, 773, 774, 776, 779, 780, 777, 778, 1412, 1412, 772, 774, 1412, 774, 776, 1412, 775, 776, 1412, 770, 787, 772, 775, 774, 776, 936, 779, 780, 777, 778, 1412, 1412, 770, 771, 772, 775, 774, 776, 936, 779, 780, 777, 778, 1412, 1412, 772, 1412, 770, 772, 790, 775] ++
+  [774, 776, 936, 779, 780, 777, 778, 1412, 1412, 775, 1412, 774, 779, 1412, 779, 1412, 776, 779, 1412, 770, 787, 772, 775, 774, 776, 779, 866, 780, 777, 778, 1412, 1412, 770, 771, 772, 775, 774, 776, 779, 866, 780, 777, 778, 1412, 1412, 772, 1412, 770, 772, 790, 775, 774, 776, 779, 866, 780] ++
+  [777, 778, 1412, 1412, 775, 1412, 770, 772, 775, 773, 774, 776, 779, 866, 780, 777, 778, 1412, 1412, 774, 1412, 776, 1412, 780, 1412, 780, 1412, 780, 1412, 779, 780, 1412, 770, 787, 772, 775, 774, 776, 779, 780, 814, 777, 778, 1412, 1412, 770, 771, 772, 775, 774, 776, 779, 780, 814, 777, 778] ++
+  [1412, 1412, 772, 1412, 777, 1412, 775, 777, 1412, 770, 772, 775, 773, 774, 776, 779, 780, 814, 777, 778, 1412, 1412, 774, 1412, 776, 777, 1412, 770, 772, 775, 774, 776, 936, 779, 780, 814, 777, 778, 1412, 1412, 777, 1412, 779, 1412, 778, 1412, 778, 1412, 777, 778, 1412, 778, 1412, 780, 778, 1412] ++
+  [1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412] ++
+  [1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 770, 770, 770, 770, 770, 770, 770, 770] ++
+  [770, 770, 770, 770, 770, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 787, 787, 787, 787, 1412, 1412, 771, 771, 771, 771, 1412, 1412, 772, 772, 772, 772, 772, 772, 772, 772, 772, 772, 772, 772, 772, 772, 772, 772, 772, 772, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 790, 790, 790, 1412, 1412, 775] ++
+  [775, 775, 775, 775, 775, 775, 775, 775, 775, 775, 775, 775, 775, 775, 775, 775, 775, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 773, 773, 773, 1412, 1412, 774, 774, 774, 774, 774, 774, 774, 774, 774, 774, 774, 774, 774, 774, 774, 774, 774, 774, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412] ++
+  [776, 776, 776, 776, 776, 776, 776, 776, 776, 776, 776, 776, 776, 776, 776, 776, 776, 776, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 936, 936, 936, 936, 1412, 1412, 779, 779, 779, 779, 779, 779, 779, 779, 779, 779, 779, 779, 779, 779, 779, 779, 779, 779, 1412, 1412, 1412, 1412, 1412, 1412] ++
+  [1412, 1412, 866, 866, 866, 866, 1412, 1412, 780, 780, 780, 780, 780, 780, 780, 780, 780, 780, 780, 780, 780, 780, 780, 780, 780, 780, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 814, 814, 814, 814, 1412, 777, 777, 777, 777, 777, 777, 777, 777, 777, 777, 777, 777, 777, 777, 777, 777, 777] ++
+  [777, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 778, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412] ++
+  [1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412, 1412]
+
+def orbitMap (x : Nat) := rowPull x orbitRows
+def rawCore : List Nat := (rawL []).map (fun x => x &&& mz 128)
+def orbitChoices : List Nat := 0 :: mz 128 :: rawCore
+lemma orbitRaw {x : Nat} : x ∈ rawCore ↔ x ∈ WZ [] 128 := by
+  simp [rawCore,WZ,Set.mem_setOf_eq,eq_comm]
+lemma orbitOptions {x : Nat} : x ∈ orbitChoices ↔ x ∈ C (mz 128) (WZ [] 128) := by
+  change _ ↔ x ∈ WZ [] 128 ∨ x ∈ ({0,mz 128} : Set Nat)
+  simp [orbitChoices, orbitRaw, or_assoc, or_left_comm, or_comm]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem coreZ128BinaryCover : ∃ M : List (Nat × Nat), mFull M = true ∧
-    ∀ p ∈ M, Binary.chk [] (pr rt 128) 128 13 1 p.1 p.2 = false := by
-  refine ⟨coreZ128M, by decide +kernel, ?_⟩
+lemma orbitTest : orbitChoices.all (fun x => orbitMap (orbitMap x) == x) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma orbitKeeps : rawCore.all (fun x => rawCore.contains (orbitMap x)) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma orbitMask : orbitMap (mz 128) = mz 128 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma orbitTarget : orbitMap (tz 128) = tz 128 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma orbitZero : orbitMap 0 = 0 := by decide +kernel
+def orbitP : WireRelabel (mz 128) (tz 128) where
+  act := orbitMap
+  op_map := by
+    intro d a b
+    cases d
+    · exact rowPull_and a b orbitRows
+    · exact rowPull_or a b orbitRows
+  neg_map := by
+    intro a
+    exact (rowPull_xor a (mz 128) orbitRows).trans (congrArg (fun v => orbitMap a ^^^ v) orbitMask)
+  target_map := orbitTarget
+lemma orbitMapsRaw {a : Nat} (ha : a ∈ WZ [] 128) : orbitMap a ∈ WZ [] 128 :=
+  orbitRaw.mp (List.contains_iff_mem.mp (List.all_eq_true.mp orbitKeeps a (orbitRaw.mpr ha)))
+lemma orbitMapsOptions {a : Nat} (ha : a ∈ C (mz 128) (WZ [] 128)) :
+    orbitMap a ∈ C (mz 128) (WZ [] 128) := by
+  rcases ha with h | h
+  · exact Or.inl (orbitMapsRaw h)
+  · change a = 0 ∨ a = mz 128 at h
+    rcases h with he | he
+    · exact Or.inr (Or.inl ((congrArg orbitMap he).trans orbitZero))
+    · exact Or.inr (Or.inr ((congrArg orbitMap he).trans orbitMask))
+def checked128 : List (Nat × Nat) := coreZ128M.filter (fun p => p.1 != (1 <<< 43) && p.1 != (1 <<< 70) && p.1 != (1 <<< 71) && p.1 != (1 <<< 164) && p.1 != (1 <<< 168) && p.1 != (1 <<< 191) && p.1 != (1 <<< 196) && p.1 != (1 <<< 201))
+def covered128 (a b : Nat) := checked128.any (fun p => hb p.1 (a+b))
+
+lemma WireRelabel.mapLiveWith {m T k t : Nat} {V : Finset Nat} {R : Nat → Nat} (p : WireRelabel m T)
+    (mark : ∀ x, p.act (p.act x) = x → R (p.act x) = R x)
+    (hl : Live R m T k t V) (hinv : ∀ x ∈ V, p.act (p.act x) = x) :
+    Live R m T k t (V.image p.act) := by
+  induction hl with
+  | stop => simpa [p.target_map] using (Live.stop (R := R) (m := m) (T := T))
+  | @un k t a U h ih =>
+    have ha := hinv a (by simp)
+    have hs : ∀ x ∈ insert (a ^^^ m) U, p.act (p.act x) = x := by
+      intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | hmem
+      · rw [p.neg_map, p.neg_map, ha]
+      · exact hinv x (by simp [hmem])
+    simpa only [Finset.image_insert] using
+      (Live.un (a := p.act a) (U := U.image p.act) (by simpa [p.neg_map] using ih hs))
+  | @bi k t d a b U hne ha h ih =>
+    have hv := hinv a (by simp)
+    have hw := hinv b (by simp)
+    have hn : p.act a ≠ p.act b := fun e => hne (hv.symm.trans ((congrArg p.act e).trans hw))
+    have hs : ∀ x ∈ insert (op d a b) U, p.act (p.act x) = x := by
+      intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | hmem
+      · rw [p.op_map, p.op_map, hv, hw]
+      · exact hinv _ (by simp [hmem])
+    have hAl : Al R d (p.act a) (p.act b) := by
+      simpa only [Al,mark a hv,mark b hw] using ha
+    simpa only [Finset.image_insert] using
+      (Live.bi (d := d) (U := U.image p.act) hn hAl (by simpa [p.op_map] using ih hs))
+
+lemma orbitMark {x : Nat} (h : orbitMap (orbitMap x) = x) : RZ [] 128 (orbitMap x) = RZ [] 128 x := by
+  have hiff : orbitMap x ∈ WZ [] 128 ↔ x ∈ WZ [] 128 :=
+    ⟨fun hx => h ▸ orbitMapsRaw hx, orbitMapsRaw⟩
+  by_cases hx : x ∈ WZ [] 128
+  · have hh := hiff.mpr hx
+    exact (if_pos hh).trans (if_pos hx).symm
+  · have hh := fun hv => hx (hiff.mp hv)
+    exact (if_neg hh).trans (if_neg hx).symm
+
+lemma WireRelabel.mapSchedule {m T k t : Nat} {V : Finset Nat} {R : Nat → Nat} {xs : List Nat}
+    (p : WireRelabel m T) (mark : ∀ x, p.act (p.act x) = x → R (p.act x) = R x)
+    (h : PrimarySchedule R m T t k V xs) (hinv : ∀ x ∈ V, p.act (p.act x) = x) :
+    PrimarySchedule R m T t k (V.image p.act) (xs.map p.act) := by
+  induction h with
+  | done hl => exact .done (p.mapLiveWith mark hl hinv)
+  | @next k a b d S S' xs ha hb ho fres step tail ih =>
+    have va := hinv a step.sub.1
+    have vb := hinv b step.sub.2.1
+    have vo : p.act (p.act (op d a b)) = op d a b := by rw [p.op_map,p.op_map,va,vb]
+    obtain ⟨step',inv'⟩ := p.mapBi step hinv
+    simp only [List.map_cons,p.op_map]
+    refine .next (by rwa [mark a va]) (by rwa [mark b vb]) ?_ ?_ step' (ih inv')
+    · rw [← p.op_map,mark _ vo,ho]
+    · rw [← p.op_map]
+      intro hm
+      obtain ⟨y,hy,he⟩ := Finset.mem_image.mp hm
+      exact fres ((hinv y hy).symm.trans ((congrArg p.act he).trans vo) ▸ hy)
+
+def firstByOutput (s : Nat) := rawCore.all fun a => rawCore.all fun b =>
+  a == b || ((a &&& b != s) && (a ||| b != s)) || covered128 a b
+def orbitCandidates : List Nat := rawCore.flatMap (fun a => rawCore.flatMap (fun b => [a &&& b, a ||| b]))
+lemma orbitCandidate {a b : Nat} (d : Bool) (ha : a ∈ WZ [] 128) (hb : b ∈ WZ [] 128) :
+    op d a b ∈ orbitCandidates := by
+  apply List.mem_flatMap.mpr
+  refine ⟨a,orbitRaw.mpr ha,List.mem_flatMap.mpr ⟨b,orbitRaw.mpr hb,?_⟩⟩
+  cases d <;> simp [op]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma choicePossible : orbitCandidates.all (fun s => firstByOutput s || firstByOutput (orbitMap s)) = true := by
+  decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma keyStable : orbitCandidates.all (fun s => orbitKey (orbitMap s) == orbitKey s) = true := by
+  decide +kernel
+
+lemma orbitSignalRaw {a : Nat} (ha : RZ [] 128 a ≠ 0) : a ∈ WZ [] 128 := by
+  rw [← RZ_set]; exact ha
+
+lemma PrimarySchedule.membersPrimary {R : Nat → Nat} {m T t k : Nat} {S : Finset Nat} {xs : List Nat}
+    (sc : PrimarySchedule R m T t k S xs) : ∀ x ∈ xs, ∃ a b d, R a ≠ 0 ∧ R b ≠ 0 ∧ x = op d a b := by
+  induction sc with
+  | done _ => simp
+  | @next k a b d _ _ _ ha hb _ _ _ _ ih =>
+    intro x hx
+    rcases List.mem_cons.mp hx with rfl | hm
+    · exact ⟨a,b,d,ha,hb,rfl⟩
+    · exact ih x hm
+
+lemma sortedMapped {k t : Nat} {S : Finset Nat} {xs : List Nat}
+    (sc : PrimarySchedule (RZ [] 128) (mz 128) (tz 128) t k S xs)
+    (sorted : xs.Pairwise (fun a b => orbitKey a ≤ orbitKey b)) :
+    (xs.map orbitP.act).Pairwise (fun a b => orbitKey a ≤ orbitKey b) := by
+  have stable : ∀ x ∈ xs, orbitKey (orbitP.act x) = orbitKey x := by
+    intro x hx
+    rcases sc.membersPrimary x hx with ⟨a,b,d,ha,hb,rfl⟩
+    exact eq_of_beq (List.all_eq_true.mp keyStable _ (orbitCandidate d (orbitSignalRaw ha) (orbitSignalRaw hb)))
+  rw [List.pairwise_map]
+  exact sorted.imp_of_mem (fun {a b} ha hb h => by simpa only [stable a ha,stable b hb] using h)
+
+lemma fromOutput {a b s : Nat} (ha : RZ [] 128 a ≠ 0) (hb' : RZ [] 128 b ≠ 0) (hne : a ≠ b)
+    (h : firstByOutput s = true) (hEq : ∃ d, s = op d a b) :
+    ∃ p ∈ checked128, hb p.1 (a+b) = true := by
+  obtain ⟨d,rfl⟩ := hEq
+  have h1 := List.all_eq_true.mp (List.all_eq_true.mp h a (orbitRaw.mpr (orbitSignalRaw ha))) b (orbitRaw.mpr (orbitSignalRaw hb'))
+  have hc : covered128 a b = true := by cases d <;> simpa [hne,op] using h1
+  exact List.any_eq_true.mp hc
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma orbitSorted {k t : Nat} {S : Finset Nat} (hS : (S : Set Nat) ⊆ C (mz 128) (WZ [] 128))
+    (hl : Live Z0 (mz 128) (tz 128) k t S)
+    (hmin : ∀ q < k, ¬Sol Z0 (mz 128) (tz 128) q (C (mz 128) (WZ [] 128))) :
+    ∃ V : Finset Nat, (V : Set Nat) ⊆ C (mz 128) (WZ [] 128) ∧
+      Live Z0 (mz 128) (tz 128) k t V ∧ OrderedCovered (RZ [] 128) (mz 128) (tz 128) k t V checked128 := by
+  have hbound : ∀ q < k, ¬ Sol Z0 (mz 128) (tz 128) q
+      (C (mz 128) ({x | RZ [] 128 x ≠ 0} ∪ (S : Set Nat))) := by
+    intro q hq hs
+    apply hmin q hq
+    apply hs.mono le_rfl
+    rw [RZ_set]
+    rintro x ((hx | hx) | hc)
+    · exact Or.inl hx
+    · exact hS hx
+    · exact Or.inr hc
+  obtain ⟨xs,sc,ordered⟩ := orderedSchedule (RZ_R2 [] 128) hl hbound
+  have valid : ∀ x ∈ S, orbitP.act (orbitP.act x) = x := by
+    intro x hx
+    exact eq_of_beq (List.all_eq_true.mp orbitTest x (orbitOptions.mpr (hS hx)))
+  cases xs with
+  | nil => exact ⟨S,hS,hl,[],sc,ordered,fun _ _ _ _ _ ⟨_,h⟩ => by cases h⟩
+  | cons s xs =>
+    have ⟨a,b,d,ha,hb',he⟩ := sc.membersPrimary s (by simp)
+    have hm := he ▸ orbitCandidate d (orbitSignalRaw ha) (orbitSignalRaw hb')
+    have hh := List.all_eq_true.mp choicePossible s hm
+    obtain good | swap := Bool.or_eq_true_iff.mp hh
+    · refine ⟨S,hS,hl,s :: xs,sc,ordered,?_⟩
+      intro a b ha hb' hab h
+      exact fromOutput ha hb' hab good (by simpa using h)
+    have hV : ((S.image orbitP.act : Finset Nat) : Set Nat) ⊆ C (mz 128) (WZ [] 128) := by
+      intro x hx
+      obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hx
+      exact orbitMapsOptions (hS hy)
+    refine ⟨S.image orbitP.act,hV,orbitP.mapLive hl valid,(s :: xs).map orbitP.act,
+      orbitP.mapSchedule (fun _ h => orbitMark h) sc valid,sortedMapped sc ordered,?_⟩
+    intro a b ha hb' hab h
+    exact fromOutput ha hb' hab swap (by simpa [orbitP] using h)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma orbitHasUnary : ∃ p ∈ checked128, Nat.beq p.2 1 = true := by
+  have hh : checked128.any (fun p => Nat.beq p.2 1) = true := by decide +kernel
+  exact List.any_eq_true.mp hh
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma orbitBranches : ∀ p ∈ checked128, Binary.chk [] (core4Tab 128) 128 13 1 p.1 p.2 = false := by
   intro p hp
-  simp only [coreZ128M, List.mem_cons, List.not_mem_nil, or_false] at hp
-  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · subst h; exact coreZ128H35binary13
-  · subst h; exact coreZ128H38binary13
-  · subst h; exact coreZ128H43binary13
-  · subst h; exact coreZ128H67binary13
-  · subst h; exact coreZ128H70binary13
-  · subst h; exact coreZ128H71binary13
-  · subst h; exact coreZ128H72binary13
-  · subst h; exact coreZ128H75binary13
-  · subst h; exact coreZ128H107binary13
-  · subst h; exact coreZ128H128binary13
-  · subst h; exact coreZ128H131binary13
-  · subst h; exact coreZ128H156binary13
-  · subst h; exact coreZ128H159binary13
-  · subst h; exact coreZ128H161binary13
-  · subst h; exact coreZ128H163binary13
-  · subst h; exact coreZ128H164binary13
-  · subst h; exact coreZ128H168binary13
-  · subst h; exact coreZ128H191binary13
-  · subst h; exact coreZ128H196binary13
-  · subst h; exact coreZ128H201binary13
-  · subst h; exact coreZ128H999binary13
-
+  change p ∈ ([(0x800000000,0), (0x4000000000,0), ((Nat.lor (Nat.shiftLeft 0x8 64) 0x0),0), ((Nat.lor (Nat.shiftLeft 0x100 64) 0x0),0), ((Nat.lor (Nat.shiftLeft 0x800 64) 0x0),0), ((Nat.lor (Nat.shiftLeft 0x80000000000 64) 0x0),0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1 64) 0x0) 64) 0x0),0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x8 64) 0x0) 64) 0x0),0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10000000 64) 0x0) 64) 0x0),0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x80000000 64) 0x0) 64) 0x0),0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x200000000 64) 0x0) 64) 0x0),0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x800000000 64) 0x0) 64) 0x0),0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3ffdef 64) 0x7ffffee56ffffff6) 64) 0xfffff7fffffff637) 64) 0xfffff7b7ffffffff),1)] : List (Nat × Nat)) at hp
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with he | he | he | he | he | he | he | he | he | he | he | he | he
+  · subst he; exact coreZ128H35binary13
+  · subst he; exact coreZ128H38binary13
+  · subst he; exact coreZ128H67binary13
+  · subst he; exact coreZ128H72binary13
+  · subst he; exact coreZ128H75binary13
+  · subst he; exact coreZ128H107binary13
+  · subst he; exact coreZ128H128binary13
+  · subst he; exact coreZ128H131binary13
+  · subst he; exact coreZ128H156binary13
+  · subst he; exact coreZ128H159binary13
+  · subst he; exact coreZ128H161binary13
+  · subst he; exact coreZ128H163binary13
+  · subst he; exact coreZ128H999binary13
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma directBound128 : SeedBinaryImp [] 128 13 := directMarkOne (ir (128,13) (by decide +kernel)) (by decide) (by decide +kernel) (directPrMarked (tab := rt2 ++ rt3) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)) coreZ128BinaryCover
+lemma directBound128 : SeedBinaryImp [] 128 13 := by
+  have hbase := ir (128,13) (by decide +kernel)
+  apply seedBinaryTight hbase
+  intro V hV hl
+  obtain ⟨S,hS,hl,hfirst⟩ := orbitSorted hV hl hbase
+  exact Binary.impCovered (L := 14) (Q := core4Tab 128) (Or.inl rfl) (by decide +kernel) (by decide)
+    (core4TabBinary (directPrMarked (tab := rt2 ++ rt3) (by decide +kernel) (directMarkedJoin directBounds2 directBounds3)))
+    rfl (by decide) hS hl hbase checked128 orbitHasUnary orbitBranches hfirst
+
 lemma directAllBounds : ∀ p ∈ rt, SeedBinaryImp [] p.1 p.2 := by
   refine directMarkedJoin (directMarkedJoin ?_ directBounds2) directBounds3
   refine directMarkedJoin directBounds1 (directMarkedJoin ?_ ?_)
   · intro p hp; simp only [rt1_1,List.mem_singleton] at hp; subst p; exact directBound64
   · intro p hp; simp only [rt1_2,List.mem_singleton] at hp; subst p; exact directBound128
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem rootOneCheck : Binary.chk [] rt 0 14 1 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma shortestZero {a b : ℕ}
+    (ha : Sol Z0 (mz 0) (tz 0) a (C (mz 0) (WZ [] 0))) (hb : b < 15)
+    (hs : Sol Z0 (mz 0) (tz 0) b (C (mz 0) (WZ [] 0))) :
+    ∃ k ≤ a, ∃ S : Finset ℕ, (S : Set ℕ) ⊆ C (mz 0) (WZ [] 0) ∧ Live Z0 (mz 0) (tz 0) k 0 S := by
+  classical
+  have hex : ∃ i, Sol Z0 (mz 0) (tz 0) i (C (mz 0) (WZ [] 0)) := ⟨b, hs⟩
+  obtain ⟨k, hkle, t, S, hS, hl⟩ := (Nat.find_spec hex).live
+  have hmin : ∀ i < k, ¬ Sol Z0 (mz 0) (tz 0) i (C (mz 0) (WZ [] 0)) :=
+    fun i hi => Nat.find_min hex (lt_of_lt_of_le hi hkle)
+  have hk : k < 15 := lt_of_le_of_lt (hkle.trans (Nat.find_min' hex hs)) hb
+  by_cases hzero : t = 0
+  · subst t
+    exact ⟨k, hkle.trans (Nat.find_min' hex ha), S, hS, hl⟩
+  exfalso
+  by_cases hone : t = 1
+  · subst t
+    apply Binary.imp_of_live (L := 15) (Or.inl rfl) (Q := rt) (by decide +kernel) (by decide) directAllBounds rfl hk hS hl hmin
+    exact ⟨[(FF, 1)], ffull, by simpa using rootOneCheck⟩
+  have hm : Min Z0 (mz 0) (tz 0) k t S := ⟨hl, fun i hi h => hmin i hi
+    (h.mono le_rfl (fun _ he => he.elim (fun h' => hS h') Or.inr))⟩
+  have ht : t < 15 := lt_of_le_of_lt hm.size.2 hk
+  apply imp_of_live (L := 15) (Or.inl rfl) root_p (by decide) ir hk hS hl hmin
+  right
+  have h := drop0Rest
+  simp only [okT, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, Bool.not_eq_true'] at h
+  obtain ⟨h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩ := h
+  match t with
+  | 0 => exact (hzero rfl).elim
+  | 1 => exact (hone rfl).elim
+  | 2 => exact drop0Count2
+  | 3 => exact drop0Count3
+  | 4 => exact lowerOne h4
+  | 5 => exact lowerOne h5
+  | 6 => exact lowerOne h6
+  | 7 => exact lowerOne h7
+  | 8 => exact lowerOne h8
+  | 9 => exact lowerOne h9
+  | 10 => exact lowerOne h10
+  | 11 => exact lowerOne h11
+  | 12 => exact lowerOne h12
+  | 13 => exact lowerOne h13
+  | 14 => exact lowerOne h14
+  | _ + 15 => omega
+
 def directRootParts : List (ℕ × ℕ) := [((1 <<< 14), 0), ((1 <<< 21), 0), ((1 <<< 22), 0), ((1 <<< 43), 0), ((1 <<< 50), 0), ((1 <<< 54), 0), ((1 <<< 55), 0), ((1 <<< 68), 0), ((1 <<< 83), 0), ((1 <<< 84), 0), ((1 <<< 87), 0), ((1 <<< 101), 0), ((1 <<< 120), 0), ((1 <<< 121), 0), ((1 <<< 127), 0), ((1 <<< 128), 0), ((1 <<< 129), 0), ((1 <<< 130), 0), ((1 <<< 158), 0), ((1 <<< 161), 0), ((1 <<< 167), 0), ((1 <<< 174), 0), ((1 <<< 191), 0), ((1 <<< 195), 0), ((1 <<< 202), 0), ((1 <<< 207), 0), ((1 <<< 208), 0), ((Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3e7bf7 64) 0x7fffbf7dbffffff8) 64) 0x7cffffdfff67ffef) 64) 0xff3bf7ffff9fbfff), 0), (0x0, 1)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_14 : Binary.chk [] rt 0 15 1 (1 <<< 14) 0 = false := by decide +kernel
+theorem direct_14 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 14) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_21 : Binary.chk [] rt 0 15 1 (1 <<< 21) 0 = false := by decide +kernel
+theorem direct_21 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 21) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_22 : Binary.chk [] rt 0 15 1 (1 <<< 22) 0 = false := by decide +kernel
+theorem direct_22 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 22) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_43 : Binary.chk [] rt 0 15 1 (1 <<< 43) 0 = false := by decide +kernel
+theorem direct_43 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 43) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_50 : Binary.chk [] rt 0 15 1 (1 <<< 50) 0 = false := by decide +kernel
+theorem direct_50 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 50) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_54 : Binary.chk [] rt 0 15 1 (1 <<< 54) 0 = false := by decide +kernel
+theorem direct_54 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 54) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_55 : Binary.chk [] rt 0 15 1 (1 <<< 55) 0 = false := by decide +kernel
+theorem direct_55 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 55) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_68 : Binary.chk [] rt 0 15 1 (1 <<< 68) 0 = false := by decide +kernel
+theorem direct_68 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 68) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_83 : Binary.chk [] rt 0 15 1 (1 <<< 83) 0 = false := by decide +kernel
+theorem direct_83 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 83) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_84 : Binary.chk [] rt 0 15 1 (1 <<< 84) 0 = false := by decide +kernel
+theorem direct_84 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 84) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_87 : Binary.chk [] rt 0 15 1 (1 <<< 87) 0 = false := by decide +kernel
+theorem direct_87 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 87) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_101 : Binary.chk [] rt 0 15 1 (1 <<< 101) 0 = false := by decide +kernel
+theorem direct_101 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 101) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_120 : Binary.chk [] rt 0 15 1 (1 <<< 120) 0 = false := by decide +kernel
+theorem direct_120 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 120) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_121 : Binary.chk [] rt 0 15 1 (1 <<< 121) 0 = false := by decide +kernel
+theorem direct_121 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 121) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_127 : Binary.chk [] rt 0 15 1 (1 <<< 127) 0 = false := by decide +kernel
+theorem direct_127 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 127) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_128 : Binary.chk [] rt 0 15 1 (1 <<< 128) 0 = false := by decide +kernel
+theorem direct_128 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 128) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_129 : Binary.chk [] rt 0 15 1 (1 <<< 129) 0 = false := by decide +kernel
+theorem direct_129 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 129) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_130 : Binary.chk [] rt 0 15 1 (1 <<< 130) 0 = false := by decide +kernel
+theorem direct_130 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 130) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_158 : Binary.chk [] rt 0 15 1 (1 <<< 158) 0 = false := by decide +kernel
+theorem direct_158 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 158) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_161 : Binary.chk [] rt 0 15 1 (1 <<< 161) 0 = false := by decide +kernel
+theorem direct_161 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 161) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_167 : Binary.chk [] rt 0 15 1 (1 <<< 167) 0 = false := by decide +kernel
+theorem direct_167 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 167) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_174 : Binary.chk [] rt 0 15 1 (1 <<< 174) 0 = false := by decide +kernel
+theorem direct_174 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 174) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_191 : Binary.chk [] rt 0 15 1 (1 <<< 191) 0 = false := by decide +kernel
+theorem direct_191 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 191) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_195 : Binary.chk [] rt 0 15 1 (1 <<< 195) 0 = false := by decide +kernel
+theorem direct_195 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 195) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_202 : Binary.chk [] rt 0 15 1 (1 <<< 202) 0 = false := by decide +kernel
+theorem direct_202 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 202) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_207 : Binary.chk [] rt 0 15 1 (1 <<< 207) 0 = false := by decide +kernel
+theorem direct_207 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 207) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_208 : Binary.chk [] rt 0 15 1 (1 <<< 208) 0 = false := by decide +kernel
+theorem direct_208 : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (1 <<< 208) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_other : Binary.chk [] rt 0 15 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3e7bf7 64) 0x7fffbf7dbffffff8) 64) 0x7cffffdfff67ffef) 64) 0xff3bf7ffff9fbfff) 0 = false := by decide +kernel
+theorem direct_other : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3e7bf7 64) 0x7fffbf7dbffffff8) 64) 0x7cffffdfff67ffef) 64) 0xff3bf7ffff9fbfff) 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem direct_unary : Binary.chk [] rt 0 15 1 0x0 1 = false := by decide +kernel
+theorem direct_unary : Binary.chk [] (rt ++ core4Restrictions) 0 15 1 0x0 1 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma directRootCover : ∃ M : List (ℕ × ℕ), mFull M = true ∧
-    ∀ p ∈ M, Binary.chk [] rt 0 15 1 p.1 p.2 = false := by
+    ∀ p ∈ M, Binary.chk [] (rt ++ core4Restrictions) 0 15 1 p.1 p.2 = false := by
   refine ⟨directRootParts,by decide +kernel,?_⟩
   intro p hp
   simp only [directRootParts,List.mem_cons,List.not_mem_nil,or_false] at hp
@@ -7267,10 +7416,11 @@ lemma directRootCover : ∃ M : List (ℕ × ℕ), mFull M = true ∧
   · exact direct_other
   · exact direct_unary
 
-lemma binaryRoot {S : Finset ℕ} (bounds : ∀ p ∈ rt, SeedBinaryImp [] p.1 p.2)
+lemma binaryRoot {S : Finset ℕ} (lower : Imp [] 0 15) (bounds : ∀ p ∈ rt, SeedBinaryImp [] p.1 p.2)
     (hS : (S : Set ℕ) ⊆ C (mz 0) (WZ [] 0)) (hl : Live Z0 (mz 0) (tz 0) 15 1 S) : False :=
-  Binary.imp_of_live (L := 16) (Or.inl rfl) root_p (by decide) bounds rfl
-    (by decide) hS hl iroot directRootCover
+  Binary.imp_of_live (L := 16) (Q := rt ++ core4Restrictions) (Or.inl rfl) (by decide +kernel) (by decide)
+    (directMarkedJoin bounds (fun _ hp => core4Binary hp)) rfl
+    (by decide) hS hl lower directRootCover
 
 def onWit : List Gate := [⟨.or, [0, 1]⟩, ⟨.or, [1, 5]⟩, ⟨.or, [7, 8]⟩, ⟨.or, [4, 5]⟩, ⟨.or, [6, 7]⟩, ⟨.or, [3, 4]⟩, ⟨.or, [2, 10]⟩, ⟨.or, [8, 13]⟩, ⟨.or, [0, 7]⟩, ⟨.and, [2, 16]⟩, ⟨.and, [3, 9]⟩, ⟨.and, [12, 15]⟩, ⟨.and, [11, 14]⟩, ⟨.or, [18, 19]⟩, ⟨.or, [17, 21]⟩, ⟨.or, [20, 22]⟩]
 
@@ -7288,20 +7438,194 @@ set_option maxHeartbeats 0 in
 theorem onGraphCorrect : ∀ x : Fin 8 → Bool, f x = decide (∃ i < ([0, 2, 1, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 3, 5, 0, 6, 1, 6, 3, 6, 4, 6, 0, 7, 1, 7, 2, 7, 3, 7, 4, 7, 5, 7] : List ℕ).length / 2, (List.ofFn x).getD (([0, 2, 1, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 3, 5, 0, 6, 1, 6, 3, 6, 4, 6, 0, 7, 1, 7, 2, 7, 3, 7, 4, 7, 5, 7] : List ℕ).getD (2 * i) 0) false = true ∧ (List.ofFn x).getD (([0, 2, 1, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 3, 5, 0, 6, 1, 6, 3, 6, 4, 6, 0, 7, 1, 7, 2, 7, 3, 7, 4, 7, 5, 7] : List ℕ).getD (2 * i + 1) 0) false = true) := by
   decide +kernel
 
+def packedRow (k : ℕ) (v : Fin 8) : Bool := (rawP.getD v.val 0).testBit k
+
+-- A positive row below the input or a negative row above it.
+def representativeRow (x : Fin 8 → Bool) : ℕ :=
+  ([770, 771, 772, 772, 773, 64, 774, 64, 775, 775, 80, 80, 776, 64, 80, 15, 777, 102, 115, 102, 130, 0, 115, 0, 777, 102, 80, 17, 130, 0, 19, 0, 778, 153, 166, 153, 181, 1, 166, 1, 196, 153, 2, 2, 181, 1, 2, 1, 778, 102, 115, 24, 130, 0, 26, 0, 196, 27, 2, 2, 29, 0, 2, 0, 779, 222, 235, 222, 779, 64, 235, 30, 255, 222, 3, 3, 255, 32, 3, 3, 273, 4, 5, 4, 130, 0, 5, 0, 255, 4, 3, 3, 39, 0, 3, 0, 780, 153, 166, 40, 181, 1, 42, 1, 196, 43, 2, 2, 45, 1, 2, 1, 273, 4, 5, 4, 48, 0, 5, 0, 49, 4, 2, 2, 29, 0, 2, 0, 781, 302, 315, 302, 330, 6, 315, 6, 345, 302, 7, 7, 330, 6, 7, 6, 362, 8, 9, 8, 10, 0, 9, 0, 345, 8, 7, 7, 10, 0, 7, 0, 377, 11, 12, 11, 13, 1, 12, 1, 14, 11, 2, 2, 13, 1, 2, 1, 362, 8, 9, 8, 10, 0, 9, 0, 14, 8, 2, 2, 10, 0, 2, 0, 781, 222, 235, 222, 330, 6, 235, 6, 255, 222, 3, 3, 255, 6, 3, 3, 273, 4, 5, 4, 10, 0, 5, 0, 255, 4, 3, 3, 10, 0, 3, 0, 377, 11, 12, 11, 13, 1, 12, 1, 14, 11, 2, 2, 13, 1, 2, 1, 273, 4, 5, 4, 10, 0, 5, 0, 14, 4, 2, 2, 10, 0, 2, 0] : List ℕ).getD
+    (((List.ofFn id : List (Fin 8)).foldl (fun a i => if x i then a + 2 ^ i.val else a) 0)) 0
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem representativeRow_spec : ∀ x : Fin 8 → Bool,
+    (mz 0).testBit (representativeRow x) = true ∧
+    f (packedRow (representativeRow x)) = f x ∧
+    (if f x then packedRow (representativeRow x) ≤ x else x ≤ packedRow (representativeRow x)) := by
+  decide +kernel
+
+lemma exact_of_sampled_monotone {g : (Fin 8 → Bool) → Bool} (hg : Monotone g)
+    (samples : ∀ k : ℕ, (mz 0).testBit k = true → g (packedRow k) = f (packedRow k)) :
+    ∀ x, g x = f x := by
+  intro x
+  obtain ⟨active, same, side⟩ := representativeRow_spec x
+  have hrow := (samples _ active).trans same
+  cases hx : f x with
+  | false =>
+    simp only [hx, Bool.false_eq_true, ite_false] at side
+    have h := hg side
+    rw [hrow, hx] at h
+    exact le_antisymm h (by cases g x <;> decide)
+  | true =>
+    simp only [hx, ite_true] at side
+    have h := hg side
+    rw [hrow, hx] at h
+    exact le_antisymm (by cases g x <;> decide) h
+def PositiveFanIn (g : Gate) : Prop := (g.op = GateOp.and ∨ g.op = GateOp.or) ∧ g.inputs.length ≤ 2
+
+lemma indexOfWire {a : ℕ} {w : List ℕ} (h : a ∈ w) : ∃ i : ℕ, w.getD i 0 = a := by
+  obtain ⟨i, hi⟩ := List.get_of_mem h
+  refine ⟨i.val, ?_⟩
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem i.isLt]
+  exact hi
+
+lemma foldConstOp {m a b : ℕ} {w : List ℕ} (d : Bool) (ha : a = 0 ∨ a = m)
+    (hb : b ∈ w ∨ b = 0 ∨ b = m) (bound : ∀ x ∈ w, x &&& m = x) :
+    op d a b ∈ w ∨ op d a b = 0 ∨ op d a b = m := by
+  have eb : b &&& m = b := by rcases hb with h | rfl | rfl <;> simp_all
+  have ea : a &&& m = a := by rcases ha with rfl | rfl <;> simp
+  have eout : op d a b &&& m = op d a b := by rw [and_op, ea, eb]
+  have cs : Cst m a := by rcases ha with rfl | rfl <;> simp [Cst]
+  rcases op_cst (b := b) d cs with e | e | e
+  · exact Or.inr (Or.inl (eout.symm.trans e))
+  · exact Or.inr (Or.inr (eout.symm.trans e))
+  · rw [← eout, e, eb]; exact hb
+
+lemma livePositiveWitness {R : ℕ → ℕ} {m T k t : ℕ} {S : Finset ℕ} (hLive : Live R m T k t S)
+    (nt0 : T ≠ 0) (ntm : T ≠ m) : t = 0 → ∀ w : List ℕ,
+    (∀ x ∈ w, x &&& m = x) → (∀ a ∈ S, a ∈ w ∨ a = 0 ∨ a = m) →
+    ∃ (gs : List Gate) (o : ℕ), (∀ g ∈ gs, PositiveFanIn g) ∧ gs.length ≤ k ∧
+      (ex m gs w).getD o 0 = T := by
+  induction hLive with
+  | stop =>
+    intro _ w _ avail
+    obtain ⟨i, hi⟩ := indexOfWire ((avail T (by simp)).resolve_right (not_or.mpr ⟨nt0, ntm⟩))
+    exact ⟨[], i, by simp, Nat.le_refl _, hi⟩
+  | un _ _ => omega
+  | @bi k t d a b U _ _ _ ih =>
+    intro ht w bound avail
+    have hau := avail a (by simp)
+    have hbu := avail b (by simp)
+    have old : ∀ x ∈ U, x ∈ w ∨ x = 0 ∨ x = m := fun x hx => avail x (by simp [hx])
+    by_cases existing : op d a b ∈ w ∨ op d a b = 0 ∨ op d a b = m
+    · obtain ⟨gs, o, legal, count, eval⟩ := ih ht w bound (by
+        rintro x hx
+        rcases Finset.mem_insert.mp hx with rfl | hx
+        · exact existing
+        · exact old x hx)
+      exact ⟨gs, o, legal, by omega, eval⟩
+    have haw : a ∈ w := hau.resolve_right fun ha => existing (foldConstOp d ha hbu bound)
+    have hbw : b ∈ w := hbu.resolve_right fun hb => existing (by rw [op_comm]; exact foldConstOp d hb hau bound)
+    obtain ⟨i, hi⟩ := indexOfWire haw
+    obtain ⟨j, hj⟩ := indexOfWire hbw
+    let g : Gate := ⟨if d then .or else .and, [i, j]⟩
+    have hg : PositiveFanIn g := by cases d <;> simp [g, PositiveFanIn]
+    have ev : gv m w g = op d a b := by
+      cases d
+      · change w.getD i 0 &&& w.getD j 0 = a &&& b; rw [hi, hj]
+      · change w.getD i 0 ||| w.getD j 0 = a ||| b; rw [hi, hj]
+    obtain ⟨gs, o, legal, count, equal⟩ := ih ht (w ++ [op d a b]) (by
+      intro x hx
+      simp only [List.mem_append, List.mem_singleton] at hx
+      rcases hx with h | rfl
+      · exact bound _ h
+      · rw [and_op, bound a haw, bound b hbw]) (by
+      intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | h
+      · exact Or.inl (by simp)
+      · exact (old x h).imp_left fun q => List.mem_append_left _ q)
+    refine ⟨g :: gs, o, ?_, by simpa using count, ?_⟩
+    · intro z hz; rcases List.mem_cons.mp hz with rfl | h; exact hg; exact legal _ h
+    · simpa only [ex, List.foldl_cons, ev] using equal
+
+lemma wireGet_mono {v w : List Bool} (h : List.Forall₂ (· ≤ ·) v w) : ∀ i, v.getD i false ≤ w.getD i false := by
+  induction h with
+  | nil => intro i; exact le_rfl
+  | cons h _ ih => intro i; cases i with
+                           | zero => exact h
+                           | succ i => exact ih i
+
+lemma positiveStep_mono {a b : List Bool} (h : List.Forall₂ (· ≤ ·) a b) {g : Gate} (hg : PositiveFanIn g) :
+    g.op.eval (g.inputs.map (fun i => a.getD i false)) ≤ g.op.eval (g.inputs.map (fun i => b.getD i false)) := by
+  apply Bool.le_iff_imp.mpr
+  rcases hg.1 with ho | ho
+  · simp only [ho, GateOp.eval, List.all_eq_true, List.mem_map, id_eq]
+    intro good v mem
+    obtain ⟨i, hi, rfl⟩ := mem
+    exact Bool.le_iff_imp.mp (wireGet_mono h i) (good _ ⟨i, hi, rfl⟩)
+  · simp only [ho, GateOp.eval, List.any_eq_true, List.mem_map, id_eq]
+    rintro ⟨_, ⟨i, hi, rfl⟩, hv⟩
+    exact ⟨_, ⟨i, hi, rfl⟩, Bool.le_iff_imp.mp (wireGet_mono h i) hv⟩
+
+lemma positiveEval_mono {gs : List Gate} (legal : ∀ g ∈ gs, PositiveFanIn g) (o : ℕ) :
+    Monotone fun x : Fin 8 → Bool => Circuit.eval ⟨gs, o⟩ (List.ofFn x) := by
+  let update := fun (w : List Bool) (g : Gate) => w ++ [g.op.eval (g.inputs.map fun i => w.getD i false)]
+  have run : ∀ (a b : List Bool), List.Forall₂ (· ≤ ·) a b → List.Forall₂ (· ≤ ·) (gs.foldl update a) (gs.foldl update b) := by
+    induction gs with
+    | nil => intro a b h; exact h
+    | cons g gs ih =>
+      intro a b h
+      apply ih (fun v hv => legal v (List.mem_cons_of_mem _ hv))
+      exact List.rel_append h (.cons (positiveStep_mono h (legal g List.mem_cons_self)) .nil)
+  intro a b hab
+  apply wireGet_mono (run _ _ ?_) o
+  apply List.forall₂_iff_get.mpr
+  constructor
+  · simp
+  · intro i hi hj; simp only [List.get_eq_getElem, List.getElem_ofFn]; exact hab _
+
+lemma recoverZero {k : ℕ} {S : Finset ℕ}
+    (hS : (S : Set ℕ) ⊆ C (mz 0) (WZ [] 0)) (hl : Live Z0 (mz 0) (tz 0) k 0 S) :
+    ∃ (gs : List Gate) (o : ℕ), (∀ g ∈ gs, (g.op = GateOp.and ∨ g.op = GateOp.or) ∧ g.inputs.length ≤ 2) ∧ gs.length ≤ k ∧
+      ∀ x : Fin 8 → Bool, Circuit.eval ⟨gs,o⟩ (List.ofFn x) = f x := by
+  let m := mz 0
+  let init := rawP.map (· &&& m)
+  have hbound : ∀ x ∈ init, x &&& m = x := by
+    intro x hx
+    obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
+    rw [Nat.and_assoc, Nat.and_self]
+  obtain ⟨gs,o,legal,count,eval⟩ := livePositiveWitness hl (by decide +kernel) (by decide +kernel) rfl init hbound (by
+    intro x hx
+    rcases hS hx with ⟨a, ha, rfl⟩ | hc
+    · exact Or.inl (List.mem_map.mpr ⟨a, by simpa [rawL] using ha, rfl⟩)
+    · simpa using Or.inr hc)
+  refine ⟨gs,o,legal,count, exact_of_sampled_monotone (positiveEval_mono legal o) ?_⟩
+  intro i hi
+  have hin : init.map (fun a => a.testBit i) = List.ofFn (packedRow i) := by
+    simp only [init, List.map_map, Function.comp_def, Nat.testBit_and, show m.testBit i = true from hi, Bool.and_true]
+    exact (row_list i).symm
+  have hf : PEqualNP.MetaComplexity.FanInTwo ⟨gs,o⟩ := by
+    intro g hg; obtain ⟨op,b⟩ := legal g hg; refine ⟨?_,b⟩
+    rcases op with op | op <;> simp [op]
+  have he := congrArg (fun a : ℕ => a.testBit i) eval
+  change (Circuit.eval ⟨gs,o⟩ (List.ofFn (packedRow i))) = _
+  rw [← getD_map, ex_bit m hi gs init hf, hin] at he
+  have ht := congrArg (fun a : ℕ => a.testBit i) EF_ok
+  have hh : (fun v : Fin 8 => (rawP.getD v.val 0).testBit i) = packedRow i := by funext u; rfl
+  have combined := he.trans ht.symm
+  simp only [Nat.testBit_and, hi, Bool.and_true, f_bit, hh] at combined
+  exact combined
+
 theorem onFinal : ∀ (gates : List PEqualNP.CircuitLowerBounds.Gate) (o : ℕ), (∀ g ∈ gates, (g.op = PEqualNP.CircuitLowerBounds.GateOp.and ∨ g.op = PEqualNP.CircuitLowerBounds.GateOp.or ∨ g.op = PEqualNP.CircuitLowerBounds.GateOp.not) ∧ g.inputs.length ≤ 2) → (∀ i j : Fin gates.length, (gates.get i).op = PEqualNP.CircuitLowerBounds.GateOp.not → (gates.get j).op = PEqualNP.CircuitLowerBounds.GateOp.not → i = j) → (∀ x : Fin 8 → Bool, PEqualNP.CircuitLowerBounds.Circuit.eval ⟨gates, o⟩ (List.ofFn x) = decide (∃ i < ([0, 2, 1, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 3, 5, 0, 6, 1, 6, 3, 6, 4, 6, 0, 7, 1, 7, 2, 7, 3, 7, 4, 7, 5, 7] : List ℕ).length / 2, (List.ofFn x).getD (([0, 2, 1, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 3, 5, 0, 6, 1, 6, 3, 6, 4, 6, 0, 7, 1, 7, 2, 7, 3, 7, 4, 7, 5, 7] : List ℕ).getD (2 * i) 0) false = true ∧ (List.ofFn x).getD (([0, 2, 1, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 3, 5, 0, 6, 1, 6, 3, 6, 4, 6, 0, 7, 1, 7, 2, 7, 3, 7, 4, 7, 5, 7] : List ℕ).getD (2 * i + 1) 0) false = true)) → ∃ (gates' : List PEqualNP.CircuitLowerBounds.Gate) (o' : ℕ), (∀ g ∈ gates', (g.op = PEqualNP.CircuitLowerBounds.GateOp.and ∨ g.op = PEqualNP.CircuitLowerBounds.GateOp.or) ∧ g.inputs.length ≤ 2) ∧ gates'.length ≤ gates.length ∧ ∀ x : Fin 8 → Bool, PEqualNP.CircuitLowerBounds.Circuit.eval ⟨gates', o'⟩ (List.ofFn x) = decide (∃ i < ([0, 2, 1, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 3, 5, 0, 6, 1, 6, 3, 6, 4, 6, 0, 7, 1, 7, 2, 7, 3, 7, 4, 7, 5, 7] : List ℕ).length / 2, (List.ofFn x).getD (([0, 2, 1, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 3, 5, 0, 6, 1, 6, 3, 6, 4, 6, 0, 7, 1, 7, 2, 7, 3, 7, 4, 7, 5, 7] : List ℕ).getD (2 * i) 0) false = true ∧ (List.ofFn x).getD (([0, 2, 1, 3, 0, 4, 1, 4, 2, 4, 0, 5, 1, 5, 2, 5, 3, 5, 0, 6, 1, 6, 3, 6, 4, 6, 0, 7, 1, 7, 2, 7, 3, 7, 4, 7, 5, 7] : List ℕ).getD (2 * i + 1) 0) false = true) := by
   intro gates o hfit hone hev
   have hf : ∀ y : Fin 8 → Bool, Circuit.eval ⟨gates, o⟩ (List.ofFn y) = f y := fun y => (hev y).trans (onGraphCorrect y).symm
   by_cases hnot : ∃ g ∈ gates, g.op = GateOp.not
-  · have hge : 16 ≤ gates.length := by
-      by_contra hlt
-      by_cases hlt2 : gates.length < 15
-      · exact iroot gates.length hlt2 (bridge ⟨gates, o⟩ (fanInTwo_of hfit) hf)
-      · have heq : gates.length = 15 := by omega
-        rcases bridge_unique gates o (fanInTwo_of hfit) hnot hone hf with hsol | ⟨S0, hS0, hl0⟩
-        · exact iroot (gates.length - 1) (by omega) hsol
-        · rw [heq] at hl0; exact binaryRoot directAllBounds hS0 hl0
-    have hw : onWit.length = 16 := rfl
-    exact ⟨onWit, 23, onWitBasis, by omega, fun x => (onWitCorrect x).trans (onGraphCorrect x)⟩
+  · by_cases lower : Imp [] 0 15
+    · have hge : 16 ≤ gates.length := by
+        by_contra hlt
+        by_cases hlt2 : gates.length < 15
+        · exact lower gates.length hlt2 (bridge ⟨gates, o⟩ (fanInTwo_of hfit) hf)
+        · have heq : gates.length = 15 := by omega
+          rcases bridge_unique gates o (fanInTwo_of hfit) hnot hone hf with hsol | ⟨S0, hS0, hl0⟩
+          · exact lower (gates.length - 1) (by omega) hsol
+          · rw [heq] at hl0; exact binaryRoot lower directAllBounds hS0 hl0
+      have hw : onWit.length = 16 := rfl
+      exact ⟨onWit, 23, onWitBasis, by omega, fun x => (onWitCorrect x).trans (onGraphCorrect x)⟩
+    · obtain ⟨b, hb, hs⟩ : ∃ b < 15, Sol Z0 (mz 0) (tz 0) b (C (mz 0) (WZ [] 0)) := by
+        by_contra missing
+        exact lower (fun b hb hs => missing ⟨b, hb, hs⟩)
+      obtain ⟨k, hk, S, hS, hl⟩ := shortestZero (bridge ⟨gates, o⟩ (fanInTwo_of hfit) hf) hb hs
+      obtain ⟨gs, out, hgs, hlen, heval⟩ := recoverZero hS hl
+      exact ⟨gs, out, hgs, hlen.trans hk, fun x => (heval x).trans (onGraphCorrect x)⟩
   · refine ⟨gates, o, ?_, le_rfl, hev⟩
     intro g hg; obtain ⟨ho, hl⟩ := hfit g hg; refine ⟨?_, hl⟩
     rcases ho with h | h | h
