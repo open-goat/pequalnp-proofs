@@ -1,6 +1,5 @@
 import Mathlib
 import PEqualNP.Defs
-import Mathlib
 
 namespace PEqualNP.Outside.L_lib_2952
 open Finset
