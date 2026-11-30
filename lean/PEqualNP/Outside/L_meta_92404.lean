@@ -1,5 +1,11 @@
 import PEqualNP.Defs
 
+-- The generic text of this file (the kernel-run search and its soundness proof, the circuit bridge and the six-input
+-- wrapper) is that of the merged PEqualNP.Outside.L_meta_92404 (foudres), which copies it from PEqualNP.Outside.L_meta_30723
+-- (xyzzyy, pull request 43863, Apache License 2.0) and credits the search to PEqualNP.Outside.L_meta_1673 by Trey Kind
+-- (pull request 6929) and the NOT-aware root to L-meta-15028 (edmoreno). The sample positions, the bound tables, the root
+-- checks and the monotone witness of this table were computed for this unit by my own generator.
+
 namespace PEqualNP.Outside.L_meta_92404
 def bigNat_0 : Nat := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x7fff7fff7fff) 64) 0xafffeffff5b7ffdf) 64) 0xffdbfffd776ffff6) 64) 0xefffbbbffeffeeb6) 64) 0xbffed6fffbffefff) 64) 0xbffeb5fffbfff5ff) 64) 0xf7ffebffefffdfff) 64) 0x0
 def bigNat_1 : Nat := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x1001149) 64) 0x4001290004001000) 64) 0x40014a0004000a00) 64) 0x800140010002000) 64) 0x0
@@ -3116,7 +3122,7 @@ def anySub (d : Bool) (l : ℕ) (v : List W) : ℕ → (List W → Bool) → Boo
   (fun w t ih c h => Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (ih c h) (Nat.beq (Nat.lor c (cov d l t)) l)) true
     (st (Nat.lor c (sp d l w.s)) fun c => ih c fun r => h (w :: r))) v
 def sumc (v : List W) : ℕ := List.rec (motive := fun _ => ℕ) 0 (fun w _ ih => Nat.add w.c ih) v
-def MM : ℕ := 214
+def MM : ℕ := 215
 def hb (H x : ℕ) : Bool := Nat.beq (Nat.land (Nat.shiftRight H (Nat.mod x MM)) 1) 1
 def pairsC (H : ℕ) (h : X → X → Bool) (xs : List X) : Bool :=
   List.rec (motive := fun _ => Bool) false (fun a r ih => Bool.rec (motive := fun _ => Bool) ih true
@@ -3712,28 +3718,771 @@ theorem r3 : rt3.all (fun e => okE [] (pr [] e.1) e) = true := by decide +kernel
 lemma i3 : ∀ e ∈ rt3, Imp [] e.1 e.2 := okAll (T := []) r3 (by simp)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem r2 : rt2.all (fun e => okE [] (pr rt3 e.1) e) = true := by decide +kernel
-lemma i2 : ∀ e ∈ rt2, Imp [] e.1 e.2 := okAll r2 i3
+theorem e2_3_k : okE [] (pr rt3 3) (3, 3) = true := by decide +kernel
+lemma e2_3 : Imp [] 3 3 := imp_okE (E := []) (Q := (pr rt3 3)) (e := (3, 3)) (Or.inl rfl) e2_3_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem r1 : rt1.all (fun e => okE [] (pr (rt2 ++ rt3) e.1) e) = true := by decide +kernel
-lemma i1 : ∀ e ∈ rt1, Imp [] e.1 e.2 := okAll r1 (apI i2 i3)
+theorem e2_6_k : okE [] (pr rt3 6) (6, 5) = true := by decide +kernel
+lemma e2_6 : Imp [] 6 5 := imp_okE (E := []) (Q := (pr rt3 6)) (e := (6, 5)) (Or.inl rfl) e2_6_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_9_k : okE [] (pr rt3 9) (9, 3) = true := by decide +kernel
+lemma e2_9 : Imp [] 9 3 := imp_okE (E := []) (Q := (pr rt3 9)) (e := (9, 3)) (Or.inl rfl) e2_9_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_10_k : okE [] (pr rt3 10) (10, 3) = true := by decide +kernel
+lemma e2_10 : Imp [] 10 3 := imp_okE (E := []) (Q := (pr rt3 10)) (e := (10, 3)) (Or.inl rfl) e2_10_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_12_k : okE [] (pr rt3 12) (12, 5) = true := by decide +kernel
+lemma e2_12 : Imp [] 12 5 := imp_okE (E := []) (Q := (pr rt3 12)) (e := (12, 5)) (Or.inl rfl) e2_12_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_17_k : okE [] (pr rt3 17) (17, 3) = true := by decide +kernel
+lemma e2_17 : Imp [] 17 3 := imp_okE (E := []) (Q := (pr rt3 17)) (e := (17, 3)) (Or.inl rfl) e2_17_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_18_k : okE [] (pr rt3 18) (18, 5) = true := by decide +kernel
+lemma e2_18 : Imp [] 18 5 := imp_okE (E := []) (Q := (pr rt3 18)) (e := (18, 5)) (Or.inl rfl) e2_18_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_20_k : okE [] (pr rt3 20) (20, 3) = true := by decide +kernel
+lemma e2_20 : Imp [] 20 3 := imp_okE (E := []) (Q := (pr rt3 20)) (e := (20, 3)) (Or.inl rfl) e2_20_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_24_p : pOk 24 (pr rt3 24) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_24_0 : chk [] (pr rt3 24) 24 6 0 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_24_1 : chk [] (pr rt3 24) 24 6 1 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_24_2 : chk [] (pr rt3 24) 24 6 2 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_24_3 : chk [] (pr rt3 24) 24 6 3 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_24_4 : chk [] (pr rt3 24) 24 6 4 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_24_5 : chk [] (pr rt3 24) 24 6 5 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_24_6 : chk [] (pr rt3 24) 24 6 6 FF 1 = false := by decide +kernel
+lemma e2_24 : Imp [] 24 7 := imp_of (E := []) (Q := (pr rt3 24)) (Or.inl rfl) e2_24_p (by norm_num) (fun e' h' => i3 e' (List.mem_of_mem_filter h')) (Or.inr (fun t ht => by
+  interval_cases t
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e2_24_0⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e2_24_1⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e2_24_2⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e2_24_3⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e2_24_4⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e2_24_5⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e2_24_6⟩))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_33_k : okE [] (pr rt3 33) (33, 5) = true := by decide +kernel
+lemma e2_33 : Imp [] 33 5 := imp_okE (E := []) (Q := (pr rt3 33)) (e := (33, 5)) (Or.inl rfl) e2_33_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_34_k : okE [] (pr rt3 34) (34, 3) = true := by decide +kernel
+lemma e2_34 : Imp [] 34 3 := imp_okE (E := []) (Q := (pr rt3 34)) (e := (34, 3)) (Or.inl rfl) e2_34_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_36_k : okE [] (pr rt3 36) (36, 5) = true := by decide +kernel
+lemma e2_36 : Imp [] 36 5 := imp_okE (E := []) (Q := (pr rt3 36)) (e := (36, 5)) (Or.inl rfl) e2_36_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_40_k : okE [] (pr rt3 40) (40, 5) = true := by decide +kernel
+lemma e2_40 : Imp [] 40 5 := imp_okE (E := []) (Q := (pr rt3 40)) (e := (40, 5)) (Or.inl rfl) e2_40_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e2_48_k : okE [] (pr rt3 48) (48, 5) = true := by decide +kernel
+lemma e2_48 : Imp [] 48 5 := imp_okE (E := []) (Q := (pr rt3 48)) (e := (48, 5)) (Or.inl rfl) e2_48_k (fun e' h' => i3 e' (List.mem_of_mem_filter h'))
+lemma i2 : ∀ e ∈ rt2, Imp [] e.1 e.2 := by
+  intro e he
+  simp only [rt2, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at he
+  rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact e2_3
+  · exact e2_6
+  · exact e2_9
+  · exact e2_10
+  · exact e2_12
+  · exact e2_17
+  · exact e2_18
+  · exact e2_20
+  · exact e2_24
+  · exact e2_33
+  · exact e2_34
+  · exact e2_36
+  · exact e2_40
+  · exact e2_48
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_1_p : pOk 1 (pr (rt2 ++ rt3) 1) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_1_0 : chk [] (pr (rt2 ++ rt3) 1) 1 7 0 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_1_1 : chk [] (pr (rt2 ++ rt3) 1) 1 7 1 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_1_2 : chk [] (pr (rt2 ++ rt3) 1) 1 7 2 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_1_3 : chk [] (pr (rt2 ++ rt3) 1) 1 7 3 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_1_4 : chk [] (pr (rt2 ++ rt3) 1) 1 7 4 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_1_5 : chk [] (pr (rt2 ++ rt3) 1) 1 7 5 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_1_6 : chk [] (pr (rt2 ++ rt3) 1) 1 7 6 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_1_7 : chk [] (pr (rt2 ++ rt3) 1) 1 7 7 FF 1 = false := by decide +kernel
+lemma e1_1 : Imp [] 1 8 := imp_of (E := []) (Q := (pr (rt2 ++ rt3) 1)) (Or.inl rfl) e1_1_p (by norm_num) (fun e' h' => (apI i2 i3) e' (List.mem_of_mem_filter h')) (Or.inr (fun t ht => by
+  interval_cases t
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_1_0⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_1_1⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_1_2⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_1_3⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_1_4⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_1_5⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_1_6⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_1_7⟩))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_2_p : pOk 2 (pr (rt2 ++ rt3) 2) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_2_0 : chk [] (pr (rt2 ++ rt3) 2) 2 8 0 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_2_1 : chk [] (pr (rt2 ++ rt3) 2) 2 8 1 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_2_2 : chk [] (pr (rt2 ++ rt3) 2) 2 8 2 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_2_3 : chk [] (pr (rt2 ++ rt3) 2) 2 8 3 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_2_4 : chk [] (pr (rt2 ++ rt3) 2) 2 8 4 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_2_5 : chk [] (pr (rt2 ++ rt3) 2) 2 8 5 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_2_6 : chk [] (pr (rt2 ++ rt3) 2) 2 8 6 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_2_7 : chk [] (pr (rt2 ++ rt3) 2) 2 8 7 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_2_8 : chk [] (pr (rt2 ++ rt3) 2) 2 8 8 FF 1 = false := by decide +kernel
+lemma e1_2 : Imp [] 2 9 := imp_of (E := []) (Q := (pr (rt2 ++ rt3) 2)) (Or.inl rfl) e1_2_p (by norm_num) (fun e' h' => (apI i2 i3) e' (List.mem_of_mem_filter h')) (Or.inr (fun t ht => by
+  interval_cases t
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_2_0⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_2_1⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_2_2⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_2_3⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_2_4⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_2_5⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_2_6⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_2_7⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_2_8⟩))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_4_p : pOk 4 (pr (rt2 ++ rt3) 4) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_4_0 : chk [] (pr (rt2 ++ rt3) 4) 4 8 0 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_4_1 : chk [] (pr (rt2 ++ rt3) 4) 4 8 1 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_4_2 : chk [] (pr (rt2 ++ rt3) 4) 4 8 2 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_4_3 : chk [] (pr (rt2 ++ rt3) 4) 4 8 3 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_4_4 : chk [] (pr (rt2 ++ rt3) 4) 4 8 4 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_4_5 : chk [] (pr (rt2 ++ rt3) 4) 4 8 5 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_4_6 : chk [] (pr (rt2 ++ rt3) 4) 4 8 6 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_4_7 : chk [] (pr (rt2 ++ rt3) 4) 4 8 7 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_4_8 : chk [] (pr (rt2 ++ rt3) 4) 4 8 8 FF 1 = false := by decide +kernel
+lemma e1_4 : Imp [] 4 9 := imp_of (E := []) (Q := (pr (rt2 ++ rt3) 4)) (Or.inl rfl) e1_4_p (by norm_num) (fun e' h' => (apI i2 i3) e' (List.mem_of_mem_filter h')) (Or.inr (fun t ht => by
+  interval_cases t
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_4_0⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_4_1⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_4_2⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_4_3⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_4_4⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_4_5⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_4_6⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_4_7⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_4_8⟩))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_8_p : pOk 8 (pr (rt2 ++ rt3) 8) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_8_0 : chk [] (pr (rt2 ++ rt3) 8) 8 8 0 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_8_1 : chk [] (pr (rt2 ++ rt3) 8) 8 8 1 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_8_2 : chk [] (pr (rt2 ++ rt3) 8) 8 8 2 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_8_3 : chk [] (pr (rt2 ++ rt3) 8) 8 8 3 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_8_4 : chk [] (pr (rt2 ++ rt3) 8) 8 8 4 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_8_5 : chk [] (pr (rt2 ++ rt3) 8) 8 8 5 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_8_6 : chk [] (pr (rt2 ++ rt3) 8) 8 8 6 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_8_7 : chk [] (pr (rt2 ++ rt3) 8) 8 8 7 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_8_8 : chk [] (pr (rt2 ++ rt3) 8) 8 8 8 FF 1 = false := by decide +kernel
+lemma e1_8 : Imp [] 8 9 := imp_of (E := []) (Q := (pr (rt2 ++ rt3) 8)) (Or.inl rfl) e1_8_p (by norm_num) (fun e' h' => (apI i2 i3) e' (List.mem_of_mem_filter h')) (Or.inr (fun t ht => by
+  interval_cases t
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_8_0⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_8_1⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_8_2⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_8_3⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_8_4⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_8_5⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_8_6⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_8_7⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_8_8⟩))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_16_p : pOk 16 (pr (rt2 ++ rt3) 16) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_16_0 : chk [] (pr (rt2 ++ rt3) 16) 16 8 0 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_16_1 : chk [] (pr (rt2 ++ rt3) 16) 16 8 1 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_16_2 : chk [] (pr (rt2 ++ rt3) 16) 16 8 2 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_16_3 : chk [] (pr (rt2 ++ rt3) 16) 16 8 3 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_16_4 : chk [] (pr (rt2 ++ rt3) 16) 16 8 4 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_16_5 : chk [] (pr (rt2 ++ rt3) 16) 16 8 5 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_16_6 : chk [] (pr (rt2 ++ rt3) 16) 16 8 6 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_16_7 : chk [] (pr (rt2 ++ rt3) 16) 16 8 7 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_16_8 : chk [] (pr (rt2 ++ rt3) 16) 16 8 8 FF 1 = false := by decide +kernel
+lemma e1_16 : Imp [] 16 9 := imp_of (E := []) (Q := (pr (rt2 ++ rt3) 16)) (Or.inl rfl) e1_16_p (by norm_num) (fun e' h' => (apI i2 i3) e' (List.mem_of_mem_filter h')) (Or.inr (fun t ht => by
+  interval_cases t
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_16_0⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_16_1⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_16_2⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_16_3⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_16_4⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_16_5⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_16_6⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_16_7⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_16_8⟩))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_32_p : pOk 32 (pr (rt2 ++ rt3) 32) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_32_0 : chk [] (pr (rt2 ++ rt3) 32) 32 7 0 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_32_1 : chk [] (pr (rt2 ++ rt3) 32) 32 7 1 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_32_2 : chk [] (pr (rt2 ++ rt3) 32) 32 7 2 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_32_3 : chk [] (pr (rt2 ++ rt3) 32) 32 7 3 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_32_4 : chk [] (pr (rt2 ++ rt3) 32) 32 7 4 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_32_5 : chk [] (pr (rt2 ++ rt3) 32) 32 7 5 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_32_6 : chk [] (pr (rt2 ++ rt3) 32) 32 7 6 FF 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem e1_32_7 : chk [] (pr (rt2 ++ rt3) 32) 32 7 7 FF 1 = false := by decide +kernel
+lemma e1_32 : Imp [] 32 8 := imp_of (E := []) (Q := (pr (rt2 ++ rt3) 32)) (Or.inl rfl) e1_32_p (by norm_num) (fun e' h' => (apI i2 i3) e' (List.mem_of_mem_filter h')) (Or.inr (fun t ht => by
+  interval_cases t
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_32_0⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_32_1⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_32_2⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_32_3⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_32_4⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_32_5⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_32_6⟩
+  · exact ⟨[(FF, 1)], ffull, fun p hp => by simp only [List.mem_singleton] at hp; subst hp; exact e1_32_7⟩))
+lemma i1 : ∀ e ∈ rt1, Imp [] e.1 e.2 := by
+  intro e he
+  simp only [rt1, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at he
+  rcases he with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact e1_1
+  · exact e1_2
+  · exact e1_4
+  · exact e1_8
+  · exact e1_16
+  · exact e1_32
 lemma ir : ∀ e ∈ rt, Imp [] e.1 e.2 := apI (apI i1 i2) i3
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem root_p : pOk 0 rt = true := by decide +kernel
+def hm_root_0_0 : ℕ := 0x100000
+def hm_root_0_1 : ℕ := 0x40000000000000
+def hm_root_0_2 : ℕ := 0x2000000000000000
+def hm_root_0_3 : ℕ := Nat.lor (Nat.shiftLeft (0x20) 64) 0x0
+def hm_root_0_4 : ℕ := Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0
+def hm_root_0_5 : ℕ := Nat.lor (Nat.shiftLeft (0x4000000) 64) 0x0
+def hm_root_0_6 : ℕ := Nat.lor (Nat.shiftLeft (0x400000000) 64) 0x0
+def hm_root_0_7 : ℕ := Nat.lor (Nat.shiftLeft (0x20000000000) 64) 0x0
+def hm_root_0_8 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x100000) 64) 0x0) 64) 0x0
+def hm_root_0_9 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x10000000) 64) 0x0) 64) 0x0
+def hm_root_0_10 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x800000000) 64) 0x0) 64) 0x0
+def hm_root_0_11 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x8000000000000000) 64) 0x0) 64) 0x0
+def hm_root_0_12 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x1) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_root_0_13 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x80) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_root_0_14 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_root_0_15 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x7fbf7e) 64) 0x7ffffff7efefffff) 64) 0xfffffdfbfbffbfdf) 64) 0xdfbfffffffefffff
+def hm_root_1_0 : ℕ := 0x100000
+def hm_root_1_1 : ℕ := 0x40000000000000
+def hm_root_1_2 : ℕ := 0x2000000000000000
+def hm_root_1_3 : ℕ := Nat.lor (Nat.shiftLeft (0x20) 64) 0x0
+def hm_root_1_4 : ℕ := Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0
+def hm_root_1_5 : ℕ := Nat.lor (Nat.shiftLeft (0x4000000) 64) 0x0
+def hm_root_1_6 : ℕ := Nat.lor (Nat.shiftLeft (0x400000000) 64) 0x0
+def hm_root_1_7 : ℕ := Nat.lor (Nat.shiftLeft (0x20000000000) 64) 0x0
+def hm_root_1_8 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x100000) 64) 0x0) 64) 0x0
+def hm_root_1_9 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x10000000) 64) 0x0) 64) 0x0
+def hm_root_1_10 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x800000000) 64) 0x0) 64) 0x0
+def hm_root_1_11 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x8000000000000000) 64) 0x0) 64) 0x0
+def hm_root_1_12 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x1) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_root_1_13 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x80) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_root_1_14 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_root_1_15 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x7fbf7e) 64) 0x7ffffff7efefffff) 64) 0xfffffdfbfbffbfdf) 64) 0xdfbfffffffefffff
+def hm_root_2_0 : ℕ := 0x100000
+def hm_root_2_1 : ℕ := 0x40000000000000
+def hm_root_2_2 : ℕ := 0x2000000000000000
+def hm_root_2_3 : ℕ := Nat.lor (Nat.shiftLeft (0x20) 64) 0x0
+def hm_root_2_4 : ℕ := Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0
+def hm_root_2_5 : ℕ := Nat.lor (Nat.shiftLeft (0x4000000) 64) 0x0
+def hm_root_2_6 : ℕ := Nat.lor (Nat.shiftLeft (0x400000000) 64) 0x0
+def hm_root_2_7 : ℕ := Nat.lor (Nat.shiftLeft (0x20000000000) 64) 0x0
+def hm_root_2_8 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x100000) 64) 0x0) 64) 0x0
+def hm_root_2_9 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x10000000) 64) 0x0) 64) 0x0
+def hm_root_2_10 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x800000000) 64) 0x0) 64) 0x0
+def hm_root_2_11 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x8000000000000000) 64) 0x0) 64) 0x0
+def hm_root_2_12 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x1) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_root_2_13 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x80) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_root_2_14 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_root_2_15 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x7fbf7e) 64) 0x7ffffff7efefffff) 64) 0xfffffdfbfbffbfdf) 64) 0xdfbfffffffefffff
+def hm_root_3_0 : ℕ := 0x100000
+def hm_root_3_1 : ℕ := 0x40000000000000
+def hm_root_3_2 : ℕ := 0x2000000000000000
+def hm_root_3_3 : ℕ := Nat.lor (Nat.shiftLeft (0x20) 64) 0x0
+def hm_root_3_4 : ℕ := Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0
+def hm_root_3_5 : ℕ := Nat.lor (Nat.shiftLeft (0x4000000) 64) 0x0
+def hm_root_3_6 : ℕ := Nat.lor (Nat.shiftLeft (0x400000000) 64) 0x0
+def hm_root_3_7 : ℕ := Nat.lor (Nat.shiftLeft (0x20000000000) 64) 0x0
+def hm_root_3_8 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x100000) 64) 0x0) 64) 0x0
+def hm_root_3_9 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x10000000) 64) 0x0) 64) 0x0
+def hm_root_3_10 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x800000000) 64) 0x0) 64) 0x0
+def hm_root_3_11 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x8000000000000000) 64) 0x0) 64) 0x0
+def hm_root_3_12 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x1) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_root_3_13 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x80) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_root_3_14 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_root_3_15 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x7fbf7e) 64) 0x7ffffff7efefffff) 64) 0xfffffdfbfbffbfdf) 64) 0xdfbfffffffefffff
+def hm_proot_1_0 : ℕ := 0x100000
+def hm_proot_1_1 : ℕ := 0x40000000000000
+def hm_proot_1_2 : ℕ := 0x2000000000000000
+def hm_proot_1_3 : ℕ := Nat.lor (Nat.shiftLeft (0x20) 64) 0x0
+def hm_proot_1_4 : ℕ := Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0
+def hm_proot_1_5 : ℕ := Nat.lor (Nat.shiftLeft (0x4000000) 64) 0x0
+def hm_proot_1_6 : ℕ := Nat.lor (Nat.shiftLeft (0x400000000) 64) 0x0
+def hm_proot_1_7 : ℕ := Nat.lor (Nat.shiftLeft (0x20000000000) 64) 0x0
+def hm_proot_1_8 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x100000) 64) 0x0) 64) 0x0
+def hm_proot_1_9 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x10000000) 64) 0x0) 64) 0x0
+def hm_proot_1_10 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x800000000) 64) 0x0) 64) 0x0
+def hm_proot_1_11 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x8000000000000000) 64) 0x0) 64) 0x0
+def hm_proot_1_12 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x1) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_proot_1_13 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x80) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_proot_1_14 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_proot_1_15 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x7fbf7e) 64) 0x7ffffff7efefffff) 64) 0xfffffdfbfbffbfdf) 64) 0xdfbfffffffefffff
+def hm_proot_2_0 : ℕ := 0x100000
+def hm_proot_2_1 : ℕ := 0x40000000000000
+def hm_proot_2_2 : ℕ := 0x2000000000000000
+def hm_proot_2_3 : ℕ := Nat.lor (Nat.shiftLeft (0x20) 64) 0x0
+def hm_proot_2_4 : ℕ := Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0
+def hm_proot_2_5 : ℕ := Nat.lor (Nat.shiftLeft (0x4000000) 64) 0x0
+def hm_proot_2_6 : ℕ := Nat.lor (Nat.shiftLeft (0x400000000) 64) 0x0
+def hm_proot_2_7 : ℕ := Nat.lor (Nat.shiftLeft (0x20000000000) 64) 0x0
+def hm_proot_2_8 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x100000) 64) 0x0) 64) 0x0
+def hm_proot_2_9 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x10000000) 64) 0x0) 64) 0x0
+def hm_proot_2_10 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x800000000) 64) 0x0) 64) 0x0
+def hm_proot_2_11 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x8000000000000000) 64) 0x0) 64) 0x0
+def hm_proot_2_12 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x1) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_proot_2_13 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x80) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_proot_2_14 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_proot_2_15 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x7fbf7e) 64) 0x7ffffff7efefffff) 64) 0xfffffdfbfbffbfdf) 64) 0xdfbfffffffefffff
+def hm_proot_3_0 : ℕ := 0x100000
+def hm_proot_3_1 : ℕ := 0x40000000000000
+def hm_proot_3_2 : ℕ := 0x2000000000000000
+def hm_proot_3_3 : ℕ := Nat.lor (Nat.shiftLeft (0x20) 64) 0x0
+def hm_proot_3_4 : ℕ := Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0
+def hm_proot_3_5 : ℕ := Nat.lor (Nat.shiftLeft (0x4000000) 64) 0x0
+def hm_proot_3_6 : ℕ := Nat.lor (Nat.shiftLeft (0x400000000) 64) 0x0
+def hm_proot_3_7 : ℕ := Nat.lor (Nat.shiftLeft (0x20000000000) 64) 0x0
+def hm_proot_3_8 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x100000) 64) 0x0) 64) 0x0
+def hm_proot_3_9 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x10000000) 64) 0x0) 64) 0x0
+def hm_proot_3_10 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x800000000) 64) 0x0) 64) 0x0
+def hm_proot_3_11 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x8000000000000000) 64) 0x0) 64) 0x0
+def hm_proot_3_12 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x1) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_proot_3_13 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x80) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_proot_3_14 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x4000) 64) 0x0) 64) 0x0) 64) 0x0
+def hm_proot_3_15 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x7fbf7e) 64) 0x7ffffff7efefffff) 64) 0xfffffdfbfbffbfdf) 64) 0xdfbfffffffefffff
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem root_0 : chk [] rt 0 11 0 FF 1 = false := by decide +kernel
+theorem root_0_0 : chk [] rt 0 11 0 hm_root_0_0 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem root_1 : chk [] rt 0 11 1 FF 1 = false := by decide +kernel
+theorem root_0_1 : chk [] rt 0 11 0 hm_root_0_1 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem root_2 : chk [] rt 0 11 2 FF 1 = false := by decide +kernel
+theorem root_0_2 : chk [] rt 0 11 0 hm_root_0_2 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem root_3 : chk [] rt 0 11 3 FF 1 = false := by decide +kernel
+theorem root_0_3 : chk [] rt 0 11 0 hm_root_0_3 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_4 : chk [] rt 0 11 0 hm_root_0_4 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_5 : chk [] rt 0 11 0 hm_root_0_5 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_6 : chk [] rt 0 11 0 hm_root_0_6 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_7 : chk [] rt 0 11 0 hm_root_0_7 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_8 : chk [] rt 0 11 0 hm_root_0_8 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_9 : chk [] rt 0 11 0 hm_root_0_9 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_10 : chk [] rt 0 11 0 hm_root_0_10 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_11 : chk [] rt 0 11 0 hm_root_0_11 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_12 : chk [] rt 0 11 0 hm_root_0_12 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_13 : chk [] rt 0 11 0 hm_root_0_13 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_14 : chk [] rt 0 11 0 hm_root_0_14 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_15 : chk [] rt 0 11 0 hm_root_0_15 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_16 : chk [] rt 0 11 0 0 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_0_f : mFull [(hm_root_0_0, 0), (hm_root_0_1, 0), (hm_root_0_2, 0), (hm_root_0_3, 0), (hm_root_0_4, 0), (hm_root_0_5, 0), (hm_root_0_6, 0), (hm_root_0_7, 0), (hm_root_0_8, 0), (hm_root_0_9, 0), (hm_root_0_10, 0), (hm_root_0_11, 0), (hm_root_0_12, 0), (hm_root_0_13, 0), (hm_root_0_14, 0), (hm_root_0_15, 0), (0, 1)] = true := by decide +kernel
+lemma root_0_x : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 11 0 p.1 p.2 = false := by
+  refine ⟨[(hm_root_0_0, 0), (hm_root_0_1, 0), (hm_root_0_2, 0), (hm_root_0_3, 0), (hm_root_0_4, 0), (hm_root_0_5, 0), (hm_root_0_6, 0), (hm_root_0_7, 0), (hm_root_0_8, 0), (hm_root_0_9, 0), (hm_root_0_10, 0), (hm_root_0_11, 0), (hm_root_0_12, 0), (hm_root_0_13, 0), (hm_root_0_14, 0), (hm_root_0_15, 0), (0, 1)], root_0_f, fun p hp => ?_⟩
+  simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
+  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  · subst h; exact root_0_0
+  · subst h; exact root_0_1
+  · subst h; exact root_0_2
+  · subst h; exact root_0_3
+  · subst h; exact root_0_4
+  · subst h; exact root_0_5
+  · subst h; exact root_0_6
+  · subst h; exact root_0_7
+  · subst h; exact root_0_8
+  · subst h; exact root_0_9
+  · subst h; exact root_0_10
+  · subst h; exact root_0_11
+  · subst h; exact root_0_12
+  · subst h; exact root_0_13
+  · subst h; exact root_0_14
+  · subst h; exact root_0_15
+  · subst h; exact root_0_16
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_0 : chk [] rt 0 11 1 hm_root_1_0 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_1 : chk [] rt 0 11 1 hm_root_1_1 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_2 : chk [] rt 0 11 1 hm_root_1_2 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_3 : chk [] rt 0 11 1 hm_root_1_3 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_4 : chk [] rt 0 11 1 hm_root_1_4 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_5 : chk [] rt 0 11 1 hm_root_1_5 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_6 : chk [] rt 0 11 1 hm_root_1_6 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_7 : chk [] rt 0 11 1 hm_root_1_7 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_8 : chk [] rt 0 11 1 hm_root_1_8 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_9 : chk [] rt 0 11 1 hm_root_1_9 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_10 : chk [] rt 0 11 1 hm_root_1_10 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_11 : chk [] rt 0 11 1 hm_root_1_11 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_12 : chk [] rt 0 11 1 hm_root_1_12 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_13 : chk [] rt 0 11 1 hm_root_1_13 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_14 : chk [] rt 0 11 1 hm_root_1_14 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_15 : chk [] rt 0 11 1 hm_root_1_15 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_16 : chk [] rt 0 11 1 0 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_1_f : mFull [(hm_root_1_0, 0), (hm_root_1_1, 0), (hm_root_1_2, 0), (hm_root_1_3, 0), (hm_root_1_4, 0), (hm_root_1_5, 0), (hm_root_1_6, 0), (hm_root_1_7, 0), (hm_root_1_8, 0), (hm_root_1_9, 0), (hm_root_1_10, 0), (hm_root_1_11, 0), (hm_root_1_12, 0), (hm_root_1_13, 0), (hm_root_1_14, 0), (hm_root_1_15, 0), (0, 1)] = true := by decide +kernel
+lemma root_1_x : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 11 1 p.1 p.2 = false := by
+  refine ⟨[(hm_root_1_0, 0), (hm_root_1_1, 0), (hm_root_1_2, 0), (hm_root_1_3, 0), (hm_root_1_4, 0), (hm_root_1_5, 0), (hm_root_1_6, 0), (hm_root_1_7, 0), (hm_root_1_8, 0), (hm_root_1_9, 0), (hm_root_1_10, 0), (hm_root_1_11, 0), (hm_root_1_12, 0), (hm_root_1_13, 0), (hm_root_1_14, 0), (hm_root_1_15, 0), (0, 1)], root_1_f, fun p hp => ?_⟩
+  simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
+  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  · subst h; exact root_1_0
+  · subst h; exact root_1_1
+  · subst h; exact root_1_2
+  · subst h; exact root_1_3
+  · subst h; exact root_1_4
+  · subst h; exact root_1_5
+  · subst h; exact root_1_6
+  · subst h; exact root_1_7
+  · subst h; exact root_1_8
+  · subst h; exact root_1_9
+  · subst h; exact root_1_10
+  · subst h; exact root_1_11
+  · subst h; exact root_1_12
+  · subst h; exact root_1_13
+  · subst h; exact root_1_14
+  · subst h; exact root_1_15
+  · subst h; exact root_1_16
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_0 : chk [] rt 0 11 2 hm_root_2_0 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_1 : chk [] rt 0 11 2 hm_root_2_1 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_2 : chk [] rt 0 11 2 hm_root_2_2 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_3 : chk [] rt 0 11 2 hm_root_2_3 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_4 : chk [] rt 0 11 2 hm_root_2_4 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_5 : chk [] rt 0 11 2 hm_root_2_5 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_6 : chk [] rt 0 11 2 hm_root_2_6 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_7 : chk [] rt 0 11 2 hm_root_2_7 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_8 : chk [] rt 0 11 2 hm_root_2_8 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_9 : chk [] rt 0 11 2 hm_root_2_9 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_10 : chk [] rt 0 11 2 hm_root_2_10 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_11 : chk [] rt 0 11 2 hm_root_2_11 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_12 : chk [] rt 0 11 2 hm_root_2_12 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_13 : chk [] rt 0 11 2 hm_root_2_13 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_14 : chk [] rt 0 11 2 hm_root_2_14 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_15 : chk [] rt 0 11 2 hm_root_2_15 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_16 : chk [] rt 0 11 2 0 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_2_f : mFull [(hm_root_2_0, 0), (hm_root_2_1, 0), (hm_root_2_2, 0), (hm_root_2_3, 0), (hm_root_2_4, 0), (hm_root_2_5, 0), (hm_root_2_6, 0), (hm_root_2_7, 0), (hm_root_2_8, 0), (hm_root_2_9, 0), (hm_root_2_10, 0), (hm_root_2_11, 0), (hm_root_2_12, 0), (hm_root_2_13, 0), (hm_root_2_14, 0), (hm_root_2_15, 0), (0, 1)] = true := by decide +kernel
+lemma root_2_x : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 11 2 p.1 p.2 = false := by
+  refine ⟨[(hm_root_2_0, 0), (hm_root_2_1, 0), (hm_root_2_2, 0), (hm_root_2_3, 0), (hm_root_2_4, 0), (hm_root_2_5, 0), (hm_root_2_6, 0), (hm_root_2_7, 0), (hm_root_2_8, 0), (hm_root_2_9, 0), (hm_root_2_10, 0), (hm_root_2_11, 0), (hm_root_2_12, 0), (hm_root_2_13, 0), (hm_root_2_14, 0), (hm_root_2_15, 0), (0, 1)], root_2_f, fun p hp => ?_⟩
+  simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
+  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  · subst h; exact root_2_0
+  · subst h; exact root_2_1
+  · subst h; exact root_2_2
+  · subst h; exact root_2_3
+  · subst h; exact root_2_4
+  · subst h; exact root_2_5
+  · subst h; exact root_2_6
+  · subst h; exact root_2_7
+  · subst h; exact root_2_8
+  · subst h; exact root_2_9
+  · subst h; exact root_2_10
+  · subst h; exact root_2_11
+  · subst h; exact root_2_12
+  · subst h; exact root_2_13
+  · subst h; exact root_2_14
+  · subst h; exact root_2_15
+  · subst h; exact root_2_16
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_0 : chk [] rt 0 11 3 hm_root_3_0 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_1 : chk [] rt 0 11 3 hm_root_3_1 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_2 : chk [] rt 0 11 3 hm_root_3_2 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_3 : chk [] rt 0 11 3 hm_root_3_3 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_4 : chk [] rt 0 11 3 hm_root_3_4 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_5 : chk [] rt 0 11 3 hm_root_3_5 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_6 : chk [] rt 0 11 3 hm_root_3_6 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_7 : chk [] rt 0 11 3 hm_root_3_7 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_8 : chk [] rt 0 11 3 hm_root_3_8 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_9 : chk [] rt 0 11 3 hm_root_3_9 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_10 : chk [] rt 0 11 3 hm_root_3_10 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_11 : chk [] rt 0 11 3 hm_root_3_11 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_12 : chk [] rt 0 11 3 hm_root_3_12 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_13 : chk [] rt 0 11 3 hm_root_3_13 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_14 : chk [] rt 0 11 3 hm_root_3_14 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_15 : chk [] rt 0 11 3 hm_root_3_15 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_16 : chk [] rt 0 11 3 0 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem root_3_f : mFull [(hm_root_3_0, 0), (hm_root_3_1, 0), (hm_root_3_2, 0), (hm_root_3_3, 0), (hm_root_3_4, 0), (hm_root_3_5, 0), (hm_root_3_6, 0), (hm_root_3_7, 0), (hm_root_3_8, 0), (hm_root_3_9, 0), (hm_root_3_10, 0), (hm_root_3_11, 0), (hm_root_3_12, 0), (hm_root_3_13, 0), (hm_root_3_14, 0), (hm_root_3_15, 0), (0, 1)] = true := by decide +kernel
+lemma root_3_x : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 11 3 p.1 p.2 = false := by
+  refine ⟨[(hm_root_3_0, 0), (hm_root_3_1, 0), (hm_root_3_2, 0), (hm_root_3_3, 0), (hm_root_3_4, 0), (hm_root_3_5, 0), (hm_root_3_6, 0), (hm_root_3_7, 0), (hm_root_3_8, 0), (hm_root_3_9, 0), (hm_root_3_10, 0), (hm_root_3_11, 0), (hm_root_3_12, 0), (hm_root_3_13, 0), (hm_root_3_14, 0), (hm_root_3_15, 0), (0, 1)], root_3_f, fun p hp => ?_⟩
+  simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
+  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  · subst h; exact root_3_0
+  · subst h; exact root_3_1
+  · subst h; exact root_3_2
+  · subst h; exact root_3_3
+  · subst h; exact root_3_4
+  · subst h; exact root_3_5
+  · subst h; exact root_3_6
+  · subst h; exact root_3_7
+  · subst h; exact root_3_8
+  · subst h; exact root_3_9
+  · subst h; exact root_3_10
+  · subst h; exact root_3_11
+  · subst h; exact root_3_12
+  · subst h; exact root_3_13
+  · subst h; exact root_3_14
+  · subst h; exact root_3_15
+  · subst h; exact root_3_16
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem root_hi : okT [] rt 0 12 [4, 5, 6, 7, 8, 9, 10, 11] = true := by decide +kernel
@@ -3742,10 +4491,10 @@ lemma iroot : Imp [] 0 12 := imp_ts (Or.inl rfl) root_p (by norm_num) ir (fun t 
   simp only [okT, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨h4, h5, h6, h7, h8, h9, h10, h11⟩ := h
   interval_cases t
-  · exact one root_0
-  · exact one root_1
-  · exact one root_2
-  · exact one root_3
+  · exact root_0_x
+  · exact root_1_x
+  · exact root_2_x
+  · exact root_3_x
   · exact one h4
   · exact one h5
   · exact one h6
@@ -3756,13 +4505,229 @@ lemma iroot : Imp [] 0 12 := imp_ts (Or.inl rfl) root_p (by norm_num) ir (fun t 
   · exact one h11)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proot_1 : chk [] rt 0 12 1 FF 1 = false := by decide +kernel
+theorem proot_1_0 : chk [] rt 0 12 1 hm_proot_1_0 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proot_2 : chk [] rt 0 12 2 FF 1 = false := by decide +kernel
+theorem proot_1_1 : chk [] rt 0 12 1 hm_proot_1_1 0 = false := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proot_3 : chk [] rt 0 12 3 FF 1 = false := by decide +kernel
+theorem proot_1_2 : chk [] rt 0 12 1 hm_proot_1_2 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_3 : chk [] rt 0 12 1 hm_proot_1_3 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_4 : chk [] rt 0 12 1 hm_proot_1_4 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_5 : chk [] rt 0 12 1 hm_proot_1_5 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_6 : chk [] rt 0 12 1 hm_proot_1_6 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_7 : chk [] rt 0 12 1 hm_proot_1_7 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_8 : chk [] rt 0 12 1 hm_proot_1_8 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_9 : chk [] rt 0 12 1 hm_proot_1_9 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_10 : chk [] rt 0 12 1 hm_proot_1_10 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_11 : chk [] rt 0 12 1 hm_proot_1_11 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_12 : chk [] rt 0 12 1 hm_proot_1_12 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_13 : chk [] rt 0 12 1 hm_proot_1_13 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_14 : chk [] rt 0 12 1 hm_proot_1_14 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_15 : chk [] rt 0 12 1 hm_proot_1_15 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_16 : chk [] rt 0 12 1 0 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_1_f : mFull [(hm_proot_1_0, 0), (hm_proot_1_1, 0), (hm_proot_1_2, 0), (hm_proot_1_3, 0), (hm_proot_1_4, 0), (hm_proot_1_5, 0), (hm_proot_1_6, 0), (hm_proot_1_7, 0), (hm_proot_1_8, 0), (hm_proot_1_9, 0), (hm_proot_1_10, 0), (hm_proot_1_11, 0), (hm_proot_1_12, 0), (hm_proot_1_13, 0), (hm_proot_1_14, 0), (hm_proot_1_15, 0), (0, 1)] = true := by decide +kernel
+lemma proot_1_x : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 12 1 p.1 p.2 = false := by
+  refine ⟨[(hm_proot_1_0, 0), (hm_proot_1_1, 0), (hm_proot_1_2, 0), (hm_proot_1_3, 0), (hm_proot_1_4, 0), (hm_proot_1_5, 0), (hm_proot_1_6, 0), (hm_proot_1_7, 0), (hm_proot_1_8, 0), (hm_proot_1_9, 0), (hm_proot_1_10, 0), (hm_proot_1_11, 0), (hm_proot_1_12, 0), (hm_proot_1_13, 0), (hm_proot_1_14, 0), (hm_proot_1_15, 0), (0, 1)], proot_1_f, fun p hp => ?_⟩
+  simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
+  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  · subst h; exact proot_1_0
+  · subst h; exact proot_1_1
+  · subst h; exact proot_1_2
+  · subst h; exact proot_1_3
+  · subst h; exact proot_1_4
+  · subst h; exact proot_1_5
+  · subst h; exact proot_1_6
+  · subst h; exact proot_1_7
+  · subst h; exact proot_1_8
+  · subst h; exact proot_1_9
+  · subst h; exact proot_1_10
+  · subst h; exact proot_1_11
+  · subst h; exact proot_1_12
+  · subst h; exact proot_1_13
+  · subst h; exact proot_1_14
+  · subst h; exact proot_1_15
+  · subst h; exact proot_1_16
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_0 : chk [] rt 0 12 2 hm_proot_2_0 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_1 : chk [] rt 0 12 2 hm_proot_2_1 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_2 : chk [] rt 0 12 2 hm_proot_2_2 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_3 : chk [] rt 0 12 2 hm_proot_2_3 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_4 : chk [] rt 0 12 2 hm_proot_2_4 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_5 : chk [] rt 0 12 2 hm_proot_2_5 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_6 : chk [] rt 0 12 2 hm_proot_2_6 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_7 : chk [] rt 0 12 2 hm_proot_2_7 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_8 : chk [] rt 0 12 2 hm_proot_2_8 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_9 : chk [] rt 0 12 2 hm_proot_2_9 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_10 : chk [] rt 0 12 2 hm_proot_2_10 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_11 : chk [] rt 0 12 2 hm_proot_2_11 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_12 : chk [] rt 0 12 2 hm_proot_2_12 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_13 : chk [] rt 0 12 2 hm_proot_2_13 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_14 : chk [] rt 0 12 2 hm_proot_2_14 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_15 : chk [] rt 0 12 2 hm_proot_2_15 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_16 : chk [] rt 0 12 2 0 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_2_f : mFull [(hm_proot_2_0, 0), (hm_proot_2_1, 0), (hm_proot_2_2, 0), (hm_proot_2_3, 0), (hm_proot_2_4, 0), (hm_proot_2_5, 0), (hm_proot_2_6, 0), (hm_proot_2_7, 0), (hm_proot_2_8, 0), (hm_proot_2_9, 0), (hm_proot_2_10, 0), (hm_proot_2_11, 0), (hm_proot_2_12, 0), (hm_proot_2_13, 0), (hm_proot_2_14, 0), (hm_proot_2_15, 0), (0, 1)] = true := by decide +kernel
+lemma proot_2_x : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 12 2 p.1 p.2 = false := by
+  refine ⟨[(hm_proot_2_0, 0), (hm_proot_2_1, 0), (hm_proot_2_2, 0), (hm_proot_2_3, 0), (hm_proot_2_4, 0), (hm_proot_2_5, 0), (hm_proot_2_6, 0), (hm_proot_2_7, 0), (hm_proot_2_8, 0), (hm_proot_2_9, 0), (hm_proot_2_10, 0), (hm_proot_2_11, 0), (hm_proot_2_12, 0), (hm_proot_2_13, 0), (hm_proot_2_14, 0), (hm_proot_2_15, 0), (0, 1)], proot_2_f, fun p hp => ?_⟩
+  simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
+  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  · subst h; exact proot_2_0
+  · subst h; exact proot_2_1
+  · subst h; exact proot_2_2
+  · subst h; exact proot_2_3
+  · subst h; exact proot_2_4
+  · subst h; exact proot_2_5
+  · subst h; exact proot_2_6
+  · subst h; exact proot_2_7
+  · subst h; exact proot_2_8
+  · subst h; exact proot_2_9
+  · subst h; exact proot_2_10
+  · subst h; exact proot_2_11
+  · subst h; exact proot_2_12
+  · subst h; exact proot_2_13
+  · subst h; exact proot_2_14
+  · subst h; exact proot_2_15
+  · subst h; exact proot_2_16
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_0 : chk [] rt 0 12 3 hm_proot_3_0 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_1 : chk [] rt 0 12 3 hm_proot_3_1 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_2 : chk [] rt 0 12 3 hm_proot_3_2 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_3 : chk [] rt 0 12 3 hm_proot_3_3 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_4 : chk [] rt 0 12 3 hm_proot_3_4 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_5 : chk [] rt 0 12 3 hm_proot_3_5 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_6 : chk [] rt 0 12 3 hm_proot_3_6 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_7 : chk [] rt 0 12 3 hm_proot_3_7 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_8 : chk [] rt 0 12 3 hm_proot_3_8 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_9 : chk [] rt 0 12 3 hm_proot_3_9 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_10 : chk [] rt 0 12 3 hm_proot_3_10 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_11 : chk [] rt 0 12 3 hm_proot_3_11 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_12 : chk [] rt 0 12 3 hm_proot_3_12 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_13 : chk [] rt 0 12 3 hm_proot_3_13 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_14 : chk [] rt 0 12 3 hm_proot_3_14 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_15 : chk [] rt 0 12 3 hm_proot_3_15 0 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_16 : chk [] rt 0 12 3 0 1 = false := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem proot_3_f : mFull [(hm_proot_3_0, 0), (hm_proot_3_1, 0), (hm_proot_3_2, 0), (hm_proot_3_3, 0), (hm_proot_3_4, 0), (hm_proot_3_5, 0), (hm_proot_3_6, 0), (hm_proot_3_7, 0), (hm_proot_3_8, 0), (hm_proot_3_9, 0), (hm_proot_3_10, 0), (hm_proot_3_11, 0), (hm_proot_3_12, 0), (hm_proot_3_13, 0), (hm_proot_3_14, 0), (hm_proot_3_15, 0), (0, 1)] = true := by decide +kernel
+lemma proot_3_x : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 12 3 p.1 p.2 = false := by
+  refine ⟨[(hm_proot_3_0, 0), (hm_proot_3_1, 0), (hm_proot_3_2, 0), (hm_proot_3_3, 0), (hm_proot_3_4, 0), (hm_proot_3_5, 0), (hm_proot_3_6, 0), (hm_proot_3_7, 0), (hm_proot_3_8, 0), (hm_proot_3_9, 0), (hm_proot_3_10, 0), (hm_proot_3_11, 0), (hm_proot_3_12, 0), (hm_proot_3_13, 0), (hm_proot_3_14, 0), (hm_proot_3_15, 0), (0, 1)], proot_3_f, fun p hp => ?_⟩
+  simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
+  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  · subst h; exact proot_3_0
+  · subst h; exact proot_3_1
+  · subst h; exact proot_3_2
+  · subst h; exact proot_3_3
+  · subst h; exact proot_3_4
+  · subst h; exact proot_3_5
+  · subst h; exact proot_3_6
+  · subst h; exact proot_3_7
+  · subst h; exact proot_3_8
+  · subst h; exact proot_3_9
+  · subst h; exact proot_3_10
+  · subst h; exact proot_3_11
+  · subst h; exact proot_3_12
+  · subst h; exact proot_3_13
+  · subst h; exact proot_3_14
+  · subst h; exact proot_3_15
+  · subst h; exact proot_3_16
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem proot_hi : okT [] rt 0 13 [4, 5, 6, 7, 8, 9, 10, 11, 12] = true := by decide +kernel
@@ -3776,9 +4741,9 @@ lemma iroot_pos {t : ℕ} {S : Finset ℕ} (ht1 : 1 ≤ t) (hS : (S : Set ℕ) �
     simp only [okT, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, Bool.not_eq_true'] at h
     obtain ⟨h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := h
     interval_cases t
-    · exact one proot_1
-    · exact one proot_2
-    · exact one proot_3
+    · exact proot_1_x
+    · exact proot_2_x
+    · exact proot_3_x
     · exact one h4
     · exact one h5
     · exact one h6
