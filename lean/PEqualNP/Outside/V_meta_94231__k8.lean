@@ -489,13 +489,13 @@ theorem compile (gs : List Gate) (out : ℕ) (hg : ∀ g ∈ gs, legal g)
         exact ⟨t,ht,Or.inr ⟨a,ha,b,hb,ne,new,op,run⟩⟩
 
 def ins : List W := [
-  0xed019da033b40676,
-  0xa1c0143802870051bdc437b886f710d,
-  0x4c3409868130d0264d3629a6c534d8a6,
-  0x1c1c0383807070003c5c078b80f1701,
-  0x918152302a46054891a352346a468d48,
-  0xe1e19c3c33878670e1f99c3f3387e670,
-  0x1c1e0383c07078001c1e0383c070780]
+  0xe492492484204081,
+  0x800424620a3c2009a4966d6a4abd22,
+  0x20000860031c245832492cf2139d265c,
+  0xcc2f131814a10306cc2f131835a3070e,
+  0x9d5c208198e043829d5c2081dae44b92,
+  0xfc71d0539c008359fc71d0539c089379,
+  0x173c459e1c239980173c459e1c33b9c0]
 
 set_option maxHeartbeats 0 in
 theorem noSmall : search 6 ins = false := by decide +kernel
