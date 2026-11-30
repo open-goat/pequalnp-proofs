@@ -4108,3 +4108,4 @@ theorem PEqualNP.Outside.V_meta_77466__k7 : PEqualNP.MetaComplexity.HasCircuitSi
   ∀ t : ℕ, PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => (18369895542418373280 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) t → 7 ≤ t := by
   rw [← PEqualNP.Outside.V_meta_77466__k7.target_eq]
   exact PEqualNP.Outside.V_meta_77466__k7.valueV
+
