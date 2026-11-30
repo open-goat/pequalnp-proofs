@@ -142,6 +142,8 @@ lemma downward (C : Circuit) (hm : Monotone2 C) (a b : List Bool)
 end PEqualNP.Outside.L_meta_44417_aux
 
 namespace PEqualNP.Outside.L_meta_44417_aux
+-- The first aux namespace block was closed at `end` above; reopening it
+-- here drops its `open`, so re-declare it for Gate.mk / GateOp in witness.
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 
 def target (x : Fin 6 → Bool) : Bool := Nat.testBit (4276808928 * 2 ^ 32 + 4176013312) (∑ i : Fin 6, if x i then 2 ^ (i : ℕ) else 0)
