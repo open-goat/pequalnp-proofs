@@ -3778,7 +3778,7 @@ def row1g10 : List (ℕ × ℕ) := [(1024, 7)]
 def row1g11 : List (ℕ × ℕ) := [(2048, 8)]
 def rt1 : List (ℕ × ℕ) := row1g0 ++ row1g1 ++ row1g2 ++ row1g3 ++ row1g4 ++ row1g5 ++ row1g6 ++ row1g7 ++ row1g8 ++ row1g9 ++ row1g10 ++ row1g11
 def pr (T : List (ℕ × ℕ)) (Z : ℕ) : List (ℕ × ℕ) := T.filter (fun e => Nat.beq (Nat.land Z e.1) Z && !Nat.beq Z e.1)
-def rt : List (ℕ × ℕ) := (rt1 ++ rt2 ++ rt3).filter (fun e => decide (6 ≤ e.2))
+def rt : List (ℕ × ℕ) := (rt1 ++ rt2 ++ rt3).filter (fun e => decide (4 ≤ e.2))
 lemma okAll {T U : List (ℕ × ℕ)} (h : U.all (fun e => okE [] (pr T e.1) e) = true)
     (hT : ∀ e ∈ T, Imp [] e.1 e.2) : ∀ e ∈ U, Imp [] e.1 e.2 := fun e he => imp_okE
   (Or.inl rfl) (List.all_eq_true.1 h e he) (fun e' h' => hT e' (List.mem_of_mem_filter h'))
