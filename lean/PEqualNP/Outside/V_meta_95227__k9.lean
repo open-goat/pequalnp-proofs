@@ -1069,3 +1069,4 @@ end PEqualNP.Outside.V_meta_95227__k9
 theorem PEqualNP.Outside.V_meta_95227__k9 : PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 → Bool => (4439481560112031502305747093981452119 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) 9 ∧
   ∀ t : ℕ, PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 → Bool => (4439481560112031502305747093981452119 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) t → 9 ≤ t :=
   ⟨PEqualNP.Outside.V_meta_95227__k9.upper, PEqualNP.Outside.V_meta_95227__k9.lower⟩
+
