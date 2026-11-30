@@ -824,9 +824,391 @@ private lemma full_inputs : ∀ m : Fin 128,
     (unionSep true (pickBits raw m.val) == top) = true → m.val = 127 := by
   decide +kernel
 
+private def after0 : List Sig :=
+  [(bin false (raw.getD 0 zero) (raw.getD 1 zero)), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private lemma reject0 : search 9 0 raw = false := by decide +kernel
+private lemma dead0 : search 8 0 after0 = false := by decide +kernel
+
+private def after1 : List Sig :=
+  [(bin true (raw.getD 0 zero) (raw.getD 1 zero)), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead1 : search 8 0 after1 = false := by decide +kernel
+
+private def after2 : List Sig :=
+  [(bin true (raw.getD 0 zero) (raw.getD 1 zero)), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead2 : search 8 0 after2 = false := by decide +kernel
+
+private def after3 : List Sig :=
+  [(bin false (raw.getD 0 zero) (raw.getD 2 zero)), (raw.getD 0 zero), (raw.getD 2 zero), (raw.getD 1 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead3 : search 8 0 after3 = false := by decide +kernel
+
+private def after4 : List Sig :=
+  [(bin true (raw.getD 0 zero) (raw.getD 2 zero)), (raw.getD 0 zero), (raw.getD 2 zero), (raw.getD 1 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead4 : search 8 0 after4 = false := by decide +kernel
+
+private def after5 : List Sig :=
+  [(bin false (raw.getD 0 zero) (raw.getD 3 zero)), (raw.getD 0 zero), (raw.getD 3 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead5 : search 8 0 after5 = false := by decide +kernel
+
+private def after6 : List Sig :=
+  [(bin true (raw.getD 0 zero) (raw.getD 3 zero)), (raw.getD 3 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead6 : search 8 0 after6 = false := by decide +kernel
+
+private def after7 : List Sig :=
+  [(bin true (raw.getD 0 zero) (raw.getD 3 zero)), (raw.getD 0 zero), (raw.getD 3 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead7 : search 8 0 after7 = false := by decide +kernel
+
+private def after8 : List Sig :=
+  [(bin false (raw.getD 0 zero) (raw.getD 4 zero)), (raw.getD 0 zero), (raw.getD 4 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead8 : search 8 0 after8 = false := by decide +kernel
+
+private def after9 : List Sig :=
+  [(bin true (raw.getD 0 zero) (raw.getD 4 zero)), (raw.getD 0 zero), (raw.getD 4 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead9 : search 8 0 after9 = false := by decide +kernel
+
+private def after10 : List Sig :=
+  [(bin false (raw.getD 0 zero) (raw.getD 5 zero)), (raw.getD 0 zero), (raw.getD 5 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead10 : search 8 0 after10 = false := by decide +kernel
+
+private def after11 : List Sig :=
+  [(bin true (raw.getD 0 zero) (raw.getD 5 zero)), (raw.getD 0 zero), (raw.getD 5 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead11 : search 8 0 after11 = false := by decide +kernel
+
+private def after12 : List Sig :=
+  [(bin false (raw.getD 0 zero) (raw.getD 6 zero)), (raw.getD 0 zero), (raw.getD 6 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead12 : search 8 0 after12 = false := by decide +kernel
+
+private def after13 : List Sig :=
+  [(bin true (raw.getD 0 zero) (raw.getD 6 zero)), (raw.getD 0 zero), (raw.getD 6 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead13 : search 8 0 after13 = false := by decide +kernel
+
+private def after14 : List Sig :=
+  [(bin false (raw.getD 1 zero) (raw.getD 2 zero)), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 0 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead14 : search 8 0 after14 = false := by decide +kernel
+
+private def after15 : List Sig :=
+  [(bin true (raw.getD 1 zero) (raw.getD 2 zero)), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 0 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead15 : search 8 0 after15 = false := by decide +kernel
+
+private def after16 : List Sig :=
+  [(bin false (raw.getD 1 zero) (raw.getD 3 zero)), (raw.getD 1 zero), (raw.getD 3 zero), (raw.getD 0 zero), (raw.getD 2 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead16 : search 8 0 after16 = false := by decide +kernel
+
+private def after17 : List Sig :=
+  [(bin true (raw.getD 1 zero) (raw.getD 3 zero)), (raw.getD 1 zero), (raw.getD 3 zero), (raw.getD 0 zero), (raw.getD 2 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead17 : search 8 0 after17 = false := by decide +kernel
+
+private def after18 : List Sig :=
+  [(bin false (raw.getD 1 zero) (raw.getD 4 zero)), (raw.getD 1 zero), (raw.getD 4 zero), (raw.getD 0 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead18 : search 8 0 after18 = false := by decide +kernel
+
+private def after19 : List Sig :=
+  [(bin true (raw.getD 1 zero) (raw.getD 4 zero)), (raw.getD 1 zero), (raw.getD 4 zero), (raw.getD 0 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead19 : search 8 0 after19 = false := by decide +kernel
+
+private def after20 : List Sig :=
+  [(bin false (raw.getD 1 zero) (raw.getD 5 zero)), (raw.getD 1 zero), (raw.getD 5 zero), (raw.getD 0 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead20 : search 8 0 after20 = false := by decide +kernel
+
+private def after21 : List Sig :=
+  [(bin true (raw.getD 1 zero) (raw.getD 5 zero)), (raw.getD 1 zero), (raw.getD 5 zero), (raw.getD 0 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead21 : search 8 0 after21 = false := by decide +kernel
+
+private def after22 : List Sig :=
+  [(bin false (raw.getD 1 zero) (raw.getD 6 zero)), (raw.getD 1 zero), (raw.getD 6 zero), (raw.getD 0 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead22 : search 8 0 after22 = false := by decide +kernel
+
+private def after23 : List Sig :=
+  [(bin true (raw.getD 1 zero) (raw.getD 6 zero)), (raw.getD 1 zero), (raw.getD 6 zero), (raw.getD 0 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead23 : search 8 0 after23 = false := by decide +kernel
+
+private def after24 : List Sig :=
+  [(bin false (raw.getD 2 zero) (raw.getD 3 zero)), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead24 : search 8 0 after24 = false := by decide +kernel
+
+private def after25 : List Sig :=
+  [(bin true (raw.getD 2 zero) (raw.getD 3 zero)), (raw.getD 3 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead25 : search 8 0 after25 = false := by decide +kernel
+
+private def after26 : List Sig :=
+  [(bin true (raw.getD 2 zero) (raw.getD 3 zero)), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead26 : search 8 0 after26 = false := by decide +kernel
+
+private def after27 : List Sig :=
+  [(bin false (raw.getD 2 zero) (raw.getD 4 zero)), (raw.getD 2 zero), (raw.getD 4 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 3 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead27 : search 8 0 after27 = false := by decide +kernel
+
+private def after28 : List Sig :=
+  [(bin true (raw.getD 2 zero) (raw.getD 4 zero)), (raw.getD 2 zero), (raw.getD 4 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 3 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead28 : search 8 0 after28 = false := by decide +kernel
+
+private def after29 : List Sig :=
+  [(bin false (raw.getD 2 zero) (raw.getD 5 zero)), (raw.getD 2 zero), (raw.getD 5 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead29 : search 8 0 after29 = false := by decide +kernel
+
+private def after30 : List Sig :=
+  [(bin true (raw.getD 2 zero) (raw.getD 5 zero)), (raw.getD 2 zero), (raw.getD 5 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead30 : search 8 0 after30 = false := by decide +kernel
+
+private def after31 : List Sig :=
+  [(bin false (raw.getD 2 zero) (raw.getD 6 zero)), (raw.getD 2 zero), (raw.getD 6 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead31 : search 8 0 after31 = false := by decide +kernel
+
+private def after32 : List Sig :=
+  [(bin true (raw.getD 2 zero) (raw.getD 6 zero)), (raw.getD 2 zero), (raw.getD 6 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 5 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead32 : search 8 0 after32 = false := by decide +kernel
+
+private def after33 : List Sig :=
+  [(bin false (raw.getD 3 zero) (raw.getD 4 zero)), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead33 : search 8 0 after33 = false := by decide +kernel
+
+private def after34 : List Sig :=
+  [(bin true (raw.getD 3 zero) (raw.getD 4 zero)), (raw.getD 3 zero), (raw.getD 4 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 5 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead34 : search 8 0 after34 = false := by decide +kernel
+
+private def after35 : List Sig :=
+  [(bin false (raw.getD 3 zero) (raw.getD 5 zero)), (raw.getD 3 zero), (raw.getD 5 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 4 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead35 : search 8 0 after35 = false := by decide +kernel
+
+private def after36 : List Sig :=
+  [(bin true (raw.getD 3 zero) (raw.getD 5 zero)), (raw.getD 3 zero), (raw.getD 5 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 4 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead36 : search 8 0 after36 = false := by decide +kernel
+
+private def after37 : List Sig :=
+  [(bin false (raw.getD 3 zero) (raw.getD 6 zero)), (raw.getD 3 zero), (raw.getD 6 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 4 zero), (raw.getD 5 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead37 : search 8 0 after37 = false := by decide +kernel
+
+private def after38 : List Sig :=
+  [(bin true (raw.getD 3 zero) (raw.getD 6 zero)), (raw.getD 3 zero), (raw.getD 6 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 4 zero), (raw.getD 5 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead38 : search 8 0 after38 = false := by decide +kernel
+
+private def after39 : List Sig :=
+  [(bin false (raw.getD 4 zero) (raw.getD 5 zero)), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead39 : search 8 0 after39 = false := by decide +kernel
+
+private def after40 : List Sig :=
+  [(bin true (raw.getD 4 zero) (raw.getD 5 zero)), (raw.getD 4 zero), (raw.getD 5 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 6 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead40 : search 8 0 after40 = false := by decide +kernel
+
+private def after41 : List Sig :=
+  [(bin false (raw.getD 4 zero) (raw.getD 6 zero)), (raw.getD 4 zero), (raw.getD 6 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 5 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead41 : search 8 0 after41 = false := by decide +kernel
+
+private def after42 : List Sig :=
+  [(bin true (raw.getD 4 zero) (raw.getD 6 zero)), (raw.getD 4 zero), (raw.getD 6 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 5 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead42 : search 8 0 after42 = false := by decide +kernel
+
+private def after43 : List Sig :=
+  [(bin false (raw.getD 5 zero) (raw.getD 6 zero)), (raw.getD 5 zero), (raw.getD 6 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead43 : search 8 0 after43 = false := by decide +kernel
+
+private def after44 : List Sig :=
+  [(bin true (raw.getD 5 zero) (raw.getD 6 zero)), (raw.getD 5 zero), (raw.getD 6 zero), (raw.getD 0 zero), (raw.getD 1 zero), (raw.getD 2 zero), (raw.getD 3 zero), (raw.getD 4 zero)]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma dead44 : search 8 0 after44 = false := by decide +kernel
+
+private def firstStates : List (List Sig) :=
+  [after0, after1, after2, after3, after4, after5, after6, after7, after8, after9, after10, after11, after12, after13, after14, after15, after16, after17, after18, after19, after20, after21, after22, after23, after24, after25, after26, after27, after28, after29, after30, after31, after32, after33, after34, after35, after36, after37, after38, after39, after40, after41, after42, after43, after44]
+
+private lemma none_of_first {w : List Sig} (mem : w ∈ firstStates) : search 8 0 w = false := by
+  simp only [firstStates, List.mem_cons, List.not_mem_nil, or_false] at mem
+  rcases mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact dead0
+  · exact dead1
+  · exact dead2
+  · exact dead3
+  · exact dead4
+  · exact dead5
+  · exact dead6
+  · exact dead7
+  · exact dead8
+  · exact dead9
+  · exact dead10
+  · exact dead11
+  · exact dead12
+  · exact dead13
+  · exact dead14
+  · exact dead15
+  · exact dead16
+  · exact dead17
+  · exact dead18
+  · exact dead19
+  · exact dead20
+  · exact dead21
+  · exact dead22
+  · exact dead23
+  · exact dead24
+  · exact dead25
+  · exact dead26
+  · exact dead27
+  · exact dead28
+  · exact dead29
+  · exact dead30
+  · exact dead31
+  · exact dead32
+  · exact dead33
+  · exact dead34
+  · exact dead35
+  · exact dead36
+  · exact dead37
+  · exact dead38
+  · exact dead39
+  · exact dead40
+  · exact dead41
+  · exact dead42
+  · exact dead43
+  · exact dead44
+
+private lemma outside_first (w : List Sig) (hn : w.Nodup) (l : Nat) (hl : l ≤ 8)
+    (live : Live l 0 w.toFinset) : (!firstStates.contains w) = true := by
+  have h : w ∉ firstStates := by
+    intro hm
+    exact Bool.false_ne_true ((none_of_first hm).symm.trans (search_complete live 8 hl w hn rfl))
+  simp [h]
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private lemma first_covers : stepTest 8 0 raw (fun _ => true)
+    (fun w => !firstStates.contains w) = false := by decide +kernel
+
+private lemma no_zero {m : Nat} {S : Finset Sig} (live : Live m 0 S) (hk : m ≤ 9)
+    (hs : raw.toFinset = S) : False := by
+  have pos := reduced_step (S := 8) (v := raw) (u := fun _ => true)
+    (b := fun w => !firstStates.contains w) live hk raw_nodup hs
+    (fun _ _ _ _ _ => rfl) outside_first
+  exact Bool.false_ne_true (first_covers.symm.trans pos)
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
@@ -870,7 +1252,7 @@ theorem lower (s : ℕ) (h : HasCircuitSize 7 truth s) : 10 ≤ s := by
   have found := search_complete live 9 hle v hv_nd hv_eq
   rw [hvr] at found
   rcases ht with rfl | rfl | rfl | rfl
-  · exact Bool.false_ne_true (reject0.symm.trans found)
+  · exact no_zero live hle (by rw [← hvr]; exact hv_eq)
   · exact Bool.false_ne_true (reject1.symm.trans found)
   · exact Bool.false_ne_true (reject2.symm.trans found)
   · exact Bool.false_ne_true (reject3.symm.trans found)
