@@ -4079,7 +4079,7 @@ theorem onWitBasis : ∀ g ∈ onWit,
     (g.op = GateOp.and ∨ g.op = GateOp.or) ∧ g.inputs.length ≤ 2 := by
   intro g hg
   simp only [onWit, List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
+  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 0 in
