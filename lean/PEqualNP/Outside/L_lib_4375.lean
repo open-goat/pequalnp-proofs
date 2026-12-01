@@ -1,0 +1,75 @@
+import Mathlib
+import PEqualNP.Defs
+
+namespace PEqualNP.Outside.L_lib_4375_aux
+
+theorem pos {n k m : ℕ} (R : Finset (Fin n → Bool)) (bit : Bool → ZMod k) (A0 : Fin m → ZMod k)
+    (A : Fin m → Fin n → ZMod k)
+    (hA : ∀ j, ∀ p ∈ R, A0 j + ∑ i, A j i * bit (p i) = 0)
+    (hF : ∀ x, (∀ j, A0 j + ∑ i, A j i * bit (x i) = 0) → x ∈ R) :
+    @Finset.filter (Fin n → Bool) (fun x => ∃ c : (Fin n → Bool) → ZMod k,
+      (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit (p i)) = bit (x i))
+      (fun x => Classical.propDecidable _) Finset.univ = R := by
+  classical
+  ext x
+  rw [Finset.mem_filter]
+  constructor
+  · rintro ⟨-, c, h1, h2⟩
+    apply hF x
+    intro j
+    calc A0 j + ∑ i, A j i * bit (x i)
+        = A0 j * ∑ p ∈ R, c p + ∑ i, A j i * ∑ p ∈ R, c p * bit (p i) := by
+          rw [h1, mul_one]; simp only [h2]
+      _ = ∑ p ∈ R, c p * (A0 j + ∑ i, A j i * bit (p i)) := by
+          simp only [Finset.mul_sum, mul_add, Finset.sum_add_distrib]
+          rw [Finset.sum_comm (s := Finset.univ)]
+          congr 1
+          · exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+          · exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+      _ = 0 := Finset.sum_eq_zero fun p hp => by rw [hA j p hp, mul_zero]
+  · intro hx
+    refine ⟨Finset.mem_univ _, fun p => if p = x then 1 else 0, ?_, fun i => ?_⟩
+    · rw [Finset.sum_ite_eq' R x]; simp [hx]
+    · simp only [ite_mul, one_mul, zero_mul]; rw [Finset.sum_ite_eq' R x]; simp [hx]
+
+theorem neg {n k : ℕ} (R : Finset (Fin n → Bool)) (bit : Bool → ZMod k) (x : Fin n → Bool)
+    (c : (Fin n → Bool) → ZMod k) (h1 : (∑ p ∈ R, c p) = 1)
+    (h2 : ∀ i, (∑ p ∈ R, c p * bit (p i)) = bit (x i)) (hx : x ∉ R) :
+    ¬ (@Finset.filter (Fin n → Bool) (fun x => ∃ c : (Fin n → Bool) → ZMod k,
+      (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit (p i)) = bit (x i))
+      (fun x => Classical.propDecidable _) Finset.univ = R) := by
+  classical
+  intro h
+  apply hx
+  rw [← h, Finset.mem_filter]
+  exact ⟨Finset.mem_univ _, c, h1, h2⟩
+
+def R : Finset (Fin 7 → Bool) := Finset.univ.filter (fun p : Fin 7 → Bool => ((∑ i : Fin 7, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({} : Finset Nat) ↔ (0 : Nat) = 1))
+
+def A0 : Fin 0 → ZMod 2 := ![]
+
+def A : Fin 0 → Fin 7 → ZMod 2 := ![]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem hA : ∀ j, ∀ p ∈ R, A0 j + ∑ i, A j i * (fun v : Bool => if v then (1 : ZMod 2) else 0) (p i) = 0 := by decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem hF : ∀ x, (∀ j, A0 j + ∑ i, A j i * (fun v : Bool => if v then (1 : ZMod 2) else 0) (x i) = 0) → x ∈ R := by decide +kernel
+
+end PEqualNP.Outside.L_lib_4375_aux
+
+theorem PEqualNP.Outside.L_lib_4375 :
+let rel : Finset (Fin 7 → Bool) :=
+  Finset.univ.filter (fun p => ((∑ i : Fin 7, if p i = true then 2 ^ (i : Nat) else 0 : Nat) ∈ ({} : Finset Nat) ↔ (0 : Nat) = 1))
+let bit : (k : Nat) → Bool → ZMod k := fun k v => if v then 1 else 0
+let InHull : (k : Nat) → Finset (Fin 7 → Bool) → (Fin 7 → Bool) → Prop := fun k R x =>
+  ∃ c : (Fin 7 → Bool) → ZMod k,
+    (∑ p ∈ R, c p) = 1 ∧ ∀ i, (∑ p ∈ R, c p * bit k (p i)) = bit k (x i)
+let hull : (k : Nat) → Finset (Fin 7 → Bool) → Finset (Fin 7 → Bool) := fun k R =>
+  @Finset.filter (Fin 7 → Bool) (fun x => InHull k R x) (fun x => Classical.propDecidable (InHull k R x))
+    Finset.univ
+hull 2 rel = rel := by
+  intro rel bit InHull hull
+  exact PEqualNP.Outside.L_lib_4375_aux.pos (n := 7) (k := 2) rel (bit 2) PEqualNP.Outside.L_lib_4375_aux.A0 PEqualNP.Outside.L_lib_4375_aux.A PEqualNP.Outside.L_lib_4375_aux.hA PEqualNP.Outside.L_lib_4375_aux.hF
