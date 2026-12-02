@@ -4834,31 +4834,6 @@ lemma node_42 : node_39.all node_40 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_43 : SubRefuteFrom 5768598 INP_ALL 4 := prove_submatAS node_41 ball_nil node_42
-abbrev node_44 : List St := ((mkInpwA 6030807 6030659 [] INP_ALL).sublists.filter (okRoot 0x7ffffff 0x0 0x0 4)).map (fun l => ⟨0,Nat.sub 0x0 (sumC l),l⟩)
-abbrev node_45 (s : St) : Bool := !noptF 6030807 6030659 148 0x7ffffff 0x0 4 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_46 : checkNodeS 6030807 6030659 148 0x7ffffff 0x0 0x0 4 [] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_47 : node_44.all node_45 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_48 : SubRefuteFrom 6030807 INP_ALL 4 := prove_submatAS node_46 ball_nil node_47
-abbrev node_49 : List St := ((mkInpwA 13372659 13370435 [] INP_ALL).sublists.filter (okRoot 0xffffffff 0x0 0x0 4)).map (fun l => ⟨0,Nat.sub 0x0 (sumC l),l⟩)
-abbrev node_50 (s : St) : Bool := !noptF 13372659 13370435 2224 0xffffffff 0x0 4 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_51 : checkNodeS 13372659 13370435 2224 0xffffffff 0x0 0x0 4 [] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_52 : node_49.all node_50 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_53 : SubRefuteFrom 13372659 INP_ALL 4 := prove_submatAS node_51 ball_nil node_52
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_54 : SubRefuteFrom 119275975 INP_ALL 4 := transportAFast [(11,26),(11,23),(11,24),(5,25),(5,22),(5,6),(5,20),(5,10),(5,8),(2,4),(2,7),(0,19)] (by decide +kernel) node_53
 end Cert
 
 namespace Cert
@@ -4963,9 +4938,6 @@ lemma node_96 : SubRefuteFrom 6555225 (inpA 4062) 5 := transportAFast [(20,22),(
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_97 : SubRefuteFrom 7454748 INP_ALL 5 := transportAFast [(6,16),(6,11),(6,15),(6,7),(6,14),(0,22),(0,17),(0,3),(0,1),(0,20),(0,12),(0,4),(0,5),(0,21),(0,13),(0,2)] (by decide +kernel) node_70
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_98 : SubRefuteFrom 369100182 INP_ALL 5 := transportAFast [(1,8),(1,6),(1,28),(1,17),(0,10),(0,11),(0,25),(0,12),(0,4),(0,5),(0,7),(0,26),(0,13),(0,2)] (by decide +kernel) node_70
 abbrev node_99 : List St := ((mkInpwA 3461965 1311049 [] INP_ALL).sublists.filter (okRoot 0xfffffffff 0x0 0x0 5)).map (fun l => ⟨0,Nat.sub 0x0 (sumC l),l⟩)
 abbrev node_100 (s : St) : Bool := !noptF 3461965 1311049 2150916 0xfffffffff 0x0 5 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
@@ -4977,20 +4949,6 @@ lemma node_102 : node_99.all node_100 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_103 : SubRefuteFrom 3461965 INP_ALL 5 := prove_submatAS node_101 ball_nil node_102
-abbrev node_104 : List St := ((mkInpwA 11274987 9175115 [] INP_ALL).sublists.filter (okRoot 0x7ffffffff 0x0 0x0 5)).map (fun l => ⟨0,Nat.sub 0x0 (sumC l),l⟩)
-abbrev node_105 (s : St) : Bool := !noptF 11274987 9175115 2099872 0x7ffffffff 0x0 5 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_106 : checkNodeS 11274987 9175115 2099872 0x7ffffffff 0x0 0x0 5 [] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_107 : node_104.all node_105 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_108 : SubRefuteFrom 11274987 INP_ALL 5 := prove_submatAS node_106 ball_nil node_107
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_109 : SubRefuteFrom 255590415 INP_ALL 5 := transportAFast [(11,26),(6,24),(6,7),(6,25),(6,9),(6,27),(6,23),(6,20),(2,5)] (by decide +kernel) node_108
 end Cert
 
 namespace Cert
@@ -5226,18 +5184,6 @@ set_option maxHeartbeats 0 in
 lemma node_203 : SubRefuteFrom 15175737 INP_ALL 6 := transportAFast [(20,22),(20,23),(18,19),(10,17),(8,16),(8,9),(8,15),(7,12),(2,4),(2,5),(0,1)] (by decide +kernel) node_178
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma node_204 : SubRefuteFrom 238551950 INP_ALL 6 := transportAFast [(15,27),(14,26),(13,25)] (by decide +kernel) node_158
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_205 : SubRefuteFrom 374867350 INP_ALL 6 := transportAFast [(16,28),(14,26),(13,25)] (by decide +kernel) node_168
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_206 : SubRefuteFrom 385877463 INP_ALL 6 := transportAFast [(6,14),(6,26),(6,20),(6,24),(6,16),(6,8),(6,28),(6,22),(4,7),(0,13),(0,2),(0,25),(0,19)] (by decide +kernel) node_168
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_207 : SubRefuteFrom 503318430 INP_ALL 6 := transportAFast [(16,28),(15,27),(14,26),(13,25)] (by decide +kernel) node_143
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma node_208 : SubRefuteFrom 766771245 INP_ALL 6 := transportAFast [(14,26),(14,16),(14,20),(14,24),(8,29),(8,22),(8,18),(5,7),(0,1),(0,3),(0,4),(0,21),(0,10),(0,23),(0,13),(0,2),(0,27),(0,19)] (by decide +kernel) node_168
 abbrev node_209 : List St := ((mkInpwA 195567 131403 [] INP_ALL).sublists.filter (okRoot 0x3fffffffffffff 0x0 0x0 6)).map (fun l => ⟨0,Nat.sub 0x0 (sumC l),l⟩)
 abbrev node_210 (s : St) : Bool := !noptF 195567 131403 64164 0x3fffffffffffff 0x0 6 s.ls s.pz s.ws
@@ -5261,50 +5207,6 @@ lemma node_217 : node_214.all node_215 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_218 : SubRefuteFrom 12513327 INP_ALL 6 := prove_submatAS node_216 ball_nil node_217
-abbrev node_219 : List St := ((mkInpwA 788532207 553648459 [] INP_ALL).sublists.filter (okRoot 0xffffffffffffff 0x0 0x0 6)).map (fun l => ⟨0,Nat.sub 0x0 (sumC l),l⟩)
-abbrev node_220 (s : St) : Bool := !noptF 788532207 553648459 234883748 0xffffffffffffff 0x0 6 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_221 : checkNodeS 788532207 553648459 234883748 0xffffffffffffff 0x0 0x0 6 [] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_222 : node_219.all node_220 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_223 : SubRefuteFrom 788532207 INP_ALL 6 := prove_submatAS node_221 ball_nil node_222
-abbrev node_224 : List St := ((mkInpwA 800852928 563872064 [] INP_ALL).sublists.filter (okRoot 0xffffffffffffff 0x0 0x0 6)).map (fun l => ⟨0,Nat.sub 0x0 (sumC l),l⟩)
-abbrev node_225 (s : St) : Bool := !noptF 800852928 563872064 236980864 0xffffffffffffff 0x0 6 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_226 : checkNodeS 800852928 563872064 236980864 0xffffffffffffff 0x0 0x0 6 [] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_227 : node_224.all node_225 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_228 : SubRefuteFrom 800852928 INP_ALL 6 := prove_submatAS node_226 ball_nil node_227
-abbrev node_229 : List St := ((mkInpwA 460064475 290194507 [] INP_ALL).sublists.filter (okRoot 0xfffffffffffffff 0x0 0x0 6)).map (fun l => ⟨0,Nat.sub 0x0 (sumC l),l⟩)
-abbrev node_230 (s : St) : Bool := !noptF 460064475 290194507 169869968 0xfffffffffffffff 0x0 6 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_231 : checkNodeS 460064475 290194507 169869968 0xfffffffffffffff 0x0 0x0 6 [] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_232 : node_229.all node_230 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_233 : SubRefuteFrom 460064475 INP_ALL 6 := prove_submatAS node_231 ball_nil node_232
-abbrev node_234 : List St := ((mkInpwA 494143325 290719049 [] INP_ALL).sublists.filter (okRoot 0xfffffffffffffff 0x0 0x0 6)).map (fun l => ⟨0,Nat.sub 0x0 (sumC l),l⟩)
-abbrev node_235 (s : St) : Bool := !noptF 494143325 290719049 203424276 0xfffffffffffffff 0x0 6 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_236 : checkNodeS 494143325 290719049 203424276 0xfffffffffffffff 0x0 0x0 6 [] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_237 : node_234.all node_235 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_238 : SubRefuteFrom 494143325 INP_ALL 6 := prove_submatAS node_236 ball_nil node_237
 end Cert
 
 namespace Cert
@@ -5533,26 +5435,9 @@ lemma node_336 : node_333.all node_334 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_337 : SubRefuteFrom 16256958 INP_ALL 7 := prove_submatAS node_335 (bc node_178 (bc node_198 ball_nil)) node_336
-abbrev node_338 : List St := ((mkInpwA 520095711 285214027 [(503318430,7),(385877463,7)] INP_ALL).sublists.filter (okRoot 0xffffffffffffff 0x820 0x820 7)).map (fun l => ⟨0,Nat.sub 0x820 (sumC l),l⟩)
-abbrev node_339 (s : St) : Bool := !noptF 520095711 285214027 234881684 0xffffffffffffff 0x820 7 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_340 : checkNodeS 520095711 285214027 234881684 0xffffffffffffff 0x820 0x820 7 [(503318430,7),(385877463,7)] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_341 : node_338.all node_339 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_342 : SubRefuteFrom 520095711 INP_ALL 7 := prove_submatAS node_340 (bc node_207 (bc node_206 ball_nil)) node_341
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_343 : SubRefuteFrom 16506942 INP_ALL 7 := transportAFast [(20,22),(20,23),(9,15),(8,16),(8,10),(8,17),(8,11),(8,14),(7,13),(2,4),(2,5)] (by decide +kernel) node_337
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_344 : SubRefuteFrom 528220191 INP_ALL 7 := transportAFast [(9,27),(9,11),(9,26),(6,24),(6,7),(6,25),(6,8),(6,28),(6,23),(6,20),(6,22),(2,4),(2,5)] (by decide +kernel) node_332
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_345 : SubRefuteFrom 800849967 INP_ALL 7 := transportAFast [(20,23),(9,27),(8,29),(8,11),(8,26),(7,25),(6,24),(2,5)] (by decide +kernel) node_332
 abbrev node_346 : List St := ((mkInpwA 3994575 1835339 [(3728270,7),(3933135,7),(3461965,6),(3670926,6),(29127,5)] INP_ALL).sublists.filter (okRoot 0xffffffffffffffff 0x20820820 0x22861820 7)).map (fun l => ⟨0,Nat.sub 0x22861820 (sumC l),l⟩)
 abbrev node_347 (s : St) : Bool := !noptF 3994575 1835339 2159236 0xffffffffffffffff 0x20820820 7 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
@@ -5619,28 +5504,6 @@ lemma node_374 : node_371.all node_372 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_375 : SubRefuteFrom 15978300 INP_ALL 7 := prove_submatAS node_373 (bc node_187 (bc node_196 (bc node_97 ball_nil))) node_374
-abbrev node_376 : List St := ((mkInpwA 255591375 18612555 [(3933135,7),(238551950,7),(255590415,6),(3670926,6),(119275975,5)] INP_ALL).sublists.filter (okRoot 0x7fffffffffffffff 0x20820820 0x22861820 7)).map (fun l => ⟨0,Nat.sub 0x22861820 (sumC l),l⟩)
-abbrev node_377 (s : St) : Bool := !noptF 255591375 18612555 236978820 0x7fffffffffffffff 0x20820820 7 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_378 : checkNodeS 255591375 18612555 236978820 0x7fffffffffffffff 0x20820820 0x22861820 7 [(3933135,7),(238551950,7),(255590415,6),(3670926,6),(119275975,5)] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_379 : node_376.all node_377 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_380 : SubRefuteFrom 255591375 INP_ALL 7 := prove_submatAS node_378 (bc node_163 (bc node_204 (bc node_109 (bc node_95 (bc node_54 ball_nil))))) node_379
-abbrev node_381 : List St := ((mkInpwA 391906775 291243331 [(374867350,7),(385877463,7),(369100182,6),(6030807,5),(119275975,5)] INP_ALL).sublists.filter (okRoot 0x7fffffffffffff 0x20820820 0x228a1820 7)).map (fun l => ⟨0,Nat.sub 0x228a1820 (sumC l),l⟩)
-abbrev node_382 (s : St) : Bool := !noptF 391906775 291243331 100663444 0x7fffffffffffff 0x20820820 7 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_383 : checkNodeS 391906775 291243331 100663444 0x7fffffffffffff 0x20820820 0x228a1820 7 [(374867350,7),(385877463,7),(369100182,6),(6030807,5),(119275975,5)] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_384 : node_381.all node_382 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_385 : SubRefuteFrom 391906775 INP_ALL 7 := prove_submatAS node_383 (bc node_205 (bc node_206 (bc node_98 (bc node_48 (bc node_54 ball_nil))))) node_384
 abbrev node_386 : List St := ((mkInpwA 766774125 563347785 [(11799405,7),(766771245,7)] INP_ALL).sublists.filter (okRoot 0x7fffffffffffffff 0x820 0x820 7)).map (fun l => ⟨0,Nat.sub 0x820 (sumC l),l⟩)
 abbrev node_387 (s : St) : Bool := !noptF 766774125 563347785 203426340 0x7fffffffffffffff 0x820 7 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
@@ -5658,15 +5521,6 @@ lemma node_391 : SubRefuteFrom 10385895 INP_ALL 7 := transportAFast [(12,21),(0,
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_392 : SubRefuteFrom 14380470 INP_ALL 7 := transportAFast [(16,24),(16,23),(2,7),(2,6),(2,20),(2,10),(2,9),(0,19),(0,27),(0,5),(0,13),(0,18),(0,22),(0,29),(0,17),(0,26),(0,11),(0,14),(0,21),(0,4),(0,3),(0,1)] (by decide +kernel) node_390
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_393 : SubRefuteFrom 732695275 INP_ALL 7 := transportAFast [(20,23),(9,27),(8,29),(8,26),(8,11),(7,25),(6,24),(2,5)] (by decide +kernel) node_380
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_394 : SubRefuteFrom 869010675 INP_ALL 7 := transportAFast [(20,23),(10,28),(8,29),(8,26),(8,11),(7,25),(6,24),(2,5)] (by decide +kernel) node_385
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_395 : SubRefuteFrom 1022365500 INP_ALL 7 := transportAFast [(17,29),(16,28),(15,27),(14,26)] (by decide +kernel) node_375
 end Cert
 
 namespace Cert
@@ -5767,15 +5621,6 @@ lemma node_437 : SubRefuteFrom 15179385 INP_ALL 8 := prove_submatAS node_435 (bc
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_438 : SubRefuteFrom 15445690 INP_ALL 8 := transportAFast [(20,23),(10,16),(9,15),(8,17),(8,14),(8,11),(7,13),(2,5)] (by decide +kernel) node_422
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_439 : SubRefuteFrom 511182750 INP_ALL 8 := transportAFast [(16,28),(15,27),(14,26),(13,25)] (by decide +kernel) node_422
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_440 : SubRefuteFrom 783813550 INP_ALL 8 := transportAFast [(17,29),(15,27),(14,26),(13,25)] (by decide +kernel) node_427
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_441 : SubRefuteFrom 988286650 INP_ALL 8 := transportAFast [(10,28),(10,16),(9,27),(9,15),(7,25),(7,14),(7,11),(7,8),(7,29),(7,20),(7,23),(7,13),(2,5)] (by decide +kernel) node_422
 abbrev node_442 : List St := ((mkInpwA 14646775 14615875 [(13581555,9)] INP_ALL).sublists.filter (okRoot 0xffffffffffffffffffffffff 0x20 0x1f 8)).map (fun l => ⟨0,Nat.sub 0x1f (sumC l),l⟩)
 abbrev node_443 (s : St) : Bool := !noptF 14646775 14615875 30900 0xffffffffffffffffffffffff 0x20 8 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
@@ -5798,28 +5643,6 @@ lemma node_450 : node_447.all node_448 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_451 : SubRefuteFrom 16244605 INP_ALL 8 := prove_submatAS node_449 (bc node_437 ball_nil) node_450
-abbrev node_452 : List St := ((mkInpwA 937168375 836502851 [(391906775,8),(869010675,8)] INP_ALL).sublists.filter (okRoot 0x7ffffffffffffffffffffff 0x820 0x820 8)).map (fun l => ⟨0,Nat.sub 0x820 (sumC l),l⟩)
-abbrev node_453 (s : St) : Bool := !noptF 937168375 836502851 100665524 0x7ffffffffffffffffffffff 0x820 8 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_454 : checkNodeS 937168375 836502851 100665524 0x7ffffffffffffffffffffff 0x820 0x820 8 [(391906775,8),(869010675,8)] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_455 : node_452.all node_453 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_456 : SubRefuteFrom 937168375 INP_ALL 8 := prove_submatAS node_454 (bc node_385 (bc node_394 ball_nil)) node_455
-abbrev node_457 : List St := ((mkInpwA 1039404925 835978569 [(766774125,8),(1022365500,8)] INP_ALL).sublists.filter (okRoot 0xffffffffffffffffffffffff 0x820 0x820 8)).map (fun l => ⟨0,Nat.sub 0x820 (sumC l),l⟩)
-abbrev node_458 (s : St) : Bool := !noptF 1039404925 835978569 203426356 0xffffffffffffffffffffffff 0x820 8 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_459 : checkNodeS 1039404925 835978569 203426356 0xffffffffffffffffffffffff 0x820 0x820 8 [(766774125,8),(1022365500,8)] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_460 : node_457.all node_458 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_461 : SubRefuteFrom 1039404925 INP_ALL 8 := prove_submatAS node_459 (bc node_390 (bc node_395 ball_nil)) node_460
 end Cert
 
 namespace Cert
@@ -5950,31 +5773,6 @@ lemma node_517 : node_514.all node_515 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_518 : SubRefuteFrom 15711995 INP_ALL 9 := prove_submatAS node_516 (bc node_432 (bc node_437 ball_nil)) node_517
-abbrev node_519 : List St := ((mkInpwA 528222175 291243339 [(511182750,9),(8128479,8),(520095711,8),(528220191,8),(255591375,8),(391906775,8),(460064475,7),(494143325,7)] INP_ALL).sublists.filter (okRoot 0xffffffffffffffffffffffff 0x820820820820 0x8a2861861860 9)).map (fun l => ⟨0,Nat.sub 0x8a2861861860 (sumC l),l⟩)
-abbrev node_520 (s : St) : Bool := !noptF 528222175 291243339 236978836 0xffffffffffffffffffffffff 0x820820820820 9 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_521 : checkNodeS 528222175 291243339 236978836 0xffffffffffffffffffffffff 0x820820820820 0x8a2861861860 9 [(511182750,9),(8128479,8),(520095711,8),(528220191,8),(255591375,8),(391906775,8),(460064475,7),(494143325,7)] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_522 : node_519.all node_520 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_523 : SubRefuteFrom 528222175 INP_ALL 9 := prove_submatAS node_521 (bc node_439 (bc node_327 (bc node_342 (bc node_344 (bc node_380 (bc node_385 (bc node_233 (bc node_238 ball_nil)))))))) node_522
-abbrev node_524 : List St := ((mkInpwA 800852975 563872075 [(783813550,9),(12323823,8),(800849967,8),(255591375,8),(732695275,8),(766774125,8),(788532207,7),(800852928,7)] INP_ALL).sublists.filter (okRoot 0x7ffffffffffffffffffffffff 0x820820820820 0x8a2861861860 9)).map (fun l => ⟨0,Nat.sub 0x8a2861861860 (sumC l),l⟩)
-abbrev node_525 (s : St) : Bool := !noptF 800852975 563872075 236980900 0x7ffffffffffffffffffffffff 0x820820820820 9 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_526 : checkNodeS 800852975 563872075 236980900 0x7ffffffffffffffffffffffff 0x820820820820 0x8a2861861860 9 [(783813550,9),(12323823,8),(800849967,8),(255591375,8),(732695275,8),(766774125,8),(788532207,7),(800852928,7)] = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_527 : node_524.all node_525 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_528 : SubRefuteFrom 800852975 INP_ALL 9 := prove_submatAS node_526 (bc node_440 (bc node_332 (bc node_345 (bc node_380 (bc node_393 (bc node_390 (bc node_223 (bc node_228 ball_nil)))))))) node_527
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_529 : SubRefuteFrom 1005326075 INP_ALL 9 := transportAFast [(20,23),(10,28),(9,27),(8,29),(8,26),(8,11),(7,25),(6,24),(2,5)] (by decide +kernel) node_523
 end Cert
 
 namespace Cert
@@ -6726,9 +6524,6 @@ lemma node_795 : SubRefuteFrom 16244605 (inpA 4062) 10 := prove_submatAS node_79
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_796 : SubRefuteFrom 16510910 INP_ALL 10 := node_785
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_797 : SubRefuteFrom 1056444350 INP_ALL 10 := transportAFast [(17,29),(16,28),(15,27),(14,26),(13,25)] (by decide +kernel) node_796
 end Cert
 
 namespace Cert
@@ -6808,6 +6603,9 @@ lemma node_801 : node_798.all node_799 = true := expand_refute 16510910 14353674
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_802 : SubRefuteFrom 16510910 (inpA 4062) 11 := prove_submatAS node_800 (bc node_477 (bc node_487 (bc node_492 (bc node_503 (bc node_502 (bc node_411 (bc node_416 (bc node_417 (bc node_400 (bc node_406 (bc node_405 ball_nil))))))))))) node_801
+end Cert
+
+namespace Cert
 abbrev node_803 : List St := ((mkInpwA 16777215 14615883 [(16510910,11),(8255455,10),(12516335,10),(15711995,10),(14646775,9),(16244605,9),(7989150,9),(12250030,9),(13581555,9),(15179385,9),(15445690,9)] INP_ALL).sublists.filter (okRoot 0x7fffffffffffffffffffffffffffffffffff 0x20820820820820820 0x228a28a28a2861860 11)).map (fun l => ⟨0,Nat.sub 0x228a28a28a2861860 (sumC l),l⟩)
 abbrev node_804 (s : St) : Bool := !noptF 16777215 14615883 2161332 0x7fffffffffffffffffffffffffffffffffff 0x20820820820820820 11 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
@@ -6932,270 +6730,340 @@ lemma node_806 : node_803.all node_804 = true := expand_refute 16777215 14615883
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma node_807 : SubRefuteFrom 16777215 INP_ALL 11 := prove_submatAS node_805 (bc node_796 (bc node_508 (bc node_513 (bc node_518 (bc node_446 (bc node_451 (bc node_422 (bc node_427 (bc node_432 (bc node_437 (bc node_438 ball_nil))))))))))) node_806
-abbrev node_808 : List St := ((mkInpwA 1073483775 836502859 [(1056444350,11),(528222175,10),(800852975,10),(1005326075,10),(937168375,9),(1039404925,9),(511182750,9),(783813550,9),(988286650,9)] INP_ALL).sublists.filter (okRoot 0xfffffffffffffffffffffffffffffffffff 0x20820820820820 0x228a28a2861860 11)).map (fun l => ⟨0,Nat.sub 0x228a28a2861860 (sumC l),l⟩)
-abbrev node_809 (s : St) : Bool := !noptF 1073483775 836502859 236980916 0xfffffffffffffffffffffffffffffffffff 0x20820820820820 11 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_810 : checkNodeS 1073483775 836502859 236980916 0xfffffffffffffffffffffffffffffffffff 0x20820820820820 0x228a28a2861860 11 [(1056444350,11),(528222175,10),(800852975,10),(1005326075,10),(937168375,9),(1039404925,9),(511182750,9),(783813550,9),(988286650,9)] = true := by decide +kernel
-def upperChildren2 : List St := node_808.flatMap (kidsL 1073483775 0xfffffffffffffffffffffffffffffffffff 0x20820820820820 10)
-def upperTest2 (s : St) : Bool := !noptF 1073483775 836502859 236980916 0xfffffffffffffffffffffffffffffffffff 0x20820820820820 10 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_0 : ((upperChildren2).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_1 : ((upperChildren2.drop 4).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_2 : ((upperChildren2.drop 8).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_3 : ((upperChildren2.drop 12).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_4 : ((upperChildren2.drop 16).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_5 : ((upperChildren2.drop 20).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_6 : ((upperChildren2.drop 24).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_7 : ((upperChildren2.drop 28).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_8 : ((upperChildren2.drop 32).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_9 : ((upperChildren2.drop 36).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_10 : ((upperChildren2.drop 40).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_11 : ((upperChildren2.drop 44).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_12 : ((upperChildren2.drop 48).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_13 : ((upperChildren2.drop 52).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_14 : ((upperChildren2.drop 56).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_15 : ((upperChildren2.drop 60).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_16 : ((upperChildren2.drop 64).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_17 : ((upperChildren2.drop 68).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_18 : ((upperChildren2.drop 72).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_19 : ((upperChildren2.drop 76).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_20 : ((upperChildren2.drop 80).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_21 : ((upperChildren2.drop 84).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_22 : ((upperChildren2.drop 88).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_23 : ((upperChildren2.drop 92).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_24 : ((upperChildren2.drop 96).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_25 : ((upperChildren2.drop 100).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_26 : ((upperChildren2.drop 104).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_27 : ((upperChildren2.drop 108).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_28 : ((upperChildren2.drop 112).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_29 : ((upperChildren2.drop 116).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_30 : ((upperChildren2.drop 120).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_31 : ((upperChildren2.drop 124).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_32 : ((upperChildren2.drop 128).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_33 : ((upperChildren2.drop 132).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_34 : ((upperChildren2.drop 136).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_35 : ((upperChildren2.drop 140).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_36 : ((upperChildren2.drop 144).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_37 : ((upperChildren2.drop 148).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_38 : ((upperChildren2.drop 152).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_39 : ((upperChildren2.drop 156).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_40 : ((upperChildren2.drop 160).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_41 : ((upperChildren2.drop 164).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_42 : ((upperChildren2.drop 168).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_43 : ((upperChildren2.drop 172).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_44 : ((upperChildren2.drop 176).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_45 : ((upperChildren2.drop 180).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_46 : ((upperChildren2.drop 184).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_47 : ((upperChildren2.drop 188).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_48 : ((upperChildren2.drop 192).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_49 : ((upperChildren2.drop 196).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_50 : ((upperChildren2.drop 200).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_51 : ((upperChildren2.drop 204).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_52 : ((upperChildren2.drop 208).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_53 : ((upperChildren2.drop 212).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_54 : ((upperChildren2.drop 216).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_55 : ((upperChildren2.drop 220).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_56 : ((upperChildren2.drop 224).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_57 : ((upperChildren2.drop 228).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_58 : ((upperChildren2.drop 232).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_59 : ((upperChildren2.drop 236).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_60 : ((upperChildren2.drop 240).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_61 : ((upperChildren2.drop 244).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_62 : ((upperChildren2.drop 248).take 4).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperPart2_63 : (upperChildren2.drop 252).all upperTest2 = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma upperAll2 : upperChildren2.all upperTest2 = true := (all_first upperChildren2 upperTest2 4 upperPart2_0 (all_next upperChildren2 upperTest2 4 4 upperPart2_1 (all_next upperChildren2 upperTest2 8 4 upperPart2_2 (all_next upperChildren2 upperTest2 12 4 upperPart2_3 (all_next upperChildren2 upperTest2 16 4 upperPart2_4 (all_next upperChildren2 upperTest2 20 4 upperPart2_5 (all_next upperChildren2 upperTest2 24 4 upperPart2_6 (all_next upperChildren2 upperTest2 28 4 upperPart2_7 (all_next upperChildren2 upperTest2 32 4 upperPart2_8 (all_next upperChildren2 upperTest2 36 4 upperPart2_9 (all_next upperChildren2 upperTest2 40 4 upperPart2_10 (all_next upperChildren2 upperTest2 44 4 upperPart2_11 (all_next upperChildren2 upperTest2 48 4 upperPart2_12 (all_next upperChildren2 upperTest2 52 4 upperPart2_13 (all_next upperChildren2 upperTest2 56 4 upperPart2_14 (all_next upperChildren2 upperTest2 60 4 upperPart2_15 (all_next upperChildren2 upperTest2 64 4 upperPart2_16 (all_next upperChildren2 upperTest2 68 4 upperPart2_17 (all_next upperChildren2 upperTest2 72 4 upperPart2_18 (all_next upperChildren2 upperTest2 76 4 upperPart2_19 (all_next upperChildren2 upperTest2 80 4 upperPart2_20 (all_next upperChildren2 upperTest2 84 4 upperPart2_21 (all_next upperChildren2 upperTest2 88 4 upperPart2_22 (all_next upperChildren2 upperTest2 92 4 upperPart2_23 (all_next upperChildren2 upperTest2 96 4 upperPart2_24 (all_next upperChildren2 upperTest2 100 4 upperPart2_25 (all_next upperChildren2 upperTest2 104 4 upperPart2_26 (all_next upperChildren2 upperTest2 108 4 upperPart2_27 (all_next upperChildren2 upperTest2 112 4 upperPart2_28 (all_next upperChildren2 upperTest2 116 4 upperPart2_29 (all_next upperChildren2 upperTest2 120 4 upperPart2_30 (all_next upperChildren2 upperTest2 124 4 upperPart2_31 (all_next upperChildren2 upperTest2 128 4 upperPart2_32 (all_next upperChildren2 upperTest2 132 4 upperPart2_33 (all_next upperChildren2 upperTest2 136 4 upperPart2_34 (all_next upperChildren2 upperTest2 140 4 upperPart2_35 (all_next upperChildren2 upperTest2 144 4 upperPart2_36 (all_next upperChildren2 upperTest2 148 4 upperPart2_37 (all_next upperChildren2 upperTest2 152 4 upperPart2_38 (all_next upperChildren2 upperTest2 156 4 upperPart2_39 (all_next upperChildren2 upperTest2 160 4 upperPart2_40 (all_next upperChildren2 upperTest2 164 4 upperPart2_41 (all_next upperChildren2 upperTest2 168 4 upperPart2_42 (all_next upperChildren2 upperTest2 172 4 upperPart2_43 (all_next upperChildren2 upperTest2 176 4 upperPart2_44 (all_next upperChildren2 upperTest2 180 4 upperPart2_45 (all_next upperChildren2 upperTest2 184 4 upperPart2_46 (all_next upperChildren2 upperTest2 188 4 upperPart2_47 (all_next upperChildren2 upperTest2 192 4 upperPart2_48 (all_next upperChildren2 upperTest2 196 4 upperPart2_49 (all_next upperChildren2 upperTest2 200 4 upperPart2_50 (all_next upperChildren2 upperTest2 204 4 upperPart2_51 (all_next upperChildren2 upperTest2 208 4 upperPart2_52 (all_next upperChildren2 upperTest2 212 4 upperPart2_53 (all_next upperChildren2 upperTest2 216 4 upperPart2_54 (all_next upperChildren2 upperTest2 220 4 upperPart2_55 (all_next upperChildren2 upperTest2 224 4 upperPart2_56 (all_next upperChildren2 upperTest2 228 4 upperPart2_57 (all_next upperChildren2 upperTest2 232 4 upperPart2_58 (all_next upperChildren2 upperTest2 236 4 upperPart2_59 (all_next upperChildren2 upperTest2 240 4 upperPart2_60 (all_next upperChildren2 upperTest2 244 4 upperPart2_61 (all_next upperChildren2 upperTest2 248 4 upperPart2_62 upperPart2_63)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_811 : node_808.all node_809 = true := expand_refute 1073483775 836502859 236980916 0xfffffffffffffffffffffffffffffffffff 0x20820820820820 8 node_808 (by decide +kernel) upperAll2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma node_812 : SubRefuteFrom 1073483775 INP_ALL 11 := prove_submatAS node_810 (bc node_797 (bc node_523 (bc node_528 (bc node_529 (bc node_456 (bc node_461 (bc node_439 (bc node_440 (bc node_441 ball_nil))))))))) node_811
 end Cert
 
 namespace Cert
-abbrev node_813 : List St := ((mkInpwA 16777215 14615883 [(16510910,12),(15711995,11),(16244605,11),(228855,10),(8255455,10),(12516335,10),(253821,10),(7190235,10),(7989150,10),(11983725,10),(12250030,10),(14380470,10)] (inpA 4062)).sublists.filter (okRoot 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 0x8a28a28a28a28a1860 12)).map (fun l => ⟨0,Nat.sub 0x8a28a28a28a28a1860 (sumC l),l⟩)
-abbrev node_814 (s : St) : Bool := !noptF 16777215 14615883 2161332 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 12 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma node_815 : checkNodeS 16777215 14615883 2161332 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 0x8a28a28a28a28a1860 12 [(16510910,12),(15711995,11),(16244605,11),(228855,10),(8255455,10),(12516335,10),(253821,10),(7190235,10),(7989150,10),(11983725,10),(12250030,10),(14380470,10)] = true := by decide +kernel
-def upperChildren3 : List St := node_813.flatMap (kidsL 16777215 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 11)
+lemma g801045487v4079cond_620910949_2031_8 : SubRefuteFrom 620910949 (inpA 2031) 8 := prove_submatAS (show checkNodeS 620910949 553779521 67131428 0xfffffffff 0x0 0x0 8 [] = true by decide +kernel) ball_nil (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_2031_9_0 : RootFree 654473703 (inpA 2031) 9 [] := prove_rootFreeS (show checkNodeS 654473703 553779523 100694180 0x7fffffffffffffff 0x20 0x20 9 [(620910949,9)] = true by decide +kernel) (bc g801045487v4079cond_620910949_2031_8 ball_nil) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079cond_637536678_3823_7 : SubRefuteFrom 637536678 (inpA 3823) 7 := prove_submatAS (show checkNodeS 637536678 536871170 100665508 0x3ffff 0x0 0x0 7 [] = true by decide +kernel) ball_nil (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079cond_654313959_3823_8 : SubRefuteFrom 654313959 (inpA 3823) 8 := prove_submatAS (show checkNodeS 654313959 553648451 100665508 0xfffffffff 0x20 0x20 8 [(637536678,8)] = true by decide +kernel) (bc g801045487v4079cond_637536678_3823_7 ball_nil) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_3823_9_2048 : RootFree 654473703 (inpA 3823) 9 [34905131040] := prove_rootFreeS (show checkNodeS 654473703 553779523 100694180 0x7fffffffffffffff 0x20 0x20 9 [(654313959,9)] = true by decide +kernel) (bc g801045487v4079cond_654313959_3823_8 ball_nil) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079cond_637536678_3951_7 : SubRefuteFrom 637536678 (inpA 3951) 7 := prove_submatAS (show checkNodeS 637536678 536871170 100665508 0x3ffff 0x0 0x0 7 [] = true by decide +kernel) ball_nil (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079cond_654313959_3951_8 : SubRefuteFrom 654313959 (inpA 3951) 8 := prove_submatAS (show checkNodeS 654313959 553648451 100665508 0xfffffffff 0x20 0x20 8 [(637536678,8)] = true by decide +kernel) (bc g801045487v4079cond_637536678_3951_7 ball_nil) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_3951_9_2304 : RootFree 654473703 (inpA 3951) 9 [4363141380,34905131040] := prove_rootFreeS (show checkNodeS 654473703 553779523 100694180 0x7fffffffffffffff 0x20 0x20 9 [(654313959,9)] = true by decide +kernel) (bc g801045487v4079cond_654313959_3951_8 ball_nil) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079cond_654313959_4015_8 : SubRefuteFrom 654313959 (inpA 4015) 8 := prove_submatAS (show checkNodeS 654313959 553648451 100665508 0xfffffffff 0x0 0x0 8 [] = true by decide +kernel) ball_nil (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4015_9_2432 : RootFree 654473703 (inpA 4015) 9 [2181570690,4363141380,34905131040] := prove_rootFreeS (show checkNodeS 654473703 553779523 100694180 0x7fffffffffffffff 0x20 0x20 9 [(654313959,9)] = true by decide +kernel) (bc g801045487v4079cond_654313959_4015_8 ball_nil) (by decide +kernel)
+def g801045487v4079smallBranch_654473703_4079_9_2496R : List St := ((mkInpwA 654473703 553779523 [(162279,7),(145635,6)] (inpA 4079)).sublists.filter (fun l => reqIn 654473703 [1090785345,2181570690,4363141380,34905131040] l && okRoot 0x7fffffffffffffff 0x820 0x8e2 9 l)).map (fun l => ⟨0,Nat.sub 0x8e2 (sumC l),l⟩)
+def g801045487v4079smallBranch_654473703_4079_9_2496A : List St := g801045487v4079smallBranch_654473703_4079_9_2496R.flatMap (kidsL 654473703 0x7fffffffffffffff 0x820 8)
+def g801045487v4079smallBranch_654473703_4079_9_2496F (s : St) : Bool := !noptF 654473703 553779523 100694180 0x7fffffffffffffff 0x820 8 s.ls s.pz s.ws
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C0 : ((g801045487v4079smallBranch_654473703_4079_9_2496A).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C1 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 4).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C2 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 8).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C3 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 12).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C4 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 16).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C5 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 20).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C6 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 24).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C7 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 28).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C8 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 32).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C9 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 36).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C10 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 40).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C11 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 44).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C12 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 48).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C13 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 52).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C14 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 56).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C15 : ((g801045487v4079smallBranch_654473703_4079_9_2496A.drop 60).take 4).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496C16 : (g801045487v4079smallBranch_654473703_4079_9_2496A.drop 64).all g801045487v4079smallBranch_654473703_4079_9_2496F = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496All : g801045487v4079smallBranch_654473703_4079_9_2496A.all g801045487v4079smallBranch_654473703_4079_9_2496F = true := (all_first g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 4 g801045487v4079smallBranch_654473703_4079_9_2496C0 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 4 4 g801045487v4079smallBranch_654473703_4079_9_2496C1 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 8 4 g801045487v4079smallBranch_654473703_4079_9_2496C2 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 12 4 g801045487v4079smallBranch_654473703_4079_9_2496C3 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 16 4 g801045487v4079smallBranch_654473703_4079_9_2496C4 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 20 4 g801045487v4079smallBranch_654473703_4079_9_2496C5 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 24 4 g801045487v4079smallBranch_654473703_4079_9_2496C6 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 28 4 g801045487v4079smallBranch_654473703_4079_9_2496C7 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 32 4 g801045487v4079smallBranch_654473703_4079_9_2496C8 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 36 4 g801045487v4079smallBranch_654473703_4079_9_2496C9 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 40 4 g801045487v4079smallBranch_654473703_4079_9_2496C10 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 44 4 g801045487v4079smallBranch_654473703_4079_9_2496C11 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 48 4 g801045487v4079smallBranch_654473703_4079_9_2496C12 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 52 4 g801045487v4079smallBranch_654473703_4079_9_2496C13 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 56 4 g801045487v4079smallBranch_654473703_4079_9_2496C14 (all_next g801045487v4079smallBranch_654473703_4079_9_2496A g801045487v4079smallBranch_654473703_4079_9_2496F 60 4 g801045487v4079smallBranch_654473703_4079_9_2496C15 g801045487v4079smallBranch_654473703_4079_9_2496C16))))))))))))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2496 : RootFree 654473703 (inpA 4079) 9 [1090785345,2181570690,4363141380,34905131040] := prove_rootFreeS (show checkNodeS 654473703 553779523 100694180 0x7fffffffffffffff 0x820 0x8e2 9 [(162279,7),(145635,6)] = true by decide +kernel) (bc (subRefuteFrom_mono (A := (inpA 4079)) (by decide +kernel) node_148) (bc (subRefuteFrom_mono (A := (inpA 4079)) (by decide +kernel) node_70) ball_nil)) (expand_refute 654473703 553779523 100694180 0x7fffffffffffffff 0x820 6 g801045487v4079smallBranch_654473703_4079_9_2496R (by decide +kernel) g801045487v4079smallBranch_654473703_4079_9_2496All)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2432 : RootFree 654473703 (inpA 4079) 9 [2181570690,4363141380,34905131040] := rootFree_split 1090785345 (by decide +kernel) g801045487v4079smallBranch_654473703_4015_9_2432 g801045487v4079smallBranch_654473703_4079_9_2496
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2304 : RootFree 654473703 (inpA 4079) 9 [4363141380,34905131040] := rootFree_split 2181570690 (by decide +kernel) g801045487v4079smallBranch_654473703_3951_9_2304 g801045487v4079smallBranch_654473703_4079_9_2432
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_2048 : RootFree 654473703 (inpA 4079) 9 [34905131040] := rootFree_split 4363141380 (by decide +kernel) g801045487v4079smallBranch_654473703_3823_9_2048 g801045487v4079smallBranch_654473703_4079_9_2304
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079smallBranch_654473703_4079_9_0 : RootFree 654473703 (inpA 4079) 9 [] := rootFree_split 34905131040 (by decide +kernel) g801045487v4079smallBranch_654473703_2031_9_0 g801045487v4079smallBranch_654473703_4079_9_2048
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079cond_654473703_4079_9 : SubRefuteFrom 654473703 (inpA 4079) 9 := subRefuteFrom_of_rootFree g801045487v4079smallBranch_654473703_4079_9_0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079cond_664697319_4079_10 : SubRefuteFrom 664697319 (inpA 4079) 10 := prove_submatAS (show checkNodeS 664697319 564003139 100694180 0x7ffffffffffffffffffffffff 0x20 0x20 10 [(654473703,10)] = true by decide +kernel) (bc g801045487v4079cond_654473703_4079_9 ball_nil) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079cond_755161965_4079_9 : SubRefuteFrom 755161965 (inpA 4079) 9 := transportAFast [(25,27),(1,3),(7,9),(13,15)] (by decide +kernel) g801045487v4079cond_654473703_4079_9
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079cond_766958445_4079_10 : SubRefuteFrom 766958445 (inpA 4079) 10 := prove_submatAS (show checkNodeS 766958445 563478857 203479588 0xfffffffffffffffffffffffff 0x20 0x20 10 [(755161965,10)] = true by decide +kernel) (bc g801045487v4079cond_755161965_4079_9 ball_nil) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079root_4079_0 : RootFree 801045487 (inpA 4079) 11 [] := prove_rootFreeS (show checkNodeS 801045487 564003147 237042340 0xfffffffffffffffffffffffffffffffffffffff 0x820 0x820 11 [(766958445,11),(664697319,11)] = true by decide +kernel) (bc g801045487v4079cond_766958445_4079_10 (bc g801045487v4079cond_664697319_4079_10 ball_nil)) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g801045487v4079cond : SubRefuteFrom 801045487 (inpA 4079) 11 := subRefuteFrom_of_rootFree g801045487v4079root_4079_0
+end Cert
+
+namespace Cert
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g528349151v3055cond_511180830_3055_8 : SubRefuteFrom 511180830 (inpA 3055) 8 := prove_submatAS (show checkNodeS 511180830 274202634 236978196 0xfffffffff 0x20 0x23 8 [(7864350,5)] = true by decide +kernel) (bc (subRefuteFrom_mono (A := (inpA 3055)) (by decide +kernel) node_27) ball_nil) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g528349151v3055cond_528220191_3055_9 : SubRefuteFrom 528220191 (inpA 3055) 9 := prove_submatAS (show checkNodeS 528220191 291241995 236978196 0x3fffffffffffff 0x20 0x20 9 [(511180830,9)] = true by decide +kernel) (bc g528349151v3055cond_511180830_3055_8 ball_nil) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g528349151v3055cond_528347167_3055_10 : SubRefuteFrom 528347167 (inpA 3055) 10 := prove_submatAS (show checkNodeS 528347167 291307531 237039636 0xfffffffffffffffffffffffff 0x20 0x20 10 [(528220191,10)] = true by decide +kernel) (bc g528349151v3055cond_528220191_3055_9 ball_nil) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g528349151v3055root_3055_0 : RootFree 528349151 (inpA 3055) 11 [] := prove_rootFreeS (show checkNodeS 528349151 291308875 237040276 0xfffffffffffffffffffffffffffffffffffffff 0x20 0x20 11 [(528347167,11)] = true by decide +kernel) (bc g528349151v3055cond_528347167_3055_10 ball_nil) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma g528349151v3055cond : SubRefuteFrom 528349151 (inpA 3055) 11 := subRefuteFrom_of_rootFree g528349151v3055root_3055_0
+end Cert
+
+namespace Cert
+abbrev node_808 : List St := ((mkInpwA 16777215 14615883 [(16510910,12),(15711995,11),(16244605,11),(228855,10),(8255455,10),(12516335,10),(253821,10),(7190235,10),(7989150,10),(11983725,10),(12250030,10),(14380470,10)] (inpA 4062)).sublists.filter (okRoot 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 0x8a28a28a28a28a1860 12)).map (fun l => ⟨0,Nat.sub 0x8a28a28a28a28a1860 (sumC l),l⟩)
+abbrev node_809 (s : St) : Bool := !noptF 16777215 14615883 2161332 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 12 s.ls s.pz s.ws
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma node_810 : checkNodeS 16777215 14615883 2161332 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 0x8a28a28a28a28a1860 12 [(16510910,12),(15711995,11),(16244605,11),(228855,10),(8255455,10),(12516335,10),(253821,10),(7190235,10),(7989150,10),(11983725,10),(12250030,10),(14380470,10)] = true := by decide +kernel
+def upperChildren3 : List St := node_808.flatMap (kidsL 16777215 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 11)
 def upperTest3 (s : St) : Bool := !noptF 16777215 14615883 2161332 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 11 s.ls s.pz s.ws
+def altGrand3 : List St := upperChildren3.flatMap (kidsL 16777215 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 10)
+def altTest3 (s : St) : Bool := !noptF 16777215 14615883 2161332 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 10 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma upperPart3_0 : ((upperChildren3).take 4).all upperTest3 = true := by decide +kernel
+lemma altG0 : ((altGrand3).take 4).all altTest3 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma upperPart3_1 : ((upperChildren3.drop 4).take 4).all upperTest3 = true := by decide +kernel
+lemma altG1 : (((altGrand3.drop 4)).take 4).all altTest3 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma upperPart3_2 : ((upperChildren3.drop 8).take 4).all upperTest3 = true := by decide +kernel
+lemma altG2 : (((altGrand3.drop 8)).take 4).all altTest3 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma upperPart3_3 : (upperChildren3.drop 12).all upperTest3 = true := by decide +kernel
+lemma altG3 : (((altGrand3.drop 12)).take 4).all altTest3 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma upperAll3 : upperChildren3.all upperTest3 = true := (all_first upperChildren3 upperTest3 4 upperPart3_0 (all_next upperChildren3 upperTest3 4 4 upperPart3_1 (all_next upperChildren3 upperTest3 8 4 upperPart3_2 upperPart3_3)))
+lemma altG4 : (((altGrand3.drop 16)).take 4).all altTest3 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma node_816 : node_813.all node_814 = true := expand_refute 16777215 14615883 2161332 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 9 node_813 (by decide +kernel) upperAll3
+lemma altG5 : (((altGrand3.drop 20)).take 4).all altTest3 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma node_817 : SubRefuteFrom 16777215 (inpA 4062) 12 := prove_submatAS node_815 (bc node_802 (bc node_790 (bc node_795 (bc node_466 (bc (subRefuteFrom_mono (A := inpA 4062) (by decide +kernel) node_508) (bc (subRefuteFrom_mono (A := inpA 4062) (by decide +kernel) node_513) (bc node_467 (bc node_472 (bc node_477 (bc node_482 (bc node_487 (bc node_492 ball_nil)))))))))))) node_816
-abbrev node_818 : List St := ((mkInpwA 1073741823 836699467 [(16777215,12),(1073483775,12)] INP_ALL).sublists.filter (okRoot 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820 0x820 12)).map (fun l => ⟨0,Nat.sub 0x820 (sumC l),l⟩)
-abbrev node_819 (s : St) : Bool := !noptF 1073741823 836699467 237042356 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820 12 s.ls s.pz s.ws
+lemma altG6 : (((altGrand3.drop 24)).take 4).all altTest3 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma node_820 : checkNodeS 1073741823 836699467 237042356 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820 0x820 12 [(16777215,12),(1073483775,12)] = true := by decide +kernel
+lemma altG7 : (((altGrand3.drop 28)).take 4).all altTest3 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma node_821 : node_818.all node_819 = true := by decide +kernel
+lemma altG8 : (((altGrand3.drop 32)).take 4).all altTest3 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma node_822 : SubRefuteFrom 1073741823 INP_ALL 12 := prove_submatAS node_820 (bc node_807 (bc node_812 ball_nil)) node_821
+lemma altG9 : (((altGrand3.drop 36)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG10 : (((altGrand3.drop 40)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG11 : (((altGrand3.drop 44)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG12 : (((altGrand3.drop 48)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG13 : (((altGrand3.drop 52)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG14 : (((altGrand3.drop 56)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG15 : (((altGrand3.drop 60)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG16 : (((altGrand3.drop 64)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG17 : (((altGrand3.drop 68)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG18 : (((altGrand3.drop 72)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG19 : (((altGrand3.drop 76)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG20 : (((altGrand3.drop 80)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG21 : (((altGrand3.drop 84)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG22 : (((altGrand3.drop 88)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG23 : (((altGrand3.drop 92)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG24 : (((altGrand3.drop 96)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG25 : (((altGrand3.drop 100)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG26 : (((altGrand3.drop 104)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG27 : (((altGrand3.drop 108)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG28 : (((altGrand3.drop 112)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG29 : (((altGrand3.drop 116)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG30 : (((altGrand3.drop 120)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG31 : (((altGrand3.drop 124)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG32 : (((altGrand3.drop 128)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG33 : (((altGrand3.drop 132)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG34 : (((altGrand3.drop 136)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG35 : (((altGrand3.drop 140)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG36 : (((altGrand3.drop 144)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG37 : (((altGrand3.drop 148)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG38 : (((altGrand3.drop 152)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG39 : (((altGrand3.drop 156)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG40 : (((altGrand3.drop 160)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG41 : (((altGrand3.drop 164)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG42 : (((altGrand3.drop 168)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG43 : (((altGrand3.drop 172)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG44 : (((altGrand3.drop 176)).take 4).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altG45 : ((altGrand3.drop 180)).all altTest3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma altGAll : altGrand3.all altTest3 = true := (all_first altGrand3 altTest3 4 altG0 (all_next altGrand3 altTest3 4 4 altG1 (all_next altGrand3 altTest3 8 4 altG2 (all_next altGrand3 altTest3 12 4 altG3 (all_next altGrand3 altTest3 16 4 altG4 (all_next altGrand3 altTest3 20 4 altG5 (all_next altGrand3 altTest3 24 4 altG6 (all_next altGrand3 altTest3 28 4 altG7 (all_next altGrand3 altTest3 32 4 altG8 (all_next altGrand3 altTest3 36 4 altG9 (all_next altGrand3 altTest3 40 4 altG10 (all_next altGrand3 altTest3 44 4 altG11 (all_next altGrand3 altTest3 48 4 altG12 (all_next altGrand3 altTest3 52 4 altG13 (all_next altGrand3 altTest3 56 4 altG14 (all_next altGrand3 altTest3 60 4 altG15 (all_next altGrand3 altTest3 64 4 altG16 (all_next altGrand3 altTest3 68 4 altG17 (all_next altGrand3 altTest3 72 4 altG18 (all_next altGrand3 altTest3 76 4 altG19 (all_next altGrand3 altTest3 80 4 altG20 (all_next altGrand3 altTest3 84 4 altG21 (all_next altGrand3 altTest3 88 4 altG22 (all_next altGrand3 altTest3 92 4 altG23 (all_next altGrand3 altTest3 96 4 altG24 (all_next altGrand3 altTest3 100 4 altG25 (all_next altGrand3 altTest3 104 4 altG26 (all_next altGrand3 altTest3 108 4 altG27 (all_next altGrand3 altTest3 112 4 altG28 (all_next altGrand3 altTest3 116 4 altG29 (all_next altGrand3 altTest3 120 4 altG30 (all_next altGrand3 altTest3 124 4 altG31 (all_next altGrand3 altTest3 128 4 altG32 (all_next altGrand3 altTest3 132 4 altG33 (all_next altGrand3 altTest3 136 4 altG34 (all_next altGrand3 altTest3 140 4 altG35 (all_next altGrand3 altTest3 144 4 altG36 (all_next altGrand3 altTest3 148 4 altG37 (all_next altGrand3 altTest3 152 4 altG38 (all_next altGrand3 altTest3 156 4 altG39 (all_next altGrand3 altTest3 160 4 altG40 (all_next altGrand3 altTest3 164 4 altG41 (all_next altGrand3 altTest3 168 4 altG42 (all_next altGrand3 altTest3 172 4 altG43 (all_next altGrand3 altTest3 176 4 altG44 altG45)))))))))))))))))))))))))))))))))))))))))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma upperAll3 : upperChildren3.all upperTest3 = true := expand_refute 16777215 14615883 2161332 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 8 upperChildren3 (by decide +kernel) altGAll
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma node_811 : node_808.all node_809 = true := expand_refute 16777215 14615883 2161332 0x7fffffffffffffffffffffffffffffffffff 0x820820820820820820 9 node_808 (by decide +kernel) upperAll3
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma node_812 : SubRefuteFrom 16777215 (inpA 4062) 12 := prove_submatAS node_810 (bc node_802 (bc node_790 (bc node_795 (bc node_466 (bc (subRefuteFrom_mono (A := inpA 4062) (by decide +kernel) node_508) (bc (subRefuteFrom_mono (A := inpA 4062) (by decide +kernel) node_513) (bc node_467 (bc node_472 (bc node_477 (bc node_482 (bc node_487 (bc node_492 ball_nil)))))))))))) node_811
 end Cert
 
 namespace Cert
-abbrev node_823 : List St := ((mkInpwA 1073741823 836699467 [(16777215,13)] (inpA 4062)).sublists.filter (okRoot 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x20 0x20 13)).map (fun l => ⟨0,Nat.sub 0x20 (sumC l),l⟩)
-abbrev node_824 (s : St) : Bool := !noptF 1073741823 836699467 237042356 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x20 13 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma node_825 : checkNodeS 1073741823 836699467 237042356 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x20 0x20 13 [(16777215,13)] = true := by decide +kernel
+theorem altGlue (node_807 : SubRefuteFrom 16777215 INP_ALL 11) (g801045487v4079cond : SubRefuteFrom 801045487 (inpA 4079) 11) (g528349151v3055cond : SubRefuteFrom 528349151 (inpA 3055) 11) : SubRefuteFrom 1073741823 INP_ALL 12 := by
+  have fallbackRoot0 : RootFree 1073741823 INP_ALL 12 [1056964608] := prove_rootFreeS (show checkNodeS 1073741823 836699467 237042356 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 32 32 12 [(16777215,12)] = true by decide +kernel) (bc node_807 ball_nil) (by decide +kernel)
+  have fallbackRoot1 : RootFree 1073741823 (inpA 4079) 12 [17452565520] := prove_rootFreeS (show checkNodeS 1073741823 836699467 237042356 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 32 32 12 [(801045487,12)] = true by decide +kernel) (bc g801045487v4079cond ball_nil) (by decide +kernel)
+  have fallbackRoot2 : RootFree 1073741823 (inpA 3055) 12 [] := prove_rootFreeS (show checkNodeS 1073741823 836699467 237042356 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 32 32 12 [(528349151,12)] = true by decide +kernel) (bc g528349151v3055cond ball_nil) (by decide +kernel)
+  have withoutRow : RootFree 1073741823 (inpA 4079) 12 [] := rootFree_split 17452565520 (by decide +kernel) fallbackRoot2 fallbackRoot1
+  exact subRefuteFrom_of_rootFree (rootFree_split 1056964608 (by decide +kernel) withoutRow fallbackRoot0)
+end Cert
+
+namespace Cert
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma node_826 : node_823.all node_824 = true := by decide +kernel
+theorem node_813 : SubRefuteFrom 1073741823 INP_ALL 12 := altGlue node_807 g801045487v4079cond g528349151v3055cond
+end Cert
+
+namespace Cert
+abbrev node_814 : List St := ((mkInpwA 1073741823 836699467 [(16777215,13)] (inpA 4062)).sublists.filter (okRoot 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x20 0x20 13)).map (fun l => ⟨0,Nat.sub 0x20 (sumC l),l⟩)
+abbrev node_815 (s : St) : Bool := !noptF 1073741823 836699467 237042356 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x20 13 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma node_827 : SubRefuteFrom 1073741823 (inpA 4062) 13 := prove_submatAS node_825 (bc node_817 ball_nil) node_826
+lemma node_816 : checkNodeS 1073741823 836699467 237042356 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x20 0x20 13 [(16777215,13)] = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma node_817 : node_814.all node_815 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma node_818 : SubRefuteFrom 1073741823 (inpA 4062) 13 := prove_submatAS node_816 (bc node_812 ball_nil) node_817
 end Cert
 
 namespace Cert
@@ -7270,8 +7138,8 @@ set_option maxHeartbeats 0 in
 theorem duplicateSplit (compact : SubRefuteFrom 1073741823 INP_ALL 12) (missing : SubRefuteFrom 1073741823 (inpA 4062) 13) : SubRefute 68719476735 13 := by
   have compact0 : SubRefuteFrom 68719476672 INP_ALL 12 := transportAFast [(0,30),(1,31),(2,32),(3,33),(4,34),(5,35)] (by decide +kernel) compact
   have h5 := need5 (subRefuteFrom_mono (A := inpA 4094) (by decide +kernel) compact)
-  have node_828 : RootFree 68719476735 (inpA 4094) 13 [] := rootFree_split 67645734912 (by decide +kernel) (none missing) h5
-  exact subRefute_of_all (subRefuteFrom_of_rootFree (rootFree_split 63 (by decide +kernel) node_828 (need0 compact0)))
+  have node_819 : RootFree 68719476735 (inpA 4094) 13 [] := rootFree_split 67645734912 (by decide +kernel) (none missing) h5
+  exact subRefute_of_all (subRefuteFrom_of_rootFree (rootFree_split 63 (by decide +kernel) node_819 (need0 compact0)))
 end Cert
 
 namespace Cert
@@ -7300,7 +7168,7 @@ theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.si
     apply List.map_congr_left; intro p _; exact hrep p.1 p.2
   have hb := build_mono (to_buildM C.gates hF hTARGET_proper.1 hTARGET_proper.2.1 12 X_FULL (avM CELL_FULL) hX_wlen hX_len hinv C.output hfin) hs
   rw [← hTARGET_proper.2.2] at hb
-  exact duplicateSplit node_822 node_827 hb
+  exact duplicateSplit node_813 node_818 hb
 
 end Cert
 
