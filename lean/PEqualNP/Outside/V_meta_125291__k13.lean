@@ -2,9 +2,10 @@ import PEqualNP.Defs
 
 -- Lower-bound engine adapted from the merged Apache-2.0 proof V_meta_125242__k13
 -- (open-goat/pequalnp-proofs, lean/PEqualNP/Outside/V_meta_125242__k13.lean).
-theorem engine_credit_V_meta_125242_k13_Apache2 : True := trivial
 
-namespace PEqualNP.Outside.V_meta_125291__k13_aux
+namespace PEqualNP.Outside.V_meta_125291__k13
+
+theorem engine_credit_V_meta_125242_k13_Apache2 : True := trivial
 
 
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
@@ -4613,7 +4614,7 @@ lemma legal : PEqualNP.MetaComplexity.FanInTwo wit := by
 lemma earlier : PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 wit := by decide
 
 end Wit
-end PEqualNP.Outside.V_meta_125291__k13_aux
+end PEqualNP.Outside.V_meta_125291__k13
 
 theorem PEqualNP.Outside.V_meta_125291__k13 : (∃ C : PEqualNP.CircuitLowerBounds.Circuit,
   PEqualNP.MetaComplexity.FanInTwo C ∧
@@ -4625,7 +4626,7 @@ theorem PEqualNP.Outside.V_meta_125291__k13 : (∃ C : PEqualNP.CircuitLowerBoun
   PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C →
   PEqualNP.Represents.Represents (fun (i j : Fin 6) => Nat.testBit 3759739297 (6 * i.val + j.val)) C →
   13 ≤ C.size) := by
-  refine ⟨⟨PEqualNP.Outside.V_meta_125291__k13_aux.wit, PEqualNP.Outside.V_meta_125291__k13_aux.legal, PEqualNP.Outside.V_meta_125291__k13_aux.earlier, by decide, by decide +kernel⟩, ?_⟩
+  refine ⟨⟨PEqualNP.Outside.V_meta_125291__k13.wit, PEqualNP.Outside.V_meta_125291__k13.legal, PEqualNP.Outside.V_meta_125291__k13.earlier, by decide, by decide +kernel⟩, ?_⟩
   intro C hf _ hr
   by_contra hlt
-  exact PEqualNP.Outside.V_meta_125291__k13_aux.refute_core C (fun g hg => ⟨(hf g hg).1, (hf g hg).2⟩) (by omega) hr
+  exact PEqualNP.Outside.V_meta_125291__k13.refute_core C (fun g hg => ⟨(hf g hg).1, (hf g hg).2⟩) (by omega) hr
