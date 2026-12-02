@@ -3,115 +3,108 @@ import PEqualNP.Defs
 namespace PEqualNP.Outside.V_meta_123628__k12_aux
 
 private def appendWord (high low : Nat) : Nat := high * 2^64 + low
-private def maskWord6 : Nat := ((appendWord 274945015808 18295873486192641) * 2^12)
-private def maskWord14 : Nat := (appendWord ((appendWord (285873023225857 * 2^20) 1152921504607113217) * 2^8) 1152921504606847040)
-private def maskWord15 : Nat := ((appendWord ((appendWord 4362092800 1073741889) * 2^8) 4398046773249) * 2^36)
-private def maskWord16 : Nat := ((appendWord (285942833479681 * 2^44) 68719476737) * 2^12)
-private def maskWord17 : Nat := ((appendWord (appendWord 17452498944 72057594106085636) 1152921504606846977) * 2^30)
-private def maskWord18 : Nat := ((appendWord (68719738881 * 2^38) 1170935903116328961) * 2^24)
-private def maskWord19 : Nat := ((appendWord ((appendWord 68173828 1) * 2^26) 18014398509481985) * 2^18)
-private def maskWord21 : Nat := (appendWord (appendWord 4573968644243456 4611686293305294852) 1171217378093039617)
-private def maskWord26 : Nat := ((appendWord ((appendWord 4 1152921504606846977) * 2^26) 18014399583223809) * 2^42)
-private def maskWord27 : Nat := (appendWord (appendWord (appendWord 4097 288230393600016400) 1125899975000068) 281474976710720)
-private def maskWord28 : Nat := ((appendWord ((appendWord 4294983680 69793480769) * 2^8) 4398063288321) * 2^36)
-private def maskWord29 : Nat := ((appendWord (appendWord 70368748437504 72075186223988996) 1152921504606846977) * 2^30)
-private def maskWord30 : Nat := ((appendWord ((appendWord 260 1170940369882316801) * 2^50) 68719476737) * 2^12)
-private def maskWord31 : Nat := (appendWord (appendWord 71485439868928 72057594037928196) 1170935903116328961)
-private def maskWord33 : Nat := ((appendWord (18300340252180481 * 2^20) 68719476737) * 2^18)
-private def maskWord49 : Nat := ((appendWord ((appendWord 16384 1170940301163106305) * 2^26) 68719738881) * 2^24)
-private def maskWord50 : Nat := ((appendWord (1170935903116333057 * 2^38) 1152921504606846977) * 2^18)
-private def maskWord51 : Nat := (appendWord ((appendWord (appendWord 16 1125904201810180) 18014398509744129) * 2^8) 18295942205669377)
-private def maskWord53 : Nat := (appendWord ((appendWord 274877923588 1171221776139550785) * 2^38) 4466765987904)
-private def maskWord54 : Nat := ((appendWord ((appendWord 17871426027520 1170940301163106305) * 2^20) 68719476737) * 2^12)
-private def maskWord56 : Nat := ((appendWord 73201086130815236 1152921504606846977) * 2^30)
-private def maskWord63 : Nat := ((appendWord 274877923332 1171217378093039617) * 2^12)
-private def maskWord69 : Nat := ((appendWord 4362076164 1152921505680588865) * 2^18)
-private def maskWord94 : Nat := ((appendWord ((appendWord 4 18295873486192641) * 2^26) 18014398509486081) * 2^42)
-private def maskWord95 : Nat := (appendWord ((appendWord 73183498240802816 1152921505680855041) * 2^8) 281474976710720)
-private def maskWord96 : Nat := ((appendWord (appendWord (appendWord 1 292735075290710032) 4612829510520274948) 18014398509481985) * 2^12)
-private def maskWord97 : Nat := ((appendWord (285873039998977 * 2^20) 18295873486192641) * 2^30)
-private def maskWord98 : Nat := ((appendWord (18295873486192641 * 2^32) 281474976710657) * 2^24)
-private def maskWord99 : Nat := (appendWord (appendWord (18014468319739905 * 2^22) 1125899906842628) 1171217378093039617)
-private def maskWord101 : Nat := ((appendWord ((appendWord 274877906944 1171221844859027521) * 2^20) 4398046511105) * 2^18)
-private def maskWord106 : Nat := ((appendWord ((appendWord 1048580 4399120252993) * 2^14) 1152925902653358081) * 2^30)
-private def maskWord107 : Nat := ((appendWord ((appendWord 274878955780 4398063292417) * 2^8) 18014398509486081) * 2^12)
-private def maskWord108 : Nat := ((appendWord (1171217378093039681 * 2^14) 1152921504607109121) * 2^60)
-private def maskWord113 : Nat := (appendWord (appendWord 4575067883175952 4683743891638190340) 1152925971373101057)
-private def maskWord121 : Nat := ((appendWord ((appendWord 17592187109380 18014398509482049) * 2^20) 4097) * 2^12)
-private def maskWord124 : Nat := ((appendWord (appendWord 1024 17592187109636) 16777217) * 2^60)
-private def maskWord134 : Nat := ((appendWord (285873023221761 * 2^20) 16777217) * 2^54)
-private def maskWord137 : Nat := ((appendWord (69793218625 * 2^32) 68719476737) * 2^72)
-private def maskWord140 : Nat := ((appendWord 1125899907891200 18014398509744129) * 2^48)
-private def maskWord145 : Nat := (appendWord ((appendWord 4294967296 1171217379183558657) * 2^32) 68719738944)
-private def maskWord149 : Nat := ((appendWord ((appendWord 67108864 18014467245735937) * 2^38) 18014399583223809) * 2^12)
-private def maskWord154 : Nat := ((appendWord 4611703614908399620 18014398509481985) * 2^36)
-private def maskWord167 : Nat := ((appendWord 4611686018427387904 1171217378093043777) * 2^66)
-private def maskWord172 : Nat := ((appendWord ((appendWord 4294967296 1) * 2^14) 1090519041) * 2^30)
-private def maskWord177 : Nat := (appendWord ((appendWord 4362092544 18300271532703745) * 2^38) 16777280)
-private def maskWord180 : Nat := (appendWord (appendWord 168837 2813146767672555602) 8116860135341786407)
-private def maskWord182 : Nat := (appendWord (appendWord 4025349 2813146767672555602) 8116860136329083608)
-private def maskWord185 : Nat := (appendWord (appendWord 114691 9225342421823127608) 31526159493628800)
-private def maskWord187 : Nat := (appendWord (appendWord 114691 9225342421823129543) 18415184654047904640)
-private def maskWord188 : Nat := ((appendWord (1153207447440326721 * 2^20) 68736520193) * 2^12)
-private def maskWord190 : Nat := ((appendWord (3458870070158131203 * 2^11) 3458870070158131203) * 2^10)
-private def maskWord192 : Nat := ((appendWord (appendWord 384 216236553586862078) 3458870070158131203) * 2^10)
-private def maskWord193 : Nat := ((appendWord ((appendWord 1125899907891204 1153202979583557633) * 2^8) 18014399600001089) * 2^12)
-private def maskWord195 : Nat := ((appendWord (8070696830368972807 * 2^11) 8070696830368972807) * 2^12)
-private def maskWord197 : Nat := ((appendWord (1152675212928712711 * 2^11) 8070696830368972807) * 2^12)
-private def maskWord200 : Nat := (appendWord (appendWord 17408 9800131865448038408) 9228157257492201608)
-private def maskWord202 : Nat := (appendWord (appendWord 17535 8575152766869813256) 9228157257492234103)
-private def maskWord205 : Nat := (appendWord (appendWord 526352 1161964164193747201) 144682553390403600)
-private def maskWord207 : Nat := (appendWord (appendWord 526352 1161965811246596353) 1008212598370832400)
-private def maskWord210 : Nat := (appendWord ((appendWord 2048 5764783450263552005) * 2^9) 1441195862565888001)
-private def maskWord212 : Nat := (appendWord (appendWord 1048736 126096941359566335) 16429193011419717633)
-private def maskWord213 : Nat := (appendWord (appendWord (appendWord 141474 9955385673120843288) 7027331075698876806) 1738532427581753376)
-private def maskWord214 : Nat := (appendWord (8070696830368972807 * 2^11) 8070696830368972807)
-private def maskWord215 : Nat := (appendWord (8070696830368972807 * 2^11) 8070696831442255864)
-private def maskWord218 : Nat := (appendWord (appendWord 168197 2452847802031083602) 2352076685078234402)
-private def maskWord220 : Nat := (appendWord (appendWord 4025989 2452847802031083602) 2352076685078234402)
-private def maskWord221 : Nat := (appendWord 4612811918402388228 1152921505680588864)
-private def maskWord222 : Nat := ((appendWord (18018796572770305 * 2^26) 18014399583223809) * 2^42)
-private def maskWord223 : Nat := (appendWord ((appendWord 1125899907891460 1170935903116333057) * 2^14) 18295873486192704)
-private def maskWord224 : Nat := ((appendWord ((appendWord 4294967296 69793218561) * 2^26) 4398046511105) * 2^18)
-private def maskWord225 : Nat := ((appendWord ((appendWord 17867132125184 68719738945) * 2^14) 1) * 2^12)
-private def maskWord226 : Nat := ((appendWord ((appendWord 1064960 281474976710657) * 2^20) 18014398526259201) * 2^30)
-private def maskWord227 : Nat := ((appendWord ((appendWord 1065216 18295873486454785) * 2^14) 18014398509481985) * 2^24)
-private def maskWord229 : Nat := (appendWord (appendWord ((appendWord 4 1090785281) * 2^10) 1126174784749828) 1153202979583557633)
-private def maskWord236 : Nat := ((appendWord (1152921573326585857 * 2^14) 4398046511105) * 2^54)
-private def maskWord237 : Nat := ((appendWord ((appendWord 1048832 4466783027201) * 2^20) 16781313) * 2^18)
-private def maskWord239 : Nat := ((appendWord (285873023221825 * 2^68) 16777217) * 2^12)
-private def maskWord240 : Nat := ((appendWord 72057598332895232 18018796572770305) * 2^84)
-private def maskWord241 : Nat := ((appendWord 4611686018427387904 18014399583223809) * 2^48)
-private def maskWord242 : Nat := (appendWord (appendWord (appendWord 64 1116959932432) 72057594037927940) 4398063288384)
-private def maskWord246 : Nat := ((appendWord ((appendWord 4294983684 16777281) * 2^8) 18295873486192641) * 2^18)
-private def maskWord249 : Nat := ((appendWord ((appendWord 4296015872 18014398509481985) * 2^8) 16777217) * 2^36)
-private def maskWord255 : Nat := ((appendWord ((appendWord 1064960 1090519041) * 2^8) 4097) * 2^12)
-private def maskWord258 : Nat := ((appendWord (285874096963649 * 2^56) 4398046773249) * 2^30)
-private def maskWord267 : Nat := (appendWord ((appendWord 73183494011879424 18018796555993153) * 2^20) 4398046511168)
-private def maskWord269 : Nat := ((appendWord ((appendWord (appendWord (appendWord 4096 17452499984) 1143496387870724) 4398063292481) * 2^14) 16781313) * 2^36)
-private def maskWord270 : Nat := ((appendWord (appendWord (appendWord (appendWord 67109120 1170935971835809793) 70385924112400) 72057598332895236) 4398063288321) * 2^30)
-private def maskWord271 : Nat := ((appendWord ((appendWord (appendWord 70385928307728 4612811922629214212) 281474993491969) * 2^32) 4398046773249) * 2^24)
-private def maskWord272 : Nat := ((appendWord ((appendWord ((appendWord (18014467245736001 * 2^38) 1152925972446580801) * 2^14) 4097) * 2^8) 18295873486192641) * 2^18)
-private def maskWord273 : Nat := ((appendWord ((appendWord (appendWord (appendWord 4096 4573968371549200) 4684869512372158724) 1152921504607109121) * 2^8) 285873023221761) * 2^12)
-private def maskWord274 : Nat := (appendWord ((appendWord ((appendWord 72057594038976768 17043521) * 2^26) 1170935903116595201) * 2^14) 281474976710720)
-private def maskWord276 : Nat := (appendWord ((appendWord (appendWord ((appendWord 16384 18014467228958721) * 2^40) 1065220) 1170935971835805761) * 2^14) 4398046511105)
-private def maskWord293 : Nat := ((appendWord ((appendWord ((appendWord 4 18014399583223809) * 2^38) 1171217446812516353) * 2^14) 1170935904190070785) * 2^72)
-private def maskWord296 : Nat := ((appendWord ((appendWord 4363141376 1) * 2^8) 65) * 2^102)
-private def maskWord297 : Nat := ((appendWord ((appendWord 274877906944 266305) * 2^68) 65) * 2^90)
-private def maskWord298 : Nat := (appendWord (appendWord 4194304 1065220) 1152921505697628224)
-private def maskWord299 : Nat := (appendWord (appendWord (appendWord (appendWord (appendWord 568 11639034965552308874) 2910040215291308193) 9667155314149000728) 6954147581686997378) 603906797535103008)
-private def maskWord307 : Nat := ((appendWord (appendWord ((appendWord 72057594105036800 1152921505680850945) * 2^58) 4611686297601327108) 281543712964609) * 2^12)
-private def maskWord308 : Nat := (appendWord (appendWord (appendWord (appendWord (appendWord 568 7026223047150969482) 1757118710684194913) 9378924937993094664) 2342461288381702274) 603906797535103008)
-private def maskWord314 : Nat := (appendWord (appendWord (appendWord (appendWord (appendWord 568 11639017094125232778) 2910040215291308193) 9662651714521630232) 6954147581686997378) 603906797535103008)
-private def maskWord320 : Nat := ((appendWord (appendWord (appendWord (appendWord 4362076160 1152921505680588864) 1116691496976) 4362076164) 4466766254081) * 2^24)
-private def maskWord331 : Nat := ((appendWord ((appendWord (appendWord 288231475663340544 17592253169668) 17043457) * 2^8) 18300272606445569) * 2^54)
-private def maskWord344 : Nat := (appendWord (appendWord (appendWord (appendWord (appendWord 568 11712218459498128010) 2928054614874532002) 9955385690569147928) 7027331075698876806) 1756832768924715040)
-private def maskWord348 : Nat := (appendWord (appendWord 130051 17872517597218455615) 9259120449852015608)
-private def maskWord352 : Nat := (appendWord (appendWord (appendWord (appendWord (appendWord 568 7099406541096788618) 1775133110267418722) 9667155314413241864) 2415644782393581702) 1756832768924715040)
-private def maskWord353 : Nat := (appendWord (appendWord (appendWord (appendWord (appendWord 568 11712200588071051914) 2928054614874532002) 9950882090941777432) 7027331075698876806) 1756832768924715040)
-private def maskWord371 : Nat := (appendWord (appendWord 524047 18311633611113105663) 17149746962237550593)
-private def maskWord380 : Nat := (appendWord (appendWord (appendWord (appendWord (appendWord 568 11712218459431019146) 2928054614874532002) 9955385690569147928) 7027331075698876806) 1756832768924715040)
-private def maskWord391 : Nat := (appendWord (appendWord (appendWord (appendWord (appendWord 568 11712218459498128010) 2928054614874532002) 9955385690569147928) 7027331075698876802) 603911264301090848)
+private def maskWord1 : Nat := (appendWord (1152921504607113217 * 2^8) 1152921504606847040)
+private def maskWord3 : Nat := ((appendWord (17039361 * 2^44) 68719476737) * 2^12)
+private def maskWord4 : Nat := ((appendWord 68157700 1152921504606846977) * 2^30)
+private def maskWord5 : Nat := ((appendWord 72057868915834880 1170935903116328961) * 2^24)
+private def maskWord8 : Nat := (appendWord (appendWord 65536 4611686293305294852) 1171217378093039617)
+private def maskWord13 : Nat := (appendWord 201523392 3462145515300326403)
+private def maskWord14 : Nat := (appendWord 201523392 3462145515301368828)
+private def maskWord15 : Nat := ((appendWord 1125899973951748 281543696187393) * 2^30)
+private def maskWord16 : Nat := (appendWord 1880884993 13866614069093494812)
+private def maskWord17 : Nat := (appendWord 1880884993 13866614070107467804)
+private def maskWord18 : Nat := ((appendWord 4612829514816291072 1153202979583561729) * 2^12)
+private def maskWord19 : Nat := (appendWord 8598331400 144256063137513600)
+private def maskWord20 : Nat := (appendWord 8598380535 18301643860788510848)
+private def maskWord21 : Nat := (appendWord (appendWord 66560 1143492161044484) 1152925971373101057)
+private def maskWord23 : Nat := ((appendWord 201523392 3462145515300326403) * 2^8)
+private def maskWord25 : Nat := ((appendWord 66912192 3462145515300326403) * 2^8)
+private def maskWord26 : Nat := (appendWord 67043328 1151795604700005375)
+private def maskWord27 : Nat := (appendWord 2418280706 4652258036184813604)
+private def maskWord28 : Nat := (appendWord 64684032 1111263208053670875)
+private def maskWord29 : Nat := (appendWord 2480605442 5722988847592149979)
+private def maskWord31 : Nat := (appendWord 17734058512 9520900167075897608)
+private def maskWord32 : Nat := (appendWord 17734058543 8367979193971760392)
+private def maskWord34 : Nat := (appendWord 34460500064 1731072757650163201)
+private def maskWord35 : Nat := (appendWord 34460499872 1731069459112134145)
+private def maskWord38 : Nat := (appendWord 14106637453 2542513112798677202)
+private def maskWord40 : Nat := (appendWord 54573282445 2542513112798677202)
+private def maskWord41 : Nat := (appendWord (appendWord 2197016 7027331075698876806) 1756832767833933856)
+private def maskWord42 : Nat := (appendWord 6448748550 108192047353135200)
+private def maskWord43 : Nat := (appendWord 6448748550 109106633795272800)
+private def maskWord47 : Nat := ((appendWord 17592187109376 1152925902653358081) * 2^30)
+private def maskWord50 : Nat := (appendWord (appendWord 16 4683743891638190340) 285941742964737)
+private def maskWord55 : Nat := ((appendWord 1125904202874880 1152925902653358081) * 2^30)
+private def maskWord56 : Nat := ((appendWord 4611703614909448448 18014398509486081) * 2^12)
+private def maskWord58 : Nat := (appendWord (appendWord 16 4683743891638190340) 1152925971373101057)
+private def maskWord62 : Nat := ((appendWord 4684869516734234884 1090519041) * 2^12)
+private def maskWord64 : Nat := ((appendWord 72057594037928196 1170940301162840065) * 2^24)
+private def maskWord66 : Nat := ((appendWord 4612829510520274944 68719476737) * 2^18)
+private def maskWord71 : Nat := ((appendWord ((appendWord 72075186225020932 4399120252993) * 2^14) 1152925902653358081) * 2^30)
+private def maskWord72 : Nat := ((appendWord ((appendWord (appendWord 1024 274878955780) 4398063292417) * 2^8) 18014398509486081) * 2^12)
+private def maskWord73 : Nat := ((appendWord ((appendWord 4363124992 1171217378093039681) * 2^14) 1152921504607109121) * 2^60)
+private def maskWord74 : Nat := (appendWord (appendWord (appendWord 17039360 4575067883175952) 4683743891638190340) 1152925971373101057)
+private def maskWord100 : Nat := ((appendWord ((appendWord 4611703614908399616 1152925902670135297) * 2^32) 18014399583223809) * 2^12)
+private def maskWord103 : Nat := ((appendWord ((appendWord 1048576 68719738881) * 2^26) 1170935903116328961) * 2^36)
+private def maskWord116 : Nat := ((appendWord (4398046511105 * 2^62) 18300271532707905) * 2^66)
+private def maskWord119 : Nat := ((appendWord ((appendWord 4683743887343222784 1) * 2^8) 1090519041) * 2^30)
+private def maskWord124 : Nat := (appendWord ((appendWord (18300271532969985 * 2^20) 1171217378093039617) * 2^32) 16777280)
+private def maskWord127 : Nat := (appendWord (appendWord 168837 2813146767672555602) 8116860135341786407)
+private def maskWord129 : Nat := (appendWord (appendWord 4025349 2813146767672555602) 8116860136329083608)
+private def maskWord130 : Nat := (appendWord (appendWord 114691 9225342421823127608) 31526159493628800)
+private def maskWord131 : Nat := (appendWord (appendWord 114691 9225342421823129543) 18415184654047904640)
+private def maskWord134 : Nat := ((appendWord (3458870070158131203 * 2^11) 3458870070158131203) * 2^10)
+private def maskWord136 : Nat := ((appendWord (appendWord 384 216236553586862078) 3458870070158131203) * 2^10)
+private def maskWord138 : Nat := ((appendWord (8070696830368972807 * 2^11) 8070696830368972807) * 2^12)
+private def maskWord140 : Nat := ((appendWord (1152675212928712711 * 2^11) 8070696830368972807) * 2^12)
+private def maskWord141 : Nat := (appendWord (1152886320234790911 * 2^11) 32767)
+private def maskWord142 : Nat := (appendWord (appendWord 17408 9800131865448038408) 9228157257492201608)
+private def maskWord143 : Nat := (appendWord (1148101245630709623 * 2^11) 32631)
+private def maskWord144 : Nat := (appendWord (appendWord 17535 8575152766869813256) 9228157257492234103)
+private def maskWord145 : Nat := ((appendWord 67106816 35183298379775) * 2^15)
+private def maskWord146 : Nat := (appendWord (appendWord 526352 1161964164193747201) 144682553390403600)
+private def maskWord147 : Nat := ((appendWord 58685440 30768071995375) * 2^15)
+private def maskWord148 : Nat := (appendWord (appendWord 526352 1161965811246596353) 1008212598370832400)
+private def maskWord149 : Nat := ((appendWord 67106816 35183298379775) * 2^30)
+private def maskWord150 : Nat := (appendWord ((appendWord 2048 5764783450263552005) * 2^9) 1441195862565888001)
+private def maskWord151 : Nat := ((appendWord 25163776 13193065803775) * 2^31)
+private def maskWord152 : Nat := (appendWord (appendWord 1048736 126096941359566335) 16429193011419717633)
+private def maskWord153 : Nat := (appendWord 35152262 1756832699114457120)
+private def maskWord154 : Nat := (appendWord (appendWord 127 18374686479738732543) 18446708889337495551)
+private def maskWord155 : Nat := (appendWord (appendWord 115715 9801820766849482808) 9255179679915312008)
+private def maskWord156 : Nat := (appendWord (appendWord 124 8574853690578681799) 9191530180114414711)
+private def maskWord157 : Nat := (appendWord (appendWord 115836 8576841668268113863) 9191531150806645879)
+private def maskWord158 : Nat := (appendWord (8070696830368972807 * 2^11) 8070696830368972807)
+private def maskWord159 : Nat := (appendWord (8070696830368972807 * 2^11) 8070696831442255864)
+private def maskWord162 : Nat := (appendWord (appendWord 168197 2452847802031083602) 2352076685078234402)
+private def maskWord164 : Nat := (appendWord (appendWord 4025989 2452847802031083602) 2352076685078234402)
+private def maskWord173 : Nat := ((appendWord (18018796572770305 * 2^26) 18014399583223809) * 2^42)
+private def maskWord174 : Nat := (appendWord ((appendWord 1125899907891460 1170935903116333057) * 2^14) 18295873486192704)
+private def maskWord175 : Nat := ((appendWord ((appendWord 4684887383731077120 69793218561) * 2^26) 4398046511105) * 2^18)
+private def maskWord176 : Nat := ((appendWord ((appendWord (18014399600005185 * 2^14) 68719738945) * 2^14) 1) * 2^12)
+private def maskWord177 : Nat := ((appendWord ((appendWord 72057868916899840 281474976710657) * 2^20) 18014398526259201) * 2^30)
+private def maskWord178 : Nat := ((appendWord ((appendWord 4611686018428453120 18295873486454785) * 2^14) 18014398509481985) * 2^24)
+private def maskWord180 : Nat := (appendWord (appendWord ((appendWord 1064964 1090785281) * 2^10) 1126174784749828) 1153202979583557633)
+private def maskWord192 : Nat := (appendWord (appendWord 15360 8647175175395328007) 9227594290358386808)
+private def maskWord193 : Nat := (appendWord (appendWord 15360 8647175175395328007) 9227629215958696056)
+private def maskWord218 : Nat := ((appendWord (appendWord 1024 72075461101879300) 18014467246002177) * 2^24)
+private def maskWord219 : Nat := (appendWord ((appendWord 68157440 18295942205673473) * 2^8) 281544770191424)
+private def maskWord220 : Nat := ((appendWord (appendWord 16 4611686018494513156) 1152925903727362049) * 2^24)
+private def maskWord223 : Nat := ((appendWord 72057594037927940 1152921504623624257) * 2^42)
+private def maskWord225 : Nat := (appendWord ((appendWord 4 1171221845949812801) * 2^32) 1170935903133372417)
+private def maskWord231 : Nat := ((appendWord 274877906944 18014398509486081) * 2^18)
+private def maskWord232 : Nat := (appendWord (appendWord 593655728696 11640160861165216134) 1756832767850711072)
+private def maskWord239 : Nat := ((appendWord (appendWord 1024 4611703610614480900) 1171221776139812929) * 2^12)
+private def maskWord247 : Nat := ((appendWord (68719738945 * 2^38) 68719476737) * 2^24)
+private def maskWord248 : Nat := (appendWord (appendWord 593659924024 11712218459498128010) 2927768672041048096)
+private def maskWord249 : Nat := (appendWord (appendWord 130051 17872517597218455615) 9259120449852015608)
+private def maskWord251 : Nat := ((appendWord 256 1) * 2^84)
+private def maskWord252 : Nat := (appendWord (appendWord 593387294264 11711092284645220998) 2909749875468277792)
+private def maskWord257 : Nat := ((appendWord (18295873486196737 * 2^14) 1073741825) * 2^24)
+private def maskWord263 : Nat := (appendWord (appendWord 593391488552 11711092555228144010) 2927768672041048096)
+private def maskWord268 : Nat := ((appendWord 1125899906842624 1152921504606846977) * 2^48)
+private def maskWord273 : Nat := (appendWord (appendWord 524047 18311633611113105663) 17149746962237550593)
+private def maskWord287 : Nat := ((appendWord (18018796572770305 * 2^20) 285873023221825) * 2^12)
 
 
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
@@ -1606,6 +1599,69 @@ def stepF (cell target m60 guard : ℕ) (nk : ℕ) (next : ℕ → ℕ → List 
             (Nat.beq (ncuts false ws) m60))
           (Nat.beq sz (Nat.succ maxNext)))
 
+def KWSpanSpec (step source packed n : ℕ) : Prop :=
+  ∀ r, packed.testBit r = true ↔ ∃ j < n, source.testBit (r + j * step) = true
+
+def kwSpanLinear (s x : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n+1 => kwSpanLinear s x n ||| (x >>> (n*s))
+
+def kwSpanCore (s x : ℕ) : ℕ → ℕ → ℕ
+  | 0, n => kwSpanLinear s x n
+  | f+1, n =>
+    if n ≤ 1 then kwSpanLinear s x n else
+    let h := n/2
+    let a := kwSpanCore s x f h
+    let b := a ||| (a >>> (h*s))
+    if n%2 = 0 then b else b ||| (x >>> ((h+h)*s))
+
+def kwSpan (step n x : ℕ) : ℕ := kwSpanCore step x 5 n
+
+def kwRowStarts (d : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | n+1 => kwRowStarts d n ||| 2 ^ (n*d)
+
+def kwRowBits (rowStarts d x : ℕ) : ℕ := rowStarts &&& kwSpan 1 d x
+
+def kwColBits (n d x : ℕ) : ℕ := (2^d-1) &&& kwSpan d n x
+
+def kwPairs (ps ns : List ℕ) := ps.flatMap fun p => ns.map (fun q => (p,q))
+
+def kwCovers : List W → ℕ × ℕ
+  | [] => (0,0)
+  | w :: ws =>
+    let p := kwCovers ws
+    (w.s0 ||| p.1, p.2 ||| (w.s0 &&& p.1))
+
+def kwPrivate (dup : ℕ) (w : W) := w.s0 ^^^ (w.s0 &&& dup)
+
+def kwPackedRect (n d rows dup : ℕ) (v : W) : ℕ × ℕ × ℕ :=
+  let x := kwPrivate dup v
+  (v.tt, kwRowBits rows d x, kwColBits n d x)
+
+def kwPackedOK : List (ℕ × ℕ × ℕ) → Bool
+  | [] => true
+  | (a,r,c) :: xs =>
+    xs.all (fun z => a == z.1 || (r &&& z.2.1 == 0) || (c &&& z.2.2 == 0)) && kwPackedOK xs
+
+def kwPacked (n d rows : ℕ) (ws : List W) : Bool :=
+  let dup := (kwCovers ws).2
+  kwPackedOK (ws.map (kwPackedRect n d rows dup))
+
+def kwPos (M t : ℕ) (cells : List ℕ) := cells.filter fun b => M.testBit b && t.testBit b
+
+def kwNeg (M t : ℕ) (cells : List ℕ) := cells.filter fun b => M.testBit b && !t.testBit b
+
+def kwGuard (cell target k : ℕ) (ws : List W) : Bool :=
+  if Nat.beq (lenW ws) (k+1) then
+    let n := (kwPos cell target (List.range 25)).length
+    let d := (kwNeg cell target (List.range 25)).length
+    kwPacked n d (kwRowStarts d n) ws
+  else true
+
+lemma kwNoReach (c w : Bool) (h : !w = true) : !(c && w) = true := by
+  cases c <;> simp_all
+
 def noptF (cell target ngoal m60 guard : ℕ) : ℕ → ℕ → ℕ → List W → Bool :=
   Nat.rec (motive := fun _ => ℕ → ℕ → List W → Bool)
     (fun _ _ ws => isGoalW target ws)
@@ -1615,7 +1671,7 @@ def noptF (cell target ngoal m60 guard : ℕ) : ℕ → ℕ → ℕ → List W �
         (fun k1 _ =>
           Nat.rec (motive := fun _ => ℕ → ℕ → List W → Bool)
             (fun _ _ ws => reach2W cell target ngoal ws)
-            (fun k2 _ => stepF cell target m60 guard (Nat.succ (Nat.succ k2)) ih)
+            (fun k2 _ ls pz ws => kwGuard cell target (k2+3) ws && stepF cell target m60 guard (Nat.succ (Nat.succ k2)) ih ls pz ws)
             k1)
         k)
 
@@ -1830,7 +1886,8 @@ theorem expand_refute (cell target ngoal m60 guard k : ℕ) (L : List St)
       (fun s => !noptF cell target ngoal m60 guard (k + 2) s.ls s.pz s.ws) = true) :
     L.all (fun s => !noptF cell target ngoal m60 guard (k + 3) s.ls s.pz s.ws) = true := by
   rw [List.all_eq_true]; intro s hs
-  change !stepF cell target m60 guard (k + 2) (noptF cell target ngoal m60 guard (k + 2)) s.ls s.pz s.ws = true
+  change !(kwGuard cell target (k+3) s.ws && stepF cell target m60 guard (k + 2) (noptF cell target ngoal m60 guard (k + 2)) s.ls s.pz s.ws) = true
+  apply kwNoReach
   rw [stepF_eq]
   have hng : isGoalW target s.ws = false := by simpa using List.all_eq_true.mp h1 s hs
   rw [hng, Bool.false_or, Bool.not_eq_true']
@@ -3599,10 +3656,335 @@ lemma step_kidsL {M target : ℕ} {avM_fn : ℕ → Finset ℕ} {pairs : List (�
       simp only [hne_cap, Bool.false_eq_true, ↓reduceIte]
       exact ⟨⟨z, cpz, cws⟩, List.mem_append_right _ hmem_un, zs', hle', hnd_c, hwfc, hstep_inv, hfc ▸ htl_por⟩
 
+structure KWLabel (target : ℕ) (s : Finset ℕ) where
+  own : ℕ → ℕ → ℕ
+  mem : ∀ i j, own i j ∈ s
+  rect : ∀ i j i' j', own i j = own i' j' → own i j' = own i j
+  separates : ∀ i j, target.testBit i = true → target.testBit j = false →
+    (own i j).testBit i = true ∧ (own i j).testBit j = false
+
+def kwChoice (z a b x : ℕ) (p : Bool) : ℕ := if x = z then (if p then a else b) else x
+
+lemma kwChoice_inj {rest : Finset ℕ} {a b z x y : ℕ} (p q : Bool) (hab : a ≠ b)
+    (ha : a ∉ rest) (hb : b ∉ rest) (hz : z ∉ rest)
+    (hx : x = z ∨ x ∈ rest) (hy : y = z ∨ y ∈ rest)
+    (e : kwChoice z a b x p = kwChoice z a b y q) : x = y ∧ (x = z → p = q) := by
+  rcases hx with hx | hx <;> rcases hy with hy | hy
+  · cases p <;> cases q <;> simp_all [kwChoice, hx, hy]
+  · have hyz : y ≠ z := fun h => hz (h ▸ hy)
+    have he : (if p then a else b) = y := by simpa [kwChoice, hx, hyz] using e
+    exfalso
+    cases p <;> simp only [Bool.false_eq_true, ↓reduceIte] at he <;> subst y <;> contradiction
+  · have hxz : x ≠ z := fun h => hz (h ▸ hx)
+    have he : x = (if q then a else b) := by simpa [kwChoice, hxz, hy] using e
+    exfalso
+    cases q <;> simp only [Bool.false_eq_true, ↓reduceIte] at he <;> subst x <;> contradiction
+  · have hxz : x ≠ z := fun h => hz (h ▸ hx)
+    have hyz : y ≠ z := fun h => hz (h ▸ hy)
+    simpa [kwChoice, hxz, hyz] using e
+
+def kw_refine {target a b z : ℕ} {rest : Finset ℕ}
+    (hab : a ≠ b) (ha : a ∉ rest) (hb : b ∉ rest) (hz : z ∉ rest)
+    (L : KWLabel target (insert z rest)) (choose : ℕ → ℕ → Bool)
+    (hchoose : ∀ i j i' j', choose i j = choose i' j' → choose i j' = choose i j)
+    (hsep : ∀ i j, z.testBit i = true → z.testBit j = false →
+      (if choose i j then a else b).testBit i = true ∧ (if choose i j then a else b).testBit j = false) :
+    KWLabel target (insert a (insert b rest)) where
+  own i j := kwChoice z a b (L.own i j) (choose i j)
+  mem i j := by
+    rcases Finset.mem_insert.mp (L.mem i j) with he | hr
+    · cases h : choose i j <;> simp [kwChoice, he, h]
+    · have hne : L.own i j ≠ z := fun e => hz (e ▸ hr)
+      simp [kwChoice, hne, hr]
+  rect i j i' j' e := by
+    have h := kwChoice_inj (choose i j) (choose i' j') hab ha hb hz
+      (Finset.mem_insert.mp (L.mem i j)) (Finset.mem_insert.mp (L.mem i' j')) e
+    have hc := L.rect i j i' j' h.1
+    by_cases hz' : L.own i j = z
+    · simp [kwChoice, hc, hz', hchoose i j i' j' (h.2 hz')]
+    · simp [kwChoice, hc, hz']
+  separates i j hp hn := by
+    have h := L.separates i j hp hn
+    by_cases he : L.own i j = z
+    · rw [he] at h
+      simpa [kwChoice, he] using hsep i j h.1 h.2
+    · simpa [kwChoice, he] using h
+
+def kw_and {target a b : ℕ} {rest : Finset ℕ} (hab : a ≠ b) (ha : a ∉ rest) (hb : b ∉ rest)
+    (hz : a &&& b ∉ rest) (L : KWLabel target (insert (a &&& b) rest)) :
+    KWLabel target (insert a (insert b rest)) :=
+  kw_refine hab ha hb hz L (fun _ j => !a.testBit j) (fun _ _ _ _ h => h.symm) (by
+    intro i j hp hn
+    simp only [Nat.testBit_land, Bool.and_eq_true] at hp
+    cases e : a.testBit j <;> simp_all [Nat.testBit_land])
+
+def kw_or {target a b : ℕ} {rest : Finset ℕ} (hab : a ≠ b) (ha : a ∉ rest) (hb : b ∉ rest)
+    (hz : a ||| b ∉ rest) (L : KWLabel target (insert (a ||| b) rest)) :
+    KWLabel target (insert a (insert b rest)) :=
+  kw_refine hab ha hb hz L (fun i _ => a.testBit i) (fun _ _ _ _ _ => rfl) (by
+    intro i j hp hn
+    simp only [Nat.testBit_lor, Bool.or_eq_false_iff] at hn
+    cases e : a.testBit i <;> simp_all [Nat.testBit_lor])
+
+theorem kw_of_tight {M target : ℕ} {zs : List ℕ} {s : Finset ℕ}
+    (h : liveTrace (bopM M) (uopM M) target zs s) (hsize : s.card = zs.length+1) :
+    Nonempty (KWLabel target s) := by
+  induction zs generalizing s with
+  | nil =>
+    change s = {target} at h
+    subst s
+    exact ⟨⟨fun _ _ => target, fun _ _ => Finset.mem_singleton_self _,
+      fun _ _ _ _ _ => rfl, fun _ _ hp hn => ⟨hp, hn⟩⟩⟩
+  | cons z zs ih =>
+    rcases h with ⟨s', ⟨A, rest, hok, hout, rfl, rfl⟩, htl⟩
+    have hz : z ∉ rest := fun h => hout (Finset.mem_union_right A h)
+    have hc := liveTrace_card htl
+    rw [Finset.card_insert_of_notMem hz] at hc
+    simp only [List.length_cons] at hsize
+    have hu := Finset.card_union_le A rest
+    rcases hok with ⟨a,b,hab,rfl,hzop⟩ | ⟨a,rfl,_⟩
+    · rw [Finset.card_pair hab] at hu
+      have hs : (insert z rest).card = zs.length + 1 := by rw [Finset.card_insert_of_notMem hz]; omega
+      have hsum : ({a,b} ∪ rest).card = 2 + rest.card := by omega
+      have hunion : ({a,b} ∪ rest) = insert a (insert b rest) := by ext x; simp [or_assoc]
+      rw [hunion] at hsum ⊢
+      have hb : b ∉ rest := by
+        intro hh; rw [Finset.insert_eq_of_mem hh] at hsum
+        have := Finset.card_insert_le a rest; omega
+      have ha : a ∉ rest := by
+        intro hh; rw [Finset.insert_eq_of_mem (Finset.mem_insert_of_mem hh), Finset.card_insert_of_notMem hb] at hsum
+        omega
+      obtain ⟨L⟩ := ih htl hs
+      rcases (Finset.mem_filter.mp hzop).1 |> Finset.mem_insert.mp with hz1 | hz2
+      · subst z; exact ⟨kw_and hab ha hb hz L⟩
+      · have he := Finset.mem_singleton.mp hz2
+        subst z; exact ⟨kw_or hab ha hb hz L⟩
+    · rw [Finset.card_singleton] at hu
+      omega
+
+theorem kwSpanZero (step source : ℕ) : KWSpanSpec step source 0 0 := by
+  intro r
+  simp
+
+theorem kwSpanOne (step source : ℕ) : KWSpanSpec step source source 1 := by
+  intro r
+  simp
+
+theorem kwSpanMerge {step src a b n m : ℕ}
+    (ha : KWSpanSpec step src a n) (hb : KWSpanSpec step src b m) :
+    KWSpanSpec step src (a ||| (b >>> (n * step))) (n + m) := by
+  intro r
+  rw [Nat.testBit_lor, Nat.testBit_shiftRight, Bool.or_eq_true, ha r, hb (n*step+r)]
+  constructor
+  · rintro (⟨j, hj, h⟩ | ⟨j, hj, h⟩)
+    · exact ⟨j, by omega, h⟩
+    · refine ⟨n+j, by omega, ?_⟩
+      simpa only [Nat.add_mul, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using h
+  · rintro ⟨j, hj, h⟩
+    by_cases hlt : j < n
+    · exact Or.inl ⟨j, hlt, h⟩
+    · right
+      refine ⟨j-n, by omega, ?_⟩
+      have he : n + (j-n) = j := by omega
+      have hw : r + j*step = n*step+r+(j-n)*step := by
+        conv_lhs => rw [← he, Nat.add_mul]
+        ac_rfl
+      rwa [← hw]
+
+theorem kwSpanLinear_spec (s x n : ℕ) : KWSpanSpec s x (kwSpanLinear s x n) n := by
+  induction n with
+  | zero => exact kwSpanZero _ _
+  | succ n ih => exact kwSpanMerge ih (kwSpanOne _ _)
+
+theorem kwSpanCore_spec (s x f n : ℕ) : KWSpanSpec s x (kwSpanCore s x f n) n := by
+  induction f generalizing n with
+  | zero => exact kwSpanLinear_spec _ _ _
+  | succ f ih =>
+    simp only [kwSpanCore]
+    split
+    · exact kwSpanLinear_spec _ _ _
+    · have h := kwSpanMerge (ih (n/2)) (ih (n/2))
+      split
+      · rename_i hn
+        have hn' : n/2+n/2 = n := by omega
+        rwa [hn'] at h
+      · rename_i hn
+        have hn' : n/2+n/2+1 = n := by omega
+        have hh := kwSpanMerge h (kwSpanOne s x)
+        rwa [hn'] at hh
+
+theorem kwSpan_testBit (step n x r : ℕ) :
+    (kwSpan step n x).testBit r = true ↔ ∃ j < n, x.testBit (r+j*step) = true :=
+  kwSpanCore_spec step x 5 n r
+
+theorem kwRowStarts_bit (d n r : ℕ) :
+    (kwRowStarts d n).testBit r = true ↔ ∃ i < n, r=i*d := by
+  induction n with
+  | zero => simp [kwRowStarts]
+  | succ n ih =>
+    rw [kwRowStarts, Nat.testBit_lor, Bool.or_eq_true, ih, Nat.testBit_two_pow, decide_eq_true_eq]
+    constructor
+    · rintro (⟨i, hi, h⟩ | he)
+      · exact ⟨i, by omega, h⟩
+      · exact ⟨n, by omega, he.symm⟩
+    · rintro ⟨i, hi, h⟩
+      by_cases hl : i < n
+      · exact Or.inl ⟨i, hl, h⟩
+      · have : i = n := by omega
+        subst i
+        exact Or.inr h.symm
+
+theorem kwRows_overlap {n d x y : ℕ}
+    (h : kwRowBits (kwRowStarts d n) d x &&& kwRowBits (kwRowStarts d n) d y ≠ 0) :
+    ∃ i < n, (∃ j < d, x.testBit (i*d+j) = true) ∧ (∃ j < d, y.testBit (i*d+j) = true) := by
+  obtain ⟨r, hr⟩ := Nat.exists_testBit_of_ne_zero h
+  simp only [kwRowBits, Nat.testBit_land, Bool.and_eq_true, kwRowStarts_bit, kwSpan_testBit, Nat.mul_one] at hr
+  obtain ⟨⟨⟨i,hi,he⟩, hx⟩, _, hy⟩ := hr
+  subst r
+  exact ⟨i,hi,hx,hy⟩
+
+theorem kwCols_overlap {n d x y : ℕ}
+    (h : kwColBits n d x &&& kwColBits n d y ≠ 0) :
+    ∃ j < d, (∃ i < n, x.testBit (i*d+j) = true) ∧ (∃ i < n, y.testBit (i*d+j) = true) := by
+  obtain ⟨r, hr⟩ := Nat.exists_testBit_of_ne_zero h
+  simp only [kwColBits, Nat.testBit_land, Bool.and_eq_true, Nat.testBit_two_pow_sub_one, decide_eq_true_eq, kwSpan_testBit] at hr
+  obtain ⟨⟨hi, hx⟩, _, hy⟩ := hr
+  exact ⟨r,hi, by simpa only [Nat.add_comm r] using hx, by simpa only [Nat.add_comm r] using hy⟩
+
+theorem kwPairs_length (ps ns : List ℕ) : (kwPairs ps ns).length = ps.length * ns.length := by
+  induction ps with
+  | nil => simp [kwPairs]
+  | cons p ps ih => change (ns.map _ ++ kwPairs ps ns).length = _
+                    simp only [List.length_append, List.length_map, ih, List.length_cons, Nat.succ_mul, Nat.add_comm]
+
+theorem kwPairs_index_lt {ps ns : List ℕ} {i j : ℕ} (hi : i < ps.length) (hj : j < ns.length) :
+    i * ns.length + j < (kwPairs ps ns).length := by
+  rw [kwPairs_length]
+  calc
+    _ < i * ns.length + ns.length := Nat.add_lt_add_left hj _
+    _ = (i+1) * ns.length := (Nat.succ_mul _ _).symm
+    _ ≤ _ := Nat.mul_le_mul_right _ hi
+
+theorem kwPairs_get {ps ns : List ℕ} {i j : ℕ} (hi : i < ps.length) (hj : j < ns.length) :
+    (kwPairs ps ns)[i * ns.length + j]'(kwPairs_index_lt hi hj) = (ps[i],ns[j]) := by
+  induction ps generalizing i with
+  | nil => simp at hi
+  | cons p ps ih =>
+    cases i with
+    | zero =>
+      simp only [kwPairs, List.flatMap_cons, Nat.zero_mul, Nat.zero_add, List.getElem_cons_zero]
+      rw [List.getElem_append_left (by simpa using hj), List.getElem_map]
+    | succ i =>
+      have h' : i < ps.length := by simpa using hi
+      have hh := ih h'
+      simp only [kwPairs, List.flatMap_cons, Nat.succ_mul, List.getElem_cons_succ]
+      rw [List.getElem_append_right (by simp; omega)]
+      simpa only [kwPairs,List.length_map,show i * ns.length + ns.length + j - ns.length = i * ns.length + j by omega] using hh
+
+theorem kwCovers_any {ws : List W} {w : W} {r : ℕ} (hw : w ∈ ws) (hr : w.s0.testBit r = true) :
+    (kwCovers ws).1.testBit r = true := by
+  induction ws with
+  | nil => simp at hw
+  | cons a ws ih =>
+    simp only [kwCovers, Nat.testBit_lor, Bool.or_eq_true]
+    rcases List.mem_cons.mp hw with rfl | hw
+    · exact Or.inl hr
+    · exact Or.inr (ih hw)
+
+theorem kwCovers_twice {ws : List W} {u w : W} {r : ℕ}
+    (hu : u ∈ ws) (hw : w ∈ ws) (huw : u.tt ≠ w.tt)
+    (qu : u.s0.testBit r = true) (qw : w.s0.testBit r = true) :
+    (kwCovers ws).2.testBit r = true := by
+  induction ws with
+  | nil => simp at hu
+  | cons a ws ih =>
+    simp only [kwCovers, Nat.testBit_lor, Nat.testBit_land, Bool.or_eq_true, Bool.and_eq_true]
+    rcases List.mem_cons.mp hu with huu | hut
+    · subst a
+      rcases List.mem_cons.mp hw with hww | hwt
+      · exact (huw (congrArg W.tt hww.symm)).elim
+      · exact Or.inr ⟨qu, kwCovers_any hwt qw⟩
+    · rcases List.mem_cons.mp hw with hww | hwt
+      · subst a; exact Or.inr ⟨qw, kwCovers_any hut qu⟩
+      · exact Or.inl (ih hut hwt)
+
+theorem kwPrivate_owner {M t : ℕ} {ps ns : List ℕ} {lanes : List (ℕ × ℕ)}
+    {ws : List W} {w : W} (l : KWLabel t (ws.map W.tt).toFinset)
+    (hf : ∀ v ∈ ws, WWF M (kwPairs ps ns) lanes v) (hw : w ∈ ws)
+    (hp : ∀ p ∈ ps, t.testBit p = true) (hn : ∀ n ∈ ns, t.testBit n = false)
+    {i j : ℕ} (hi : i < ps.length) (hj : j < ns.length)
+    (h : (kwPrivate (kwCovers ws).2 w).testBit (i*ns.length+j) = true) :
+    l.own ps[i] ns[j] = w.tt := by
+  let r := i*ns.length+j
+  have hs : w.s0.testBit r = true ∧ (kwCovers ws).2.testBit r = false := by
+    change (kwPrivate (kwCovers ws).2 w).testBit r = true at h
+    simpa [kwPrivate, Nat.testBit_xor, Nat.testBit_land] using h
+  by_contra hne
+  obtain ⟨v,hv,he⟩ := List.mem_map.mp (List.mem_toFinset.mp (l.mem ps[i] ns[j]))
+  obtain ⟨hvp,hvn⟩ := l.separates ps[i] ns[j] (hp _ (List.getElem_mem hi)) (hn _ (List.getElem_mem hj))
+  have vv : v.s0.testBit r = true := by
+    change v.s0.testBit (i*ns.length+j) = true
+    rw [WWF_testBit_s0 (hf v hv), dite_eq_left (kwPairs_index_lt hi hj), kwPairs_get hi hj, he]
+    simp [hvp,hvn]
+  have hbad := kwCovers_twice hv hw (he ▸ hne) vv hs.1
+  simp [hs.2] at hbad
+
+theorem kwPacked_sound {M t : ℕ} {ps ns : List ℕ} {lanes : List (ℕ × ℕ)}
+    {ws : List W} (l : KWLabel t (ws.map W.tt).toFinset)
+    (hf : ∀ v ∈ ws, WWF M (kwPairs ps ns) lanes v)
+    (hp : ∀ p ∈ ps, t.testBit p = true) (hn : ∀ n ∈ ns, t.testBit n = false) :
+    kwPacked ps.length ns.length (kwRowStarts ns.length ps.length) ws = true := by
+  let d := ns.length; let n := ps.length; let rows := kwRowStarts d n
+  let dup := (kwCovers ws).2
+  change kwPackedOK (ws.map (kwPackedRect n d rows dup)) = true
+  suffices hh : ∀ vs : List W, (∀ v ∈ vs, v ∈ ws) →
+      kwPackedOK (vs.map (kwPackedRect n d rows dup)) = true from hh _ (fun _ h => h)
+  intro vs
+  induction vs with
+  | nil => intro _; rfl
+  | cons a vs ih =>
+    intro hvs
+    have ha := hvs _ List.mem_cons_self
+    have htail : ∀ v ∈ vs, v ∈ ws := fun _ h => hvs _ (List.mem_cons_of_mem _ h)
+    change (_ && kwPackedOK (vs.map (kwPackedRect n d rows dup))) = true
+    rw [Bool.and_eq_true]
+    refine ⟨List.all_eq_true.mpr ?_, ih htail⟩
+    intro el hel
+    obtain ⟨b,hb,rfl⟩ := List.mem_map.mp hel
+    have hb' := htail _ hb
+    change ((a.tt == b.tt || kwRowBits rows d (kwPrivate dup a) &&& kwRowBits rows d (kwPrivate dup b) == 0) ||
+       kwColBits n d (kwPrivate dup a) &&& kwColBits n d (kwPrivate dup b) == 0) = true
+    simp only [Bool.or_eq_true,beq_iff_eq]
+    by_contra hbad
+    push Not at hbad
+    obtain ⟨⟨hne,hr⟩,hc⟩ := hbad
+    obtain ⟨i,hi,⟨ja,hja,ba1⟩,⟨jb,hjb,bb1⟩⟩ := kwRows_overlap hr
+    obtain ⟨j,hj,⟨ia,hia,ba2⟩,⟨ib,hib,bb2⟩⟩ := kwCols_overlap hc
+    have own {v : W} (hv : v ∈ ws) {i j : ℕ} (hi : i < n) (hj : j < d)
+        (hpv : (kwPrivate dup v).testBit (i*d+j) = true) :
+        l.own ps[i] ns[j] = v.tt := kwPrivate_owner l hf hv hp hn hi hj hpv
+    have ma := own ha hi hja ba1
+    have mb := own hb' hi hjb bb1
+    have na := own ha hia hj ba2
+    have nb := own hb' hib hj bb2
+    have la := (l.rect _ _ _ _ (ma.trans na.symm)).trans ma
+    have lb := (l.rect _ _ _ _ (mb.trans nb.symm)).trans mb
+    exact hne (la.symm.trans lb)
+
+theorem kwPacked_mkPairs {M t : ℕ} {cells : List ℕ} {lanes : List (ℕ × ℕ)} {ws : List W}
+    (l : KWLabel t (ws.map W.tt).toFinset)
+    (hf : ∀ v ∈ ws, WWF M (mkPairs M t cells) lanes v) :
+    kwPacked (kwPos M t cells).length (kwNeg M t cells).length
+      (kwRowStarts (kwNeg M t cells).length (kwPos M t cells).length) ws = true := by
+  apply kwPacked_sound (M := M) (ps := kwPos M t cells) (ns := kwNeg M t cells) l hf
+  · intro p h; exact (by simpa only [kwPos, List.mem_filter, Bool.and_eq_true] using h : p ∈ cells ∧ M.testBit p = true ∧ t.testBit p = true).2.2
+  · intro n h; exact (by simpa only [kwNeg, List.mem_filter, Bool.and_eq_true, Bool.not_eq_true'] using h : n ∈ cells ∧ M.testBit n = true ∧ t.testBit n = false).2.2
+
 theorem noptF_complete {M target : ℕ} {avM_fn : ℕ → Finset ℕ} {pairs : List (ℕ × ℕ)} {lanes : List (ℕ × ℕ)}
     (ht0 : target ≠ 0) (ht1 : target ≠ M)
     (hp : ∀ pq ∈ pairs, M.testBit pq.1 = true ∧ target.testBit pq.1 = true ∧
                         M.testBit pq.2 = true ∧ target.testBit pq.2 = false)
+    (hpLayout : pairs = mkPairs M target (List.range 25))
     (hL_ok : ∀ p ∈ lanes, p.1 &&& M = p.1 ∧ target &&& p.1 ≠ 0 ∧ target &&& p.1 ≠ p.1 ∧
       1 ≤ p.2 ∧ ¬ build (bopM p.1) (uopM p.1) (target &&& p.1) (p.2 - 1) (avM_fn p.1)) :
     ∀ (k ls pz : ℕ) (zs : List ℕ) (ws : List W),
@@ -3630,16 +4012,27 @@ theorem noptF_complete {M target : ℕ} {avM_fn : ℕ → Finset ℕ} {pairs : L
         exact reach2W_complete hnd (fun w hw => (hwf w hw).sub) ht0 ht1 (livePor_to_trace hpor) hle
       | succ k =>
         intro ls pz zs ws hnd hwf hinv hpor hle
-        change stepF M target (2 ^ pairs.length - 1) (packedGuard lanes.length) (k + 2)
-          (noptF M target (M ^^^ target) (2 ^ pairs.length - 1) (packedGuard lanes.length) (k + 2)) ls pz ws = true
-        have hst := stepF_eq M target (2 ^ pairs.length - 1) (packedGuard lanes.length) (k + 2)
-          (noptF M target (M ^^^ target) (2 ^ pairs.length - 1) (packedGuard lanes.length) (k + 2)) ⟨ls, pz, ws⟩
-        rw [hst, Bool.or_eq_true]
-        by_cases hg : ws.map W.tt = [target]
-        · left; simp [isGoalW_eq, hg]
-        · right; rw [List.any_eq_true]
-          obtain ⟨c, hc, zs', hle', hnc, hwfc, hinvc, hporc⟩ := step_kidsL hp hL_ok hnd hwf hinv hpor hle hg
-          exact ⟨c, hc, ih c.ls c.pz zs' c.ws hnc hwfc hinvc hporc hle'⟩
+        change (kwGuard M target (k + 3) ws && stepF M target (2 ^ pairs.length - 1) (packedGuard lanes.length) (k + 2)
+          (noptF M target (M ^^^ target) (2 ^ pairs.length - 1) (packedGuard lanes.length) (k + 2)) ls pz ws) = true
+        rw [Bool.and_eq_true]
+        constructor
+        · unfold kwGuard
+          split_ifs with hsz
+          · have hc := liveTrace_card (livePor_to_trace hpor)
+            have hcard : (ws.map W.tt).toFinset.card = ws.length := by rw [List.toFinset_card_of_nodup hnd, List.length_map]
+            rw [hcard] at hc
+            rw [lenW_eq, Nat.beq_eq] at hsz
+            obtain ⟨hl⟩ := kw_of_tight (livePor_to_trace hpor) (by omega)
+            exact kwPacked_mkPairs hl (hpLayout ▸ hwf)
+          · rfl
+        · have hst := stepF_eq M target (2 ^ pairs.length - 1) (packedGuard lanes.length) (k + 2)
+            (noptF M target (M ^^^ target) (2 ^ pairs.length - 1) (packedGuard lanes.length) (k + 2)) ⟨ls, pz, ws⟩
+          rw [hst, Bool.or_eq_true]
+          by_cases hg : ws.map W.tt = [target]
+          · left; simp [isGoalW_eq, hg]
+          · right; rw [List.any_eq_true]
+            obtain ⟨c, hc, zs', hle', hnc, hwfc, hinvc, hporc⟩ := step_kidsL hp hL_ok hnd hwf hinv hpor hle hg
+            exact ⟨c, hc, ih c.ls c.pz zs' c.ws hnc hwfc hinvc hporc hle'⟩
 
 def packFlatA (tt : ℕ) : List (ℕ × ℕ) → ℕ
   | [] => 0
@@ -4390,7 +4783,7 @@ theorem prove_rootFree {M target ngoal m60 guard binit K : ℕ} {lanes : List (�
     exact List.mem_toFinset.mp hrS
   have hl_root : l ∈ inpw.sublists.filter (fun l => reqIn M req l && okRoot m60 guard binit K l) :=
     List.mem_filter.mpr ⟨hl_sub, by simp [hreq_l, hok]⟩
-  have h1 := noptF_complete (avM_fn := fun M' => avMA M' A) ht0 ht1 hpairs hL_props K 0
+  have h1 := noptF_complete (avM_fn := fun M' => avMA M' A) ht0 ht1 hpairs rfl hL_props K 0
     (binit - sumC l) zs l hl_nd hwf_l hinv_l hpor' hzs_le
   rw [← hngoal, ← hm60, ← hguard] at h1
   have h2 := List.all_eq_true.mp hRoots ⟨0, Nat.sub binit (sumC l), l⟩ (List.mem_map.mpr ⟨l, hl_root, rfl⟩)
@@ -4649,8 +5042,31 @@ theorem proveMask {m k : Nat} (t mask g b : Nat) (ls : List (Nat × Nat))
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
+lemma ub_198_2 : SubRefute 198 2 :=
+  proveMask 130 15 0 0 [] ball_nil (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma ub_231_3 : SubRefute 231 3 :=
   proveMask 131 511 0 0 [] ball_nil (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma ub_363_1 : SubRefute 363 1 :=
+  proveMask 3 255 0 0 [] ball_nil (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma ub_462_2 : SubRefute 462 2 :=
+  proveMask 130 255 0 0 [] ball_nil (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma ub_495_3 : SubRefute 495 3 :=
+  proveMask 131 32767 0 0 [] ball_nil (by decide +kernel)
+
+lemma ub_5285_3 : SubRefute 5285 3 :=
+  moveMask 18066 18065 true ub_231_3 (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4661,6 +5077,19 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma ub_7399_5 : SubRefute 7399 5 :=
   proveMask 6275 1048575 0 0 [] ball_nil (by decide +kernel)
+
+lemma ub_10570_1 : SubRefute 10570 1 :=
+  moveMask 18137 18128 true ub_363_1 (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma ub_11627_3 : SubRefute 11627 3 :=
+  proveMask 2051 262143 0 0 [] ball_nil (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma ub_13741_3 : SubRefute 13741 3 :=
+  proveMask 4225 262143 0 0 [] ball_nil (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4675,6 +5104,12 @@ lemma ub_24140823_6 : SubRefute 24140823 6 :=
 lemma ub_15855_6 : SubRefute 15855 6 :=
   moveMask 18586 18570 false ub_24140823_6 (by decide +kernel)
 
+lemma ub_20083_3 : SubRefute 20083 3 :=
+  moveMask 18056 18568 false ub_11627_3 (by decide +kernel)
+
+lemma ub_23254_4 : SubRefute 23254 4 :=
+  moveMask 18056 18568 false ub_14798_4 (by decide +kernel)
+
 lemma ub_24311_6 : SubRefute 24311 6 :=
   moveMask 18586 18058 false ub_24140823_6 (by decide +kernel)
 
@@ -4683,14 +5118,6 @@ set_option maxHeartbeats 0 in
 lemma ub_32767_6 : SubRefute 32767 6 :=
   proveMask 6275 1125899906842623 0 0 [] ball_nil (by decide +kernel)
 
-lemma ub_196806_3 : SubRefute 196806 3 :=
-  moveMask 18120 18056 false ub_6342_3 (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_236768_2 : SubRefute 236768 2 :=
-  proveMask 235648 262143 0 0 [] ball_nil (by decide +kernel)
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma ub_236775_6 : SubRefute 236775 6 :=
@@ -4698,34 +5125,8 @@ lemma ub_236775_6 : SubRefute 236775 6 :=
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ub_372064_3 : SubRefute 372064 3 :=
-  proveMask 100352 262143 0 0 [] ball_nil (by decide +kernel)
-
-lemma ub_439309_4 : SubRefute 439309 4 :=
-  moveMask 18128 18057 false ub_14798_4 (by decide +kernel)
-
-lemma ub_459214_4 : SubRefute 459214 4 :=
-  moveMask 18120 18056 false ub_14798_4 (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_473536_2 : SubRefute 473536 2 :=
-  proveMask 202880 1048575 0 0 [] ball_nil (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_492000_2 : SubRefute 492000 2 :=
-  proveMask 229504 65535 0 0 [] ball_nil (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma ub_492015_5 : SubRefute 492015 5 :=
   proveMask 229507 68719476735 0 0 [] ball_nil (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_506880_2 : SubRefute 506880 2 :=
-  proveMask 235520 32767 0 0 [] ball_nil (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4740,6 +5141,23 @@ lemma ub_24894487_7 : SubRefute 24894487 7 :=
 lemma ub_507375_7 : SubRefute 507375 7 :=
   moveMask 18082 18570 false ub_24894487_7 (by decide +kernel)
 
+lemma ub_642656_3 : SubRefute 642656 3 :=
+  moveMask 18059 18568 false ub_11627_3 (by decide +kernel)
+
+lemma ub_688821_4 : SubRefute 688821 4 :=
+  moveMask 18120 18569 false ub_14798_4 (by decide +kernel)
+
+lemma ub_709653_4 : SubRefute 709653 4 :=
+  moveMask 18128 18569 false ub_14798_4 (by decide +kernel)
+
+lemma ub_721622_4 : SubRefute 721622 4 :=
+  moveMask 18120 18568 false ub_14798_4 (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma ub_754400_2 : SubRefute 754400 2 :=
+  proveMask 229504 65535 0 0 [] ball_nil (by decide +kernel)
+
 lemma ub_754423_5 : SubRefute 754423 5 :=
   moveMask 18056 18568 false ub_492015_5 (by decide +kernel)
 
@@ -4751,56 +5169,40 @@ lemma ub_777975_7 : SubRefute 777975 7 :=
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ub_1016831_5 : SubRefute 1016831 5 :=
-  proveMask 229507 18014398509481983 0 0 [] ball_nil (by decide +kernel)
+lemma ub_1047583_5 : SubRefute 1047583 5 :=
+  proveMask 235523 72057594037927935 0 0 [] ball_nil (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma ub_1048544_4 : SubRefute 1048544 4 :=
   proveMask 235648 18014398509481983 0 0 [] ball_nil (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_1048575_7 : SubRefute 1048575 7 :=
-  proveMask 235651 (2^96 - 1) 0 0 [] ball_nil (by decide +kernel)
-
-lemma ub_3148803_3 : SubRefute 3148803 3 :=
-  moveMask 18708 18066 false ub_6342_3 (by decide +kernel)
-
 lemma ub_3247104_3 : SubRefute 3247104 3 :=
   moveMask 18644 18066 false ub_6342_3 (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_3247107_3 : SubRefute 3247107 3 :=
-  proveMask 1148931 4095 0 0 [] ball_nil (by decide +kernel)
-
-lemma ub_5248005_3 : SubRefute 5248005 3 :=
-  moveMask 18064 18592 true ub_231_3 (by decide +kernel)
+lemma ub_5243045_3 : SubRefute 5243045 3 :=
+  moveMask 18064 18720 true ub_231_3 (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma ub_5248165_4 : SubRefute 5248165 4 :=
   proveMask 1052801 65535 0 0 [] ball_nil (by decide +kernel)
 
+lemma ub_5411840_3 : SubRefute 5411840 3 :=
+  moveMask 18644 18057 false ub_6342_3 (by decide +kernel)
+
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ub_5411845_4 : SubRefute 5411845 4 :=
-  proveMask 1216513 32767 0 0 [] ball_nil (by decide +kernel)
-
 lemma ub_5412000_4 : SubRefute 5412000 4 :=
-  moveMask 18185 18058 false ub_5411845_4 (by decide +kernel)
+  proveMask 1216640 32767 0 0 [] ball_nil (by decide +kernel)
+
+lemma ub_6291654_2 : SubRefute 6291654 2 :=
+  moveMask 18065 18578 true ub_462_2 (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma ub_6297798_3 : SubRefute 6297798 3 :=
   proveMask 6274 65535 0 0 [] ball_nil (by decide +kernel)
-
-lemma ub_6488262_3 : SubRefute 6488262 3 :=
-  moveMask 18120 18056 false ub_6297798_3 (by decide +kernel)
-
-lemma ub_6494400_2 : SubRefute 6494400 2 :=
-  moveMask 18136 18641 true ub_506880_2 (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4823,6 +5225,11 @@ lemma ub_7347431_7 : SubRefute 7347431 7 :=
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
+lemma ub_7569632_3 : SubRefute 7569632 3 :=
+  proveMask 1278080 1048575 0 0 [] ball_nil (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma ub_7569639_6 : SubRefute 7569639 6 :=
   proveMask 1278083 34359738367 0 0 [] ball_nil (by decide +kernel)
 
@@ -4842,6 +5249,12 @@ set_option maxHeartbeats 0 in
 lemma ub_7576807_8 : SubRefute 7576807 8 :=
   proveMask 1284227 18014398509481983 8521760 8525921 [(7576800,7),(7576583,7),(7569639,7),(7347431,8)] (bc ub_7576800_6 (bc ub_7576583_6 (bc ub_7569639_6 (bc ub_7347431_7 ball_nil)))) (by decide +kernel)
 
+lemma ub_10485770_2 : SubRefute 10485770 2 :=
+  moveMask 18720 18120 false ub_198_2 (by decide +kernel)
+
+lemma ub_10486090_2 : SubRefute 10486090 2 :=
+  moveMask 18137 18706 true ub_462_2 (by decide +kernel)
+
 lemma ub_10496010_3 : SubRefute 10496010 3 :=
   moveMask 18137 18704 true ub_231_3 (by decide +kernel)
 
@@ -4853,9 +5266,6 @@ lemma ub_11534347_3 : SubRefute 11534347 3 :=
 
 lemma ub_11534699_4 : SubRefute 11534699 4 :=
   moveMask 18137 18706 true ub_14798_4 (by decide +kernel)
-
-lemma ub_11545600_3 : SubRefute 11545600 3 :=
-  moveMask 18708 18136 false ub_231_3 (by decide +kernel)
 
 lemma ub_11545611_5 : SubRefute 11545611 5 :=
   moveMask 18708 18139 false ub_7399_5 (by decide +kernel)
@@ -4875,18 +5285,8 @@ lemma ub_11895147_5 : SubRefute 11895147 5 :=
 lemma ub_11906048_5 : SubRefute 11906048 5 :=
   moveMask 18644 18139 false ub_7399_5 (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_11906059_5 : SubRefute 11906059 5 :=
-  proveMask 9537539 34359738367 0 0 [] ball_nil (by decide +kernel)
-
 lemma ub_11906400_6 : SubRefute 11906400 6 :=
   moveMask 18576 18588 true ub_24140823_6 (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_11906411_6 : SubRefute 11906411 6 :=
-  proveMask 9537539 72057594037927935 0 0 [] ball_nil (by decide +kernel)
 
 lemma ub_12595584_3 : SubRefute 12595584 3 :=
   moveMask 18074 18705 true ub_231_3 (by decide +kernel)
@@ -4899,9 +5299,6 @@ lemma ub_13631904_3 : SubRefute 13631904 3 :=
 
 lemma ub_13631917_5 : SubRefute 13631917 5 :=
   moveMask 18060 18072 false ub_7340263_5 (by decide +kernel)
-
-lemma ub_13644800_3 : SubRefute 13644800 3 :=
-  moveMask 18708 18072 false ub_231_3 (by decide +kernel)
 
 lemma ub_13644813_5 : SubRefute 13644813 5 :=
   moveMask 18068 18072 false ub_7340263_5 (by decide +kernel)
@@ -4935,13 +5332,13 @@ set_option maxHeartbeats 0 in
 lemma ub_14071213_7 : SubRefute 14071213 7 :=
   proveMask 9605249 72057594037927935 0 0 [] ball_nil (by decide +kernel)
 
+lemma ub_14680078_2 : SubRefute 14680078 2 :=
+  moveMask 18720 18120 false ub_462_2 (by decide +kernel)
+
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma ub_14680526_4 : SubRefute 14680526 4 :=
   proveMask 8388738 262143 0 0 [] ball_nil (by decide +kernel)
-
-lemma ub_14694400_3 : SubRefute 14694400 3 :=
-  moveMask 18594 18129 false ub_231_3 (by decide +kernel)
 
 lemma ub_14694414_5 : SubRefute 14694414 5 :=
   moveMask 18210 18129 false ub_7340263_5 (by decide +kernel)
@@ -4954,9 +5351,6 @@ set_option maxHeartbeats 0 in
 lemma ub_14694862_6 : SubRefute 14694862 6 :=
   proveMask 8394882 34359738367 0 0 [] ball_nil (by decide +kernel)
 
-lemma ub_15138816_3 : SubRefute 15138816 3 :=
-  moveMask 18659 18129 false ub_231_3 (by decide +kernel)
-
 lemma ub_15138830_5 : SubRefute 15138830 5 :=
   moveMask 18723 18129 false ub_7340263_5 (by decide +kernel)
 
@@ -4968,8 +5362,8 @@ lemma ub_15139278_6 : SubRefute 15139278 6 :=
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ub_15153166_5 : SubRefute 15153166 5 :=
-  proveMask 8591362 68719476735 0 0 [] ball_nil (by decide +kernel)
+lemma ub_15153600_5 : SubRefute 15153600 5 :=
+  proveMask 8591488 68719476735 0 0 [] ball_nil (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4997,7 +5391,7 @@ lemma ub_15744495_8 : SubRefute 15744495 8 :=
   proveMask 9443459 9223372036854775807 2233928386592 2303738648609 [(15744480,7),(15744015,8),(15729135,7),(15855,7),(14694862,7),(13645229,7),(11545963,7)] (bc ub_15744480_6 (bc ub_15744015_7 (bc ub_15729135_6 (bc ub_15855_6 (bc ub_14694862_6 (bc ub_13645229_6 (bc ub_11545963_6 ball_nil))))))) (by decide +kernel)
 
 lemma ub_16220160_4 : SubRefute 16220160 4 :=
-  moveMask 18657 18203 true ub_5411845_4 (by decide +kernel)
+  moveMask 18572 18660 true ub_5412000_4 (by decide +kernel)
 
 lemma ub_16220175_6 : SubRefute 16220175 6 :=
   moveMask 18201 18203 true ub_7569639_6 (by decide +kernel)
@@ -5025,16 +5419,63 @@ set_option maxHeartbeats 0 in
 lemma ub_16236000_8 : SubRefute 16236000 8 :=
   proveMask 9672832 0xffffffffffffffff 0 0 [] ball_nil (by decide +kernel)
 
-lemma ub_22708896_4 : SubRefute 22708896 4 :=
-  moveMask 18657 18577 false ub_14798_4 (by decide +kernel)
+lemma ub_19923571_3 : SubRefute 19923571 3 :=
+  moveMask 18696 18569 false ub_11627_3 (by decide +kernel)
+
+lemma ub_19942419_4 : SubRefute 19942419 4 :=
+  moveMask 18594 18570 false ub_14798_4 (by decide +kernel)
+
+lemma ub_20546144_3 : SubRefute 20546144 3 :=
+  moveMask 18187 18569 false ub_11627_3 (by decide +kernel)
+
+lemma ub_20564992_4 : SubRefute 20564992 4 :=
+  moveMask 18146 18570 false ub_14798_4 (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ub_24118007_5 : SubRefute 24118007 5 :=
-  proveMask 1048707 4294967295 0 0 [] ball_nil (by decide +kernel)
+lemma ub_20565600_4 : SubRefute 20565600 4 :=
+  proveMask 1148928 4294967295 0 0 [] ball_nil (by decide +kernel)
 
+lemma ub_22708896_4 : SubRefute 22708896 4 :=
+  moveMask 18657 18577 false ub_14798_4 (by decide +kernel)
+
+lemma ub_22729728_4 : SubRefute 22729728 4 :=
+  moveMask 18146 18577 false ub_14798_4 (by decide +kernel)
+
+lemma ub_23789590_3 : SubRefute 23789590 3 :=
+  moveMask 18659 18570 false ub_11627_3 (by decide +kernel)
+
+lemma ub_23790272_3 : SubRefute 23790272 3 :=
+  moveMask 18211 18577 false ub_11627_3 (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma ub_24117984_2 : SubRefute 24117984 2 :=
+  proveMask 1048704 4095 0 0 [] ball_nil (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma ub_24141536_5 : SubRefute 24141536 5 :=
-  moveMask 18082 18058 false ub_24118007_5 (by decide +kernel)
+  proveMask 1054848 4294967295 0 0 [] ball_nil (by decide +kernel)
+
+lemma ub_24870912_2 : SubRefute 24870912 2 :=
+  moveMask 18208 18065 false ub_754400_2 (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma ub_24871648_5 : SubRefute 24871648 5 :=
+  proveMask 1278080 34359738367 0 0 [] ball_nil (by decide +kernel)
+
+lemma ub_24894464_5 : SubRefute 24894464 5 :=
+  moveMask 18082 18577 false ub_492015_5 (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma ub_24871671_7 : SubRefute 24871671 7 :=
+  proveMask 1278083 9223372036854775807 0 0 [] ball_nil (by decide +kernel)
+
+lemma ub_24895200_7 : SubRefute 24895200 7 :=
+  moveMask 18082 18058 false ub_24871671_7 (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -5043,103 +5484,36 @@ lemma ub_24141559_7 : SubRefute 24141559 7 :=
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ub_24871648_5 : SubRefute 24871648 5 :=
-  proveMask 1278080 34359738367 0 0 [] ball_nil (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_24871671_7 : SubRefute 24871671 7 :=
-  proveMask 1278083 9223372036854775807 0 0 [] ball_nil (by decide +kernel)
-
-lemma ub_24894464_5 : SubRefute 24894464 5 :=
-  moveMask 18082 18577 false ub_492015_5 (by decide +kernel)
-
-lemma ub_24895200_7 : SubRefute 24895200 7 :=
-  moveMask 18082 18058 false ub_24871671_7 (by decide +kernel)
-
-lemma ub_721622_4 : SubRefute 721622 4 :=
-  moveMask 18120 18568 false ub_14798_4 (by decide +kernel)
-
-lemma ub_709653_4 : SubRefute 709653 4 :=
-  moveMask 18128 18569 false ub_14798_4 (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma ub_24895223_9 : SubRefute 24895223 9 :=
-  proveMask 1284227 (2^99 - 1) 142971416741920 160839571478624 [(7576807,9),(7347431,8),(777975,8),(24871671,8),(24894487,8),(24895200,8),(721622,5),(709653,5)] (bc ub_7576807_8 (bc ub_7347431_7 (bc ub_777975_7 (bc ub_24871671_7 (bc ub_24894487_7 (bc ub_24895200_7 (bc ub_721622_4 (bc ub_709653_4 ball_nil)))))))) (by decide +kernel)
+  proveMask 1284227 (2^99 - 1) 34905131040 34922174561 [(24895200,8),(24894487,8),(24871671,8),(24141559,8),(777975,8),(7576807,9)] (bc ub_24895200_7 (bc ub_24894487_7 (bc ub_24871671_7 (bc ub_24141559_7 (bc ub_777975_7 (bc ub_7576807_8 ball_nil)))))) (by decide +kernel)
 
 lemma ub_28339227_6 : SubRefute 28339227 6 :=
   moveMask 18184 18121 false ub_24140823_6 (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_28340091_6 : SubRefute 28340091 6 :=
-  proveMask 9439235 36028797018963967 0 0 [] ball_nil (by decide +kernel)
 
 lemma ub_29223936_6 : SubRefute 29223936 6 :=
   moveMask 18203 18121 false ub_24140823_6 (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ub_29223963_6 : SubRefute 29223963 6 :=
-  proveMask 9537539 9223372036854775807 0 0 [] ball_nil (by decide +kernel)
-
 lemma ub_29224800_6 : SubRefute 29224800 6 :=
-  moveMask 18059 18056 false ub_28340091_6 (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_29224827_7 : SubRefute 29224827 7 :=
-  proveMask 9537539 (2^91 - 1) 32 32 [(28340091,7)] (bc ub_28340091_6 ball_nil) (by decide +kernel)
-
-lemma ub_30409661_5 : SubRefute 30409661 5 :=
-  moveMask 18060 18072 false ub_24118007_5 (by decide +kernel)
-
-lemma ub_30438429_5 : SubRefute 30438429 5 :=
-  moveMask 18068 18072 false ub_24118007_5 (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_30439357_6 : SubRefute 30439357 6 :=
-  proveMask 9441409 36028797018963967 0 0 [] ball_nil (by decide +kernel)
+  proveMask 9537536 36028797018963967 0 0 [] ball_nil (by decide +kernel)
 
 lemma ub_31359904_6 : SubRefute 31359904 6 :=
   moveMask 18715 18130 false ub_24140823_6 (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_31359933_6 : SubRefute 31359933 6 :=
-  proveMask 9601153 1152921504606846975 0 0 [] ball_nil (by decide +kernel)
-
 lemma ub_31388672_6 : SubRefute 31388672 6 :=
   moveMask 18203 18130 false ub_24140823_6 (by decide +kernel)
-
-lemma ub_31388701_6 : SubRefute 31388701 6 :=
-  moveMask 18064 18056 false ub_31359933_6 (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma ub_31389600_6 : SubRefute 31389600 6 :=
   proveMask 9605248 1152921504606846975 0 0 [] ball_nil (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_31389629_7 : SubRefute 31389629 7 :=
-  proveMask 9605249 (2^91 - 1) 0 0 [] ball_nil (by decide +kernel)
-
 lemma ub_31488960_5 : SubRefute 31488960 5 :=
-  moveMask 18082 18122 false ub_24118007_5 (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_31488990_6 : SubRefute 31488990 6 :=
-  proveMask 8394882 36028797018963967 0 0 [] ball_nil (by decide +kernel)
+  moveMask 18056 18059 false ub_24141536_5 (by decide +kernel)
 
 lemma ub_32441280_5 : SubRefute 32441280 5 :=
-  moveMask 18147 18122 false ub_24118007_5 (by decide +kernel)
-
-lemma ub_32441310_6 : SubRefute 32441310 6 :=
-  moveMask 18120 18056 false ub_31488990_6 (by decide +kernel)
+  moveMask 18120 18059 false ub_24141536_5 (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -5151,33 +5525,8 @@ lemma ub_32472000_6 : SubRefute 32472000 6 :=
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ub_32472030_7 : SubRefute 32472030 7 :=
-  proveMask 8591490 (2^91 - 1) 0 0 [] ball_nil (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_32506879_6 : SubRefute 32506879 6 :=
-  proveMask 9437315 1125899906842623 0 0 [] ball_nil (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_32537631_7 : SubRefute 32537631 7 :=
-  proveMask 9443331 18014398509481983 0 0 [] ball_nil (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma ub_32538592_6 : SubRefute 32538592 6 :=
   proveMask 9443456 1125899906842623 0 0 [] ball_nil (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_32538623_8 : SubRefute 32538623 8 :=
-  proveMask 9443459 (2^91 - 1) 32 31 [(15744495,9)] (bc ub_15744495_8 ball_nil) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma ub_33521695_6 : SubRefute 33521695 6 :=
-  proveMask 9666563 72057594037927935 0 0 [] ball_nil (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -5186,23 +5535,23 @@ lemma ub_33522656_7 : SubRefute 33522656 7 :=
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ub_33522687_8 : SubRefute 33522687 8 :=
-  proveMask 9666691 (2^96 - 1) 32 32 [(33522656,8)] (bc ub_33522656_7 ball_nil) (by decide +kernel)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 lemma ub_33553408_7 : SubRefute 33553408 7 :=
   proveMask 9672704 72057594037927935 2080 2080 [(31388672,7),(16235520,7)] (bc ub_31388672_6 (bc ub_16235520_6 ball_nil)) (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ub_33553439_9 : SubRefute 33553439 9 :=
-  proveMask 9672707 (2^99 - 1) 34905131040 39234185376 [(16235535,9),(24140823,7),(28339227,7),(16220175,7),(31388672,7),(709653,5)] (bc ub_16235535_8 (bc ub_24140823_6 (bc ub_28339227_6 (bc ub_16220175_6 (bc ub_31388672_6 (bc ub_709653_4 ball_nil)))))) (by decide +kernel)
+lemma ub_33521695_6 : SubRefute 33521695 6 :=
+  proveMask 9666563 72057594037927935 0 0 [] ball_nil (by decide +kernel)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma ub_33554400_8 : SubRefute 33554400 8 :=
-  proveMask 9672832 (2^96 - 1) 32 31 [(16236000,9)] (bc ub_16236000_8 ball_nil) (by decide +kernel)
+lemma ub_32537631_7 : SubRefute 32537631 7 :=
+  proveMask 9443331 18014398509481983 0 0 [] ball_nil (by decide +kernel)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma ub_33553439_9 : SubRefute 33553439 9 :=
+  proveMask 9672707 (2^99 - 1) 34905131040 34922436769 [(33553408,8),(33521695,7),(32537631,8),(32471070,7),(24894487,8),(16235535,9)] (bc ub_33553408_7 (bc ub_33521695_6 (bc ub_32537631_7 (bc ub_32471070_6 (bc ub_24894487_7 (bc ub_16235535_8 ball_nil)))))) (by decide +kernel)
 
 
 abbrev X (m a k : ℕ) := SubRefuteFrom m (inpA a) k
@@ -5216,6 +5565,17 @@ theorem ss {m a a' k ls} (h : X m a' k) (hx : avMA m (inpA a) ⊆ avMA m (inpA a
 theorem xx {m a k ls} (h : D a ls) (v : evalCase m k ls (inpA a) [] = true) : X m a k :=
   subRefuteFrom_of_rootFree (solveCase h v)
 theorem zz {m a k q ls} (h : D a ls) (v : evalCase m k ls (inpA a) q = true) : E m a k q := solveCase h v
+
+
+theorem moveCond {m m' a a' k k' : ℕ} (r c : ℕ) (tr : Bool) (h : X m' a' k')
+    (ok : let xs := gridSwap r c tr
+      permGateWord xs m = m' ∧ permGateWord xs (TARGET_FULL &&& m) = TARGET_FULL &&& m' ∧
+      (avMA m (inpA a)).image (permGateWord xs) ⊆ avMA m' (inpA a') ∧ k ≤ k') : X m a k := by
+  obtain ⟨hm, ht, ha, hk⟩ := ok
+  intro hb
+  have t := permGateWord_build (gridSwap r c tr) m (TARGET_FULL &&& m) k (avMA m (inpA a)) hb
+  rw [hm, ht] at t
+  exact h (build_mono (build_subset t ha) hk)
 
 def rootsFor (M K : ℕ) (lanes : List (ℕ × ℕ)) (A req : List ℕ) : List St :=
   let target := TARGET_FULL &&& M
@@ -5243,3139 +5603,2010 @@ theorem fdone {m k a : ℕ} {qs : List ℕ} {ln : List (ℕ × ℕ)}
 theorem flink {m ln k} (L : List St) (s n : ℕ)
     (hi : fl m ln k ((L.drop s).take n)) (ht : fl m ln k (L.drop (s+n))) : fl m ln k (L.drop s) :=
   all_next L (ft m ln k) s n hi ht
-abbrev qy8 : List (ℕ × ℕ) := [(15744015,8),(7576583,8),(14070797,7),(16220175,7),(16235520,7),(506895,7),(7347207,7),(11906059,7),(11545611,6),(11906048,6),(13644813,6),(14070784,6),(14694414,6),(15138830,6),(15153166,6),(15375,6),(236551,6),(439309,6),(7576576,6),(5411845,5)]
-abbrev vy8 := fl 16235535 qy8
-abbrev uy8 := fk 16235535 qy8
-abbrev sw0 : W := ⟨15,16383,217874930004443523,15996,217874930004459132,((appendWord 1048576 4399120252929) * 2^24),0,((appendWord 1048576 4399120252929) * 2^24)⟩
-abbrev sw1 : W := ⟨15360,268419072,871499720017774092,243056640,871499720235468300,(1152921504606846977 * 2^18),0,(1152921504606846977 * 2^18)⟩
-abbrev sw2 : W := ⟨491520,562949684985856,1161999626690365456,492026890027008,1162420730785433616,(appendWord 67109120 1153203048303034369),0,(appendWord 67109120 1153203048303034369)⟩
-abbrev sw3 : W := ⟨2164738,4363688869760,2323999253380730912,3264176713600,2324001418045288352,maskWord6,0,maskWord6⟩
-abbrev sw4 : W := ⟨4329476,558552173248512,4720623483429609665,272679013711872,4720610289283784897,18300271532703744,0,18300271532703744⟩
-abbrev sw5 : W := ⟨8658952,9151314442816847872,1888249393371843866,7277816997830721536,7292568946216439066,(appendWord 1143496387854336 68719476800),0,(appendWord 1143496387854336 68719476800)⟩
-abbrev sx0 : St := ⟨0,(appendWord 38870633168806534 1756832701278984224),[sw0,sw1,sw2,sw3,sw4,sw5]⟩
-abbrev sw6 : W := ⟨15728640,9222809086901354496,6971997760142192736,2251236863731826688,2251662400704491616,((appendWord 260 1152921504606846977) * 2^30),0,((appendWord 260 1152921504606846977) * 2^30)⟩
-abbrev sx1 : St := ⟨0,(appendWord 38870353995932550 2910035748508276769),[sw0,sw1,sw6,sw3,sw4,sw5]⟩
-abbrev sx2 : St := ⟨0,(appendWord 38870353928839814 1756832700205504544),[sw0,sw2,sw6,sw3,sw4,sw5]⟩
-abbrev sx3 : St := ⟨0,(appendWord 38887946114867850 1774847098731501600),[sw1,sw2,sw6,sw3,sw4,sw5]⟩
-abbrev sx4 : St := ⟨0,(appendWord 38870353928823430 1756832700205242400),[sw0,sw1,sw2,sw6,sw3,sw4,sw5]⟩
-abbrev ey8 : List St := [sx0,sx1,sx2,sx3,sx4]
+abbrev qy17 : List (ℕ × ℕ) := [(7347431,8),(15744015,8),(15855,8),(11545963,7),(13645229,7),(14694862,7),(15729135,7),(15744480,7),(7399,7),(7340263,6),(7347207,6),(7347424,6),(11545611,6),(13631917,6),(13644813,6),(14694414,6),(14694848,6),(6297798,6),(11534699,6),(14680526,6),(14798,5),(5248165,5),(15744000,5),(495,5),(5285,5)]
+abbrev vy17 := fl 15744495 qy17
+abbrev uy17 := fk 15744495 qy17
+abbrev sw0 : W := ⟨480,133955584,505390248594782236,126615552,505390248714057756,maskWord1,0,maskWord1⟩
+abbrev sw1 : W := ⟨15360,35184237871104,1732766566610681952,28574283202560,1732788530939215968,((appendWord 274877923584 4398046773249) * 2^36),0,((appendWord 274877923584 4398046773249) * 2^36)⟩
+abbrev sw2 : W := ⟨15728640,9223336852482686976,6931066266442727808,2292297025959493632,2292323465879028096,maskWord3,0,maskWord3⟩
+abbrev sw3 : W := ⟨1049633,17979214137393663,649787462479005732,16712576742195675,665233401826003419,maskWord4,0,maskWord4⟩
+abbrev sw4 : W := ⟨2099266,68585520640,2454752636031799432,50331840000,2454752668109958792,maskWord5,0,maskWord5⟩
+abbrev sw5 : W := ⟨4198532,35115786567680,4638760496030679809,17454813675520,4638760289871463169,((appendWord 67108864 18014398509481985) * 2^18),0,((appendWord 67108864 18014398509481985) * 2^18)⟩
+abbrev sx0 : St := ⟨0,(appendWord (appendWord 2263608 16322760985764454798) 2927773070087555105),[sw0,sw1,sw2,sw3,sw4,sw5]⟩
+abbrev sw6 : W := ⟨8397064,9205357638345293824,1480071442313290834,7728176960567771136,7731067725103539282,maskWord8,0,maskWord8⟩
+abbrev sx1 : St := ⟨0,(appendWord (appendWord 2198072 11711092284645204618) 1756555691994777632),[sw0,sw1,sw2,sw3,sw4,sw6]⟩
+abbrev sx2 : St := ⟨0,(appendWord (appendWord 2263608 16322760710887612810) 1756555692011292704),[sw0,sw1,sw2,sw3,sw5,sw6]⟩
+abbrev sx3 : St := ⟨0,(appendWord (appendWord 2198072 11784258465643913610) 1756555693068257312),[sw0,sw1,sw2,sw4,sw5,sw6]⟩
+abbrev sx4 : St := ⟨0,(appendWord (appendWord 2198072 11711074692459159946) 1756555691994515488),[sw0,sw1,sw2,sw3,sw4,sw5,sw6]⟩
+abbrev ey17 : List St := [sx0,sx1,sx2,sx3,sx4]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma shy8 : rootsFor 16235535 9 qy8 (inpA 991) [] = ey8 := by decide +kernel
+lemma shy17 : rootsFor 15744495 9 qy17 (inpA 1022) [] = ey17 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa1 : vy8 9 ((ey8.drop 0).take 1) := by decide +kernel
-abbrev fb0 := ((ey8.drop 1).take 1)
-abbrev svfb0 : List St := [sx1]
+lemma fa1 : vy17 9 ((ey17.drop 0).take 2) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa2 : vy17 9 ((ey17.drop 2).take 1) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa3 : vy17 9 ((ey17.drop 3).take 1) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa4 : vy17 9 (ey17.drop 4) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa5 : vy17 9 ey17 := (flink ey17 0 2 fa1 (flink ey17 2 1 fa2 (flink ey17 3 1 fa3 fa4)))
+abbrev qz22 : List (ℕ × ℕ) := [(7347431,8),(7576807,9),(15744015,8),(15744495,9),(16235535,9),(16236000,9),(7399,6),(15855,7),(236775,7),(507375,8),(7347207,6),(7347424,6),(7576583,7),(7576800,7),(11545611,6),(11545963,7),(11906048,6),(11906400,7),(13644813,6),(13645229,7),(14070784,6),(14070797,7),(14071213,8),(14694414,6),(14694848,6)]
+abbrev vz22 := fl 16236015 qz22
+abbrev uz22 := fk 16236015 qz22
+abbrev sw7 : W := ⟨15,1048575,maskWord13,1045500,maskWord14,maskWord15,0,maskWord15⟩
+abbrev sw8 : W := ⟨480,1072693248,maskWord16,1043333120,maskWord17,maskWord18,0,maskWord18⟩
+abbrev sw9 : W := ⟨491520,0xfffffffc000000000000,maskWord19,0xdff7fdfc000000000000,maskWord20,maskWord21,0,maskWord21⟩
+abbrev sw10 : W := ⟨15728640,(1048575 * 2^80),maskWord23,(261375 * 2^80),maskWord25,18300340252180480,0,18300340252180480⟩
+abbrev sw11 : W := ⟨1082401,maskWord26,maskWord27,maskWord28,maskWord29,(65 * 2^138),0,(65 * 2^138)⟩
+abbrev sw12 : W := ⟨2164802,0x3ff00000ffc00ffc00,maskWord31,0x2f700000bdc00bdc00,maskWord32,(17043521 * 2^108),0,(17043521 * 2^108)⟩
+abbrev sw13 : W := ⟨4329604,0xffc00003ff003ff00000,maskWord34,0x7f800001fe001fe00000,maskWord35,(266305 * 2^84),0,(266305 * 2^84)⟩
+abbrev sw14 : W := ⟨8659208,(1023 * 2^90),maskWord38,(813 * 2^90),maskWord40,0x41041001001000000041,0,0x41041001001000000041⟩
+abbrev sx5 : St := ⟨0,maskWord41,[sw7,sw8,sw9,sw10,sw11,sw12,sw13,sw14]⟩
+abbrev ez22 : List St := [sx5]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma shz22 : rootsFor 16236015 10 qz22 (inpA 1019) [8659208,4329604,2164802,1082401,992,31] = ez22 := by decide +kernel
+abbrev fb0 := ez22
+abbrev svfb0 : List St := [sx5]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb0 : fb0 = svfb0 := by decide +kernel
-abbrev fc0 := uy8 8 svfb0
+abbrev fc0 := uz22 9 svfb0
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa3 : vy8 8 ((fc0.drop 0).take 24) := by decide +kernel
+lemma fa7 : vz22 9 ((fc0.drop 0).take 7) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa4 : vy8 8 (fc0.drop 24) := by decide +kernel
+lemma fa8 : vz22 9 ((fc0.drop 7).take 14) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa5 : vy8 8 fc0 := (flink fc0 0 24 fa3 fa4)
+lemma fa9 : vz22 9 (fc0.drop 21) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa2 : vy8 9 fb0 := shTransfer (p := vy8 9) shfb0 (@fstep 16235535 qy8 6 svfb0 (by decide +kernel) fa5)
+lemma fa10 : vz22 9 fc0 := (flink fc0 0 7 fa7 (flink fc0 7 14 fa8 fa9))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa6 : vy8 9 ((ey8.drop 2).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa7 : vy8 9 ((ey8.drop 3).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa8 : vy8 9 (ey8.drop 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa9 : vy8 9 ey8 := (flink ey8 0 1 fa1 (flink ey8 1 1 fa2 (flink ey8 2 1 fa6 (flink ey8 3 1 fa7 fa8))))
-abbrev qy50 : List (ℕ × ℕ) := [(7347431,8),(15744015,8),(15855,8),(11545963,7),(13645229,7),(14694862,7),(15729135,7),(15744480,7),(7399,7),(7340263,6),(7347207,6),(7347424,6),(11545611,6),(13631917,6),(13644813,6),(14694414,6),(14694848,6),(6297798,6),(11534699,6),(14680526,6),(14798,5),(5248165,5),(15744000,5),(495,5),(5285,5),(6342,5),(7175,5),(13741,5),(15375,5),(3148899,5),(6291654,5),(10486090,5),(10496330,5),(11534347,5),(15728655,5)]
-abbrev vy50 := fl 15744495 qy50
-abbrev uy50 := fk 15744495 qy50
-abbrev sw7 : W := ⟨480,133955584,505390248594782236,126615552,505390248714057756,maskWord14,0,maskWord14⟩
-abbrev sw8 : W := ⟨15360,35184237871104,1732766566610681952,28574283202560,1732788530939215968,maskWord15,0,maskWord15⟩
-abbrev sw9 : W := ⟨15728640,9223336852482686976,6931066266442727808,2292297025959493632,2292323465879028096,maskWord16,0,maskWord16⟩
-abbrev sw10 : W := ⟨1049633,17979214137393663,649787462479005732,16712576742195675,665233401826003419,maskWord17,0,maskWord17⟩
-abbrev sw11 : W := ⟨2099266,68585520640,2454752636031799432,50331840000,2454752668109958792,maskWord18,0,maskWord18⟩
-abbrev sw12 : W := ⟨4198532,35115786567680,4638760496030679809,17454813675520,4638760289871463169,maskWord19,0,maskWord19⟩
-abbrev sx5 : St := ⟨0,(appendWord (appendWord (appendWord 141410 9667225683165874744) 16322760985764454798) 2927773070087555105),[sw7,sw8,sw9,sw10,sw11,sw12]⟩
-abbrev sw13 : W := ⟨8397064,9205357638345293824,1480071442313290834,7728176960567771136,7731067725103539282,maskWord21,0,maskWord21⟩
-abbrev sx6 : St := ⟨0,(appendWord (appendWord (appendWord 141475 9950952459417520696) 11711092284645204618) 1756555691994777632),[sw7,sw8,sw9,sw10,sw11,sw13]⟩
-abbrev sx7 : St := ⟨0,(appendWord (appendWord (appendWord 141410 9662651731701566008) 16322760710887612810) 1756555692011292704),[sw7,sw8,sw9,sw10,sw12,sw13]⟩
-abbrev sx8 : St := ⟨0,(appendWord (appendWord (appendWord 141411 9955385690304907832) 11784258465643913610) 1756555693068257312),[sw7,sw8,sw9,sw11,sw12,sw13]⟩
-abbrev sx9 : St := ⟨0,(appendWord (appendWord (appendWord 141410 9662651714521631288) 11711074692459159946) 1756555691994515488),[sw7,sw8,sw9,sw10,sw11,sw12,sw13]⟩
-abbrev ey50 : List St := [sx5,sx6,sx7,sx8,sx9]
+lemma fa6 : vz22 10 fb0 := shTransfer (p := vz22 10) shfb0 (@fstep 16236015 qz22 7 svfb0 (by decide +kernel) fa10)
+abbrev qz28 : List (ℕ × ℕ) := [(7576807,9),(16235535,9),(16236000,9),(11906048,7),(11906400,8),(15139278,8),(16220655,9),(236775,7)]
+abbrev vz28 := fl 16236015 qz28
+abbrev uz28 := fk 16236015 qz28
+abbrev sw15 : W := ⟨15,1048575,maskWord13,1045500,maskWord14,17043456,0,17043456⟩
+abbrev sw16 : W := ⟨480,1072693248,maskWord16,1043333120,maskWord17,262208,0,262208⟩
+abbrev sw17 : W := ⟨15360,1125898833100800,maskWord42,1020242637619200,maskWord43,69793218560,0,69793218560⟩
+abbrev sw18 : W := ⟨15728640,(1048575 * 2^80),maskWord23,(261375 * 2^80),maskWord25,4398046511104,0,4398046511104⟩
+abbrev sw19 : W := ⟨1082401,maskWord26,maskWord27,maskWord28,maskWord29,1073741824,0,1073741824⟩
+abbrev sw20 : W := ⟨4329604,0xffc00003ff003ff00000,maskWord34,0x7f800001fe001fe00000,maskWord35,17039360,0,17039360⟩
+abbrev sw21 : W := ⟨8659208,(1023 * 2^90),maskWord38,(813 * 2^90),maskWord40,4398046511105,0,4398046511105⟩
+abbrev sx6 : St := ⟨0,147369463253024,[sw15,sw16,sw17,sw18,sw19,sw20,sw21]⟩
+abbrev ez28 : List St := [sx6]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma shy50 : rootsFor 15744495 9 qy50 (inpA 1022) [] = ey50 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa10 : vy50 9 ((ey50.drop 0).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa11 : vy50 9 (ey50.drop 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa12 : vy50 9 ey50 := (flink ey50 0 3 fa10 fa11)
-abbrev qy84 : List (ℕ × ℕ) := [(7347431,8),(15744015,8),(11545963,8),(15855,7),(13645229,7),(14694862,7),(15729135,7),(15744480,7),(11545611,7),(7399,6),(7340263,6),(7347207,6),(7347424,6),(13631917,6),(13644813,6),(14694414,6),(14694848,6),(14798,6),(14680526,6),(15728655,6),(5248165,5),(11534699,5),(15744000,5),(462,5),(495,5),(6342,5),(15375,5),(3148803,5),(3148899,5),(6297798,5),(10496330,5),(11534347,5),(11545600,5),(11545952,5),(14680078,5)]
-abbrev vy84 := fl 15744495 qy84
-abbrev uy84 := fk 15744495 qy84
-abbrev sw14 : W := ⟨15,262143,54148955206583811,260604,54148955206842876,maskWord26,0,maskWord26⟩
-abbrev sw15 : W := ⟨480,133955584,505390248594782236,126615552,505390248714057756,maskWord27,0,maskWord27⟩
-abbrev sw16 : W := ⟨15360,35184237871104,1732766566610681952,28574283202560,1732788530939215968,maskWord28,0,maskWord28⟩
-abbrev sw17 : W := ⟨1049633,17979214137393663,649787462479005732,16712576742195675,665233401826003419,maskWord29,0,maskWord29⟩
-abbrev sw18 : W := ⟨4198532,35115786567680,4638760496030679809,17454813675520,4638760289871463169,maskWord30,0,maskWord30⟩
-abbrev sw19 : W := ⟨8397064,9205357638345293824,1480071442313290834,7728176960567771136,7731067725103539282,maskWord31,0,maskWord31⟩
-abbrev sx10 : St := ⟨0,(appendWord (appendWord (appendWord 137377 9667155297510328872) 11783132557081092486) 1774565692474525728),[sw14,sw15,sw16,sw17,sw18,sw19]⟩
-abbrev sw20 : W := ⟨15728640,9223336852482686976,6931066266442727808,2292297025959493632,2292323465879028096,maskWord33,0,maskWord33⟩
-abbrev sx11 : St := ⟨0,(appendWord (appendWord (appendWord 141473 9955385673389410856) 16395961792723476870) 2909472867291105312),[sw14,sw15,sw20,sw17,sw18,sw19]⟩
-abbrev sx12 : St := ⟨0,(appendWord (appendWord (appendWord 141474 9955385690837648952) 11784258182178185610) 1756832768941492320),[sw14,sw16,sw20,sw17,sw18,sw19]⟩
-abbrev sx13 : St := ⟨0,(appendWord (appendWord (appendWord 137442 9667155297237632568) 11783132286498153094) 1756555692011292704),[sw15,sw16,sw20,sw17,sw18,sw19]⟩
-abbrev sx14 : St := ⟨0,(appendWord (appendWord (appendWord 137377 9667155297237632552) 11783132282203185542) 1756551293964781600),[sw14,sw15,sw16,sw20,sw17,sw18,sw19]⟩
-abbrev ey84 : List St := [sx10,sx11,sx12,sx13,sx14]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shy84 : rootsFor 15744495 9 qy84 (inpA 959) [] = ey84 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa13 : vy84 9 ((ey84.drop 0).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa14 : vy84 9 (ey84.drop 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa15 : vy84 9 ey84 := (flink ey84 0 3 fa13 fa14)
-abbrev qy115 : List (ℕ × ℕ) := [(15744015,8),(7576583,8),(14070797,8),(16220175,7),(16235520,7),(7347207,7),(11906059,7),(13644813,7),(11545611,6),(11906048,6),(14070784,6),(14694414,6),(15138830,6),(15153166,6),(236551,6),(506895,6),(3247107,6),(5411845,6),(439309,5),(7576576,5)]
-abbrev vy115 := fl 16235535 qy115
-abbrev uy115 := fk 16235535 qy115
-abbrev sw21 : W := ⟨15,16383,217874930004443523,15996,217874930004459132,((appendWord 67108864 69793218561) * 2^24),0,((appendWord 67108864 69793218561) * 2^24)⟩
-abbrev sw22 : W := ⟨491520,562949684985856,1161999626690365456,492026890027008,1162420730785433616,73787262168935170049,0,73787262168935170049⟩
-abbrev sw23 : W := ⟨15728640,9222809086901354496,6971997760142192736,2251236863731826688,2251662400704491616,(16777281 * 2^84),0,(16777281 * 2^84)⟩
-abbrev sw24 : W := ⟨1082369,71494678175809663,290499906672591364,69242877288382587,357490983073546875,(4161 * 2^66),0,(4161 * 2^66)⟩
-abbrev sw25 : W := ⟨2164738,4363688869760,2323999253380730912,3264176713600,2324001418045288352,((appendWord 4362076160 281476050452481) * 2^12),0,((appendWord 4362076160 281476050452481) * 2^12)⟩
-abbrev sw26 : W := ⟨4329476,558552173248512,4720623483429609665,272679013711872,4720610289283784897,(1152921504607113217 * 2^36),0,(1152921504607113217 * 2^36)⟩
-abbrev sx15 : St := ⟨0,(appendWord 40014125260644998 1756828370878466144),[sw21,sw22,sw23,sw24,sw25,sw26]⟩
-abbrev sw27 : W := ⟨8658952,9151314442816847872,1888249393371843866,7277816997830721536,7292568946216439066,(appendWord 1126179080765440 1073741888),0,(appendWord 1126179080765440 1073741888)⟩
-abbrev sx16 : St := ⟨0,(appendWord 38887950474846854 1775124312010393632),[sw21,sw22,sw23,sw24,sw25,sw27]⟩
-abbrev sx17 : St := ⟨0,(appendWord 38905813243830918 2909754272458086432),[sw21,sw22,sw23,sw24,sw26,sw27]⟩
-abbrev sx18 : St := ⟨0,(appendWord 38887946179896202 1756828369804724256),[sw21,sw22,sw23,sw25,sw26,sw27]⟩
-abbrev sx19 : St := ⟨0,(appendWord 38887946179879558 1756828369804724256),[sw21,sw22,sw23,sw24,sw25,sw26,sw27]⟩
-abbrev ey115 : List St := [sx15,sx16,sx17,sx18,sx19]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shy115 : rootsFor 16235535 9 qy115 (inpA 1019) [] = ey115 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa16 : vy115 9 ((ey115.drop 0).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa17 : vy115 9 ((ey115.drop 1).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa18 : vy115 9 ((ey115.drop 2).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa19 : vy115 9 ((ey115.drop 3).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa20 : vy115 9 (ey115.drop 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa21 : vy115 9 ey115 := (flink ey115 0 1 fa16 (flink ey115 1 1 fa17 (flink ey115 2 1 fa18 (flink ey115 3 1 fa19 fa20))))
-abbrev qy143 : List (ℕ × ℕ) := [(15744015,8),(14070797,8),(7576583,7),(16220175,7),(16235520,7),(506895,7),(13644813,7),(14070784,7),(7347207,6),(11545611,6),(11906048,6),(11906059,6),(14694414,6),(15138830,6),(15153166,6),(15375,6),(236551,6),(439309,6),(5411845,5),(7576576,5),(11894795,5),(15744000,5),(16220160,5),(7175,5),(13325,5),(168965,5),(5411840,5),(12988428,5),(13644800,5),(14057472,5),(14057485,5),(3148803,4),(3247104,4),(3247107,4),(5248005,4)]
-abbrev vy143 := fl 16235535 qy143
-abbrev uy143 := fk 16235535 qy143
-abbrev sw28 : W := ⟨15,16383,217874930004443523,15996,217874930004459132,maskWord49,0,maskWord49⟩
-abbrev sw29 : W := ⟨15360,268419072,871499720017774092,243056640,871499720235468300,maskWord50,0,maskWord50⟩
-abbrev sw30 : W := ⟨491520,562949684985856,1161999626690365456,492026890027008,1162420730785433616,maskWord51,0,maskWord51⟩
-abbrev sw31 : W := ⟨1082369,71494678175809663,290499906672591364,69242877288382587,357490983073546875,((appendWord 67108864 4161) * 2^72),0,((appendWord 67108864 4161) * 2^72)⟩
-abbrev sw32 : W := ⟨2164738,4363688869760,2323999253380730912,3264176713600,2324001418045288352,maskWord53,0,maskWord53⟩
-abbrev sw33 : W := ⟨8658952,9151314442816847872,1888249393371843866,7277816997830721536,7292568946216439066,maskWord54,0,maskWord54⟩
-abbrev sx20 : St := ⟨0,(appendWord (appendWord (appendWord 141603 10243544598200879656) 11784276053536039310) 2927764206348802080),[sw28,sw29,sw30,sw31,sw32,sw33]⟩
-abbrev sw34 : W := ⟨15728640,9222809086901354496,6971997760142192736,2251236863731826688,2251662400704491616,maskWord56,0,maskWord56⟩
-abbrev sx21 : St := ⟨0,(appendWord (appendWord (appendWord 145699 10531776073860024872) 16395961792790553230) 2946060147480729633),[sw28,sw29,sw34,sw31,sw32,sw33]⟩
-abbrev sx22 : St := ⟨0,(appendWord (appendWord (appendWord 141603 10248118566568166968) 11856333368334000526) 2927764205275322400),[sw28,sw30,sw34,sw31,sw32,sw33]⟩
-abbrev sx23 : St := ⟨0,(appendWord (appendWord (appendWord 141604 10243616066720859704) 16397087692630286734) 4080690107945195552),[sw29,sw30,sw34,sw31,sw32,sw33]⟩
-abbrev sx24 : St := ⟨0,(appendWord (appendWord (appendWord 141603 10243544598196618792) 11784275774296056206) 2927764205275060256),[sw28,sw29,sw30,sw34,sw31,sw32,sw33]⟩
-abbrev ey143 : List St := [sx20,sx21,sx22,sx23,sx24]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shy143 : rootsFor 16235535 9 qy143 (inpA 895) [] = ey143 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa22 : vy143 9 ((ey143.drop 0).take 1) := by decide +kernel
-abbrev fb1 := ((ey143.drop 1).take 1)
-abbrev svfb1 : List St := [sx21]
+lemma shz28 : rootsFor 16236015 10 qz28 (inpA 951) [1082401,31744,992,31] = ez28 := by decide +kernel
+abbrev fb1 := ez28
+abbrev svfb1 : List St := [sx6]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb1 : fb1 = svfb1 := by decide +kernel
-abbrev fc1 := uy143 8 svfb1
+abbrev fc1 := uz28 9 svfb1
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa24 : vy143 8 ((fc1.drop 0).take 16) := by decide +kernel
+lemma fa12 : vz28 9 ((fc1.drop 0).take 3) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa25 : vy143 8 (fc1.drop 16) := by decide +kernel
+lemma fa13 : vz28 9 (fc1.drop 3) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa26 : vy143 8 fc1 := (flink fc1 0 16 fa24 fa25)
+lemma fa14 : vz28 9 fc1 := (flink fc1 0 3 fa12 fa13)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa23 : vy143 9 fb1 := shTransfer (p := vy143 9) shfb1 (@fstep 16235535 qy143 6 svfb1 (by decide +kernel) fa26)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa27 : vy143 9 ((ey143.drop 2).take 1) := by decide +kernel
-abbrev fb2 := ((ey143.drop 3).take 1)
-abbrev svfb2 : List St := [sx23]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb2 : fb2 = svfb2 := by decide +kernel
-abbrev fc2 := uy143 8 svfb2
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa29 : vy143 8 ((fc2.drop 0).take 16) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa30 : vy143 8 (fc2.drop 16) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa31 : vy143 8 fc2 := (flink fc2 0 16 fa29 fa30)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa28 : vy143 9 fb2 := shTransfer (p := vy143 9) shfb2 (@fstep 16235535 qy143 6 svfb2 (by decide +kernel) fa31)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa32 : vy143 9 (ey143.drop 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa33 : vy143 9 ey143 := (flink ey143 0 1 fa22 (flink ey143 1 1 fa23 (flink ey143 2 1 fa27 (flink ey143 3 1 fa28 fa32))))
-abbrev qz31 : List (ℕ × ℕ) := [(7576807,9),(16235535,9),(16236000,9),(15139278,8),(16220655,9),(236775,7),(507375,8),(7347431,8),(7569639,7),(7576583,7),(7576800,7),(11906048,6),(11906400,7),(14057888,6),(14057901,7),(14070784,6),(14070797,7),(14071213,8),(15138830,6),(15139264,6)]
+lemma fa11 : vz28 10 fb1 := shTransfer (p := vz28 10) shfb1 (@fstep 16236015 qz28 7 svfb1 (by decide +kernel) fa14)
+abbrev qz31 : List (ℕ × ℕ) := [(7576807,9),(16235535,9),(16236000,9),(15139278,8),(16220655,9),(236775,7),(507375,8),(7347431,8),(7569639,7),(7576583,7),(7576800,7),(11906048,6),(11906400,7),(14057888,6),(14057901,7)]
 abbrev vz31 := fl 16236015 qz31
 abbrev uz31 := fk 16236015 qz31
-abbrev sw35 : W := ⟨15,1048575,(appendWord 201523392 3462145515300326403),1045500,(appendWord 201523392 3462145515301368828),maskWord63,0,maskWord63⟩
-abbrev sw36 : W := ⟨480,1072693248,(appendWord 1880884993 13866614069093494812),1043333120,(appendWord 1880884993 13866614070107467804),(appendWord 17596548120580 18014398509482048),0,(appendWord 17596548120580 18014398509482048)⟩
-abbrev sw37 : W := ⟨15360,1125898833100800,(appendWord 6448748550 108192047353135200),1020242637619200,(appendWord 6448748550 109106633795272800),maskWord69,0,maskWord69⟩
-abbrev sw38 : W := ⟨15728640,(1048575 * 2^80),((appendWord 201523392 3462145515300326403) * 2^8),(261375 * 2^80),((appendWord 66912192 3462145515300326403) * 2^8),69793218560,0,69793218560⟩
-abbrev sw39 : W := ⟨1082401,(appendWord 67043328 1151795604700005375),(appendWord 2418280706 4652258036184813604),(appendWord 64684032 1111263208053670875),(appendWord 2480605442 5722988847592149979),((appendWord 4362076160 1) * 2^18),0,((appendWord 4362076160 1) * 2^18)⟩
-abbrev sw40 : W := ⟨2164802,(1151795605772698623 * 2^10),(appendWord 17734058512 9520900167075897608),(854558030089421559 * 2^10),(appendWord 17734058543 8367979193971760392),(17043521 * 2^78),0,(17043521 * 2^78)⟩
-abbrev sw41 : W := ⟨4329604,(1151795605772698623 * 2^20),(appendWord 34460500064 1731072757650163201),(287104476512256255 * 2^21),(appendWord 34460499872 1731069459112134145),(65 * 2^66),0,(65 * 2^66)⟩
-abbrev sw42 : W := ⟨8659208,(1023 * 2^90),(appendWord 14106637453 2542513112798677202),(813 * 2^90),(appendWord 54573282445 2542513112798677202),1171221777213292545,0,1171221777213292545⟩
-abbrev sx25 : St := ⟨0,(appendWord 37744454019867014 1756832768907675680),[sw35,sw36,sw37,sw38,sw39,sw40,sw41,sw42]⟩
-abbrev ez31 : List St := [sx25]
+abbrev sw22 : W := ⟨15,1048575,maskWord13,1045500,maskWord14,0x41041000000000001000,0,0x41041000000000001000⟩
+abbrev sw23 : W := ⟨480,1072693248,maskWord16,1043333120,maskWord17,73804990693347688512,0,73804990693347688512⟩
+abbrev sw24 : W := ⟨15360,1125898833100800,maskWord42,1020242637619200,maskWord43,((appendWord 4 1152921505680588865) * 2^18),0,((appendWord 4 1152921505680588865) * 2^18)⟩
+abbrev sw25 : W := ⟨15728640,(1048575 * 2^80),maskWord23,(261375 * 2^80),maskWord25,69793218560,0,69793218560⟩
+abbrev sw26 : W := ⟨1082401,maskWord26,maskWord27,maskWord28,maskWord29,262144,0,262144⟩
+abbrev sw27 : W := ⟨2164802,0x3ff00000ffc00ffc00,maskWord31,0x2f700000bdc00bdc00,maskWord32,(65 * 2^78),0,(65 * 2^78)⟩
+abbrev sw28 : W := ⟨4329604,0xffc00003ff003ff00000,maskWord34,0x7f800001fe001fe00000,maskWord35,0x1040000000000000000,0,0x1040000000000000000⟩
+abbrev sw29 : W := ⟨8659208,(1023 * 2^90),maskWord38,(813 * 2^90),maskWord40,1171221777213292545,0,1171221777213292545⟩
+abbrev sx7 : St := ⟨0,(appendWord 35152262 1756832768907675680),[sw22,sw23,sw24,sw25,sw26,sw27,sw28,sw29]⟩
+abbrev ez31 : List St := [sx7]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shz31 : rootsFor 16236015 10 qz31 (inpA 1015) [8659208,4329604,2164802,1082401,31744,992,31] = ez31 := by decide +kernel
-abbrev fb3 := ez31
-abbrev svfb3 : List St := [sx25]
+abbrev fb2 := ez31
+abbrev svfb2 : List St := [sx7]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma shfb2 : fb2 = svfb2 := by decide +kernel
+abbrev fc2 := uz31 9 svfb2
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa16 : vz31 9 ((fc2.drop 0).take 3) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa17 : vz31 9 ((fc2.drop 3).take 7) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa18 : vz31 9 ((fc2.drop 10).take 4) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa19 : vz31 9 (fc2.drop 14) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa20 : vz31 9 fc2 := (flink fc2 0 3 fa16 (flink fc2 3 7 fa17 (flink fc2 10 4 fa18 fa19)))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa15 : vz31 10 fb2 := shTransfer (p := vz31 10) shfb2 (@fstep 16236015 qz31 7 svfb2 (by decide +kernel) fa20)
+abbrev qy100 : List (ℕ × ℕ) := [(14694414,7),(14694848,7),(10496330,6),(12595596,6),(14680526,6),(14798,5),(10486090,5),(10496010,5)]
+abbrev vy100 := fl 14694862 qy100
+abbrev uy100 := fk 14694862 qy100
+abbrev sw30 : W := ⟨14,127,811647363,124,811647484,64,0,64⟩
+abbrev sw31 : W := ⟨448,16256,3246589452,14720,3246602636,4398046511105,0,4398046511105⟩
+abbrev sw32 : W := ⟨14336,268419072,4328785936,234602496,4529571856,68736253952,0,68736253952⟩
+abbrev sw33 : W := ⟨2099266,2080895,9739768356,1491035,9740669531,262144,0,262144⟩
+abbrev sw34 : W := ⟨4198532,266354560,17585692865,130031360,17579401025,4466765991936,0,4466765991936⟩
+abbrev sx8 : St := ⟨0,147441420998688,[sw30,sw31,sw32,sw33,sw34]⟩
+abbrev sw35 : W := ⟨8397064,34091302912,7034277146,27111981056,27166936346,0,0,0⟩
+abbrev sx9 : St := ⟨0,151908186990624,[sw30,sw31,sw32,sw33,sw35]⟩
+abbrev sx10 : St := ⟨0,147441421260832,[sw30,sw31,sw32,sw34,sw35]⟩
+abbrev sx11 : St := ⟨0,147441420998688,[sw30,sw31,sw32,sw33,sw34,sw35]⟩
+abbrev ey100 : List St := [sx8,sx9,sx10,sx11]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma shy100 : rootsFor 14694862 8 qy100 (inpA 1007) [] = ey100 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa21 : vy100 8 ((ey100.drop 0).take 3) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa22 : vy100 8 (ey100.drop 3) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa23 : vy100 8 ey100 := (flink ey100 0 3 fa21 fa22)
+abbrev qz45 : List (ℕ × ℕ) := [(7347431,8),(7576807,9),(15744015,8),(15744495,9),(16235535,9),(16236000,9),(7347207,7),(7399,6),(15855,7),(236775,7),(507375,8),(7340263,6),(7347424,6),(7569639,7),(7576583,7),(7576800,7),(11545611,6),(11545963,7),(11906048,6),(11906400,7),(13631917,6),(13644813,6),(13645229,7),(14057888,6),(14057901,7)]
+abbrev vz45 := fl 16236015 qz45
+abbrev uz45 := fk 16236015 qz45
+abbrev sw36 : W := ⟨15,1048575,maskWord13,1045500,maskWord14,maskWord47,0,maskWord47⟩
+abbrev sw37 : W := ⟨480,1072693248,maskWord16,1043333120,maskWord17,((appendWord 1125904202858752 16781313) * 2^12),0,((appendWord 1125904202858752 16781313) * 2^12)⟩
+abbrev sw38 : W := ⟨15360,1125898833100800,maskWord42,1020242637619200,maskWord43,((appendWord 16640 18014398509486081) * 2^66),0,((appendWord 16640 18014398509486081) * 2^66)⟩
+abbrev sw39 : W := ⟨491520,0xfffffffc000000000000,maskWord19,0xdff7fdfc000000000000,maskWord20,maskWord50,0,maskWord50⟩
+abbrev sw40 : W := ⟨15728640,(1048575 * 2^80),maskWord23,(261375 * 2^80),maskWord25,1171221776139550720,0,1171221776139550720⟩
+abbrev sw41 : W := ⟨2164802,0x3ff00000ffc00ffc00,maskWord31,0x2f700000bdc00bdc00,maskWord32,(17043521 * 2^120),0,(17043521 * 2^120)⟩
+abbrev sw42 : W := ⟨4329604,0xffc00003ff003ff00000,maskWord34,0x7f800001fe001fe00000,maskWord35,(266305 * 2^96),0,(266305 * 2^96)⟩
+abbrev sw43 : W := ⟨8659208,(1023 * 2^90),maskWord38,(813 * 2^90),maskWord40,(appendWord 68174084 18018865275469889),0,(appendWord 68174084 18018865275469889)⟩
+abbrev sx12 : St := ⟨0,(appendWord (appendWord 2197016 7027331075698876806) 1756832699114457120),[sw36,sw37,sw38,sw39,sw40,sw41,sw42,sw43]⟩
+abbrev ez45 : List St := [sx12]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma shz45 : rootsFor 16236015 10 qz45 (inpA 991) [32505856,1015808,31744,992,31] = ez45 := by decide +kernel
+abbrev fb3 := ez45
+abbrev svfb3 : List St := [sx12]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb3 : fb3 = svfb3 := by decide +kernel
-abbrev fc3 := uz31 9 svfb3
+abbrev fc3 := uz45 9 svfb3
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa35 : vz31 9 ((fc3.drop 0).take 10) := by decide +kernel
+lemma fa25 : vz45 9 ((fc3.drop 0).take 8) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa36 : vz31 9 (fc3.drop 10) := by decide +kernel
+lemma fa26 : vz45 9 ((fc3.drop 8).take 13) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa37 : vz31 9 fc3 := (flink fc3 0 10 fa35 fa36)
+lemma fa27 : vz45 9 (fc3.drop 21) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa34 : vz31 10 fb3 := shTransfer (p := vz31 10) shfb3 (@fstep 16236015 qz31 7 svfb3 (by decide +kernel) fa37)
-abbrev qy191 : List (ℕ × ℕ) := [(7347431,8),(15744015,8),(15729135,8),(15855,7),(11545963,7),(13645229,7),(14694862,7),(15744480,7),(7347207,7),(7347424,7),(7399,6),(7340263,6),(11545611,6),(13631917,6),(13644813,6),(14694414,6),(14694848,6),(15375,6),(14798,5),(5248165,5),(11534699,5),(14680526,5),(15744000,5),(429,5),(495,5),(7175,5),(13325,5),(13741,5),(3148803,5),(3148899,5),(7340256,5),(7347200,5),(15728655,5),(15729120,5),(231,4)]
-abbrev vy191 := fl 15744495 qy191
-abbrev uy191 := fk 15744495 qy191
-abbrev sw43 : W := ⟨15,262143,54148955206583811,260604,54148955206842876,maskWord94,0,maskWord94⟩
-abbrev sw44 : W := ⟨480,133955584,505390248594782236,126615552,505390248714057756,maskWord95,0,maskWord95⟩
-abbrev sw45 : W := ⟨15360,35184237871104,1732766566610681952,28574283202560,1732788530939215968,maskWord96,0,maskWord96⟩
-abbrev sw46 : W := ⟨2099266,68585520640,2454752636031799432,50331840000,2454752668109958792,maskWord97,0,maskWord97⟩
-abbrev sw47 : W := ⟨4198532,35115786567680,4638760496030679809,17454813675520,4638760289871463169,maskWord98,0,maskWord98⟩
-abbrev sw48 : W := ⟨8397064,9205357638345293824,1480071442313290834,7728176960567771136,7731067725103539282,maskWord99,0,maskWord99⟩
-abbrev sx26 : St := ⟨0,(appendWord (appendWord (appendWord 145570 9662650632462633512) 16323939662296539526) 2891458468765108256),[sw43,sw44,sw45,sw46,sw47,sw48]⟩
-abbrev sw49 : W := ⟨15728640,9223336852482686976,6931066266442727808,2292297025959493632,2292323465879028096,maskWord101,0,maskWord101⟩
-abbrev sx27 : St := ⟨0,(appendWord (appendWord (appendWord 145635 9667154214637505065) 2560921333988368778) 1738536964158003232),[sw43,sw44,sw49,sw46,sw47,sw48]⟩
-abbrev sx28 : St := ⟨0,(appendWord (appendWord (appendWord 141475 9950882090946037304) 16323922070178652806) 1738818439134709856),[sw43,sw45,sw49,sw46,sw47,sw48]⟩
-abbrev sx29 : St := ⟨0,(appendWord (appendWord (appendWord 141538 9955384590789150264) 16323921799527555462) 1756555760713992224),[sw44,sw45,sw49,sw46,sw47,sw48]⟩
-abbrev sx30 : St := ⟨0,(appendWord (appendWord (appendWord 141474 9662650615010068008) 16323921795232588166) 1738536964157999136),[sw43,sw44,sw45,sw49,sw46,sw47,sw48]⟩
-abbrev ey191 : List St := [sx26,sx27,sx28,sx29,sx30]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shy191 : rootsFor 15744495 9 qy191 (inpA 991) [] = ey191 := by decide +kernel
+lemma fa28 : vz45 9 fc3 := (flink fc3 0 8 fa25 (flink fc3 8 13 fa26 fa27))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa38 : vy191 9 ((ey191.drop 0).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa39 : vy191 9 ((ey191.drop 2).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa40 : vy191 9 (ey191.drop 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa41 : vy191 9 ey191 := (flink ey191 0 2 fa38 (flink ey191 2 2 fa39 fa40))
-abbrev qz49 : List (ℕ × ℕ) := [(7347431,8),(7576807,9),(15744015,8),(15744495,9),(16235535,9),(16236000,9),(7399,6),(15855,7),(236775,7),(507375,8),(7340263,6),(7347207,6),(7347424,6),(7569639,7),(7576583,7),(7576800,7),(11545611,6),(11545963,7),(11906048,6),(11906400,7),(13631917,6),(13644813,6),(13645229,7),(14057888,6),(14057901,7),(14070784,6),(14070797,7),(14071213,8),(14694414,6),(14694848,6),(14694862,7),(15138830,6),(15139264,6),(15139278,7),(15153614,8)]
-abbrev vz49 := fl 16236015 qz49
-abbrev uz49 := fk 16236015 qz49
-abbrev sw50 : W := ⟨15,1048575,(appendWord 201523392 3462145515300326403),1045500,(appendWord 201523392 3462145515301368828),maskWord106,0,maskWord106⟩
-abbrev sw51 : W := ⟨480,1072693248,(appendWord 1880884993 13866614069093494812),1043333120,(appendWord 1880884993 13866614070107467804),maskWord107,0,maskWord107⟩
-abbrev sw52 : W := ⟨15360,1125898833100800,(appendWord 6448748550 108192047353135200),1020242637619200,(appendWord 6448748550 109106633795272800),maskWord108,0,maskWord108⟩
-abbrev sw53 : W := ⟨491520,(1073741823 * 2^50),(appendWord 8598331400 144256063137513600),(939392895 * 2^50),(appendWord 8598380535 18301643860788510848),maskWord113,0,maskWord113⟩
-abbrev sw54 : W := ⟨15728640,(1048575 * 2^80),((appendWord 201523392 3462145515300326403) * 2^8),(261375 * 2^80),((appendWord 66912192 3462145515300326403) * 2^8),18300340252180480,0,18300340252180480⟩
-abbrev sw55 : W := ⟨1082401,(appendWord 67043328 1151795604700005375),(appendWord 2418280706 4652258036184813604),(appendWord 64684032 1111263208053670875),(appendWord 2480605442 5722988847592149979),(69810262081 * 2^168),0,(69810262081 * 2^168)⟩
-abbrev sw56 : W := ⟨2164802,(1151795605772698623 * 2^10),(appendWord 17734058512 9520900167075897608),(854558030089421559 * 2^10),(appendWord 17734058543 8367979193971760392),(4467856773185 * 2^120),0,(4467856773185 * 2^120)⟩
-abbrev sw57 : W := ⟨4329604,(1151795605772698623 * 2^20),(appendWord 34460500064 1731072757650163201),(287104476512256255 * 2^21),(appendWord 34460499872 1731069459112134145),(266305 * 2^96),0,(266305 * 2^96)⟩
-abbrev sw58 : W := ⟨8659208,(1023 * 2^90),(appendWord 14106637453 2542513112798677202),(813 * 2^90),(appendWord 54573282445 2542513112798677202),(appendWord 68174084 1153203048303034433),0,(appendWord 68174084 1153203048303034433)⟩
-abbrev sx31 : St := ⟨0,(appendWord (appendWord (appendWord 137313 9662580229085955608) 7027331075698876806) 1756832767833933856),[sw50,sw51,sw52,sw53,sw54,sw55,sw56,sw57,sw58]⟩
-abbrev ez49 : List St := [sx31]
+lemma fa24 : vz45 10 fb3 := shTransfer (p := vz45 10) shfb3 (@fstep 16236015 qz45 7 svfb3 (by decide +kernel) fa28)
+abbrev qz46 : List (ℕ × ℕ) := [(7347431,8),(7576807,9),(15744015,8),(15744495,9),(16235535,9),(16236000,9),(7399,6),(15855,7),(236775,7),(507375,8),(7340263,6),(7347207,6),(7347424,6),(7569639,7),(7576583,7),(7576800,7),(11545611,6),(11545963,7),(11906048,6),(11906400,7),(14694414,6),(14694848,6),(14694862,7),(15138830,6),(15139264,6)]
+abbrev vz46 := fl 16236015 qz46
+abbrev uz46 := fk 16236015 qz46
+abbrev sw44 : W := ⟨15,1048575,maskWord13,1045500,maskWord14,maskWord55,0,maskWord55⟩
+abbrev sw45 : W := ⟨480,1072693248,maskWord16,1043333120,maskWord17,maskWord56,0,maskWord56⟩
+abbrev sw46 : W := ⟨15360,1125898833100800,maskWord42,1020242637619200,maskWord43,((appendWord 1064960 262145) * 2^60),0,((appendWord 1064960 262145) * 2^60)⟩
+abbrev sw47 : W := ⟨491520,0xfffffffc000000000000,maskWord19,0xdff7fdfc000000000000,maskWord20,maskWord58,0,maskWord58⟩
+abbrev sw48 : W := ⟨1082401,maskWord26,maskWord27,maskWord28,maskWord29,(17043521 * 2^120),0,(17043521 * 2^120)⟩
+abbrev sw49 : W := ⟨8659208,(1023 * 2^90),maskWord38,(813 * 2^90),maskWord40,(appendWord 68174084 1153203048303034433),0,(appendWord 68174084 1153203048303034433)⟩
+abbrev sx13 : St := ⟨0,maskWord41,[sw44,sw45,sw46,sw47,sw10,sw48,sw42,sw49]⟩
+abbrev ez46 : List St := [sx13]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma shz49 : rootsFor 16236015 10 qz49 (inpA 1023) [8659208,4329604,2164802,1082401,32505856,1015808,31744,992,31] = ez49 := by decide +kernel
-abbrev fb4 := ez49
-abbrev svfb4 : List St := [sx31]
+lemma shz46 : rootsFor 16236015 10 qz46 (inpA 959) [1082401,32505856,1015808,31744,992,31] = ez46 := by decide +kernel
+abbrev fb4 := ez46
+abbrev svfb4 : List St := [sx13]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb4 : fb4 = svfb4 := by decide +kernel
-abbrev fc4 := uz49 9 svfb4
+abbrev fc4 := uz46 9 svfb4
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa43 : vz49 9 ((fc4.drop 0).take 8) := by decide +kernel
+lemma fa30 : vz46 9 ((fc4.drop 0).take 11) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa44 : vz49 9 ((fc4.drop 8).take 3) := by decide +kernel
+lemma fa31 : vz46 9 (fc4.drop 11) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa45 : vz49 9 ((fc4.drop 11).take 7) := by decide +kernel
+lemma fa32 : vz46 9 fc4 := (flink fc4 0 11 fa30 fa31)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa46 : vz49 9 ((fc4.drop 18).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa47 : vz49 9 ((fc4.drop 20).take 14) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa48 : vz49 9 (fc4.drop 34) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa49 : vz49 9 fc4 := (flink fc4 0 8 fa43 (flink fc4 8 3 fa44 (flink fc4 11 7 fa45 (flink fc4 18 2 fa46 (flink fc4 20 14 fa47 fa48)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa42 : vz49 10 fb4 := shTransfer (p := vz49 10) shfb4 (@fstep 16236015 qz49 7 svfb4 (by decide +kernel) fa49)
-abbrev qy217 : List (ℕ × ℕ) := [(15744495,10),(24141559,9),(32537631,9),(7347431,8),(15744015,8),(15855,8),(24311,8),(32767,8),(28340091,8),(31488990,8),(32506879,8),(11545963,7),(13645229,7),(14694862,7),(15729135,7),(15744480,7),(24140823,7),(28339227,7),(30439357,7),(32538592,7),(7399,7),(24118007,7),(28312443,7),(31458270,7),(7340263,6),(7347207,6),(7347424,6),(11545611,6),(13631917,6),(13644813,6),(14694414,6),(14694848,6),(24141536,6),(30409661,6),(30438429,6)]
-abbrev vy217 := fl 32538623 qy217
-abbrev uy217 := fk 32538623 qy217
-abbrev sw59 : W := ⟨992,549688705024,(appendWord 1966320 540497934036172920),541635641344,(appendWord 1966320 540498467618750584),maskWord121,0,maskWord121⟩
-abbrev sw60 : W := ⟨31744,36893487597663289344,(appendWord 14681856 4035717907470091136),32857769750330081280,(appendWord 14681857 14411025736757412736),maskWord124,0,maskWord124⟩
-abbrev sw61 : W := ⟨32505856,(67108863 * 2^65),((appendWord 114702 31529046152110087) * 2^10),(8381439 * 2^65),((appendWord 16369 18442244322842697735) * 2^10),((appendWord 67108864 4161) * 2^30),0,((appendWord 67108864 4161) * 2^30)⟩
-abbrev sw62 : W := ⟨1049633,(appendWord 16382 8191),(appendWord 2228496 612564325240995976),(appendWord 16110 8055),(appendWord 2244334 612564325241003895),maskWord134,0,maskWord134⟩
-abbrev sw63 : W := ⟨2099266,4503049938657280,(appendWord 17041440 4684315428313498640),3931303883694080,(appendWord 17041440 4687674986142229520),maskWord137,0,maskWord137⟩
-abbrev sw64 : W := ⟨4198532,36888985097480437760,(appendWord 33574914 9229002223667652609),27661109323492229120,(appendWord 33574915 9215491699462121473),maskWord140,0,maskWord140⟩
-abbrev sw65 : W := ⟨8397064,(8191 * 2^78),(appendWord 4751940 1306203340587417890),(7901 * 2^78),(appendWord 129450564 1306203340587417890),maskWord145,0,maskWord145⟩
-abbrev sx32 : St := ⟨0,(appendWord (appendWord (appendWord 141475 10243616066993554968) 7029600467833889418) 1756832700205238304),[sw59,sw60,sw61,sw62,sw63,sw64,sw65]⟩
-abbrev ey217 : List St := [sx32]
+lemma fa29 : vz46 10 fb4 := shTransfer (p := vz46 10) shfb4 (@fstep 16236015 qz46 7 svfb4 (by decide +kernel) fa32)
+abbrev qy122 : List (ℕ × ℕ) := [(14694414,7),(14694848,7),(14680526,6),(14798,5),(10496330,5),(12595596,5),(14680078,5),(14680512,5),(14694400,5),(6342,4),(6297798,4),(10496010,4),(12595584,4),(10485770,4),(10486090,4),(10496000,4),(10496320,4),(12583296,4),(12583308,4),(12595200,4),(12595212,4),(198,3),(462,3),(6291654,3),(10570,2)]
+abbrev vy122 := fl 14694862 qy122
+abbrev uy122 := fk 14694862 qy122
+abbrev sw50 : W := ⟨14,127,811647363,124,811647484,(appendWord 1126179146825984 285873023221824),0,(appendWord 1126179146825984 285873023221824)⟩
+abbrev sw51 : W := ⟨448,16256,3246589452,14720,3246602636,(appendWord 73183494011895812 281543696187393),0,(appendWord 73183494011895812 281543696187393)⟩
+abbrev sw52 : W := ⟨14336,268419072,4328785936,234602496,4529571856,maskWord62,0,maskWord62⟩
+abbrev sw53 : W := ⟨2099266,2080895,9739768356,1491035,9740669531,((appendWord 68174080 4398046511105) * 2^30),0,((appendWord 68174080 4398046511105) * 2^30)⟩
+abbrev sw54 : W := ⟨4198532,266354560,17585692865,130031360,17579401025,maskWord64,0,maskWord64⟩
+abbrev sx14 : St := ⟨0,(appendWord (appendWord 2462281 2487720247791477386) 5269640479364749344),[sw50,sw51,sw52,sw53,sw54]⟩
+abbrev sw55 : W := ⟨14680064,34091302912,25972715616,8321499136,8524410976,maskWord66,0,maskWord66⟩
+abbrev sx15 : St := ⟨0,(appendWord (appendWord 2397769 2487738114856493706) 5251630547620997152),[sw50,sw51,sw55,sw53,sw54]⟩
+abbrev sx16 : St := ⟨0,(appendWord (appendWord 2396728 16395961797085536910) 5251907624551192609),[sw50,sw52,sw55,sw53,sw54]⟩
+abbrev sx17 : St := ⟨0,(appendWord (appendWord 2396728 16323904482220467082) 5251911953878227040),[sw51,sw52,sw55,sw53,sw54]⟩
+abbrev sx18 : St := ⟨0,(appendWord (appendWord 2396728 16322778303073641098) 5251626080855005216),[sw50,sw51,sw52,sw55,sw53,sw54]⟩
+abbrev ey122 : List St := [sx14,sx15,sx16,sx17,sx18]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma shy217 : rootsFor 32538623 10 qy217 (inpA 1022) [] = ey217 := by decide +kernel
-abbrev fb5 := ey217
-abbrev svfb5 : List St := [sx32]
+lemma shy122 : rootsFor 14694862 8 qy122 (inpA 767) [] = ey122 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa33 : vy122 8 ((ey122.drop 0).take 3) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa34 : vy122 8 (ey122.drop 3) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa35 : vy122 8 ey122 := (flink ey122 0 3 fa33 fa34)
+abbrev qz49 : List (ℕ × ℕ) := [(7347431,8),(7576807,9),(15744015,8),(15744495,9),(16235535,9),(16236000,9),(7399,6),(15855,7),(236775,7),(507375,8),(7340263,6),(7347207,6),(7347424,6),(7569639,7),(7576583,7),(7576800,7),(11545611,6),(11545963,7),(11906048,6),(11906400,7),(13631917,6),(13644813,6),(13645229,7),(14057888,6),(14057901,7),(14070784,6),(14070797,7),(14071213,8),(14694414,6),(14694848,6),(14694862,7),(15138830,6),(15139264,6),(15139278,7),(15153614,8),(15729135,7),(15744480,7),(16220175,7),(16220640,7),(16220655,8)]
+abbrev vz49 := fl 16236015 qz49
+abbrev uz49 := fk 16236015 qz49
+abbrev sw56 : W := ⟨15,1048575,maskWord13,1045500,maskWord14,maskWord71,0,maskWord71⟩
+abbrev sw57 : W := ⟨480,1072693248,maskWord16,1043333120,maskWord17,maskWord72,0,maskWord72⟩
+abbrev sw58 : W := ⟨15360,1125898833100800,maskWord42,1020242637619200,maskWord43,maskWord73,0,maskWord73⟩
+abbrev sw59 : W := ⟨491520,0xfffffffc000000000000,maskWord19,0xdff7fdfc000000000000,maskWord20,maskWord74,0,maskWord74⟩
+abbrev sw60 : W := ⟨1082401,maskWord26,maskWord27,maskWord28,maskWord29,(69810262081 * 2^168),0,(69810262081 * 2^168)⟩
+abbrev sw61 : W := ⟨2164802,0x3ff00000ffc00ffc00,maskWord31,0x2f700000bdc00bdc00,maskWord32,(4467856773185 * 2^120),0,(4467856773185 * 2^120)⟩
+abbrev sx19 : St := ⟨0,(appendWord (appendWord (appendWord 147439273515105 9662580229085955608) 7027331075698876806) 1756832767833933856),[sw56,sw57,sw58,sw59,sw10,sw60,sw61,sw42,sw49]⟩
+abbrev ez49 : List St := [sx19]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma shz49 : rootsFor 16236015 10 qz49 (inpA 1023) [8659208,4329604,2164802,1082401,32505856,1015808,31744,992,31] = ez49 := by decide +kernel
+abbrev fb5 := ez49
+abbrev svfb5 : List St := [sx19]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb5 : fb5 = svfb5 := by decide +kernel
-abbrev fc5 := uy217 9 svfb5
+abbrev fc5 := uz49 9 svfb5
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa51 : vy217 9 ((fc5.drop 0).take 4) := by decide +kernel
+lemma fa37 : vz49 9 ((fc5.drop 0).take 7) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa52 : vy217 9 ((fc5.drop 4).take 7) := by decide +kernel
+lemma fa38 : vz49 9 ((fc5.drop 7).take 3) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa53 : vy217 9 ((fc5.drop 11).take 8) := by decide +kernel
+lemma fa39 : vz49 9 ((fc5.drop 10).take 8) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa54 : vy217 9 (fc5.drop 19) := by decide +kernel
+lemma fa40 : vz49 9 ((fc5.drop 18).take 2) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa55 : vy217 9 fc5 := (flink fc5 0 4 fa51 (flink fc5 4 7 fa52 (flink fc5 11 8 fa53 fa54)))
+lemma fa41 : vz49 9 ((fc5.drop 20).take 11) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa50 : vy217 10 fb5 := shTransfer (p := vy217 10) shfb5 (@fstep 32538623 qy217 7 svfb5 (by decide +kernel) fa55)
-abbrev qy228 : List (ℕ × ℕ) := [(16236000,9),(24895200,8),(33522656,8),(33553408,8),(7576800,7),(11906400,7),(15744480,7),(16220640,7),(16235520,7),(29223936,7),(29224800,7),(31359904,7),(31388672,7),(31389600,7),(32472000,7),(32538592,7),(15153600,7),(7347424,6),(11906048,6),(14057888,6),(14070784,6),(14071200,6),(14694848,6),(15139264,6),(24141536,6),(24871648,6),(24894464,6),(31488960,6),(32441280,6),(507360,5),(777952,5),(1048544,5),(5412000,5),(7576576,5),(11895136,5)]
-abbrev vy228 := fl 33554400 qy228
-abbrev uy228 := fk 33554400 qy228
-abbrev sw66 : W := ⟨31744,68719472640,(appendWord 117469191 31532895852494960),66839965696,(appendWord 117469191 31532960812953712),maskWord149,0,maskWord149⟩
-abbrev sw67 : W := ⟨1015808,(68719476735 * 2^36),(appendWord 402751512 108112785779982720),(62275452543 * 2^36),(appendWord 402751719 18338631232098140544),maskWord154,0,maskWord154⟩
-abbrev sw68 : W := ⟨32505856,(16777215 * 2^72),((appendWord 7341824 8072421338238709767) * 2^9),(2093567 * 2^72),((appendWord 1046783 17295793375093485575) * 2^9),(4161 * 2^174),0,(4161 * 2^174)⟩
-abbrev sw69 : W := ⟨1082400,(281406257238015 * 2^36),(appendWord 17830145 1157707747727314961),(140119013066743 * 2^37),(appendWord 18869761 1157986817522339857),((appendWord 1064960 18295873486196737) * 2^84),0,((appendWord 1064960 18295873486196737) * 2^84)⟩
-abbrev sw70 : W := ⟨2164800,1152640029646909440,(appendWord 539099680 2450556477679608322),1007961891615526912,(appendWord 539099680 3313840231263752706),maskWord167,0,maskWord167⟩
-abbrev sw71 : W := ⟨4329600,(appendWord 255 17293822637805408255),((appendWord 1048832 1153203048319815681) * 2^10),(appendWord 191 17293822620625538047),(appendWord 1074004159 17582123365525621759),maskWord172,0,maskWord172⟩
-abbrev sw72 : W := ⟨8659200,(4095 * 2^84),(appendWord 172008458 4657859187354255524),(3931 * 2^84),(appendWord 4121994250 4657859187354255524),maskWord177,0,maskWord177⟩
-abbrev sx33 : St := ⟨0,(appendWord (appendWord (appendWord 141538 10243685318773540376) 11711092280350237058) 1757114243901425696),[sw66,sw67,sw68,sw69,sw70,sw71,sw72]⟩
-abbrev ey228 : List St := [sx33]
+lemma fa42 : vz49 9 ((fc5.drop 31).take 27) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa43 : vz49 9 (fc5.drop 58) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa44 : vz49 9 fc5 := (flink fc5 0 7 fa37 (flink fc5 7 3 fa38 (flink fc5 10 8 fa39 (flink fc5 18 2 fa40 (flink fc5 20 11 fa41 (flink fc5 31 27 fa42 fa43))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa36 : vz49 10 fb5 := shTransfer (p := vz49 10) shfb5 (@fstep 16236015 qz49 7 svfb5 (by decide +kernel) fa44)
+abbrev qy134 : List (ℕ × ℕ) := [(15744495,10),(24141559,9),(28340091,9),(32506879,9),(32537631,9),(7347431,8),(15744015,8),(15855,8),(24311,8),(32767,8),(31488990,8),(11545963,7),(13645229,7),(14694862,7),(15729135,7)]
+abbrev vy134 := fl 32538623 qy134
+abbrev uy134 := fk 32538623 qy134
+abbrev sw62 : W := ⟨992,549688705024,(appendWord 1966320 540497934036172920),541635641344,(appendWord 1966320 540498467618750584),68736253952,0,68736253952⟩
+abbrev sw63 : W := ⟨31744,36893487597663289344,(appendWord 14681856 4035717907470091136),32857769750330081280,(appendWord 14681857 14411025736757412736),((appendWord 4 1) * 2^18),0,((appendWord 4 1) * 2^18)⟩
+abbrev sw64 : W := ⟨32505856,(67108863 * 2^65),((appendWord 114702 31529046152110087) * 2^10),(8381439 * 2^65),((appendWord 16369 18442244322842697735) * 2^10),18300271532703744,0,18300271532703744⟩
+abbrev sw65 : W := ⟨1049633,0x3ffe0000000000001fff,(appendWord 2228496 612564325240995976),0x3eee0000000000001f77,(appendWord 2244334 612564325241003895),0x40001000000000000000,0,0x40001000000000000000⟩
+abbrev sw66 : W := ⟨2099266,4503049938657280,(appendWord 17041440 4684315428313498640),3931303883694080,(appendWord 17041440 4687674986142229520),0x1000000000000000000,0,0x1000000000000000000⟩
+abbrev sw67 : W := ⟨4198532,36888985097480437760,(appendWord 33574914 9229002223667652609),27661109323492229120,(appendWord 33574915 9215491699462121473),73786976294838210560,0,73786976294838210560⟩
+abbrev sw68 : W := ⟨8397064,(8191 * 2^78),(appendWord 4751940 1306203340587417890),(7901 * 2^78),(appendWord 129450564 1306203340587417890),281476050452544,0,281476050452544⟩
+abbrev sx20 : St := ⟨0,(appendWord 36217482 1756551293930965024),[sw62,sw63,sw64,sw65,sw66,sw67,sw68]⟩
+abbrev ey134 : List St := [sx20]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma shy228 : rootsFor 33554400 9 qy228 (inpA 1021) [] = ey228 := by decide +kernel
-abbrev fb6 := ey228
-abbrev svfb6 : List St := [sx33]
+lemma shy134 : rootsFor 32538623 10 qy134 (inpA 510) [] = ey134 := by decide +kernel
+abbrev fb6 := ey134
+abbrev svfb6 : List St := [sx20]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb6 : fb6 = svfb6 := by decide +kernel
-abbrev fc6 := uy228 8 svfb6
+abbrev fc6 := uy134 9 svfb6
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa57 : vy228 8 ((fc6.drop 0).take 8) := by decide +kernel
+lemma fa46 : vy134 9 ((fc6.drop 0).take 1) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa58 : vy228 8 ((fc6.drop 8).take 5) := by decide +kernel
+lemma fa47 : vy134 9 ((fc6.drop 1).take 1) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa59 : vy228 8 ((fc6.drop 13).take 4) := by decide +kernel
+lemma fa48 : vy134 9 ((fc6.drop 2).take 3) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa60 : vy228 8 (fc6.drop 17) := by decide +kernel
+lemma fa49 : vy134 9 ((fc6.drop 5).take 4) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa61 : vy228 8 fc6 := (flink fc6 0 8 fa57 (flink fc6 8 5 fa58 (flink fc6 13 4 fa59 fa60)))
+lemma fa50 : vy134 9 (fc6.drop 9) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa56 : vy228 9 fb6 := shTransfer (p := vy228 9) shfb6 (@fstep 33554400 qy228 6 svfb6 (by decide +kernel) fa61)
-abbrev qz60 : List (ℕ × ℕ) := [(16236015,11),(24895223,10),(15729135,9),(15744495,10),(16220655,10),(24871671,9),(32506879,9),(32538623,10),(33522687,10),(33554400,10),(777975,8),(7347431,8),(7576807,9),(16236000,9),(24141559,8),(24895200,8),(31359904,7),(33522656,8),(33553439,10),(7569639,8),(14057901,8),(24871648,7),(30409661,7),(31359933,8),(31458270,7),(31488990,8),(32441310,8),(32472030,9),(32767,7),(507375,8),(1048575,8),(14071213,8),(15153614,8),(15744015,8),(16235535,9)]
-abbrev vz60 := fl 33554431 qz60
-abbrev uz60 := fk 33554431 qz60
-abbrev sw73 : W := ⟨8659231,(appendWord (32767 * 2^71) 1073741823),maskWord180,(appendWord (3931 * 2^74) 1030519512),maskWord182,(68719476737 * 2^90),0,(68719476737 * 2^90)⟩
-abbrev sw74 : W := ⟨31744,(1073741823 * 2^45),maskWord185,(1044380799 * 2^45),maskWord187,maskWord188,0,maskWord188⟩
-abbrev sw75 : W := ⟨1015808,(35184372088831 * 2^75),maskWord190,(31885736539135 * 2^75),maskWord192,maskWord193,0,maskWord193⟩
-abbrev sw76 : W := ⟨32505856,(1073741823 * 2^120),maskWord195,(134189055 * 2^120),maskWord197,((appendWord 73201086130814976 1) * 2^60),0,((appendWord 73201086130814976 1) * 2^60)⟩
-abbrev sw77 : W := ⟨1082401,(appendWord (1152886320234790911 * 2^11) 32767),maskWord200,(appendWord (1148101245630709623 * 2^11) 32631),maskWord202,(281474976976961 * 2^144),0,(281474976976961 * 2^144)⟩
-abbrev sw78 : W := ⟨2164802,((appendWord 67106816 35183298379775) * 2^15),maskWord205,((appendWord 58685440 30768071995375) * 2^15),maskWord207,((appendWord 67108864 4466782765057) * 2^96),0,((appendWord 67108864 4466782765057) * 2^96)⟩
-abbrev sw79 : W := ⟨4329604,((appendWord 67106816 35183298379775) * 2^30),maskWord210,((appendWord 25163776 13193065803775) * 2^31),maskWord212,0,0,0⟩
-abbrev sx34 : St := ⟨8659231,maskWord213,[sw73,sw74,sw75,sw76,sw77,sw78,sw79]⟩
-abbrev sw80 : W := ⟨31,1073741823,maskWord214,1073512440,maskWord215,((appendWord 256 285941759475713) * 2^54),0,((appendWord 256 285941759475713) * 2^54)⟩
-abbrev sw81 : W := ⟨8659208,(32767 * 2^135),maskWord218,(31453 * 2^135),maskWord220,maskWord221,0,maskWord221⟩
-abbrev sx35 : St := ⟨0,maskWord213,[sw80,sw74,sw75,sw76,sw77,sw78,sw79,sw81]⟩
-abbrev ez60 : List St := [sx35]
+lemma fa51 : vy134 9 fc6 := (flink fc6 0 1 fa46 (flink fc6 1 1 fa47 (flink fc6 2 3 fa48 (flink fc6 5 4 fa49 fa50))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa45 : vy134 10 fb6 := shTransfer (p := vy134 10) shfb6 (@fstep 32538623 qy134 7 svfb6 (by decide +kernel) fa51)
+abbrev qy135 : List (ℕ × ℕ) := [(16236000,9),(24895200,8),(33522656,8),(33553408,8),(7576800,7),(11906400,7),(15744480,7),(16220640,7),(16235520,7),(29223936,7),(29224800,7),(31359904,7),(31388672,7),(31389600,7),(32472000,7),(32538592,7),(7347424,6),(11906048,6),(14057888,6),(14070784,6),(14071200,6),(14694848,6),(15139264,6),(15153600,6),(24141536,6),(24871648,6),(24894464,6),(31488960,6),(32441280,6),(507360,5),(777952,5),(1048544,5),(5412000,5),(7576576,5),(11895136,5),(15744000,5),(16220160,5),(20564992,5),(20565600,5),(22708896,5)]
+abbrev vy135 := fl 33554400 qy135
+abbrev uy135 := fk 33554400 qy135
+abbrev sw69 : W := ⟨31744,68719472640,(appendWord 117469191 31532895852494960),66839965696,(appendWord 117469191 31532960812953712),maskWord100,0,maskWord100⟩
+abbrev sw70 : W := ⟨1015808,0xfffffffff000000000,(appendWord 402751512 108112785779982720),0xe7fe7fe7f000000000,(appendWord 402751719 18338631232098140544),maskWord103,0,maskWord103⟩
+abbrev sw71 : W := ⟨32505856,(16777215 * 2^72),((appendWord 7341824 8072421338238709767) * 2^9),(2093567 * 2^72),((appendWord 1046783 17295793375093485575) * 2^9),(4161 * 2^174),0,(4161 * 2^174)⟩
+abbrev sw72 : W := ⟨1082400,(281406257238015 * 2^36),(appendWord 17830145 1157707747727314961),(140119013066743 * 2^37),(appendWord 18869761 1157986817522339857),((appendWord 1064960 18300271532703745) * 2^84),0,((appendWord 1064960 18300271532703745) * 2^84)⟩
+abbrev sw73 : W := ⟨2164800,1152640029646909440,(appendWord 539099680 2450556477679608322),1007961891615526912,(appendWord 539099680 3313840231263752706),maskWord116,0,maskWord116⟩
+abbrev sw74 : W := ⟨4329600,0xfff000000fff000fff,((appendWord 1048832 1153203048319815681) * 2^10),0xbff000000bff000bff,(appendWord 1074004159 17582123365525621759),maskWord119,0,maskWord119⟩
+abbrev sw75 : W := ⟨8659200,(4095 * 2^84),(appendWord 172008458 4657859187354255524),(3931 * 2^84),(appendWord 4121994250 4657859187354255524),maskWord124,0,maskWord124⟩
+abbrev sx21 : St := ⟨0,(appendWord (appendWord (appendWord 147509100816610 10243685318773541400) 7100514844521554306) 1757114243901425696),[sw69,sw70,sw71,sw72,sw73,sw74,sw75]⟩
+abbrev ey135 : List St := [sx21]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma shz60 : rootsFor 33554431 11 qz60 (inpA 509) [31] = ez60 := by decide +kernel
-abbrev fb7 := ez60
-abbrev svfb7 : List St := [sx35]
+lemma shy135 : rootsFor 33554400 9 qy135 (inpA 1021) [] = ey135 := by decide +kernel
+abbrev fb7 := ey135
+abbrev svfb7 : List St := [sx21]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb7 : fb7 = svfb7 := by decide +kernel
-abbrev fc7 := uz60 10 svfb7
+abbrev fc7 := uy135 8 svfb7
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa63 : vz60 10 ((fc7.drop 0).take 1) := by decide +kernel
-abbrev fb8 := ((fc7.drop 1).take 1)
-abbrev svfb8 : List St := [sx34]
+lemma fa53 : vy135 8 ((fc7.drop 0).take 5) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa54 : vy135 8 ((fc7.drop 5).take 8) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa55 : vy135 8 ((fc7.drop 13).take 13) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa56 : vy135 8 (fc7.drop 26) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa57 : vy135 8 fc7 := (flink fc7 0 5 fa53 (flink fc7 5 8 fa54 (flink fc7 13 13 fa55 fa56)))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa52 : vy135 9 fb7 := shTransfer (p := vy135 9) shfb7 (@fstep 33554400 qy135 6 svfb7 (by decide +kernel) fa57)
+abbrev qz60 : List (ℕ × ℕ) := [(16236015,11),(24895223,10),(15729135,9),(15744495,10),(16220655,10),(24871671,9),(33554400,10),(24311,7),(777975,8),(7347431,8),(7576807,9),(16236000,9),(24895200,8),(31359904,7),(33522656,8)]
+abbrev vz60 := fl 33554431 qz60
+abbrev uz60 := fk 33554431 qz60
+abbrev sw76 : W := ⟨8659231,(appendWord (32767 * 2^71) 1073741823),maskWord127,(appendWord (3931 * 2^74) 1030519512),maskWord129,0x1000000000000000000,0,0x1000000000000000000⟩
+abbrev sw77 : W := ⟨31744,0x7ffffffe00000000000,maskWord130,0x7c7ff8fe00000000000,maskWord131,((appendWord 260 266241) * 2^12),0,((appendWord 260 266241) * 2^12)⟩
+abbrev sw78 : W := ⟨1015808,(35184372088831 * 2^75),maskWord134,(31885736539135 * 2^75),maskWord136,18018796556259328,0,18018796556259328⟩
+abbrev sw79 : W := ⟨32505856,(1073741823 * 2^120),maskWord138,(134189055 * 2^120),maskWord140,285873023221760,0,285873023221760⟩
+abbrev sw80 : W := ⟨1082401,maskWord141,maskWord142,maskWord143,maskWord144,0,0,0⟩
+abbrev sw81 : W := ⟨2164802,maskWord145,maskWord146,maskWord147,maskWord148,0x40000000000000000000,0,0x40000000000000000000⟩
+abbrev sw82 : W := ⟨4329604,maskWord149,maskWord150,maskWord151,maskWord152,0,0,0⟩
+abbrev sx22 : St := ⟨8659231,maskWord153,[sw76,sw77,sw78,sw79,sw80,sw81,sw82]⟩
+abbrev sw83 : W := ⟨1113121,maskWord154,maskWord155,maskWord156,maskWord157,0,0,0⟩
+abbrev sw84 : W := ⟨31,1073741823,maskWord158,1073512440,maskWord159,(285942816440321 * 2^36),0,(285942816440321 * 2^36)⟩
+abbrev sw85 : W := ⟨8659208,(32767 * 2^135),maskWord162,(31453 * 2^135),maskWord164,0x1001041040040000040,0,0x1001041040040000040⟩
+abbrev sx23 : St := ⟨1113121,maskWord153,[sw83,sw84,sw78,sw79,sw81,sw82,sw85]⟩
+abbrev sx24 : St := ⟨1113121,maskWord153,[sw83,sw80,sw84,sw78,sw79,sw81,sw82,sw85]⟩
+abbrev sw86 : W := ⟨4357252,((appendWord 67106816 35184372088831) * 2^30),(appendWord (appendWord 1163427 9315417163233495608) 1472722022059516801),((appendWord 24246272 12712417406527) * 2^31),(appendWord (appendWord 1163427 9347498713508744647) 16974022051171967873),0,0,0⟩
+abbrev sx25 : St := ⟨4357252,maskWord153,[sw86,sw82,sw84,sw78,sw79,sw80,sw81,sw85]⟩
+abbrev sw87 : W := ⟨5214340,((appendWord 67108863 18446744072635842559) * 2^30),(appendWord (appendWord 1441964 96830347016145600) 1549285552258329601),((appendWord 22018719 17672101297228098047) * 2^31),(appendWord (appendWord 1441964 119342435097638207) 16537276104042392577),0,0,0⟩
+abbrev sx26 : St := ⟨5214340,maskWord153,[sw87,sw82,sw84,sw77,sw79,sw80,sw81,sw85]⟩
+abbrev sx27 : St := ⟨0,maskWord153,[sw84,sw77,sw78,sw79,sw80,sw81,sw82,sw85]⟩
+abbrev ez60 : List St := [sx27]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma shz60 : rootsFor 33554431 11 qz60 (inpA 509) [31] = ez60 := by decide +kernel
+abbrev fb8 := ez60
+abbrev svfb8 : List St := [sx27]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb8 : fb8 = svfb8 := by decide +kernel
-abbrev fc8 := uz60 9 svfb8
+abbrev fc8 := uz60 10 svfb8
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa65 : vz60 9 ((fc8.drop 0).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa66 : vz60 9 ((fc8.drop 2).take 9) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa67 : vz60 9 (fc8.drop 11) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa68 : vz60 9 fc8 := (flink fc8 0 2 fa65 (flink fc8 2 9 fa66 fa67))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa64 : vz60 10 fb8 := shTransfer (p := vz60 10) shfb8 (@fstep 33554431 qz60 7 svfb8 (by decide +kernel) fa68)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa69 : vz60 10 ((fc7.drop 2).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa70 : vz60 10 ((fc7.drop 4).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa71 : vz60 10 ((fc7.drop 5).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa72 : vz60 10 ((fc7.drop 6).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa73 : vz60 10 ((fc7.drop 9).take 8) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa74 : vz60 10 ((fc7.drop 17).take 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa75 : vz60 10 ((fc7.drop 21).take 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa76 : vz60 10 (fc7.drop 25) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa77 : vz60 10 fc7 := (flink fc7 0 1 fa63 (flink fc7 1 1 fa64 (flink fc7 2 2 fa69 (flink fc7 4 1 fa70 (flink fc7 5 1 fa71 (flink fc7 6 3 fa72 (flink fc7 9 8 fa73 (flink fc7 17 4 fa74 (flink fc7 21 4 fa75 fa76)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa62 : vz60 11 fb7 := shTransfer (p := vz60 11) shfb7 (@fstep 33554431 qz60 8 svfb7 (by decide +kernel) fa77)
-abbrev qy254 : List (ℕ × ℕ) := [(7347431,8),(15744015,8),(14694862,8),(15855,7),(11545963,7),(13645229,7),(15729135,7),(15744480,7),(7347207,7),(13644813,7),(7399,6),(7340263,6),(7347424,6),(11545611,6),(13631917,6),(14694414,6),(14694848,6),(3148899,6),(14798,5),(5248165,5),(11534699,5),(14680526,5),(15744000,5),(7175,5),(15375,5),(3148803,5),(3148896,5),(5248005,5),(6297798,5),(10496320,5),(10496330,5),(11545952,5),(12595212,5),(12595596,5),(231,4)]
-abbrev vy254 := fl 15744495 qy254
-abbrev uy254 := fk 15744495 qy254
-abbrev sw82 : W := ⟨15,262143,54148955206583811,260604,54148955206842876,maskWord222,0,maskWord222⟩
-abbrev sw83 : W := ⟨480,133955584,505390248594782236,126615552,505390248714057756,maskWord223,0,maskWord223⟩
-abbrev sw84 : W := ⟨15728640,9223336852482686976,6931066266442727808,2292297025959493632,2292323465879028096,maskWord224,0,maskWord224⟩
-abbrev sw85 : W := ⟨1049633,17979214137393663,649787462479005732,16712576742195675,665233401826003419,maskWord225,0,maskWord225⟩
-abbrev sw86 : W := ⟨2099266,68585520640,2454752636031799432,50331840000,2454752668109958792,maskWord226,0,maskWord226⟩
-abbrev sw87 : W := ⟨4198532,35115786567680,4638760496030679809,17454813675520,4638760289871463169,maskWord227,0,maskWord227⟩
-abbrev sx36 : St := ⟨0,(appendWord (appendWord (appendWord 149665 9955316421340858920) 16397087967508193934) 2891739943741556769),[sw82,sw83,sw84,sw85,sw86,sw87]⟩
-abbrev sw88 : W := ⟨8397064,9205357638345293824,1480071442313290834,7728176960567771136,7731067725103539282,maskWord229,0,maskWord229⟩
-abbrev sx37 : St := ⟨0,(appendWord (appendWord (appendWord 145569 10248119649172620840) 16468019661639295370) 1738536964174776352),[sw82,sw83,sw84,sw85,sw86,sw88]⟩
-abbrev sx38 : St := ⟨0,(appendWord (appendWord (appendWord 145634 9955315321556600360) 16397087692631335306) 1756551363741222944),[sw82,sw83,sw84,sw85,sw87,sw88]⟩
-abbrev sx39 : St := ⟨0,(appendWord (appendWord (appendWord 145634 9959890372259907113) 2560921333989400970) 1738536964158003232),[sw82,sw83,sw84,sw86,sw87,sw88]⟩
-abbrev sx40 : St := ⟨0,(appendWord (appendWord (appendWord 145569 9955315304376731176) 16395961792723444106) 1738536964157999136),[sw82,sw83,sw84,sw85,sw86,sw87,sw88]⟩
-abbrev ey254 : List St := [sx36,sx37,sx38,sx39,sx40]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shy254 : rootsFor 15744495 9 qy254 (inpA 1019) [] = ey254 := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa78 : vy254 9 ((ey254.drop 0).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa79 : vy254 9 (ey254.drop 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa80 : vy254 9 ey254 := (flink ey254 0 3 fa78 fa79)
-abbrev qy255 : List (ℕ × ℕ) := [(15744495,10),(24141559,9),(31488990,9),(32537631,9),(7347431,8),(15744015,8),(14694862,8),(24140823,8),(28340091,8),(32538592,8),(15855,7),(24311,7),(32767,7),(11545963,7),(13645229,7),(15729135,7),(15744480,7),(28339227,7),(30439357,7),(32506879,7),(7347207,7),(13644813,7),(24141536,7),(30438429,7),(31488030,7),(31488960,7),(7399,6),(7340263,6),(7347424,6),(11545611,6),(13631917,6),(14694414,6),(14694848,6),(24118007,6),(30409661,6)]
-abbrev vy255 := fl 32538623 qy255
-abbrev uy255 := fk 32538623 qy255
-abbrev sw89 : W := ⟨31,67108863,(appendWord 114702 31529046152110087),67051512,(appendWord 114702 31529046219104248),maskWord236,0,maskWord236⟩
-abbrev sw90 : W := ⟨992,549688705024,(appendWord 1966320 540497934036172920),541635641344,(appendWord 1966320 540498467618750584),maskWord237,0,maskWord237⟩
-abbrev sw91 : W := ⟨32505856,(67108863 * 2^65),((appendWord 114702 31529046152110087) * 2^10),(8381439 * 2^65),((appendWord 16369 18442244322842697735) * 2^10),((appendWord 4294967296 4161) * 2^60),0,((appendWord 4294967296 4161) * 2^60)⟩
-abbrev sw92 : W := ⟨1049633,(appendWord 16382 8191),(appendWord 2228496 612564325240995976),(appendWord 16110 8055),(appendWord 2244334 612564325241003895),maskWord239,0,maskWord239⟩
-abbrev sw93 : W := ⟨2099266,4503049938657280,(appendWord 17041440 4684315428313498640),3931303883694080,(appendWord 17041440 4687674986142229520),maskWord240,0,maskWord240⟩
-abbrev sw94 : W := ⟨4198532,36888985097480437760,(appendWord 33574914 9229002223667652609),27661109323492229120,(appendWord 33574915 9215491699462121473),maskWord241,0,maskWord241⟩
-abbrev sw95 : W := ⟨8397064,(8191 * 2^78),(appendWord 4751940 1306203340587417890),(7901 * 2^78),(appendWord 129450564 1306203340587417890),maskWord242,0,maskWord242⟩
-abbrev sx41 : St := ⟨0,(appendWord (appendWord (appendWord 145634 9959889307376387608) 7029600472128856710) 2909749875484788768),[sw89,sw90,sw91,sw92,sw93,sw94,sw95]⟩
-abbrev ey255 : List St := [sx41]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shy255 : rootsFor 32538623 10 qy255 (inpA 1019) [] = ey255 := by decide +kernel
-abbrev fb9 := ey255
-abbrev svfb9 : List St := [sx41]
+lemma fa59 : vz60 10 ((fc8.drop 0).take 1) := by decide +kernel
+abbrev fb9 := ((fc8.drop 1).take 1)
+abbrev svfb9 : List St := [sx22]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb9 : fb9 = svfb9 := by decide +kernel
-abbrev fc9 := uy255 9 svfb9
+abbrev fc9 := uz60 9 svfb9
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa82 : vy255 9 ((fc9.drop 0).take 10) := by decide +kernel
+lemma fa61 : vz60 9 ((fc9.drop 0).take 3) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa83 : vy255 9 ((fc9.drop 10).take 6) := by decide +kernel
+lemma fa62 : vz60 9 ((fc9.drop 3).take 17) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa84 : vy255 9 (fc9.drop 16) := by decide +kernel
+lemma fa63 : vz60 9 (fc9.drop 20) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa85 : vy255 9 fc9 := (flink fc9 0 10 fa82 (flink fc9 10 6 fa83 fa84))
+lemma fa64 : vz60 9 fc9 := (flink fc9 0 3 fa61 (flink fc9 3 17 fa62 fa63))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa81 : vy255 10 fb9 := shTransfer (p := vy255 10) shfb9 (@fstep 32538623 qy255 7 svfb9 (by decide +kernel) fa85)
-abbrev qy270 : List (ℕ × ℕ) := [(16220655,9),(24871671,9),(32441310,9),(33522656,9),(15139278,8),(31359933,8),(33521695,8),(7569639,7),(14057901,7),(15729135,7),(16220175,7),(16220640,7),(31359904,7),(32506879,7),(23790294,7),(24871648,7),(29197152,7),(29197179,7),(32440350,7),(32441280,7),(492015,6),(754423,6),(1016831,6),(7340263,6),(11895147,6),(13631917,6),(14057888,6),(15138830,6),(15139264,6),(24118007,6),(30409661,6),(11895136,6),(14057485,6),(22708917,6),(24870935,6)]
-abbrev vy270 := fl 33522687 qy270
-abbrev uy270 := fk 33522687 qy270
-abbrev sw96 : W := ⟨31,16777215,(appendWord 7341824 8072421338238709767),16748536,(appendWord 7341824 8072421338255429624),maskWord246,0,maskWord246⟩
-abbrev sw97 : W := ⟨992,68702699520,(appendWord 125859847 9257157282411020408),66689433600,(appendWord 125859847 9257157347087188088),maskWord249,0,maskWord249⟩
-abbrev sw98 : W := ⟨32505856,(16777215 * 2^72),((appendWord 7341824 8072421338238709767) * 2^9),(2093567 * 2^72),((appendWord 1046783 17295793375093485575) * 2^9),(4161 * 2^120),0,(4161 * 2^120)⟩
-abbrev sw99 : W := ⟨1081377,(appendWord 1048320 281406257238015),(appendWord 8390656 9225624386558525448),(appendWord 1046272 280856501424119),(appendWord 9434880 9225904693304135671),maskWord255,0,maskWord255⟩
-abbrev sw100 : W := ⟨2162754,1152640029646909440,(appendWord 553783329 148655080447476240),1004021241941520384,(appendWord 553783329 1004057534683607568),maskWord258,0,maskWord258⟩
-abbrev sw101 : W := ⟨4325508,(281406257238015 * 2^24),(appendWord 1075052864 1441503810399769601),(105484396791295 * 2^25),(appendWord 1075052991 16429483404598187009),((appendWord 67108864 281474976710721) * 2^96),0,((appendWord 67108864 281474976710721) * 2^96)⟩
-abbrev sw102 : W := ⟨8651016,(4095 * 2^84),(appendWord 169910794 2351453090714624162),(3933 * 2^84),(appendWord 4124090890 2351453090714624162),maskWord267,0,maskWord267⟩
-abbrev sx42 : St := ⟨0,(appendWord (appendWord (appendWord 141474 9959959658949217848) 11783132557080060298) 2946068943573485601),[sw96,sw97,sw98,sw99,sw100,sw101,sw102]⟩
-abbrev ey270 : List St := [sx42]
-set_option maxHeartbeats 0 in
+lemma fa60 : vz60 10 fb9 := shTransfer (p := vz60 10) shfb9 (@fstep 33554431 qz60 7 svfb9 (by decide +kernel) fa64)
 set_option maxRecDepth 100000 in
-lemma shy270 : rootsFor 33522687 10 qy270 (inpA 503) [] = ey270 := by decide +kernel
-abbrev fb10 := ey270
-abbrev svfb10 : List St := [sx42]
+set_option maxHeartbeats 0 in
+lemma fa65 : vz60 10 ((fc8.drop 2).take 1) := by decide +kernel
+abbrev fb10 := ((fc8.drop 3).take 1)
+abbrev svfb10 : List St := [sx23]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb10 : fb10 = svfb10 := by decide +kernel
-abbrev fc10 := uy270 9 svfb10
+abbrev fc10 := uz60 9 svfb10
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa87 : vy270 9 ((fc10.drop 0).take 3) := by decide +kernel
+lemma fa67 : vz60 9 ((fc10.drop 0).take 19) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa88 : vy270 9 ((fc10.drop 3).take 5) := by decide +kernel
+lemma fa68 : vz60 9 (fc10.drop 19) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa89 : vy270 9 ((fc10.drop 8).take 5) := by decide +kernel
+lemma fa69 : vz60 9 fc10 := (flink fc10 0 19 fa67 fa68)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa90 : vy270 9 ((fc10.drop 13).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa91 : vy270 9 ((fc10.drop 18).take 8) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa92 : vy270 9 (fc10.drop 26) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa93 : vy270 9 fc10 := (flink fc10 0 3 fa87 (flink fc10 3 5 fa88 (flink fc10 8 5 fa89 (flink fc10 13 5 fa90 (flink fc10 18 8 fa91 fa92)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa86 : vy270 10 fb10 := shTransfer (p := vy270 10) shfb10 (@fstep 33522687 qy270 7 svfb10 (by decide +kernel) fa93)
-abbrev qy302 : List (ℕ × ℕ) := [(7576800,8),(11906400,8),(14071200,8),(15153600,8),(15744480,8),(16220640,8),(16235520,8),(7347424,7),(11906048,7),(14057888,7),(14070784,7),(14694848,7),(15139264,7),(3247200,6),(5412000,6),(10824000,6),(11895136,6),(12988800,6),(507360,5),(7576576,5),(15744000,5),(16220160,5),(3148896,5),(3247104,5),(5248160,5),(5406880,5),(5411840,5),(7569632,5),(10496320,5),(10813760,5),(10823680,5),(11545952,5),(11894784,5),(12595584,5),(12976512,5),(12988416,5),(13645216,5),(14057472,5),(15153152,5),(15729120,5),(372064,4),(7347200,4),(11545600,4),(13631904,4),(13644800,4),(14694400,4),(15138816,4),(7340256,4),(9741600,4),(14680512,4),(236768,3),(473536,3),(492000,3),(506880,3),(6494400,3)]
-abbrev vy302 := fl 16236000 qy302
-abbrev uy302 := fk 16236000 qy302
-abbrev sw103 : W := ⟨480,255,506381209866536711,248,506381209866536952,maskWord269,0,maskWord269⟩
-abbrev sw104 : W := ⟨15360,16776960,1736164148113840152,15197952,1736164148127459096,maskWord270,0,maskWord270⟩
-abbrev sw105 : W := ⟨491520,281474959933440,2314885530818453536,246152612020224,2315096361082560544,maskWord271,0,maskWord271⟩
-abbrev sw106 : W := ⟨1082400,71776123339407360,651061555542690057,69242848398016512,717771128999315721,maskWord272,0,maskWord272⟩
-abbrev sw107 : W := ⟨2164800,1095216725760,4774451407313060418,811748867328,4774451935594069314,maskWord273,0,maskWord273⟩
-abbrev sw108 : W := ⟨4329600,280375481794815,9259542123273814144,139637985050751,9259541023762120831,maskWord274,0,maskWord274⟩
-abbrev sx43 : St := ⟨0,(appendWord (appendWord (appendWord (appendWord (appendWord 617 12005040679810556814) 4117853808213239970) 10243616101357555256) 16398266648336327046) 1756837166971230306),[sw103,sw104,sw105,sw106,sw107,sw108]⟩
-abbrev sw109 : W := ⟨8659200,18374686479671623680,3761688987579986996,14627691589699371008,14642385687307105332,maskWord276,0,maskWord276⟩
-abbrev sx44 : St := ⟨0,(appendWord (appendWord (appendWord (appendWord (appendWord 601 12005023091852370830) 5253042389287315619) 10536421527939878456) 16397140752790512006) 1757114243901429921),[sw103,sw104,sw105,sw106,sw107,sw109]⟩
-abbrev sx45 : St := ⟨0,(appendWord (appendWord (appendWord (appendWord (appendWord 601 12005023091852371090) 4099839410794543330) 10243616084177685032) 16397141023307374982) 2927768672041052257),[sw103,sw104,sw105,sw106,sw108,sw109]⟩
-abbrev sw110 : W := ⟨506880,281474976710400,4051049678932293688,219660864177920,4051207525683939128,(1153202979600334849 * 2^234),0,(1153202979600334849 * 2^234)⟩
-abbrev sx46 : St := ⟨506880,(appendWord (appendWord (appendWord (appendWord (appendWord 617 11934091393359225738) 4099835079303244001) 10248120765859924520) 11785455000651080074) 1738818369341757537),[sw110,sw104,sw103,sw107,sw108,sw109]⟩
-abbrev sx47 : St := ⟨0,(appendWord (appendWord (appendWord (appendWord (appendWord 617 12006149262343218062) 4099839478423501026) 10248191151788165672) 16397141023373435530) 1756832768924981345),[sw103,sw104,sw105,sw107,sw108,sw109]⟩
-abbrev sx48 : St := ⟨0,(appendWord (appendWord (appendWord (appendWord (appendWord 601 12005023087557403534) 4099839409703757986) 10243616083904989736) 16397140748428419462) 1756832768924719201),[sw103,sw104,sw105,sw106,sw107,sw108,sw109]⟩
-abbrev ey302 : List St := [sx43,sx44,sx45,sx47,sx48]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shy302 : rootsFor 16236000 10 qy302 (inpA 1007) [] = ey302 := by decide +kernel
-abbrev fb11 := ((ey302.drop 0).take 1)
-abbrev svfb11 : List St := [sx43]
+lemma fa66 : vz60 10 fb10 := shTransfer (p := vz60 10) shfb10 (@fstep 33554431 qz60 7 svfb10 (by decide +kernel) fa69)
+abbrev fb11 := ((fc8.drop 4).take 1)
+abbrev svfb11 : List St := [sx24]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb11 : fb11 = svfb11 := by decide +kernel
-abbrev fc11 := uy302 9 svfb11
+abbrev fc11 := uz60 9 svfb11
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa95 : vy302 9 ((fc11.drop 0).take 4) := by decide +kernel
+lemma fa71 : vz60 9 ((fc11.drop 0).take 17) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa96 : vy302 9 ((fc11.drop 4).take 4) := by decide +kernel
+lemma fa72 : vz60 9 (fc11.drop 17) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa97 : vy302 9 ((fc11.drop 8).take 4) := by decide +kernel
+lemma fa73 : vz60 9 fc11 := (flink fc11 0 17 fa71 fa72)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa98 : vy302 9 ((fc11.drop 12).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa99 : vy302 9 (fc11.drop 17) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa100 : vy302 9 fc11 := (flink fc11 0 4 fa95 (flink fc11 4 4 fa96 (flink fc11 8 4 fa97 (flink fc11 12 5 fa98 fa99))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa94 : vy302 10 fb11 := shTransfer (p := vy302 10) shfb11 (@fstep 16236000 qy302 7 svfb11 (by decide +kernel) fa100)
-abbrev fb12 := ((ey302.drop 1).take 1)
-abbrev svfb12 : List St := [sx44]
+lemma fa70 : vz60 10 fb11 := shTransfer (p := vz60 10) shfb11 (@fstep 33554431 qz60 7 svfb11 (by decide +kernel) fa73)
+abbrev fb12 := ((fc8.drop 5).take 1)
+abbrev svfb12 : List St := [sx25]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb12 : fb12 = svfb12 := by decide +kernel
-abbrev fc12 := uy302 9 svfb12
+abbrev fc12 := uz60 9 svfb12
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa102 : vy302 9 ((fc12.drop 0).take 2) := by decide +kernel
+lemma fa75 : vz60 9 ((fc12.drop 0).take 17) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa103 : vy302 9 ((fc12.drop 2).take 5) := by decide +kernel
+lemma fa76 : vz60 9 (fc12.drop 17) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa104 : vy302 9 ((fc12.drop 7).take 7) := by decide +kernel
+lemma fa77 : vz60 9 fc12 := (flink fc12 0 17 fa75 fa76)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa105 : vy302 9 ((fc12.drop 14).take 9) := by decide +kernel
+lemma fa74 : vz60 10 fb12 := shTransfer (p := vz60 10) shfb12 (@fstep 33554431 qz60 7 svfb12 (by decide +kernel) fa77)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa106 : vy302 9 (fc12.drop 23) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa107 : vy302 9 fc12 := (flink fc12 0 2 fa102 (flink fc12 2 5 fa103 (flink fc12 7 7 fa104 (flink fc12 14 9 fa105 fa106))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa101 : vy302 10 fb12 := shTransfer (p := vy302 10) shfb12 (@fstep 16236000 qy302 7 svfb12 (by decide +kernel) fa107)
-abbrev fb13 := ((ey302.drop 2).take 1)
-abbrev svfb13 : List St := [sx45]
+lemma fa78 : vz60 10 ((fc8.drop 6).take 2) := by decide +kernel
+abbrev fb13 := ((fc8.drop 8).take 1)
+abbrev svfb13 : List St := [sx26]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb13 : fb13 = svfb13 := by decide +kernel
-abbrev fc13 := uy302 9 svfb13
+abbrev fc13 := uz60 9 svfb13
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa109 : vy302 9 ((fc13.drop 0).take 1) := by decide +kernel
+lemma fa80 : vz60 9 ((fc13.drop 0).take 15) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa110 : vy302 9 ((fc13.drop 1).take 1) := by decide +kernel
+lemma fa81 : vz60 9 (fc13.drop 15) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa111 : vy302 9 ((fc13.drop 2).take 2) := by decide +kernel
+lemma fa82 : vz60 9 fc13 := (flink fc13 0 15 fa80 fa81)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa112 : vy302 9 ((fc13.drop 4).take 2) := by decide +kernel
+lemma fa79 : vz60 10 fb13 := shTransfer (p := vz60 10) shfb13 (@fstep 33554431 qz60 7 svfb13 (by decide +kernel) fa82)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa113 : vy302 9 ((fc13.drop 6).take 5) := by decide +kernel
+lemma fa83 : vz60 10 ((fc8.drop 9).take 2) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa114 : vy302 9 ((fc13.drop 11).take 5) := by decide +kernel
+lemma fa84 : vz60 10 ((fc8.drop 11).take 6) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa115 : vy302 9 ((fc13.drop 16).take 5) := by decide +kernel
+lemma fa85 : vz60 10 ((fc8.drop 17).take 1) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa116 : vy302 9 (fc13.drop 21) := by decide +kernel
+lemma fa86 : vz60 10 ((fc8.drop 18).take 2) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa117 : vy302 9 fc13 := (flink fc13 0 1 fa109 (flink fc13 1 1 fa110 (flink fc13 2 2 fa111 (flink fc13 4 2 fa112 (flink fc13 6 5 fa113 (flink fc13 11 5 fa114 (flink fc13 16 5 fa115 fa116)))))))
+lemma fa87 : vz60 10 ((fc8.drop 20).take 1) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa108 : vy302 10 fb13 := shTransfer (p := vy302 10) shfb13 (@fstep 16236000 qy302 7 svfb13 (by decide +kernel) fa117)
-abbrev fb14 := ((ey302.drop 3).take 1)
-abbrev svfb14 : List St := [sx47]
+lemma fa88 : vz60 10 ((fc8.drop 21).take 1) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa89 : vz60 10 ((fc8.drop 22).take 3) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa90 : vz60 10 ((fc8.drop 25).take 4) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa91 : vz60 10 (fc8.drop 29) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa92 : vz60 10 fc8 := (flink fc8 0 1 fa59 (flink fc8 1 1 fa60 (flink fc8 2 1 fa65 (flink fc8 3 1 fa66 (flink fc8 4 1 fa70 (flink fc8 5 1 fa74 (flink fc8 6 2 fa78 (flink fc8 8 1 fa79 (flink fc8 9 2 fa83 (flink fc8 11 6 fa84 (flink fc8 17 1 fa85 (flink fc8 18 2 fa86 (flink fc8 20 1 fa87 (flink fc8 21 1 fa88 (flink fc8 22 3 fa89 (flink fc8 25 4 fa90 fa91))))))))))))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa58 : vz60 11 fb8 := shTransfer (p := vz60 11) shfb8 (@fstep 33554431 qz60 8 svfb8 (by decide +kernel) fa92)
+abbrev qy163 : List (ℕ × ℕ) := [(7347431,8),(15744015,8),(14694862,8),(15855,7),(11545963,7),(13645229,7),(15729135,7),(15744480,7),(7347207,7),(13644813,7),(7399,6),(7340263,6),(7347424,6),(11545611,6),(13631917,6),(14694414,6),(14694848,6),(3148899,6),(14798,5),(5248165,5),(11534699,5),(14680526,5),(15744000,5),(7175,5),(15375,5),(3148803,5),(3148896,5),(5248005,5),(6297798,5),(10496320,5),(10496330,5),(11545952,5),(12595212,5),(12595596,5),(231,4),(495,4),(5285,4),(6342,4),(11627,4),(13741,4)]
+abbrev vy163 := fl 15744495 qy163
+abbrev uy163 := fk 15744495 qy163
+abbrev sw88 : W := ⟨15,262143,54148955206583811,260604,54148955206842876,maskWord173,0,maskWord173⟩
+abbrev sw89 : W := ⟨480,133955584,505390248594782236,126615552,505390248714057756,maskWord174,0,maskWord174⟩
+abbrev sw90 : W := ⟨15728640,9223336852482686976,6931066266442727808,2292297025959493632,2292323465879028096,maskWord175,0,maskWord175⟩
+abbrev sw91 : W := ⟨1049633,17979214137393663,649787462479005732,16712576742195675,665233401826003419,maskWord176,0,maskWord176⟩
+abbrev sw92 : W := ⟨2099266,68585520640,2454752636031799432,50331840000,2454752668109958792,maskWord177,0,maskWord177⟩
+abbrev sw93 : W := ⟨4198532,35115786567680,4638760496030679809,17454813675520,4638760289871463169,maskWord178,0,maskWord178⟩
+abbrev sx28 : St := ⟨0,(appendWord (appendWord (appendWord 156374987327649 9955316421340858920) 16397087967508193934) 2891739943741556769),[sw88,sw89,sw90,sw91,sw92,sw93]⟩
+abbrev sw94 : W := ⟨8397064,9205357638345293824,1480071442313290834,7728176960567771136,7731067725103539282,maskWord180,0,maskWord180⟩
+abbrev sx29 : St := ⟨0,(appendWord (appendWord (appendWord 156442616281249 10248119649172620840) 16468019661639295370) 1738536964174776352),[sw88,sw89,sw90,sw91,sw92,sw94]⟩
+abbrev sx30 : St := ⟨0,(appendWord (appendWord (appendWord 160771960092898 9955315321556600360) 16397087692631335306) 1756551363741222944),[sw88,sw89,sw90,sw91,sw93,sw94]⟩
+abbrev sx31 : St := ⟨0,(appendWord (appendWord (appendWord 156374970546402 9959890372259907113) 2560921333989400970) 1738536964158003232),[sw88,sw89,sw90,sw92,sw93,sw94]⟩
+abbrev sx32 : St := ⟨0,(appendWord (appendWord (appendWord 156373896804513 9955315304376731176) 16395961792723444106) 1738536964157999136),[sw88,sw89,sw90,sw91,sw92,sw93,sw94]⟩
+abbrev ey163 : List St := [sx28,sx29,sx30,sx31,sx32]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma shy163 : rootsFor 15744495 9 qy163 (inpA 1019) [] = ey163 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa93 : vy163 9 ((ey163.drop 0).take 1) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa94 : vy163 9 ((ey163.drop 1).take 1) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa95 : vy163 9 ((ey163.drop 2).take 1) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa96 : vy163 9 ((ey163.drop 3).take 1) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa97 : vy163 9 (ey163.drop 4) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa98 : vy163 9 ey163 := (flink ey163 0 1 fa93 (flink ey163 1 1 fa94 (flink ey163 2 1 fa95 (flink ey163 3 1 fa96 fa97))))
+abbrev qy164 : List (ℕ × ℕ) := [(15744495,10),(24141559,9),(31488990,9),(32537631,9),(7347431,8),(15744015,8),(14694862,8),(24140823,8),(28340091,8),(32538592,8),(15855,7),(24311,7),(32767,7),(11545963,7),(13645229,7)]
+abbrev vy164 := fl 32538623 qy164
+abbrev uy164 := fk 32538623 qy164
+abbrev sw95 : W := ⟨1050593,0x3ffe0000007ffc001fff,(appendWord 4063728 1117029063674757368),0x3e0e0000007c1c001f07,(appendWord 4079118 1117029580077473543),0,0,0⟩
+abbrev sw96 : W := ⟨31,67108863,(appendWord 114702 31529046152110087),67051512,(appendWord 114702 31529046219104248),18014398509481984,0,18014398509481984⟩
+abbrev sw97 : W := ⟨32505856,(67108863 * 2^65),((appendWord 114702 31529046152110087) * 2^10),(8381439 * 2^65),((appendWord 16369 18442244322842697735) * 2^10),0x1041000000000000000,0,0x1041000000000000000⟩
+abbrev sw98 : W := ⟨2099266,4503049938657280,(appendWord 17041440 4684315428313498640),3931303883694080,(appendWord 17041440 4687674986142229520),(2^84),0,(2^84)⟩
+abbrev sw99 : W := ⟨4198532,36888985097480437760,(appendWord 33574914 9229002223667652609),27661109323492229120,(appendWord 33574915 9215491699462121473),0x40000001000000000000,0,0x40000001000000000000⟩
+abbrev sw100 : W := ⟨8397064,(8191 * 2^78),(appendWord 4751940 1306203340587417890),(7901 * 2^78),(appendWord 129450564 1306203340587417890),73786980692901494848,0,73786980692901494848⟩
+abbrev sx33 : St := ⟨1050593,(appendWord 36217478 2909749875484788768),[sw95,sw96,sw97,sw98,sw99,sw100]⟩
+abbrev sw101 : W := ⟨992,549688705024,(appendWord 1966320 540497934036172920),541635641344,(appendWord 1966320 540498467618750584),4399120515072,0,4399120515072⟩
+abbrev sw102 : W := ⟨1049633,0x3ffe0000000000001fff,(appendWord 2228496 612564325240995976),0x3eee0000000000001f77,(appendWord 2244334 612564325241003895),68719480832,0,68719480832⟩
+abbrev sx34 : St := ⟨0,(appendWord 36217478 2909749875484788768),[sw96,sw101,sw97,sw102,sw98,sw99,sw100]⟩
+abbrev ey164 : List St := [sx34]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma shy164 : rootsFor 32538623 10 qy164 (inpA 1019) [] = ey164 := by decide +kernel
+abbrev fb14 := ey164
+abbrev svfb14 : List St := [sx34]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb14 : fb14 = svfb14 := by decide +kernel
-abbrev fc14 := uy302 9 svfb14
+abbrev fc14 := uy164 9 svfb14
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa119 : vy302 9 ((fc14.drop 0).take 2) := by decide +kernel
+lemma fa100 : vy164 9 ((fc14.drop 0).take 5) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa120 : vy302 9 ((fc14.drop 2).take 2) := by decide +kernel
+lemma fa101 : vy164 9 ((fc14.drop 5).take 4) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa121 : vy302 9 ((fc14.drop 4).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa122 : vy302 9 ((fc14.drop 5).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa123 : vy302 9 ((fc14.drop 7).take 4) := by decide +kernel
+lemma fa102 : vy164 9 ((fc14.drop 9).take 2) := by decide +kernel
 abbrev fb15 := ((fc14.drop 11).take 1)
-abbrev svfb15 : List St := [sx46]
+abbrev svfb15 : List St := [sx33]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb15 : fb15 = svfb15 := by decide +kernel
-abbrev fc15 := uy302 8 svfb15
+abbrev fc15 := uy164 8 svfb15
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa125 : vy302 8 ((fc15.drop 0).take 18) := by decide +kernel
+lemma fa104 : vy164 8 ((fc15.drop 0).take 24) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa126 : vy302 8 (fc15.drop 18) := by decide +kernel
+lemma fa105 : vy164 8 (fc15.drop 24) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa127 : vy302 8 fc15 := (flink fc15 0 18 fa125 fa126)
+lemma fa106 : vy164 8 fc15 := (flink fc15 0 24 fa104 fa105)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa124 : vy302 9 fb15 := shTransfer (p := vy302 9) shfb15 (@fstep 16236000 qy302 6 svfb15 (by decide +kernel) fa127)
+lemma fa103 : vy164 9 fb15 := shTransfer (p := vy164 9) shfb15 (@fstep 32538623 qy164 6 svfb15 (by decide +kernel) fa106)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa128 : vy302 9 ((fc14.drop 12).take 1) := by decide +kernel
+lemma fa107 : vy164 9 ((fc14.drop 12).take 6) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa129 : vy302 9 ((fc14.drop 13).take 6) := by decide +kernel
+lemma fa108 : vy164 9 ((fc14.drop 18).take 2) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa130 : vy302 9 (fc14.drop 19) := by decide +kernel
+lemma fa109 : vy164 9 (fc14.drop 20) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa131 : vy302 9 fc14 := (flink fc14 0 2 fa119 (flink fc14 2 2 fa120 (flink fc14 4 1 fa121 (flink fc14 5 2 fa122 (flink fc14 7 4 fa123 (flink fc14 11 1 fa124 (flink fc14 12 1 fa128 (flink fc14 13 6 fa129 fa130))))))))
+lemma fa110 : vy164 9 fc14 := (flink fc14 0 5 fa100 (flink fc14 5 4 fa101 (flink fc14 9 2 fa102 (flink fc14 11 1 fa103 (flink fc14 12 6 fa107 (flink fc14 18 2 fa108 fa109))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa118 : vy302 10 fb14 := shTransfer (p := vy302 10) shfb14 (@fstep 16236000 qy302 7 svfb14 (by decide +kernel) fa131)
-abbrev fb16 := (ey302.drop 4)
-abbrev svfb16 : List St := [sx48]
+lemma fa99 : vy164 10 fb14 := shTransfer (p := vy164 10) shfb14 (@fstep 32538623 qy164 7 svfb14 (by decide +kernel) fa110)
+abbrev qz62 : List (ℕ × ℕ) := [(16236015,11),(24895223,10),(33553439,10),(24871671,9),(24895200,9),(29224800,9),(32441310,9),(33522656,9),(777975,8),(7576807,9),(16235535,9),(16236000,9),(24894487,8),(29223936,7),(31359904,7)]
+abbrev vz62 := fl 33554431 qz62
+abbrev uz62 := fk 33554431 qz62
+abbrev sw103 : W := ⟨31,1073741823,maskWord158,1073512440,maskWord159,(1170940301163102273 * 2^24),0,(1170940301163102273 * 2^24)⟩
+abbrev sw104 : W := ⟨992,35183298347008,maskWord192,35054449328128,maskWord193,0x41001000000000001000,0,0x41001000000000001000⟩
+abbrev sw105 : W := ⟨31744,0x7ffffffe00000000000,maskWord130,0x7c7ff8fe00000000000,maskWord131,((appendWord 4 17039361) * 2^18),0,((appendWord 4 17039361) * 2^18)⟩
+abbrev sw106 : W := ⟨32505856,(1073741823 * 2^120),maskWord138,(134189055 * 2^120),maskWord140,281474976710656,0,281474976710656⟩
+abbrev sw107 : W := ⟨1082401,maskWord141,maskWord142,maskWord143,maskWord144,68719476736,0,68719476736⟩
+abbrev sw108 : W := ⟨2164802,maskWord145,maskWord146,maskWord147,maskWord148,(2^84),0,(2^84)⟩
+abbrev sw109 : W := ⟨4329604,maskWord149,maskWord150,maskWord151,maskWord152,0x40000000000040000000,0,0x40000000000040000000⟩
+abbrev sw110 : W := ⟨8659208,(32767 * 2^135),maskWord162,(31453 * 2^135),maskWord164,0x1000041000001040040,0,0x1000041000001040040⟩
+abbrev sx35 : St := ⟨0,(appendWord 35152262 1756828301067946016),[sw103,sw104,sw105,sw106,sw107,sw108,sw109,sw110]⟩
+abbrev ez62 : List St := [sx35]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma shz62 : rootsFor 33554431 11 qz62 (inpA 503) [31744,992,31] = ez62 := by decide +kernel
+abbrev fb16 := ez62
+abbrev svfb16 : List St := [sx35]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb16 : fb16 = svfb16 := by decide +kernel
-abbrev fc16 := uy302 9 svfb16
+abbrev fc16 := uz62 10 svfb16
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa133 : vy302 9 ((fc16.drop 0).take 1) := by decide +kernel
+lemma fa112 : vz62 10 ((fc16.drop 0).take 3) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa134 : vy302 9 ((fc16.drop 1).take 1) := by decide +kernel
+lemma fa113 : vz62 10 ((fc16.drop 3).take 1) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa135 : vy302 9 ((fc16.drop 2).take 2) := by decide +kernel
+lemma fa114 : vz62 10 ((fc16.drop 4).take 2) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa136 : vy302 9 ((fc16.drop 4).take 2) := by decide +kernel
+lemma fa115 : vz62 10 ((fc16.drop 6).take 4) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa137 : vy302 9 ((fc16.drop 6).take 4) := by decide +kernel
+lemma fa116 : vz62 10 ((fc16.drop 10).take 3) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa138 : vy302 9 ((fc16.drop 10).take 5) := by decide +kernel
+lemma fa117 : vz62 10 (fc16.drop 13) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa139 : vy302 9 ((fc16.drop 15).take 2) := by decide +kernel
+lemma fa118 : vz62 10 fc16 := (flink fc16 0 3 fa112 (flink fc16 3 1 fa113 (flink fc16 4 2 fa114 (flink fc16 6 4 fa115 (flink fc16 10 3 fa116 fa117)))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa140 : vy302 9 ((fc16.drop 17).take 6) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa141 : vy302 9 ((fc16.drop 23).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa142 : vy302 9 ((fc16.drop 25).take 15) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa143 : vy302 9 (fc16.drop 40) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa144 : vy302 9 fc16 := (flink fc16 0 1 fa133 (flink fc16 1 1 fa134 (flink fc16 2 2 fa135 (flink fc16 4 2 fa136 (flink fc16 6 4 fa137 (flink fc16 10 5 fa138 (flink fc16 15 2 fa139 (flink fc16 17 6 fa140 (flink fc16 23 2 fa141 (flink fc16 25 15 fa142 fa143))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa132 : vy302 10 fb16 := shTransfer (p := vy302 10) shfb16 (@fstep 16236000 qy302 7 svfb16 (by decide +kernel) fa144)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa145 : vy302 10 ey302 := (flink ey302 0 1 fa94 (flink ey302 1 1 fa101 (flink ey302 2 1 fa108 (flink ey302 3 1 fa118 fa132))))
-abbrev qz64 : List (ℕ × ℕ) := [(16236015,11),(24895223,10),(33553439,10),(777975,8),(7347431,8),(7576807,9),(15744015,8),(15744495,9),(16235535,9),(16236000,9),(24140823,7),(24141559,8),(24871671,8),(24894487,8),(24895200,8),(28339227,7),(29223936,7),(31359904,7),(31388672,7),(32537631,8),(32538623,9),(33522656,8),(33522687,9),(33553408,8),(33554400,9),(24871648,7),(32767,7),(507375,8),(1048575,8),(14071213,8),(15153614,8),(15729135,7),(15744480,7),(16220175,7),(16220640,7),(16220655,8),(16235520,7),(28340091,7),(29223963,7),(29224800,7),(29224827,8),(30439357,7),(31359933,7),(31388701,7),(31389600,7),(31389629,8),(31488990,7),(32441310,7),(32471070,7),(32472000,7),(32472030,8),(32506879,7),(32538592,7),(33521695,7),(11906411,7)]
-abbrev vz64 := fl 33554431 qz64
-abbrev uz64 := fk 33554431 qz64
-abbrev sw111 : W := ⟨1016800,((appendWord 67108863 18446708889337495551) * 2^30),(appendWord (appendWord 408588 8653930781001105607) 9335683980050828408),((appendWord 60571448 9111028336775164807) * 2^30),(appendWord (appendWord 408588 8711949382139525319) 9335712308581371000),((appendWord 16384 18014398526259201) * 2^36),0,((appendWord 16384 18014398526259201) * 2^36)⟩
-abbrev sw112 : W := ⟨1015839,(appendWord 72057594037925888 1073741823),(appendWord (appendWord 394124 511174157503838400) 8178786520061414407),(appendWord 65286594799583232 972846072),(appendWord (appendWord 394124 569689753065078976) 8178786520933364728),((appendWord 72057594037927936 1) * 2^192),0,((appendWord 72057594037927936 1) * 2^192)⟩
-abbrev sw113 : W := ⟨31744,(1073741823 * 2^45),maskWord185,(1044380799 * 2^45),maskWord187,maskWord293,0,maskWord293⟩
-abbrev sw114 : W := ⟨32505856,(1073741823 * 2^120),maskWord195,(134189055 * 2^120),maskWord197,((appendWord (4161 * 2^74) 1) * 2^18),0,((appendWord (4161 * 2^74) 1) * 2^18)⟩
-abbrev sw115 : W := ⟨1082401,(appendWord (1152886320234790911 * 2^11) 32767),maskWord200,(appendWord (1148101245630709623 * 2^11) 32631),maskWord202,((appendWord 73201365303689216 1) * 2^180),0,((appendWord 73201365303689216 1) * 2^180)⟩
-abbrev sw116 : W := ⟨2164802,((appendWord 67106816 35183298379775) * 2^15),maskWord205,((appendWord 58685440 30768071995375) * 2^15),maskWord207,maskWord296,0,maskWord296⟩
-abbrev sw117 : W := ⟨4329604,((appendWord 67106816 35183298379775) * 2^30),maskWord210,((appendWord 25163776 13193065803775) * 2^31),maskWord212,maskWord297,0,maskWord297⟩
-abbrev sw118 : W := ⟨8659208,(32767 * 2^135),maskWord218,(31453 * 2^135),maskWord220,maskWord298,0,maskWord298⟩
-abbrev sx49 : St := ⟨1016800,maskWord299,[sw111,sw112,sw113,sw114,sw115,sw116,sw117,sw118]⟩
-abbrev sw119 : W := ⟨1047552,((2^75 - 1) * 2^45),(appendWord (appendWord 507919 9232098027428905208) 139615849186070400),((appendWord 1799 18307128224523481215) * 2^45),(appendWord (appendWord 507919 9286703640318574343) 18307101561626562432),((appendWord 72057594037927936 1) * 2^186),0,((appendWord 72057594037927936 1) * 2^186)⟩
-abbrev sw120 : W := ⟨992,35183298347008,(appendWord (appendWord 15360 8647175175395328007) 9227594290358386808),35054449328128,(appendWord (appendWord 15360 8647175175395328007) 9227629215958696056),maskWord307,0,maskWord307⟩
-abbrev sx50 : St := ⟨1047552,maskWord299,[sw119,sw112,sw120,sw114,sw115,sw116,sw117,sw118]⟩
-abbrev sx51 : St := ⟨1047552,maskWord308,[sw119,sw113,sw112,sw120,sw114,sw115,sw116,sw117,sw118]⟩
-abbrev sw121 : W := ⟨2065441,(appendWord (1152921504606846975 * 2^11) 32767),(appendWord (appendWord 410636 9806887471053816008) 9336246947184643208),(appendWord (1040046594276979575 * 2^11) 29559),(appendWord (appendWord 410739 8639856602655733960) 9336246947184669559),(2^276),0,(2^276)⟩
-abbrev sx52 : St := ⟨2065441,maskWord314,[sw121,sw115,sw112,sw120,sw113,sw114,sw116,sw117,sw118]⟩
-abbrev sw122 : W := ⟨1083361,(appendWord (1152886320234790911 * 2^11) 35183298379775),(appendWord (appendWord 31744 17870828695817011215) 9232098027428905208),(appendWord (1144160595956760327 * 2^11) 34917010407175),(appendWord (appendWord 31871 504948532742469647) 9232132678151339783),(2^288),0,(2^288)⟩
-abbrev sw123 : W := ⟨1015808,(35184372088831 * 2^75),maskWord190,(31885736539135 * 2^75),maskWord192,maskWord320,0,maskWord320⟩
-abbrev sx53 : St := ⟨1083361,maskWord299,[sw122,sw112,sw123,sw113,sw114,sw116,sw117,sw118]⟩
-abbrev sx54 : St := ⟨1083361,maskWord314,[sw122,sw115,sw112,sw123,sw113,sw114,sw116,sw117,sw118]⟩
-abbrev sw124 : W := ⟨1113121,(appendWord (appendWord 127 18374686479738732543) 18446708889337495551),(appendWord (appendWord 115715 9801820766849482808) 9255179679915312008),(appendWord (appendWord 124 8574853690578681799) 9191530180114414711),(appendWord (appendWord 115836 8576841668268113863) 9191531150806645879),(2^282),0,(2^282)⟩
-abbrev sx55 : St := ⟨1113121,maskWord299,[sw124,sw112,sw123,sw120,sw114,sw116,sw117,sw118]⟩
-abbrev sx56 : St := ⟨1113121,maskWord314,[sw124,sw115,sw112,sw123,sw120,sw114,sw116,sw117,sw118]⟩
-abbrev sw125 : W := ⟨8682760,((appendWord 2198956146688 1073741823) * 2^45),(appendWord (appendWord 250119 11677627256720396410) 2374595370430826402),((appendWord 2067825426432 1009711197) * 2^45),(appendWord (appendWord 3944071 11677627256720398213) 16072117715217745826),((appendWord 16384 1) * 2^72),0,((appendWord 16384 1) * 2^72)⟩
-abbrev sx57 : St := ⟨8682760,maskWord299,[sw125,sw112,sw123,sw120,sw114,sw115,sw116,sw117]⟩
-abbrev sx58 : St := ⟨1015839,maskWord299,[sw112,sw123,sw120,sw113,sw114,sw115,sw116,sw117,sw118]⟩
-abbrev sw126 : W := ⟨31,1073741823,maskWord214,1073512440,maskWord215,maskWord331,0,maskWord331⟩
-abbrev sx59 : St := ⟨1015839,(appendWord (appendWord (appendWord (appendWord (appendWord 568 11566977096636473738) 2910035817228015776) 9667155314144739864) 2342443691899642242) 585892399025621024),[sw112,sw126,sw123,sw120,sw113,sw114,sw115,sw116,sw117,sw118]⟩
-abbrev sw127 : W := ⟨1082431,(appendWord (1152886320234790911 * 2^11) 1073741823),(appendWord (appendWord 18304 10304550417346099208) 17298854087861174415),(appendWord (71740934689130487 * 2^15) 1069055856),(appendWord (appendWord 18431 8070765002236854280) 17298854088925544304),(2^294),0,(2^294)⟩
-abbrev sx60 : St := ⟨1082431,(appendWord (appendWord (appendWord (appendWord (appendWord 568 11640142719155216778) 2928050216811239585) 9950882090937516568) 2415627185911521670) 1738818370415233056),[sw127,sw126,sw115,sw120,sw113,sw123,sw114,sw116,sw117,sw118]⟩
-abbrev sw128 : W := ⟨4329631,(appendWord 72055395014674431 17293857753474793471),(appendWord ((appendWord 2049 14988999937819050013) * 2^9) 8358936002882150407),(appendWord 54025603342403071 9223398417348976632),(appendWord (appendWord 1049504 558429311850266111) 9511875084105310200),((appendWord (2^74) 1) * 2^96),0,((appendWord (2^74) 1) * 2^96)⟩
-abbrev sx61 : St := ⟨4329631,maskWord344,[sw128,sw120,sw113,sw123,sw114,sw115,sw116,sw118]⟩
-abbrev sx62 : St := ⟨4329631,(appendWord (appendWord (appendWord (appendWord (appendWord 552 11712218459498128010) 2927768672058091682) 9955385690569147928) 7027331071336800646) 1756832768924715040),[sw128,sw117,sw120,sw113,sw123,sw114,sw115,sw116,sw118]⟩
-abbrev sw129 : W := ⟨8659231,(appendWord (32767 * 2^71) 1073741823),maskWord180,(appendWord (3931 * 2^74) 1030519512),maskWord182,((appendWord 4 1) * 2^84),0,((appendWord 4 1) * 2^84)⟩
-abbrev sx63 : St := ⟨8659231,maskWord344,[sw129,sw120,sw113,sw123,sw114,sw115,sw116,sw117]⟩
-abbrev sw130 : W := ⟨32736,(35184372088831 * 2^30),maskWord348,(34093417102343 * 2^30),(appendWord (appendWord 130051 17872517597218457536) 9187623622850380792),((appendWord 72057594037927936 1) * 2^198),0,((appendWord 72057594037927936 1) * 2^198)⟩
-abbrev sx64 : St := ⟨1113121,maskWord352,[sw124,sw130,sw126,sw123,sw114,sw116,sw117,sw118]⟩
-abbrev sx65 : St := ⟨1015839,maskWord308,[sw112,sw123,sw130,sw113,sw114,sw115,sw116,sw117,sw118]⟩
-abbrev sx66 : St := ⟨32736,maskWord352,[sw130,sw113,sw126,sw123,sw114,sw115,sw116,sw117,sw118]⟩
-abbrev sx67 : St := ⟨1113121,maskWord299,[sw124,sw111,sw123,sw126,sw114,sw116,sw117,sw118]⟩
-abbrev sx68 : St := ⟨1016800,maskWord299,[sw111,sw123,sw126,sw113,sw114,sw115,sw116,sw117,sw118]⟩
-abbrev sx69 : St := ⟨8682760,maskWord344,[sw125,sw122,sw126,sw123,sw114,sw116,sw117]⟩
-abbrev sx70 : St := ⟨1083361,maskWord344,[sw122,sw126,sw113,sw123,sw114,sw116,sw117,sw118]⟩
-abbrev sx71 : St := ⟨1113121,maskWord353,[sw124,sw122,sw126,sw123,sw114,sw116,sw117,sw118]⟩
-abbrev sw131 : W := ⟨9741609,(appendWord ((appendWord 2047 18446708889337495551) * 2^11) 32767),(appendWord (appendWord 185605 12252979667479122010) 11580233942570436010),(appendWord ((appendWord 1957 6866476503740217941) * 2^11) 31317),(appendWord (appendWord 4008698 6128084174316415066) 11580233942570465877),0,0,0⟩
-abbrev sx72 : St := ⟨9741609,maskWord353,[sw131,sw122,sw126,sw113,sw123,sw114,sw116,sw117]⟩
-abbrev sx73 : St := ⟨8682760,maskWord353,[sw125,sw122,sw115,sw126,sw123,sw114,sw116,sw117]⟩
-abbrev sw132 : W := ⟨9412872,((appendWord 2047 17293857753474793471) * 2^75),(appendWord (appendWord 430349 2457351539101602002) 2424136478206528802),((appendWord 1837 14988011134230917853) * 2^75),(appendWord (appendWord 3763853 2514622449515423954) 2424136478206528802),74939897799461830656,0,74939897799461830656⟩
-abbrev sx74 : St := ⟨9412872,maskWord353,[sw132,sw122,sw115,sw126,sw113,sw114,sw116,sw117]⟩
-abbrev sx75 : St := ⟨1083361,maskWord353,[sw122,sw115,sw126,sw113,sw123,sw114,sw116,sw117,sw118]⟩
-abbrev sw133 : W := ⟨2165730,((appendWord 67106816 35184372088831) * 2^15),(appendWord (appendWord 539664 8656182649536364807) 9371713876614975608),((appendWord 58472448 30657338404743) * 2^15),(appendWord (appendWord 539664 8656184282630570247) 10227951701701398648),((appendWord (2^86) 1) * 2^108),0,((appendWord (2^86) 1) * 2^108)⟩
-abbrev sx76 : St := ⟨2165730,maskWord344,[sw133,sw126,sw113,sw123,sw114,sw115,sw117,sw118]⟩
-abbrev sx77 : St := ⟨2165730,(appendWord (appendWord (appendWord (appendWord (appendWord 568 11712218459498111366) 1757118711758203042) 9955315321824970264) 7027313208634925446) 1756832768924715040),[sw133,sw116,sw126,sw113,sw123,sw114,sw115,sw117,sw118]⟩
-abbrev sw134 : W := ⟨32641156,((appendWord 72057594037925888 35183298379775) * 2^30),(appendWord ((appendWord 14336 17294350350790656015) * 2^8) 2161793793848832001),((appendWord 4501537980151808 2197949515775) * 2^31),maskWord371,0,0,0⟩
-abbrev sw135 : W := ⟨8659944,((appendWord 72055395014672384 32767) * 2^30),(appendWord (appendWord 179461 8794109597320990807) 11578545041168991610),((appendWord 68972364410388480 31365) * 2^30),(appendWord (appendWord 4014725 8794109597320990807) 11578577213695264122),(262145 * 2^60),0,(262145 * 2^60)⟩
-abbrev sx78 : St := ⟨32641156,maskWord344,[sw134,sw135,sw126,sw113,sw123,sw115,sw116]⟩
-abbrev sx79 : St := ⟨8659944,maskWord344,[sw135,sw126,sw113,sw123,sw114,sw115,sw116,sw117]⟩
-abbrev sx80 : St := ⟨1083361,maskWord299,[sw122,sw119,sw123,sw126,sw114,sw116,sw117,sw118]⟩
-abbrev sx81 : St := ⟨1047552,maskWord299,[sw119,sw123,sw126,sw120,sw114,sw115,sw116,sw117,sw118]⟩
-abbrev sx82 : St := ⟨1047552,maskWord308,[sw119,sw113,sw123,sw126,sw120,sw114,sw115,sw116,sw117,sw118]⟩
-abbrev sw136 : W := ⟨1114081,(appendWord (appendWord 127 18374686479738732543) 18446744072635842559),maskWord348,(appendWord (appendWord 124 504403158330523584) 9187623622817119239),(appendWord (appendWord 130172 506637434140770240) 9187623622850411527),0,0,0⟩
-abbrev sx83 : St := ⟨1114081,maskWord380,[sw136,sw124,sw126,sw123,sw114,sw116,sw117,sw118]⟩
-abbrev sw137 : W := ⟨9764137,(appendWord (appendWord 4194303 18374686479738732543) 18446708889337495551),(appendWord (appendWord 251143 12254105601746751610) 11598248890852509610),(appendWord (appendWord 3943160 6124895493286965125) 6848462105230735445),(appendWord (appendWord 3943160 6129210108581949317) 6848464211976484949),0,0,0⟩
-abbrev sx84 : St := ⟨9764137,maskWord380,[sw137,sw124,sw126,sw120,sw123,sw114,sw116,sw117]⟩
-abbrev sx85 : St := ⟨8659944,maskWord344,[sw135,sw124,sw126,sw123,sw114,sw116,sw117]⟩
-abbrev sx86 : St := ⟨32641156,maskWord344,[sw134,sw124,sw126,sw120,sw123,sw116,sw118]⟩
-abbrev sx87 : St := ⟨1113121,maskWord344,[sw124,sw126,sw120,sw123,sw114,sw116,sw117,sw118]⟩
-abbrev sx88 : St := ⟨1113121,maskWord352,[sw124,sw113,sw126,sw120,sw123,sw114,sw116,sw117,sw118]⟩
-abbrev sx89 : St := ⟨1114081,(appendWord (appendWord (appendWord (appendWord (appendWord 568 11712200588003943050) 2928054614874532002) 9950882090941777432) 7027331075698876806) 1756832768924715040),[sw136,sw124,sw115,sw126,sw123,sw114,sw116,sw117,sw118]⟩
-abbrev sx90 : St := ⟨9741609,maskWord353,[sw131,sw124,sw126,sw120,sw123,sw114,sw116,sw117]⟩
-abbrev sx91 : St := ⟨8659944,maskWord353,[sw135,sw124,sw115,sw126,sw123,sw114,sw116,sw117]⟩
-abbrev sx92 : St := ⟨1113121,maskWord353,[sw124,sw115,sw126,sw120,sw123,sw114,sw116,sw117,sw118]⟩
-abbrev sx93 : St := ⟨1113121,(appendWord (appendWord (appendWord (appendWord (appendWord 568 7099388669669712522) 1775133110267418722) 9662651714785871368) 2415644782393581702) 1756832768924715040),[sw124,sw113,sw115,sw126,sw120,sw123,sw114,sw116,sw117,sw118]⟩
-abbrev sx94 : St := ⟨8682760,maskWord344,[sw125,sw126,sw120,sw123,sw114,sw115,sw116,sw117]⟩
-abbrev sx95 : St := ⟨8682760,maskWord352,[sw125,sw113,sw126,sw120,sw123,sw114,sw115,sw116,sw117]⟩
-abbrev sx96 : St := ⟨2065441,maskWord314,[sw121,sw123,sw115,sw126,sw120,sw113,sw114,sw116,sw117,sw118]⟩
-abbrev sw138 : W := ⟨9412895,(appendWord ((appendWord 2047 17293857753474793471) * 2^11) 1073741823),(appendWord (appendWord 430989 2817650504743074002) 8188919928470080807),(appendWord ((appendWord 229 12682140496796946011) * 2^14) 963408600),(appendWord (appendWord 3763213 2874899424253231314) 8188919929323156184),0,0,0⟩
-abbrev sx97 : St := ⟨9412895,maskWord391,[sw138,sw132,sw120,sw113,sw114,sw115,sw116,sw117]⟩
-abbrev sw139 : W := ⟨9436424,((appendWord 2198956148735 18446744073709551615) * 2^45),(appendWord (appendWord 512271 11682130993790914810) 2446655163559120802),((appendWord 1930386474757 16000088910150430813) * 2^45),(appendWord (appendWord 3681935 11736587068535664389) 16000062320270184354),0,0,0⟩
-abbrev sx98 : St := ⟨9436424,maskWord391,[sw139,sw132,sw126,sw120,sw114,sw115,sw116,sw117]⟩
-abbrev sx99 : St := ⟨9412872,maskWord344,[sw132,sw126,sw120,sw113,sw114,sw115,sw116,sw117]⟩
-abbrev sx100 : St := ⟨9412872,maskWord299,[sw132,sw123,sw126,sw120,sw113,sw114,sw115,sw116,sw117]⟩
-abbrev sw140 : W := ⟨32573506,((appendWord (1152921503533137919 * 2^11) 35183298379775) * 2^15),(appendWord (appendWord 3672176 1216009009039968001) 1009400070929936400),((appendWord (143521433543249903 * 2^11) 4379792904175) * 2^15),(appendWord (appendWord 522127 17284850828015863553) 143547857389482000),0,0,0⟩
-abbrev sx101 : St := ⟨32573506,maskWord344,[sw140,sw126,sw120,sw113,sw123,sw115,sw117,sw118]⟩
-abbrev sx102 : St := ⟨32573506,(appendWord (appendWord (appendWord (appendWord (appendWord 568 11712218459498128010) 2928054614874532002) 9955384573609215512) 7027331075698876806) 1756832768924452896),[sw140,sw114,sw126,sw120,sw113,sw123,sw115,sw117,sw118]⟩
-abbrev sw141 : W := ⟨913275,(appendWord 2199023253504 1152886321308499967),(appendWord (appendWord 524047 18311631961593999615) 16284950279860719614),(appendWord 1924271179776 1008841501842665473),maskWord371,0,0,0⟩
-abbrev sx103 : St := ⟨913275,maskWord344,[sw141,sw134,sw126,sw120,sw113,sw123,sw115,sw116,sw118]⟩
-abbrev sx104 : St := ⟨32641156,maskWord344,[sw134,sw126,sw120,sw113,sw123,sw115,sw116,sw118]⟩
-abbrev sw142 : W := ⟨3247203,(appendWord (1152886321308499967 * 2^11) 1152886321308499967),(appendWord (appendWord 543760 10962096029641785609) 9372839810882605208),(appendWord (1003423108535938919 * 2^11) 1003423108535938919),(appendWord (appendWord 543855 7431275550632261897) 10226799706645983079),0,0,0⟩
-abbrev sx105 : St := ⟨3247203,(appendWord (appendWord (appendWord (appendWord (appendWord 568 11712200588071035270) 1757118711758203042) 9950811722197599768) 7027313208634925446) 1756832768924715040),[sw142,sw115,sw116,sw126,sw120,sw113,sw123,sw114,sw117,sw118]⟩
-abbrev sw143 : W := ⟨5412005,(appendWord (appendWord 127 18446741874753404927) 17293857752401084415),(appendWord (appendWord 1066144 9890206606858406408) 10669353120058089609),(appendWord (appendWord 95 8556535826844726775) 6917555267743801206),(appendWord (appendWord 1066207 8556536385794455031) 7210605903144607606),0,0,0⟩
-abbrev sx106 : St := ⟨5412005,(appendWord (appendWord (appendWord (appendWord (appendWord 552 11712200588071051914) 2927768672058091682) 9950882090941777432) 7027331071336800646) 1756832768924715040),[sw143,sw115,sw117,sw126,sw120,sw113,sw123,sw114,sw116,sw118]⟩
-abbrev sx107 : St := ⟨9741609,maskWord353,[sw131,sw115,sw126,sw120,sw113,sw123,sw114,sw116,sw117]⟩
-abbrev sx108 : St := ⟨0,maskWord344,[sw126,sw120,sw113,sw123,sw114,sw115,sw116,sw117,sw118]⟩
-abbrev ez64 : List St := [sx108]
+lemma fa111 : vz62 11 fb16 := shTransfer (p := vz62 11) shfb16 (@fstep 33554431 qz62 8 svfb16 (by decide +kernel) fa118)
+abbrev qy196 : List (ℕ × ℕ) := [(16235535,10),(33553408,9),(32537631,9),(31388701,9),(29223963,9),(33521695,8),(32471070,8),(24894487,8),(1047583,6)]
+abbrev vy196 := fl 33553439 qy196
+abbrev uy196 := fk 33553439 qy196
+abbrev sw111 : W := ⟨31,4194303,(appendWord 117497884 252324784593975303),4179960,(appendWord 117497884 252324784598140920),64,0,64⟩
+abbrev sw112 : W := ⟨31744,17592181850112,(appendWord 939983072 2018598276751802424),17110910631936,(appendWord 939983072 2018614906391216184),1073741824,0,1073741824⟩
+abbrev sw113 : W := ⟨1015808,0x1ffffffff00000000000,(appendWord 3222799104 6920908377434751168),0x1cff9ff3f00000000000,(appendWord 3222805759 11525821404235038912),4096,0,4096⟩
+abbrev sw114 : W := ⟨1082369,(appendWord 16769024 36011204832921599),(appendWord 134283296 288371182393114632),(appendWord 16703488 35870467344566263),(appendWord 150921248 324100912249325559),68719476736,0,68719476736⟩
+abbrev sw115 : W := ⟨2164738,73750947506409175040,((appendWord 16785412 36046397799139329) * 2^8),64527575468480133120,((appendWord 16785412 252078442449729529) * 2^8),262144,0,262144⟩
+abbrev sw116 : W := ⟨4329476,0x1ffc00000ffe00000000,(appendWord 8610916357 45057997248924161),0x17f800000bfc00000000,(appendWord 8610920441 45066767572142593),16777216,0,16777216⟩
+abbrev sw117 : W := ⟨8658952,(2047 * 2^88),(appendWord 1376403784 2955804619529424978),(1965 * 2^88),(appendWord 32967901512 2955804619529424978),4398046511104,0,4398046511104⟩
+abbrev sx36 : St := ⟨0,10280538418055200,[sw111,sw112,sw113,sw114,sw115,sw116,sw117]⟩
+abbrev ey196 : List St := [sx36]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma shz64 : rootsFor 33554431 11 qz64 (inpA 511) [32505856,1015808,31744,992,31] = ez64 := by decide +kernel
-abbrev fb17 := ez64
-abbrev svfb17 : List St := [sx108]
+lemma shy196 : rootsFor 33553439 10 qy196 (inpA 1007) [] = ey196 := by decide +kernel
+abbrev fb17 := ey196
+abbrev svfb17 : List St := [sx36]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb17 : fb17 = svfb17 := by decide +kernel
-abbrev fc17 := uz64 10 svfb17
+abbrev fc17 := uy196 9 svfb17
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa147 : vz64 10 ((fc17.drop 0).take 3) := by decide +kernel
+lemma fa120 : vy196 9 ((fc17.drop 0).take 5) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa148 : vz64 10 ((fc17.drop 3).take 1) := by decide +kernel
-abbrev fb18 := ((fc17.drop 4).take 1)
-abbrev svfb18 : List St := [sx58]
+lemma fa121 : vy196 9 (fc17.drop 5) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa122 : vy196 9 fc17 := (flink fc17 0 5 fa120 fa121)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa119 : vy196 10 fb17 := shTransfer (p := vy196 10) shfb17 (@fstep 33553439 qy196 7 svfb17 (by decide +kernel) fa122)
+abbrev qz64 : List (ℕ × ℕ) := [(24895223,10),(33553439,10),(24311,7),(24140823,7),(24871648,7),(28339227,7),(29223936,7),(31359904,7),(31388672,7),(7340263,6),(7347424,6),(13631917,6),(14694414,6),(14694848,6),(15138830,6),(15139264,6),(23254,5),(688821,5),(709653,5),(721622,5),(19942419,5),(20564992,5),(23812800,5),(20083,4),(642656,4),(19923571,4),(23789590,4),(22729728,5)]
+abbrev vz64 := fl 33554431 qz64
+abbrev uz64 := fk 33554431 qz64
+abbrev sw118 : W := ⟨1015839,(appendWord 72057594037925888 1073741823),(appendWord (appendWord 394124 511174157503838400) 8178786520061414407),(appendWord 65286594799583232 972846072),(appendWord (appendWord 394124 569689753065078976) 8178786520933364728),0x40001000000000000000,0,0x40001000000000000000⟩
+abbrev sw119 : W := ⟨31,1073741823,maskWord158,1073512440,maskWord159,maskWord218,0,maskWord218⟩
+abbrev sw120 : W := ⟨992,35183298347008,maskWord192,35054449328128,maskWord193,maskWord219,0,maskWord219⟩
+abbrev sw121 : W := ⟨31744,0x7ffffffe00000000000,maskWord130,0x7c7ff8fe00000000000,maskWord131,maskWord220,0,maskWord220⟩
+abbrev sw122 : W := ⟨32505856,(1073741823 * 2^120),maskWord138,(134189055 * 2^120),maskWord140,((appendWord (285873023488065 * 2^20) 1) * 2^12),0,((appendWord (285873023488065 * 2^20) 1) * 2^12)⟩
+abbrev sw123 : W := ⟨1082401,maskWord141,maskWord142,maskWord143,maskWord144,((appendWord 1048576 1152925902670401601) * 2^72),0,((appendWord 1048576 1152925902670401601) * 2^72)⟩
+abbrev sw124 : W := ⟨2164802,maskWord145,maskWord146,maskWord147,maskWord148,maskWord223,0,maskWord223⟩
+abbrev sw125 : W := ⟨4329604,maskWord149,maskWord150,maskWord151,maskWord152,((appendWord 73201090492891136 65) * 2^30),0,((appendWord 73201090492891136 65) * 2^30)⟩
+abbrev sw126 : W := ⟨8659208,(32767 * 2^135),maskWord162,(31453 * 2^135),maskWord164,maskWord225,0,maskWord225⟩
+abbrev sx37 : St := ⟨1015839,(appendWord (appendWord 576479989288 7100532441003614858) 1774561225674725408),[sw118,sw119,sw120,sw121,sw122,sw123,sw124,sw125,sw126]⟩
+abbrev sw127 : W := ⟨1016800,((appendWord 67108863 18446708889337495551) * 2^30),(appendWord (appendWord 408588 8653930781001105607) 9335683980050828408),((appendWord 60571448 9111028336775164807) * 2^30),(appendWord (appendWord 408588 8711949382139525319) 9335712308581371000),maskWord231,0,maskWord231⟩
+abbrev sx38 : St := ⟨1016800,maskWord232,[sw127,sw118,sw121,sw122,sw123,sw124,sw125,sw126]⟩
+abbrev sw128 : W := ⟨1047552,((2^75 - 1) * 2^45),(appendWord (appendWord 507919 9232098027428905208) 139615849186070400),((appendWord 1799 18307128224523481215) * 2^45),(appendWord (appendWord 507919 9286703640318574343) 18307101561626562432),((appendWord 4294967296 4097) * 2^54),0,((appendWord 4294967296 4097) * 2^54)⟩
+abbrev sx39 : St := ⟨1047552,maskWord232,[sw128,sw118,sw120,sw122,sw123,sw124,sw125,sw126]⟩
+abbrev sw129 : W := ⟨1113121,maskWord154,maskWord155,maskWord156,maskWord157,((appendWord 256 1073741889) * 2^84),0,((appendWord 256 1073741889) * 2^84)⟩
+abbrev sw130 : W := ⟨1015808,(35184372088831 * 2^75),maskWord134,(31885736539135 * 2^75),maskWord136,maskWord239,0,maskWord239⟩
+abbrev sx40 : St := ⟨1113121,maskWord232,[sw129,sw118,sw130,sw120,sw122,sw124,sw125,sw126]⟩
+abbrev sx41 : St := ⟨1015839,maskWord232,[sw118,sw130,sw120,sw121,sw122,sw123,sw124,sw125,sw126]⟩
+abbrev sx42 : St := ⟨1015839,(appendWord (appendWord 576475793960 7028474842670702982) 603625321484388384),[sw118,sw119,sw130,sw120,sw121,sw122,sw123,sw124,sw125,sw126]⟩
+abbrev sw131 : W := ⟨4329631,(appendWord 72055395014674431 17293857753474793471),(appendWord ((appendWord 2049 14988999937819050013) * 2^9) 8358936002882150407),(appendWord 54025603342403071 9223398417348976632),(appendWord (appendWord 1049504 558429311850266111) 9511875084105310200),((appendWord 17592253153280 1) * 2^36),0,((appendWord 17592253153280 1) * 2^36)⟩
+abbrev sx43 : St := ⟨4329631,(appendWord (appendWord 593655663160 7028474847032812170) 2927768602247829536),[sw131,sw125,sw120,sw121,sw130,sw122,sw123,sw124,sw126]⟩
+abbrev sw132 : W := ⟨8659231,(appendWord (32767 * 2^71) 1073741823),maskWord127,(appendWord (3931 * 2^74) 1030519512),maskWord129,maskWord247,0,maskWord247⟩
+abbrev sx44 : St := ⟨8659231,maskWord248,[sw132,sw120,sw121,sw130,sw122,sw123,sw124,sw125]⟩
+abbrev sw133 : W := ⟨32736,0x7ffffffffffc0000000,maskWord249,0x7c07f80ff01c0000000,(appendWord (appendWord 130051 17872517597218457536) 9187623622850380792),maskWord251,0,maskWord251⟩
+abbrev sx45 : St := ⟨32736,maskWord252,[sw133,sw121,sw119,sw130,sw122,sw123,sw124,sw125,sw126]⟩
+abbrev sx46 : St := ⟨1016800,maskWord232,[sw127,sw130,sw119,sw121,sw122,sw123,sw124,sw125,sw126]⟩
+abbrev sw134 : W := ⟨8682760,((appendWord 2198956146688 1073741823) * 2^45),(appendWord (appendWord 250119 11677627256720396410) 2374595370430826402),((appendWord 2067825426432 1009711197) * 2^45),(appendWord (appendWord 3944071 11677627256720398213) 16072117715217745826),maskWord257,0,maskWord257⟩
+abbrev sw135 : W := ⟨1083361,(appendWord (1152886320234790911 * 2^11) 35183298379775),(appendWord (appendWord 31744 17870828695817011215) 9232098027428905208),(appendWord (1144160595956760327 * 2^11) 34917010407175),(appendWord (appendWord 31871 504948532742469647) 9232132678151339783),((appendWord 1048576 4097) * 2^72),0,((appendWord 1048576 4097) * 2^72)⟩
+abbrev sx47 : St := ⟨8682760,maskWord248,[sw134,sw135,sw119,sw130,sw122,sw124,sw125]⟩
+abbrev sx48 : St := ⟨1083361,maskWord248,[sw135,sw119,sw121,sw130,sw122,sw124,sw125,sw126]⟩
+abbrev sx49 : St := ⟨1113121,maskWord263,[sw129,sw135,sw119,sw130,sw122,sw124,sw125,sw126]⟩
+abbrev sx50 : St := ⟨1083361,maskWord263,[sw135,sw123,sw119,sw121,sw130,sw122,sw124,sw125,sw126]⟩
+abbrev sw136 : W := ⟨2165730,((appendWord 67106816 35184372088831) * 2^15),(appendWord (appendWord 539664 8656182649536364807) 9371713876614975608),((appendWord 58472448 30657338404743) * 2^15),(appendWord (appendWord 539664 8656184282630570247) 10227951701701398648),maskWord268,0,maskWord268⟩
+abbrev sx51 : St := ⟨2165730,maskWord248,[sw136,sw119,sw121,sw130,sw122,sw123,sw125,sw126]⟩
+abbrev sx52 : St := ⟨2165730,(appendWord (appendWord 576480054840 11712200592434176646) 2927482799017826336),[sw136,sw124,sw119,sw121,sw130,sw122,sw123,sw125,sw126]⟩
+abbrev sw137 : W := ⟨32641156,((appendWord 72057594037925888 35183298379775) * 2^30),(appendWord ((appendWord 14336 17294350350790656015) * 2^8) 2161793793848832001),((appendWord 4501537980151808 2197949515775) * 2^31),maskWord273,(65 * 2^138),0,(65 * 2^138)⟩
+abbrev sw138 : W := ⟨8659944,((appendWord 72055395014672384 32767) * 2^30),(appendWord (appendWord 179461 8794109597320990807) 11578545041168991610),((appendWord 68972364410388480 31365) * 2^30),(appendWord (appendWord 4014725 8794109597320990807) 11578577213695264122),((appendWord (18295873486458881 * 2^26) 1) * 2^18),0,((appendWord (18295873486458881 * 2^26) 1) * 2^18)⟩
+abbrev sx53 : St := ⟨32641156,maskWord248,[sw137,sw138,sw119,sw121,sw130,sw123,sw124]⟩
+abbrev sx54 : St := ⟨8659944,maskWord248,[sw138,sw119,sw121,sw130,sw122,sw123,sw124,sw125]⟩
+abbrev sx55 : St := ⟨1047552,maskWord252,[sw128,sw121,sw119,sw120,sw122,sw123,sw124,sw125,sw126]⟩
+abbrev sx56 : St := ⟨1047552,maskWord232,[sw128,sw130,sw119,sw120,sw122,sw123,sw124,sw125,sw126]⟩
+abbrev sw139 : W := ⟨1114081,(appendWord (appendWord 127 18374686479738732543) 18446744072635842559),maskWord249,(appendWord (appendWord 124 504403158330523584) 9187623622817119239),(appendWord (appendWord 130172 506637434140770240) 9187623622850411527),maskWord251,0,maskWord251⟩
+abbrev sx57 : St := ⟨1114081,(appendWord (appendWord 593391488568 11711092559523127946) 2927768672041048096),[sw139,sw129,sw119,sw130,sw122,sw124,sw125,sw126]⟩
+abbrev sx58 : St := ⟨8659944,maskWord248,[sw138,sw129,sw119,sw130,sw122,sw124,sw125]⟩
+abbrev sx59 : St := ⟨1113121,maskWord248,[sw129,sw119,sw120,sw130,sw122,sw124,sw125,sw126]⟩
+abbrev sx60 : St := ⟨1113121,maskWord252,[sw129,sw121,sw119,sw120,sw130,sw122,sw124,sw125,sw126]⟩
+abbrev sx61 : St := ⟨1113121,maskWord263,[sw129,sw123,sw119,sw120,sw130,sw122,sw124,sw125,sw126]⟩
+abbrev sx62 : St := ⟨8682760,maskWord248,[sw134,sw119,sw120,sw130,sw122,sw123,sw124,sw125]⟩
+abbrev sw140 : W := ⟨9412872,((appendWord 2047 17293857753474793471) * 2^75),(appendWord (appendWord 430349 2457351539101602002) 2424136478206528802),((appendWord 1837 14988011134230917853) * 2^75),(appendWord (appendWord 3763853 2514622449515423954) 2424136478206528802),maskWord287,0,maskWord287⟩
+abbrev sx63 : St := ⟨9412872,maskWord248,[sw140,sw119,sw120,sw121,sw122,sw123,sw124,sw125]⟩
+abbrev sw141 : W := ⟨32573506,((appendWord (1152921503533137919 * 2^11) 35183298379775) * 2^15),(appendWord (appendWord 3672176 1216009009039968001) 1009400070929936400),((appendWord (143521433543249903 * 2^11) 4379792904175) * 2^15),(appendWord (appendWord 522127 17284850828015863553) 143547857389482000),(65 * 2^102),0,(65 * 2^102)⟩
+abbrev sx64 : St := ⟨32573506,maskWord248,[sw141,sw119,sw120,sw121,sw130,sw123,sw125,sw126]⟩
+abbrev sw142 : W := ⟨913275,(appendWord 2199023253504 1152886321308499967),(appendWord (appendWord 524047 18311631961593999615) 16284950279860719614),(appendWord 1924271179776 1008841501842665473),maskWord273,0,(65 * 2^138),(65 * 2^138)⟩
+abbrev sx65 : St := ⟨913275,(appendWord (appendWord 593659857464 11712218459498128010) 2927768672041048096),[sw142,sw119,sw120,sw121,sw130,sw123,sw124,sw126]⟩
+abbrev sx66 : St := ⟨32641156,maskWord248,[sw137,sw119,sw120,sw121,sw130,sw123,sw124,sw126]⟩
+abbrev sw143 : W := ⟨3247203,(appendWord (1152886321308499967 * 2^11) 1152886321308499967),(appendWord (appendWord 543760 10962096029641785609) 9372839810882605208),(appendWord (1003423108535938919 * 2^11) 1003423108535938919),(appendWord (appendWord 543855 7431275550632261897) 10226799706645983079),0,0,0⟩
+abbrev sx67 : St := ⟨3247203,(appendWord (appendWord 576211619368 11711074688164192646) 2927482799017826336),[sw143,sw123,sw124,sw119,sw120,sw121,sw130,sw122,sw125,sw126]⟩
+abbrev sw144 : W := ⟨9741609,(appendWord ((appendWord 2047 18446708889337495551) * 2^11) 32767),(appendWord (appendWord 185605 12252979667479122010) 11580233942570436010),(appendWord ((appendWord 1957 6866476503740217941) * 2^11) 31317),(appendWord (appendWord 4008698 6128084174316415066) 11580233942570465877),(1152921573326585857 * 2^96),0,(1152921573326585857 * 2^96)⟩
+abbrev sx68 : St := ⟨9741609,maskWord263,[sw144,sw123,sw119,sw120,sw121,sw130,sw122,sw124,sw125]⟩
+abbrev sx69 : St := ⟨0,maskWord248,[sw119,sw120,sw121,sw130,sw122,sw123,sw124,sw125,sw126]⟩
+abbrev ez64 : List St := [sx69]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma shz64 : rootsFor 33554431 11 qz64 (inpA 511) [32505856,1015808,31744,992,31] = ez64 := by decide +kernel
+abbrev fb18 := ez64
+abbrev svfb18 : List St := [sx69]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb18 : fb18 = svfb18 := by decide +kernel
-abbrev fc18 := uz64 9 svfb18
+abbrev fc18 := uz64 10 svfb18
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa150 : vz64 9 ((fc18.drop 0).take 8) := by decide +kernel
-abbrev fb19 := ((fc18.drop 8).take 1)
-abbrev svfb19 : List St := [sx49]
+lemma fa124 : vz64 10 ((fc18.drop 0).take 3) := by decide +kernel
+abbrev fb19 := ((fc18.drop 3).take 1)
+abbrev svfb19 : List St := [sx37]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb19 : fb19 = svfb19 := by decide +kernel
-abbrev fc19 := uz64 8 svfb19
+abbrev fc19 := uz64 9 svfb19
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa152 : vz64 8 ((fc19.drop 0).take 11) := by decide +kernel
+lemma fa126 : vz64 9 ((fc19.drop 0).take 13) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa153 : vz64 8 ((fc19.drop 11).take 2) := by decide +kernel
+lemma fa127 : vz64 9 (fc19.drop 13) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa154 : vz64 8 ((fc19.drop 13).take 11) := by decide +kernel
+lemma fa128 : vz64 9 fc19 := (flink fc19 0 13 fa126 fa127)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa155 : vz64 8 (fc19.drop 24) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa156 : vz64 8 fc19 := (flink fc19 0 11 fa152 (flink fc19 11 2 fa153 (flink fc19 13 11 fa154 fa155)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa151 : vz64 9 fb19 := shTransfer (p := vz64 9) shfb19 (@fstep 33554431 qz64 6 svfb19 (by decide +kernel) fa156)
-abbrev fb20 := ((fc18.drop 9).take 1)
-abbrev svfb20 : List St := [sx50]
+lemma fa125 : vz64 10 fb19 := shTransfer (p := vz64 10) shfb19 (@fstep 33554431 qz64 7 svfb19 (by decide +kernel) fa128)
+abbrev fb20 := ((fc18.drop 4).take 1)
+abbrev svfb20 : List St := [sx41]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb20 : fb20 = svfb20 := by decide +kernel
-abbrev fc20 := uz64 8 svfb20
+abbrev fc20 := uz64 9 svfb20
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa158 : vz64 8 ((fc20.drop 0).take 11) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa159 : vz64 8 ((fc20.drop 11).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa160 : vz64 8 (fc20.drop 16) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa161 : vz64 8 fc20 := (flink fc20 0 11 fa158 (flink fc20 11 5 fa159 fa160))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa157 : vz64 9 fb20 := shTransfer (p := vz64 9) shfb20 (@fstep 33554431 qz64 6 svfb20 (by decide +kernel) fa161)
-abbrev fb21 := ((fc18.drop 10).take 1)
-abbrev svfb21 : List St := [sx51]
+lemma fa130 : vz64 9 ((fc20.drop 0).take 6) := by decide +kernel
+abbrev fb21 := ((fc20.drop 6).take 1)
+abbrev svfb21 : List St := [sx38]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb21 : fb21 = svfb21 := by decide +kernel
 abbrev fc21 := uz64 8 svfb21
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa163 : vz64 8 ((fc21.drop 0).take 9) := by decide +kernel
+lemma fa132 : vz64 8 ((fc21.drop 0).take 12) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa164 : vz64 8 (fc21.drop 9) := by decide +kernel
+lemma fa133 : vz64 8 (fc21.drop 12) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa165 : vz64 8 fc21 := (flink fc21 0 9 fa163 fa164)
+lemma fa134 : vz64 8 fc21 := (flink fc21 0 12 fa132 fa133)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa162 : vz64 9 fb21 := shTransfer (p := vz64 9) shfb21 (@fstep 33554431 qz64 6 svfb21 (by decide +kernel) fa165)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa166 : vz64 9 ((fc18.drop 11).take 2) := by decide +kernel
-abbrev fb22 := ((fc18.drop 13).take 1)
-abbrev svfb22 : List St := [sx52]
+lemma fa131 : vz64 9 fb21 := shTransfer (p := vz64 9) shfb21 (@fstep 33554431 qz64 6 svfb21 (by decide +kernel) fa134)
+abbrev fb22 := ((fc20.drop 7).take 1)
+abbrev svfb22 : List St := [sx39]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb22 : fb22 = svfb22 := by decide +kernel
 abbrev fc22 := uz64 8 svfb22
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa168 : vz64 8 ((fc22.drop 0).take 13) := by decide +kernel
+lemma fa136 : vz64 8 ((fc22.drop 0).take 18) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa169 : vz64 8 (fc22.drop 13) := by decide +kernel
+lemma fa137 : vz64 8 (fc22.drop 18) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa170 : vz64 8 fc22 := (flink fc22 0 13 fa168 fa169)
+lemma fa138 : vz64 8 fc22 := (flink fc22 0 18 fa136 fa137)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa167 : vz64 9 fb22 := shTransfer (p := vz64 9) shfb22 (@fstep 33554431 qz64 6 svfb22 (by decide +kernel) fa170)
+lemma fa135 : vz64 9 fb22 := shTransfer (p := vz64 9) shfb22 (@fstep 33554431 qz64 6 svfb22 (by decide +kernel) fa138)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa171 : vz64 9 ((fc18.drop 14).take 1) := by decide +kernel
+lemma fa139 : vz64 9 ((fc20.drop 8).take 4) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa172 : vz64 9 ((fc18.drop 15).take 1) := by decide +kernel
-abbrev fb23 := ((fc18.drop 16).take 1)
-abbrev svfb23 : List St := [sx53]
+lemma fa140 : vz64 9 ((fc20.drop 12).take 1) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa141 : vz64 9 ((fc20.drop 13).take 1) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa142 : vz64 9 ((fc20.drop 14).take 3) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa143 : vz64 9 ((fc20.drop 17).take 1) := by decide +kernel
+abbrev fb23 := ((fc20.drop 18).take 1)
+abbrev svfb23 : List St := [sx40]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb23 : fb23 = svfb23 := by decide +kernel
 abbrev fc23 := uz64 8 svfb23
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa174 : vz64 8 ((fc23.drop 0).take 16) := by decide +kernel
+lemma fa145 : vz64 8 ((fc23.drop 0).take 10) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa175 : vz64 8 (fc23.drop 16) := by decide +kernel
+lemma fa146 : vz64 8 (fc23.drop 10) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa176 : vz64 8 fc23 := (flink fc23 0 16 fa174 fa175)
+lemma fa147 : vz64 8 fc23 := (flink fc23 0 10 fa145 fa146)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa173 : vz64 9 fb23 := shTransfer (p := vz64 9) shfb23 (@fstep 33554431 qz64 6 svfb23 (by decide +kernel) fa176)
-abbrev fb24 := ((fc18.drop 17).take 1)
-abbrev svfb24 : List St := [sx54]
+lemma fa144 : vz64 9 fb23 := shTransfer (p := vz64 9) shfb23 (@fstep 33554431 qz64 6 svfb23 (by decide +kernel) fa147)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa148 : vz64 9 ((fc20.drop 19).take 4) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa149 : vz64 9 ((fc20.drop 23).take 7) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa150 : vz64 9 (fc20.drop 30) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa151 : vz64 9 fc20 := (flink fc20 0 6 fa130 (flink fc20 6 1 fa131 (flink fc20 7 1 fa135 (flink fc20 8 4 fa139 (flink fc20 12 1 fa140 (flink fc20 13 1 fa141 (flink fc20 14 3 fa142 (flink fc20 17 1 fa143 (flink fc20 18 1 fa144 (flink fc20 19 4 fa148 (flink fc20 23 7 fa149 fa150)))))))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa129 : vz64 10 fb20 := shTransfer (p := vz64 10) shfb20 (@fstep 33554431 qz64 7 svfb20 (by decide +kernel) fa151)
+abbrev fb24 := ((fc18.drop 5).take 1)
+abbrev svfb24 : List St := [sx42]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb24 : fb24 = svfb24 := by decide +kernel
-abbrev fc24 := uz64 8 svfb24
+abbrev fc24 := uz64 9 svfb24
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa178 : vz64 8 ((fc24.drop 0).take 8) := by decide +kernel
+lemma fa153 : vz64 9 ((fc24.drop 0).take 11) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa179 : vz64 8 ((fc24.drop 8).take 4) := by decide +kernel
+lemma fa154 : vz64 9 (fc24.drop 11) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa180 : vz64 8 (fc24.drop 12) := by decide +kernel
+lemma fa155 : vz64 9 fc24 := (flink fc24 0 11 fa153 fa154)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa181 : vz64 8 fc24 := (flink fc24 0 8 fa178 (flink fc24 8 4 fa179 fa180))
+lemma fa152 : vz64 10 fb24 := shTransfer (p := vz64 10) shfb24 (@fstep 33554431 qz64 7 svfb24 (by decide +kernel) fa155)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa177 : vz64 9 fb24 := shTransfer (p := vz64 9) shfb24 (@fstep 33554431 qz64 6 svfb24 (by decide +kernel) fa181)
+lemma fa156 : vz64 10 ((fc18.drop 6).take 5) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa182 : vz64 9 ((fc18.drop 18).take 2) := by decide +kernel
+lemma fa157 : vz64 10 ((fc18.drop 11).take 2) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa183 : vz64 9 ((fc18.drop 20).take 2) := by decide +kernel
-abbrev fb25 := ((fc18.drop 22).take 1)
-abbrev svfb25 : List St := [sx55]
+lemma fa158 : vz64 10 ((fc18.drop 13).take 2) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa159 : vz64 10 ((fc18.drop 15).take 1) := by decide +kernel
+abbrev fb25 := ((fc18.drop 16).take 1)
+abbrev svfb25 : List St := [sx43]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb25 : fb25 = svfb25 := by decide +kernel
-abbrev fc25 := uz64 8 svfb25
+abbrev fc25 := uz64 9 svfb25
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa185 : vz64 8 ((fc25.drop 0).take 2) := by decide +kernel
+lemma fa161 : vz64 9 ((fc25.drop 0).take 11) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa186 : vz64 8 ((fc25.drop 2).take 3) := by decide +kernel
+lemma fa162 : vz64 9 (fc25.drop 11) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa187 : vz64 8 ((fc25.drop 5).take 9) := by decide +kernel
+lemma fa163 : vz64 9 fc25 := (flink fc25 0 11 fa161 fa162)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa188 : vz64 8 (fc25.drop 14) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa189 : vz64 8 fc25 := (flink fc25 0 2 fa185 (flink fc25 2 3 fa186 (flink fc25 5 9 fa187 fa188)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa184 : vz64 9 fb25 := shTransfer (p := vz64 9) shfb25 (@fstep 33554431 qz64 6 svfb25 (by decide +kernel) fa189)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa190 : vz64 9 ((fc18.drop 23).take 1) := by decide +kernel
-abbrev fb26 := ((fc18.drop 24).take 1)
-abbrev svfb26 : List St := [sx56]
+lemma fa160 : vz64 10 fb25 := shTransfer (p := vz64 10) shfb25 (@fstep 33554431 qz64 7 svfb25 (by decide +kernel) fa163)
+abbrev fb26 := ((fc18.drop 17).take 1)
+abbrev svfb26 : List St := [sx44]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb26 : fb26 = svfb26 := by decide +kernel
-abbrev fc26 := uz64 8 svfb26
+abbrev fc26 := uz64 9 svfb26
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa192 : vz64 8 ((fc26.drop 0).take 8) := by decide +kernel
+lemma fa165 : vz64 9 ((fc26.drop 0).take 27) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa193 : vz64 8 (fc26.drop 8) := by decide +kernel
+lemma fa166 : vz64 9 (fc26.drop 27) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa194 : vz64 8 fc26 := (flink fc26 0 8 fa192 fa193)
+lemma fa167 : vz64 9 fc26 := (flink fc26 0 27 fa165 fa166)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa191 : vz64 9 fb26 := shTransfer (p := vz64 9) shfb26 (@fstep 33554431 qz64 6 svfb26 (by decide +kernel) fa194)
+lemma fa164 : vz64 10 fb26 := shTransfer (p := vz64 10) shfb26 (@fstep 33554431 qz64 7 svfb26 (by decide +kernel) fa167)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa195 : vz64 9 ((fc18.drop 25).take 2) := by decide +kernel
-abbrev fb27 := ((fc18.drop 27).take 1)
-abbrev svfb27 : List St := [sx57]
+lemma fa168 : vz64 10 ((fc18.drop 18).take 1) := by decide +kernel
+abbrev fb27 := ((fc18.drop 19).take 1)
+abbrev svfb27 : List St := [sx45]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb27 : fb27 = svfb27 := by decide +kernel
-abbrev fc27 := uz64 8 svfb27
+abbrev fc27 := uz64 9 svfb27
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa197 : vz64 8 ((fc27.drop 0).take 18) := by decide +kernel
+lemma fa170 : vz64 9 ((fc27.drop 0).take 6) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa198 : vz64 8 (fc27.drop 18) := by decide +kernel
+lemma fa171 : vz64 9 ((fc27.drop 6).take 9) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa199 : vz64 8 fc27 := (flink fc27 0 18 fa197 fa198)
+lemma fa172 : vz64 9 ((fc27.drop 15).take 2) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa196 : vz64 9 fb27 := shTransfer (p := vz64 9) shfb27 (@fstep 33554431 qz64 6 svfb27 (by decide +kernel) fa199)
+lemma fa173 : vz64 9 ((fc27.drop 17).take 4) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa200 : vz64 9 ((fc18.drop 28).take 9) := by decide +kernel
+lemma fa174 : vz64 9 ((fc27.drop 21).take 11) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa201 : vz64 9 ((fc18.drop 37).take 1) := by decide +kernel
+lemma fa175 : vz64 9 (fc27.drop 32) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa202 : vz64 9 (fc18.drop 38) := by decide +kernel
+lemma fa176 : vz64 9 fc27 := (flink fc27 0 6 fa170 (flink fc27 6 9 fa171 (flink fc27 15 2 fa172 (flink fc27 17 4 fa173 (flink fc27 21 11 fa174 fa175)))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa203 : vz64 9 fc18 := (flink fc18 0 8 fa150 (flink fc18 8 1 fa151 (flink fc18 9 1 fa157 (flink fc18 10 1 fa162 (flink fc18 11 2 fa166 (flink fc18 13 1 fa167 (flink fc18 14 1 fa171 (flink fc18 15 1 fa172 (flink fc18 16 1 fa173 (flink fc18 17 1 fa177 (flink fc18 18 2 fa182 (flink fc18 20 2 fa183 (flink fc18 22 1 fa184 (flink fc18 23 1 fa190 (flink fc18 24 1 fa191 (flink fc18 25 2 fa195 (flink fc18 27 1 fa196 (flink fc18 28 9 fa200 (flink fc18 37 1 fa201 fa202)))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa149 : vz64 10 fb18 := shTransfer (p := vz64 10) shfb18 (@fstep 33554431 qz64 7 svfb18 (by decide +kernel) fa203)
-abbrev fb28 := ((fc17.drop 5).take 1)
-abbrev svfb28 : List St := [sx59]
+lemma fa169 : vz64 10 fb27 := shTransfer (p := vz64 10) shfb27 (@fstep 33554431 qz64 7 svfb27 (by decide +kernel) fa176)
+abbrev fb28 := ((fc18.drop 20).take 1)
+abbrev svfb28 : List St := [sx46]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb28 : fb28 = svfb28 := by decide +kernel
 abbrev fc28 := uz64 9 svfb28
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa205 : vz64 9 ((fc28.drop 0).take 8) := by decide +kernel
+lemma fa178 : vz64 9 ((fc28.drop 0).take 5) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa206 : vz64 9 ((fc28.drop 8).take 4) := by decide +kernel
+lemma fa179 : vz64 9 ((fc28.drop 5).take 9) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa207 : vz64 9 ((fc28.drop 12).take 4) := by decide +kernel
+lemma fa180 : vz64 9 ((fc28.drop 14).take 2) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa208 : vz64 9 ((fc28.drop 16).take 6) := by decide +kernel
+lemma fa181 : vz64 9 (fc28.drop 16) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa209 : vz64 9 (fc28.drop 22) := by decide +kernel
+lemma fa182 : vz64 9 fc28 := (flink fc28 0 5 fa178 (flink fc28 5 9 fa179 (flink fc28 14 2 fa180 fa181)))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa210 : vz64 9 fc28 := (flink fc28 0 8 fa205 (flink fc28 8 4 fa206 (flink fc28 12 4 fa207 (flink fc28 16 6 fa208 fa209))))
+lemma fa177 : vz64 10 fb28 := shTransfer (p := vz64 10) shfb28 (@fstep 33554431 qz64 7 svfb28 (by decide +kernel) fa182)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa204 : vz64 10 fb28 := shTransfer (p := vz64 10) shfb28 (@fstep 33554431 qz64 7 svfb28 (by decide +kernel) fa210)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa211 : vz64 10 ((fc17.drop 6).take 5) := by decide +kernel
-abbrev fb29 := ((fc17.drop 11).take 1)
-abbrev svfb29 : List St := [sx60]
+lemma fa183 : vz64 10 ((fc18.drop 21).take 1) := by decide +kernel
+abbrev fb29 := ((fc18.drop 22).take 1)
+abbrev svfb29 : List St := [sx48]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb29 : fb29 = svfb29 := by decide +kernel
 abbrev fc29 := uz64 9 svfb29
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa213 : vz64 9 ((fc29.drop 0).take 9) := by decide +kernel
+lemma fa185 : vz64 9 ((fc29.drop 0).take 5) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa214 : vz64 9 (fc29.drop 9) := by decide +kernel
+lemma fa186 : vz64 9 ((fc29.drop 5).take 10) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa215 : vz64 9 fc29 := (flink fc29 0 9 fa213 fa214)
+lemma fa187 : vz64 9 ((fc29.drop 15).take 5) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa212 : vz64 10 fb29 := shTransfer (p := vz64 10) shfb29 (@fstep 33554431 qz64 7 svfb29 (by decide +kernel) fa215)
+lemma fa188 : vz64 9 ((fc29.drop 20).take 3) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa216 : vz64 10 ((fc17.drop 12).take 2) := by decide +kernel
-abbrev fb30 := ((fc17.drop 14).take 1)
-abbrev svfb30 : List St := [sx61]
+lemma fa189 : vz64 9 ((fc29.drop 23).take 7) := by decide +kernel
+abbrev fb30 := ((fc29.drop 30).take 1)
+abbrev svfb30 : List St := [sx47]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb30 : fb30 = svfb30 := by decide +kernel
-abbrev fc30 := uz64 9 svfb30
+abbrev fc30 := uz64 8 svfb30
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa218 : vz64 9 ((fc30.drop 0).take 24) := by decide +kernel
+lemma fa191 : vz64 8 ((fc30.drop 0).take 26) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa219 : vz64 9 (fc30.drop 24) := by decide +kernel
+lemma fa192 : vz64 8 (fc30.drop 26) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa220 : vz64 9 fc30 := (flink fc30 0 24 fa218 fa219)
+lemma fa193 : vz64 8 fc30 := (flink fc30 0 26 fa191 fa192)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa217 : vz64 10 fb30 := shTransfer (p := vz64 10) shfb30 (@fstep 33554431 qz64 7 svfb30 (by decide +kernel) fa220)
+lemma fa190 : vz64 9 fb30 := shTransfer (p := vz64 9) shfb30 (@fstep 33554431 qz64 6 svfb30 (by decide +kernel) fa193)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa221 : vz64 10 ((fc17.drop 15).take 1) := by decide +kernel
-abbrev fb31 := ((fc17.drop 16).take 1)
-abbrev svfb31 : List St := [sx62]
+lemma fa194 : vz64 9 ((fc29.drop 31).take 10) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa195 : vz64 9 ((fc29.drop 41).take 9) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa196 : vz64 9 (fc29.drop 50) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa197 : vz64 9 fc29 := (flink fc29 0 5 fa185 (flink fc29 5 10 fa186 (flink fc29 15 5 fa187 (flink fc29 20 3 fa188 (flink fc29 23 7 fa189 (flink fc29 30 1 fa190 (flink fc29 31 10 fa194 (flink fc29 41 9 fa195 fa196))))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa184 : vz64 10 fb29 := shTransfer (p := vz64 10) shfb29 (@fstep 33554431 qz64 7 svfb29 (by decide +kernel) fa197)
+abbrev fb31 := ((fc18.drop 23).take 1)
+abbrev svfb31 : List St := [sx50]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb31 : fb31 = svfb31 := by decide +kernel
 abbrev fc31 := uz64 9 svfb31
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa223 : vz64 9 ((fc31.drop 0).take 7) := by decide +kernel
+lemma fa199 : vz64 9 ((fc31.drop 0).take 10) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa224 : vz64 9 ((fc31.drop 7).take 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa225 : vz64 9 (fc31.drop 11) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa226 : vz64 9 fc31 := (flink fc31 0 7 fa223 (flink fc31 7 4 fa224 fa225))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa222 : vz64 10 fb31 := shTransfer (p := vz64 10) shfb31 (@fstep 33554431 qz64 7 svfb31 (by decide +kernel) fa226)
-abbrev fb32 := ((fc17.drop 17).take 1)
-abbrev svfb32 : List St := [sx63]
+lemma fa200 : vz64 9 ((fc31.drop 10).take 2) := by decide +kernel
+abbrev fb32 := ((fc31.drop 12).take 1)
+abbrev svfb32 : List St := [sx49]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb32 : fb32 = svfb32 := by decide +kernel
-abbrev fc32 := uz64 9 svfb32
+abbrev fc32 := uz64 8 svfb32
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa228 : vz64 9 ((fc32.drop 0).take 23) := by decide +kernel
+lemma fa202 : vz64 8 ((fc32.drop 0).take 18) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa229 : vz64 9 (fc32.drop 23) := by decide +kernel
+lemma fa203 : vz64 8 (fc32.drop 18) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa230 : vz64 9 fc32 := (flink fc32 0 23 fa228 fa229)
+lemma fa204 : vz64 8 fc32 := (flink fc32 0 18 fa202 fa203)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa227 : vz64 10 fb32 := shTransfer (p := vz64 10) shfb32 (@fstep 33554431 qz64 7 svfb32 (by decide +kernel) fa230)
+lemma fa201 : vz64 9 fb32 := shTransfer (p := vz64 9) shfb32 (@fstep 33554431 qz64 6 svfb32 (by decide +kernel) fa204)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa231 : vz64 10 ((fc17.drop 18).take 1) := by decide +kernel
-abbrev fb33 := ((fc17.drop 19).take 1)
-abbrev svfb33 : List St := [sx66]
+lemma fa205 : vz64 9 ((fc31.drop 13).take 6) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa206 : vz64 9 ((fc31.drop 19).take 5) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa207 : vz64 9 ((fc31.drop 24).take 4) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa208 : vz64 9 ((fc31.drop 28).take 5) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa209 : vz64 9 ((fc31.drop 33).take 3) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa210 : vz64 9 ((fc31.drop 36).take 6) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa211 : vz64 9 (fc31.drop 42) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa212 : vz64 9 fc31 := (flink fc31 0 10 fa199 (flink fc31 10 2 fa200 (flink fc31 12 1 fa201 (flink fc31 13 6 fa205 (flink fc31 19 5 fa206 (flink fc31 24 4 fa207 (flink fc31 28 5 fa208 (flink fc31 33 3 fa209 (flink fc31 36 6 fa210 fa211)))))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa198 : vz64 10 fb31 := shTransfer (p := vz64 10) shfb31 (@fstep 33554431 qz64 7 svfb31 (by decide +kernel) fa212)
+abbrev fb33 := ((fc18.drop 24).take 1)
+abbrev svfb33 : List St := [sx51]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb33 : fb33 = svfb33 := by decide +kernel
 abbrev fc33 := uz64 9 svfb33
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa233 : vz64 9 ((fc33.drop 0).take 4) := by decide +kernel
+lemma fa214 : vz64 9 ((fc33.drop 0).take 16) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa234 : vz64 9 ((fc33.drop 4).take 2) := by decide +kernel
+lemma fa215 : vz64 9 (fc33.drop 16) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa235 : vz64 9 ((fc33.drop 6).take 4) := by decide +kernel
+lemma fa216 : vz64 9 fc33 := (flink fc33 0 16 fa214 fa215)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa236 : vz64 9 ((fc33.drop 10).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa237 : vz64 9 ((fc33.drop 13).take 3) := by decide +kernel
-abbrev fb34 := ((fc33.drop 16).take 1)
-abbrev svfb34 : List St := [sx64]
+lemma fa213 : vz64 10 fb33 := shTransfer (p := vz64 10) shfb33 (@fstep 33554431 qz64 7 svfb33 (by decide +kernel) fa216)
+abbrev fb34 := ((fc18.drop 25).take 1)
+abbrev svfb34 : List St := [sx52]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb34 : fb34 = svfb34 := by decide +kernel
-abbrev fc34 := uz64 8 svfb34
+abbrev fc34 := uz64 9 svfb34
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa239 : vz64 8 ((fc34.drop 0).take 23) := by decide +kernel
+lemma fa218 : vz64 9 ((fc34.drop 0).take 12) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa240 : vz64 8 (fc34.drop 23) := by decide +kernel
+lemma fa219 : vz64 9 (fc34.drop 12) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa241 : vz64 8 fc34 := (flink fc34 0 23 fa239 fa240)
+lemma fa220 : vz64 9 fc34 := (flink fc34 0 12 fa218 fa219)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa238 : vz64 9 fb34 := shTransfer (p := vz64 9) shfb34 (@fstep 33554431 qz64 6 svfb34 (by decide +kernel) fa241)
+lemma fa217 : vz64 10 fb34 := shTransfer (p := vz64 10) shfb34 (@fstep 33554431 qz64 7 svfb34 (by decide +kernel) fa220)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa242 : vz64 9 ((fc33.drop 17).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa243 : vz64 9 ((fc33.drop 18).take 2) := by decide +kernel
-abbrev fb35 := ((fc33.drop 20).take 1)
-abbrev svfb35 : List St := [sx65]
+lemma fa221 : vz64 10 ((fc18.drop 26).take 1) := by decide +kernel
+abbrev fb35 := ((fc18.drop 27).take 1)
+abbrev svfb35 : List St := [sx54]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb35 : fb35 = svfb35 := by decide +kernel
-abbrev fc35 := uz64 8 svfb35
+abbrev fc35 := uz64 9 svfb35
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa245 : vz64 8 ((fc35.drop 0).take 11) := by decide +kernel
+lemma fa223 : vz64 9 ((fc35.drop 0).take 11) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa246 : vz64 8 (fc35.drop 11) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa247 : vz64 8 fc35 := (flink fc35 0 11 fa245 fa246)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa244 : vz64 9 fb35 := shTransfer (p := vz64 9) shfb35 (@fstep 33554431 qz64 6 svfb35 (by decide +kernel) fa247)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa248 : vz64 9 ((fc33.drop 21).take 8) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa249 : vz64 9 ((fc33.drop 29).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa250 : vz64 9 ((fc33.drop 32).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa251 : vz64 9 (fc33.drop 37) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa252 : vz64 9 fc33 := (flink fc33 0 4 fa233 (flink fc33 4 2 fa234 (flink fc33 6 4 fa235 (flink fc33 10 3 fa236 (flink fc33 13 3 fa237 (flink fc33 16 1 fa238 (flink fc33 17 1 fa242 (flink fc33 18 2 fa243 (flink fc33 20 1 fa244 (flink fc33 21 8 fa248 (flink fc33 29 3 fa249 (flink fc33 32 5 fa250 fa251))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa232 : vz64 10 fb33 := shTransfer (p := vz64 10) shfb33 (@fstep 33554431 qz64 7 svfb33 (by decide +kernel) fa252)
-abbrev fb36 := ((fc17.drop 20).take 1)
-abbrev svfb36 : List St := [sx68]
+lemma fa224 : vz64 9 ((fc35.drop 11).take 20) := by decide +kernel
+abbrev fb36 := ((fc35.drop 31).take 1)
+abbrev svfb36 : List St := [sx53]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb36 : fb36 = svfb36 := by decide +kernel
-abbrev fc36 := uz64 9 svfb36
+abbrev fc36 := uz64 8 svfb36
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa254 : vz64 9 ((fc36.drop 0).take 2) := by decide +kernel
+lemma fa226 : vz64 8 ((fc36.drop 0).take 17) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa255 : vz64 9 ((fc36.drop 2).take 2) := by decide +kernel
+lemma fa227 : vz64 8 (fc36.drop 17) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa256 : vz64 9 ((fc36.drop 4).take 4) := by decide +kernel
+lemma fa228 : vz64 8 fc36 := (flink fc36 0 17 fa226 fa227)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa257 : vz64 9 ((fc36.drop 8).take 10) := by decide +kernel
-abbrev fb37 := ((fc36.drop 18).take 1)
-abbrev svfb37 : List St := [sx67]
+lemma fa225 : vz64 9 fb36 := shTransfer (p := vz64 9) shfb36 (@fstep 33554431 qz64 6 svfb36 (by decide +kernel) fa228)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa229 : vz64 9 (fc35.drop 32) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa230 : vz64 9 fc35 := (flink fc35 0 11 fa223 (flink fc35 11 20 fa224 (flink fc35 31 1 fa225 fa229)))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa222 : vz64 10 fb35 := shTransfer (p := vz64 10) shfb35 (@fstep 33554431 qz64 7 svfb35 (by decide +kernel) fa230)
+abbrev fb37 := ((fc18.drop 28).take 1)
+abbrev svfb37 : List St := [sx55]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb37 : fb37 = svfb37 := by decide +kernel
-abbrev fc37 := uz64 8 svfb37
+abbrev fc37 := uz64 9 svfb37
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa259 : vz64 8 ((fc37.drop 0).take 14) := by decide +kernel
+lemma fa232 : vz64 9 ((fc37.drop 0).take 22) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa260 : vz64 8 (fc37.drop 14) := by decide +kernel
+lemma fa233 : vz64 9 (fc37.drop 22) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa261 : vz64 8 fc37 := (flink fc37 0 14 fa259 fa260)
+lemma fa234 : vz64 9 fc37 := (flink fc37 0 22 fa232 fa233)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa258 : vz64 9 fb37 := shTransfer (p := vz64 9) shfb37 (@fstep 33554431 qz64 6 svfb37 (by decide +kernel) fa261)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa262 : vz64 9 ((fc36.drop 19).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa263 : vz64 9 ((fc36.drop 21).take 10) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa264 : vz64 9 (fc36.drop 31) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa265 : vz64 9 fc36 := (flink fc36 0 2 fa254 (flink fc36 2 2 fa255 (flink fc36 4 4 fa256 (flink fc36 8 10 fa257 (flink fc36 18 1 fa258 (flink fc36 19 2 fa262 (flink fc36 21 10 fa263 fa264)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa253 : vz64 10 fb36 := shTransfer (p := vz64 10) shfb36 (@fstep 33554431 qz64 7 svfb36 (by decide +kernel) fa265)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa266 : vz64 10 ((fc17.drop 21).take 1) := by decide +kernel
-abbrev fb38 := ((fc17.drop 22).take 1)
-abbrev svfb38 : List St := [sx70]
+lemma fa231 : vz64 10 fb37 := shTransfer (p := vz64 10) shfb37 (@fstep 33554431 qz64 7 svfb37 (by decide +kernel) fa234)
+abbrev fb38 := ((fc18.drop 29).take 1)
+abbrev svfb38 : List St := [sx56]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb38 : fb38 = svfb38 := by decide +kernel
 abbrev fc38 := uz64 9 svfb38
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa268 : vz64 9 ((fc38.drop 0).take 4) := by decide +kernel
+lemma fa236 : vz64 9 ((fc38.drop 0).take 13) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa269 : vz64 9 ((fc38.drop 4).take 3) := by decide +kernel
+lemma fa237 : vz64 9 ((fc38.drop 13).take 5) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa270 : vz64 9 ((fc38.drop 7).take 7) := by decide +kernel
+lemma fa238 : vz64 9 (fc38.drop 18) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa271 : vz64 9 ((fc38.drop 14).take 4) := by decide +kernel
+lemma fa239 : vz64 9 fc38 := (flink fc38 0 13 fa236 (flink fc38 13 5 fa237 fa238))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa272 : vz64 9 ((fc38.drop 18).take 4) := by decide +kernel
+lemma fa235 : vz64 10 fb38 := shTransfer (p := vz64 10) shfb38 (@fstep 33554431 qz64 7 svfb38 (by decide +kernel) fa239)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa273 : vz64 9 ((fc38.drop 22).take 8) := by decide +kernel
-abbrev fb39 := ((fc38.drop 30).take 1)
-abbrev svfb39 : List St := [sx69]
+lemma fa240 : vz64 10 ((fc18.drop 30).take 5) := by decide +kernel
+abbrev fb39 := ((fc18.drop 35).take 1)
+abbrev svfb39 : List St := [sx59]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb39 : fb39 = svfb39 := by decide +kernel
-abbrev fc39 := uz64 8 svfb39
+abbrev fc39 := uz64 9 svfb39
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa275 : vz64 8 ((fc39.drop 0).take 23) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa276 : vz64 8 (fc39.drop 23) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa277 : vz64 8 fc39 := (flink fc39 0 23 fa275 fa276)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa274 : vz64 9 fb39 := shTransfer (p := vz64 9) shfb39 (@fstep 33554431 qz64 6 svfb39 (by decide +kernel) fa277)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa278 : vz64 9 ((fc38.drop 31).take 8) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa279 : vz64 9 ((fc38.drop 39).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa280 : vz64 9 ((fc38.drop 42).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa281 : vz64 9 (fc38.drop 43) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa282 : vz64 9 fc38 := (flink fc38 0 4 fa268 (flink fc38 4 3 fa269 (flink fc38 7 7 fa270 (flink fc38 14 4 fa271 (flink fc38 18 4 fa272 (flink fc38 22 8 fa273 (flink fc38 30 1 fa274 (flink fc38 31 8 fa278 (flink fc38 39 3 fa279 (flink fc38 42 1 fa280 fa281))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa267 : vz64 10 fb38 := shTransfer (p := vz64 10) shfb38 (@fstep 33554431 qz64 7 svfb38 (by decide +kernel) fa282)
-abbrev fb40 := ((fc17.drop 23).take 1)
-abbrev svfb40 : List St := [sx75]
+lemma fa242 : vz64 9 ((fc39.drop 0).take 2) := by decide +kernel
+abbrev fb40 := ((fc39.drop 2).take 1)
+abbrev svfb40 : List St := [sx57]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb40 : fb40 = svfb40 := by decide +kernel
-abbrev fc40 := uz64 9 svfb40
+abbrev fc40 := uz64 8 svfb40
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa284 : vz64 9 ((fc40.drop 0).take 4) := by decide +kernel
+lemma fa244 : vz64 8 ((fc40.drop 0).take 15) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa285 : vz64 9 ((fc40.drop 4).take 5) := by decide +kernel
+lemma fa245 : vz64 8 ((fc40.drop 15).take 9) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa286 : vz64 9 ((fc40.drop 9).take 3) := by decide +kernel
+lemma fa246 : vz64 8 (fc40.drop 24) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa287 : vz64 9 ((fc40.drop 12).take 2) := by decide +kernel
-abbrev fb41 := ((fc40.drop 14).take 1)
-abbrev svfb41 : List St := [sx71]
+lemma fa247 : vz64 8 fc40 := (flink fc40 0 15 fa244 (flink fc40 15 9 fa245 fa246))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa243 : vz64 9 fb40 := shTransfer (p := vz64 9) shfb40 (@fstep 33554431 qz64 6 svfb40 (by decide +kernel) fa247)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa248 : vz64 9 ((fc39.drop 3).take 5) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa249 : vz64 9 ((fc39.drop 8).take 3) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa250 : vz64 9 ((fc39.drop 11).take 5) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa251 : vz64 9 ((fc39.drop 16).take 2) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa252 : vz64 9 ((fc39.drop 18).take 3) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa253 : vz64 9 ((fc39.drop 21).take 2) := by decide +kernel
+abbrev fb41 := ((fc39.drop 23).take 1)
+abbrev svfb41 : List St := [sx58]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb41 : fb41 = svfb41 := by decide +kernel
 abbrev fc41 := uz64 8 svfb41
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa289 : vz64 8 ((fc41.drop 0).take 11) := by decide +kernel
+lemma fa255 : vz64 8 ((fc41.drop 0).take 23) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa290 : vz64 8 ((fc41.drop 11).take 11) := by decide +kernel
+lemma fa256 : vz64 8 (fc41.drop 23) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa291 : vz64 8 ((fc41.drop 22).take 13) := by decide +kernel
+lemma fa257 : vz64 8 fc41 := (flink fc41 0 23 fa255 fa256)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa292 : vz64 8 (fc41.drop 35) := by decide +kernel
+lemma fa254 : vz64 9 fb41 := shTransfer (p := vz64 9) shfb41 (@fstep 33554431 qz64 6 svfb41 (by decide +kernel) fa257)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa293 : vz64 8 fc41 := (flink fc41 0 11 fa289 (flink fc41 11 11 fa290 (flink fc41 22 13 fa291 fa292)))
+lemma fa258 : vz64 9 ((fc39.drop 24).take 7) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa288 : vz64 9 fb41 := shTransfer (p := vz64 9) shfb41 (@fstep 33554431 qz64 6 svfb41 (by decide +kernel) fa293)
+lemma fa259 : vz64 9 ((fc39.drop 31).take 9) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa294 : vz64 9 ((fc40.drop 15).take 1) := by decide +kernel
+lemma fa260 : vz64 9 (fc39.drop 40) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa295 : vz64 9 ((fc40.drop 16).take 1) := by decide +kernel
+lemma fa261 : vz64 9 fc39 := (flink fc39 0 2 fa242 (flink fc39 2 1 fa243 (flink fc39 3 5 fa248 (flink fc39 8 3 fa249 (flink fc39 11 5 fa250 (flink fc39 16 2 fa251 (flink fc39 18 3 fa252 (flink fc39 21 2 fa253 (flink fc39 23 1 fa254 (flink fc39 24 7 fa258 (flink fc39 31 9 fa259 fa260)))))))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa296 : vz64 9 ((fc40.drop 17).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa297 : vz64 9 ((fc40.drop 22).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa298 : vz64 9 ((fc40.drop 25).take 2) := by decide +kernel
-abbrev fb42 := ((fc40.drop 27).take 1)
-abbrev svfb42 : List St := [sx72]
+lemma fa241 : vz64 10 fb39 := shTransfer (p := vz64 10) shfb39 (@fstep 33554431 qz64 7 svfb39 (by decide +kernel) fa261)
+abbrev fb42 := ((fc18.drop 36).take 1)
+abbrev svfb42 : List St := [sx60]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb42 : fb42 = svfb42 := by decide +kernel
-abbrev fc42 := uz64 8 svfb42
+abbrev fc42 := uz64 9 svfb42
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa300 : vz64 8 ((fc42.drop 0).take 19) := by decide +kernel
+lemma fa263 : vz64 9 ((fc42.drop 0).take 10) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa301 : vz64 8 (fc42.drop 19) := by decide +kernel
+lemma fa264 : vz64 9 ((fc42.drop 10).take 6) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa302 : vz64 8 fc42 := (flink fc42 0 19 fa300 fa301)
+lemma fa265 : vz64 9 (fc42.drop 16) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa299 : vz64 9 fb42 := shTransfer (p := vz64 9) shfb42 (@fstep 33554431 qz64 6 svfb42 (by decide +kernel) fa302)
+lemma fa266 : vz64 9 fc42 := (flink fc42 0 10 fa263 (flink fc42 10 6 fa264 fa265))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa303 : vz64 9 ((fc40.drop 28).take 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa304 : vz64 9 ((fc40.drop 32).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa305 : vz64 9 ((fc40.drop 33).take 4) := by decide +kernel
-abbrev fb43 := ((fc40.drop 37).take 1)
-abbrev svfb43 : List St := [sx73]
+lemma fa262 : vz64 10 fb42 := shTransfer (p := vz64 10) shfb42 (@fstep 33554431 qz64 7 svfb42 (by decide +kernel) fa266)
+abbrev fb43 := ((fc18.drop 37).take 1)
+abbrev svfb43 : List St := [sx61]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb43 : fb43 = svfb43 := by decide +kernel
-abbrev fc43 := uz64 8 svfb43
+abbrev fc43 := uz64 9 svfb43
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa307 : vz64 8 ((fc43.drop 0).take 22) := by decide +kernel
+lemma fa268 : vz64 9 ((fc43.drop 0).take 8) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa308 : vz64 8 (fc43.drop 22) := by decide +kernel
+lemma fa269 : vz64 9 ((fc43.drop 8).take 6) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa309 : vz64 8 fc43 := (flink fc43 0 22 fa307 fa308)
+lemma fa270 : vz64 9 ((fc43.drop 14).take 5) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa306 : vz64 9 fb43 := shTransfer (p := vz64 9) shfb43 (@fstep 33554431 qz64 6 svfb43 (by decide +kernel) fa309)
+lemma fa271 : vz64 9 ((fc43.drop 19).take 5) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa310 : vz64 9 ((fc40.drop 38).take 3) := by decide +kernel
-abbrev fb44 := ((fc40.drop 41).take 1)
-abbrev svfb44 : List St := [sx74]
+lemma fa272 : vz64 9 ((fc43.drop 24).take 2) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa273 : vz64 9 ((fc43.drop 26).take 2) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa274 : vz64 9 (fc43.drop 28) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa275 : vz64 9 fc43 := (flink fc43 0 8 fa268 (flink fc43 8 6 fa269 (flink fc43 14 5 fa270 (flink fc43 19 5 fa271 (flink fc43 24 2 fa272 (flink fc43 26 2 fa273 fa274))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa267 : vz64 10 fb43 := shTransfer (p := vz64 10) shfb43 (@fstep 33554431 qz64 7 svfb43 (by decide +kernel) fa275)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa276 : vz64 10 ((fc18.drop 38).take 1) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa277 : vz64 10 ((fc18.drop 39).take 3) := by decide +kernel
+abbrev fb44 := ((fc18.drop 42).take 1)
+abbrev svfb44 : List St := [sx62]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb44 : fb44 = svfb44 := by decide +kernel
-abbrev fc44 := uz64 8 svfb44
+abbrev fc44 := uz64 9 svfb44
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa312 : vz64 8 ((fc44.drop 0).take 21) := by decide +kernel
+lemma fa279 : vz64 9 ((fc44.drop 0).take 6) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa313 : vz64 8 (fc44.drop 21) := by decide +kernel
+lemma fa280 : vz64 9 ((fc44.drop 6).take 17) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa314 : vz64 8 fc44 := (flink fc44 0 21 fa312 fa313)
+lemma fa281 : vz64 9 ((fc44.drop 23).take 4) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa311 : vz64 9 fb44 := shTransfer (p := vz64 9) shfb44 (@fstep 33554431 qz64 6 svfb44 (by decide +kernel) fa314)
+lemma fa282 : vz64 9 ((fc44.drop 27).take 8) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa315 : vz64 9 ((fc40.drop 42).take 5) := by decide +kernel
+lemma fa283 : vz64 9 (fc44.drop 35) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa316 : vz64 9 ((fc40.drop 47).take 2) := by decide +kernel
+lemma fa284 : vz64 9 fc44 := (flink fc44 0 6 fa279 (flink fc44 6 17 fa280 (flink fc44 23 4 fa281 (flink fc44 27 8 fa282 fa283))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa317 : vz64 9 (fc40.drop 49) := by decide +kernel
+lemma fa278 : vz64 10 fb44 := shTransfer (p := vz64 10) shfb44 (@fstep 33554431 qz64 7 svfb44 (by decide +kernel) fa284)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa318 : vz64 9 fc40 := (flink fc40 0 4 fa284 (flink fc40 4 5 fa285 (flink fc40 9 3 fa286 (flink fc40 12 2 fa287 (flink fc40 14 1 fa288 (flink fc40 15 1 fa294 (flink fc40 16 1 fa295 (flink fc40 17 5 fa296 (flink fc40 22 3 fa297 (flink fc40 25 2 fa298 (flink fc40 27 1 fa299 (flink fc40 28 4 fa303 (flink fc40 32 1 fa304 (flink fc40 33 4 fa305 (flink fc40 37 1 fa306 (flink fc40 38 3 fa310 (flink fc40 41 1 fa311 (flink fc40 42 5 fa315 (flink fc40 47 2 fa316 fa317)))))))))))))))))))
+lemma fa285 : vz64 10 ((fc18.drop 43).take 4) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa283 : vz64 10 fb40 := shTransfer (p := vz64 10) shfb40 (@fstep 33554431 qz64 7 svfb40 (by decide +kernel) fa318)
-abbrev fb45 := ((fc17.drop 24).take 1)
-abbrev svfb45 : List St := [sx76]
+lemma fa286 : vz64 10 ((fc18.drop 47).take 1) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa287 : vz64 10 ((fc18.drop 48).take 2) := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa288 : vz64 10 ((fc18.drop 50).take 2) := by decide +kernel
+abbrev fb45 := ((fc18.drop 52).take 1)
+abbrev svfb45 : List St := [sx63]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb45 : fb45 = svfb45 := by decide +kernel
 abbrev fc45 := uz64 9 svfb45
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa320 : vz64 9 ((fc45.drop 0).take 15) := by decide +kernel
+lemma fa290 : vz64 9 ((fc45.drop 0).take 3) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa321 : vz64 9 ((fc45.drop 15).take 2) := by decide +kernel
+lemma fa291 : vz64 9 ((fc45.drop 3).take 5) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa322 : vz64 9 ((fc45.drop 17).take 21) := by decide +kernel
+lemma fa292 : vz64 9 ((fc45.drop 8).take 19) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa323 : vz64 9 (fc45.drop 38) := by decide +kernel
+lemma fa293 : vz64 9 (fc45.drop 27) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa324 : vz64 9 fc45 := (flink fc45 0 15 fa320 (flink fc45 15 2 fa321 (flink fc45 17 21 fa322 fa323)))
+lemma fa294 : vz64 9 fc45 := (flink fc45 0 3 fa290 (flink fc45 3 5 fa291 (flink fc45 8 19 fa292 fa293)))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa319 : vz64 10 fb45 := shTransfer (p := vz64 10) shfb45 (@fstep 33554431 qz64 7 svfb45 (by decide +kernel) fa324)
-abbrev fb46 := ((fc17.drop 25).take 1)
-abbrev svfb46 : List St := [sx77]
+lemma fa289 : vz64 10 fb45 := shTransfer (p := vz64 10) shfb45 (@fstep 33554431 qz64 7 svfb45 (by decide +kernel) fa294)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma fa295 : vz64 10 ((fc18.drop 53).take 4) := by decide +kernel
+abbrev fb46 := ((fc18.drop 57).take 1)
+abbrev svfb46 : List St := [sx64]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb46 : fb46 = svfb46 := by decide +kernel
 abbrev fc46 := uz64 9 svfb46
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa326 : vz64 9 ((fc46.drop 0).take 6) := by decide +kernel
+lemma fa297 : vz64 9 ((fc46.drop 0).take 13) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa327 : vz64 9 ((fc46.drop 6).take 7) := by decide +kernel
+lemma fa298 : vz64 9 (fc46.drop 13) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa328 : vz64 9 ((fc46.drop 13).take 15) := by decide +kernel
+lemma fa299 : vz64 9 fc46 := (flink fc46 0 13 fa297 fa298)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa329 : vz64 9 (fc46.drop 28) := by decide +kernel
+lemma fa296 : vz64 10 fb46 := shTransfer (p := vz64 10) shfb46 (@fstep 33554431 qz64 7 svfb46 (by decide +kernel) fa299)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa330 : vz64 9 fc46 := (flink fc46 0 6 fa326 (flink fc46 6 7 fa327 (flink fc46 13 15 fa328 fa329)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa325 : vz64 10 fb46 := shTransfer (p := vz64 10) shfb46 (@fstep 33554431 qz64 7 svfb46 (by decide +kernel) fa330)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa331 : vz64 10 ((fc17.drop 26).take 1) := by decide +kernel
-abbrev fb47 := ((fc17.drop 27).take 1)
-abbrev svfb47 : List St := [sx79]
+lemma fa300 : vz64 10 ((fc18.drop 58).take 3) := by decide +kernel
+abbrev fb47 := ((fc18.drop 61).take 1)
+abbrev svfb47 : List St := [sx66]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb47 : fb47 = svfb47 := by decide +kernel
 abbrev fc47 := uz64 9 svfb47
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa333 : vz64 9 ((fc47.drop 0).take 7) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa334 : vz64 9 ((fc47.drop 7).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa335 : vz64 9 ((fc47.drop 10).take 6) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa336 : vz64 9 ((fc47.drop 16).take 15) := by decide +kernel
-abbrev fb48 := ((fc47.drop 31).take 1)
-abbrev svfb48 : List St := [sx78]
+lemma fa302 : vz64 9 ((fc47.drop 0).take 14) := by decide +kernel
+abbrev fb48 := ((fc47.drop 14).take 1)
+abbrev svfb48 : List St := [sx65]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb48 : fb48 = svfb48 := by decide +kernel
 abbrev fc48 := uz64 8 svfb48
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa338 : vz64 8 ((fc48.drop 0).take 16) := by decide +kernel
+lemma fa304 : vz64 8 ((fc48.drop 0).take 18) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa339 : vz64 8 (fc48.drop 16) := by decide +kernel
+lemma fa305 : vz64 8 (fc48.drop 18) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa340 : vz64 8 fc48 := (flink fc48 0 16 fa338 fa339)
+lemma fa306 : vz64 8 fc48 := (flink fc48 0 18 fa304 fa305)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa337 : vz64 9 fb48 := shTransfer (p := vz64 9) shfb48 (@fstep 33554431 qz64 6 svfb48 (by decide +kernel) fa340)
+lemma fa303 : vz64 9 fb48 := shTransfer (p := vz64 9) shfb48 (@fstep 33554431 qz64 6 svfb48 (by decide +kernel) fa306)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa341 : vz64 9 ((fc47.drop 32).take 6) := by decide +kernel
+lemma fa307 : vz64 9 (fc47.drop 15) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa342 : vz64 9 (fc47.drop 38) := by decide +kernel
+lemma fa308 : vz64 9 fc47 := (flink fc47 0 14 fa302 (flink fc47 14 1 fa303 fa307))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa343 : vz64 9 fc47 := (flink fc47 0 7 fa333 (flink fc47 7 3 fa334 (flink fc47 10 6 fa335 (flink fc47 16 15 fa336 (flink fc47 31 1 fa337 (flink fc47 32 6 fa341 fa342))))))
+lemma fa301 : vz64 10 fb47 := shTransfer (p := vz64 10) shfb47 (@fstep 33554431 qz64 7 svfb47 (by decide +kernel) fa308)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa332 : vz64 10 fb47 := shTransfer (p := vz64 10) shfb47 (@fstep 33554431 qz64 7 svfb47 (by decide +kernel) fa343)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa344 : vz64 10 ((fc17.drop 28).take 1) := by decide +kernel
-abbrev fb49 := ((fc17.drop 29).take 1)
-abbrev svfb49 : List St := [sx81]
+lemma fa309 : vz64 10 ((fc18.drop 62).take 5) := by decide +kernel
+abbrev fb49 := ((fc18.drop 67).take 1)
+abbrev svfb49 : List St := [sx67]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb49 : fb49 = svfb49 := by decide +kernel
 abbrev fc49 := uz64 9 svfb49
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa346 : vz64 9 ((fc49.drop 0).take 3) := by decide +kernel
+lemma fa311 : vz64 9 ((fc49.drop 0).take 18) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa347 : vz64 9 ((fc49.drop 3).take 4) := by decide +kernel
+lemma fa312 : vz64 9 (fc49.drop 18) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa348 : vz64 9 ((fc49.drop 7).take 5) := by decide +kernel
+lemma fa313 : vz64 9 fc49 := (flink fc49 0 18 fa311 fa312)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa349 : vz64 9 ((fc49.drop 12).take 7) := by decide +kernel
+lemma fa310 : vz64 10 fb49 := shTransfer (p := vz64 10) shfb49 (@fstep 33554431 qz64 7 svfb49 (by decide +kernel) fa313)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa350 : vz64 9 ((fc49.drop 19).take 2) := by decide +kernel
-abbrev fb50 := ((fc49.drop 21).take 1)
-abbrev svfb50 : List St := [sx80]
+lemma fa314 : vz64 10 ((fc18.drop 68).take 3) := by decide +kernel
+abbrev fb50 := ((fc18.drop 71).take 1)
+abbrev svfb50 : List St := [sx68]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma shfb50 : fb50 = svfb50 := by decide +kernel
-abbrev fc50 := uz64 8 svfb50
+abbrev fc50 := uz64 9 svfb50
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa352 : vz64 8 ((fc50.drop 0).take 22) := by decide +kernel
+lemma fa316 : vz64 9 ((fc50.drop 0).take 9) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa353 : vz64 8 (fc50.drop 22) := by decide +kernel
+lemma fa317 : vz64 9 (fc50.drop 9) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa354 : vz64 8 fc50 := (flink fc50 0 22 fa352 fa353)
+lemma fa318 : vz64 9 fc50 := (flink fc50 0 9 fa316 fa317)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa351 : vz64 9 fb50 := shTransfer (p := vz64 9) shfb50 (@fstep 33554431 qz64 6 svfb50 (by decide +kernel) fa354)
+lemma fa315 : vz64 10 fb50 := shTransfer (p := vz64 10) shfb50 (@fstep 33554431 qz64 7 svfb50 (by decide +kernel) fa318)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa355 : vz64 9 ((fc49.drop 22).take 1) := by decide +kernel
+lemma fa319 : vz64 10 ((fc18.drop 72).take 8) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa356 : vz64 9 ((fc49.drop 23).take 5) := by decide +kernel
+lemma fa320 : vz64 10 ((fc18.drop 80).take 1) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa357 : vz64 9 (fc49.drop 28) := by decide +kernel
+lemma fa321 : vz64 10 (fc18.drop 81) := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa358 : vz64 9 fc49 := (flink fc49 0 3 fa346 (flink fc49 3 4 fa347 (flink fc49 7 5 fa348 (flink fc49 12 7 fa349 (flink fc49 19 2 fa350 (flink fc49 21 1 fa351 (flink fc49 22 1 fa355 (flink fc49 23 5 fa356 fa357))))))))
+lemma fa322 : vz64 10 fc18 := (flink fc18 0 3 fa124 (flink fc18 3 1 fa125 (flink fc18 4 1 fa129 (flink fc18 5 1 fa152 (flink fc18 6 5 fa156 (flink fc18 11 2 fa157 (flink fc18 13 2 fa158 (flink fc18 15 1 fa159 (flink fc18 16 1 fa160 (flink fc18 17 1 fa164 (flink fc18 18 1 fa168 (flink fc18 19 1 fa169 (flink fc18 20 1 fa177 (flink fc18 21 1 fa183 (flink fc18 22 1 fa184 (flink fc18 23 1 fa198 (flink fc18 24 1 fa213 (flink fc18 25 1 fa217 (flink fc18 26 1 fa221 (flink fc18 27 1 fa222 (flink fc18 28 1 fa231 (flink fc18 29 1 fa235 (flink fc18 30 5 fa240 (flink fc18 35 1 fa241 (flink fc18 36 1 fa262 (flink fc18 37 1 fa267 (flink fc18 38 1 fa276 (flink fc18 39 3 fa277 (flink fc18 42 1 fa278 (flink fc18 43 4 fa285 (flink fc18 47 1 fa286 (flink fc18 48 2 fa287 (flink fc18 50 2 fa288 (flink fc18 52 1 fa289 (flink fc18 53 4 fa295 (flink fc18 57 1 fa296 (flink fc18 58 3 fa300 (flink fc18 61 1 fa301 (flink fc18 62 5 fa309 (flink fc18 67 1 fa310 (flink fc18 68 3 fa314 (flink fc18 71 1 fa315 (flink fc18 72 8 fa319 (flink fc18 80 1 fa320 fa321))))))))))))))))))))))))))))))))))))))))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma fa345 : vz64 10 fb49 := shTransfer (p := vz64 10) shfb49 (@fstep 33554431 qz64 7 svfb49 (by decide +kernel) fa358)
-abbrev fb51 := ((fc17.drop 30).take 1)
-abbrev svfb51 : List St := [sx82]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb51 : fb51 = svfb51 := by decide +kernel
-abbrev fc51 := uz64 9 svfb51
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa360 : vz64 9 ((fc51.drop 0).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa361 : vz64 9 ((fc51.drop 5).take 7) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa362 : vz64 9 (fc51.drop 12) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa363 : vz64 9 fc51 := (flink fc51 0 5 fa360 (flink fc51 5 7 fa361 fa362))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa359 : vz64 10 fb51 := shTransfer (p := vz64 10) shfb51 (@fstep 33554431 qz64 7 svfb51 (by decide +kernel) fa363)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa364 : vz64 10 ((fc17.drop 31).take 4) := by decide +kernel
-abbrev fb52 := ((fc17.drop 35).take 1)
-abbrev svfb52 : List St := [sx87]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb52 : fb52 = svfb52 := by decide +kernel
-abbrev fc52 := uz64 9 svfb52
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa366 : vz64 9 ((fc52.drop 0).take 2) := by decide +kernel
-abbrev fb53 := ((fc52.drop 2).take 1)
-abbrev svfb53 : List St := [sx83]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb53 : fb53 = svfb53 := by decide +kernel
-abbrev fc53 := uz64 8 svfb53
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa368 : vz64 8 ((fc53.drop 0).take 8) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa369 : vz64 8 ((fc53.drop 8).take 8) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa370 : vz64 8 ((fc53.drop 16).take 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa371 : vz64 8 ((fc53.drop 20).take 9) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa372 : vz64 8 (fc53.drop 29) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa373 : vz64 8 fc53 := (flink fc53 0 8 fa368 (flink fc53 8 8 fa369 (flink fc53 16 4 fa370 (flink fc53 20 9 fa371 fa372))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa367 : vz64 9 fb53 := shTransfer (p := vz64 9) shfb53 (@fstep 33554431 qz64 6 svfb53 (by decide +kernel) fa373)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa374 : vz64 9 ((fc52.drop 3).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa375 : vz64 9 ((fc52.drop 6).take 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa376 : vz64 9 ((fc52.drop 10).take 1) := by decide +kernel
-abbrev fb54 := ((fc52.drop 11).take 1)
-abbrev svfb54 : List St := [sx84]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb54 : fb54 = svfb54 := by decide +kernel
-abbrev fc54 := uz64 8 svfb54
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa378 : vz64 8 ((fc54.drop 0).take 11) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa379 : vz64 8 (fc54.drop 11) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa380 : vz64 8 fc54 := (flink fc54 0 11 fa378 fa379)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa377 : vz64 9 fb54 := shTransfer (p := vz64 9) shfb54 (@fstep 33554431 qz64 6 svfb54 (by decide +kernel) fa380)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa381 : vz64 9 ((fc52.drop 12).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa382 : vz64 9 ((fc52.drop 17).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa383 : vz64 9 ((fc52.drop 19).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa384 : vz64 9 ((fc52.drop 21).take 2) := by decide +kernel
-abbrev fb55 := ((fc52.drop 23).take 1)
-abbrev svfb55 : List St := [sx85]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb55 : fb55 = svfb55 := by decide +kernel
-abbrev fc55 := uz64 8 svfb55
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa386 : vz64 8 ((fc55.drop 0).take 14) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa387 : vz64 8 ((fc55.drop 14).take 11) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa388 : vz64 8 (fc55.drop 25) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa389 : vz64 8 fc55 := (flink fc55 0 14 fa386 (flink fc55 14 11 fa387 fa388))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa385 : vz64 9 fb55 := shTransfer (p := vz64 9) shfb55 (@fstep 33554431 qz64 6 svfb55 (by decide +kernel) fa389)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa390 : vz64 9 ((fc52.drop 24).take 7) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa391 : vz64 9 ((fc52.drop 31).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa392 : vz64 9 ((fc52.drop 33).take 2) := by decide +kernel
-abbrev fb56 := ((fc52.drop 35).take 1)
-abbrev svfb56 : List St := [sx86]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb56 : fb56 = svfb56 := by decide +kernel
-abbrev fc56 := uz64 8 svfb56
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa394 : vz64 8 ((fc56.drop 0).take 10) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa395 : vz64 8 (fc56.drop 10) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa396 : vz64 8 fc56 := (flink fc56 0 10 fa394 fa395)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa393 : vz64 9 fb56 := shTransfer (p := vz64 9) shfb56 (@fstep 33554431 qz64 6 svfb56 (by decide +kernel) fa396)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa397 : vz64 9 (fc52.drop 36) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa398 : vz64 9 fc52 := (flink fc52 0 2 fa366 (flink fc52 2 1 fa367 (flink fc52 3 3 fa374 (flink fc52 6 4 fa375 (flink fc52 10 1 fa376 (flink fc52 11 1 fa377 (flink fc52 12 5 fa381 (flink fc52 17 2 fa382 (flink fc52 19 2 fa383 (flink fc52 21 2 fa384 (flink fc52 23 1 fa385 (flink fc52 24 7 fa390 (flink fc52 31 2 fa391 (flink fc52 33 2 fa392 (flink fc52 35 1 fa393 fa397)))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa365 : vz64 10 fb52 := shTransfer (p := vz64 10) shfb52 (@fstep 33554431 qz64 7 svfb52 (by decide +kernel) fa398)
-abbrev fb57 := ((fc17.drop 36).take 1)
-abbrev svfb57 : List St := [sx88]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb57 : fb57 = svfb57 := by decide +kernel
-abbrev fc57 := uz64 9 svfb57
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa400 : vz64 9 ((fc57.drop 0).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa401 : vz64 9 ((fc57.drop 2).take 8) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa402 : vz64 9 ((fc57.drop 10).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa403 : vz64 9 ((fc57.drop 15).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa404 : vz64 9 (fc57.drop 20) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa405 : vz64 9 fc57 := (flink fc57 0 2 fa400 (flink fc57 2 8 fa401 (flink fc57 10 5 fa402 (flink fc57 15 5 fa403 fa404))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa399 : vz64 10 fb57 := shTransfer (p := vz64 10) shfb57 (@fstep 33554431 qz64 7 svfb57 (by decide +kernel) fa405)
-abbrev fb58 := ((fc17.drop 37).take 1)
-abbrev svfb58 : List St := [sx92]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb58 : fb58 = svfb58 := by decide +kernel
-abbrev fc58 := uz64 9 svfb58
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa407 : vz64 9 ((fc58.drop 0).take 1) := by decide +kernel
-abbrev fb59 := ((fc58.drop 1).take 1)
-abbrev svfb59 : List St := [sx89]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb59 : fb59 = svfb59 := by decide +kernel
-abbrev fc59 := uz64 8 svfb59
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa409 : vz64 8 ((fc59.drop 0).take 20) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa410 : vz64 8 (fc59.drop 20) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa411 : vz64 8 fc59 := (flink fc59 0 20 fa409 fa410)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa408 : vz64 9 fb59 := shTransfer (p := vz64 9) shfb59 (@fstep 33554431 qz64 6 svfb59 (by decide +kernel) fa411)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa412 : vz64 9 ((fc58.drop 2).take 6) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa413 : vz64 9 ((fc58.drop 8).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa414 : vz64 9 ((fc58.drop 10).take 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa415 : vz64 9 ((fc58.drop 14).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa416 : vz64 9 ((fc58.drop 17).take 2) := by decide +kernel
-abbrev fb60 := ((fc58.drop 19).take 1)
-abbrev svfb60 : List St := [sx90]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb60 : fb60 = svfb60 := by decide +kernel
-abbrev fc60 := uz64 8 svfb60
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa418 : vz64 8 ((fc60.drop 0).take 16) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa419 : vz64 8 (fc60.drop 16) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa420 : vz64 8 fc60 := (flink fc60 0 16 fa418 fa419)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa417 : vz64 9 fb60 := shTransfer (p := vz64 9) shfb60 (@fstep 33554431 qz64 6 svfb60 (by decide +kernel) fa420)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa421 : vz64 9 ((fc58.drop 20).take 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa422 : vz64 9 ((fc58.drop 24).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa423 : vz64 9 ((fc58.drop 26).take 3) := by decide +kernel
-abbrev fb61 := ((fc58.drop 29).take 1)
-abbrev svfb61 : List St := [sx91]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb61 : fb61 = svfb61 := by decide +kernel
-abbrev fc61 := uz64 8 svfb61
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa425 : vz64 8 ((fc61.drop 0).take 21) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa426 : vz64 8 (fc61.drop 21) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa427 : vz64 8 fc61 := (flink fc61 0 21 fa425 fa426)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa424 : vz64 9 fb61 := shTransfer (p := vz64 9) shfb61 (@fstep 33554431 qz64 6 svfb61 (by decide +kernel) fa427)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa428 : vz64 9 ((fc58.drop 30).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa429 : vz64 9 ((fc58.drop 32).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa430 : vz64 9 ((fc58.drop 33).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa431 : vz64 9 (fc58.drop 38) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa432 : vz64 9 fc58 := (flink fc58 0 1 fa407 (flink fc58 1 1 fa408 (flink fc58 2 6 fa412 (flink fc58 8 2 fa413 (flink fc58 10 4 fa414 (flink fc58 14 3 fa415 (flink fc58 17 2 fa416 (flink fc58 19 1 fa417 (flink fc58 20 4 fa421 (flink fc58 24 2 fa422 (flink fc58 26 3 fa423 (flink fc58 29 1 fa424 (flink fc58 30 2 fa428 (flink fc58 32 1 fa429 (flink fc58 33 5 fa430 fa431)))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa406 : vz64 10 fb58 := shTransfer (p := vz64 10) shfb58 (@fstep 33554431 qz64 7 svfb58 (by decide +kernel) fa432)
-abbrev fb62 := ((fc17.drop 38).take 1)
-abbrev svfb62 : List St := [sx93]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb62 : fb62 = svfb62 := by decide +kernel
-abbrev fc62 := uz64 9 svfb62
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa434 : vz64 9 ((fc62.drop 0).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa435 : vz64 9 ((fc62.drop 5).take 9) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa436 : vz64 9 ((fc62.drop 14).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa437 : vz64 9 (fc62.drop 19) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa438 : vz64 9 fc62 := (flink fc62 0 5 fa434 (flink fc62 5 9 fa435 (flink fc62 14 5 fa436 fa437)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa433 : vz64 10 fb62 := shTransfer (p := vz64 10) shfb62 (@fstep 33554431 qz64 7 svfb62 (by decide +kernel) fa438)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa439 : vz64 10 ((fc17.drop 39).take 3) := by decide +kernel
-abbrev fb63 := ((fc17.drop 42).take 1)
-abbrev svfb63 : List St := [sx94]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb63 : fb63 = svfb63 := by decide +kernel
-abbrev fc63 := uz64 9 svfb63
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa441 : vz64 9 ((fc63.drop 0).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa442 : vz64 9 ((fc63.drop 3).take 5) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa443 : vz64 9 ((fc63.drop 8).take 7) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa444 : vz64 9 ((fc63.drop 15).take 11) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa445 : vz64 9 ((fc63.drop 26).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa446 : vz64 9 (fc63.drop 29) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa447 : vz64 9 fc63 := (flink fc63 0 3 fa441 (flink fc63 3 5 fa442 (flink fc63 8 7 fa443 (flink fc63 15 11 fa444 (flink fc63 26 3 fa445 fa446)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa440 : vz64 10 fb63 := shTransfer (p := vz64 10) shfb63 (@fstep 33554431 qz64 7 svfb63 (by decide +kernel) fa447)
-abbrev fb64 := ((fc17.drop 43).take 1)
-abbrev svfb64 : List St := [sx95]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb64 : fb64 = svfb64 := by decide +kernel
-abbrev fc64 := uz64 9 svfb64
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa449 : vz64 9 ((fc64.drop 0).take 9) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa450 : vz64 9 (fc64.drop 9) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa451 : vz64 9 fc64 := (flink fc64 0 9 fa449 fa450)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa448 : vz64 10 fb64 := shTransfer (p := vz64 10) shfb64 (@fstep 33554431 qz64 7 svfb64 (by decide +kernel) fa451)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa452 : vz64 10 ((fc17.drop 44).take 5) := by decide +kernel
-abbrev fb65 := ((fc17.drop 49).take 1)
-abbrev svfb65 : List St := [sx96]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb65 : fb65 = svfb65 := by decide +kernel
-abbrev fc65 := uz64 9 svfb65
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa454 : vz64 9 ((fc65.drop 0).take 6) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa455 : vz64 9 ((fc65.drop 6).take 13) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa456 : vz64 9 (fc65.drop 19) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa457 : vz64 9 fc65 := (flink fc65 0 6 fa454 (flink fc65 6 13 fa455 fa456))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa453 : vz64 10 fb65 := shTransfer (p := vz64 10) shfb65 (@fstep 33554431 qz64 7 svfb65 (by decide +kernel) fa457)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa458 : vz64 10 ((fc17.drop 50).take 3) := by decide +kernel
-abbrev fb66 := ((fc17.drop 53).take 1)
-abbrev svfb66 : List St := [sx99]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb66 : fb66 = svfb66 := by decide +kernel
-abbrev fc66 := uz64 9 svfb66
-abbrev fb67 := ((fc66.drop 0).take 1)
-abbrev svfb67 : List St := [sx97]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb67 : fb67 = svfb67 := by decide +kernel
-abbrev fc67 := uz64 8 svfb67
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa461 : vz64 8 ((fc67.drop 0).take 8) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa462 : vz64 8 ((fc67.drop 8).take 7) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa463 : vz64 8 (fc67.drop 15) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa464 : vz64 8 fc67 := (flink fc67 0 8 fa461 (flink fc67 8 7 fa462 fa463))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa460 : vz64 9 fb67 := shTransfer (p := vz64 9) shfb67 (@fstep 33554431 qz64 6 svfb67 (by decide +kernel) fa464)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa465 : vz64 9 ((fc66.drop 1).take 3) := by decide +kernel
-abbrev fb68 := ((fc66.drop 4).take 1)
-abbrev svfb68 : List St := [sx98]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb68 : fb68 = svfb68 := by decide +kernel
-abbrev fc68 := uz64 8 svfb68
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa467 : vz64 8 ((fc68.drop 0).take 17) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa468 : vz64 8 (fc68.drop 17) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa469 : vz64 8 fc68 := (flink fc68 0 17 fa467 fa468)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa466 : vz64 9 fb68 := shTransfer (p := vz64 9) shfb68 (@fstep 33554431 qz64 6 svfb68 (by decide +kernel) fa469)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa470 : vz64 9 ((fc66.drop 5).take 6) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa471 : vz64 9 ((fc66.drop 11).take 12) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa472 : vz64 9 ((fc66.drop 23).take 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa473 : vz64 9 ((fc66.drop 27).take 8) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa474 : vz64 9 (fc66.drop 35) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa475 : vz64 9 fc66 := (flink fc66 0 1 fa460 (flink fc66 1 3 fa465 (flink fc66 4 1 fa466 (flink fc66 5 6 fa470 (flink fc66 11 12 fa471 (flink fc66 23 4 fa472 (flink fc66 27 8 fa473 fa474)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa459 : vz64 10 fb66 := shTransfer (p := vz64 10) shfb66 (@fstep 33554431 qz64 7 svfb66 (by decide +kernel) fa475)
-abbrev fb69 := ((fc17.drop 54).take 1)
-abbrev svfb69 : List St := [sx100]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb69 : fb69 = svfb69 := by decide +kernel
-abbrev fc69 := uz64 9 svfb69
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa477 : vz64 9 ((fc69.drop 0).take 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa478 : vz64 9 (fc69.drop 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa479 : vz64 9 fc69 := (flink fc69 0 4 fa477 fa478)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa476 : vz64 10 fb69 := shTransfer (p := vz64 10) shfb69 (@fstep 33554431 qz64 7 svfb69 (by decide +kernel) fa479)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa480 : vz64 10 ((fc17.drop 55).take 3) := by decide +kernel
-abbrev fb70 := ((fc17.drop 58).take 1)
-abbrev svfb70 : List St := [sx101]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb70 : fb70 = svfb70 := by decide +kernel
-abbrev fc70 := uz64 9 svfb70
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa482 : vz64 9 ((fc70.drop 0).take 12) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa483 : vz64 9 ((fc70.drop 12).take 2) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa484 : vz64 9 (fc70.drop 14) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa485 : vz64 9 fc70 := (flink fc70 0 12 fa482 (flink fc70 12 2 fa483 fa484))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa481 : vz64 10 fb70 := shTransfer (p := vz64 10) shfb70 (@fstep 33554431 qz64 7 svfb70 (by decide +kernel) fa485)
-abbrev fb71 := ((fc17.drop 59).take 1)
-abbrev svfb71 : List St := [sx102]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb71 : fb71 = svfb71 := by decide +kernel
-abbrev fc71 := uz64 9 svfb71
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa487 : vz64 9 ((fc71.drop 0).take 16) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa488 : vz64 9 (fc71.drop 16) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa489 : vz64 9 fc71 := (flink fc71 0 16 fa487 fa488)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa486 : vz64 10 fb71 := shTransfer (p := vz64 10) shfb71 (@fstep 33554431 qz64 7 svfb71 (by decide +kernel) fa489)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa490 : vz64 10 ((fc17.drop 60).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa491 : vz64 10 ((fc17.drop 61).take 1) := by decide +kernel
-abbrev fb72 := ((fc17.drop 62).take 1)
-abbrev svfb72 : List St := [sx104]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb72 : fb72 = svfb72 := by decide +kernel
-abbrev fc72 := uz64 9 svfb72
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa493 : vz64 9 ((fc72.drop 0).take 13) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa494 : vz64 9 ((fc72.drop 13).take 2) := by decide +kernel
-abbrev fb73 := ((fc72.drop 15).take 1)
-abbrev svfb73 : List St := [sx103]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb73 : fb73 = svfb73 := by decide +kernel
-abbrev fc73 := uz64 8 svfb73
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa496 : vz64 8 ((fc73.drop 0).take 7) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa497 : vz64 8 ((fc73.drop 7).take 13) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa498 : vz64 8 (fc73.drop 20) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa499 : vz64 8 fc73 := (flink fc73 0 7 fa496 (flink fc73 7 13 fa497 fa498))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa495 : vz64 9 fb73 := shTransfer (p := vz64 9) shfb73 (@fstep 33554431 qz64 6 svfb73 (by decide +kernel) fa499)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa500 : vz64 9 (fc72.drop 16) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa501 : vz64 9 fc72 := (flink fc72 0 13 fa493 (flink fc72 13 2 fa494 (flink fc72 15 1 fa495 fa500)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa492 : vz64 10 fb72 := shTransfer (p := vz64 10) shfb72 (@fstep 33554431 qz64 7 svfb72 (by decide +kernel) fa501)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa502 : vz64 10 ((fc17.drop 63).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa503 : vz64 10 ((fc17.drop 64).take 1) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa504 : vz64 10 ((fc17.drop 65).take 3) := by decide +kernel
-abbrev fb74 := ((fc17.drop 68).take 1)
-abbrev svfb74 : List St := [sx105]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb74 : fb74 = svfb74 := by decide +kernel
-abbrev fc74 := uz64 9 svfb74
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa506 : vz64 9 ((fc74.drop 0).take 11) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa507 : vz64 9 ((fc74.drop 11).take 8) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa508 : vz64 9 (fc74.drop 19) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa509 : vz64 9 fc74 := (flink fc74 0 11 fa506 (flink fc74 11 8 fa507 fa508))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa505 : vz64 10 fb74 := shTransfer (p := vz64 10) shfb74 (@fstep 33554431 qz64 7 svfb74 (by decide +kernel) fa509)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa510 : vz64 10 ((fc17.drop 69).take 2) := by decide +kernel
-abbrev fb75 := ((fc17.drop 71).take 1)
-abbrev svfb75 : List St := [sx106]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb75 : fb75 = svfb75 := by decide +kernel
-abbrev fc75 := uz64 9 svfb75
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa512 : vz64 9 ((fc75.drop 0).take 14) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa513 : vz64 9 (fc75.drop 14) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa514 : vz64 9 fc75 := (flink fc75 0 14 fa512 fa513)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa511 : vz64 10 fb75 := shTransfer (p := vz64 10) shfb75 (@fstep 33554431 qz64 7 svfb75 (by decide +kernel) fa514)
-abbrev fb76 := ((fc17.drop 72).take 1)
-abbrev svfb76 : List St := [sx107]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma shfb76 : fb76 = svfb76 := by decide +kernel
-abbrev fc76 := uz64 9 svfb76
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa516 : vz64 9 ((fc76.drop 0).take 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa517 : vz64 9 ((fc76.drop 4).take 4) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa518 : vz64 9 ((fc76.drop 8).take 14) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa519 : vz64 9 ((fc76.drop 22).take 8) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa520 : vz64 9 (fc76.drop 30) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa521 : vz64 9 fc76 := (flink fc76 0 4 fa516 (flink fc76 4 4 fa517 (flink fc76 8 14 fa518 (flink fc76 22 8 fa519 fa520))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa515 : vz64 10 fb76 := shTransfer (p := vz64 10) shfb76 (@fstep 33554431 qz64 7 svfb76 (by decide +kernel) fa521)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa522 : vz64 10 ((fc17.drop 73).take 7) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa523 : vz64 10 ((fc17.drop 80).take 3) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa524 : vz64 10 (fc17.drop 83) := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa525 : vz64 10 fc17 := (flink fc17 0 3 fa147 (flink fc17 3 1 fa148 (flink fc17 4 1 fa149 (flink fc17 5 1 fa204 (flink fc17 6 5 fa211 (flink fc17 11 1 fa212 (flink fc17 12 2 fa216 (flink fc17 14 1 fa217 (flink fc17 15 1 fa221 (flink fc17 16 1 fa222 (flink fc17 17 1 fa227 (flink fc17 18 1 fa231 (flink fc17 19 1 fa232 (flink fc17 20 1 fa253 (flink fc17 21 1 fa266 (flink fc17 22 1 fa267 (flink fc17 23 1 fa283 (flink fc17 24 1 fa319 (flink fc17 25 1 fa325 (flink fc17 26 1 fa331 (flink fc17 27 1 fa332 (flink fc17 28 1 fa344 (flink fc17 29 1 fa345 (flink fc17 30 1 fa359 (flink fc17 31 4 fa364 (flink fc17 35 1 fa365 (flink fc17 36 1 fa399 (flink fc17 37 1 fa406 (flink fc17 38 1 fa433 (flink fc17 39 3 fa439 (flink fc17 42 1 fa440 (flink fc17 43 1 fa448 (flink fc17 44 5 fa452 (flink fc17 49 1 fa453 (flink fc17 50 3 fa458 (flink fc17 53 1 fa459 (flink fc17 54 1 fa476 (flink fc17 55 3 fa480 (flink fc17 58 1 fa481 (flink fc17 59 1 fa486 (flink fc17 60 1 fa490 (flink fc17 61 1 fa491 (flink fc17 62 1 fa492 (flink fc17 63 1 fa502 (flink fc17 64 1 fa503 (flink fc17 65 3 fa504 (flink fc17 68 1 fa505 (flink fc17 69 2 fa510 (flink fc17 71 1 fa511 (flink fc17 72 1 fa515 (flink fc17 73 7 fa522 (flink fc17 80 3 fa523 fa524))))))))))))))))))))))))))))))))))))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma fa146 : vz64 11 fb17 := shTransfer (p := vz64 11) shfb17 (@fstep 33554431 qz64 8 svfb17 (by decide +kernel) fa525)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y0 : X 7576576 991 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y1 : X 439309 991 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y2 : X 236551 991 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y3 : X 15375 991 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y4 : X 11906059 991 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y5 : X 7347207 991 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y6 : X 506895 991 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y7 : X 7576583 991 7 := xx (cc y5 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y8 : X 16235535 991 9 := xx (uu ub_15744015_7 (cc y7 (uu ub_14070797_6 (uu ub_16220175_6 (uu ub_16235520_6 (cc y6 (cc y5 (cc y4 (uu ub_11545611_5 (uu ub_11906048_5 (uu ub_13644813_5 (uu ub_14070784_5 (uu ub_14694414_5 (uu ub_15138830_5 (uu ub_15153166_5 (cc y3 (cc y2 (cc y1 (cc y0 (uu ub_5411845_4 ee)))))))))))))))))))) (@fdone 16235535 9 991 [] qy8 (by decide +kernel) (shTransfer (p := vy8 9) shy8 fa9))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z0 : E 16236015 990 10 [] := zz (ss y8 (by decide) ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y9 : X 14680078 959 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y10 : X 11545600 959 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y11 : X 11534347 959 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y12 : X 3148803 959 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y13 : X 7175 1022 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y14 : X 15728655 959 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y15 : X 15375 958 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y16 : X 11545611 959 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y17 : X 7347207 958 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y18 : X 15744015 958 8 := xx (cc y17 (ss y16 (by decide) (uu ub_13644813_5 (uu ub_14694414_5 (cc y15 (ss y14 (by decide) (uu ub_15744000_4 (ss y13 (by decide) (ss y12 (by decide) (ss y11 (by decide) (ss y10 (by decide) (ss y9 (by decide) ee)))))))))))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y19 : X 16235535 958 9 := xx (cc y18 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z1 : E 16236015 958 10 [1082401] := zz (cc y19 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y20 : X 14680512 895 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y21 : X 13631904 895 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y22 : X 7340256 895 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y23 : X 462 895 4 := xx ee (by decide +kernel)
+lemma fa123 : vz64 11 fb18 := shTransfer (p := vz64 11) shfb18 (@fstep 33554431 qz64 8 svfb18 (by decide +kernel) fa322)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y24 : X 429 895 4 := xx ee (by decide +kernel)
+lemma y0 : X 11545611 990 6 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y25 : X 231 895 4 := xx ee (by decide +kernel)
+lemma y47 : X 7399 955 6 := moveCond 18649 18130 true y0 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y26 : X 15729120 895 5 := xx ee (by decide +kernel)
+lemma y10 : X 5285 1022 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y27 : X 14680526 895 5 := xx ee (by decide +kernel)
+lemma y93 : X 10496010 1007 4 := moveCond 18596 18139 false y10 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y28 : X 495 895 5 := xx ee (by decide +kernel)
+lemma y185 : X 11545611 1007 6 := xx (cc y93 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y29 : X 13631917 895 6 := xx ee (by decide +kernel)
+lemma y46 : X 7347207 955 6 := moveCond 18184 18121 false y185 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y30 : X 7340263 895 6 := xx ee (by decide +kernel)
+lemma y48 : X 7347431 955 8 := xx (cc y47 (cc y46 (uu ub_7340263_5 (uu ub_7347424_5 ee)))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y31 : X 15729135 895 8 := xx (cc y30 (cc y29 (cc y28 (cc y27 (cc y26 (uu ub_11534699_4 (cc y25 (cc y24 (cc y23 (cc y22 (cc y21 (cc y20 ee)))))))))))) (by decide +kernel)
+lemma y2 : X 15744015 990 8 := moveCond 18649 18706 true y48 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z2 : E 16236015 894 10 [2164802,1082401] := zz (ss y31 (by decide) ee) (by decide +kernel)
+lemma z0 : E 16236015 990 10 [] := zz (cc y2 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y32 : X 14680526 766 7 := xx ee (by decide +kernel)
+lemma y5 : X 15744015 958 8 := moveCond 18576 18596 true y48 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y33 : X 15729135 766 8 := xx (cc y32 ee) (by decide +kernel)
+lemma z1 : E 16236015 958 10 [1082401] := zz (cc y5 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z3 : E 16236015 766 10 [4329604,2164802,1082401] := zz (cc y33 ee) (by decide +kernel)
+lemma y43 : X 3148803 987 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y34 : X 15728655 1022 4 := xx ee (by decide +kernel)
+lemma y85 : X 3247104 943 4 := moveCond 18203 18057 false y43 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y35 : X 11534347 1022 4 := xx ee (by decide +kernel)
+lemma y6 : X 5285 894 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y36 : X 10496330 1022 4 := xx ee (by decide +kernel)
+lemma y84 : X 10823680 943 4 := moveCond 18644 18139 false y6 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y37 : X 10486090 1022 4 := xx ee (by decide +kernel)
+lemma y86 : X 11906048 943 7 := xx (cc y85 (cc y84 ee)) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y38 : X 6291654 1022 4 := xx ee (by decide +kernel)
+lemma y8 : X 7399 894 7 := moveCond 18659 18130 true y86 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y39 : X 3148899 1022 4 := xx ee (by decide +kernel)
+lemma z2 : E 16236015 894 10 [2164802,1082401] := zz (cc y8 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y40 : X 15375 1022 4 := xx ee (by decide +kernel)
+lemma y9 : X 14680526 766 7 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y41 : X 13741 1022 4 := xx ee (by decide +kernel)
+lemma z3 : E 16236015 766 10 [4329604,2164802,1082401] := zz (cc y9 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y42 : X 6342 1022 4 := xx ee (by decide +kernel)
+lemma y183 : X 11906048 1007 6 := moveCond 18075 18056 false y185 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y43 : X 5285 1022 4 := xx ee (by decide +kernel)
+lemma y184 : X 29223936 1007 7 := xx (cc y183 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y44 : X 495 1022 4 := xx ee (by decide +kernel)
+lemma y16 : X 15855 1022 7 := moveCond 18723 18705 false y184 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y45 : X 14680526 1022 5 := xx ee (by decide +kernel)
+lemma y15 : X 7399 1022 6 := moveCond 18650 18129 false y185 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y46 : X 11534699 1022 5 := xx ee (by decide +kernel)
+lemma y14 : X 6297798 1022 5 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y47 : X 6297798 1022 5 := xx ee (by decide +kernel)
+lemma y13 : X 11534699 1022 5 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y48 : X 7399 1022 6 := xx ee (by decide +kernel)
+lemma y12 : X 14680526 1022 5 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y49 : X 15855 1022 7 := xx (cc y48 ee) (by decide +kernel)
+lemma y11 : X 495 1022 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y50 : X 15744495 1022 9 := xx (uu ub_7347431_7 (uu ub_15744015_7 (cc y49 (uu ub_11545963_6 (uu ub_13645229_6 (uu ub_14694862_6 (uu ub_15729135_6 (uu ub_15744480_6 (cc y48 (uu ub_7340263_5 (uu ub_7347207_5 (uu ub_7347424_5 (uu ub_11545611_5 (uu ub_13631917_5 (uu ub_13644813_5 (uu ub_14694414_5 (uu ub_14694848_5 (cc y47 (cc y46 (cc y45 (uu ub_14798_4 (uu ub_5248165_4 (uu ub_15744000_4 (cc y44 (cc y43 (cc y42 (cc y13 (cc y41 (cc y40 (cc y39 (cc y38 (cc y37 (cc y36 (cc y35 (cc y34 ee))))))))))))))))))))))))))))))))))) (@fdone 15744495 9 1022 [] qy50 (by decide +kernel) (shTransfer (p := vy50 9) shy50 fa12))
+lemma y17 : X 15744495 1022 9 := xx (uu ub_7347431_7 (uu ub_15744015_7 (cc y16 (uu ub_11545963_6 (uu ub_13645229_6 (uu ub_14694862_6 (uu ub_15729135_6 (uu ub_15744480_6 (cc y15 (uu ub_7340263_5 (uu ub_7347207_5 (uu ub_7347424_5 (uu ub_11545611_5 (uu ub_13631917_5 (uu ub_13644813_5 (uu ub_14694414_5 (uu ub_14694848_5 (cc y14 (cc y13 (cc y12 (uu ub_14798_4 (uu ub_5248165_4 (uu ub_15744000_4 (cc y11 (cc y10 ee))))))))))))))))))))))))) (@fdone 15744495 9 1022 [] qy17 (by decide +kernel) (shTransfer (p := vy17 9) shy17 fa5))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z4 : E 16236015 1022 10 [8659208,4329604,2164802,1082401] := zz (cc y50 ee) (by decide +kernel)
+lemma z4 : E 16236015 1022 10 [8659208,4329604,2164802,1082401] := zz (cc y17 ee) (by decide +kernel)
 lemma z5 : E 16236015 1022 10 [4329604,2164802,1082401] := rootFree_split 8659208 (by decide) z3 z4
 lemma z6 : E 16236015 1022 10 [2164802,1082401] := rootFree_split 4329604 (by decide) z2 z5
 lemma z7 : E 16236015 1022 10 [1082401] := rootFree_split 2164802 (by decide) z1 z6
 lemma z8 : E 16236015 1022 10 [] := rootFree_split 1082401 (by decide) z0 z7
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y51 : X 12583296 1021 3 := xx ee (by decide +kernel)
+lemma y41 : X 7340263 1021 6 := xx (uu ub_231_3 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y52 : X 7340256 1021 3 := xx ee (by decide +kernel)
+lemma y121 : X 14694414 767 6 := moveCond 18649 18706 true y41 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y53 : X 5243040 1021 3 := xx ee (by decide +kernel)
+lemma y120 : X 14694848 767 6 := moveCond 18586 18698 true y41 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y54 : X 462 1021 3 := xx ee (by decide +kernel)
+lemma y119 : X 14680526 767 5 := moveCond 18635 18594 true y12 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y55 : X 429 1021 3 := xx ee (by decide +kernel)
+lemma y34 : X 15729120 1021 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y56 : X 198 1021 3 := xx ee (by decide +kernel)
+lemma y118 : X 10496330 767 4 := moveCond 18584 18696 true y34 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y57 : X 165 1021 3 := xx ee (by decide +kernel)
+lemma y117 : X 12595596 767 4 := moveCond 18648 18697 true y34 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y58 : X 15729120 1021 4 := xx ee (by decide +kernel)
+lemma y35 : X 12583308 1021 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y59 : X 12583308 1021 4 := xx ee (by decide +kernel)
+lemma y116 : X 14680078 767 4 := moveCond 18586 18705 true y35 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y60 : X 6291654 1021 4 := xx ee (by decide +kernel)
+lemma y115 : X 14680512 767 4 := moveCond 18649 18704 true y35 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y61 : X 5243045 1021 4 := xx ee (by decide +kernel)
+lemma y114 : X 14694400 767 4 := moveCond 18059 18596 true y10 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y62 : X 495 1021 4 := xx ee (by decide +kernel)
+lemma y27 : X 12583296 1021 3 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y63 : X 14680526 1021 5 := xx ee (by decide +kernel)
+lemma y113 : X 10485770 767 3 := moveCond 18584 18705 true y27 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y64 : X 13631917 1021 6 := xx ee (by decide +kernel)
+lemma y26 : X 14680512 1021 3 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y65 : X 7340263 1021 6 := xx ee (by decide +kernel)
+lemma y112 : X 10486090 767 3 := moveCond 18584 18698 true y26 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y66 : X 15729135 1021 8 := xx (cc y65 (cc y64 (cc y63 (uu ub_11534699_4 (cc y62 (cc y61 (cc y60 (cc y59 (cc y58 (uu ub_231_3 (uu ub_11534347_3 (uu ub_13631904_3 (uu ub_15728655_3 (cc y57 (cc y56 (cc y55 (cc y54 (cc y53 (cc y52 (cc y51 ee)))))))))))))))))))) (by decide +kernel)
+lemma y111 : X 10496000 767 3 := moveCond 18584 18696 true y27 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y67 : X 16220655 1021 9 := xx (cc y66 ee) (by decide +kernel)
+lemma y110 : X 10496320 767 3 := moveCond 18584 18696 true y26 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z9 : E 16236015 989 10 [31] := zz (ss y67 (by decide) ee) (by decide +kernel)
+lemma y109 : X 12583296 767 3 := moveCond 18648 18704 true y27 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z10 : E 16236015 957 10 [1082401,31] := zz (ss y66 (by decide) ee) (by decide +kernel)
+lemma y108 : X 12583308 767 3 := moveCond 18648 18706 true y26 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z11 : E 16236015 893 10 [2164802,1082401,31] := zz (ss y31 (by decide) ee) (by decide +kernel)
+lemma y107 : X 12595200 767 3 := moveCond 18648 18696 true y27 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z12 : E 16236015 765 10 [4329604,2164802,1082401,31] := zz (ss y66 (by decide) ee) (by decide +kernel)
+lemma y106 : X 12595212 767 3 := moveCond 18648 18697 true y26 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z13 : E 16236015 1021 10 [8659208,4329604,2164802,1082401,31] := zz (cc y67 ee) (by decide +kernel)
+lemma y122 : X 14694862 767 8 := xx (cc y121 (cc y120 (cc y119 (uu ub_14798_4 (cc y118 (cc y117 (cc y116 (cc y115 (cc y114 (uu ub_6342_3 (uu ub_6297798_3 (uu ub_10496010_3 (uu ub_12595584_3 (cc y113 (cc y112 (cc y111 (cc y110 (cc y109 (cc y108 (cc y107 (cc y106 (uu ub_198_2 (uu ub_462_2 (uu ub_6291654_2 (uu ub_10570_1 ee))))))))))))))))))))))))) (@fdone 14694862 8 767 [] qy122 (by decide +kernel) (shTransfer (p := vy122 8) shy122 fa35))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma y20 : X 15729135 989 8 := moveCond 18649 18706 true y122 (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma z9 : E 16236015 989 10 [31] := zz (cc y20 ee) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma y21 : X 14680526 957 7 := moveCond 18649 18706 true y9 (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma z10 : E 16236015 957 10 [1082401,31] := zz (cc y21 ee) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma y23 : X 429 893 4 := xx ee (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma y82 : X 3148896 975 4 := moveCond 18057 18706 true y23 (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma y22 : X 5243045 893 4 := xx ee (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma y81 : X 5248160 975 4 := moveCond 18209 18058 false y22 (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma y83 : X 7347424 975 7 := xx (cc y82 (cc y81 ee)) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma y24 : X 13631917 893 7 := moveCond 18194 18074 false y83 (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma z11 : E 16236015 893 10 [2164802,1082401,31] := zz (cc y24 ee) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma y25 : X 14680526 765 7 := moveCond 18057 18064 false y9 (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma z12 : E 16236015 765 10 [4329604,2164802,1082401,31] := zz (cc y25 ee) (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma y42 : X 15729135 1021 8 := moveCond 18649 18706 true y122 (by decide +kernel)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+lemma z13 : E 16236015 1021 10 [8659208,4329604,2164802,1082401,31] := zz (cc y42 ee) (by decide +kernel)
 lemma z14 : E 16236015 1021 10 [4329604,2164802,1082401,31] := rootFree_split 8659208 (by decide) z12 z13
 lemma z15 : E 16236015 1021 10 [2164802,1082401,31] := rootFree_split 4329604 (by decide) z11 z14
 lemma z16 : E 16236015 1021 10 [1082401,31] := rootFree_split 2164802 (by decide) z10 z15
 lemma z17 : E 16236015 1021 10 [31] := rootFree_split 1082401 (by decide) z9 z16
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y68 : X 5248005 1019 4 := xx ee (by decide +kernel)
+lemma y45 : X 7347207 987 7 := moveCond 18595 18576 true y86 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y69 : X 3148803 1019 4 := xx ee (by decide +kernel)
+lemma z18 : E 16236015 987 10 [992,31] := zz (cc y45 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y70 : X 7175 991 4 := xx ee (by decide +kernel)
+lemma z19 : E 16236015 955 10 [1082401,992,31] := zz (cc y48 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y71 : X 7347207 987 7 := xx (ss y70 (by decide) (ss y69 (by decide) (ss y68 (by decide) ee))) (by decide +kernel)
+lemma y51 : X 13644813 891 7 := moveCond 18185 18074 false y83 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y72 : X 15744015 987 8 := xx (cc y71 ee) (by decide +kernel)
+lemma z20 : E 16236015 891 10 [2164802,1082401,992,31] := zz (cc y51 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z18 : E 16236015 987 10 [992,31] := zz (cc y72 ee) (by decide +kernel)
+lemma y54 : X 14694862 763 8 := moveCond 18056 18056 false y122 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y73 : X 11545952 959 4 := xx ee (by decide +kernel)
+lemma z21 : E 16236015 763 10 [4329604,2164802,1082401,992,31] := zz (cc y54 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y74 : X 10496330 959 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y75 : X 6297798 959 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y76 : X 3148899 959 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y77 : X 15375 959 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y78 : X 6342 959 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y79 : X 495 959 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y80 : X 462 959 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y81 : X 14680526 959 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y82 : X 14798 959 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y83 : X 11545963 959 7 := xx (cc y16 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y84 : X 15744495 959 9 := xx (uu ub_7347431_7 (uu ub_15744015_7 (cc y83 (uu ub_15855_6 (uu ub_13645229_6 (uu ub_14694862_6 (uu ub_15729135_6 (uu ub_15744480_6 (cc y16 (uu ub_7399_5 (uu ub_7340263_5 (uu ub_7347207_5 (uu ub_7347424_5 (uu ub_13631917_5 (uu ub_13644813_5 (uu ub_14694414_5 (uu ub_14694848_5 (cc y82 (cc y81 (cc y14 (uu ub_5248165_4 (uu ub_11534699_4 (uu ub_15744000_4 (cc y80 (cc y79 (cc y78 (cc y77 (cc y12 (cc y76 (cc y75 (cc y74 (cc y11 (cc y10 (cc y73 (cc y9 ee))))))))))))))))))))))))))))))))))) (@fdone 15744495 9 959 [] qy84 (by decide +kernel) (shTransfer (p := vy84 9) shy84 fa15))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z19 : E 16236015 955 10 [1082401,992,31] := zz (ss y84 (by decide) ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y85 : X 12595212 1019 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y86 : X 13325 895 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y87 : X 13644813 891 7 := xx (ss y86 (by decide) (ss y68 (by decide) (ss y85 (by decide) ee))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y88 : X 15744015 891 8 := xx (cc y87 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z20 : E 16236015 891 10 [2164802,1082401,992,31] := zz (cc y88 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y89 : X 12595200 767 3 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y90 : X 12583308 767 3 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y91 : X 12583296 767 3 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y92 : X 10496320 767 3 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y93 : X 10496000 767 3 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y94 : X 10486090 767 3 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y95 : X 10485770 767 3 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y96 : X 14694400 767 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y97 : X 14680512 767 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y98 : X 14680078 767 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y99 : X 12595596 767 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y100 : X 10496330 767 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y101 : X 14680526 767 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y102 : X 14694848 767 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y103 : X 14694414 767 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y104 : X 14694862 767 8 := xx (cc y103 (cc y102 (cc y101 (uu ub_14798_4 (cc y100 (cc y99 (cc y98 (cc y97 (cc y96 (uu ub_6342_3 (uu ub_6297798_3 (uu ub_10496010_3 (uu ub_12595584_3 (cc y95 (cc y94 (cc y93 (cc y92 (cc y91 (cc y90 (cc y89 ee)))))))))))))))))))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y105 : X 15744495 767 9 := xx (cc y104 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z21 : E 16236015 763 10 [4329604,2164802,1082401,992,31] := zz (ss y105 (by decide) ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y106 : X 5411845 1019 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y107 : X 3247107 1019 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y108 : X 506895 1019 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y109 : X 236551 1019 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y110 : X 13644813 1019 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y111 : X 11906059 1019 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y112 : X 7347207 1019 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y113 : X 14070797 1019 7 := xx (cc y110 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y114 : X 7576583 1019 7 := xx (cc y112 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y115 : X 16235535 1019 9 := xx (uu ub_15744015_7 (cc y114 (cc y113 (uu ub_16220175_6 (uu ub_16235520_6 (cc y112 (cc y111 (cc y110 (uu ub_11545611_5 (uu ub_11906048_5 (uu ub_14070784_5 (uu ub_14694414_5 (uu ub_15138830_5 (uu ub_15153166_5 (cc y109 (cc y108 (cc y107 (cc y106 (uu ub_439309_4 (uu ub_7576576_4 ee)))))))))))))))))))) (@fdone 16235535 9 1019 [] qy115 (by decide +kernel) (shTransfer (p := vy115 9) shy115 fa21))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z22 : E 16236015 1019 10 [8659208,4329604,2164802,1082401,992,31] := zz (cc y115 ee) (by decide +kernel)
+lemma z22 : E 16236015 1019 10 [8659208,4329604,2164802,1082401,992,31] := zz (uu ub_7347431_7 (uu ub_7576807_8 (uu ub_15744015_7 (uu ub_15744495_8 (uu ub_16235535_8 (uu ub_16236000_8 (uu ub_7399_5 (uu ub_15855_6 (uu ub_236775_6 (uu ub_507375_7 (uu ub_7347207_5 (uu ub_7347424_5 (uu ub_7576583_6 (uu ub_7576800_6 (uu ub_11545611_5 (uu ub_11545963_6 (uu ub_11906048_5 (uu ub_11906400_6 (uu ub_13644813_5 (uu ub_13645229_6 (uu ub_14070784_5 (uu ub_14070797_6 (uu ub_14071213_7 (uu ub_14694414_5 (uu ub_14694848_5 ee))))))))))))))))))))))))) (@fdone 16236015 10 1019 [8659208,4329604,2164802,1082401,992,31] qz22 (by decide +kernel) (shTransfer (p := vz22 10) shz22 fa6))
 lemma z23 : E 16236015 1019 10 [4329604,2164802,1082401,992,31] := rootFree_split 8659208 (by decide) z21 z22
 lemma z24 : E 16236015 1019 10 [2164802,1082401,992,31] := rootFree_split 4329604 (by decide) z20 z23
 lemma z25 : E 16236015 1019 10 [1082401,992,31] := rootFree_split 2164802 (by decide) z19 z24
 lemma z26 : E 16236015 1019 10 [992,31] := rootFree_split 1082401 (by decide) z18 z25
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y116 : X 5406880 991 4 := xx ee (by decide +kernel)
+lemma y62 : X 7576583 983 7 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y117 : X 3247104 991 4 := xx ee (by decide +kernel)
+lemma y58 : X 14070784 983 6 := moveCond 18075 18064 false y0 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y118 : X 236768 983 4 := xx ee (by decide +kernel)
+lemma y61 : X 14070797 983 7 := xx (cc y58 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y119 : X 7569632 991 5 := xx ee (by decide +kernel)
+lemma y73 : X 5412000 887 5 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y120 : X 5412000 983 5 := xx ee (by decide +kernel)
+lemma y72 : X 7569632 895 5 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y121 : X 3247200 983 5 := xx ee (by decide +kernel)
+lemma y74 : X 7576800 887 7 := xx (uu ub_7347424_5 (cc y73 (ss y72 (by decide) (uu ub_7576576_4 ee)))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y122 : X 7347424 991 6 := xx ee (by decide +kernel)
+lemma y60 : X 16220175 983 7 := moveCond 18580 18660 true y74 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y123 : X 7576800 983 8 := xx (ss y122 (by decide) (cc y121 (cc y120 (ss y119 (by decide) (ss y0 (by decide) (cc y118 (ss y117 (by decide) (ss y116 (by decide) ee)))))))) (by decide +kernel)
+lemma y59 : X 16235520 983 7 := xx (cc y58 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y124 : X 7576807 983 9 := xx (cc y123 ee) (by decide +kernel)
+lemma y57 : X 506895 983 6 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z27 : E 16236015 983 10 [31744,992,31] := zz (cc y124 ee) (by decide +kernel)
+lemma y56 : X 7347207 991 6 := moveCond 18585 18576 true y185 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y125 : X 15139278 1015 7 := xx (uu ub_15138830_5 (uu ub_15139264_5 ee)) (by decide +kernel)
+lemma y55 : X 11906048 983 6 := moveCond 18075 18056 false y0 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y126 : X 16220655 1015 8 := xx (cc y125 (uu ub_7569639_6 (uu ub_14057901_6 ee))) (by decide +kernel)
+lemma y63 : X 16235535 983 9 := xx (uu ub_15744015_7 (cc y62 (cc y61 (cc y60 (cc y59 (cc y57 (ss y56 (by decide) (cc y55 ee)))))))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y127 : X 11906048 959 6 := xx ee (by decide +kernel)
+lemma z27 : E 16236015 983 10 [31744,992,31] := zz (cc y63 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y128 : X 11906400 959 7 := xx (cc y127 ee) (by decide +kernel)
+lemma y66 : X 11906048 951 6 := moveCond 18640 18147 true y185 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z28 : E 16236015 951 10 [1082401,31744,992,31] := zz (uu ub_7576807_8 (uu ub_16235535_8 (uu ub_16236000_8 (ss y127 (by decide) (ss y128 (by decide) (ss y125 (by decide) (ss y84 (by decide) (ss y126 (by decide) (uu ub_236775_6 (uu ub_507375_7 (uu ub_7347431_7 (uu ub_7569639_6 ee)))))))))))) (by decide +kernel)
+lemma y67 : X 11906400 951 7 := moveCond 18146 18147 true y184 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y129 : X 14057485 895 4 := xx ee (by decide +kernel)
+lemma y79 : X 15139278 1015 7 := xx (uu ub_15138830_5 (uu ub_15139264_5 ee)) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y130 : X 14057472 895 4 := xx ee (by decide +kernel)
+lemma y64 : X 15139278 951 7 := moveCond 18056 18056 false y79 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y131 : X 13644800 895 4 := xx ee (by decide +kernel)
+lemma y80 : X 16220655 1015 8 := xx (cc y79 (uu ub_16220640_6 (uu ub_16220175_6 (uu ub_15729135_6 (uu ub_14057901_6 (uu ub_7569639_6 (uu ub_11895147_5 (uu ub_492015_5 ee)))))))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y132 : X 12988428 895 4 := xx ee (by decide +kernel)
+lemma y65 : X 16220655 951 8 := moveCond 18056 18056 false y80 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y133 : X 5411840 895 4 := xx ee (by decide +kernel)
+lemma z28 : E 16236015 951 10 [1082401,31744,992,31] := zz (uu ub_7576807_8 (uu ub_16235535_8 (uu ub_16236000_8 (cc y66 (cc y67 (cc y64 (cc y65 (uu ub_236775_6 ee)))))))) (@fdone 16236015 10 951 [1082401,31744,992,31] qz28 (by decide +kernel) (shTransfer (p := vz28 10) shz28 fa11))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y134 : X 168965 895 4 := xx ee (by decide +kernel)
+lemma y69 : X 14057888 887 6 := moveCond 18632 18659 true y185 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y135 : X 7175 895 4 := xx ee (by decide +kernel)
+lemma y71 : X 14071200 887 7 := xx (cc y69 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y136 : X 439309 895 5 := xx ee (by decide +kernel)
+lemma y188 : X 14070784 1007 6 := moveCond 18075 18064 false y185 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y137 : X 236551 895 5 := xx ee (by decide +kernel)
+lemma y189 : X 14070797 1007 7 := xx (cc y188 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y138 : X 15375 895 5 := xx ee (by decide +kernel)
+lemma y70 : X 16220640 887 7 := moveCond 18657 18203 true y189 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y139 : X 14070784 895 6 := xx ee (by decide +kernel)
+lemma y68 : X 14070784 887 6 := moveCond 18632 18147 true y185 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y140 : X 13644813 895 6 := xx ee (by decide +kernel)
+lemma y75 : X 16236000 887 9 := xx (cc y74 (cc y71 (cc y70 (uu ub_11906400_6 (uu ub_15744480_6 (uu ub_16235520_6 (cc y69 (cc y68 ee)))))))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y141 : X 506895 895 6 := xx ee (by decide +kernel)
+lemma z29 : E 16236015 887 10 [2164802,1082401,31744,992,31] := zz (cc y75 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y142 : X 14070797 895 7 := xx (cc y140 ee) (by decide +kernel)
+lemma y78 : X 15139278 759 8 := moveCond 18120 18056 false y122 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y143 : X 16235535 895 9 := xx (uu ub_15744015_7 (cc y142 (uu ub_7576583_6 (uu ub_16220175_6 (uu ub_16235520_6 (cc y141 (cc y140 (cc y139 (uu ub_7347207_5 (uu ub_11545611_5 (uu ub_11906048_5 (uu ub_11906059_5 (uu ub_14694414_5 (uu ub_15138830_5 (uu ub_15153166_5 (cc y138 (cc y137 (cc y136 (uu ub_5411845_4 (uu ub_7576576_4 (uu ub_11894795_4 (uu ub_15744000_4 (uu ub_16220160_4 (cc y135 (cc y86 (cc y134 (cc y133 (cc y132 (cc y131 (cc y130 (cc y129 (uu ub_3148803_3 (uu ub_3247104_3 (uu ub_3247107_3 (uu ub_5248005_3 ee))))))))))))))))))))))))))))))))))) (@fdone 16235535 9 895 [] qy143 (by decide +kernel) (shTransfer (p := vy143 9) shy143 fa33))
+lemma z30 : E 16236015 759 10 [4329604,2164802,1082401,31744,992,31] := zz (cc y78 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z29 : E 16236015 887 10 [2164802,1082401,31744,992,31] := zz (ss y143 (by decide) ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y144 : X 14057472 767 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y145 : X 11894784 767 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y146 : X 10813760 1015 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y147 : X 7569632 1015 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y148 : X 16220160 767 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y149 : X 11895136 1015 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y150 : X 15139264 767 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y151 : X 16220640 759 8 := xx (ss y150 (by decide) (uu ub_14057888_5 (ss y149 (by decide) (ss y148 (by decide) (ss y147 (by decide) (ss y146 (by decide) (ss y145 (by decide) (ss y144 (by decide) ee)))))))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y152 : X 16236000 759 9 := xx (cc y151 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z30 : E 16236015 759 10 [4329604,2164802,1082401,31744,992,31] := zz (cc y152 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z31 : E 16236015 1015 10 [8659208,4329604,2164802,1082401,31744,992,31] := zz (uu ub_7576807_8 (uu ub_16235535_8 (uu ub_16236000_8 (cc y125 (cc y126 (uu ub_236775_6 (uu ub_507375_7 (uu ub_7347431_7 (uu ub_7569639_6 (uu ub_7576583_6 (uu ub_7576800_6 (uu ub_11906048_5 (uu ub_11906400_6 (uu ub_14057888_5 (uu ub_14057901_6 (uu ub_14070784_5 (uu ub_14070797_6 (uu ub_14071213_7 (uu ub_15138830_5 (uu ub_15139264_5 ee)))))))))))))))))))) (@fdone 16236015 10 1015 [8659208,4329604,2164802,1082401,31744,992,31] qz31 (by decide +kernel) (shTransfer (p := vz31 10) shz31 fa34))
+lemma z31 : E 16236015 1015 10 [8659208,4329604,2164802,1082401,31744,992,31] := zz (uu ub_7576807_8 (uu ub_16235535_8 (uu ub_16236000_8 (cc y79 (cc y80 (uu ub_236775_6 (uu ub_507375_7 (uu ub_7347431_7 (uu ub_7569639_6 (uu ub_7576583_6 (uu ub_7576800_6 (uu ub_11906048_5 (uu ub_11906400_6 (uu ub_14057888_5 (uu ub_14057901_6 ee))))))))))))))) (@fdone 16236015 10 1015 [8659208,4329604,2164802,1082401,31744,992,31] qz31 (by decide +kernel) (shTransfer (p := vz31 10) shz31 fa15))
 lemma z32 : E 16236015 1015 10 [4329604,2164802,1082401,31744,992,31] := rootFree_split 8659208 (by decide) z30 z31
 lemma z33 : E 16236015 1015 10 [2164802,1082401,31744,992,31] := rootFree_split 4329604 (by decide) z29 z32
 lemma z34 : E 16236015 1015 10 [1082401,31744,992,31] := rootFree_split 2164802 (by decide) z28 z33
 lemma z35 : E 16236015 1015 10 [31744,992,31] := rootFree_split 1082401 (by decide) z27 z34
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y153 : X 5248160 1007 4 := xx ee (by decide +kernel)
+lemma z36 : E 16236015 975 10 [1015808,31744,992,31] := zz (cc y83 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y154 : X 3148896 1007 4 := xx ee (by decide +kernel)
+lemma z37 : E 16236015 943 10 [1082401,1015808,31744,992,31] := zz (cc y86 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y155 : X 7347424 975 7 := xx (ss y154 (by decide) (ss y153 (by decide) ee)) (by decide +kernel)
+lemma y89 : X 14070784 879 7 := moveCond 18056 18064 false y86 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y156 : X 7576800 975 8 := xx (cc y155 ee) (by decide +kernel)
+lemma z38 : E 16236015 879 10 [2164802,1082401,1015808,31744,992,31] := zz (cc y89 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z36 : E 16236015 975 10 [1015808,31744,992,31] := zz (cc y156 ee) (by decide +kernel)
+lemma y92 : X 14694414 751 7 := moveCond 18057 18067 false y83 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y157 : X 10496010 1007 4 := xx ee (by decide +kernel)
+lemma z39 : E 16236015 751 10 [4329604,2164802,1082401,1015808,31744,992,31] := zz (cc y92 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y158 : X 3148803 1007 4 := xx ee (by decide +kernel)
+lemma y99 : X 14694414 1007 6 := moveCond 18210 18129 false y41 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y159 : X 11545611 943 7 := xx (ss y158 (by decide) (ss y157 (by decide) ee)) (by decide +kernel)
+lemma y98 : X 14694848 1007 6 := moveCond 18082 18122 false y41 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y160 : X 15744015 943 8 := xx (cc y159 ee) (by decide +kernel)
+lemma y96 : X 12595596 1007 5 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z37 : E 16236015 943 10 [1082401,1015808,31744,992,31] := zz (cc y160 ee) (by decide +kernel)
+lemma y97 : X 10496330 1007 5 := moveCond 18057 18064 false y96 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y161 : X 12976512 1007 4 := xx ee (by decide +kernel)
+lemma y95 : X 14680526 1007 5 := moveCond 18084 18136 false y12 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y162 : X 5406880 1007 4 := xx ee (by decide +kernel)
+lemma y94 : X 10486090 1007 4 := moveCond 18081 18128 false y35 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y163 : X 14057888 879 7 := xx (ss y162 (by decide) (ss y161 (by decide) (ss y21 (by decide) ee))) (by decide +kernel)
+lemma y100 : X 14694862 1007 8 := xx (cc y99 (cc y98 (cc y97 (cc y96 (cc y95 (uu ub_14798_4 (cc y94 (cc y93 ee)))))))) (@fdone 14694862 8 1007 [] qy100 (by decide +kernel) (shTransfer (p := vy100 8) shy100 fa23))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y164 : X 16220640 879 8 := xx (cc y163 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z38 : E 16236015 879 10 [2164802,1082401,1015808,31744,992,31] := zz (cc y164 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y165 : X 10813760 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y166 : X 15139264 751 7 := xx (ss y165 (by decide) (ss y161 (by decide) ee)) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y167 : X 16220640 751 8 := xx (cc y166 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z39 : E 16236015 751 10 [4329604,2164802,1082401,1015808,31744,992,31] := zz (cc y167 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y168 : X 12595584 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y169 : X 12595212 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y170 : X 12583308 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y171 : X 10496320 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y172 : X 10486090 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y173 : X 14680526 1007 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y174 : X 12595596 1007 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y175 : X 10496330 1007 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y176 : X 14694848 1007 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y177 : X 14694414 1007 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y178 : X 14694862 1007 8 := xx (cc y177 (cc y176 (cc y175 (cc y174 (cc y173 (uu ub_14798_4 (cc y172 (cc y157 (cc y171 (cc y170 (cc y169 (cc y168 ee)))))))))))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y179 : X 15153614 1007 9 := xx (cc y178 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z40 : E 16236015 1007 10 [8659208,4329604,2164802,1082401,1015808,31744,992,31] := zz (cc y179 ee) (by decide +kernel)
+lemma z40 : E 16236015 1007 10 [8659208,4329604,2164802,1082401,1015808,31744,992,31] := zz (cc y100 ee) (by decide +kernel)
 lemma z41 : E 16236015 1007 10 [4329604,2164802,1082401,1015808,31744,992,31] := rootFree_split 8659208 (by decide) z39 z40
 lemma z42 : E 16236015 1007 10 [2164802,1082401,1015808,31744,992,31] := rootFree_split 4329604 (by decide) z38 z41
 lemma z43 : E 16236015 1007 10 [1082401,1015808,31744,992,31] := rootFree_split 2164802 (by decide) z37 z42
 lemma z44 : E 16236015 1007 10 [1015808,31744,992,31] := rootFree_split 1082401 (by decide) z36 z43
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y180 : X 15729120 991 4 := xx ee (by decide +kernel)
+lemma z45 : E 16236015 991 10 [32505856,1015808,31744,992,31] := zz (uu ub_7347431_7 (uu ub_7576807_8 (uu ub_15744015_7 (uu ub_15744495_8 (uu ub_16235535_8 (uu ub_16236000_8 (cc y56 (uu ub_7399_5 (uu ub_15855_6 (uu ub_236775_6 (uu ub_507375_7 (uu ub_7340263_5 (uu ub_7347424_5 (uu ub_7569639_6 (uu ub_7576583_6 (uu ub_7576800_6 (uu ub_11545611_5 (uu ub_11545963_6 (uu ub_11906048_5 (uu ub_11906400_6 (uu ub_13631917_5 (uu ub_13644813_5 (uu ub_13645229_6 (uu ub_14057888_5 (uu ub_14057901_6 ee))))))))))))))))))))))))) (@fdone 16236015 10 991 [32505856,1015808,31744,992,31] qz45 (by decide +kernel) (shTransfer (p := vz45 10) shz45 fa24))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y181 : X 15728655 991 4 := xx ee (by decide +kernel)
+lemma z46 : E 16236015 959 10 [1082401,32505856,1015808,31744,992,31] := zz (uu ub_7347431_7 (uu ub_7576807_8 (uu ub_15744015_7 (uu ub_15744495_8 (uu ub_16235535_8 (uu ub_16236000_8 (uu ub_7399_5 (uu ub_15855_6 (uu ub_236775_6 (uu ub_507375_7 (uu ub_7340263_5 (uu ub_7347207_5 (uu ub_7347424_5 (uu ub_7569639_6 (uu ub_7576583_6 (uu ub_7576800_6 (uu ub_11545611_5 (uu ub_11545963_6 (uu ub_11906048_5 (uu ub_11906400_6 (uu ub_14694414_5 (uu ub_14694848_5 (uu ub_14694862_6 (uu ub_15138830_5 (uu ub_15139264_5 ee))))))))))))))))))))))))) (@fdone 16236015 10 959 [1082401,32505856,1015808,31744,992,31] qz46 (by decide +kernel) (shTransfer (p := vz46 10) shz46 fa29))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y182 : X 7347200 991 4 := xx ee (by decide +kernel)
+lemma y105 : X 15729135 895 8 := moveCond 18649 18706 true y100 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y183 : X 7340256 991 4 := xx ee (by decide +kernel)
+lemma z47 : E 16236015 895 10 [2164802,1082401,32505856,1015808,31744,992,31] := zz (cc y105 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y184 : X 3148899 991 4 := xx ee (by decide +kernel)
+lemma z48 : E 16236015 767 10 [4329604,2164802,1082401,32505856,1015808,31744,992,31] := zz (cc y122 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y185 : X 3148803 991 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y186 : X 13741 991 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y187 : X 13325 991 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y188 : X 495 991 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y189 : X 429 991 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y190 : X 15729135 991 7 := xx (uu ub_7340263_5 (uu ub_13631917_5 ee)) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y191 : X 15744495 991 9 := xx (uu ub_7347431_7 (uu ub_15744015_7 (cc y190 (uu ub_15855_6 (uu ub_11545963_6 (uu ub_13645229_6 (uu ub_14694862_6 (uu ub_15744480_6 (cc y5 (cc y122 (uu ub_7399_5 (uu ub_7340263_5 (uu ub_11545611_5 (uu ub_13631917_5 (uu ub_13644813_5 (uu ub_14694414_5 (uu ub_14694848_5 (cc y3 (uu ub_14798_4 (uu ub_5248165_4 (uu ub_11534699_4 (uu ub_14680526_4 (uu ub_15744000_4 (cc y189 (cc y188 (cc y70 (cc y187 (cc y186 (cc y185 (cc y184 (cc y183 (cc y182 (cc y181 (cc y180 (uu ub_231_3 ee))))))))))))))))))))))))))))))))))) (@fdone 15744495 9 991 [] qy191 (by decide +kernel) (shTransfer (p := vy191 9) shy191 fa41))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z45 : E 16236015 991 10 [32505856,1015808,31744,992,31] := zz (cc y191 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z46 : E 16236015 959 10 [1082401,32505856,1015808,31744,992,31] := zz (cc y84 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y192 : X 12595596 895 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y193 : X 13741 895 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y194 : X 13645229 895 7 := xx (cc y29 (cc y140 (uu ub_5248165_4 (cc y24 (cc y86 (cc y193 (cc y192 (cc y21 ee)))))))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y195 : X 7399 895 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y196 : X 15855 895 7 := xx (cc y195 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y197 : X 15744495 895 9 := xx (cc y31 (uu ub_7347431_7 (uu ub_15744015_7 (cc y196 (cc y194 (uu ub_11545963_6 (uu ub_14694862_6 (uu ub_15744480_6 ee)))))))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z47 : E 16236015 895 10 [2164802,1082401,32505856,1015808,31744,992,31] := zz (cc y197 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y198 : X 12976128 767 3 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y199 : X 10813760 767 3 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y200 : X 10813440 767 3 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y201 : X 15138816 767 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y202 : X 12976524 767 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y203 : X 10813770 767 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y204 : X 15138830 767 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y205 : X 15139278 767 8 := xx (cc y204 (cc y150 (cc y101 (uu ub_459214_4 (cc y203 (cc y202 (cc y98 (cc y97 (cc y201 (uu ub_196806_3 (uu ub_6488262_3 (uu ub_10813450_3 (uu ub_12976512_3 (cc y95 (cc y94 (cc y200 (cc y199 (cc y91 (cc y90 (cc y198 ee)))))))))))))))))))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y206 : X 16220655 767 9 := xx (cc y205 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z48 : E 16236015 767 10 [4329604,2164802,1082401,32505856,1015808,31744,992,31] := zz (cc y206 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z49 : E 16236015 1023 10 [8659208,4329604,2164802,1082401,32505856,1015808,31744,992,31] := zz (uu ub_7347431_7 (uu ub_7576807_8 (uu ub_15744015_7 (uu ub_15744495_8 (uu ub_16235535_8 (uu ub_16236000_8 (uu ub_7399_5 (uu ub_15855_6 (uu ub_236775_6 (uu ub_507375_7 (uu ub_7340263_5 (uu ub_7347207_5 (uu ub_7347424_5 (uu ub_7569639_6 (uu ub_7576583_6 (uu ub_7576800_6 (uu ub_11545611_5 (uu ub_11545963_6 (uu ub_11906048_5 (uu ub_11906400_6 (uu ub_13631917_5 (uu ub_13644813_5 (uu ub_13645229_6 (uu ub_14057888_5 (uu ub_14057901_6 (uu ub_14070784_5 (uu ub_14070797_6 (uu ub_14071213_7 (uu ub_14694414_5 (uu ub_14694848_5 (uu ub_14694862_6 (uu ub_15138830_5 (uu ub_15139264_5 (uu ub_15139278_6 (uu ub_15153614_7 ee))))))))))))))))))))))))))))))))))) (@fdone 16236015 10 1023 [8659208,4329604,2164802,1082401,32505856,1015808,31744,992,31] qz49 (by decide +kernel) (shTransfer (p := vz49 10) shz49 fa42))
+lemma z49 : E 16236015 1023 10 [8659208,4329604,2164802,1082401,32505856,1015808,31744,992,31] := zz (uu ub_7347431_7 (uu ub_7576807_8 (uu ub_15744015_7 (uu ub_15744495_8 (uu ub_16235535_8 (uu ub_16236000_8 (uu ub_7399_5 (uu ub_15855_6 (uu ub_236775_6 (uu ub_507375_7 (uu ub_7340263_5 (uu ub_7347207_5 (uu ub_7347424_5 (uu ub_7569639_6 (uu ub_7576583_6 (uu ub_7576800_6 (uu ub_11545611_5 (uu ub_11545963_6 (uu ub_11906048_5 (uu ub_11906400_6 (uu ub_13631917_5 (uu ub_13644813_5 (uu ub_13645229_6 (uu ub_14057888_5 (uu ub_14057901_6 (uu ub_14070784_5 (uu ub_14070797_6 (uu ub_14071213_7 (uu ub_14694414_5 (uu ub_14694848_5 (uu ub_14694862_6 (uu ub_15138830_5 (uu ub_15139264_5 (uu ub_15139278_6 (uu ub_15153614_7 (uu ub_15729135_6 (uu ub_15744480_6 (uu ub_16220175_6 (uu ub_16220640_6 (uu ub_16220655_7 ee)))))))))))))))))))))))))))))))))))))))) (@fdone 16236015 10 1023 [8659208,4329604,2164802,1082401,32505856,1015808,31744,992,31] qz49 (by decide +kernel) (shTransfer (p := vz49 10) shz49 fa36))
 lemma z50 : E 16236015 1023 10 [4329604,2164802,1082401,32505856,1015808,31744,992,31] := rootFree_split 8659208 (by decide) z48 z49
 lemma z51 : E 16236015 1023 10 [2164802,1082401,32505856,1015808,31744,992,31] := rootFree_split 4329604 (by decide) z47 z50
 lemma z52 : E 16236015 1023 10 [1082401,32505856,1015808,31744,992,31] := rootFree_split 2164802 (by decide) z46 z51
@@ -8388,313 +7619,229 @@ lemma z58 : E 16236015 1023 10 [] := rootFree_split 31 (by decide) z8 z57
 lemma ub_16236015_10 : SubRefute 16236015 10 := subRefute_of_all (subRefuteFrom_of_rootFree z58)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y207 : X 31458270 1022 6 := xx ee (by decide +kernel)
+lemma y133 : X 24141559 1022 8 := xx (uu ub_7347431_7 (uu ub_24311_6 (uu ub_24140823_6 (cc y15 ee)))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y208 : X 28312443 1022 6 := xx ee (by decide +kernel)
+lemma y131 : X 19943027 510 6 := xx (uu ub_19942419_4 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y209 : X 24118007 1022 6 := xx ee (by decide +kernel)
+lemma y166 : X 29197152 503 6 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y210 : X 32506879 1022 7 := xx ee (by decide +kernel)
+lemma y128 : X 28312443 510 6 := moveCond 18122 18056 false y166 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y211 : X 31488990 1022 7 := xx ee (by decide +kernel)
+lemma y132 : X 28340091 510 8 := xx (uu ub_11545963_6 (uu ub_28339227_6 (cc y131 (cc y128 ee)))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y212 : X 28340091 1022 7 := xx ee (by decide +kernel)
+lemma y139 : X 31488960 1019 6 := xx (uu ub_14694848_5 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y213 : X 32767 1022 7 := xx ee (by decide +kernel)
+lemma y129 : X 24118007 510 6 := moveCond 18082 18123 false y139 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y214 : X 24311 1022 7 := xx (cc y48 ee) (by decide +kernel)
+lemma y127 : X 31458270 510 6 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y215 : X 32537631 1022 8 := xx (uu ub_15744015_7 (uu ub_24140823_6 (uu ub_28339227_6 ee))) (by decide +kernel)
+lemma y130 : X 32506879 510 8 := xx (uu ub_15729135_6 (cc y129 (cc y128 (cc y127 ee)))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y216 : X 24141559 1022 8 := xx (uu ub_7347431_7 ee) (by decide +kernel)
+lemma y126 : X 32537631 510 8 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y217 : X 32538623 1022 10 := xx (cc y50 (cc y216 (cc y215 (uu ub_7347431_7 (uu ub_15744015_7 (cc y49 (cc y214 (cc y213 (cc y212 (cc y211 (cc y210 (uu ub_11545963_6 (uu ub_13645229_6 (uu ub_14694862_6 (uu ub_15729135_6 (uu ub_15744480_6 (uu ub_24140823_6 (uu ub_28339227_6 (uu ub_30439357_6 (uu ub_32538592_6 (cc y48 (cc y209 (cc y208 (cc y207 (uu ub_7340263_5 (uu ub_7347207_5 (uu ub_7347424_5 (uu ub_11545611_5 (uu ub_13631917_5 (uu ub_13644813_5 (uu ub_14694414_5 (uu ub_14694848_5 (uu ub_24141536_5 (uu ub_30409661_5 (uu ub_30438429_5 ee))))))))))))))))))))))))))))))))))) (@fdone 32538623 10 1022 [] qy217 (by decide +kernel) (shTransfer (p := vy217 10) shy217 fa50))
+lemma y125 : X 24311 510 7 := moveCond 18723 18129 false y184 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z59 : E 33554431 510 11 [] := zz (ss y217 (by decide) ee) (by decide +kernel)
+lemma y124 : X 32767 1022 7 := xx (cc y16 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y218 : X 32472030 1021 8 := xx ee (by decide +kernel)
+lemma y123 : X 31488990 510 7 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y219 : X 32441310 1021 7 := xx ee (by decide +kernel)
+lemma y134 : X 32538623 510 10 := xx (ss y17 (by decide) (ss y133 (by decide) (cc y132 (cc y130 (cc y126 (uu ub_7347431_7 (uu ub_15744015_7 (ss y16 (by decide) (cc y125 (ss y124 (by decide) (cc y123 (uu ub_11545963_6 (uu ub_13645229_6 (uu ub_14694862_6 (uu ub_15729135_6 ee))))))))))))))) (@fdone 32538623 10 510 [] qy134 (by decide +kernel) (shTransfer (p := vy134 10) shy134 fa45))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y220 : X 31488990 1021 7 := xx ee (by decide +kernel)
+lemma z59 : E 33554431 510 11 [] := zz (cc y134 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y221 : X 31458270 1021 6 := xx ee (by decide +kernel)
+lemma y138 : X 15744495 1021 9 := xx (cc y42 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y222 : X 31359933 1021 7 := xx ee (by decide +kernel)
+lemma y137 : X 16220655 1021 9 := xx (cc y42 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y223 : X 30409661 1021 6 := xx ee (by decide +kernel)
+lemma y136 : X 24871671 509 8 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y224 : X 24871648 511 6 := xx (uu ub_22708896_4 ee) (by decide +kernel)
+lemma y135 : X 33554400 1021 9 := xx (uu ub_16236000_8 (uu ub_24895200_7 (uu ub_33522656_7 (uu ub_33553408_7 (uu ub_7576800_6 (uu ub_11906400_6 (uu ub_15744480_6 (uu ub_16220640_6 (uu ub_16235520_6 (uu ub_29223936_6 (uu ub_29224800_6 (uu ub_31359904_6 (uu ub_31388672_6 (uu ub_31389600_6 (uu ub_32472000_6 (uu ub_32538592_6 (uu ub_7347424_5 (uu ub_11906048_5 (uu ub_14057888_5 (uu ub_14070784_5 (uu ub_14071200_5 (uu ub_14694848_5 (uu ub_15139264_5 (uu ub_15153600_5 (uu ub_24141536_5 (uu ub_24871648_5 (uu ub_24894464_5 (uu ub_31488960_5 (uu ub_32441280_5 (uu ub_507360_4 (uu ub_777952_4 (uu ub_1048544_4 (uu ub_5412000_4 (uu ub_7576576_4 (uu ub_11895136_4 (uu ub_15744000_4 (uu ub_16220160_4 (uu ub_20564992_4 (uu ub_20565600_4 (uu ub_22708896_4 ee)))))))))))))))))))))))))))))))))))))))) (@fdone 33554400 9 1021 [] qy135 (by decide +kernel) (shTransfer (p := vy135 9) shy135 fa52))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y225 : X 14057901 1021 7 := xx (cc y64 ee) (by decide +kernel)
+lemma z60 : E 33554431 509 11 [31] := zz (uu ub_16236015_10 (uu ub_24895223_9 (ss y42 (by decide) (ss y138 (by decide) (ss y137 (by decide) (cc y136 (ss y135 (by decide) (uu ub_24311_6 (uu ub_777975_7 (uu ub_7347431_7 (uu ub_7576807_8 (uu ub_16236000_8 (uu ub_24895200_7 (uu ub_31359904_6 (uu ub_33522656_7 ee))))))))))))))) (@fdone 33554431 11 509 [31] qz60 (by decide +kernel) (shTransfer (p := vz60 11) shz60 fa58))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y226 : X 7569639 1021 7 := xx (cc y65 ee) (by decide +kernel)
+lemma y144 : X 14694862 1019 7 := moveCond 18120 18056 false y79 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y227 : X 15153600 1021 6 := xx ee (by decide +kernel)
+lemma y142 : X 7347207 1019 6 := moveCond 18184 18121 false y185 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y228 : X 33554400 1021 9 := xx (uu ub_16236000_8 (uu ub_24895200_7 (uu ub_33522656_7 (uu ub_33553408_7 (uu ub_7576800_6 (uu ub_11906400_6 (uu ub_15744480_6 (uu ub_16220640_6 (uu ub_16235520_6 (uu ub_29223936_6 (uu ub_29224800_6 (uu ub_31359904_6 (uu ub_31388672_6 (uu ub_31389600_6 (uu ub_32472000_6 (uu ub_32538592_6 (cc y227 (uu ub_7347424_5 (uu ub_11906048_5 (uu ub_14057888_5 (uu ub_14070784_5 (uu ub_14071200_5 (uu ub_14694848_5 (uu ub_15139264_5 (uu ub_24141536_5 (uu ub_24871648_5 (uu ub_24894464_5 (uu ub_31488960_5 (uu ub_32441280_5 (uu ub_507360_4 (uu ub_777952_4 (uu ub_1048544_4 (uu ub_5412000_4 (uu ub_7576576_4 (uu ub_11895136_4 ee))))))))))))))))))))))))))))))))))) (@fdone 33554400 9 1021 [] qy228 (by decide +kernel) (shTransfer (p := vy228 9) shy228 fa56))
+lemma y162 : X 13644813 1019 6 := moveCond 18068 18072 false y41 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y229 : X 33522687 1021 9 := xx (cc y67 ee) (by decide +kernel)
+lemma y161 : X 3148899 1019 5 := moveCond 18082 18058 false y14 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y230 : X 15744495 1021 9 := xx (cc y66 ee) (by decide +kernel)
+lemma y160 : X 7175 1019 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y231 : X 32538623 1021 9 := xx (cc y230 ee) (by decide +kernel)
+lemma y159 : X 15375 1019 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y232 : X 32506879 1021 8 := xx (cc y66 ee) (by decide +kernel)
+lemma y158 : X 3148803 1019 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y233 : X 24871671 1021 8 := xx (cc y226 ee) (by decide +kernel)
+lemma y157 : X 3148896 1019 4 := moveCond 18065 18138 false y35 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z60 : E 33554431 509 11 [31] := zz (uu ub_16236015_10 (uu ub_24895223_9 (ss y66 (by decide) (ss y230 (by decide) (ss y67 (by decide) (ss y233 (by decide) (ss y232 (by decide) (ss y231 (by decide) (ss y229 (by decide) (ss y228 (by decide) (uu ub_777975_7 (uu ub_7347431_7 (uu ub_7576807_8 (uu ub_16236000_8 (uu ub_24141559_7 (uu ub_24895200_7 (uu ub_31359904_6 (uu ub_33522656_7 (uu ub_33553439_9 (ss y226 (by decide) (ss y225 (by decide) (ss y224 (by decide) (ss y223 (by decide) (ss y222 (by decide) (ss y221 (by decide) (ss y220 (by decide) (ss y219 (by decide) (ss y218 (by decide) (uu ub_32767_6 (uu ub_507375_7 (uu ub_1048575_7 (uu ub_14071213_7 (uu ub_15153614_7 (uu ub_15744015_7 (uu ub_16235535_8 ee))))))))))))))))))))))))))))))))))) (@fdone 33554431 11 509 [31] qz60 (by decide +kernel) (shTransfer (p := vz60 11) shz60 fa62))
+lemma y156 : X 5248005 1019 4 := moveCond 18706 18058 false y10 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y234 : X 31488960 1019 6 := xx ee (by decide +kernel)
+lemma y155 : X 6297798 1019 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y235 : X 31488030 1019 6 := xx ee (by decide +kernel)
+lemma y154 : X 10496320 1019 4 := moveCond 18065 18064 false y35 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y236 : X 30438429 1019 6 := xx ee (by decide +kernel)
+lemma y150 : X 12595596 1019 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y237 : X 24141536 1019 6 := xx ee (by decide +kernel)
+lemma y153 : X 10496330 1019 4 := moveCond 18057 18064 false y150 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y238 : X 32538592 1019 7 := xx (uu ub_15744480_6 ee) (by decide +kernel)
+lemma y152 : X 11545952 1019 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y239 : X 28340091 1019 7 := xx ee (by decide +kernel)
+lemma y151 : X 12595212 1019 4 := moveCond 18064 18056 false y35 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y240 : X 24140823 1019 7 := xx (cc y112 ee) (by decide +kernel)
+lemma y163 : X 15744495 1019 9 := xx (uu ub_7347431_7 (uu ub_15744015_7 (cc y144 (uu ub_15855_6 (uu ub_11545963_6 (uu ub_13645229_6 (uu ub_15729135_6 (uu ub_15744480_6 (cc y142 (cc y162 (uu ub_7399_5 (uu ub_7340263_5 (uu ub_7347424_5 (uu ub_11545611_5 (uu ub_13631917_5 (uu ub_14694414_5 (uu ub_14694848_5 (cc y161 (uu ub_14798_4 (uu ub_5248165_4 (uu ub_11534699_4 (uu ub_14680526_4 (uu ub_15744000_4 (cc y160 (cc y159 (cc y158 (cc y157 (cc y156 (cc y155 (cc y154 (cc y153 (cc y152 (cc y151 (cc y150 (uu ub_231_3 (uu ub_495_3 (uu ub_5285_3 (uu ub_6342_3 (uu ub_11627_3 (uu ub_13741_3 ee)))))))))))))))))))))))))))))))))))))))) (@fdone 15744495 9 1019 [] qy163 (by decide +kernel) (shTransfer (p := vy163 9) shy163 fa98))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y241 : X 14694862 1019 7 := xx (uu ub_14694414_5 (uu ub_14694848_5 ee)) (by decide +kernel)
+lemma y149 : X 24141559 1019 8 := moveCond 18082 18058 false y133 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y242 : X 32537631 1019 8 := xx (uu ub_15744015_7 (cc y240 ee)) (by decide +kernel)
+lemma y147 : X 31488030 1019 6 := moveCond 18057 18064 false y139 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y243 : X 31488990 1019 8 := xx (cc y241 (cc y235 (cc y234 ee))) (by decide +kernel)
+lemma y146 : X 23091926 1019 5 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y244 : X 24141559 1019 8 := xx (uu ub_7347431_7 ee) (by decide +kernel)
+lemma y148 : X 31488990 1019 8 := xx (cc y144 (cc y147 (cc y139 (uu ub_14694414_5 (uu ub_14694848_5 (cc y146 (uu ub_14798_4 (uu ub_23254_4 ee)))))))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y245 : X 12595596 1019 4 := xx ee (by decide +kernel)
+lemma y191 : X 32537631 1007 8 := xx (uu ub_15744015_7 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y246 : X 11545952 1019 4 := xx ee (by decide +kernel)
+lemma y145 : X 32537631 1019 8 := moveCond 18184 18121 false y191 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y247 : X 10496330 1019 4 := xx ee (by decide +kernel)
+lemma y143 : X 24140823 1019 7 := moveCond 18201 18121 false y184 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y248 : X 10496320 1019 4 := xx ee (by decide +kernel)
+lemma y141 : X 28340091 1019 7 := xx (uu ub_11545963_6 (uu ub_28339227_6 ee)) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y249 : X 6297798 1019 4 := xx ee (by decide +kernel)
+lemma y140 : X 32538592 1019 7 := xx (uu ub_15744480_6 (cc y139 ee)) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y250 : X 3148896 1019 4 := xx ee (by decide +kernel)
+lemma y164 : X 32538623 1019 10 := xx (cc y163 (cc y149 (cc y148 (cc y145 (uu ub_7347431_7 (uu ub_15744015_7 (cc y144 (cc y143 (cc y141 (cc y140 (uu ub_15855_6 (uu ub_24311_6 (uu ub_32767_6 (uu ub_11545963_6 (uu ub_13645229_6 ee))))))))))))))) (@fdone 32538623 10 1019 [] qy164 (by decide +kernel) (shTransfer (p := vy164 10) shy164 fa99))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y251 : X 15375 1019 4 := xx ee (by decide +kernel)
+lemma z61 : E 33554431 507 11 [992,31] := zz (ss y164 (by decide) ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y252 : X 7175 1019 4 := xx ee (by decide +kernel)
+lemma y172 : X 20565600 503 6 := moveCond 18059 18056 false y131 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y253 : X 3148899 1019 5 := xx ee (by decide +kernel)
+lemma y198 : X 24871648 511 6 := xx (uu ub_22708896_4 (uu ub_23790272_3 (uu ub_20546144_3 (uu ub_7569632_3 (uu ub_24870912_2 (uu ub_24117984_2 (uu ub_754400_2 ee))))))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y254 : X 15744495 1019 9 := xx (uu ub_7347431_7 (uu ub_15744015_7 (cc y241 (uu ub_15855_6 (uu ub_11545963_6 (uu ub_13645229_6 (uu ub_15729135_6 (uu ub_15744480_6 (cc y112 (cc y110 (uu ub_7399_5 (uu ub_7340263_5 (uu ub_7347424_5 (uu ub_11545611_5 (uu ub_13631917_5 (uu ub_14694414_5 (uu ub_14694848_5 (cc y253 (uu ub_14798_4 (uu ub_5248165_4 (uu ub_11534699_4 (uu ub_14680526_4 (uu ub_15744000_4 (cc y252 (cc y251 (cc y69 (cc y250 (cc y68 (cc y249 (cc y248 (cc y247 (cc y246 (cc y85 (cc y245 (uu ub_231_3 ee))))))))))))))))))))))))))))))))))) (@fdone 15744495 9 1019 [] qy254 (by decide +kernel) (shTransfer (p := vy254 9) shy254 fa80))
+lemma y167 : X 24871648 503 6 := moveCond 18056 18056 false y198 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y255 : X 32538623 1019 10 := xx (cc y254 (cc y244 (cc y243 (cc y242 (uu ub_7347431_7 (uu ub_15744015_7 (cc y241 (cc y240 (cc y239 (cc y238 (uu ub_15855_6 (uu ub_24311_6 (uu ub_32767_6 (uu ub_11545963_6 (uu ub_13645229_6 (uu ub_15729135_6 (uu ub_15744480_6 (uu ub_28339227_6 (uu ub_30439357_6 (uu ub_32506879_6 (cc y112 (cc y110 (cc y237 (cc y236 (cc y235 (cc y234 (uu ub_7399_5 (uu ub_7340263_5 (uu ub_7347424_5 (uu ub_11545611_5 (uu ub_13631917_5 (uu ub_14694414_5 (uu ub_14694848_5 (uu ub_24118007_5 (uu ub_30409661_5 ee))))))))))))))))))))))))))))))))))) (@fdone 32538623 10 1019 [] qy255 (by decide +kernel) (shTransfer (p := vy255 10) shy255 fa81))
+lemma y175 : X 777952 503 5 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z61 : E 33554431 507 11 [992,31] := zz (ss y255 (by decide) ee) (by decide +kernel)
+lemma y174 : X 22730400 1015 5 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y256 : X 24870935 503 5 := xx ee (by decide +kernel)
+lemma y176 : X 24895200 503 8 := xx (uu ub_7576800_6 (cc y172 (cc y167 (uu ub_7347424_5 (uu ub_24141536_5 (uu ub_24894464_5 (cc y175 (ss y174 (by decide) ee)))))))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y257 : X 22708917 1015 5 := xx ee (by decide +kernel)
+lemma y177 : X 24871671 503 8 := moveCond 18082 18058 false y176 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y258 : X 14057485 1015 5 := xx ee (by decide +kernel)
+lemma y173 : X 29224800 503 8 := moveCond 18059 18056 false y132 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y259 : X 32441280 1015 6 := xx ee (by decide +kernel)
+lemma y171 : X 32441310 503 8 := moveCond 18120 18056 false y148 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y260 : X 32440350 1015 6 := xx ee (by decide +kernel)
+lemma y165 : X 32441280 503 6 := moveCond 18120 18056 false y139 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y261 : X 29197179 1015 6 := xx ee (by decide +kernel)
+lemma y168 : X 33522656 503 8 := xx (uu ub_16220640_6 (uu ub_31359904_6 (cc y167 (cc y166 (cc y165 (uu ub_14057888_5 (uu ub_15139264_5 (uu ub_11895136_4 ee)))))))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y262 : X 29197152 1015 6 := xx ee (by decide +kernel)
+lemma z62 : E 33554431 503 11 [31744,992,31] := zz (uu ub_16236015_10 (uu ub_24895223_9 (uu ub_33553439_9 (cc y177 (cc y176 (cc y173 (cc y171 (cc y168 (uu ub_777975_7 (uu ub_7576807_8 (uu ub_16235535_8 (uu ub_16236000_8 (uu ub_24894487_7 (uu ub_29223936_6 (uu ub_31359904_6 ee))))))))))))))) (@fdone 33554431 11 503 [31744,992,31] qz62 (by decide +kernel) (shTransfer (p := vz62 11) shz62 fa111))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y263 : X 23790294 503 6 := xx ee (by decide +kernel)
+lemma y186 : X 11906059 1007 7 := xx (cc y185 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y264 : X 33521695 1015 7 := xx ee (by decide +kernel)
+lemma y178 : X 15153166 1007 7 := xx (cc y99 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y265 : X 31359933 1015 7 := xx ee (by decide +kernel)
+lemma y180 : X 15138830 1007 6 := moveCond 18723 18129 false y41 (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y266 : X 33522656 503 8 := xx (uu ub_16220640_6 (uu ub_31359904_6 (ss y224 (by decide) (ss y262 (by decide) (ss y259 (by decide) ee))))) (by decide +kernel)
+lemma y181 : X 16220175 1007 7 := xx (cc y180 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y267 : X 32441310 1015 8 := xx (cc y125 (cc y260 (cc y259 ee))) (by decide +kernel)
+lemma y194 : X 3247107 1007 5 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y268 : X 20546163 511 4 := xx ee (by decide +kernel)
+lemma y195 : X 16235535 1007 9 := xx (uu ub_15744015_7 (cc y186 (cc y189 (cc y178 (cc y181 (uu ub_7576583_6 (uu ub_16235520_6 (cc y185 (cc y183 (cc y188 (cc y99 (cc y180 (uu ub_7347207_5 (uu ub_13644813_5 (cc y194 ee))))))))))))))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y269 : X 24871671 503 8 := xx (ss y224 (by decide) (cc y263 (uu ub_7569639_6 (cc y256 (uu ub_24118007_5 (ss y257 (by decide) (uu ub_754423_5 (ss y268 (by decide) ee)))))))) (by decide +kernel)
+lemma y192 : X 16235520 1007 7 := xx (cc y183 (cc y188 (uu ub_7576576_4 (uu ub_15744000_4 (uu ub_16220160_4 (uu ub_3247104_3 (uu ub_5411840_3 (uu ub_7347200_3 ee)))))))) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y270 : X 33522687 503 10 := xx (ss y126 (by decide) (cc y269 (ss y267 (by decide) (cc y266 (ss y125 (by decide) (ss y265 (by decide) (ss y264 (by decide) (uu ub_7569639_6 (uu ub_14057901_6 (uu ub_15729135_6 (uu ub_16220175_6 (uu ub_16220640_6 (uu ub_31359904_6 (uu ub_32506879_6 (cc y263 (ss y224 (by decide) (ss y262 (by decide) (ss y261 (by decide) (ss y260 (by decide) (ss y259 (by decide) (uu ub_492015_5 (uu ub_754423_5 (uu ub_1016831_5 (uu ub_7340263_5 (uu ub_11895147_5 (uu ub_13631917_5 (uu ub_14057888_5 (uu ub_15138830_5 (uu ub_15139264_5 (uu ub_24118007_5 (uu ub_30409661_5 (ss y149 (by decide) (ss y258 (by decide) (ss y257 (by decide) (cc y256 ee))))))))))))))))))))))))))))))))))) (@fdone 33522687 10 503 [] qy270 (by decide +kernel) (shTransfer (p := vy270 10) shy270 fa86))
+lemma y193 : X 33553408 1007 8 := xx (cc y192 (cc y184 ee)) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma z62 : E 33554431 503 11 [31744,992,31] := zz (cc y270 ee) (by decide +kernel)
+lemma y190 : X 31388701 1007 8 := xx (cc y189 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y271 : X 14680512 1007 3 := xx ee (by decide +kernel)
+lemma y187 : X 29223963 1007 8 := xx (cc y186 (cc y184 ee)) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y272 : X 9741600 1007 3 := xx ee (by decide +kernel)
+lemma y182 : X 33521695 1007 7 := xx (cc y181 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y273 : X 7340256 1007 3 := xx ee (by decide +kernel)
+lemma y179 : X 32471070 1007 7 := xx (cc y178 ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y274 : X 15729120 1007 4 := xx ee (by decide +kernel)
+lemma y196 : X 33553439 1007 10 := xx (cc y195 (cc y193 (cc y191 (cc y190 (cc y187 (cc y182 (cc y179 (uu ub_24894487_7 (uu ub_1047583_5 ee))))))))) (@fdone 33553439 10 1007 [] qy196 (by decide +kernel) (shTransfer (p := vy196 10) shy196 fa119))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y275 : X 15153152 1007 4 := xx ee (by decide +kernel)
+lemma z63 : E 33554431 495 11 [1015808,31744,992,31] := zz (ss y196 (by decide) ee) (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y276 : X 14057472 1007 4 := xx ee (by decide +kernel)
+lemma y197 : X 23812800 511 4 := xx ee (by decide +kernel)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-lemma y277 : X 13645216 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y278 : X 12988416 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y279 : X 11894784 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y280 : X 11545952 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y281 : X 10823680 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y282 : X 7569632 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y283 : X 5411840 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y284 : X 3247104 1007 4 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y285 : X 12988800 1007 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y286 : X 11895136 1007 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y287 : X 10824000 1007 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y288 : X 5412000 1007 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y289 : X 3247200 1007 5 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y290 : X 15139264 1007 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y291 : X 14070784 1007 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y292 : X 14057888 1007 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y293 : X 11906048 1007 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y294 : X 7347424 1007 6 := xx ee (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y295 : X 16235520 1007 7 := xx (cc y293 (cc y291 (uu ub_7576576_4 (uu ub_15744000_4 (uu ub_16220160_4 ee))))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y296 : X 16220640 1007 7 := xx (cc y292 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y297 : X 15744480 1007 7 := xx (cc y294 (cc y176 (uu ub_15744000_4 (cc y154 (cc y153 ee))))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y298 : X 15153600 1007 7 := xx (cc y176 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y299 : X 14071200 1007 7 := xx (cc y292 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y300 : X 11906400 1007 7 := xx (cc y293 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y301 : X 7576800 1007 7 := xx (cc y294 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y302 : X 16236000 1007 10 := xx (cc y301 (cc y300 (cc y299 (cc y298 (cc y297 (cc y296 (cc y295 (cc y294 (cc y293 (cc y292 (cc y291 (cc y176 (cc y290 (cc y289 (cc y288 (cc y287 (cc y286 (cc y285 (uu ub_507360_4 (uu ub_7576576_4 (uu ub_15744000_4 (uu ub_16220160_4 (cc y154 (cc y284 (cc y153 (cc y162 (cc y283 (cc y282 (cc y171 (cc y165 (cc y281 (cc y280 (cc y279 (cc y168 (cc y161 (cc y278 (cc y277 (cc y276 (cc y275 (cc y274 (uu ub_372064_3 (uu ub_7347200_3 (uu ub_11545600_3 (uu ub_13631904_3 (uu ub_13644800_3 (uu ub_14694400_3 (uu ub_15138816_3 (cc y273 (cc y272 (cc y271 (uu ub_236768_2 (uu ub_473536_2 (uu ub_492000_2 (uu ub_506880_2 (uu ub_6494400_2 ee))))))))))))))))))))))))))))))))))))))))))))))))))))))) (@fdone 16236000 10 1007 [] qy302 (by decide +kernel) (shTransfer (p := vy302 10) shy302 fa145))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma y303 : X 33554400 1007 10 := xx (cc y302 ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z63 : E 33554431 495 11 [1015808,31744,992,31] := zz (ss y303 (by decide) ee) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-lemma z64 : E 33554431 511 11 [32505856,1015808,31744,992,31] := zz (uu ub_16236015_10 (uu ub_24895223_9 (uu ub_33553439_9 (uu ub_777975_7 (uu ub_7347431_7 (uu ub_7576807_8 (uu ub_15744015_7 (uu ub_15744495_8 (uu ub_16235535_8 (uu ub_16236000_8 (uu ub_24140823_6 (uu ub_24141559_7 (uu ub_24871671_7 (uu ub_24894487_7 (uu ub_24895200_7 (uu ub_28339227_6 (uu ub_29223936_6 (uu ub_31359904_6 (uu ub_31388672_6 (uu ub_32537631_7 (uu ub_32538623_8 (uu ub_33522656_7 (uu ub_33522687_8 (uu ub_33553408_7 (uu ub_33554400_8 (cc y224 (uu ub_32767_6 (uu ub_507375_7 (uu ub_1048575_7 (uu ub_14071213_7 (uu ub_15153614_7 (uu ub_15729135_6 (uu ub_15744480_6 (uu ub_16220175_6 (uu ub_16220640_6 (uu ub_16220655_7 (uu ub_16235520_6 (uu ub_28340091_6 (uu ub_29223963_6 (uu ub_29224800_6 (uu ub_29224827_7 (uu ub_30439357_6 (uu ub_31359933_6 (uu ub_31388701_6 (uu ub_31389600_6 (uu ub_31389629_7 (uu ub_31488990_6 (uu ub_32441310_6 (uu ub_32471070_6 (uu ub_32472000_6 (uu ub_32472030_7 (uu ub_32506879_6 (uu ub_32538592_6 (uu ub_33521695_6 (uu ub_11906411_6 ee))))))))))))))))))))))))))))))))))))))))))))))))))))))) (@fdone 33554431 11 511 [32505856,1015808,31744,992,31] qz64 (by decide +kernel) (shTransfer (p := vz64 11) shz64 fa146))
+lemma z64 : E 33554431 511 11 [32505856,1015808,31744,992,31] := zz (uu ub_24895223_9 (uu ub_33553439_9 (uu ub_24311_6 (uu ub_24140823_6 (cc y198 (uu ub_28339227_6 (uu ub_29223936_6 (uu ub_31359904_6 (uu ub_31388672_6 (uu ub_7340263_5 (uu ub_7347424_5 (uu ub_13631917_5 (uu ub_14694414_5 (uu ub_14694848_5 (uu ub_15138830_5 (uu ub_15139264_5 (uu ub_23254_4 (uu ub_688821_4 (uu ub_709653_4 (uu ub_721622_4 (uu ub_19942419_4 (uu ub_20564992_4 (cc y197 (uu ub_20083_3 (uu ub_642656_3 (uu ub_19923571_3 (uu ub_23789590_3 (uu ub_22729728_4 ee)))))))))))))))))))))))))))) (@fdone 33554431 11 511 [32505856,1015808,31744,992,31] qz64 (by decide +kernel) (shTransfer (p := vz64 11) shz64 fa123))
 lemma z65 : E 33554431 511 11 [1015808,31744,992,31] := rootFree_split 32505856 (by decide) z63 z64
 lemma z66 : E 33554431 511 11 [31744,992,31] := rootFree_split 1015808 (by decide) z62 z65
 lemma z67 : E 33554431 511 11 [992,31] := rootFree_split 31744 (by decide) z61 z66
@@ -8705,7 +7852,9 @@ set_option maxHeartbeats 0 in
 lemma z70 : E 33554431 1023 11 [17318416] := zz (uu ub_16236015_10 ee) (by decide +kernel)
 lemma z71 : E 33554431 1023 11 [] := rootFree_split 17318416 (by decide) z69 z70
 lemma ub_33554431_11 : SubRefute 33554431 11 := subRefute_of_all (subRefuteFrom_of_rootFree z71)
+
 lemma main_refute : SubRefute 33554431 11 := ub_33554431_11
+
 theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.size ≤ 11)
     (hrep : PEqualNP.Represents.Represents (fun (u : Fin 5) (v : Fin 5) => (9672835 : ℕ).testBit (5 * u.val + v.val)) C) : False := by
   have hinv : ∀ i, inAvailM CELL_FULL (avM CELL_FULL) (beh X_FULL i) := by
