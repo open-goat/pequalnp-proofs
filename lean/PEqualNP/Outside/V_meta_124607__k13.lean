@@ -1019,11 +1019,11 @@ end Lists
 
 section FastP
 
-def P : ℕ := 150
-def M60 : ℕ := (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3fffffff 60) 0xfffffffffffffff) 60) 0xfffffffffffffff)
-def P60 : ℕ := (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x40000000 60) 0x0) 60) 0x0)
-def M2 : ℕ := (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffffffffffffff 60) 0xfffffffffffffff) 60) 0xfffffffffffffff) 60) 0xfffffffffffffff) 60) 0xfffffffffffffff)
-def NGOAL : ℕ := (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffffffffffffff 60) 0xfffffffffffffff) 60) 0xfffffffc0000000) 60) 0x0) 60) 0x0)
+def P : ℕ := 100
+def M60 : ℕ := (Nat.lor (Nat.shiftLeft 0xffffffffff 60) 0xfffffffffffffff)
+def P60 : ℕ := (Nat.lor (Nat.shiftLeft 0x10000000000 60) 0x0)
+def M2 : ℕ := (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffff 60) 0xfffffffffffffff) 60) 0xfffffffffffffff) 60) 0xfffffffffffffff)
+def NGOAL : ℕ := (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffff 60) 0xfffffffffffffff) 60) 0xfffff0000000000) 60) 0x0)
 def NT : Bool := true
 
 lemma hM60_def : M60 = 2 ^ P - 1 := by decide +kernel
@@ -2515,10 +2515,10 @@ open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 16) (j : Fin 8) : Bool := (![17, 18, 20, 24, 33, 34, 36, 40, 65, 66, 68, 72, 129, 130, 132, 136] : Fin 16 → Nat) i |>.testBit j.val
 def y (i : Fin 16) : Bool := (40508 : Nat).testBit i.val
 open PEqualNP.Outside.V_meta_124607__k13.Engine
-def rows2P : List (Fin 16) := [2,2,2,2,2,2,2,3,3,3,3,3,3,3,4,4,4,4,4,4,4,5,5,5,5,5,5,5,9,9,9,9,9,9,9,10,10,10,10,10,10,10,11,11,11,11,11,11,11,12,12,12,12,12,12,12,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14]
+def rows2P : List (Fin 16) := [2,2,2,2,2,2,2,3,3,3,3,3,3,3,4,4,4,4,4,4,4,5,5,5,5,5,5,5,9,9,9,9,9,9,9,10,10,10,10,10,10,10,11,11,11,11,11,11,11,12,12,12,12,12,12,12,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,0,1,6,7,8,13,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14]
 def oneRow (i : Fin 16) := List.ofFn (x i)
 def X2P := rows2P.map oneRow
-def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x44891224 60) 0x489122440000000) 60) 0x0) 60) 0xfe0000001fc000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x89122448 60) 0x912244880000000) 60) 0x0) 60) 0x7ffe00000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffffffffffffff 60) 0xfffffff12244891) 60) 0x224489100000000) 60) 0x0) 60) 0x3f80000007f),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x20408102 60) 0x4081023fffffff) 60) 0xfffffffffffffff) 60) 0xf01fc0000003f80),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xc183060 60) 0xc183060c0000000) 60) 0x0) 60) 0x3fff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3060c183 60) 0x60c18300000000) 60) 0x0) 60) 0xfffc000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x40810204 60) 0x81020400000000) 60) 0x0) 60) 0x1fffff0000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffffffffffffff 60) 0xfffffff83060c18) 60) 0x3060c183fffffff) 60) 0xfffffffffffffff) 60) 0xffe000000000000)]
+def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x11224489122 60) 0x448910000000000) 60) 0xfe0000001fc000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x22448912244 60) 0x891220000000000) 60) 0x7ffe00000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffff 60) 0xffffc4891224489) 60) 0x122440000000000) 60) 0x3f80000007f),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x8102040810 60) 0x20408ffffffffff) 60) 0xf01fc0000003f80),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3060c18306 60) 0xc1830000000000) 60) 0x3fff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xc183060c18 60) 0x3060c0000000000) 60) 0xfffc000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10204081020 60) 0x408100000000000) 60) 0x1fffff0000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffff 60) 0xffffe0c183060c1) 60) 0x83060ffffffffff) 60) 0xffe000000000000)]
 def okRoot (l : List ℕ) : Bool :=
   !l.isEmpty && Nat.ble l.length (8 + 1) &&
     Nat.beq (ncuts (NT && !Nat.beq l.length (8 + 1)) l) M60 &&
@@ -2536,17 +2536,7 @@ lemma hGOAL_eq : enc (rows2P.map y) = M60 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma roots_ok_len : (ROOTS).length ≤ 2 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_1 : (((ROOTS).drop (0 * 16)).take 16).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_2 : (((ROOTS).drop (1 * 16)).take 16).all (fun l => !nopt 8 l) = true := by decide +kernel
-lemma roots_ok : (ROOTS).all (fun l => !nopt 8 l) = true := by
-  refine all_of_chunks (ROOTS) _ 16 2 (by omega) (fun i hi => ?_) roots_ok_len
-  match i, hi with
-  | 0, _ => exact part_1
-  | 1, _ => exact part_2
-  | j + 2, h => exact absurd h (by omega)
+lemma roots_ok : (ROOTS).all (fun l => !nopt 8 l) = true := by decide +kernel
 lemma roots_no_live : ∀ l ∈ ROOTS, l.Nodup → ¬ live bopP uopP M60 8 l.toFinset := by
   intro l hl hnd hlive; have h1 := nopt_complete 8 l hnd hlive
   have h2 := List.all_eq_true.mp roots_ok l hl; rw [h1] at h2; exact Bool.noConfusion h2
@@ -2605,13 +2595,13 @@ end PEqualNP.Outside.V_meta_124607__k13.RootSSSS
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootSSSI
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
-def x (i : Fin 20) (j : Fin 8) : Bool := (![1, 2, 4, 8, 17, 18, 20, 24, 33, 34, 36, 40, 65, 66, 68, 72, 129, 130, 132, 136] : Fin 20 → Nat) i |>.testBit j.val
-def y (i : Fin 20) : Bool := (648129 : Nat).testBit i.val
+def x (i : Fin 20) (j : Fin 8) : Bool := (![16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72, 128, 129, 130, 132, 136] : Fin 20 → Nat) i |>.testBit j.val
+def y (i : Fin 20) : Bool := (619736 : Nat).testBit i.val
 open PEqualNP.Outside.V_meta_124607__k13.Engine
-def rows2P : List (Fin 20) := [0,0,0,0,0,0,0,0,0,0,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,14,14,15,15,15,15,15,15,15,15,15,15,16,16,16,16,16,16,16,16,16,16,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,1,2,3,4,5,10,11,12,17,18,1,2,3,4,5,10,11,12,17,18,1,2,3,4,5,10,11,12,17,18,1,2,3,4,5,10,11,12,17,18,1,2,3,4,5,10,11,12,17,18,1,2,3,4,5,10,11,12,17,18,1,2,3,4,5,10,11,12,17,18,1,2,3,4,5,10,11,12,17,18,1,2,3,4,5,10,11,12,17,18,1,2,3,4,5,10,11,12,17,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18]
+def rows2P : List (Fin 20) := [3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,10,10,10,10,10,10,10,10,10,10,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,14,14,16,16,16,16,16,16,16,16,16,16,19,19,19,19,19,19,19,19,19,19,0,1,2,5,8,9,11,15,17,18,0,1,2,5,8,9,11,15,17,18,0,1,2,5,8,9,11,15,17,18,0,1,2,5,8,9,11,15,17,18,0,1,2,5,8,9,11,15,17,18,0,1,2,5,8,9,11,15,17,18,0,1,2,5,8,9,11,15,17,18,0,1,2,5,8,9,11,15,17,18,0,1,2,5,8,9,11,15,17,18,0,1,2,5,8,9,11,15,17,18]
 def oneRow (i : Fin 20) := List.ofFn (x i)
 def X2P := rows2P.map oneRow
-def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x88 60) 0x220882208822088) 60) 0x220882200000000) 60) 0x3ff00000) 60) 0xffc00003ff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x111 60) 0x445114451144511) 60) 0x445114440000000) 60) 0x0) 60) 0xfffff0000000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xffffffffffffe22 60) 0x88a2288a2288a22) 60) 0x88a228880000000) 60) 0x3ff) 60) 0xffc00),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x44 60) 0x110441104411044) 60) 0x11044113fffffff) 60) 0xfffffffc00ffc00) 60) 0x3ff00000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x18 60) 0x60180601806018) 60) 0x60180600000000) 60) 0x0) 60) 0x3ffffc00),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x60 60) 0x180601806018060) 60) 0x180601800000000) 60) 0x0) 60) 0x3ffffc0000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x80 60) 0x200802008020080) 60) 0x200802000000000) 60) 0xfffff) 60) 0xffc000000000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffffffffffff00 60) 0xc0300c0300c0300) 60) 0xc0300c03fffffff) 60) 0xffffffffff00000) 60) 0x0)]
+def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10842 60) 0x108421084210842) 60) 0x10842003ff00000) 60) 0x3ff00000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x41104 60) 0x411044110441104) 60) 0x411040000000000) 60) 0xffc00ffc0000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x84210 60) 0x842108421084210) 60) 0x8421000000003ff) 60) 0x3ff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x8020 60) 0x80200802008020) 60) 0x8020ffc00ffc00) 60) 0xffc00),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1c07 60) 0x1c0701c0701c07) 60) 0x1c070000000000) 60) 0xfffff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xe038 60) 0xe0380e0380e038) 60) 0xe0380000000000) 60) 0xfffff00000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10040 60) 0x100401004010040) 60) 0x1004000000fffff) 60) 0xfffff0000000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xe0380 60) 0xe0380e0380e0380) 60) 0xe0380fffff00000) 60) 0x0)]
 def okRoot (l : List ℕ) : Bool :=
   !l.isEmpty && Nat.ble l.length (9 + 1) &&
     Nat.beq (ncuts (NT && !Nat.beq l.length (9 + 1)) l) M60 &&
@@ -2688,14 +2678,14 @@ end PEqualNP.Outside.V_meta_124607__k13.RootSSSI
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootSSS
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
-def x (i : Fin 20) (j : Fin 9) : Bool := (![17, 18, 20, 24, 33, 34, 36, 40, 65, 66, 68, 72, 129, 130, 132, 136, 257, 258, 260, 264] : Fin 20 → Nat) i |>.testBit j.val
-def y (i : Fin 20) : Bool := (647964 : Nat).testBit i.val
-def perm : Fin 9 → Fin 9 := ![0, 1, 2, 3, 4, 8, 5, 6, 7]
-def ss : Fin 16 → Fin 20 := ![0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+def x (i : Fin 20) (j : Fin 9) : Bool := (![33, 34, 36, 40, 48, 65, 66, 68, 72, 80, 129, 130, 132, 136, 144, 257, 258, 260, 264, 272] : Fin 20 → Nat) i |>.testBit j.val
+def y (i : Fin 20) : Bool := (325740 : Nat).testBit i.val
+def perm : Fin 9 → Fin 9 := ![0, 1, 2, 3, 8, 4, 5, 6, 7]
+def ss : Fin 16 → Fin 20 := ![0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 15, 16, 17, 18]
 theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSSS.x i) false ∘ perm = x (ss i) := by decide +kernel
 theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootSSSS.y i := by decide +kernel
-def ii : Fin 20 → Fin 20 := ![4, 5, 6, 7, 0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
-theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSSI.x i) (x (ii i) 5) ∘ perm = x (ii i) := by decide +kernel
+def ii : Fin 20 → Fin 20 := ![4, 0, 1, 2, 3, 9, 5, 6, 7, 8, 14, 10, 11, 12, 13, 19, 15, 16, 17, 18]
+theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSSI.x i) (x (ii i) 4) ∘ perm = x (ii i) := by decide +kernel
 theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootSSSI.y i := by decide +kernel
 theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 9) (fits : ∀ i, f (x i) = y i) : False := by
   let F : (Fin 9 → Bool) → Bool := fun v => f (v ∘ perm)
@@ -2714,7 +2704,7 @@ theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 9) (
     have sz' := Wires.relabel_size pick F 9 sizeF
     apply PEqualNP.Outside.V_meta_124607__k13.RootSSSI.impossible (fun v => F (v ∘ pick)) sz'
     intro i
-    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSSSI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSSI.x i) (x (ii i) 5)) := by
+    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSSSI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSSI.x i) (x (ii i) 4)) := by
       apply ignoreLast dep
       intro j
       simp [pick, Function.comp_def]
@@ -2725,13 +2715,13 @@ end PEqualNP.Outside.V_meta_124607__k13.RootSSS
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootSSIS
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
-def x (i : Fin 20) (j : Fin 8) : Bool := (![8, 9, 10, 12, 16, 17, 18, 20, 32, 33, 34, 36, 64, 65, 66, 68, 128, 129, 130, 132] : Fin 20 → Nat) i |>.testBit j.val
-def y (i : Fin 20) : Bool := (710184 : Nat).testBit i.val
+def x (i : Fin 20) (j : Fin 8) : Bool := (![1, 2, 4, 8, 16, 33, 34, 36, 40, 48, 65, 66, 68, 72, 80, 129, 130, 132, 136, 144] : Fin 20 → Nat) i |>.testBit j.val
+def y (i : Fin 20) : Bool := (326018 : Nat).testBit i.val
 open PEqualNP.Outside.V_meta_124607__k13.Engine
-def rows2P : List (Fin 20) := [3,3,3,3,3,3,3,3,3,3,3,5,5,5,5,5,5,5,5,5,5,5,9,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,10,12,12,12,12,12,12,12,12,12,12,12,14,14,14,14,14,14,14,14,14,14,14,15,15,15,15,15,15,15,15,15,15,15,17,17,17,17,17,17,17,17,17,17,17,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,0,1,2,4,6,7,8,11,13,16,18,0,1,2,4,6,7,8,11,13,16,18,0,1,2,4,6,7,8,11,13,16,18,0,1,2,4,6,7,8,11,13,16,18,0,1,2,4,6,7,8,11,13,16,18,0,1,2,4,6,7,8,11,13,16,18,0,1,2,4,6,7,8,11,13,16,18,0,1,2,4,6,7,8,11,13,16,18,0,1,2,4,6,7,8,11,13,16,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18]
+def rows2P : List (Fin 20) := [1,1,1,1,1,1,1,1,1,1,1,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,11,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,14,14,14,15,15,15,15,15,15,15,15,15,15,15,18,18,18,18,18,18,18,18,18,18,18,18,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,19]
 def oneRow (i : Fin 20) := List.ofFn (x i)
 def X2P := rows2P.map oneRow
-def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x40 60) 0x881102204408811) 60) 0x22044080000000) 60) 0xffe0000) 60) 0x1fffff800),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffffffffffff05 60) 0x20a4148290520a4) 60) 0x148290500000000) 60) 0x3f) 60) 0xf800ffe00000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x28 60) 0x500a0140280500) 60) 0xa0140283fffffff) 60) 0xffffffff001ffc0) 60) 0x7ff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1 60) 0xc0380700e01c038) 60) 0x700e01c0000000) 60) 0x0) 60) 0x7ff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xe 60) 0x1c0380700e01c0) 60) 0x380700e00000000) 60) 0x0) 60) 0x3ff800),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x30 60) 0x600c0180300600) 60) 0xc01803000000000) 60) 0x0) 60) 0xfffffc00000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x40 60) 0x80100200400801) 60) 0x2004000000000) 60) 0x1ffff) 60) 0xffff00000000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffffffffffff80 60) 0x300600c01803006) 60) 0xc01803fffffff) 60) 0xffffffffffe0000) 60) 0x0)]
+def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x9112 60) 0x224448891122244) 60) 0x48891000ffe0000) 60) 0x0),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x12024 60) 0x48090120240480) 60) 0x901200000000000) 60) 0xffe000007ff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x20240 60) 0x480901202404809) 60) 0x12020000000000) 60) 0x7ff000003ff800),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x400 60) 0x801002004008010) 60) 0x2004fff000003f) 60) 0xf800001ffc00000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xc4889 60) 0x112224448891122) 60) 0x24448000001ffc0) 60) 0x0),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x700e 60) 0x1c0380700e01c0) 60) 0x380700000000000) 60) 0x1fffff800),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x8010 60) 0x20040080100200) 60) 0x40080000001ffff) 60) 0xffffffe00000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xf00e0 60) 0x1c0380700e01c03) 60) 0x80700fffffe0000) 60) 0x0)]
 def okRoot (l : List ℕ) : Bool :=
   !l.isEmpty && Nat.ble l.length (9 + 1) &&
     Nat.beq (ncuts (NT && !Nat.beq l.length (9 + 1)) l) M60 &&
@@ -2749,29 +2739,7 @@ lemma hGOAL_eq : enc (rows2P.map y) = M60 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma roots_ok_len : (ROOTS).length ≤ 6 * 1 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_1 : (((ROOTS).drop (0 * 1)).take 1).all (fun l => !nopt 9 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_2 : (((ROOTS).drop (1 * 1)).take 1).all (fun l => !nopt 9 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_3 : (((ROOTS).drop (2 * 1)).take 1).all (fun l => !nopt 9 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_4 : (((ROOTS).drop (3 * 1)).take 1).all (fun l => !nopt 9 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_5 : (((ROOTS).drop (4 * 1)).take 1).all (fun l => !nopt 9 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_6 : (((ROOTS).drop (5 * 1)).take 1).all (fun l => !nopt 9 l) = true := by decide +kernel
-lemma roots_ok : (ROOTS).all (fun l => !nopt 9 l) = true := by
-  refine all_of_chunks (ROOTS) _ 1 6 (by omega) (fun i hi => ?_) roots_ok_len
-  match i, hi with
-  | 0, _ => exact part_1
-  | 1, _ => exact part_2
-  | 2, _ => exact part_3
-  | 3, _ => exact part_4
-  | 4, _ => exact part_5
-  | 5, _ => exact part_6
-  | j + 6, h => exact absurd h (by omega)
+lemma roots_ok : (ROOTS).all (fun l => !nopt 9 l) = true := by decide +kernel
 lemma roots_no_live : ∀ l ∈ ROOTS, l.Nodup → ¬ live bopP uopP M60 9 l.toFinset := by
   intro l hl hnd hlive; have h1 := nopt_complete 9 l hnd hlive
   have h2 := List.all_eq_true.mp roots_ok l hl; rw [h1] at h2; exact Bool.noConfusion h2
@@ -2830,8 +2798,8 @@ end PEqualNP.Outside.V_meta_124607__k13.RootSSIS
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootSSII
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
-def x (i : Fin 21) (j : Fin 8) : Bool := (![8, 8, 9, 10, 12, 16, 17, 18, 20, 32, 33, 34, 36, 64, 65, 66, 68, 128, 129, 130, 132] : Fin 21 → Nat) i |>.testBit j.val
-def y (i : Fin 21) : Bool := (1420370 : Nat).testBit i.val
+def x (i : Fin 21) (j : Fin 8) : Bool := (![1, 1, 2, 4, 8, 16, 33, 34, 36, 40, 48, 65, 66, 68, 72, 80, 129, 130, 132, 136, 144] : Fin 21 → Nat) i |>.testBit j.val
+def y (i : Fin 21) : Bool := (652038 : Nat).testBit i.val
 theorem impossible (f : (Fin 8 → Bool) → Bool) (sz : HasCircuitSize 8 f 10) (fits : ∀ i, f (x i) = y i) : False := by
   have eqv : x 0 = x 1 := by decide +kernel
   have h := (fits 0).symm.trans ((congrArg f eqv).trans (fits 1))
@@ -2840,14 +2808,14 @@ end PEqualNP.Outside.V_meta_124607__k13.RootSSII
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootSSI
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
-def x (i : Fin 25) (j : Fin 9) : Bool := (![16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72, 128, 129, 130, 132, 136, 256, 257, 258, 260, 264] : Fin 25 → Nat) i |>.testBit j.val
-def y (i : Fin 25) : Bool := (19830872 : Nat).testBit i.val
-def perm : Fin 9 → Fin 9 := ![0, 1, 8, 2, 3, 4, 5, 6, 7]
-def ss : Fin 20 → Fin 25 := ![0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 24]
+def x (i : Fin 25) (j : Fin 9) : Bool := (![1, 2, 4, 8, 16, 33, 34, 36, 40, 48, 65, 66, 68, 72, 80, 129, 130, 132, 136, 144, 257, 258, 260, 264, 272] : Fin 25 → Nat) i |>.testBit j.val
+def y (i : Fin 25) : Bool := (10423682 : Nat).testBit i.val
+def perm : Fin 9 → Fin 9 := ![0, 1, 2, 3, 4, 5, 8, 6, 7]
+def ss : Fin 20 → Fin 25 := ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
 theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSIS.x i) false ∘ perm = x (ss i) := by decide +kernel
 theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootSSIS.y i := by decide +kernel
-def ii : Fin 21 → Fin 25 := ![0, 3, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 24]
-theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSII.x i) (x (ii i) 2) ∘ perm = x (ii i) := by decide +kernel
+def ii : Fin 21 → Fin 25 := ![0, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSII.x i) (x (ii i) 6) ∘ perm = x (ii i) := by decide +kernel
 theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootSSII.y i := by decide +kernel
 theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 10) (fits : ∀ i, f (x i) = y i) : False := by
   let F : (Fin 9 → Bool) → Bool := fun v => f (v ∘ perm)
@@ -2857,7 +2825,7 @@ theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 10) 
     rw [sseq, fits, ssy]
   by_cases dep : ∃ v : Fin 9 → Bool, F (Function.update v (Fin.last 8) (!v (Fin.last 8))) ≠ F v
   · have nc : ∃ a z : Fin 8 → Bool, F (Fin.snoc a false) ≠ F (Fin.snoc z false) := by
-      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootSSIS.x 3, PEqualNP.Outside.V_meta_124607__k13.RootSSIS.x 0, ?_⟩
+      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootSSIS.x 1, PEqualNP.Outside.V_meta_124607__k13.RootSSIS.x 0, ?_⟩
       rw [hh, hh]
       decide
     obtain ⟨t, ht, C, hb, hs, eqC⟩ := Wires.gate_elim_one 8 F false 10 dep nc sizeF
@@ -2866,7 +2834,7 @@ theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 10) 
     have sz' := Wires.relabel_size pick F 10 sizeF
     apply PEqualNP.Outside.V_meta_124607__k13.RootSSII.impossible (fun v => F (v ∘ pick)) sz'
     intro i
-    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSSII.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSII.x i) (x (ii i) 2)) := by
+    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSSII.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSII.x i) (x (ii i) 6)) := by
       apply ignoreLast dep
       intro j
       simp [pick, Function.comp_def]
@@ -2878,13 +2846,13 @@ end PEqualNP.Outside.V_meta_124607__k13.RootSSI
 namespace PEqualNP.Outside.V_meta_124607__k13.RootSS
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 25) (j : Fin 10) : Bool := (![33, 34, 36, 40, 48, 65, 66, 68, 72, 80, 129, 130, 132, 136, 144, 257, 258, 260, 264, 272, 513, 514, 516, 520, 528] : Fin 25 → Nat) i |>.testBit j.val
-def y (i : Fin 25) : Bool := (10423340 : Nat).testBit i.val
-def perm : Fin 10 → Fin 10 := ![0, 1, 2, 3, 9, 4, 5, 6, 7, 8]
-def ss : Fin 20 → Fin 25 := ![0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 15, 16, 17, 18, 20, 21, 22, 23]
+def y (i : Fin 25) : Bool := (10423682 : Nat).testBit i.val
+def perm : Fin 10 → Fin 10 := ![0, 1, 2, 3, 4, 9, 5, 6, 7, 8]
+def ss : Fin 20 → Fin 25 := ![5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
 theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSS.x i) false ∘ perm = x (ss i) := by decide +kernel
 theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootSSS.y i := by decide +kernel
-def ii : Fin 25 → Fin 25 := ![4, 0, 1, 2, 3, 9, 5, 6, 7, 8, 14, 10, 11, 12, 13, 19, 15, 16, 17, 18, 24, 20, 21, 22, 23]
-theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSI.x i) (x (ii i) 4) ∘ perm = x (ii i) := by decide +kernel
+def ii : Fin 25 → Fin 25 := ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSI.x i) (x (ii i) 5) ∘ perm = x (ii i) := by decide +kernel
 theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootSSI.y i := by decide +kernel
 theorem impossible (f : (Fin 10 → Bool) → Bool) (sz : HasCircuitSize 10 f 10) (fits : ∀ i, f (x i) = y i) : False := by
   let F : (Fin 10 → Bool) → Bool := fun v => f (v ∘ perm)
@@ -2903,7 +2871,7 @@ theorem impossible (f : (Fin 10 → Bool) → Bool) (sz : HasCircuitSize 10 f 10
     have sz' := Wires.relabel_size pick F 10 sizeF
     apply PEqualNP.Outside.V_meta_124607__k13.RootSSI.impossible (fun v => F (v ∘ pick)) sz'
     intro i
-    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSSI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSI.x i) (x (ii i) 4)) := by
+    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSSI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSSI.x i) (x (ii i) 5)) := by
       apply ignoreLast dep
       intro j
       simp [pick, Function.comp_def]
@@ -2914,13 +2882,13 @@ end PEqualNP.Outside.V_meta_124607__k13.RootSS
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootSISS
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
-def x (i : Fin 20) (j : Fin 8) : Bool := (![1, 2, 4, 8, 16, 33, 34, 36, 40, 48, 65, 66, 68, 72, 80, 129, 130, 132, 136, 144] : Fin 20 → Nat) i |>.testBit j.val
-def y (i : Fin 20) : Bool := (326018 : Nat).testBit i.val
+def x (i : Fin 20) (j : Fin 8) : Bool := (![1, 2, 4, 8, 17, 18, 20, 24, 33, 34, 36, 40, 65, 66, 68, 72, 129, 130, 132, 136] : Fin 20 → Nat) i |>.testBit j.val
+def y (i : Fin 20) : Bool := (650273 : Nat).testBit i.val
 open PEqualNP.Outside.V_meta_124607__k13.Engine
-def rows2P : List (Fin 20) := [1,1,1,1,1,1,1,1,1,1,1,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,11,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,14,14,14,15,15,15,15,15,15,15,15,15,15,15,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,0,2,3,4,5,6,9,10,16,17,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19]
+def rows2P : List (Fin 20) := [0,0,0,0,0,0,0,0,0,0,0,5,5,5,5,5,5,5,5,5,5,5,10,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,11,13,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,14,14,14,15,15,15,15,15,15,15,15,15,15,15,16,16,16,16,16,16,16,16,16,16,16,19,19,19,19,19,19,19,19,19,19,19,19,1,2,3,4,6,7,8,9,12,17,18,1,2,3,4,6,7,8,9,12,17,18,1,2,3,4,6,7,8,9,12,17,18,1,2,3,4,6,7,8,9,12,17,18,1,2,3,4,6,7,8,9,12,17,18,1,2,3,4,6,7,8,9,12,17,18,1,2,3,4,6,7,8,9,12,17,18,1,2,3,4,6,7,8,9,12,17,18,1,2,3,4,6,7,8,9,12,17,18,18]
 def oneRow (i : Fin 20) := List.ofFn (x i)
 def X2P := rows2P.map oneRow
-def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x24 60) 0x448891122244488) 60) 0x911222440000000) 60) 0xffe0000) 60) 0x0),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x48 60) 0x90120240480901) 60) 0x202404800000000) 60) 0x0) 60) 0xffe000007ff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x80 60) 0x901202404809012) 60) 0x24048080000000) 60) 0x0) 60) 0x7ff000003ff800),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1 60) 0x2004008010020) 60) 0x4008013fffffff) 60) 0xffffffff000003f) 60) 0xf800001ffc00000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffffffffffff12 60) 0x224448891122244) 60) 0x488911200000000) 60) 0x1ffc0) 60) 0x0),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1c 60) 0x380700e01c0380) 60) 0x700e01c00000000) 60) 0x0) 60) 0x1fffff800),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x20 60) 0x40080100200400) 60) 0x801002000000000) 60) 0x1ffff) 60) 0xffffffe00000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffffffffffffc0 60) 0x380700e01c03807) 60) 0xe01c03fffffff) 60) 0xffffffffffe0000) 60) 0x0)]
+def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x14829 60) 0x520a4148290520) 60) 0xa4148000ffe0000) 60) 0x7ff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x28150 60) 0x2a0540a81502a05) 60) 0x40a810000000000) 60) 0x7ff000003ff800),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xc1282 60) 0x504a0941282504a) 60) 0x9412000000003f) 60) 0xf800001ffc00000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x2404 60) 0x809012024048090) 60) 0x12024fff001ffc0) 60) 0xffe00000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3807 60) 0xe01c0380700e0) 60) 0x1c0380000000000) 60) 0x3ff800),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xc018 60) 0x300600c0180300) 60) 0x600c00000000000) 60) 0xfffffc00000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10020 60) 0x40080100200400) 60) 0x80100000001ffff) 60) 0xffff00000000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xe00c0 60) 0x180300600c01803) 60) 0x600fffffe0000) 60) 0x0)]
 def okRoot (l : List ℕ) : Bool :=
   !l.isEmpty && Nat.ble l.length (9 + 1) &&
     Nat.beq (ncuts (NT && !Nat.beq l.length (9 + 1)) l) M60 &&
@@ -2995,26 +2963,146 @@ theorem impossible (f : (Fin 8 → Bool) → Bool) (sz : HasCircuitSize 8 f 9) (
   exact fun i => (hv (x i)).trans (fits i)
 end PEqualNP.Outside.V_meta_124607__k13.RootSISS
 
+namespace PEqualNP.Outside.V_meta_124607__k13.RootSISIS
+open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
+def x (i : Fin 20) (j : Fin 7) : Bool := (![0, 1, 2, 4, 8, 9, 10, 12, 16, 17, 18, 20, 32, 33, 34, 36, 64, 65, 66, 68] : Fin 20 → Nat) i |>.testBit j.val
+def y (i : Fin 20) : Bool := (711682 : Nat).testBit i.val
+open PEqualNP.Outside.V_meta_124607__k13.Engine
+def rows2P : List (Fin 20) := [1,1,1,1,1,1,1,1,1,1,1,1,10,10,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,14,14,14,14,14,14,14,14,14,14,14,14,15,15,15,15,15,15,15,15,15,15,15,15,17,17,17,17,17,17,17,17,17,17,17,17,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,0,2,3,4,5,6,7,8,9,13,16,18,0,2,3,4,5,6,7,8,9,13,16,18,0,2,3,4,5,6,7,8,9,13,16,18,0,2,3,4,5,6,7,8,9,13,16,18,0,2,3,4,5,6,7,8,9,13,16,18,0,2,3,4,5,6,7,8,9,13,16,18,0,2,3,4,5,6,7,8,9,13,16,18,0,2,3,4,5,6,7,8,9,13,16,18,18,18,18,18]
+def oneRow (i : Fin 20) := List.ofFn (x i)
+def X2P := rows2P.map oneRow
+def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3103 60) 0x103103103103103) 60) 0x103100000fff000) 60) 0xfff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xf8228 60) 0x228228228228228) 60) 0x228220000000000) 60) 0xfff000000fff000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x440 60) 0x440440440440440) 60) 0x44044ffff000fff) 60) 0xfff000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x780 60) 0x780780780780780) 60) 0x780780000000000) 60) 0x0),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1801 60) 0x801801801801801) 60) 0x801800000000000) 60) 0xffffff000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x2002 60) 0x2002002002002) 60) 0x2000000000fff) 60) 0xffffff000000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfc00c 60) 0xc00c00c00c00c) 60) 0xc00fffffff000) 60) 0x0)]
+def okRoot (l : List ℕ) : Bool :=
+  !l.isEmpty && Nat.ble l.length (9 + 1) &&
+    Nat.beq (ncuts (NT && !Nat.beq l.length (9 + 1)) l) M60 &&
+    (if NT && Nat.beq l.length 9 then disjPair l else true)
+def ROOTS : List (List ℕ) := INP2P.sublists.filter okRoot
+
+lemma hX2P_len : X2P.length = 2 * P := by decide +kernel
+lemma hX2P_wlen : ∀ w ∈ X2P, w.length = 7 := by decide +kernel
+lemma hINP2P_nd : INP2P.Nodup := by decide +kernel
+lemma hINP2P_cov : (List.range 7).all (fun i =>
+    let x := beh X2P i
+    Nat.beq x 0 || Nat.beq x M2 || INP2P.contains x) = true := by decide +kernel
+lemma hGOAL_eq : enc (rows2P.map y) = M60 := by decide +kernel
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma roots_ok : (ROOTS).all (fun l => !nopt 9 l) = true := by decide +kernel
+lemma roots_no_live : ∀ l ∈ ROOTS, l.Nodup → ¬ live bopP uopP M60 9 l.toFinset := by
+  intro l hl hnd hlive; have h1 := nopt_complete 9 l hnd hlive
+  have h2 := List.all_eq_true.mp roots_ok l hl; rw [h1] at h2; exact Bool.noConfusion h2
+
+theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.size ≤ 9)
+    (hrep : ∀ i, C.eval (List.ofFn (x i)) = y i) : False := by
+  have hinv : ∀ i, inAvail INP2P.toFinset (beh X2P i) := by
+    intro i; by_cases h : i < 7
+    · have hm := List.all_eq_true.mp hINP2P_cov i (List.mem_range.mpr h)
+      simp only [Bool.or_eq_true, Nat.beq_eq, List.contains_iff_mem] at hm
+      rcases hm with (h0 | h1) | hmem
+      · exact Or.inl h0
+      · exact Or.inr (Or.inl h1)
+      · exact Or.inr (Or.inr (List.mem_toFinset.mpr hmem))
+    · exact Or.inl (beh_beyond hX2P_wlen (Nat.le_of_not_lt h))
+  have hfin : beh (stepAll C.gates X2P) C.output = M60 := by
+    rw [← hGOAL_eq, beh, stepAll_eq, List.map_map]
+    congr 1; unfold X2P; rw [List.map_map]
+    apply List.map_congr_left; intro p _; exact hrep p
+  have hb := build_mono (to_buildP C.gates hF 7 X2P INP2P.toFinset hX2P_wlen hX2P_len hinv C.output hfin) hs
+  obtain ⟨S, hS, hlive⟩ := compress hb
+  let l := INP2P.filter (fun x => decide (x ∈ S))
+  have hl_sub : l ∈ INP2P.sublists := List.mem_sublists.mpr List.filter_sublist
+  have hl_nd : l.Nodup := hINP2P_nd.filter _
+  have hl_fs : l.toFinset = S := by
+    ext x; simp only [l, List.mem_toFinset, List.mem_filter, decide_eq_true_eq]
+    exact ⟨fun h => h.2, fun h => ⟨List.mem_toFinset.mp (hS h), h⟩⟩
+  have hlive' : live bopP uopP M60 9 l.toFinset := hl_fs ▸ hlive
+  have hcard : l.length ≤ 9 + 1 := by rw [← List.toFinset_card_of_nodup hl_nd]; exact live_card hlive'
+  have hne : l.isEmpty = false := by
+    cases hl : l
+    · exfalso
+      have h1 := ncuts1_of_live hlive'
+      rw [hl, ncuts_nil] at h1; exact hM60_proper.1 h1.symm
+    · rfl
+  have hok : okRoot l = true := by
+    unfold okRoot
+    simp only [hne, Bool.not_false, Bool.true_and, Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq]
+    refine ⟨⟨hcard, ?_⟩, ?_⟩
+    · cases hnt : NT
+      · simp only [Bool.false_and]; exact ncuts0_of_live hl_nd hlive' (Or.inl hnt)
+      · cases hlen : Nat.beq l.length (9 + 1)
+        · simp only [Bool.not_false, Bool.and_self]; exact ncuts1_of_live hlive'
+        · simp only [Bool.not_true, Bool.and_false]; exact ncuts0_of_live hl_nd hlive' (Or.inr (Nat.beq_eq.mp hlen))
+    · split_ifs with h
+      · exact disjPair_of_live hl_nd hlive' h.2
+      · rfl
+  have hl_root : l ∈ ROOTS := List.mem_filter.mpr ⟨hl_sub, hok⟩
+  exact roots_no_live l hl_root hl_nd hlive'
+
+theorem impossible (f : (Fin 7 → Bool) → Bool) (sz : HasCircuitSize 7 f 9) (fits : ∀ i, f (x i) = y i) : False := by
+  obtain ⟨C, basis, hs, hv⟩ := sz
+  apply refute_core C (fun g hg => ⟨(basis g hg).1, (basis g hg).2, by simp [NT]⟩) hs
+  exact fun i => (hv (x i)).trans (fits i)
+end PEqualNP.Outside.V_meta_124607__k13.RootSISIS
+
+namespace PEqualNP.Outside.V_meta_124607__k13.RootSISII
+open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
+def x (i : Fin 21) (j : Fin 7) : Bool := (![0, 1, 2, 4, 8, 8, 9, 10, 12, 16, 17, 18, 20, 32, 33, 34, 36, 64, 65, 66, 68] : Fin 21 → Nat) i |>.testBit j.val
+def y (i : Fin 21) : Bool := (1423394 : Nat).testBit i.val
+theorem impossible (f : (Fin 7 → Bool) → Bool) (sz : HasCircuitSize 7 f 10) (fits : ∀ i, f (x i) = y i) : False := by
+  have eqv : x 4 = x 5 := by decide +kernel
+  have h := (fits 4).symm.trans ((congrArg f eqv).trans (fits 5))
+  exact (by decide : y 4 ≠ y 5) h
+end PEqualNP.Outside.V_meta_124607__k13.RootSISII
+
 namespace PEqualNP.Outside.V_meta_124607__k13.RootSISI
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
-def x (i : Fin 21) (j : Fin 8) : Bool := (![1, 1, 2, 4, 8, 16, 33, 34, 36, 40, 48, 65, 66, 68, 72, 80, 129, 130, 132, 136, 144] : Fin 21 → Nat) i |>.testBit j.val
-def y (i : Fin 21) : Bool := (652038 : Nat).testBit i.val
+def x (i : Fin 25) (j : Fin 8) : Bool := (![0, 1, 2, 4, 8, 16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72, 128, 129, 130, 132, 136] : Fin 25 → Nat) i |>.testBit j.val
+def y (i : Fin 25) : Bool := (19849346 : Nat).testBit i.val
+def perm : Fin 8 → Fin 8 := ![0, 7, 1, 2, 3, 4, 5, 6]
+def ss : Fin 20 → Fin 25 := ![0, 1, 3, 4, 5, 6, 8, 9, 10, 11, 13, 14, 15, 16, 18, 19, 20, 21, 23, 24]
+theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSISIS.x i) false ∘ perm = x (ss i) := by decide +kernel
+theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootSISIS.y i := by decide +kernel
+def ii : Fin 21 → Fin 25 := ![0, 1, 3, 4, 5, 7, 6, 8, 9, 10, 11, 13, 14, 15, 16, 18, 19, 20, 21, 23, 24]
+theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSISII.x i) (x (ii i) 1) ∘ perm = x (ii i) := by decide +kernel
+theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootSISII.y i := by decide +kernel
 theorem impossible (f : (Fin 8 → Bool) → Bool) (sz : HasCircuitSize 8 f 10) (fits : ∀ i, f (x i) = y i) : False := by
-  have eqv : x 0 = x 1 := by decide +kernel
-  have h := (fits 0).symm.trans ((congrArg f eqv).trans (fits 1))
-  exact (by decide : y 0 ≠ y 1) h
+  let F : (Fin 8 → Bool) → Bool := fun v => f (v ∘ perm)
+  have sizeF : HasCircuitSize 8 F 10 := Wires.relabel_size perm f 10 sz
+  have hh (i) : F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSISIS.x i) false) = PEqualNP.Outside.V_meta_124607__k13.RootSISIS.y i := by
+    change f _ = _
+    rw [sseq, fits, ssy]
+  by_cases dep : ∃ v : Fin 8 → Bool, F (Function.update v (Fin.last 7) (!v (Fin.last 7))) ≠ F v
+  · have nc : ∃ a z : Fin 7 → Bool, F (Fin.snoc a false) ≠ F (Fin.snoc z false) := by
+      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootSISIS.x 1, PEqualNP.Outside.V_meta_124607__k13.RootSISIS.x 0, ?_⟩
+      rw [hh, hh]
+      decide
+    obtain ⟨t, ht, C, hb, hs, eqC⟩ := Wires.gate_elim_one 7 F false 10 dep nc sizeF
+    exact PEqualNP.Outside.V_meta_124607__k13.RootSISIS.impossible _ ⟨C, hb, by omega, eqC⟩ hh
+  · let pick : Fin 8 → Fin 7 := Fin.snoc id (0 : Fin 7)
+    have sz' := Wires.relabel_size pick F 10 sizeF
+    apply PEqualNP.Outside.V_meta_124607__k13.RootSISII.impossible (fun v => F (v ∘ pick)) sz'
+    intro i
+    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSISII.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSISII.x i) (x (ii i) 1)) := by
+      apply ignoreLast dep
+      intro j
+      simp [pick, Function.comp_def]
+    rw [same]
+    change f _ = _
+    rw [iieq, fits, iiy]
 end PEqualNP.Outside.V_meta_124607__k13.RootSISI
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootSIS
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 25) (j : Fin 9) : Bool := (![1, 2, 4, 8, 16, 33, 34, 36, 40, 48, 65, 66, 68, 72, 80, 129, 130, 132, 136, 144, 257, 258, 260, 264, 272] : Fin 25 → Nat) i |>.testBit j.val
-def y (i : Fin 25) : Bool := (10423682 : Nat).testBit i.val
-def perm : Fin 9 → Fin 9 := ![0, 1, 2, 3, 4, 5, 8, 6, 7]
-def ss : Fin 20 → Fin 25 := ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+def y (i : Fin 25) : Bool := (10432577 : Nat).testBit i.val
+def perm : Fin 9 → Fin 9 := ![0, 1, 2, 3, 8, 4, 5, 6, 7]
+def ss : Fin 20 → Fin 25 := ![0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 15, 16, 17, 18, 20, 21, 22, 23]
 theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSISS.x i) false ∘ perm = x (ss i) := by decide +kernel
 theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootSISS.y i := by decide +kernel
-def ii : Fin 21 → Fin 25 := ![0, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
-theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSISI.x i) (x (ii i) 6) ∘ perm = x (ii i) := by decide +kernel
+def ii : Fin 25 → Fin 25 := ![4, 0, 1, 2, 3, 9, 5, 6, 7, 8, 14, 10, 11, 12, 13, 19, 15, 16, 17, 18, 24, 20, 21, 22, 23]
+theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSISI.x i) (x (ii i) 4) ∘ perm = x (ii i) := by decide +kernel
 theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootSISI.y i := by decide +kernel
 theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 10) (fits : ∀ i, f (x i) = y i) : False := by
   let F : (Fin 9 → Bool) → Bool := fun v => f (v ∘ perm)
@@ -3024,7 +3112,7 @@ theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 10) 
     rw [sseq, fits, ssy]
   by_cases dep : ∃ v : Fin 9 → Bool, F (Function.update v (Fin.last 8) (!v (Fin.last 8))) ≠ F v
   · have nc : ∃ a z : Fin 8 → Bool, F (Fin.snoc a false) ≠ F (Fin.snoc z false) := by
-      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootSISS.x 1, PEqualNP.Outside.V_meta_124607__k13.RootSISS.x 0, ?_⟩
+      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootSISS.x 0, PEqualNP.Outside.V_meta_124607__k13.RootSISS.x 1, ?_⟩
       rw [hh, hh]
       decide
     obtain ⟨t, ht, C, hb, hs, eqC⟩ := Wires.gate_elim_one 8 F false 10 dep nc sizeF
@@ -3033,7 +3121,7 @@ theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 10) 
     have sz' := Wires.relabel_size pick F 10 sizeF
     apply PEqualNP.Outside.V_meta_124607__k13.RootSISI.impossible (fun v => F (v ∘ pick)) sz'
     intro i
-    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSISI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSISI.x i) (x (ii i) 6)) := by
+    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSISI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSISI.x i) (x (ii i) 4)) := by
       apply ignoreLast dep
       intro j
       simp [pick, Function.comp_def]
@@ -3044,24 +3132,24 @@ end PEqualNP.Outside.V_meta_124607__k13.RootSIS
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootSII
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
-def x (i : Fin 27) (j : Fin 9) : Bool := (![1, 1, 2, 2, 4, 8, 16, 33, 34, 36, 40, 48, 65, 66, 68, 72, 80, 129, 130, 132, 136, 144, 257, 258, 260, 264, 272] : Fin 27 → Nat) i |>.testBit j.val
-def y (i : Fin 27) : Bool := (41694730 : Nat).testBit i.val
+def x (i : Fin 26) (j : Fin 9) : Bool := (![1, 2, 2, 4, 8, 16, 33, 34, 36, 40, 48, 65, 66, 68, 72, 80, 129, 130, 132, 136, 144, 257, 258, 260, 264, 272] : Fin 26 → Nat) i |>.testBit j.val
+def y (i : Fin 26) : Bool := (20865157 : Nat).testBit i.val
 theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 11) (fits : ∀ i, f (x i) = y i) : False := by
-  have eqv : x 0 = x 1 := by decide +kernel
-  have h := (fits 0).symm.trans ((congrArg f eqv).trans (fits 1))
-  exact (by decide : y 0 ≠ y 1) h
+  have eqv : x 1 = x 2 := by decide +kernel
+  have h := (fits 1).symm.trans ((congrArg f eqv).trans (fits 2))
+  exact (by decide : y 1 ≠ y 2) h
 end PEqualNP.Outside.V_meta_124607__k13.RootSII
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootSI
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 30) (j : Fin 10) : Bool := (![1, 2, 4, 8, 16, 33, 34, 36, 40, 48, 65, 66, 68, 72, 80, 129, 130, 132, 136, 144, 257, 258, 260, 264, 272, 513, 514, 516, 520, 528] : Fin 30 → Nat) i |>.testBit j.val
-def y (i : Fin 30) : Bool := (333546882 : Nat).testBit i.val
-def perm : Fin 10 → Fin 10 := ![0, 1, 2, 3, 4, 5, 9, 6, 7, 8]
-def ss : Fin 25 → Fin 30 := ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+def y (i : Fin 30) : Bool := (333557825 : Nat).testBit i.val
+def perm : Fin 10 → Fin 10 := ![0, 1, 2, 3, 4, 5, 6, 9, 7, 8]
+def ss : Fin 25 → Fin 30 := ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
 theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSIS.x i) false ∘ perm = x (ss i) := by decide +kernel
 theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootSIS.y i := by decide +kernel
-def ii : Fin 27 → Fin 30 := ![0, 10, 11, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
-theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSII.x i) (x (ii i) 6) ∘ perm = x (ii i) := by decide +kernel
+def ii : Fin 26 → Fin 30 := ![0, 1, 16, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSII.x i) (x (ii i) 7) ∘ perm = x (ii i) := by decide +kernel
 theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootSII.y i := by decide +kernel
 theorem impossible (f : (Fin 10 → Bool) → Bool) (sz : HasCircuitSize 10 f 11) (fits : ∀ i, f (x i) = y i) : False := by
   let F : (Fin 10 → Bool) → Bool := fun v => f (v ∘ perm)
@@ -3071,7 +3159,7 @@ theorem impossible (f : (Fin 10 → Bool) → Bool) (sz : HasCircuitSize 10 f 11
     rw [sseq, fits, ssy]
   by_cases dep : ∃ v : Fin 10 → Bool, F (Function.update v (Fin.last 9) (!v (Fin.last 9))) ≠ F v
   · have nc : ∃ a z : Fin 9 → Bool, F (Fin.snoc a false) ≠ F (Fin.snoc z false) := by
-      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootSIS.x 1, PEqualNP.Outside.V_meta_124607__k13.RootSIS.x 0, ?_⟩
+      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootSIS.x 0, PEqualNP.Outside.V_meta_124607__k13.RootSIS.x 1, ?_⟩
       rw [hh, hh]
       decide
     obtain ⟨t, ht, C, hb, hs, eqC⟩ := Wires.gate_elim_one 9 F false 11 dep nc sizeF
@@ -3080,7 +3168,7 @@ theorem impossible (f : (Fin 10 → Bool) → Bool) (sz : HasCircuitSize 10 f 11
     have sz' := Wires.relabel_size pick F 11 sizeF
     apply PEqualNP.Outside.V_meta_124607__k13.RootSII.impossible (fun v => F (v ∘ pick)) sz'
     intro i
-    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSII.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSII.x i) (x (ii i) 6)) := by
+    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSII.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSII.x i) (x (ii i) 7)) := by
       apply ignoreLast dep
       intro j
       simp [pick, Function.comp_def]
@@ -3093,12 +3181,12 @@ namespace PEqualNP.Outside.V_meta_124607__k13.RootS
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 30) (j : Fin 11) : Bool := (![33, 34, 36, 40, 48, 65, 66, 68, 72, 80, 129, 130, 132, 136, 144, 257, 258, 260, 264, 272, 513, 514, 516, 520, 528, 1025, 1026, 1028, 1032, 1040] : Fin 30 → Nat) i |>.testBit j.val
 def y (i : Fin 30) : Bool := (333546882 : Nat).testBit i.val
-def perm : Fin 11 → Fin 11 := ![0, 1, 2, 3, 4, 10, 5, 6, 7, 8, 9]
-def ss : Fin 25 → Fin 30 := ![5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+def perm : Fin 11 → Fin 11 := ![0, 1, 2, 3, 4, 5, 6, 10, 7, 8, 9]
+def ss : Fin 25 → Fin 30 := ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
 theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSS.x i) false ∘ perm = x (ss i) := by decide +kernel
 theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootSS.y i := by decide +kernel
-def ii : Fin 30 → Fin 30 := ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
-theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSI.x i) (x (ii i) 5) ∘ perm = x (ii i) := by decide +kernel
+def ii : Fin 30 → Fin 30 := ![10, 11, 12, 13, 14, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSI.x i) (x (ii i) 7) ∘ perm = x (ii i) := by decide +kernel
 theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootSI.y i := by decide +kernel
 theorem impossible (f : (Fin 11 → Bool) → Bool) (sz : HasCircuitSize 11 f 11) (fits : ∀ i, f (x i) = y i) : False := by
   let F : (Fin 11 → Bool) → Bool := fun v => f (v ∘ perm)
@@ -3108,7 +3196,7 @@ theorem impossible (f : (Fin 11 → Bool) → Bool) (sz : HasCircuitSize 11 f 11
     rw [sseq, fits, ssy]
   by_cases dep : ∃ v : Fin 11 → Bool, F (Function.update v (Fin.last 10) (!v (Fin.last 10))) ≠ F v
   · have nc : ∃ a z : Fin 10 → Bool, F (Fin.snoc a false) ≠ F (Fin.snoc z false) := by
-      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootSS.x 2, PEqualNP.Outside.V_meta_124607__k13.RootSS.x 0, ?_⟩
+      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootSS.x 1, PEqualNP.Outside.V_meta_124607__k13.RootSS.x 0, ?_⟩
       rw [hh, hh]
       decide
     obtain ⟨t, ht, C, hb, hs, eqC⟩ := Wires.gate_elim_one 10 F false 11 dep nc sizeF
@@ -3117,7 +3205,7 @@ theorem impossible (f : (Fin 11 → Bool) → Bool) (sz : HasCircuitSize 11 f 11
     have sz' := Wires.relabel_size pick F 11 sizeF
     apply PEqualNP.Outside.V_meta_124607__k13.RootSI.impossible (fun v => F (v ∘ pick)) sz'
     intro i
-    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSI.x i) (x (ii i) 5)) := by
+    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootSI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootSI.x i) (x (ii i) 7)) := by
       apply ignoreLast dep
       intro j
       simp [pick, Function.comp_def]
@@ -3129,12 +3217,12 @@ end PEqualNP.Outside.V_meta_124607__k13.RootS
 namespace PEqualNP.Outside.V_meta_124607__k13.RootISSS
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 20) (j : Fin 8) : Bool := (![16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72, 128, 129, 130, 132, 136] : Fin 20 → Nat) i |>.testBit j.val
-def y (i : Fin 20) : Bool := (292940 : Nat).testBit i.val
+def y (i : Fin 20) : Bool := (293250 : Nat).testBit i.val
 open PEqualNP.Outside.V_meta_124607__k13.Engine
-def rows2P : List (Fin 20) := [2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,6,6,6,6,6,6,6,6,6,6,6,6,11,11,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,14,14,14,14,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,0,1,4,5,7,8,9,10,15,16,17,19,0,1,4,5,7,8,9,10,15,16,17,19,0,1,4,5,7,8,9,10,15,16,17,19,0,1,4,5,7,8,9,10,15,16,17,19,0,1,4,5,7,8,9,10,15,16,17,19,0,1,4,5,7,8,9,10,15,16,17,19,0,1,4,5,7,8,9,10,15,16,17,19,0,1,4,5,7,8,9,10,15,16,17,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19]
+def rows2P : List (Fin 20) := [1,1,1,1,1,1,1,1,1,1,1,1,7,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,8,11,11,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,14,14,14,14,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,0,2,3,4,5,6,9,10,15,16,17,19,0,2,3,4,5,6,9,10,15,16,17,19,0,2,3,4,5,6,9,10,15,16,17,19,0,2,3,4,5,6,9,10,15,16,17,19,0,2,3,4,5,6,9,10,15,16,17,19,0,2,3,4,5,6,9,10,15,16,17,19,0,2,3,4,5,6,9,10,15,16,17,19,0,2,3,4,5,6,9,10,15,16,17,19,19,19,19,19]
 def oneRow (i : Fin 20) := List.ofFn (x i)
 def X2P := rows2P.map oneRow
-def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x8 60) 0x88088088088088) 60) 0x88088080000000) 60) 0x0) 60) 0xffffff000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x10 60) 0x410410410410410) 60) 0x410410400000000) 60) 0x0) 60) 0xfff000000000fff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x800800800800800 60) 0x80080083fffffff) 60) 0xfffffffff000fff) 60) 0xfff000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xfffffffffffffe1 60) 0x121121121121121) 60) 0x121121100000000) 60) 0xfff000) 60) 0x0),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1c01c01c01c01c0 60) 0x1c01c01c0000000) 60) 0x0) 60) 0xffffff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x1 60) 0xe01e01e01e01e01) 60) 0xe01e01e00000000) 60) 0x0) 60) 0xfff000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x2 60) 0x2002002002002) 60) 0x2002000000000) 60) 0xffffff) 60) 0xffffff000000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xffffffffffffffc 60) 0x3c03c03c03c03c) 60) 0x3c03c03fffffff) 60) 0xfffffffff000000) 60) 0x0)]
+def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x2202 60) 0x202202202202202) 60) 0x202200000000000) 60) 0xfff000000fff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x4024 60) 0x24024024024024) 60) 0x24020000000000) 60) 0xfff000000fff000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x40 60) 0x40040040040040) 60) 0x4004ffff000fff) 60) 0xfff000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xf8488 60) 0x488488488488488) 60) 0x488480000fff000) 60) 0x0),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xf0 60) 0xf00f00f00f00f0) 60) 0xf00f0000000000) 60) 0xfff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x700 60) 0x700700700700700) 60) 0x700700000000000) 60) 0xffffff000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x800 60) 0x800800800800800) 60) 0x800800000ffffff) 60) 0xffffff000000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xff00f 60) 0xf00f00f00f00f) 60) 0xf00ffff000000) 60) 0x0)]
 def okRoot (l : List ℕ) : Bool :=
   !l.isEmpty && Nat.ble l.length (9 + 1) &&
     Nat.beq (ncuts (NT && !Nat.beq l.length (9 + 1)) l) M60 &&
@@ -3156,1957 +3244,460 @@ lemma roots_ok_len : (ROOTS).length ≤ 5 * 1 := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
 lemma part_1_open : (((ROOTS).drop (0 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_2_len : (expand 8 (((ROOTS).drop (0 * 1)).take 1)).length ≤ 51 * 1 := by decide +kernel
+lemma part_2_len : (expand 8 (((ROOTS).drop (0 * 1)).take 1)).length ≤ 4 * 16 := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_3 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (0 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+lemma part_3 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_4 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (1 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+lemma part_4 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_5 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (2 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+lemma part_5 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_6 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (3 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_7 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (4 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_8 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (5 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_9 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (6 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_10 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (7 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_11 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (8 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_12 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (9 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_13 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (10 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_14 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (11 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_15 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (12 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_16 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (13 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_17 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (14 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_18 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (15 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_19 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (16 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_20 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (17 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_21 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (18 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_22 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (19 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_23 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (20 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_24 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (21 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_25 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (22 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_26 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (23 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_27 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (24 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_28 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (25 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_29 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (26 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_30 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (27 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_31 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (28 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_32 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (29 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_33 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (30 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_34 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (31 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_35 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (32 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_36 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (33 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_37 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (34 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_38 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (35 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_39 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (36 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_40 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (37 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_41 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (38 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_42 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (39 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_43 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (40 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_44 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (41 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_45 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (42 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_46 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (43 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_47 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (44 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_48 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (45 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_49 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (46 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_50 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (47 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_51 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (48 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_52_open : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_53_len : (expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)).length ≤ 10 * 4 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_54 : (((expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)).drop (0 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_55 : (((expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)).drop (1 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_56 : (((expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)).drop (2 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_57 : (((expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)).drop (3 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_58 : (((expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)).drop (4 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_59 : (((expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)).drop (5 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_60 : (((expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)).drop (6 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_61 : (((expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)).drop (7 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_62 : (((expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)).drop (8 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_63 : (((expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)).drop (9 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_53 : (expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1)) _ 4 10 (by omega) (fun i hi => ?_) part_53_len
-  match i, hi with
-  | 0, _ => exact part_54
-  | 1, _ => exact part_55
-  | 2, _ => exact part_56
-  | 3, _ => exact part_57
-  | 4, _ => exact part_58
-  | 5, _ => exact part_59
-  | 6, _ => exact part_60
-  | 7, _ => exact part_61
-  | 8, _ => exact part_62
-  | 9, _ => exact part_63
-  | j + 10, h => exact absurd h (by omega)
-lemma part_52 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (49 * 1)).take 1) part_52_open part_53
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_66 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (50 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+lemma part_6 : (((expand 8 (((ROOTS).drop (0 * 1)).take 1)).drop (3 * 16)).take 16).all (fun l => !nopt 8 l) = true := by decide +kernel
 lemma part_2 : (expand 8 (((ROOTS).drop (0 * 1)).take 1)).all (fun l => !nopt 8 l) = true := by
-  refine all_of_chunks (expand 8 (((ROOTS).drop (0 * 1)).take 1)) _ 1 51 (by omega) (fun i hi => ?_) part_2_len
+  refine all_of_chunks (expand 8 (((ROOTS).drop (0 * 1)).take 1)) _ 16 4 (by omega) (fun i hi => ?_) part_2_len
   match i, hi with
   | 0, _ => exact part_3
   | 1, _ => exact part_4
   | 2, _ => exact part_5
   | 3, _ => exact part_6
-  | 4, _ => exact part_7
-  | 5, _ => exact part_8
-  | 6, _ => exact part_9
-  | 7, _ => exact part_10
-  | 8, _ => exact part_11
-  | 9, _ => exact part_12
-  | 10, _ => exact part_13
-  | 11, _ => exact part_14
-  | 12, _ => exact part_15
-  | 13, _ => exact part_16
-  | 14, _ => exact part_17
-  | 15, _ => exact part_18
-  | 16, _ => exact part_19
-  | 17, _ => exact part_20
-  | 18, _ => exact part_21
-  | 19, _ => exact part_22
-  | 20, _ => exact part_23
-  | 21, _ => exact part_24
-  | 22, _ => exact part_25
-  | 23, _ => exact part_26
-  | 24, _ => exact part_27
-  | 25, _ => exact part_28
-  | 26, _ => exact part_29
-  | 27, _ => exact part_30
-  | 28, _ => exact part_31
-  | 29, _ => exact part_32
-  | 30, _ => exact part_33
-  | 31, _ => exact part_34
-  | 32, _ => exact part_35
-  | 33, _ => exact part_36
-  | 34, _ => exact part_37
-  | 35, _ => exact part_38
-  | 36, _ => exact part_39
-  | 37, _ => exact part_40
-  | 38, _ => exact part_41
-  | 39, _ => exact part_42
-  | 40, _ => exact part_43
-  | 41, _ => exact part_44
-  | 42, _ => exact part_45
-  | 43, _ => exact part_46
-  | 44, _ => exact part_47
-  | 45, _ => exact part_48
-  | 46, _ => exact part_49
-  | 47, _ => exact part_50
-  | 48, _ => exact part_51
-  | 49, _ => exact part_52
-  | 50, _ => exact part_66
-  | j + 51, h => exact absurd h (by omega)
+  | j + 4, h => exact absurd h (by omega)
 lemma part_1 : (((ROOTS).drop (0 * 1)).take 1).all (fun l => !nopt 9 l) = true := expand_refute 7 (((ROOTS).drop (0 * 1)).take 1) part_1_open part_2
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_69 : (((ROOTS).drop (1 * 1)).take 1).all (fun l => !nopt 9 l) = true := by decide +kernel
+lemma part_9 : (((ROOTS).drop (1 * 1)).take 1).all (fun l => !nopt 9 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_70 : (((ROOTS).drop (2 * 1)).take 1).all (fun l => !nopt 9 l) = true := by decide +kernel
+lemma part_10 : (((ROOTS).drop (2 * 1)).take 1).all (fun l => !nopt 9 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_71 : (((ROOTS).drop (3 * 1)).take 1).all (fun l => !nopt 9 l) = true := by decide +kernel
+lemma part_11 : (((ROOTS).drop (3 * 1)).take 1).all (fun l => !nopt 9 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_72_open : (((ROOTS).drop (4 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
+lemma part_12_open : (((ROOTS).drop (4 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_73_len : (expand 8 (((ROOTS).drop (4 * 1)).take 1)).length ≤ 117 * 1 := by decide +kernel
+lemma part_13_len : (expand 8 (((ROOTS).drop (4 * 1)).take 1)).length ≤ 117 * 1 := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_74 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (0 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+lemma part_14 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (0 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_75 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (1 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+lemma part_15 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (1 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_76_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
+lemma part_16 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_77_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)).length ≤ 10 * 4 := by decide +kernel
+lemma part_17 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (3 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_78 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)).drop (0 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_18 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (4 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_79 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)).drop (1 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_19 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (5 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_80 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)).drop (2 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_20 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (6 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_81 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)).drop (3 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_21 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_82 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)).drop (4 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_22 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_83 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)).drop (5 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_23 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (9 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_84 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)).drop (6 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_24 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (10 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_85 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)).drop (7 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_25_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_86 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)).drop (8 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_26_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).length ≤ 5 * 16 := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_87 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)).drop (9 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_77 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1)) _ 4 10 (by omega) (fun i hi => ?_) part_77_len
+lemma part_27 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_28 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_29 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_30 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (3 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_31 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (4 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_26 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
+  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)) _ 16 5 (by omega) (fun i hi => ?_) part_26_len
   match i, hi with
-  | 0, _ => exact part_78
-  | 1, _ => exact part_79
-  | 2, _ => exact part_80
-  | 3, _ => exact part_81
-  | 4, _ => exact part_82
-  | 5, _ => exact part_83
-  | 6, _ => exact part_84
-  | 7, _ => exact part_85
-  | 8, _ => exact part_86
-  | 9, _ => exact part_87
-  | j + 10, h => exact absurd h (by omega)
-lemma part_76 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (2 * 1)).take 1) part_76_open part_77
+  | 0, _ => exact part_27
+  | 1, _ => exact part_28
+  | 2, _ => exact part_29
+  | 3, _ => exact part_30
+  | 4, _ => exact part_31
+  | j + 5, h => exact absurd h (by omega)
+lemma part_25 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1) part_25_open part_26
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_90 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (3 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+lemma part_34 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (12 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_91 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (4 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+lemma part_35 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (13 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_92 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (5 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+lemma part_36 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (14 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_93 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (6 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+lemma part_37 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (15 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_94_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
+lemma part_38 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (16 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_95_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).length ≤ 80 * 1 := by decide +kernel
+lemma part_39 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (17 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_96 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (0 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_40 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (18 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_97 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (1 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_41 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (19 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_98 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (2 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_42 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (20 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_99 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (3 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_43 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (21 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_100 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (4 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_44 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (22 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_101 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (5 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_45 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (23 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_102 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (6 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_46 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (24 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_103 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (7 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_47 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_104 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (8 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_48 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (26 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_105 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (9 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_49 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (27 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_106 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (10 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_50 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (28 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_107 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (11 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_51 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (29 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_108 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (12 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_52 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (30 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_109 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (13 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_53 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (31 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_110 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (14 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_54 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (32 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_111 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (15 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_55 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (33 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_112 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (16 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_56 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_113 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (17 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_57 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (35 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_114 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (18 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_58 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (36 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_115 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (19 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_59 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (37 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_116 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (20 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_60 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (38 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_117 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (21 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_61 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (39 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_118 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (22 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_62 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (40 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_119 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (23 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_63 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (41 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_120 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (24 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_64 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (42 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_121 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (25 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_65 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (43 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_122 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (26 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_66 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (44 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_123 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (27 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_67 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (45 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_124 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (28 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_68 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (46 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_125 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (29 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_69 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (47 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_126 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (30 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_70 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (48 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_127 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (31 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_71 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (49 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_128 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (32 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_72 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (50 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_129 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (33 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_73 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (51 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_130 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (34 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_74 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (52 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_131 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (35 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_75 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (53 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_132 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (36 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_76 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_133 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (37 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_77 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_134 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (38 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_78 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (56 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_135 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (39 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_79 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (57 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_136 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (40 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_80 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (58 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_137 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (41 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_81 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (59 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_138 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (42 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_82 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (60 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_139 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (43 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_83 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (61 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_140_open : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (44 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
+lemma part_84_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_141_len : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (44 * 1)).take 1)).length ≤ 2 * 16 := by decide +kernel
+lemma part_85_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).length ≤ 11 * 4 := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_142 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (44 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 6 l) = true := by decide +kernel
+lemma part_86 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (0 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_143 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (44 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 6 l) = true := by decide +kernel
-lemma part_141 : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (44 * 1)).take 1)).all (fun l => !nopt 6 l) = true := by
-  refine all_of_chunks (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (44 * 1)).take 1)) _ 16 2 (by omega) (fun i hi => ?_) part_141_len
+lemma part_87 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (1 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_88 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (2 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_89 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (3 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_90 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (4 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_91 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (5 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_92 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (6 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_93 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (7 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_94 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (8 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_95 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (9 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_96 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (10 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_85 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
+  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)) _ 4 11 (by omega) (fun i hi => ?_) part_85_len
   match i, hi with
-  | 0, _ => exact part_142
-  | 1, _ => exact part_143
-  | j + 2, h => exact absurd h (by omega)
-lemma part_140 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (44 * 1)).take 1).all (fun l => !nopt 7 l) = true := expand_refute 5 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (44 * 1)).take 1) part_140_open part_141
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_146 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (45 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_147 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (46 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_148 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (47 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_149 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (48 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_150 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (49 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_151 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (50 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_152 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (51 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_153 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (52 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_154 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (53 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_155 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (54 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_156 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (55 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_157 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (56 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_158 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (57 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_159 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (58 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_160 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (59 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_161 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (60 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_162 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (61 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_163 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (62 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_164 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (63 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_165 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (64 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_166 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (65 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_167 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (66 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_168 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (67 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_169 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (68 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_170 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (69 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_171 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (70 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_172 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (71 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_173 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (72 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_174 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (73 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_175 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (74 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_176 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (75 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_177 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (76 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_178 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (77 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_179 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (78 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_180 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).drop (79 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_95 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1)) _ 1 80 (by omega) (fun i hi => ?_) part_95_len
-  match i, hi with
-  | 0, _ => exact part_96
-  | 1, _ => exact part_97
-  | 2, _ => exact part_98
-  | 3, _ => exact part_99
-  | 4, _ => exact part_100
-  | 5, _ => exact part_101
-  | 6, _ => exact part_102
-  | 7, _ => exact part_103
-  | 8, _ => exact part_104
-  | 9, _ => exact part_105
-  | 10, _ => exact part_106
-  | 11, _ => exact part_107
-  | 12, _ => exact part_108
-  | 13, _ => exact part_109
-  | 14, _ => exact part_110
-  | 15, _ => exact part_111
-  | 16, _ => exact part_112
-  | 17, _ => exact part_113
-  | 18, _ => exact part_114
-  | 19, _ => exact part_115
-  | 20, _ => exact part_116
-  | 21, _ => exact part_117
-  | 22, _ => exact part_118
-  | 23, _ => exact part_119
-  | 24, _ => exact part_120
-  | 25, _ => exact part_121
-  | 26, _ => exact part_122
-  | 27, _ => exact part_123
-  | 28, _ => exact part_124
-  | 29, _ => exact part_125
-  | 30, _ => exact part_126
-  | 31, _ => exact part_127
-  | 32, _ => exact part_128
-  | 33, _ => exact part_129
-  | 34, _ => exact part_130
-  | 35, _ => exact part_131
-  | 36, _ => exact part_132
-  | 37, _ => exact part_133
-  | 38, _ => exact part_134
-  | 39, _ => exact part_135
-  | 40, _ => exact part_136
-  | 41, _ => exact part_137
-  | 42, _ => exact part_138
-  | 43, _ => exact part_139
-  | 44, _ => exact part_140
-  | 45, _ => exact part_146
-  | 46, _ => exact part_147
-  | 47, _ => exact part_148
-  | 48, _ => exact part_149
-  | 49, _ => exact part_150
-  | 50, _ => exact part_151
-  | 51, _ => exact part_152
-  | 52, _ => exact part_153
-  | 53, _ => exact part_154
-  | 54, _ => exact part_155
-  | 55, _ => exact part_156
-  | 56, _ => exact part_157
-  | 57, _ => exact part_158
-  | 58, _ => exact part_159
-  | 59, _ => exact part_160
-  | 60, _ => exact part_161
-  | 61, _ => exact part_162
-  | 62, _ => exact part_163
-  | 63, _ => exact part_164
-  | 64, _ => exact part_165
-  | 65, _ => exact part_166
-  | 66, _ => exact part_167
-  | 67, _ => exact part_168
-  | 68, _ => exact part_169
-  | 69, _ => exact part_170
-  | 70, _ => exact part_171
-  | 71, _ => exact part_172
-  | 72, _ => exact part_173
-  | 73, _ => exact part_174
-  | 74, _ => exact part_175
-  | 75, _ => exact part_176
-  | 76, _ => exact part_177
-  | 77, _ => exact part_178
-  | 78, _ => exact part_179
-  | 79, _ => exact part_180
-  | j + 80, h => exact absurd h (by omega)
-lemma part_94 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (7 * 1)).take 1) part_94_open part_95
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_183_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_184_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).length ≤ 11 * 4 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_185 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).drop (0 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_186 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).drop (1 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_187 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).drop (2 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_188 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).drop (3 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_189 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).drop (4 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_190 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).drop (5 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_191 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).drop (6 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_192 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).drop (7 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_193 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).drop (8 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_194 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).drop (9 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_195 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).drop (10 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_184 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1)) _ 4 11 (by omega) (fun i hi => ?_) part_184_len
-  match i, hi with
-  | 0, _ => exact part_185
-  | 1, _ => exact part_186
-  | 2, _ => exact part_187
-  | 3, _ => exact part_188
-  | 4, _ => exact part_189
-  | 5, _ => exact part_190
-  | 6, _ => exact part_191
-  | 7, _ => exact part_192
-  | 8, _ => exact part_193
-  | 9, _ => exact part_194
-  | 10, _ => exact part_195
+  | 0, _ => exact part_86
+  | 1, _ => exact part_87
+  | 2, _ => exact part_88
+  | 3, _ => exact part_89
+  | 4, _ => exact part_90
+  | 5, _ => exact part_91
+  | 6, _ => exact part_92
+  | 7, _ => exact part_93
+  | 8, _ => exact part_94
+  | 9, _ => exact part_95
+  | 10, _ => exact part_96
   | j + 11, h => exact absurd h (by omega)
-lemma part_183 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (8 * 1)).take 1) part_183_open part_184
+lemma part_84 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1) part_84_open part_85
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_198_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (9 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
+lemma part_99 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (63 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_199_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (9 * 1)).take 1)).length ≤ 3 * 16 := by decide +kernel
+lemma part_100 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (64 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_200 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (9 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_101 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (65 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_201 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (9 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
+lemma part_102 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (66 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_202 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (9 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_199 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (9 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (9 * 1)).take 1)) _ 16 3 (by omega) (fun i hi => ?_) part_199_len
+lemma part_103 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (67 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_104 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (68 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_105 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (69 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_106 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (70 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_107 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (71 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_108 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (72 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_109 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (73 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_110 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (74 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_111 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (75 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_112 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (76 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_113 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (77 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_114 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_115 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (79 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_116 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (80 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_117 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (81 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_118 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (82 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_119 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (83 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_120 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (84 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_121 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (85 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_122 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (86 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_123 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (87 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_124 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (88 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_125 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (89 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_126 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (90 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_127 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (91 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_128 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (92 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_129 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (93 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_130 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (94 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_131 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (95 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_132 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (96 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_133 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (97 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_134 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (98 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_135 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (99 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_136 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (100 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_137 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (101 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_138 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (102 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_139 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (103 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_140 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (104 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_141 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (105 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_142 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (106 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_143 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (107 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_144 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (108 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_145 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (109 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_146 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (110 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_147 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (111 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_148 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (112 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_149 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (113 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_150 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (114 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_151 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (115 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
+lemma part_152 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (116 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
+lemma part_13 : (expand 8 (((ROOTS).drop (4 * 1)).take 1)).all (fun l => !nopt 8 l) = true := by
+  refine all_of_chunks (expand 8 (((ROOTS).drop (4 * 1)).take 1)) _ 1 117 (by omega) (fun i hi => ?_) part_13_len
   match i, hi with
-  | 0, _ => exact part_200
-  | 1, _ => exact part_201
-  | 2, _ => exact part_202
-  | j + 3, h => exact absurd h (by omega)
-lemma part_198 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (9 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (9 * 1)).take 1) part_198_open part_199
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_205 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (10 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_206_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_207_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).length ≤ 43 * 1 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_208 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (0 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_209 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (1 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_210 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (2 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_211 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (3 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_212 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (4 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_213 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (5 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_214 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (6 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_215 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (7 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_216 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (8 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_217 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (9 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_218 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (10 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_219 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (11 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_220 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (12 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_221 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (13 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_222 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (14 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_223 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (15 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_224 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (16 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_225 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (17 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_226 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (18 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_227 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (19 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_228 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (20 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_229 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (21 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_230 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (22 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_231 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (23 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_232 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (24 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_233 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (25 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_234 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (26 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_235 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (27 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_236 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (28 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_237 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (29 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_238 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (30 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_239 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (31 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_240_open : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (32 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_241_len : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (32 * 1)).take 1)).length ≤ 4 * 4 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_242 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (32 * 1)).take 1)).drop (0 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_243 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (32 * 1)).take 1)).drop (1 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_244 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (32 * 1)).take 1)).drop (2 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_245 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (32 * 1)).take 1)).drop (3 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-lemma part_241 : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (32 * 1)).take 1)).all (fun l => !nopt 6 l) = true := by
-  refine all_of_chunks (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (32 * 1)).take 1)) _ 4 4 (by omega) (fun i hi => ?_) part_241_len
-  match i, hi with
-  | 0, _ => exact part_242
-  | 1, _ => exact part_243
-  | 2, _ => exact part_244
-  | 3, _ => exact part_245
-  | j + 4, h => exact absurd h (by omega)
-lemma part_240 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (32 * 1)).take 1).all (fun l => !nopt 7 l) = true := expand_refute 5 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (32 * 1)).take 1) part_240_open part_241
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_248 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (33 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_249 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (34 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_250 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (35 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_251 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (36 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_252 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (37 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_253 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (38 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_254 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (39 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_255 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (40 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_256 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (41 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_257 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).drop (42 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_207 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1)) _ 1 43 (by omega) (fun i hi => ?_) part_207_len
-  match i, hi with
-  | 0, _ => exact part_208
-  | 1, _ => exact part_209
-  | 2, _ => exact part_210
-  | 3, _ => exact part_211
-  | 4, _ => exact part_212
-  | 5, _ => exact part_213
-  | 6, _ => exact part_214
-  | 7, _ => exact part_215
-  | 8, _ => exact part_216
-  | 9, _ => exact part_217
-  | 10, _ => exact part_218
-  | 11, _ => exact part_219
-  | 12, _ => exact part_220
-  | 13, _ => exact part_221
-  | 14, _ => exact part_222
-  | 15, _ => exact part_223
-  | 16, _ => exact part_224
-  | 17, _ => exact part_225
-  | 18, _ => exact part_226
-  | 19, _ => exact part_227
-  | 20, _ => exact part_228
-  | 21, _ => exact part_229
-  | 22, _ => exact part_230
-  | 23, _ => exact part_231
-  | 24, _ => exact part_232
-  | 25, _ => exact part_233
-  | 26, _ => exact part_234
-  | 27, _ => exact part_235
-  | 28, _ => exact part_236
-  | 29, _ => exact part_237
-  | 30, _ => exact part_238
-  | 31, _ => exact part_239
-  | 32, _ => exact part_240
-  | 33, _ => exact part_248
-  | 34, _ => exact part_249
-  | 35, _ => exact part_250
-  | 36, _ => exact part_251
-  | 37, _ => exact part_252
-  | 38, _ => exact part_253
-  | 39, _ => exact part_254
-  | 40, _ => exact part_255
-  | 41, _ => exact part_256
-  | 42, _ => exact part_257
-  | j + 43, h => exact absurd h (by omega)
-lemma part_206 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (11 * 1)).take 1) part_206_open part_207
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_260 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (12 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_261 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (13 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_262 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (14 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_263 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (15 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_264 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (16 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_265 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (17 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_266 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (18 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_267 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (19 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_268_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (20 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_269_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (20 * 1)).take 1)).length ≤ 5 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_270 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (20 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_271 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (20 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_272 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (20 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_273 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (20 * 1)).take 1)).drop (3 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_274 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (20 * 1)).take 1)).drop (4 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_269 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (20 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (20 * 1)).take 1)) _ 16 5 (by omega) (fun i hi => ?_) part_269_len
-  match i, hi with
-  | 0, _ => exact part_270
-  | 1, _ => exact part_271
-  | 2, _ => exact part_272
-  | 3, _ => exact part_273
-  | 4, _ => exact part_274
-  | j + 5, h => exact absurd h (by omega)
-lemma part_268 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (20 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (20 * 1)).take 1) part_268_open part_269
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_277_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (21 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_278_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (21 * 1)).take 1)).length ≤ 3 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_279 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (21 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_280 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (21 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_281 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (21 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_278 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (21 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (21 * 1)).take 1)) _ 16 3 (by omega) (fun i hi => ?_) part_278_len
-  match i, hi with
-  | 0, _ => exact part_279
-  | 1, _ => exact part_280
-  | 2, _ => exact part_281
-  | j + 3, h => exact absurd h (by omega)
-lemma part_277 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (21 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (21 * 1)).take 1) part_277_open part_278
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_284 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (22 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_285 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (23 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_286 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (24 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_287_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_288_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).length ≤ 43 * 1 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_289 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (0 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_290 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (1 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_291 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (2 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_292 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (3 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_293 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (4 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_294 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (5 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_295 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (6 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_296 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (7 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_297 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (8 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_298 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (9 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_299_open : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (10 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_300_len : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (10 * 1)).take 1)).length ≤ 2 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_301 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (10 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_302 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (10 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 6 l) = true := by decide +kernel
-lemma part_300 : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (10 * 1)).take 1)).all (fun l => !nopt 6 l) = true := by
-  refine all_of_chunks (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (10 * 1)).take 1)) _ 16 2 (by omega) (fun i hi => ?_) part_300_len
-  match i, hi with
-  | 0, _ => exact part_301
-  | 1, _ => exact part_302
-  | j + 2, h => exact absurd h (by omega)
-lemma part_299 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (10 * 1)).take 1).all (fun l => !nopt 7 l) = true := expand_refute 5 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (10 * 1)).take 1) part_299_open part_300
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_305 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (11 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_306 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (12 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_307 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (13 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_308 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (14 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_309 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (15 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_310 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (16 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_311 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (17 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_312 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (18 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_313 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (19 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_314 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (20 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_315 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (21 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_316 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (22 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_317 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (23 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_318 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (24 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_319 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (25 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_320 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (26 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_321 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (27 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_322 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (28 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_323 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (29 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_324 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (30 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_325 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (31 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_326 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (32 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_327 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (33 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_328 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (34 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_329 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (35 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_330 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (36 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_331 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (37 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_332 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (38 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_333 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (39 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_334 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (40 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_335 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (41 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_336 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).drop (42 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_288 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1)) _ 1 43 (by omega) (fun i hi => ?_) part_288_len
-  match i, hi with
-  | 0, _ => exact part_289
-  | 1, _ => exact part_290
-  | 2, _ => exact part_291
-  | 3, _ => exact part_292
-  | 4, _ => exact part_293
-  | 5, _ => exact part_294
-  | 6, _ => exact part_295
-  | 7, _ => exact part_296
-  | 8, _ => exact part_297
-  | 9, _ => exact part_298
-  | 10, _ => exact part_299
-  | 11, _ => exact part_305
-  | 12, _ => exact part_306
-  | 13, _ => exact part_307
-  | 14, _ => exact part_308
-  | 15, _ => exact part_309
-  | 16, _ => exact part_310
-  | 17, _ => exact part_311
-  | 18, _ => exact part_312
-  | 19, _ => exact part_313
-  | 20, _ => exact part_314
-  | 21, _ => exact part_315
-  | 22, _ => exact part_316
-  | 23, _ => exact part_317
-  | 24, _ => exact part_318
-  | 25, _ => exact part_319
-  | 26, _ => exact part_320
-  | 27, _ => exact part_321
-  | 28, _ => exact part_322
-  | 29, _ => exact part_323
-  | 30, _ => exact part_324
-  | 31, _ => exact part_325
-  | 32, _ => exact part_326
-  | 33, _ => exact part_327
-  | 34, _ => exact part_328
-  | 35, _ => exact part_329
-  | 36, _ => exact part_330
-  | 37, _ => exact part_331
-  | 38, _ => exact part_332
-  | 39, _ => exact part_333
-  | 40, _ => exact part_334
-  | 41, _ => exact part_335
-  | 42, _ => exact part_336
-  | j + 43, h => exact absurd h (by omega)
-lemma part_287 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (25 * 1)).take 1) part_287_open part_288
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_339 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (26 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_340_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (27 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_341_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (27 * 1)).take 1)).length ≤ 3 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_342 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (27 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_343 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (27 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_344 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (27 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_341 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (27 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (27 * 1)).take 1)) _ 16 3 (by omega) (fun i hi => ?_) part_341_len
-  match i, hi with
-  | 0, _ => exact part_342
-  | 1, _ => exact part_343
-  | 2, _ => exact part_344
-  | j + 3, h => exact absurd h (by omega)
-lemma part_340 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (27 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (27 * 1)).take 1) part_340_open part_341
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_347 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (28 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_348 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (29 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_349 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (30 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_350 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (31 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_351 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (32 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_352 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (33 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_353_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_354_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).length ≤ 19 * 4 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_355 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (0 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_356 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (1 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_357 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (2 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_358 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (3 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_359 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (4 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_360 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (5 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_361 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (6 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_362 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (7 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_363 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (8 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_364 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (9 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_365 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (10 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_366 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (11 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_367 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (12 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_368 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (13 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_369 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (14 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_370 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (15 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_371 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (16 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_372 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (17 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_373 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).drop (18 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_354 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1)) _ 4 19 (by omega) (fun i hi => ?_) part_354_len
-  match i, hi with
-  | 0, _ => exact part_355
-  | 1, _ => exact part_356
-  | 2, _ => exact part_357
-  | 3, _ => exact part_358
-  | 4, _ => exact part_359
-  | 5, _ => exact part_360
-  | 6, _ => exact part_361
-  | 7, _ => exact part_362
-  | 8, _ => exact part_363
-  | 9, _ => exact part_364
-  | 10, _ => exact part_365
-  | 11, _ => exact part_366
-  | 12, _ => exact part_367
-  | 13, _ => exact part_368
-  | 14, _ => exact part_369
-  | 15, _ => exact part_370
-  | 16, _ => exact part_371
-  | 17, _ => exact part_372
-  | 18, _ => exact part_373
-  | j + 19, h => exact absurd h (by omega)
-lemma part_353 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (34 * 1)).take 1) part_353_open part_354
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_376_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (35 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_377_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (35 * 1)).take 1)).length ≤ 3 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_378 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (35 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_379 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (35 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_380 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (35 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_377 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (35 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (35 * 1)).take 1)) _ 16 3 (by omega) (fun i hi => ?_) part_377_len
-  match i, hi with
-  | 0, _ => exact part_378
-  | 1, _ => exact part_379
-  | 2, _ => exact part_380
-  | j + 3, h => exact absurd h (by omega)
-lemma part_376 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (35 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (35 * 1)).take 1) part_376_open part_377
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_383 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (36 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_384 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (37 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_385 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (38 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_386 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (39 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_387 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (40 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_388 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (41 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_389 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (42 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_390 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (43 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_391 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (44 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_392 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (45 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_393 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (46 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_394_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (47 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_395_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (47 * 1)).take 1)).length ≤ 3 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_396 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (47 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_397 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (47 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_398 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (47 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_395 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (47 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (47 * 1)).take 1)) _ 16 3 (by omega) (fun i hi => ?_) part_395_len
-  match i, hi with
-  | 0, _ => exact part_396
-  | 1, _ => exact part_397
-  | 2, _ => exact part_398
-  | j + 3, h => exact absurd h (by omega)
-lemma part_394 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (47 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (47 * 1)).take 1) part_394_open part_395
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_401 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (48 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_402 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (49 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_403 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (50 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_404 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (51 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_405 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (52 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_406 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (53 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_407_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_408_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).length ≤ 20 * 4 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_409 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (0 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_410 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (1 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_411 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (2 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_412 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (3 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_413 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (4 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_414 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (5 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_415 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (6 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_416 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (7 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_417 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (8 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_418 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (9 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_419 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (10 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_420 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (11 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_421 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (12 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_422 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (13 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_423 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (14 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_424 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (15 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_425 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (16 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_426 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (17 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_427 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (18 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_428 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).drop (19 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_408 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1)) _ 4 20 (by omega) (fun i hi => ?_) part_408_len
-  match i, hi with
-  | 0, _ => exact part_409
-  | 1, _ => exact part_410
-  | 2, _ => exact part_411
-  | 3, _ => exact part_412
-  | 4, _ => exact part_413
-  | 5, _ => exact part_414
-  | 6, _ => exact part_415
-  | 7, _ => exact part_416
-  | 8, _ => exact part_417
-  | 9, _ => exact part_418
-  | 10, _ => exact part_419
-  | 11, _ => exact part_420
-  | 12, _ => exact part_421
-  | 13, _ => exact part_422
-  | 14, _ => exact part_423
-  | 15, _ => exact part_424
-  | 16, _ => exact part_425
-  | 17, _ => exact part_426
-  | 18, _ => exact part_427
-  | 19, _ => exact part_428
-  | j + 20, h => exact absurd h (by omega)
-lemma part_407 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (54 * 1)).take 1) part_407_open part_408
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_431_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_432_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).length ≤ 12 * 4 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_433 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).drop (0 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_434 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).drop (1 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_435 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).drop (2 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_436 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).drop (3 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_437 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).drop (4 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_438 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).drop (5 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_439 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).drop (6 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_440 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).drop (7 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_441 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).drop (8 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_442 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).drop (9 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_443 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).drop (10 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_444 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).drop (11 * 4)).take 4).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_432 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1)) _ 4 12 (by omega) (fun i hi => ?_) part_432_len
-  match i, hi with
-  | 0, _ => exact part_433
-  | 1, _ => exact part_434
-  | 2, _ => exact part_435
-  | 3, _ => exact part_436
-  | 4, _ => exact part_437
-  | 5, _ => exact part_438
-  | 6, _ => exact part_439
-  | 7, _ => exact part_440
-  | 8, _ => exact part_441
-  | 9, _ => exact part_442
-  | 10, _ => exact part_443
-  | 11, _ => exact part_444
-  | j + 12, h => exact absurd h (by omega)
-lemma part_431 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (55 * 1)).take 1) part_431_open part_432
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_447 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (56 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_448 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (57 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_449 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (58 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_450 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (59 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_451 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (60 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_452 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (61 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_453_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_454_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).length ≤ 41 * 1 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_455 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (0 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_456 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (1 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_457 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (2 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_458 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (3 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_459 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (4 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_460 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (5 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_461 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (6 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_462 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (7 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_463 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (8 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_464 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (9 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_465 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (10 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_466 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (11 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_467 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (12 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_468 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (13 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_469 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (14 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_470 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (15 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_471_open : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (16 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_472_len : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (16 * 1)).take 1)).length ≤ 2 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_473 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (16 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_474 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (16 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 6 l) = true := by decide +kernel
-lemma part_472 : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (16 * 1)).take 1)).all (fun l => !nopt 6 l) = true := by
-  refine all_of_chunks (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (16 * 1)).take 1)) _ 16 2 (by omega) (fun i hi => ?_) part_472_len
-  match i, hi with
-  | 0, _ => exact part_473
-  | 1, _ => exact part_474
-  | j + 2, h => exact absurd h (by omega)
-lemma part_471 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (16 * 1)).take 1).all (fun l => !nopt 7 l) = true := expand_refute 5 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (16 * 1)).take 1) part_471_open part_472
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_477 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (17 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_478 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (18 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_479 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (19 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_480 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (20 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_481 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (21 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_482 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (22 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_483 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (23 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_484_open : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (24 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_485_len : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (24 * 1)).take 1)).length ≤ 2 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_486 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (24 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_487 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (24 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 6 l) = true := by decide +kernel
-lemma part_485 : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (24 * 1)).take 1)).all (fun l => !nopt 6 l) = true := by
-  refine all_of_chunks (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (24 * 1)).take 1)) _ 16 2 (by omega) (fun i hi => ?_) part_485_len
-  match i, hi with
-  | 0, _ => exact part_486
-  | 1, _ => exact part_487
-  | j + 2, h => exact absurd h (by omega)
-lemma part_484 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (24 * 1)).take 1).all (fun l => !nopt 7 l) = true := expand_refute 5 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (24 * 1)).take 1) part_484_open part_485
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_490 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (25 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_491 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (26 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_492_open : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (27 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_493_len : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (27 * 1)).take 1)).length ≤ 4 * 4 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_494 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (27 * 1)).take 1)).drop (0 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_495 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (27 * 1)).take 1)).drop (1 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_496 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (27 * 1)).take 1)).drop (2 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_497 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (27 * 1)).take 1)).drop (3 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-lemma part_493 : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (27 * 1)).take 1)).all (fun l => !nopt 6 l) = true := by
-  refine all_of_chunks (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (27 * 1)).take 1)) _ 4 4 (by omega) (fun i hi => ?_) part_493_len
-  match i, hi with
-  | 0, _ => exact part_494
-  | 1, _ => exact part_495
-  | 2, _ => exact part_496
-  | 3, _ => exact part_497
-  | j + 4, h => exact absurd h (by omega)
-lemma part_492 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (27 * 1)).take 1).all (fun l => !nopt 7 l) = true := expand_refute 5 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (27 * 1)).take 1) part_492_open part_493
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_500 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (28 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_501 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (29 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_502 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (30 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_503 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (31 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_504 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (32 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_505 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (33 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_506 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (34 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_507 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (35 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_508 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (36 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_509 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (37 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_510_open : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (38 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_511_len : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (38 * 1)).take 1)).length ≤ 4 * 4 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_512 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (38 * 1)).take 1)).drop (0 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_513 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (38 * 1)).take 1)).drop (1 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_514 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (38 * 1)).take 1)).drop (2 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_515 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (38 * 1)).take 1)).drop (3 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-lemma part_511 : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (38 * 1)).take 1)).all (fun l => !nopt 6 l) = true := by
-  refine all_of_chunks (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (38 * 1)).take 1)) _ 4 4 (by omega) (fun i hi => ?_) part_511_len
-  match i, hi with
-  | 0, _ => exact part_512
-  | 1, _ => exact part_513
-  | 2, _ => exact part_514
-  | 3, _ => exact part_515
-  | j + 4, h => exact absurd h (by omega)
-lemma part_510 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (38 * 1)).take 1).all (fun l => !nopt 7 l) = true := expand_refute 5 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (38 * 1)).take 1) part_510_open part_511
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_518 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (39 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_519 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).drop (40 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_454 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1)) _ 1 41 (by omega) (fun i hi => ?_) part_454_len
-  match i, hi with
-  | 0, _ => exact part_455
-  | 1, _ => exact part_456
-  | 2, _ => exact part_457
-  | 3, _ => exact part_458
-  | 4, _ => exact part_459
-  | 5, _ => exact part_460
-  | 6, _ => exact part_461
-  | 7, _ => exact part_462
-  | 8, _ => exact part_463
-  | 9, _ => exact part_464
-  | 10, _ => exact part_465
-  | 11, _ => exact part_466
-  | 12, _ => exact part_467
-  | 13, _ => exact part_468
-  | 14, _ => exact part_469
-  | 15, _ => exact part_470
-  | 16, _ => exact part_471
-  | 17, _ => exact part_477
-  | 18, _ => exact part_478
-  | 19, _ => exact part_479
-  | 20, _ => exact part_480
-  | 21, _ => exact part_481
-  | 22, _ => exact part_482
-  | 23, _ => exact part_483
-  | 24, _ => exact part_484
-  | 25, _ => exact part_490
-  | 26, _ => exact part_491
-  | 27, _ => exact part_492
-  | 28, _ => exact part_500
-  | 29, _ => exact part_501
-  | 30, _ => exact part_502
-  | 31, _ => exact part_503
-  | 32, _ => exact part_504
-  | 33, _ => exact part_505
-  | 34, _ => exact part_506
-  | 35, _ => exact part_507
-  | 36, _ => exact part_508
-  | 37, _ => exact part_509
-  | 38, _ => exact part_510
-  | 39, _ => exact part_518
-  | 40, _ => exact part_519
-  | j + 41, h => exact absurd h (by omega)
-lemma part_453 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (62 * 1)).take 1) part_453_open part_454
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_522 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (63 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_523 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (64 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_524 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (65 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_525 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (66 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_526_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (67 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_527_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (67 * 1)).take 1)).length ≤ 5 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_528 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (67 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_529 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (67 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_530 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (67 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_531 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (67 * 1)).take 1)).drop (3 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_532 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (67 * 1)).take 1)).drop (4 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_527 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (67 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (67 * 1)).take 1)) _ 16 5 (by omega) (fun i hi => ?_) part_527_len
-  match i, hi with
-  | 0, _ => exact part_528
-  | 1, _ => exact part_529
-  | 2, _ => exact part_530
-  | 3, _ => exact part_531
-  | 4, _ => exact part_532
-  | j + 5, h => exact absurd h (by omega)
-lemma part_526 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (67 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (67 * 1)).take 1) part_526_open part_527
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_535 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (68 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_536_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (69 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_537_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (69 * 1)).take 1)).length ≤ 3 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_538 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (69 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_539 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (69 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_540 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (69 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_537 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (69 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (69 * 1)).take 1)) _ 16 3 (by omega) (fun i hi => ?_) part_537_len
-  match i, hi with
-  | 0, _ => exact part_538
-  | 1, _ => exact part_539
-  | 2, _ => exact part_540
-  | j + 3, h => exact absurd h (by omega)
-lemma part_536 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (69 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (69 * 1)).take 1) part_536_open part_537
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_543 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (70 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_544 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (71 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_545 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (72 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_546 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (73 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_547 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (74 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_548 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (75 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_549 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (76 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_550 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (77 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_551_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_552_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).length ≤ 40 * 1 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_553 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (0 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_554 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (1 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_555 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (2 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_556 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (3 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_557 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (4 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_558 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (5 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_559 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (6 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_560 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (7 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_561 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (8 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_562 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (9 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_563 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (10 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_564 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (11 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_565 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (12 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_566 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (13 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_567 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (14 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_568 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (15 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_569 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (16 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_570 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (17 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_571 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (18 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_572 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (19 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_573 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (20 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_574 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (21 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_575 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (22 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_576 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (23 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_577 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (24 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_578 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (25 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_579 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (26 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_580 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (27 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_581 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (28 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_582 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (29 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_583 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (30 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_584 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (31 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_585 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (32 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_586 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (33 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_587 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (34 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_588 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (35 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_589 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (36 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_590 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (37 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_591_open : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (38 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_592_len : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (38 * 1)).take 1)).length ≤ 4 * 4 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_593 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (38 * 1)).take 1)).drop (0 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_594 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (38 * 1)).take 1)).drop (1 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_595 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (38 * 1)).take 1)).drop (2 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_596 : (((expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (38 * 1)).take 1)).drop (3 * 4)).take 4).all (fun l => !nopt 6 l) = true := by decide +kernel
-lemma part_592 : (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (38 * 1)).take 1)).all (fun l => !nopt 6 l) = true := by
-  refine all_of_chunks (expand 6 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (38 * 1)).take 1)) _ 4 4 (by omega) (fun i hi => ?_) part_592_len
-  match i, hi with
-  | 0, _ => exact part_593
-  | 1, _ => exact part_594
-  | 2, _ => exact part_595
-  | 3, _ => exact part_596
-  | j + 4, h => exact absurd h (by omega)
-lemma part_591 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (38 * 1)).take 1).all (fun l => !nopt 7 l) = true := expand_refute 5 (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (38 * 1)).take 1) part_591_open part_592
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_599 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).drop (39 * 1)).take 1).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_552 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1)) _ 1 40 (by omega) (fun i hi => ?_) part_552_len
-  match i, hi with
-  | 0, _ => exact part_553
-  | 1, _ => exact part_554
-  | 2, _ => exact part_555
-  | 3, _ => exact part_556
-  | 4, _ => exact part_557
-  | 5, _ => exact part_558
-  | 6, _ => exact part_559
-  | 7, _ => exact part_560
-  | 8, _ => exact part_561
-  | 9, _ => exact part_562
-  | 10, _ => exact part_563
-  | 11, _ => exact part_564
-  | 12, _ => exact part_565
-  | 13, _ => exact part_566
-  | 14, _ => exact part_567
-  | 15, _ => exact part_568
-  | 16, _ => exact part_569
-  | 17, _ => exact part_570
-  | 18, _ => exact part_571
-  | 19, _ => exact part_572
-  | 20, _ => exact part_573
-  | 21, _ => exact part_574
-  | 22, _ => exact part_575
-  | 23, _ => exact part_576
-  | 24, _ => exact part_577
-  | 25, _ => exact part_578
-  | 26, _ => exact part_579
-  | 27, _ => exact part_580
-  | 28, _ => exact part_581
-  | 29, _ => exact part_582
-  | 30, _ => exact part_583
-  | 31, _ => exact part_584
-  | 32, _ => exact part_585
-  | 33, _ => exact part_586
-  | 34, _ => exact part_587
-  | 35, _ => exact part_588
-  | 36, _ => exact part_589
-  | 37, _ => exact part_590
-  | 38, _ => exact part_591
-  | 39, _ => exact part_599
-  | j + 40, h => exact absurd h (by omega)
-lemma part_551 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (78 * 1)).take 1) part_551_open part_552
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_602 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (79 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_603 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (80 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_604 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (81 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_605 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (82 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_606_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (83 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_607_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (83 * 1)).take 1)).length ≤ 5 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_608 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (83 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_609 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (83 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_610 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (83 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_611 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (83 * 1)).take 1)).drop (3 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_612 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (83 * 1)).take 1)).drop (4 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_607 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (83 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (83 * 1)).take 1)) _ 16 5 (by omega) (fun i hi => ?_) part_607_len
-  match i, hi with
-  | 0, _ => exact part_608
-  | 1, _ => exact part_609
-  | 2, _ => exact part_610
-  | 3, _ => exact part_611
-  | 4, _ => exact part_612
-  | j + 5, h => exact absurd h (by omega)
-lemma part_606 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (83 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (83 * 1)).take 1) part_606_open part_607
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_615 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (84 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_616 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (85 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_617 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (86 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_618 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (87 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_619 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (88 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_620_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (89 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_621_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (89 * 1)).take 1)).length ≤ 3 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_622 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (89 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_623 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (89 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_624 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (89 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_621 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (89 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (89 * 1)).take 1)) _ 16 3 (by omega) (fun i hi => ?_) part_621_len
-  match i, hi with
-  | 0, _ => exact part_622
-  | 1, _ => exact part_623
-  | 2, _ => exact part_624
-  | j + 3, h => exact absurd h (by omega)
-lemma part_620 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (89 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (89 * 1)).take 1) part_620_open part_621
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_627 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (90 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_628_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (91 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_629_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (91 * 1)).take 1)).length ≤ 3 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_630 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (91 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_631 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (91 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_632 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (91 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_629 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (91 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (91 * 1)).take 1)) _ 16 3 (by omega) (fun i hi => ?_) part_629_len
-  match i, hi with
-  | 0, _ => exact part_630
-  | 1, _ => exact part_631
-  | 2, _ => exact part_632
-  | j + 3, h => exact absurd h (by omega)
-lemma part_628 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (91 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (91 * 1)).take 1) part_628_open part_629
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_635 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (92 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_636 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (93 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_637 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (94 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_638_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (95 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_639_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (95 * 1)).take 1)).length ≤ 3 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_640 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (95 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_641 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (95 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_642 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (95 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_639 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (95 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (95 * 1)).take 1)) _ 16 3 (by omega) (fun i hi => ?_) part_639_len
-  match i, hi with
-  | 0, _ => exact part_640
-  | 1, _ => exact part_641
-  | 2, _ => exact part_642
-  | j + 3, h => exact absurd h (by omega)
-lemma part_638 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (95 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (95 * 1)).take 1) part_638_open part_639
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_645 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (96 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_646 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (97 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_647_open : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (98 * 1)).take 1).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_648_len : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (98 * 1)).take 1)).length ≤ 3 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_649 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (98 * 1)).take 1)).drop (0 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_650 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (98 * 1)).take 1)).drop (1 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_651 : (((expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (98 * 1)).take 1)).drop (2 * 16)).take 16).all (fun l => !nopt 7 l) = true := by decide +kernel
-lemma part_648 : (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (98 * 1)).take 1)).all (fun l => !nopt 7 l) = true := by
-  refine all_of_chunks (expand 7 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (98 * 1)).take 1)) _ 16 3 (by omega) (fun i hi => ?_) part_648_len
-  match i, hi with
-  | 0, _ => exact part_649
-  | 1, _ => exact part_650
-  | 2, _ => exact part_651
-  | j + 3, h => exact absurd h (by omega)
-lemma part_647 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (98 * 1)).take 1).all (fun l => !nopt 8 l) = true := expand_refute 6 (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (98 * 1)).take 1) part_647_open part_648
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_654 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (99 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_655 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (100 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_656 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (101 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_657 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (102 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_658 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (103 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_659 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (104 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_660 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (105 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_661 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (106 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_662 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (107 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_663 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (108 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_664 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (109 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_665 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (110 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_666 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (111 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_667 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (112 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_668 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (113 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_669 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (114 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_670 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (115 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_671 : (((expand 8 (((ROOTS).drop (4 * 1)).take 1)).drop (116 * 1)).take 1).all (fun l => !nopt 8 l) = true := by decide +kernel
-lemma part_73 : (expand 8 (((ROOTS).drop (4 * 1)).take 1)).all (fun l => !nopt 8 l) = true := by
-  refine all_of_chunks (expand 8 (((ROOTS).drop (4 * 1)).take 1)) _ 1 117 (by omega) (fun i hi => ?_) part_73_len
-  match i, hi with
-  | 0, _ => exact part_74
-  | 1, _ => exact part_75
-  | 2, _ => exact part_76
-  | 3, _ => exact part_90
-  | 4, _ => exact part_91
-  | 5, _ => exact part_92
-  | 6, _ => exact part_93
-  | 7, _ => exact part_94
-  | 8, _ => exact part_183
-  | 9, _ => exact part_198
-  | 10, _ => exact part_205
-  | 11, _ => exact part_206
-  | 12, _ => exact part_260
-  | 13, _ => exact part_261
-  | 14, _ => exact part_262
-  | 15, _ => exact part_263
-  | 16, _ => exact part_264
-  | 17, _ => exact part_265
-  | 18, _ => exact part_266
-  | 19, _ => exact part_267
-  | 20, _ => exact part_268
-  | 21, _ => exact part_277
-  | 22, _ => exact part_284
-  | 23, _ => exact part_285
-  | 24, _ => exact part_286
-  | 25, _ => exact part_287
-  | 26, _ => exact part_339
-  | 27, _ => exact part_340
-  | 28, _ => exact part_347
-  | 29, _ => exact part_348
-  | 30, _ => exact part_349
-  | 31, _ => exact part_350
-  | 32, _ => exact part_351
-  | 33, _ => exact part_352
-  | 34, _ => exact part_353
-  | 35, _ => exact part_376
-  | 36, _ => exact part_383
-  | 37, _ => exact part_384
-  | 38, _ => exact part_385
-  | 39, _ => exact part_386
-  | 40, _ => exact part_387
-  | 41, _ => exact part_388
-  | 42, _ => exact part_389
-  | 43, _ => exact part_390
-  | 44, _ => exact part_391
-  | 45, _ => exact part_392
-  | 46, _ => exact part_393
-  | 47, _ => exact part_394
-  | 48, _ => exact part_401
-  | 49, _ => exact part_402
-  | 50, _ => exact part_403
-  | 51, _ => exact part_404
-  | 52, _ => exact part_405
-  | 53, _ => exact part_406
-  | 54, _ => exact part_407
-  | 55, _ => exact part_431
-  | 56, _ => exact part_447
-  | 57, _ => exact part_448
-  | 58, _ => exact part_449
-  | 59, _ => exact part_450
-  | 60, _ => exact part_451
-  | 61, _ => exact part_452
-  | 62, _ => exact part_453
-  | 63, _ => exact part_522
-  | 64, _ => exact part_523
-  | 65, _ => exact part_524
-  | 66, _ => exact part_525
-  | 67, _ => exact part_526
-  | 68, _ => exact part_535
-  | 69, _ => exact part_536
-  | 70, _ => exact part_543
-  | 71, _ => exact part_544
-  | 72, _ => exact part_545
-  | 73, _ => exact part_546
-  | 74, _ => exact part_547
-  | 75, _ => exact part_548
-  | 76, _ => exact part_549
-  | 77, _ => exact part_550
-  | 78, _ => exact part_551
-  | 79, _ => exact part_602
-  | 80, _ => exact part_603
-  | 81, _ => exact part_604
-  | 82, _ => exact part_605
-  | 83, _ => exact part_606
-  | 84, _ => exact part_615
-  | 85, _ => exact part_616
-  | 86, _ => exact part_617
-  | 87, _ => exact part_618
-  | 88, _ => exact part_619
-  | 89, _ => exact part_620
-  | 90, _ => exact part_627
-  | 91, _ => exact part_628
-  | 92, _ => exact part_635
-  | 93, _ => exact part_636
-  | 94, _ => exact part_637
-  | 95, _ => exact part_638
-  | 96, _ => exact part_645
-  | 97, _ => exact part_646
-  | 98, _ => exact part_647
-  | 99, _ => exact part_654
-  | 100, _ => exact part_655
-  | 101, _ => exact part_656
-  | 102, _ => exact part_657
-  | 103, _ => exact part_658
-  | 104, _ => exact part_659
-  | 105, _ => exact part_660
-  | 106, _ => exact part_661
-  | 107, _ => exact part_662
-  | 108, _ => exact part_663
-  | 109, _ => exact part_664
-  | 110, _ => exact part_665
-  | 111, _ => exact part_666
-  | 112, _ => exact part_667
-  | 113, _ => exact part_668
-  | 114, _ => exact part_669
-  | 115, _ => exact part_670
-  | 116, _ => exact part_671
+  | 0, _ => exact part_14
+  | 1, _ => exact part_15
+  | 2, _ => exact part_16
+  | 3, _ => exact part_17
+  | 4, _ => exact part_18
+  | 5, _ => exact part_19
+  | 6, _ => exact part_20
+  | 7, _ => exact part_21
+  | 8, _ => exact part_22
+  | 9, _ => exact part_23
+  | 10, _ => exact part_24
+  | 11, _ => exact part_25
+  | 12, _ => exact part_34
+  | 13, _ => exact part_35
+  | 14, _ => exact part_36
+  | 15, _ => exact part_37
+  | 16, _ => exact part_38
+  | 17, _ => exact part_39
+  | 18, _ => exact part_40
+  | 19, _ => exact part_41
+  | 20, _ => exact part_42
+  | 21, _ => exact part_43
+  | 22, _ => exact part_44
+  | 23, _ => exact part_45
+  | 24, _ => exact part_46
+  | 25, _ => exact part_47
+  | 26, _ => exact part_48
+  | 27, _ => exact part_49
+  | 28, _ => exact part_50
+  | 29, _ => exact part_51
+  | 30, _ => exact part_52
+  | 31, _ => exact part_53
+  | 32, _ => exact part_54
+  | 33, _ => exact part_55
+  | 34, _ => exact part_56
+  | 35, _ => exact part_57
+  | 36, _ => exact part_58
+  | 37, _ => exact part_59
+  | 38, _ => exact part_60
+  | 39, _ => exact part_61
+  | 40, _ => exact part_62
+  | 41, _ => exact part_63
+  | 42, _ => exact part_64
+  | 43, _ => exact part_65
+  | 44, _ => exact part_66
+  | 45, _ => exact part_67
+  | 46, _ => exact part_68
+  | 47, _ => exact part_69
+  | 48, _ => exact part_70
+  | 49, _ => exact part_71
+  | 50, _ => exact part_72
+  | 51, _ => exact part_73
+  | 52, _ => exact part_74
+  | 53, _ => exact part_75
+  | 54, _ => exact part_76
+  | 55, _ => exact part_77
+  | 56, _ => exact part_78
+  | 57, _ => exact part_79
+  | 58, _ => exact part_80
+  | 59, _ => exact part_81
+  | 60, _ => exact part_82
+  | 61, _ => exact part_83
+  | 62, _ => exact part_84
+  | 63, _ => exact part_99
+  | 64, _ => exact part_100
+  | 65, _ => exact part_101
+  | 66, _ => exact part_102
+  | 67, _ => exact part_103
+  | 68, _ => exact part_104
+  | 69, _ => exact part_105
+  | 70, _ => exact part_106
+  | 71, _ => exact part_107
+  | 72, _ => exact part_108
+  | 73, _ => exact part_109
+  | 74, _ => exact part_110
+  | 75, _ => exact part_111
+  | 76, _ => exact part_112
+  | 77, _ => exact part_113
+  | 78, _ => exact part_114
+  | 79, _ => exact part_115
+  | 80, _ => exact part_116
+  | 81, _ => exact part_117
+  | 82, _ => exact part_118
+  | 83, _ => exact part_119
+  | 84, _ => exact part_120
+  | 85, _ => exact part_121
+  | 86, _ => exact part_122
+  | 87, _ => exact part_123
+  | 88, _ => exact part_124
+  | 89, _ => exact part_125
+  | 90, _ => exact part_126
+  | 91, _ => exact part_127
+  | 92, _ => exact part_128
+  | 93, _ => exact part_129
+  | 94, _ => exact part_130
+  | 95, _ => exact part_131
+  | 96, _ => exact part_132
+  | 97, _ => exact part_133
+  | 98, _ => exact part_134
+  | 99, _ => exact part_135
+  | 100, _ => exact part_136
+  | 101, _ => exact part_137
+  | 102, _ => exact part_138
+  | 103, _ => exact part_139
+  | 104, _ => exact part_140
+  | 105, _ => exact part_141
+  | 106, _ => exact part_142
+  | 107, _ => exact part_143
+  | 108, _ => exact part_144
+  | 109, _ => exact part_145
+  | 110, _ => exact part_146
+  | 111, _ => exact part_147
+  | 112, _ => exact part_148
+  | 113, _ => exact part_149
+  | 114, _ => exact part_150
+  | 115, _ => exact part_151
+  | 116, _ => exact part_152
   | j + 117, h => exact absurd h (by omega)
-lemma part_72 : (((ROOTS).drop (4 * 1)).take 1).all (fun l => !nopt 9 l) = true := expand_refute 7 (((ROOTS).drop (4 * 1)).take 1) part_72_open part_73
+lemma part_12 : (((ROOTS).drop (4 * 1)).take 1).all (fun l => !nopt 9 l) = true := expand_refute 7 (((ROOTS).drop (4 * 1)).take 1) part_12_open part_13
 lemma roots_ok : (ROOTS).all (fun l => !nopt 9 l) = true := by
   refine all_of_chunks (ROOTS) _ 1 5 (by omega) (fun i hi => ?_) roots_ok_len
   match i, hi with
   | 0, _ => exact part_1
-  | 1, _ => exact part_69
-  | 2, _ => exact part_70
-  | 3, _ => exact part_71
-  | 4, _ => exact part_72
+  | 1, _ => exact part_9
+  | 2, _ => exact part_10
+  | 3, _ => exact part_11
+  | 4, _ => exact part_12
   | j + 5, h => exact absurd h (by omega)
 lemma roots_no_live : ∀ l ∈ ROOTS, l.Nodup → ¬ live bopP uopP M60 9 l.toFinset := by
   intro l hl hnd hlive; have h1 := nopt_complete 9 l hnd hlive
@@ -5166,23 +3757,23 @@ end PEqualNP.Outside.V_meta_124607__k13.RootISSS
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootISSI
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
-def x (i : Fin 22) (j : Fin 8) : Bool := (![16, 17, 18, 20, 24, 32, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72, 128, 128, 129, 130, 132, 136] : Fin 22 → Nat) i |>.testBit j.val
-def y (i : Fin 22) : Bool := (1241292 : Nat).testBit i.val
+def x (i : Fin 21) (j : Fin 8) : Bool := (![16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72, 128, 128, 129, 130, 132, 136] : Fin 21 → Nat) i |>.testBit j.val
+def y (i : Fin 21) : Bool := (620930 : Nat).testBit i.val
 theorem impossible (f : (Fin 8 → Bool) → Bool) (sz : HasCircuitSize 8 f 10) (fits : ∀ i, f (x i) = y i) : False := by
-  have eqv : x 5 = x 6 := by decide +kernel
-  have h := (fits 5).symm.trans ((congrArg f eqv).trans (fits 6))
-  exact (by decide : y 5 ≠ y 6) h
+  have eqv : x 15 = x 16 := by decide +kernel
+  have h := (fits 15).symm.trans ((congrArg f eqv).trans (fits 16))
+  exact (by decide : y 15 ≠ y 16) h
 end PEqualNP.Outside.V_meta_124607__k13.RootISSI
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootISS
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 24) (j : Fin 9) : Bool := (![32, 33, 34, 36, 40, 48, 64, 65, 66, 68, 72, 80, 128, 129, 130, 132, 136, 144, 256, 257, 258, 260, 264, 272] : Fin 24 → Nat) i |>.testBit j.val
-def y (i : Fin 24) : Bool := (4964760 : Nat).testBit i.val
+def y (i : Fin 24) : Bool := (4965892 : Nat).testBit i.val
 def perm : Fin 9 → Fin 9 := ![8, 0, 1, 2, 3, 4, 5, 6, 7]
 def ss : Fin 20 → Fin 24 := ![0, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 20, 21, 22, 23]
 theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootISSS.x i) false ∘ perm = x (ss i) := by decide +kernel
 theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootISSS.y i := by decide +kernel
-def ii : Fin 22 → Fin 24 := ![0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+def ii : Fin 21 → Fin 24 := ![0, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
 theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootISSI.x i) (x (ii i) 0) ∘ perm = x (ii i) := by decide +kernel
 theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootISSI.y i := by decide +kernel
 theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 10) (fits : ∀ i, f (x i) = y i) : False := by
@@ -5193,7 +3784,7 @@ theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 10) 
     rw [sseq, fits, ssy]
   by_cases dep : ∃ v : Fin 9 → Bool, F (Function.update v (Fin.last 8) (!v (Fin.last 8))) ≠ F v
   · have nc : ∃ a z : Fin 8 → Bool, F (Fin.snoc a false) ≠ F (Fin.snoc z false) := by
-      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootISSS.x 2, PEqualNP.Outside.V_meta_124607__k13.RootISSS.x 0, ?_⟩
+      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootISSS.x 1, PEqualNP.Outside.V_meta_124607__k13.RootISSS.x 0, ?_⟩
       rw [hh, hh]
       decide
     obtain ⟨t, ht, C, hb, hs, eqC⟩ := Wires.gate_elim_one 8 F false 10 dep nc sizeF
@@ -5211,25 +3802,25 @@ theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 10) 
     rw [iieq, fits, iiy]
 end PEqualNP.Outside.V_meta_124607__k13.RootISS
 
-namespace PEqualNP.Outside.V_meta_124607__k13.RootISIS
+namespace PEqualNP.Outside.V_meta_124607__k13.RootISISS
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
-def x (i : Fin 25) (j : Fin 8) : Bool := (![0, 1, 2, 4, 8, 16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72, 128, 129, 130, 132, 136] : Fin 25 → Nat) i |>.testBit j.val
-def y (i : Fin 25) : Bool := (19798786 : Nat).testBit i.val
+def x (i : Fin 20) (j : Fin 7) : Bool := (![0, 1, 2, 4, 8, 16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72] : Fin 20 → Nat) i |>.testBit j.val
+def y (i : Fin 20) : Bool := (619270 : Nat).testBit i.val
 open PEqualNP.Outside.V_meta_124607__k13.Engine
-def rows2P : List (Fin 25) := [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,0,2,3,4,5,6,7,10,13,14,15,16,20,22,23,0,2,3,4,5,6,7,10,13,14,15,16,20,22,23,0,2,3,4,5,6,7,10,13,14,15,16,20,22,23,0,2,3,4,5,6,7,10,13,14,15,16,20,22,23,0,2,3,4,5,6,7,10,13,14,15,16,20,22,23,0,2,3,4,5,6,7,10,13,14,15,16,20,22,23,0,2,3,4,5,6,7,10,13,14,15,16,20,22,23,0,2,3,4,5,6,7,10,13,14,15,16,20,22,23,0,2,3,4,5,6,7,10,13,14,15,16,20,22,23,0,2,3,4,5,6,7,10,13,14,15,16,20,22,23]
-def oneRow (i : Fin 25) := List.ofFn (x i)
+def rows2P : List (Fin 20) := [1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,8,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,9,12,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,14,14,14,16,16,16,16,16,16,16,16,16,16,16,19,19,19,19,19,19,19,19,19,19,19,19,0,3,4,5,6,7,10,11,15,17,18,0,3,4,5,6,7,10,11,15,17,18,0,3,4,5,6,7,10,11,15,17,18,0,3,4,5,6,7,10,11,15,17,18,0,3,4,5,6,7,10,11,15,17,18,0,3,4,5,6,7,10,11,15,17,18,0,3,4,5,6,7,10,11,15,17,18,0,3,4,5,6,7,10,11,15,17,18,0,3,4,5,6,7,10,11,15,17,18,18]
+def oneRow (i : Fin 20) := List.ofFn (x i)
 def X2P := rows2P.map oneRow
-def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x104020804100820 60) 0x104020804100820) 60) 0x104020800007fff) 60) 0x0) 60) 0xfffe00000007fff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x408481090212042 60) 0x408481090212042) 60) 0x408481080000000) 60) 0x3fffffff) 60) 0x0),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x820904120824104 60) 0x820904120824104) 60) 0x820904100000000) 60) 0x1fffc0000000) 60) 0x3fff8000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x41008201040208 60) 0x41008201040208) 60) 0x4100823fff8000) 60) 0xfffe00000000000) 60) 0x1fffc0000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xe001c00380070 60) 0xe001c00380070) 60) 0xe001c00000000) 60) 0x0) 60) 0x1fffffff8000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x7000e001c00380 60) 0x7000e001c00380) 60) 0x7000e000000000) 60) 0x7fff) 60) 0xfffe00000000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x180030006000c00 60) 0x180030006000c00) 60) 0x180030000000000) 60) 0xfffffffffff8000) 60) 0x0),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xe001c0038007000 60) 0xe001c0038007000) 60) 0xe001c003fffffff) 60) 0x0) 60) 0x0)]
+def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x9012 60) 0x24048090120240) 60) 0x48090000ffe0000) 60) 0x7ff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x22044 60) 0x88110220440881) 60) 0x102200000000000) 60) 0x7ff000003ff800),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xc0280 60) 0x500a0140280500a) 60) 0x1402000000003f) 60) 0xf800001ffc00000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x400 60) 0x801002004008010) 60) 0x2004fff001ffc0) 60) 0xffe00000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x3807 60) 0xe01c0380700e0) 60) 0x1c0380000000000) 60) 0xfffffc00000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xc018 60) 0x300600c0180300) 60) 0x600c0000001ffff) 60) 0xffff00000000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xf00e0 60) 0x1c0380700e01c03) 60) 0x80700fffffe0000) 60) 0x0)]
 def okRoot (l : List ℕ) : Bool :=
-  !l.isEmpty && Nat.ble l.length (10 + 1) &&
-    Nat.beq (ncuts (NT && !Nat.beq l.length (10 + 1)) l) M60 &&
-    (if NT && Nat.beq l.length 10 then disjPair l else true)
+  !l.isEmpty && Nat.ble l.length (9 + 1) &&
+    Nat.beq (ncuts (NT && !Nat.beq l.length (9 + 1)) l) M60 &&
+    (if NT && Nat.beq l.length 9 then disjPair l else true)
 def ROOTS : List (List ℕ) := INP2P.sublists.filter okRoot
 
 lemma hX2P_len : X2P.length = 2 * P := by decide +kernel
-lemma hX2P_wlen : ∀ w ∈ X2P, w.length = 8 := by decide +kernel
+lemma hX2P_wlen : ∀ w ∈ X2P, w.length = 7 := by decide +kernel
 lemma hINP2P_nd : INP2P.Nodup := by decide +kernel
-lemma hINP2P_cov : (List.range 8).all (fun i =>
+lemma hINP2P_cov : (List.range 7).all (fun i =>
     let x := beh X2P i
     Nat.beq x 0 || Nat.beq x M2 || INP2P.contains x) = true := by decide +kernel
 lemma hGOAL_eq : enc (rows2P.map y) = M60 := by decide +kernel
@@ -5237,34 +3828,15 @@ lemma hGOAL_eq : enc (rows2P.map y) = M60 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma roots_ok_open : (ROOTS).all (fun ws => !(ws == [M60])) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_1_len : (expand 9 (ROOTS)).length ≤ 4 * 16 := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_2 : (((expand 9 (ROOTS)).drop (0 * 16)).take 16).all (fun l => !nopt 9 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_3 : (((expand 9 (ROOTS)).drop (1 * 16)).take 16).all (fun l => !nopt 9 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_4 : (((expand 9 (ROOTS)).drop (2 * 16)).take 16).all (fun l => !nopt 9 l) = true := by decide +kernel
-set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma part_5 : (((expand 9 (ROOTS)).drop (3 * 16)).take 16).all (fun l => !nopt 9 l) = true := by decide +kernel
-lemma part_1 : (expand 9 (ROOTS)).all (fun l => !nopt 9 l) = true := by
-  refine all_of_chunks (expand 9 (ROOTS)) _ 16 4 (by omega) (fun i hi => ?_) part_1_len
-  match i, hi with
-  | 0, _ => exact part_2
-  | 1, _ => exact part_3
-  | 2, _ => exact part_4
-  | 3, _ => exact part_5
-  | j + 4, h => exact absurd h (by omega)
-lemma roots_ok : (ROOTS).all (fun l => !nopt 10 l) = true := expand_refute 8 (ROOTS) roots_ok_open part_1
-lemma roots_no_live : ∀ l ∈ ROOTS, l.Nodup → ¬ live bopP uopP M60 10 l.toFinset := by
-  intro l hl hnd hlive; have h1 := nopt_complete 10 l hnd hlive
+lemma roots_ok : (ROOTS).all (fun l => !nopt 9 l) = true := by decide +kernel
+lemma roots_no_live : ∀ l ∈ ROOTS, l.Nodup → ¬ live bopP uopP M60 9 l.toFinset := by
+  intro l hl hnd hlive; have h1 := nopt_complete 9 l hnd hlive
   have h2 := List.all_eq_true.mp roots_ok l hl; rw [h1] at h2; exact Bool.noConfusion h2
 
-theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.size ≤ 10)
+theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.size ≤ 9)
     (hrep : ∀ i, C.eval (List.ofFn (x i)) = y i) : False := by
   have hinv : ∀ i, inAvail INP2P.toFinset (beh X2P i) := by
-    intro i; by_cases h : i < 8
+    intro i; by_cases h : i < 7
     · have hm := List.all_eq_true.mp hINP2P_cov i (List.mem_range.mpr h)
       simp only [Bool.or_eq_true, Nat.beq_eq, List.contains_iff_mem] at hm
       rcases hm with (h0 | h1) | hmem
@@ -5276,7 +3848,7 @@ theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.si
     rw [← hGOAL_eq, beh, stepAll_eq, List.map_map]
     congr 1; unfold X2P; rw [List.map_map]
     apply List.map_congr_left; intro p _; exact hrep p
-  have hb := build_mono (to_buildP C.gates hF 8 X2P INP2P.toFinset hX2P_wlen hX2P_len hinv C.output hfin) hs
+  have hb := build_mono (to_buildP C.gates hF 7 X2P INP2P.toFinset hX2P_wlen hX2P_len hinv C.output hfin) hs
   obtain ⟨S, hS, hlive⟩ := compress hb
   let l := INP2P.filter (fun x => decide (x ∈ S))
   have hl_sub : l ∈ INP2P.sublists := List.mem_sublists.mpr List.filter_sublist
@@ -5284,8 +3856,8 @@ theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.si
   have hl_fs : l.toFinset = S := by
     ext x; simp only [l, List.mem_toFinset, List.mem_filter, decide_eq_true_eq]
     exact ⟨fun h => h.2, fun h => ⟨List.mem_toFinset.mp (hS h), h⟩⟩
-  have hlive' : live bopP uopP M60 10 l.toFinset := hl_fs ▸ hlive
-  have hcard : l.length ≤ 10 + 1 := by rw [← List.toFinset_card_of_nodup hl_nd]; exact live_card hlive'
+  have hlive' : live bopP uopP M60 9 l.toFinset := hl_fs ▸ hlive
+  have hcard : l.length ≤ 9 + 1 := by rw [← List.toFinset_card_of_nodup hl_nd]; exact live_card hlive'
   have hne : l.isEmpty = false := by
     cases hl : l
     · exfalso
@@ -5298,7 +3870,7 @@ theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.si
     refine ⟨⟨hcard, ?_⟩, ?_⟩
     · cases hnt : NT
       · simp only [Bool.false_and]; exact ncuts0_of_live hl_nd hlive' (Or.inl hnt)
-      · cases hlen : Nat.beq l.length (10 + 1)
+      · cases hlen : Nat.beq l.length (9 + 1)
         · simp only [Bool.not_false, Bool.and_self]; exact ncuts1_of_live hlive'
         · simp only [Bool.not_true, Bool.and_false]; exact ncuts0_of_live hl_nd hlive' (Or.inr (Nat.beq_eq.mp hlen))
     · split_ifs with h
@@ -5307,16 +3879,63 @@ theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.si
   have hl_root : l ∈ ROOTS := List.mem_filter.mpr ⟨hl_sub, hok⟩
   exact roots_no_live l hl_root hl_nd hlive'
 
-theorem impossible (f : (Fin 8 → Bool) → Bool) (sz : HasCircuitSize 8 f 10) (fits : ∀ i, f (x i) = y i) : False := by
+theorem impossible (f : (Fin 7 → Bool) → Bool) (sz : HasCircuitSize 7 f 9) (fits : ∀ i, f (x i) = y i) : False := by
   obtain ⟨C, basis, hs, hv⟩ := sz
   apply refute_core C (fun g hg => ⟨(basis g hg).1, (basis g hg).2, by simp [NT]⟩) hs
   exact fun i => (hv (x i)).trans (fits i)
+end PEqualNP.Outside.V_meta_124607__k13.RootISISS
+
+namespace PEqualNP.Outside.V_meta_124607__k13.RootISISI
+open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
+def x (i : Fin 21) (j : Fin 7) : Bool := (![0, 1, 1, 2, 4, 8, 16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72] : Fin 21 → Nat) i |>.testBit j.val
+def y (i : Fin 21) : Bool := (1238540 : Nat).testBit i.val
+theorem impossible (f : (Fin 7 → Bool) → Bool) (sz : HasCircuitSize 7 f 10) (fits : ∀ i, f (x i) = y i) : False := by
+  have eqv : x 1 = x 2 := by decide +kernel
+  have h := (fits 1).symm.trans ((congrArg f eqv).trans (fits 2))
+  exact (by decide : y 1 ≠ y 2) h
+end PEqualNP.Outside.V_meta_124607__k13.RootISISI
+
+namespace PEqualNP.Outside.V_meta_124607__k13.RootISIS
+open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
+def x (i : Fin 25) (j : Fin 8) : Bool := (![0, 1, 2, 4, 8, 16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72, 128, 129, 130, 132, 136] : Fin 25 → Nat) i |>.testBit j.val
+def y (i : Fin 25) : Bool := (19816582 : Nat).testBit i.val
+def perm : Fin 8 → Fin 8 := ![0, 1, 2, 3, 7, 4, 5, 6]
+def ss : Fin 20 → Fin 25 := ![0, 1, 2, 3, 4, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootISISS.x i) false ∘ perm = x (ss i) := by decide +kernel
+theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootISISS.y i := by decide +kernel
+def ii : Fin 21 → Fin 25 := ![0, 6, 1, 2, 3, 4, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootISISI.x i) (x (ii i) 4) ∘ perm = x (ii i) := by decide +kernel
+theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootISISI.y i := by decide +kernel
+theorem impossible (f : (Fin 8 → Bool) → Bool) (sz : HasCircuitSize 8 f 10) (fits : ∀ i, f (x i) = y i) : False := by
+  let F : (Fin 8 → Bool) → Bool := fun v => f (v ∘ perm)
+  have sizeF : HasCircuitSize 8 F 10 := Wires.relabel_size perm f 10 sz
+  have hh (i) : F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootISISS.x i) false) = PEqualNP.Outside.V_meta_124607__k13.RootISISS.y i := by
+    change f _ = _
+    rw [sseq, fits, ssy]
+  by_cases dep : ∃ v : Fin 8 → Bool, F (Function.update v (Fin.last 7) (!v (Fin.last 7))) ≠ F v
+  · have nc : ∃ a z : Fin 7 → Bool, F (Fin.snoc a false) ≠ F (Fin.snoc z false) := by
+      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootISISS.x 1, PEqualNP.Outside.V_meta_124607__k13.RootISISS.x 0, ?_⟩
+      rw [hh, hh]
+      decide
+    obtain ⟨t, ht, C, hb, hs, eqC⟩ := Wires.gate_elim_one 7 F false 10 dep nc sizeF
+    exact PEqualNP.Outside.V_meta_124607__k13.RootISISS.impossible _ ⟨C, hb, by omega, eqC⟩ hh
+  · let pick : Fin 8 → Fin 7 := Fin.snoc id (0 : Fin 7)
+    have sz' := Wires.relabel_size pick F 10 sizeF
+    apply PEqualNP.Outside.V_meta_124607__k13.RootISISI.impossible (fun v => F (v ∘ pick)) sz'
+    intro i
+    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootISISI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootISISI.x i) (x (ii i) 4)) := by
+      apply ignoreLast dep
+      intro j
+      simp [pick, Function.comp_def]
+    rw [same]
+    change f _ = _
+    rw [iieq, fits, iiy]
 end PEqualNP.Outside.V_meta_124607__k13.RootISIS
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootISII
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 26) (j : Fin 8) : Bool := (![0, 1, 2, 4, 8, 16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 64, 65, 66, 68, 72, 128, 129, 130, 132, 136] : Fin 26 → Nat) i |>.testBit j.val
-def y (i : Fin 26) : Bool := (39656194 : Nat).testBit i.val
+def y (i : Fin 26) : Bool := (39673990 : Nat).testBit i.val
 theorem impossible (f : (Fin 8 → Bool) → Bool) (sz : HasCircuitSize 8 f 11) (fits : ∀ i, f (x i) = y i) : False := by
   have eqv : x 15 = x 16 := by decide +kernel
   have h := (fits 15).symm.trans ((congrArg f eqv).trans (fits 16))
@@ -5326,7 +3945,7 @@ end PEqualNP.Outside.V_meta_124607__k13.RootISII
 namespace PEqualNP.Outside.V_meta_124607__k13.RootISI
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 30) (j : Fin 9) : Bool := (![0, 1, 2, 4, 8, 16, 32, 33, 34, 36, 40, 48, 64, 65, 66, 68, 72, 80, 128, 129, 130, 132, 136, 144, 256, 257, 258, 260, 264, 272] : Fin 30 → Nat) i |>.testBit j.val
-def y (i : Fin 30) : Bool := (317744642 : Nat).testBit i.val
+def y (i : Fin 30) : Bool := (317817094 : Nat).testBit i.val
 def perm : Fin 9 → Fin 9 := ![0, 1, 2, 3, 8, 4, 5, 6, 7]
 def ss : Fin 25 → Fin 30 := ![0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28]
 theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootISIS.x i) false ∘ perm = x (ss i) := by decide +kernel
@@ -5363,13 +3982,13 @@ end PEqualNP.Outside.V_meta_124607__k13.RootISI
 namespace PEqualNP.Outside.V_meta_124607__k13.RootIS
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 30) (j : Fin 10) : Bool := (![32, 33, 34, 36, 40, 48, 64, 65, 66, 68, 72, 80, 128, 129, 130, 132, 136, 144, 256, 257, 258, 260, 264, 272, 512, 513, 514, 516, 520, 528] : Fin 30 → Nat) i |>.testBit j.val
-def y (i : Fin 30) : Bool := (317743256 : Nat).testBit i.val
-def perm : Fin 10 → Fin 10 := ![0, 1, 2, 3, 4, 5, 9, 6, 7, 8]
-def ss : Fin 24 → Fin 30 := ![0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+def y (i : Fin 30) : Bool := (317744644 : Nat).testBit i.val
+def perm : Fin 10 → Fin 10 := ![0, 1, 2, 3, 4, 5, 6, 9, 7, 8]
+def ss : Fin 24 → Fin 30 := ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
 theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootISS.x i) false ∘ perm = x (ss i) := by decide +kernel
 theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootISS.y i := by decide +kernel
-def ii : Fin 30 → Fin 30 := ![6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
-theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootISI.x i) (x (ii i) 6) ∘ perm = x (ii i) := by decide +kernel
+def ii : Fin 30 → Fin 30 := ![12, 13, 14, 15, 16, 17, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootISI.x i) (x (ii i) 7) ∘ perm = x (ii i) := by decide +kernel
 theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootISI.y i := by decide +kernel
 theorem impossible (f : (Fin 10 → Bool) → Bool) (sz : HasCircuitSize 10 f 11) (fits : ∀ i, f (x i) = y i) : False := by
   let F : (Fin 10 → Bool) → Bool := fun v => f (v ∘ perm)
@@ -5379,7 +3998,7 @@ theorem impossible (f : (Fin 10 → Bool) → Bool) (sz : HasCircuitSize 10 f 11
     rw [sseq, fits, ssy]
   by_cases dep : ∃ v : Fin 10 → Bool, F (Function.update v (Fin.last 9) (!v (Fin.last 9))) ≠ F v
   · have nc : ∃ a z : Fin 9 → Bool, F (Fin.snoc a false) ≠ F (Fin.snoc z false) := by
-      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootISS.x 3, PEqualNP.Outside.V_meta_124607__k13.RootISS.x 0, ?_⟩
+      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootISS.x 2, PEqualNP.Outside.V_meta_124607__k13.RootISS.x 0, ?_⟩
       rw [hh, hh]
       decide
     obtain ⟨t, ht, C, hb, hs, eqC⟩ := Wires.gate_elim_one 9 F false 11 dep nc sizeF
@@ -5388,7 +4007,7 @@ theorem impossible (f : (Fin 10 → Bool) → Bool) (sz : HasCircuitSize 10 f 11
     have sz' := Wires.relabel_size pick F 11 sizeF
     apply PEqualNP.Outside.V_meta_124607__k13.RootISI.impossible (fun v => F (v ∘ pick)) sz'
     intro i
-    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootISI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootISI.x i) (x (ii i) 6)) := by
+    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootISI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootISI.x i) (x (ii i) 7)) := by
       apply ignoreLast dep
       intro j
       simp [pick, Function.comp_def]
@@ -5397,25 +4016,25 @@ theorem impossible (f : (Fin 10 → Bool) → Bool) (sz : HasCircuitSize 10 f 11
     rw [iieq, fits, iiy]
 end PEqualNP.Outside.V_meta_124607__k13.RootIS
 
-namespace PEqualNP.Outside.V_meta_124607__k13.RootIISS
+namespace PEqualNP.Outside.V_meta_124607__k13.RootIISSS
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
-def x (i : Fin 24) (j : Fin 8) : Bool := (![0, 1, 2, 4, 8, 9, 10, 12, 16, 17, 18, 20, 32, 33, 34, 36, 64, 65, 66, 68, 128, 129, 130, 132] : Fin 24 → Nat) i |>.testBit j.val
-def y (i : Fin 24) : Bool := (11297412 : Nat).testBit i.val
+def x (i : Fin 20) (j : Fin 7) : Bool := (![0, 1, 2, 4, 8, 9, 10, 12, 16, 17, 18, 20, 32, 33, 34, 36, 64, 65, 66, 68] : Fin 20 → Nat) i |>.testBit j.val
+def y (i : Fin 20) : Bool := (706626 : Nat).testBit i.val
 open PEqualNP.Outside.V_meta_124607__k13.Engine
-def rows2P : List (Fin 24) := [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,13,13,13,13,13,13,13,13,13,13,13,13,13,13,13,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,21,21,21,21,21,21,21,21,21,21,21,21,21,21,21,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,0,1,3,4,5,6,8,10,11,12,15,16,17,20,22,0,1,3,4,5,6,8,10,11,12,15,16,17,20,22,0,1,3,4,5,6,8,10,11,12,15,16,17,20,22,0,1,3,4,5,6,8,10,11,12,15,16,17,20,22,0,1,3,4,5,6,8,10,11,12,15,16,17,20,22,0,1,3,4,5,6,8,10,11,12,15,16,17,20,22,0,1,3,4,5,6,8,10,11,12,15,16,17,20,22,0,1,3,4,5,6,8,10,11,12,15,16,17,20,22,0,1,3,4,5,6,8,10,11,12,15,16,17,20,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22,22]
-def oneRow (i : Fin 24) := List.ofFn (x i)
+def rows2P : List (Fin 20) := [1,1,1,1,1,1,1,1,1,1,1,1,1,6,6,6,6,6,6,6,6,6,6,6,6,6,11,11,11,11,11,11,11,11,11,11,11,11,11,14,14,14,14,14,14,14,14,14,14,14,14,14,15,15,15,15,15,15,15,15,15,15,15,15,15,17,17,17,17,17,17,17,17,17,17,17,17,17,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,19,0,2,3,4,5,7,8,9,10,12,13,16,18,0,2,3,4,5,7,8,9,10,12,13,16,18,0,2,3,4,5,7,8,9,10,12,13,16,18,0,2,3,4,5,7,8,9,10,12,13,16,18,0,2,3,4,5,7,8,9,10,12,13,16,18,0,2,3,4,5,7,8,9,10,12,13,16,18,0,2,3,4,5,7,8,9,10,12,13,16,18,18,18,18,18,18,18,18,18,18]
+def oneRow (i : Fin 20) := List.ofFn (x i)
 def X2P := rows2P.map oneRow
-def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x40488091012 60) 0x202440488091012) 60) 0x202440480000000) 60) 0xfffe00000000000) 60) 0xfffffffc0000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xffff028205040a0 60) 0x8141028205040a0) 60) 0x814102800000000) 60) 0x3fffffff) 60) 0x7fff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x14102820504 60) 0xa0814102820504) 60) 0xa081413fffffff) 60) 0x1fffc0000000) 60) 0x3fff8000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xe001c0038 60) 0x7000e001c0038) 60) 0x7000e00000000) 60) 0x0) 60) 0x3fff8000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x7000e001c0 60) 0x38007000e001c0) 60) 0x38007000000000) 60) 0x0) 60) 0x1fffc0000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x18003000600 60) 0xc0018003000600) 60) 0xc0018000000000) 60) 0x7fff) 60) 0xfffe00000000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x6000c001800 60) 0x30006000c001800) 60) 0x300060000000000) 60) 0x1fffffff8000) 60) 0x0),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xffff80030006000 60) 0xc00180030006000) 60) 0xc0018003fffffff) 60) 0xfffe00000000000) 60) 0x0)]
+def INP2P : List ℕ := [(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x124 60) 0x92049024812409) 60) 0x20490000003ffe0) 60) 0x1fff),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xffc40 60) 0xa205102881440a2) 60) 0x51020000000000) 60) 0xfff8003ffe000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x9 60) 0x4802401200900) 60) 0x48024fffffc001f) 60) 0xff0007ffc000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xe 60) 0x7003801c00e00) 60) 0x700380000000000) 60) 0x3ffe000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x70 60) 0x3801c00e007003) 60) 0x801c00000000000) 60) 0x7ffc000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0x180 60) 0xc006003001800c) 60) 0x600000000001f) 60) 0xfffff8000000000),(Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft 0xffe00 60) 0x3001800c0060030) 60) 0x1800ffffffffe0) 60) 0x0)]
 def okRoot (l : List ℕ) : Bool :=
-  !l.isEmpty && Nat.ble l.length (10 + 1) &&
-    Nat.beq (ncuts (NT && !Nat.beq l.length (10 + 1)) l) M60 &&
-    (if NT && Nat.beq l.length 10 then disjPair l else true)
+  !l.isEmpty && Nat.ble l.length (9 + 1) &&
+    Nat.beq (ncuts (NT && !Nat.beq l.length (9 + 1)) l) M60 &&
+    (if NT && Nat.beq l.length 9 then disjPair l else true)
 def ROOTS : List (List ℕ) := INP2P.sublists.filter okRoot
 
 lemma hX2P_len : X2P.length = 2 * P := by decide +kernel
-lemma hX2P_wlen : ∀ w ∈ X2P, w.length = 8 := by decide +kernel
+lemma hX2P_wlen : ∀ w ∈ X2P, w.length = 7 := by decide +kernel
 lemma hINP2P_nd : INP2P.Nodup := by decide +kernel
-lemma hINP2P_cov : (List.range 8).all (fun i =>
+lemma hINP2P_cov : (List.range 7).all (fun i =>
     let x := beh X2P i
     Nat.beq x 0 || Nat.beq x M2 || INP2P.contains x) = true := by decide +kernel
 lemma hGOAL_eq : enc (rows2P.map y) = M60 := by decide +kernel
@@ -5423,15 +4042,15 @@ lemma hGOAL_eq : enc (rows2P.map y) = M60 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in
-lemma roots_ok : (ROOTS).all (fun l => !nopt 10 l) = true := by decide +kernel
-lemma roots_no_live : ∀ l ∈ ROOTS, l.Nodup → ¬ live bopP uopP M60 10 l.toFinset := by
-  intro l hl hnd hlive; have h1 := nopt_complete 10 l hnd hlive
+lemma roots_ok : (ROOTS).all (fun l => !nopt 9 l) = true := by decide +kernel
+lemma roots_no_live : ∀ l ∈ ROOTS, l.Nodup → ¬ live bopP uopP M60 9 l.toFinset := by
+  intro l hl hnd hlive; have h1 := nopt_complete 9 l hnd hlive
   have h2 := List.all_eq_true.mp roots_ok l hl; rw [h1] at h2; exact Bool.noConfusion h2
 
-theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.size ≤ 10)
+theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.size ≤ 9)
     (hrep : ∀ i, C.eval (List.ofFn (x i)) = y i) : False := by
   have hinv : ∀ i, inAvail INP2P.toFinset (beh X2P i) := by
-    intro i; by_cases h : i < 8
+    intro i; by_cases h : i < 7
     · have hm := List.all_eq_true.mp hINP2P_cov i (List.mem_range.mpr h)
       simp only [Bool.or_eq_true, Nat.beq_eq, List.contains_iff_mem] at hm
       rcases hm with (h0 | h1) | hmem
@@ -5443,7 +4062,7 @@ theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.si
     rw [← hGOAL_eq, beh, stepAll_eq, List.map_map]
     congr 1; unfold X2P; rw [List.map_map]
     apply List.map_congr_left; intro p _; exact hrep p
-  have hb := build_mono (to_buildP C.gates hF 8 X2P INP2P.toFinset hX2P_wlen hX2P_len hinv C.output hfin) hs
+  have hb := build_mono (to_buildP C.gates hF 7 X2P INP2P.toFinset hX2P_wlen hX2P_len hinv C.output hfin) hs
   obtain ⟨S, hS, hlive⟩ := compress hb
   let l := INP2P.filter (fun x => decide (x ∈ S))
   have hl_sub : l ∈ INP2P.sublists := List.mem_sublists.mpr List.filter_sublist
@@ -5451,8 +4070,8 @@ theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.si
   have hl_fs : l.toFinset = S := by
     ext x; simp only [l, List.mem_toFinset, List.mem_filter, decide_eq_true_eq]
     exact ⟨fun h => h.2, fun h => ⟨List.mem_toFinset.mp (hS h), h⟩⟩
-  have hlive' : live bopP uopP M60 10 l.toFinset := hl_fs ▸ hlive
-  have hcard : l.length ≤ 10 + 1 := by rw [← List.toFinset_card_of_nodup hl_nd]; exact live_card hlive'
+  have hlive' : live bopP uopP M60 9 l.toFinset := hl_fs ▸ hlive
+  have hcard : l.length ≤ 9 + 1 := by rw [← List.toFinset_card_of_nodup hl_nd]; exact live_card hlive'
   have hne : l.isEmpty = false := by
     cases hl : l
     · exfalso
@@ -5465,7 +4084,7 @@ theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.si
     refine ⟨⟨hcard, ?_⟩, ?_⟩
     · cases hnt : NT
       · simp only [Bool.false_and]; exact ncuts0_of_live hl_nd hlive' (Or.inl hnt)
-      · cases hlen : Nat.beq l.length (10 + 1)
+      · cases hlen : Nat.beq l.length (9 + 1)
         · simp only [Bool.not_false, Bool.and_self]; exact ncuts1_of_live hlive'
         · simp only [Bool.not_true, Bool.and_false]; exact ncuts0_of_live hl_nd hlive' (Or.inr (Nat.beq_eq.mp hlen))
     · split_ifs with h
@@ -5474,32 +4093,79 @@ theorem refute_core (C : Circuit) (hF : ∀ g ∈ C.gates, okGateN g) (hs : C.si
   have hl_root : l ∈ ROOTS := List.mem_filter.mpr ⟨hl_sub, hok⟩
   exact roots_no_live l hl_root hl_nd hlive'
 
-theorem impossible (f : (Fin 8 → Bool) → Bool) (sz : HasCircuitSize 8 f 10) (fits : ∀ i, f (x i) = y i) : False := by
+theorem impossible (f : (Fin 7 → Bool) → Bool) (sz : HasCircuitSize 7 f 9) (fits : ∀ i, f (x i) = y i) : False := by
   obtain ⟨C, basis, hs, hv⟩ := sz
   apply refute_core C (fun g hg => ⟨(basis g hg).1, (basis g hg).2, by simp [NT]⟩) hs
   exact fun i => (hv (x i)).trans (fits i)
+end PEqualNP.Outside.V_meta_124607__k13.RootIISSS
+
+namespace PEqualNP.Outside.V_meta_124607__k13.RootIISSI
+open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
+def x (i : Fin 22) (j : Fin 7) : Bool := (![0, 1, 2, 4, 8, 9, 10, 12, 16, 16, 17, 18, 20, 32, 32, 33, 34, 36, 64, 65, 66, 68] : Fin 22 → Nat) i |>.testBit j.val
+def y (i : Fin 22) : Bool := (2839106 : Nat).testBit i.val
+theorem impossible (f : (Fin 7 → Bool) → Bool) (sz : HasCircuitSize 7 f 10) (fits : ∀ i, f (x i) = y i) : False := by
+  have eqv : x 8 = x 9 := by decide +kernel
+  have h := (fits 8).symm.trans ((congrArg f eqv).trans (fits 9))
+  exact (by decide : y 8 ≠ y 9) h
+end PEqualNP.Outside.V_meta_124607__k13.RootIISSI
+
+namespace PEqualNP.Outside.V_meta_124607__k13.RootIISS
+open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
+def x (i : Fin 25) (j : Fin 8) : Bool := (![0, 1, 2, 4, 8, 16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72, 128, 129, 130, 132, 136] : Fin 25 → Nat) i |>.testBit j.val
+def y (i : Fin 25) : Bool := (19816578 : Nat).testBit i.val
+def perm : Fin 8 → Fin 8 := ![0, 1, 7, 2, 3, 4, 5, 6]
+def ss : Fin 20 → Fin 25 := ![0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 24]
+theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootIISSS.x i) false ∘ perm = x (ss i) := by decide +kernel
+theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootIISSS.y i := by decide +kernel
+def ii : Fin 22 → Fin 25 := ![0, 1, 2, 4, 5, 6, 7, 9, 10, 13, 11, 12, 14, 15, 18, 16, 17, 19, 20, 21, 22, 24]
+theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootIISSI.x i) (x (ii i) 2) ∘ perm = x (ii i) := by decide +kernel
+theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootIISSI.y i := by decide +kernel
+theorem impossible (f : (Fin 8 → Bool) → Bool) (sz : HasCircuitSize 8 f 10) (fits : ∀ i, f (x i) = y i) : False := by
+  let F : (Fin 8 → Bool) → Bool := fun v => f (v ∘ perm)
+  have sizeF : HasCircuitSize 8 F 10 := Wires.relabel_size perm f 10 sz
+  have hh (i) : F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootIISSS.x i) false) = PEqualNP.Outside.V_meta_124607__k13.RootIISSS.y i := by
+    change f _ = _
+    rw [sseq, fits, ssy]
+  by_cases dep : ∃ v : Fin 8 → Bool, F (Function.update v (Fin.last 7) (!v (Fin.last 7))) ≠ F v
+  · have nc : ∃ a z : Fin 7 → Bool, F (Fin.snoc a false) ≠ F (Fin.snoc z false) := by
+      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootIISSS.x 1, PEqualNP.Outside.V_meta_124607__k13.RootIISSS.x 0, ?_⟩
+      rw [hh, hh]
+      decide
+    obtain ⟨t, ht, C, hb, hs, eqC⟩ := Wires.gate_elim_one 7 F false 10 dep nc sizeF
+    exact PEqualNP.Outside.V_meta_124607__k13.RootIISSS.impossible _ ⟨C, hb, by omega, eqC⟩ hh
+  · let pick : Fin 8 → Fin 7 := Fin.snoc id (0 : Fin 7)
+    have sz' := Wires.relabel_size pick F 10 sizeF
+    apply PEqualNP.Outside.V_meta_124607__k13.RootIISSI.impossible (fun v => F (v ∘ pick)) sz'
+    intro i
+    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootIISSI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootIISSI.x i) (x (ii i) 2)) := by
+      apply ignoreLast dep
+      intro j
+      simp [pick, Function.comp_def]
+    rw [same]
+    change f _ = _
+    rw [iieq, fits, iiy]
 end PEqualNP.Outside.V_meta_124607__k13.RootIISS
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootIISI
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
-def x (i : Fin 26) (j : Fin 8) : Bool := (![0, 1, 2, 4, 8, 8, 9, 10, 12, 16, 17, 18, 20, 32, 33, 34, 36, 64, 64, 65, 66, 68, 128, 129, 130, 132] : Fin 26 → Nat) i |>.testBit j.val
-def y (i : Fin 26) : Bool := (45401380 : Nat).testBit i.val
+def x (i : Fin 26) (j : Fin 8) : Bool := (![0, 1, 2, 2, 4, 8, 16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72, 128, 129, 130, 132, 136] : Fin 26 → Nat) i |>.testBit j.val
+def y (i : Fin 26) : Bool := (39633162 : Nat).testBit i.val
 theorem impossible (f : (Fin 8 → Bool) → Bool) (sz : HasCircuitSize 8 f 11) (fits : ∀ i, f (x i) = y i) : False := by
-  have eqv : x 4 = x 5 := by decide +kernel
-  have h := (fits 4).symm.trans ((congrArg f eqv).trans (fits 5))
-  exact (by decide : y 4 ≠ y 5) h
+  have eqv : x 2 = x 3 := by decide +kernel
+  have h := (fits 2).symm.trans ((congrArg f eqv).trans (fits 3))
+  exact (by decide : y 2 ≠ y 3) h
 end PEqualNP.Outside.V_meta_124607__k13.RootIISI
 
 namespace PEqualNP.Outside.V_meta_124607__k13.RootIIS
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 30) (j : Fin 9) : Bool := (![0, 1, 2, 4, 8, 16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72, 128, 129, 130, 132, 136, 256, 257, 258, 260, 264] : Fin 30 → Nat) i |>.testBit j.val
-def y (i : Fin 30) : Bool := (633539332 : Nat).testBit i.val
-def perm : Fin 9 → Fin 9 := ![0, 1, 8, 2, 3, 4, 5, 6, 7]
-def ss : Fin 24 → Fin 30 := ![0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 24, 25, 26, 27, 29]
+def y (i : Fin 30) : Bool := (633561218 : Nat).testBit i.val
+def perm : Fin 9 → Fin 9 := ![0, 1, 2, 3, 4, 5, 8, 6, 7]
+def ss : Fin 25 → Fin 30 := ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
 theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootIISS.x i) false ∘ perm = x (ss i) := by decide +kernel
 theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootIISS.y i := by decide +kernel
-def ii : Fin 26 → Fin 30 := ![0, 1, 2, 4, 5, 8, 6, 7, 9, 10, 11, 12, 14, 15, 16, 17, 19, 20, 23, 21, 22, 24, 25, 26, 27, 29]
-theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootIISI.x i) (x (ii i) 2) ∘ perm = x (ii i) := by decide +kernel
+def ii : Fin 26 → Fin 30 := ![0, 1, 2, 17, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootIISI.x i) (x (ii i) 6) ∘ perm = x (ii i) := by decide +kernel
 theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootIISI.y i := by decide +kernel
 theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 11) (fits : ∀ i, f (x i) = y i) : False := by
   let F : (Fin 9 → Bool) → Bool := fun v => f (v ∘ perm)
@@ -5509,7 +4175,7 @@ theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 11) 
     rw [sseq, fits, ssy]
   by_cases dep : ∃ v : Fin 9 → Bool, F (Function.update v (Fin.last 8) (!v (Fin.last 8))) ≠ F v
   · have nc : ∃ a z : Fin 8 → Bool, F (Fin.snoc a false) ≠ F (Fin.snoc z false) := by
-      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootIISS.x 2, PEqualNP.Outside.V_meta_124607__k13.RootIISS.x 0, ?_⟩
+      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootIISS.x 1, PEqualNP.Outside.V_meta_124607__k13.RootIISS.x 0, ?_⟩
       rw [hh, hh]
       decide
     obtain ⟨t, ht, C, hb, hs, eqC⟩ := Wires.gate_elim_one 8 F false 11 dep nc sizeF
@@ -5518,7 +4184,7 @@ theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 11) 
     have sz' := Wires.relabel_size pick F 11 sizeF
     apply PEqualNP.Outside.V_meta_124607__k13.RootIISI.impossible (fun v => F (v ∘ pick)) sz'
     intro i
-    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootIISI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootIISI.x i) (x (ii i) 2)) := by
+    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootIISI.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootIISI.x i) (x (ii i) 6)) := by
       apply ignoreLast dep
       intro j
       simp [pick, Function.comp_def]
@@ -5530,7 +4196,7 @@ end PEqualNP.Outside.V_meta_124607__k13.RootIIS
 namespace PEqualNP.Outside.V_meta_124607__k13.RootIII
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 31) (j : Fin 9) : Bool := (![0, 1, 2, 4, 8, 16, 17, 18, 20, 24, 32, 33, 34, 36, 40, 64, 65, 66, 68, 72, 128, 128, 129, 130, 132, 136, 256, 257, 258, 260, 264] : Fin 31 → Nat) i |>.testBit j.val
-def y (i : Fin 31) : Bool := (1268976388 : Nat).testBit i.val
+def y (i : Fin 31) : Bool := (1268998274 : Nat).testBit i.val
 theorem impossible (f : (Fin 9 → Bool) → Bool) (sz : HasCircuitSize 9 f 12) (fits : ∀ i, f (x i) = y i) : False := by
   have eqv : x 20 = x 21 := by decide +kernel
   have h := (fits 20).symm.trans ((congrArg f eqv).trans (fits 21))
@@ -5540,7 +4206,7 @@ end PEqualNP.Outside.V_meta_124607__k13.RootIII
 namespace PEqualNP.Outside.V_meta_124607__k13.RootII
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 36) (j : Fin 10) : Bool := (![0, 1, 2, 4, 8, 16, 32, 33, 34, 36, 40, 48, 64, 65, 66, 68, 72, 80, 128, 129, 130, 132, 136, 144, 256, 257, 258, 260, 264, 272, 512, 513, 514, 516, 520, 528] : Fin 36 → Nat) i |>.testBit j.val
-def y (i : Fin 36) : Bool := (20335568388 : Nat).testBit i.val
+def y (i : Fin 36) : Bool := (20335657218 : Nat).testBit i.val
 def perm : Fin 10 → Fin 10 := ![0, 1, 2, 3, 9, 4, 5, 6, 7, 8]
 def ss : Fin 30 → Fin 36 := ![0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 30, 31, 32, 33, 34]
 theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootIIS.x i) false ∘ perm = x (ss i) := by decide +kernel
@@ -5556,7 +4222,7 @@ theorem impossible (f : (Fin 10 → Bool) → Bool) (sz : HasCircuitSize 10 f 12
     rw [sseq, fits, ssy]
   by_cases dep : ∃ v : Fin 10 → Bool, F (Function.update v (Fin.last 9) (!v (Fin.last 9))) ≠ F v
   · have nc : ∃ a z : Fin 9 → Bool, F (Fin.snoc a false) ≠ F (Fin.snoc z false) := by
-      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootIIS.x 2, PEqualNP.Outside.V_meta_124607__k13.RootIIS.x 0, ?_⟩
+      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootIIS.x 1, PEqualNP.Outside.V_meta_124607__k13.RootIIS.x 0, ?_⟩
       rw [hh, hh]
       decide
     obtain ⟨t, ht, C, hb, hs, eqC⟩ := Wires.gate_elim_one 9 F false 12 dep nc sizeF
@@ -5578,12 +4244,12 @@ namespace PEqualNP.Outside.V_meta_124607__k13.RootI
 open PEqualNP.MetaComplexity PEqualNP.CircuitLowerBounds
 def x (i : Fin 36) (j : Fin 11) : Bool := (![32, 33, 34, 36, 40, 48, 64, 65, 66, 68, 72, 80, 128, 129, 130, 132, 136, 144, 256, 257, 258, 260, 264, 272, 512, 513, 514, 516, 520, 528, 1024, 1025, 1026, 1028, 1032, 1040] : Fin 36 → Nat) i |>.testBit j.val
 def y (i : Fin 36) : Bool := (20335568388 : Nat).testBit i.val
-def perm : Fin 11 → Fin 11 := ![0, 1, 2, 3, 4, 10, 5, 6, 7, 8, 9]
-def ss : Fin 30 → Fin 36 := ![6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+def perm : Fin 11 → Fin 11 := ![0, 1, 2, 3, 4, 5, 6, 10, 7, 8, 9]
+def ss : Fin 30 → Fin 36 := ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
 theorem sseq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootIS.x i) false ∘ perm = x (ss i) := by decide +kernel
 theorem ssy : ∀ i, y (ss i) = PEqualNP.Outside.V_meta_124607__k13.RootIS.y i := by decide +kernel
-def ii : Fin 36 → Fin 36 := ![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
-theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootII.x i) (x (ii i) 5) ∘ perm = x (ii i) := by decide +kernel
+def ii : Fin 36 → Fin 36 := ![12, 13, 14, 15, 16, 17, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+theorem iieq : ∀ i, Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootII.x i) (x (ii i) 7) ∘ perm = x (ii i) := by decide +kernel
 theorem iiy : ∀ i, y (ii i) = PEqualNP.Outside.V_meta_124607__k13.RootII.y i := by decide +kernel
 theorem impossible (f : (Fin 11 → Bool) → Bool) (sz : HasCircuitSize 11 f 12) (fits : ∀ i, f (x i) = y i) : False := by
   let F : (Fin 11 → Bool) → Bool := fun v => f (v ∘ perm)
@@ -5593,7 +4259,7 @@ theorem impossible (f : (Fin 11 → Bool) → Bool) (sz : HasCircuitSize 11 f 12
     rw [sseq, fits, ssy]
   by_cases dep : ∃ v : Fin 11 → Bool, F (Function.update v (Fin.last 10) (!v (Fin.last 10))) ≠ F v
   · have nc : ∃ a z : Fin 10 → Bool, F (Fin.snoc a false) ≠ F (Fin.snoc z false) := by
-      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootIS.x 3, PEqualNP.Outside.V_meta_124607__k13.RootIS.x 0, ?_⟩
+      refine ⟨PEqualNP.Outside.V_meta_124607__k13.RootIS.x 2, PEqualNP.Outside.V_meta_124607__k13.RootIS.x 0, ?_⟩
       rw [hh, hh]
       decide
     obtain ⟨t, ht, C, hb, hs, eqC⟩ := Wires.gate_elim_one 10 F false 12 dep nc sizeF
@@ -5602,7 +4268,7 @@ theorem impossible (f : (Fin 11 → Bool) → Bool) (sz : HasCircuitSize 11 f 12
     have sz' := Wires.relabel_size pick F 12 sizeF
     apply PEqualNP.Outside.V_meta_124607__k13.RootII.impossible (fun v => F (v ∘ pick)) sz'
     intro i
-    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootII.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootII.x i) (x (ii i) 5)) := by
+    have same : F (PEqualNP.Outside.V_meta_124607__k13.RootII.x i ∘ pick) = F (Fin.snoc (PEqualNP.Outside.V_meta_124607__k13.RootII.x i) (x (ii i) 7)) := by
       apply ignoreLast dep
       intro j
       simp [pick, Function.comp_def]
