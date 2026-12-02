@@ -192,6 +192,188 @@ theorem ops_swap (a b : W) : basicOps a b = basicOps b a := by
   rw [BitVec.and_comm a b, BitVec.or_comm a b]
   tauto
 
+theorem bits_gate (f : Bool → Bool → Bool) (hf : ∀ x y, f x y = (x && y))
+    (x y c : Bool) (h : f x c ≠ f y c) : f y c = y := by
+  cases x <;> cases y <;> cases c <;> simp_all
+
+theorem ops_left_sign {a b z : W} (hz : z ∈ basicOps a b) : ∃ flip : Bool,
+    ∀ i : Fin 128, ¬ differs i b → differs i z →
+      z.getLsbD i.val = Bool.xor (a.getLsbD i.val) flip := by
+  have bounds (i : Fin 128) : (128 + i.val < 256) ∧ (i.val < 256) := by omega
+  simp only [basicOps, ops, List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl
+  · refine ⟨false, fun i hb hd => ?_⟩
+    simp only [differs, not_not] at hb
+    simp only [differs, BitVec.getLsbD_and, hb] at hd
+    simp only [BitVec.getLsbD_and, Bool.xor_false]
+    exact bits_gate _ (fun _ _ => rfl) _ _ _ hd
+  · refine ⟨false, fun i hb hd => ?_⟩
+    simp only [differs, not_not] at hb
+    simp only [differs, BitVec.getLsbD_or, hb] at hd
+    simp only [BitVec.getLsbD_or, Bool.xor_false]
+    apply (show ∀ x y c : Bool, (x || c) ≠ (y || c) → (y || c) = y by decide) _ _ _ hd
+  · refine ⟨false, fun i hb hd => ?_⟩
+    simp only [differs, not_not] at hb
+    simp only [differs, BitVec.getLsbD_and, BitVec.getLsbD_not,
+      (bounds i).1, (bounds i).2, decide_true, Bool.true_and, hb] at hd
+    simp only [BitVec.getLsbD_and, BitVec.getLsbD_not, (bounds i).2, decide_true,
+      Bool.true_and, Bool.xor_false]
+    exact bits_gate _ (fun _ _ => rfl) _ _ _ hd
+  · refine ⟨true, fun i hb hd => ?_⟩
+    simp only [differs, not_not] at hb
+    simp only [differs, BitVec.getLsbD_and, BitVec.getLsbD_not,
+      (bounds i).1, (bounds i).2, decide_true, Bool.true_and, hb] at hd
+    simp only [BitVec.getLsbD_and, BitVec.getLsbD_not, (bounds i).2, decide_true, Bool.true_and]
+    apply (show ∀ x y c : Bool, (c && !x) ≠ (c && !y) →
+      (c && !y) = Bool.xor y true by decide) _ _ _ hd
+
+def twist (i j : Fin 128) (s : Finset W) : Prop :=
+  ∃ w ∈ s, differs i w ∧ differs j w ∧ w.getLsbD i.val ≠ w.getLsbD j.val ∧
+    ∀ v ∈ s, v ≠ w → ¬differs i v ∧ ¬differs j v
+
+theorem no_twist {g : W} (hg : g = goal ∨ g = ~~~goal) (n : ℕ) {s : Finset W}
+    (h : live basicOps g n s) (hc : s.card = n + 1) (i j : Fin 128) : ¬twist i j s := by
+  have hd : ∀ t, differs t g := by rcases hg with rfl | rfl <;> simp only [differs] <;> decide +kernel
+  have di := hd i
+  have dj := hd j
+  induction n generalizing s with
+  | zero =>
+    change s = {g} at h
+    subst s
+    rintro ⟨w, hw, _, _, bad, _⟩
+    rw [Finset.mem_singleton.mp hw] at bad
+    have stable : ∀ p q : Fin 128, g.getLsbD p.val = g.getLsbD q.val := by
+      rcases hg with rfl | rfl <;> decide +kernel
+    exact bad (stable i j)
+  | succ n ih =>
+    rcases h with skip | ⟨a, ha, b, hb, hab, z, hz, hn, r, rfl, tail⟩
+    · have small := live_card skip
+      omega
+    have haR : a ∉ r := by
+      intro hh
+      have hin : a ∈ insert b r := Finset.mem_insert_of_mem hh
+      have hsize := Finset.card_insert_le b r
+      rw [Finset.insert_eq_of_mem hin] at hc
+      have ht := live_card tail
+      rw [Finset.card_insert_of_notMem (fun hmem => hn (by simp [hmem]))] at ht
+      omega
+    have hbR : b ∉ r := by
+      intro hh
+      rw [Finset.insert_eq_of_mem hh] at hc
+      have hsize := Finset.card_insert_le a r
+      have ht := live_card tail
+      rw [Finset.card_insert_of_notMem (fun hmem => hn (by simp [hmem]))] at ht
+      omega
+    have hzR : z ∉ r := fun hr => hn (by simp [hr])
+    have hrc : (insert z r).card = n + 1 := by
+      rw [Finset.card_insert_of_notMem hzR]
+      rw [Finset.card_insert_of_notMem (show a ∉ insert b r by simp [hab, haR]),
+        Finset.card_insert_of_notMem hbR] at hc
+      omega
+    have transport {x y : W} (hop : z ∈ basicOps x y)
+        (hx : x ∉ r) (hy : x ≠ y) (wi : differs i x) (wj : differs j x)
+        (sgn : x.getLsbD i.val ≠ x.getLsbD j.val)
+        (other : ∀ w ∈ insert x (insert y r), w ≠ x → ¬differs i w ∧ ¬differs j w) :
+        twist i j (insert z r) := by
+      have hr : ∀ w ∈ r, ¬differs i w ∧ ¬differs j w := fun w hw =>
+        other w (by simp [hw]) (fun eq => hx (eq ▸ hw))
+      have oy := other y (by simp) hy.symm
+      have zi : differs i z := by
+        obtain ⟨w, hw, hd⟩ := live_separates (differs i) di (ops_differs i) tail
+        rcases Finset.mem_insert.mp hw with eq | hrw
+        · exact eq ▸ hd
+        · exact ((hr w hrw).1 hd).elim
+      have zj : differs j z := by
+        obtain ⟨w, hw, hd⟩ := live_separates (differs j) dj (ops_differs j) tail
+        rcases Finset.mem_insert.mp hw with eq | hrw
+        · exact eq ▸ hd
+        · exact ((hr w hrw).2 hd).elim
+      obtain ⟨flip, uniform⟩ := ops_left_sign hop
+      refine ⟨z, Finset.mem_insert_self _ _, zi, zj, ?_, fun w hw ne => hr w ((Finset.mem_insert.mp hw).resolve_left ne)⟩
+      rw [uniform i oy.1 zi, uniform j oy.2 zj]
+      cases flip <;> simpa using sgn
+    intro bad
+    apply ih tail hrc
+    rcases bad with ⟨w, hw, wi, wj, sgn, other⟩
+    rcases Finset.mem_insert.mp hw with eq | hw
+    · subst w
+      exact transport hz haR hab wi wj sgn other
+    rcases Finset.mem_insert.mp hw with eq | hw
+    · subst w
+      exact transport (ops_swap a b ▸ hz) hbR hab.symm wi wj sgn (by simpa [Finset.insert_comm b a] using other)
+    · refine ⟨w, Finset.mem_insert_of_mem hw, wi, wj, sgn, ?_⟩
+      intro v hv hvw
+      rcases Finset.mem_insert.mp hv with eq | hv
+      · have oa := other a (by simp) (fun eq => haR (eq ▸ hw))
+        have ob := other b (by simp) (fun eq => hbR (eq ▸ hw))
+        subst v
+        exact ⟨fun hi => (ops_differs i a b z hz hi).elim oa.1 ob.1,
+          fun hj => (ops_differs j a b z hz hj).elim oa.2 ob.2⟩
+      · exact other v (by simp [hv]) hvw
+
+def agree (w : W) (other : BitVec 128) : Bool :=
+  let unique := sep w &&& ~~~other
+  let chosen := unique &&& w.setWidth 128
+  chosen == 0 || chosen == unique
+
+def consistent (ws : List W) : Bool :=
+  (singles ws).all fun (w, rest) => agree w (cuts rest)
+
+theorem singles_perm {α : Type} {ws : List α} {a : α} {rest : List α}
+    (h : (a, rest) ∈ singles ws) : ws.Perm (a :: rest) := by
+  induction ws generalizing rest with
+  | nil => simp [singles] at h
+  | cons w ws ih =>
+    simp only [singles, List.mem_cons, Prod.mk.injEq, List.mem_map] at h
+    rcases h with ⟨rfl, rfl⟩ | ⟨⟨b, bs⟩, hb, he⟩
+    · exact .refl _
+    · rcases he with ⟨rfl, rfl⟩
+      exact (List.Perm.cons w (ih hb)).trans (.swap _ _ _)
+
+theorem consistent_live {g : W} (hg : g = goal ∨ g = ~~~goal) (n : ℕ) (ws : List W)
+    (hn : ws.Nodup) (hc : ws.length = n + 1) (h : live basicOps g n ws.toFinset) :
+    consistent ws = true := by
+  apply List.all_eq_true.mpr
+  rintro ⟨w, rest⟩ hm
+  have hp := singles_perm hm
+  have unique (i : Fin 128) : (sep w &&& ~~~cuts rest).getLsbD i.val = true ↔
+      differs i w ∧ ∀ u ∈ rest, ¬differs i u := by
+    have hx (p q : Bool) : Bool.xor p q = true ↔ p ≠ q := by cases p <;> cases q <;> decide
+    have hs : (sep w).getLsbD i.val = true ↔ differs i w := by
+      simp [sep, i.isLt, differs, Nat.add_comm, hx]
+    simp only [BitVec.getLsbD_and, BitVec.getLsbD_not, i.isLt, decide_true, Bool.true_and,
+      Bool.and_eq_true, Bool.not_eq_true', ← Bool.not_eq_true (b := (cuts rest).getLsbD i.val),
+      cuts_spec, hs, not_exists, not_and]
+  have hnt := no_twist hg n h ((List.toFinset_card_of_nodup hn).trans hc)
+  let u := sep w &&& ~~~cuts rest
+  let selected := u &&& w.setWidth 128
+  change (selected == 0 || selected == u) = true
+  by_contra! no
+  have hn' : (selected == 0 || selected == u) = false := Bool.eq_false_iff.mpr no
+  have nz : selected ≠ 0 := by simpa using (Bool.or_eq_false_iff.mp hn').1
+  have nu : selected ≠ u := by simpa using (Bool.or_eq_false_iff.mp hn').2
+  have getDiff {a b : BitVec 128} (hne : a ≠ b) : ∃ i : Fin 128, a.getLsbD i.val ≠ b.getLsbD i.val := by
+    by_contra! all
+    apply hne
+    apply BitVec.eq_of_getElem_eq
+    intro i hi
+    simpa only [BitVec.getLsbD_eq_getElem hi] using all ⟨i, hi⟩
+  obtain ⟨i, hi⟩ := getDiff nz
+  obtain ⟨j, hj⟩ := getDiff nu
+  simp only [selected, BitVec.getLsbD_and, BitVec.getLsbD_setWidth, i.isLt, j.isLt,
+    decide_true, Bool.true_and] at hi hj
+  have hi' : u.getLsbD i.val = true ∧ w.getLsbD i.val = true := by simpa using hi
+  have hj' : u.getLsbD j.val = true ∧ w.getLsbD j.val = false := by
+    cases h1 : u.getLsbD j.val <;> cases h2 : w.getLsbD j.val <;> simp_all
+  obtain ⟨di, ri⟩ := (unique i).mp hi'.1
+  obtain ⟨dj, rj⟩ := (unique j).mp hj'.1
+  apply hnt i j
+  refine ⟨w, List.mem_toFinset.mpr (hp.mem_iff.mpr (by simp)), di, dj, by simp [hi'.2, hj'.2], ?_⟩
+  intro a ha ne
+  have har := (List.mem_cons.mp (hp.mem_iff.mp (List.mem_toFinset.mp ha))).resolve_left ne
+  exact ⟨ri a har, rj a har⟩
+
+
 def keepChoices (a b : W) (r : List W) : List (List W) := [r, a :: r, b :: r, a :: b :: r]
 
 theorem recover_kept {ws r : List W} {a b : W} {needed : Finset W}
@@ -246,7 +428,8 @@ def dispatch (extra : ℕ) (next : ℕ → List W → Bool) (a b : W) (r : List 
 def optimized : ℕ → ℕ → List W → Bool
   | 0, _, ws => (ws == [goal] || ws == [~~~goal])
   | k + 1, extra, ws => (ws == [goal] || ws == [~~~goal]) ||
-    (pairs ws).any (fun (a, b, r) => dispatch extra (optimized k) a b r)
+    ((if extra = 0 ∧ 3 < k + 1 then consistent ws else true) &&
+      (pairs ws).any (fun (a, b, r) => dispatch extra (optimized k) a b r))
 
 theorem dispatch_complete {k extra : ℕ} {a b z : W} {r kept : List W}
     (next : ℕ → List W → Bool)
@@ -301,7 +484,11 @@ theorem optimized_complete {g : W} (hg : g = goal ∨ g = ~~~goal) (n : ℕ) (ws
         apply dispatch_complete (k := k) (extra := extra) (optimized k) hop fresh hk (by omega) (by omega) (cuts_full hg hl)
         apply ih _ _ hnd _ hl
         simp; omega
-      simp only [optimized, Bool.or_eq_true, List.any_eq_true]
+      have hguard : (if extra = 0 ∧ 3 < k + 1 then consistent ws else true) = true := by
+        split
+        next hh => exact consistent_live hg (k + 1) ws hn (by omega) h
+        next => rfl
+      simp only [optimized, hguard, Bool.true_and, Bool.or_eq_true, List.any_eq_true]
       right
       rcases hm with direct | swap
       · exact ⟨(a, b, r), direct, go hp hs hz⟩
@@ -604,10 +791,26 @@ def disp0 (P M F : ℕ) (nx : List Z → Bool) (a b : Z) (pre : List Z) (t : Lis
 def fastK (P M F : ℕ) (nx : List Z → Bool) (ts : List Z3) (_c : ℕ) : Bool := loopA (disp0 P M F nx) ts [] 0
 def genK (P M F extra : ℕ) (next : ℕ → List Z → Bool) (ts : List Z3) (_c : ℕ) : Bool :=
   loopA (dispHf P M F extra next) ts [] 0
+def agreeZ (M : ℕ) (w : Z) (other : ℕ) : Bool :=
+  st (Nat.land w.2 (Nat.sub M other)) fun unique =>
+    st (Nat.land unique w.1) fun chosen => bor (Nat.beq chosen 0) (Nat.beq chosen unique)
+
+def agreeLoop (M : ℕ) (ts : List Z3) (pre : ℕ) : Bool :=
+  List.rec (motive := fun _ => ℕ → Bool) (fun _ => true)
+    (fun (w, rest) _ ih cp => band (agreeZ M w (Nat.lor cp rest))
+      (st (Nat.lor cp w.2) ih)) ts pre
+
+def consistentZ (M : ℕ) (zs : List Z) : Bool := sufK zs (fun ts _ => agreeLoop M ts 0)
+
+def zeroK (P M F j : ℕ) (nx : List Z → Bool) (ts : List Z3) (c : ℕ) : Bool :=
+  Bool.rec (motive := fun _ => Bool) (band (agreeLoop M ts 0) (fastK P M F nx ts c))
+    (fastK P M F nx ts c) (Nat.ble j 2)
+
+
 def optimizedZ (P M F G k : ℕ) : ℕ → List Z → Bool :=
   Nat.rec (motive := fun _ => ℕ → List Z → Bool) (fun _ zs => isGoalZ G M zs)
-    (fun _ ih extra zs => Bool.rec (motive := fun _ => Bool)
-      (Bool.rec (motive := fun _ => Bool) (sufK zs (genK P M F extra ih)) (sufK zs (fastK P M F (ih 0)))
+    (fun j ih extra zs => Bool.rec (motive := fun _ => Bool)
+      (Bool.rec (motive := fun _ => Bool) (sufK zs (genK P M F extra ih)) (sufK zs (zeroK P M F j (ih 0)))
         (Nat.beq extra 0))
       true (isGoalZ G M zs)) k
 def zipK (P : ℕ) (ws : List ℕ) : (List Z → Bool) → Bool :=
@@ -733,12 +936,28 @@ theorem disp0_eq (P M F : ℕ) (next : ℕ → List Z → Bool) (a b : Z) (pre :
   unfold disp0 dispB try0c try0e try0d
   simp only [st_eq, rec_or, rec_and, bor_eq, mkR_eq, tryZ_zero, tryOutZ]
 
+theorem agreeLoop_eq (M : ℕ) (zs pre : List Z) :
+    agreeLoop M (triples zs) (cutsZ pre) = (singles zs).all (fun p =>
+      agreeZ M p.1 (cutsZ (pre.reverse ++ p.2))) := by
+  induction zs generalizing pre with
+  | nil => rfl
+  | cons w t ih =>
+    show band (agreeZ M w (Nat.lor (cutsZ pre) (cutsZ t)))
+      (st (Nat.lor (cutsZ pre) w.2) (agreeLoop M (triples t))) = _
+    have comm : Nat.lor (cutsZ pre) w.2 = Nat.lor w.2 (cutsZ pre) := Nat.lor_comm _ _
+    rw [band_eq, st_eq, comm,
+      show Nat.lor w.2 (cutsZ pre) = cutsZ (w :: pre) from rfl, ih,
+      ← cutsZ_reverse pre, ← cutsZ_append]
+    simp [singles, List.all_map, Function.comp_def]
+
+
 theorem optimizedZ_succ (P M F G k extra : ℕ) (zs : List Z) :
     optimizedZ P M F G (k + 1) extra zs =
-      (isGoalZ G M zs || (pairs zs).any (fun p => dispZ P M F extra (optimizedZ P M F G k) p.1 p.2.1 p.2.2)) := by
+      (isGoalZ G M zs || ((if extra = 0 ∧ 3 < k + 1 then consistentZ M zs else true) &&
+        (pairs zs).any (fun p => dispZ P M F extra (optimizedZ P M F G k) p.1 p.2.1 p.2.2))) := by
   show Bool.rec (motive := fun _ => Bool)
       (Bool.rec (motive := fun _ => Bool) (sufK zs (genK P M F extra (optimizedZ P M F G k)))
-        (sufK zs (fastK P M F (optimizedZ P M F G k 0))) (Nat.beq extra 0))
+        (sufK zs (zeroK P M F k (optimizedZ P M F G k 0))) (Nat.beq extra 0))
       true (isGoalZ G M zs) = _
   rw [rec_or]
   congr 1
@@ -746,16 +965,25 @@ theorem optimizedZ_succ (P M F G k extra : ℕ) (zs : List Z) :
   | true =>
     have e0 : extra = 0 := Nat.eq_of_beq_eq_true he
     subst e0
-    show sufK zs (fastK P M F (optimizedZ P M F G k 0)) = _
-    rw [sufK_eq]
+    show sufK zs (zeroK P M F k (optimizedZ P M F G k 0)) = _
     have h := loopA_eq (disp0 P M F (optimizedZ P M F G k 0))
       (fun a b base r => dispB P M F 0 (optimizedZ P M F G k) base a b r)
       (fun a b pre t base => disp0_eq P M F _ a b pre t base) zs []
     rw [show cutsZ ([] : List Z) = 0 from rfl] at h
-    show loopA (disp0 P M F (optimizedZ P M F G k 0)) (triples zs) [] 0 = _
-    rw [h]
-    simp [dispZ, st_eq]
+    unfold zeroK fastK consistentZ
+    simp only [sufK_eq, h, dispZ, st_eq, true_and]
+    cases hh : Nat.ble k 2 with
+    | false =>
+      have hlarge : 3 < k + 1 := by
+        by_contra! hsmall
+        have yes : Nat.ble k 2 = true := by simp [Nat.ble_eq, show k ≤ 2 by omega]
+        simp [yes] at hh
+      simp [hlarge, band_eq]
+    | true =>
+      have hsmall : ¬3 < k + 1 := by have := Nat.le_of_ble_eq_true hh; omega
+      simp [hsmall]
   | false =>
+    have e0 : extra ≠ 0 := by intro eq; simp [eq] at he
     show sufK zs (genK P M F extra (optimizedZ P M F G k)) = _
     rw [sufK_eq]
     have h := loopA_eq (dispHf P M F extra (optimizedZ P M F G k))
@@ -764,7 +992,7 @@ theorem optimizedZ_succ (P M F G k extra : ℕ) (zs : List Z) :
     rw [show cutsZ ([] : List Z) = 0 from rfl] at h
     show loopA (dispHf P M F extra (optimizedZ P M F G k)) (triples zs) [] 0 = _
     rw [h]
-    simp [dispZ, st_eq]
+    simp [dispZ, st_eq, e0]
 
 theorem singles_map {α β : Type} (g : α → β) (l : List α) :
     singles (l.map g) = (singles l).map (fun p => (g p.1, p.2.map g)) := by
@@ -789,6 +1017,37 @@ theorem cutsZ_enc (ws : List W) : cutsZ (ws.map enc) = (cuts ws).toNat := by
   | cons w t ih =>
     show Nat.lor (sep w).toNat (cutsZ (t.map enc)) = _
     rw [ih]; simp [cuts]
+
+theorem agreeZ_enc (w : W) (r : List W) :
+    agreeZ (2 ^ 128 - 1) (enc w) (cutsZ (r.map enc)) = agree w (cuts r) := by
+  have hc := cutsZ_enc r
+  have hn : Nat.sub (2 ^ 128 - 1) (cuts r).toNat = (~~~cuts r).toNat := by simp
+  rw [hc]
+  unfold agreeZ agree
+  simp only [st_eq, bor_eq, enc, hn]
+  have hu : Nat.land (sep w).toNat (~~~cuts r).toNat = (sep w &&& ~~~cuts r).toNat := by simp
+  rw [hu]
+  have he (u : BitVec 128) : Nat.land u.toNat w.toNat = (u &&& w.setWidth 128).toNat := by
+    have hm : (u.toNat &&& w.toNat) % 2 ^ 128 = (u.toNat % 2 ^ 128) &&& (w.toNat % 2 ^ 128) :=
+      Nat.and_mod_two_pow
+    simp only [Nat.mod_eq_of_lt u.isLt, BitVec.toNat_and, BitVec.toNat_setWidth] at hm ⊢
+    rw [← hm]
+    exact (Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (Nat.and_le_left ..) u.isLt)).symm
+  rw [he]
+  have cmp (a b : BitVec 128) : Nat.beq a.toNat b.toNat = (a == b) := by
+    rw [Bool.eq_iff_iff]
+    simp [← BitVec.toNat_inj]
+  rw [show (0 : ℕ) = (0 : BitVec 128).toNat from rfl, cmp, cmp]
+
+theorem consistentZ_enc (ws : List W) : consistentZ (2 ^ 128 - 1) (ws.map enc) = consistent ws := by
+  unfold consistentZ consistent
+  rw [sufK_eq, show (0 : ℕ) = cutsZ [] from rfl, agreeLoop_eq]
+  simp only [singles_map, List.all_map, Function.comp_def, List.reverse_nil, List.nil_append]
+  apply congrArg (fun f => List.all (singles ws) f)
+  funext p
+  rcases p with ⟨a, r⟩
+  exact agreeZ_enc a r
+
 
 theorem beq_full (x : BitVec 128) : Nat.beq x.toNat (2 ^ 128 - 1) = (x == -1) := by
   rw [Bool.eq_iff_iff]
@@ -864,7 +1123,8 @@ theorem optimizedZ_enc (k : ℕ) : ∀ (extra : ℕ) (ws : List W),
   | succ k ih =>
     intro extra ws
     rw [optimizedZ_succ, gm, isGoalZ_enc, pairs_map, List.any_map, ← gm]
-    simp only [optimized]
+    simp only [optimized, consistentZ_enc]
+    congr 1
     congr 1
     apply congrArg (fun f => List.any (pairs ws) f)
     funext p
@@ -916,7 +1176,7 @@ def optimizedM (P M F G : ℕ) (memo : List (ℕ × List Z)) (cut k : ℕ) : ℕ
   Nat.rec (motive := fun _ => ℕ → List Z → Bool) (fun _ zs => isGoalZ G M zs)
     (fun j ih extra zs => Bool.rec (motive := fun _ => Bool)
       (Bool.rec (motive := fun _ => Bool)
-        (Bool.rec (motive := fun _ => Bool) (sufK zs (genK P M F extra ih)) (sufK zs (fastK P M F (ih 0)))
+        (Bool.rec (motive := fun _ => Bool) (sufK zs (genK P M F extra ih)) (sufK zs (zeroK P M F j (ih 0)))
           (Nat.beq extra 0))
         true (isGoalZ G M zs))
       false (band (Nat.beq j cut) (lookup extra zs memo))) k
@@ -981,7 +1241,7 @@ theorem optimizedM_eq (P M F G : ℕ) (memo : List (ℕ × List Z)) (cut : ℕ)
     show Bool.rec (motive := fun _ => Bool)
         (Bool.rec (motive := fun _ => Bool)
           (Bool.rec (motive := fun _ => Bool) (sufK zs (genK P M F e (optimizedM P M F G memo cut j)))
-            (sufK zs (fastK P M F (optimizedM P M F G memo cut j 0))) (Nat.beq e 0))
+            (sufK zs (zeroK P M F j (optimizedM P M F G memo cut j 0))) (Nat.beq e 0))
           true (isGoalZ G M zs))
         false (band (Nat.beq j cut) (lookup e zs memo)) = optimizedZ P M F G (j + 1) e zs
     rw [hfun]
