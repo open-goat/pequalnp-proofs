@@ -1625,7 +1625,7 @@ theorem matrixCliqueM_sound {s : State} {mask : Nat}
   have nd := isStrictAsc_nodup ndb
   have nvb : isStrictAsc vs = true := maskWords_strictAsc ndb
   have nv := isStrictAsc_nodup nvb
-  have high := blt_lt highb
+  have high : s.bin + 2 < s.words.length + vs.length := blt_lt highb
   have included : ∀ i ∈ vs, i ∈ s.words := maskWords_sub
   have covered := allPairs_sens nvb hp
   rintro ⟨b,u,hb,hu,run⟩
@@ -2115,7 +2115,7 @@ theorem binateCliqueM_false {s : State} {mask b m : Nat} {c : Nat → Nat}
   have nd := isStrictAsc_nodup ndb
   have nvb : isStrictAsc vs = true := maskWords_strictAsc ndb
   have nv := isStrictAsc_nodup nvb
-  have high := blt_lt highb
+  have high : s.bin + 1 < s.words.length + vs.length := blt_lt highb
   have included : ∀ i ∈ vs, i ∈ s.words := maskWords_sub
   obtain ⟨hboth,hcov⟩ := allBinatePairs_sens nvb hp
   have used (i : Nat) (hi : i∈vs) : 0<c i :=
