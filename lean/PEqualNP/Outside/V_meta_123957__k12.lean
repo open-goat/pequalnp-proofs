@@ -4676,265 +4676,265 @@ theorem F507 : Bank.SubRefute [1015808,32505856,2164802,8659208] 28141568 7 := B
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j281 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 26240825 6 := Bank.prove_node (M:=26240825) (target:=17835009) (ngoal:=8405816) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j282 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 27290432 5 := Bank.prove_node (M:=27290432) (target:=16787520) (ngoal:=10502912) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j283 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 19943008 5 := Bank.prove_node (M:=19943008) (target:=17828928) (ngoal:=2114080) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j284 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 28312443 6 := Bank.prove_node (M:=28312443) (target:=17825859) (ngoal:=10486584) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j285 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 28340064 6 := Bank.prove_node (M:=28340064) (target:=17837120) (ngoal:=10502944) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j286 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 28312416 4 := Bank.prove_node (M:=28312416) (target:=17825856) (ngoal:=10486560) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j287 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 28339227 7 := Bank.prove_node (M:=28339227) (target:=17837059) (ngoal:=10502168) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j288 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 19943027 6 := Bank.prove_node (M:=19943027) (target:=17828931) (ngoal:=2114096) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j49 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 26240825 6 := Bank.prove_node (M:=26240825) (target:=17835009) (ngoal:=8405816) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j50 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 27290432 5 := Bank.prove_node (M:=27290432) (target:=16787520) (ngoal:=10502912) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j51 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 19943008 5 := Bank.prove_node (M:=19943008) (target:=17828928) (ngoal:=2114080) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j52 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 28312443 6 := Bank.prove_node (M:=28312443) (target:=17825859) (ngoal:=10486584) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j53 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 28340064 6 := Bank.prove_node (M:=28340064) (target:=17837120) (ngoal:=10502944) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j54 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 28312416 4 := Bank.prove_node (M:=28312416) (target:=17825856) (ngoal:=10486560) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j55 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 28339227 7 := Bank.prove_node (M:=28339227) (target:=17837059) (ngoal:=10502168) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j56 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 19943027 6 := Bank.prove_node (M:=19943027) (target:=17828931) (ngoal:=2114096) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
 def z509 : Chart := ⟨[31,31744,32505856,1082401,2164802,8659208],28340091,(2^64-1),packedGuard 8,packedBInit 9 [(26240825,7),(27290432,6),(19943008,6),(28312443,7),(28340064,7),(28312416,5),(28339227,8),(19943027,7)],[(26240825,7),(27290432,6),(19943008,6),(28312443,7),(28340064,7),(28312416,5),(28339227,8),(19943027,7)]⟩
 abbrev r509 := initial z509 9
-abbrev j508 := r509.getD 0 ⟨0,0,[]⟩
-abbrev j166 := childList z509 8 j508
-theorem j1434 : SafeList z509 8 (j166.drop 32) := group (ends957 8) (done)
-theorem j1433 : SafeList z509 8 (j166.drop 30) := group (ends957 2) (j1434)
-theorem j1432 : SafeList z509 8 (j166.drop 25) := group (ends957 5) (j1433)
-theorem j1430 : SafeList z509 8 (j166.drop 19) := group (ends957 6) (j1432)
-theorem j1429 : SafeList z509 8 (j166.drop 17) := group (ends957 2) (j1430)
-theorem j1428 : SafeList z509 8 (j166.drop 15) := group (ends957 2) (j1429)
-theorem j1427 : SafeList z509 8 (j166.drop 10) := group (ends957 5) (j1428)
-theorem j1436 : SafeList z509 8 (j166.drop 8) := group (ends957 2) (j1427)
-theorem j1435 : SafeList z509 8 (j166.drop 7) := group (ends957 1) (j1436)
-theorem j1431 : SafeList z509 8 (j166.drop 2) := group (ends957 5) (j1435)
-theorem j1426 : SafeList z509 8 (j166.drop 0) := group (ends957 2) (j1431)
+abbrev j154 := r509.getD 0 ⟨0,0,[]⟩
+abbrev j12 := childList z509 8 j154
+theorem j180 : SafeList z509 8 (j12.drop 32) := group (ends957 8) (done)
+theorem j179 : SafeList z509 8 (j12.drop 30) := group (ends957 2) (j180)
+theorem j178 : SafeList z509 8 (j12.drop 25) := group (ends957 5) (j179)
+theorem j176 : SafeList z509 8 (j12.drop 19) := group (ends957 6) (j178)
+theorem j175 : SafeList z509 8 (j12.drop 17) := group (ends957 2) (j176)
+theorem j174 : SafeList z509 8 (j12.drop 15) := group (ends957 2) (j175)
+theorem j173 : SafeList z509 8 (j12.drop 10) := group (ends957 5) (j174)
+theorem j182 : SafeList z509 8 (j12.drop 8) := group (ends957 2) (j173)
+theorem j181 : SafeList z509 8 (j12.drop 7) := group (ends957 1) (j182)
+theorem j177 : SafeList z509 8 (j12.drop 2) := group (ends957 5) (j181)
+theorem j172 : SafeList z509 8 (j12.drop 0) := group (ends957 2) (j177)
 set_option maxRecDepth 100000 in
-theorem j67 : Safe z509 9 j508 := childSafe j1426 (by decide +kernel)
-theorem j1437 : SafeList z509 9 (r509.drop 0) := one j67 (done)
+theorem j1 : Safe z509 9 j154 := childSafe j172 (by decide +kernel)
+theorem j183 : SafeList z509 9 (r509.drop 0) := one j1 (done)
 theorem F509 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208] 28340091 9 := by
   apply @rootsBound z509 9 r509
-  · exact j1437
-  · exact (ball_cons j281 (ball_cons j282 (ball_cons j283 (ball_cons j284 (ball_cons j285 (ball_cons j286 (ball_cons j287 (ball_cons j288 ball_nil))))))))
+  · exact j183
+  · exact (ball_cons j49 (ball_cons j50 (ball_cons j51 (ball_cons j52 (ball_cons j53 (ball_cons j54 (ball_cons j55 (ball_cons j56 ball_nil))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j289 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 27289626 5 := Bank.prove_node (M:=27289626) (target:=16787458) (ngoal:=10502168) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j290 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 31488960 7 := Bank.prove_node (M:=31488960) (target:=20986048) (ngoal:=10502912) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j291 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 31488030 6 := Bank.prove_node (M:=31488030) (target:=20985858) (ngoal:=10502172) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j292 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 27290458 6 := Bank.prove_node (M:=27290458) (target:=16787522) (ngoal:=10502936) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j293 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 29389724 6 := Bank.prove_node (M:=29389724) (target:=20983936) (ngoal:=8405788) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j294 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 23069398 5 := Bank.prove_node (M:=23069398) (target:=20971714) (ngoal:=2097684) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j295 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 27289600 4 := Bank.prove_node (M:=27289600) (target:=16787456) (ngoal:=10502144) (m60:=(2^9-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j296 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 23091926 6 := Bank.prove_node (M:=23091926) (target:=20977858) (ngoal:=2114068) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j57 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 27289626 5 := Bank.prove_node (M:=27289626) (target:=16787458) (ngoal:=10502168) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j58 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 31488960 7 := Bank.prove_node (M:=31488960) (target:=20986048) (ngoal:=10502912) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j59 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 31488030 6 := Bank.prove_node (M:=31488030) (target:=20985858) (ngoal:=10502172) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j60 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 27290458 6 := Bank.prove_node (M:=27290458) (target:=16787522) (ngoal:=10502936) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j61 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 29389724 6 := Bank.prove_node (M:=29389724) (target:=20983936) (ngoal:=8405788) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j62 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 23069398 5 := Bank.prove_node (M:=23069398) (target:=20971714) (ngoal:=2097684) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j63 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 27289600 4 := Bank.prove_node (M:=27289600) (target:=16787456) (ngoal:=10502144) (m60:=(2^9-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j64 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 23091926 6 := Bank.prove_node (M:=23091926) (target:=20977858) (ngoal:=2114068) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
 def z510 : Chart := ⟨[992,31744,32505856,2164802,4329604,8659208],31488990,(2^64-1),packedGuard 8,packedBInit 9 [(27289626,6),(31488960,8),(31488030,7),(27290458,7),(29389724,7),(23069398,6),(27289600,5),(23091926,7)],[(27289626,6),(31488960,8),(31488030,7),(27290458,7),(29389724,7),(23069398,6),(27289600,5),(23091926,7)]⟩
 abbrev r510 := initial z510 9
-abbrev j509 := r510.getD 0 ⟨0,0,[]⟩
-abbrev j167 := childList z510 8 j509
-theorem j1444 : SafeList z510 8 (j167.drop 29) := group (ends957 10) (done)
-theorem j1443 : SafeList z510 8 (j167.drop 27) := group (ends957 2) (j1444)
-theorem j1442 : SafeList z510 8 (j167.drop 24) := group (ends957 3) (j1443)
-theorem j1440 : SafeList z510 8 (j167.drop 17) := group (ends957 7) (j1442)
-theorem j1439 : SafeList z510 8 (j167.drop 12) := group (ends957 5) (j1440)
-theorem j1445 : SafeList z510 8 (j167.drop 7) := group (ends957 5) (j1439)
-theorem j1441 : SafeList z510 8 (j167.drop 2) := group (ends957 5) (j1445)
-theorem j1438 : SafeList z510 8 (j167.drop 0) := group (ends957 2) (j1441)
+abbrev j155 := r510.getD 0 ⟨0,0,[]⟩
+abbrev j13 := childList z510 8 j155
+theorem j190 : SafeList z510 8 (j13.drop 29) := group (ends957 10) (done)
+theorem j189 : SafeList z510 8 (j13.drop 27) := group (ends957 2) (j190)
+theorem j188 : SafeList z510 8 (j13.drop 24) := group (ends957 3) (j189)
+theorem j186 : SafeList z510 8 (j13.drop 17) := group (ends957 7) (j188)
+theorem j185 : SafeList z510 8 (j13.drop 12) := group (ends957 5) (j186)
+theorem j191 : SafeList z510 8 (j13.drop 7) := group (ends957 5) (j185)
+theorem j187 : SafeList z510 8 (j13.drop 2) := group (ends957 5) (j191)
+theorem j184 : SafeList z510 8 (j13.drop 0) := group (ends957 2) (j187)
 set_option maxRecDepth 100000 in
-theorem j68 : Safe z510 9 j509 := childSafe j1438 (by decide +kernel)
-theorem j1446 : SafeList z510 9 (r510.drop 0) := one j68 (done)
+theorem j2 : Safe z510 9 j155 := childSafe j184 (by decide +kernel)
+theorem j192 : SafeList z510 9 (r510.drop 0) := one j2 (done)
 theorem F510 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208] 31488990 9 := by
   apply @rootsBound z510 9 r510
-  · exact j1446
-  · exact (ball_cons j289 (ball_cons j290 (ball_cons j291 (ball_cons j292 (ball_cons j293 (ball_cons j294 (ball_cons j295 (ball_cons j296 ball_nil))))))))
+  · exact j192
+  · exact (ball_cons j57 (ball_cons j58 (ball_cons j59 (ball_cons j60 (ball_cons j61 (ball_cons j62 (ball_cons j63 (ball_cons j64 ball_nil))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j297 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,8659208] 30306304 6 := Bank.prove_node (M:=30306304) (target:=21508096) (ngoal:=8798208) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j298 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,8659208] 743424 4 := Bank.prove_node (M:=743424) (target:=595968) (ngoal:=147456) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j299 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,8659208] 27289600 4 := Bank.prove_node (M:=27289600) (target:=16787456) (ngoal:=10502144) (m60:=(2^9-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j300 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,8659208] 28141568 6 := Bank.prove_node (M:=28141568) (target:=17377280) (ngoal:=10764288) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j65 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,8659208] 30306304 6 := Bank.prove_node (M:=30306304) (target:=21508096) (ngoal:=8798208) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j66 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,8659208] 743424 4 := Bank.prove_node (M:=743424) (target:=595968) (ngoal:=147456) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j67 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,8659208] 27289600 4 := Bank.prove_node (M:=27289600) (target:=16787456) (ngoal:=10502144) (m60:=(2^9-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j68 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,8659208] 28141568 6 := Bank.prove_node (M:=28141568) (target:=17377280) (ngoal:=10764288) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
 def z511 : Chart := ⟨[31744,1015808,32505856,2164802,4329604,8659208],32471040,(2^35-1),packedGuard 4,packedBInit 8 [(30306304,7),(743424,5),(27289600,5),(28141568,7)],[(30306304,7),(743424,5),(27289600,5),(28141568,7)]⟩
 abbrev r511 := initial z511 8
-theorem j1447 : SafeList z511 8 (r511.drop 0) := group (ends957 4) (done)
+theorem j193 : SafeList z511 8 (r511.drop 0) := group (ends957 4) (done)
 theorem F511 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,8659208] 32471040 8 := by
   apply @rootsBound z511 8 r511
-  · exact j1447
-  · exact (ball_cons j297 (ball_cons j298 (ball_cons j299 (ball_cons j300 ball_nil))))
+  · exact j193
+  · exact (ball_cons j65 (ball_cons j66 (ball_cons j67 (ball_cons j68 ball_nil))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j301 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 19943027 7 := Bank.prove_node (M:=19943027) (target:=17828931) (ngoal:=2114096) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j302 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 25191192 5 := Bank.prove_node (M:=25191192) (target:=16785408) (ngoal:=8405784) (m60:=(2^12-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j303 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 28339227 6 := Bank.prove_node (M:=28339227) (target:=17837059) (ngoal:=10502168) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j304 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 27289626 5 := Bank.prove_node (M:=27289626) (target:=16787458) (ngoal:=10502168) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j305 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 27290432 5 := Bank.prove_node (M:=27290432) (target:=16787520) (ngoal:=10502912) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j306 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 28312443 6 := Bank.prove_node (M:=28312443) (target:=17825859) (ngoal:=10486584) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j307 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 26240025 5 := Bank.prove_node (M:=26240025) (target:=17835009) (ngoal:=8405016) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j308 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 3148896 4 := Bank.prove_node (M:=3148896) (target:=1051712) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j309 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 19922963 4 := Bank.prove_node (M:=19922963) (target:=17825795) (ngoal:=2097168) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j69 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 19943027 7 := Bank.prove_node (M:=19943027) (target:=17828931) (ngoal:=2114096) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j70 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 25191192 5 := Bank.prove_node (M:=25191192) (target:=16785408) (ngoal:=8405784) (m60:=(2^12-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j71 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 28339227 6 := Bank.prove_node (M:=28339227) (target:=17837059) (ngoal:=10502168) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j72 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 27289626 5 := Bank.prove_node (M:=27289626) (target:=16787458) (ngoal:=10502168) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j73 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 27290432 5 := Bank.prove_node (M:=27290432) (target:=16787520) (ngoal:=10502912) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j74 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 28312443 6 := Bank.prove_node (M:=28312443) (target:=17825859) (ngoal:=10486584) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j75 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 26240025 5 := Bank.prove_node (M:=26240025) (target:=17835009) (ngoal:=8405016) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j76 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 3148896 4 := Bank.prove_node (M:=3148896) (target:=1051712) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j77 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 19922963 4 := Bank.prove_node (M:=19922963) (target:=17825795) (ngoal:=2097168) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
 def z751 : Chart := ⟨[31,992,31744,1082401,2164802,17318416],28340091,(2^64-1),packedGuard 9,packedBInit 9 [(19943027,8),(25191192,6),(28339227,7),(27289626,6),(27290432,6),(28312443,7),(26240025,6),(3148896,5),(19922963,5)],[(19943027,8),(25191192,6),(28339227,7),(27289626,6),(27290432,6),(28312443,7),(26240025,6),(3148896,5),(19922963,5)]⟩
 abbrev r751 := initial z751 9
-abbrev j510 := r751.getD 0 ⟨0,0,[]⟩
-abbrev j168 := childList z751 8 j510
-theorem j1451 : SafeList z751 8 (j168.drop 26) := group (ends957 12) (done)
-theorem j1450 : SafeList z751 8 (j168.drop 17) := group (ends957 9) (j1451)
-theorem j1449 : SafeList z751 8 (j168.drop 13) := group (ends957 4) (j1450)
-theorem j1453 : SafeList z751 8 (j168.drop 5) := group (ends957 8) (j1449)
-theorem j1452 : SafeList z751 8 (j168.drop 3) := group (ends957 2) (j1453)
-theorem j1448 : SafeList z751 8 (j168.drop 0) := group (ends957 3) (j1452)
+abbrev j156 := r751.getD 0 ⟨0,0,[]⟩
+abbrev j14 := childList z751 8 j156
+theorem j197 : SafeList z751 8 (j14.drop 26) := group (ends957 12) (done)
+theorem j196 : SafeList z751 8 (j14.drop 17) := group (ends957 9) (j197)
+theorem j195 : SafeList z751 8 (j14.drop 13) := group (ends957 4) (j196)
+theorem j199 : SafeList z751 8 (j14.drop 5) := group (ends957 8) (j195)
+theorem j198 : SafeList z751 8 (j14.drop 3) := group (ends957 2) (j199)
+theorem j194 : SafeList z751 8 (j14.drop 0) := group (ends957 3) (j198)
 set_option maxRecDepth 100000 in
-theorem j69 : Safe z751 9 j510 := childSafe j1448 (by decide +kernel)
-theorem j1454 : SafeList z751 9 (r751.drop 0) := one j69 (done)
+theorem j3 : Safe z751 9 j156 := childSafe j194 (by decide +kernel)
+theorem j200 : SafeList z751 9 (r751.drop 0) := one j3 (done)
 theorem F751 : Bank.SubRefute [31,992,31744,1082401,2164802,17318416] 28340091 9 := by
   apply @rootsBound z751 9 r751
-  · exact j1454
-  · exact (ball_cons j301 (ball_cons j302 (ball_cons j303 (ball_cons j304 (ball_cons j305 (ball_cons j306 (ball_cons j307 (ball_cons j308 (ball_cons j309 ball_nil)))))))))
+  · exact j200
+  · exact (ball_cons j69 (ball_cons j70 (ball_cons j71 (ball_cons j72 (ball_cons j73 (ball_cons j74 (ball_cons j75 (ball_cons j76 (ball_cons j77 ball_nil)))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j310 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 30307200 6 := Bank.prove_node (M:=30307200) (target:=21508224) (ngoal:=8798976) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j311 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 28142400 6 := Bank.prove_node (M:=28142400) (target:=17377344) (ngoal:=10765056) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j312 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 879424 5 := Bank.prove_node (M:=879424) (target:=600128) (ngoal:=279296) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j313 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 28141568 5 := Bank.prove_node (M:=28141568) (target:=17377280) (ngoal:=10764288) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j314 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 947072 5 := Bank.prove_node (M:=947072) (target:=536704) (ngoal:=410368) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j315 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 30278528 4 := Bank.prove_node (M:=30278528) (target:=21495936) (ngoal:=8782592) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j316 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 1013760 4 := Bank.prove_node (M:=1013760) (target:=604160) (ngoal:=409600) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j317 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 23812800 6 := Bank.prove_node (M:=23812800) (target:=21567680) (ngoal:=2245120) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j318 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 1014720 6 := Bank.prove_node (M:=1014720) (target:=604352) (ngoal:=410368) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j78 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 30307200 6 := Bank.prove_node (M:=30307200) (target:=21508224) (ngoal:=8798976) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j79 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 28142400 6 := Bank.prove_node (M:=28142400) (target:=17377344) (ngoal:=10765056) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j80 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 879424 5 := Bank.prove_node (M:=879424) (target:=600128) (ngoal:=279296) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j81 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 28141568 5 := Bank.prove_node (M:=28141568) (target:=17377280) (ngoal:=10764288) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j82 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 947072 5 := Bank.prove_node (M:=947072) (target:=536704) (ngoal:=410368) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j83 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 30278528 4 := Bank.prove_node (M:=30278528) (target:=21495936) (ngoal:=8782592) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j84 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 1013760 4 := Bank.prove_node (M:=1013760) (target:=604160) (ngoal:=409600) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j85 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 23812800 6 := Bank.prove_node (M:=23812800) (target:=21567680) (ngoal:=2245120) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j86 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 1014720 6 := Bank.prove_node (M:=1014720) (target:=604352) (ngoal:=410368) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
 def z759 : Chart := ⟨[992,31744,32505856,2164802,4329604,17318416],32472000,(2^63-1),packedGuard 9,packedBInit 9 [(30307200,7),(28142400,7),(879424,6),(28141568,6),(947072,6),(30278528,5),(1013760,5),(23812800,7),(1014720,7)],[(30307200,7),(28142400,7),(879424,6),(28141568,6),(947072,6),(30278528,5),(1013760,5),(23812800,7),(1014720,7)]⟩
 abbrev r759 := initial z759 9
-abbrev j511 := r759.getD 0 ⟨0,0,[]⟩
-abbrev j169 := childList z759 8 j511
-theorem j1457 : SafeList z759 8 (j169.drop 29) := group (ends957 12) (done)
-theorem j1456 : SafeList z759 8 (j169.drop 17) := group (ends957 12) (j1457)
-theorem j1458 : SafeList z759 8 (j169.drop 5) := group (ends957 12) (j1456)
-theorem j1455 : SafeList z759 8 (j169.drop 0) := group (ends957 5) (j1458)
+abbrev j157 := r759.getD 0 ⟨0,0,[]⟩
+abbrev j15 := childList z759 8 j157
+theorem j203 : SafeList z759 8 (j15.drop 29) := group (ends957 12) (done)
+theorem j202 : SafeList z759 8 (j15.drop 17) := group (ends957 12) (j203)
+theorem j204 : SafeList z759 8 (j15.drop 5) := group (ends957 12) (j202)
+theorem j201 : SafeList z759 8 (j15.drop 0) := group (ends957 5) (j204)
 set_option maxRecDepth 100000 in
-theorem j70 : Safe z759 9 j511 := childSafe j1455 (by decide +kernel)
-theorem j1459 : SafeList z759 9 (r759.drop 0) := one j70 (done)
+theorem j4 : Safe z759 9 j157 := childSafe j201 (by decide +kernel)
+theorem j205 : SafeList z759 9 (r759.drop 0) := one j4 (done)
 theorem F759 : Bank.SubRefute [992,31744,32505856,2164802,4329604,17318416] 32472000 9 := by
   apply @rootsBound z759 9 r759
-  · exact j1459
-  · exact (ball_cons j310 (ball_cons j311 (ball_cons j312 (ball_cons j313 (ball_cons j314 (ball_cons j315 (ball_cons j316 (ball_cons j317 (ball_cons j318 ball_nil)))))))))
+  · exact j205
+  · exact (ball_cons j78 (ball_cons j79 (ball_cons j80 (ball_cons j81 (ball_cons j82 (ball_cons j83 (ball_cons j84 (ball_cons j85 (ball_cons j86 ball_nil)))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j319 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 878618 5 := Bank.prove_node (M:=878618) (target:=600066) (ngoal:=278552) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j320 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 28141568 5 := Bank.prove_node (M:=28141568) (target:=17377280) (ngoal:=10764288) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j321 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 19482624 4 := Bank.prove_node (M:=19482624) (target:=17369088) (ngoal:=2113536) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j322 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 25976856 5 := Bank.prove_node (M:=25976856) (target:=17309696) (ngoal:=8667160) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j323 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 27289626 5 := Bank.prove_node (M:=27289626) (target:=16787458) (ngoal:=10502168) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j324 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 28114970 4 := Bank.prove_node (M:=28114970) (target:=17367042) (ngoal:=10747928) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j325 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 10823690 4 := Bank.prove_node (M:=10823690) (target:=75778) (ngoal:=10747912) (m60:=(2^16-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j326 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 19482642 4 := Bank.prove_node (M:=19482642) (target:=17369090) (ngoal:=2113552) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j87 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 878618 5 := Bank.prove_node (M:=878618) (target:=600066) (ngoal:=278552) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j88 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 28141568 5 := Bank.prove_node (M:=28141568) (target:=17377280) (ngoal:=10764288) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j89 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 19482624 4 := Bank.prove_node (M:=19482624) (target:=17369088) (ngoal:=2113536) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j90 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 25976856 5 := Bank.prove_node (M:=25976856) (target:=17309696) (ngoal:=8667160) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j91 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 27289626 5 := Bank.prove_node (M:=27289626) (target:=16787458) (ngoal:=10502168) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j92 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 28114970 4 := Bank.prove_node (M:=28114970) (target:=17367042) (ngoal:=10747928) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j93 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 10823690 4 := Bank.prove_node (M:=10823690) (target:=75778) (ngoal:=10747912) (m60:=(2^16-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j94 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 19482642 4 := Bank.prove_node (M:=19482642) (target:=17369090) (ngoal:=2113552) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
 def z763 : Chart := ⟨[31,1015808,32505856,2164802,17318416],28141594,(2^36-1),packedGuard 8,packedBInit 8 [(878618,6),(28141568,6),(19482624,5),(25976856,6),(27289626,6),(28114970,5),(10823690,5),(19482642,5)],[(878618,6),(28141568,6),(19482624,5),(25976856,6),(27289626,6),(28114970,5),(10823690,5),(19482642,5)]⟩
 abbrev r763 := initial z763 8
-theorem j1460 : SafeList z763 8 (r763.drop 0) := group (ends957 1) (done)
+theorem j206 : SafeList z763 8 (r763.drop 0) := group (ends957 1) (done)
 theorem F763 : Bank.SubRefute [31,1015808,32505856,2164802,17318416] 28141594 8 := by
   apply @rootsBound z763 8 r763
-  · exact j1460
-  · exact (ball_cons j319 (ball_cons j320 (ball_cons j321 (ball_cons j322 (ball_cons j323 (ball_cons j324 (ball_cons j325 (ball_cons j326 ball_nil))))))))
+  · exact j206
+  · exact (ball_cons j87 (ball_cons j88 (ball_cons j89 (ball_cons j90 (ball_cons j91 (ball_cons j92 (ball_cons j93 (ball_cons j94 ball_nil))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j327 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,17318416] 27290432 5 := Bank.prove_node (M:=27290432) (target:=16787520) (ngoal:=10502912) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j328 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,17318416] 32471040 7 := Bank.prove_node (M:=32471040) (target:=21575680) (ngoal:=10895360) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j329 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,17318416] 30278528 4 := Bank.prove_node (M:=30278528) (target:=21495936) (ngoal:=8782592) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j330 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,17318416] 947072 5 := Bank.prove_node (M:=947072) (target:=536704) (ngoal:=410368) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j95 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,17318416] 27290432 5 := Bank.prove_node (M:=27290432) (target:=16787520) (ngoal:=10502912) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j96 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,17318416] 32471040 7 := Bank.prove_node (M:=32471040) (target:=21575680) (ngoal:=10895360) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j97 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,17318416] 30278528 4 := Bank.prove_node (M:=30278528) (target:=21495936) (ngoal:=8782592) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j98 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,17318416] 947072 5 := Bank.prove_node (M:=947072) (target:=536704) (ngoal:=410368) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
 def z765 : Chart := ⟨[31744,1015808,32505856,2164802,4329604,17318416],32472000,(2^63-1),packedGuard 4,packedBInit 9 [(27290432,6),(32471040,8),(30278528,5),(947072,6)],[(27290432,6),(32471040,8),(30278528,5),(947072,6)]⟩
 abbrev r765 := initial z765 9
-abbrev j512 := r765.getD 0 ⟨0,0,[]⟩
-abbrev j170 := childList z765 8 j512
-theorem j1463 : SafeList z765 8 (j170.drop 33) := group (ends957 12) (done)
-theorem j1462 : SafeList z765 8 (j170.drop 21) := group (ends957 12) (j1463)
-theorem j1464 : SafeList z765 8 (j170.drop 9) := group (ends957 12) (j1462)
-theorem j1461 : SafeList z765 8 (j170.drop 0) := group (ends957 9) (j1464)
+abbrev j158 := r765.getD 0 ⟨0,0,[]⟩
+abbrev j16 := childList z765 8 j158
+theorem j209 : SafeList z765 8 (j16.drop 33) := group (ends957 12) (done)
+theorem j208 : SafeList z765 8 (j16.drop 21) := group (ends957 12) (j209)
+theorem j210 : SafeList z765 8 (j16.drop 9) := group (ends957 12) (j208)
+theorem j207 : SafeList z765 8 (j16.drop 0) := group (ends957 9) (j210)
 set_option maxRecDepth 100000 in
-theorem j71 : Safe z765 9 j512 := childSafe j1461 (by decide +kernel)
-theorem j1465 : SafeList z765 9 (r765.drop 0) := one j71 (done)
+theorem j5 : Safe z765 9 j158 := childSafe j207 (by decide +kernel)
+theorem j211 : SafeList z765 9 (r765.drop 0) := one j5 (done)
 theorem F765 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,17318416] 32472000 9 := by
   apply @rootsBound z765 9 r765
-  · exact j1465
-  · exact (ball_cons j327 (ball_cons j328 (ball_cons j329 (ball_cons j330 ball_nil))))
+  · exact j211
+  · exact (ball_cons j95 (ball_cons j96 (ball_cons j97 (ball_cons j98 ball_nil))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j331 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 31458270 6 := Bank.prove_node (M:=31458270) (target:=20971714) (ngoal:=10486556) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j332 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 28312443 6 := Bank.prove_node (M:=28312443) (target:=17825859) (ngoal:=10486584) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j333 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 30409661 6 := Bank.prove_node (M:=30409661) (target:=22020225) (ngoal:=8389436) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j334 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 23069398 5 := Bank.prove_node (M:=23069398) (target:=20971714) (ngoal:=2097684) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j335 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 11534699 4 := Bank.prove_node (M:=11534699) (target:=1048643) (ngoal:=10486056) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j336 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 15729135 6 := Bank.prove_node (M:=15729135) (target:=5243075) (ngoal:=10486060) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j337 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 5243045 4 := Bank.prove_node (M:=5243045) (target:=5243009) (ngoal:=36) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j338 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 19923571 5 := Bank.prove_node (M:=19923571) (target:=17825859) (ngoal:=2097712) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j99 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 31458270 6 := Bank.prove_node (M:=31458270) (target:=20971714) (ngoal:=10486556) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j100 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 28312443 6 := Bank.prove_node (M:=28312443) (target:=17825859) (ngoal:=10486584) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j101 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 30409661 6 := Bank.prove_node (M:=30409661) (target:=22020225) (ngoal:=8389436) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j102 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 23069398 5 := Bank.prove_node (M:=23069398) (target:=20971714) (ngoal:=2097684) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j103 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 11534699 4 := Bank.prove_node (M:=11534699) (target:=1048643) (ngoal:=10486056) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j104 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 15729135 6 := Bank.prove_node (M:=15729135) (target:=5243075) (ngoal:=10486060) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j105 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 5243045 4 := Bank.prove_node (M:=5243045) (target:=5243009) (ngoal:=36) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j106 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 19923571 5 := Bank.prove_node (M:=19923571) (target:=17825859) (ngoal:=2097712) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
 def z766 : Chart := ⟨[992,32505856,1082401,2164802,4329604,17318416],32506879,(2^56-1),packedGuard 8,packedBInit 9 [(31458270,7),(28312443,7),(30409661,7),(23069398,6),(11534699,5),(15729135,7),(5243045,5),(19923571,6)],[(31458270,7),(28312443,7),(30409661,7),(23069398,6),(11534699,5),(15729135,7),(5243045,5),(19923571,6)]⟩
 abbrev r766 := initial z766 9
-abbrev j513 := r766.getD 0 ⟨0,0,[]⟩
-abbrev j171 := childList z766 8 j513
-theorem j1470 : SafeList z766 8 (j171.drop 33) := group (ends957 12) (done)
-theorem j1469 : SafeList z766 8 (j171.drop 21) := group (ends957 12) (j1470)
-theorem j1468 : SafeList z766 8 (j171.drop 10) := group (ends957 11) (j1469)
-theorem j1471 : SafeList z766 8 (j171.drop 4) := group (ends957 6) (j1468)
-theorem j1467 : SafeList z766 8 (j171.drop 1) := group (ends957 3) (j1471)
-theorem j1466 : SafeList z766 8 (j171.drop 0) := group (ends957 1) (j1467)
+abbrev j159 := r766.getD 0 ⟨0,0,[]⟩
+abbrev j17 := childList z766 8 j159
+theorem j216 : SafeList z766 8 (j17.drop 33) := group (ends957 12) (done)
+theorem j215 : SafeList z766 8 (j17.drop 21) := group (ends957 12) (j216)
+theorem j214 : SafeList z766 8 (j17.drop 10) := group (ends957 11) (j215)
+theorem j217 : SafeList z766 8 (j17.drop 4) := group (ends957 6) (j214)
+theorem j213 : SafeList z766 8 (j17.drop 1) := group (ends957 3) (j217)
+theorem j212 : SafeList z766 8 (j17.drop 0) := group (ends957 1) (j213)
 set_option maxRecDepth 100000 in
-theorem j72 : Safe z766 9 j513 := childSafe j1466 (by decide +kernel)
-theorem j1472 : SafeList z766 9 (r766.drop 0) := one j72 (done)
+theorem j6 : Safe z766 9 j159 := childSafe j212 (by decide +kernel)
+theorem j218 : SafeList z766 9 (r766.drop 0) := one j6 (done)
 theorem F766 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,17318416] 32506879 9 := by
   apply @rootsBound z766 9 r766
-  · exact j1472
-  · exact (ball_cons j331 (ball_cons j332 (ball_cons j333 (ball_cons j334 (ball_cons j335 (ball_cons j336 (ball_cons j337 (ball_cons j338 ball_nil))))))))
+  · exact j218
+  · exact (ball_cons j99 (ball_cons j100 (ball_cons j101 (ball_cons j102 (ball_cons j103 (ball_cons j104 (ball_cons j105 (ball_cons j106 ball_nil))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j339 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 32471040 7 := Bank.prove_node (M:=32471040) (target:=21575680) (ngoal:=10895360) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j340 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 878592 4 := Bank.prove_node (M:=878592) (target:=600064) (ngoal:=278528) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j341 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 32441280 6 := Bank.prove_node (M:=32441280) (target:=21561536) (ngoal:=10879744) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j342 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 28141568 5 := Bank.prove_node (M:=28141568) (target:=17377280) (ngoal:=10764288) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j343 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 30307200 6 := Bank.prove_node (M:=30307200) (target:=21508224) (ngoal:=8798976) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j344 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 29388800 4 := Bank.prove_node (M:=29388800) (target:=20983808) (ngoal:=8404992) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j345 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 31488960 6 := Bank.prove_node (M:=31488960) (target:=20986048) (ngoal:=10502912) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j346 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 28142400 6 := Bank.prove_node (M:=28142400) (target:=17377344) (ngoal:=10765056) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j347 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 25977600 4 := Bank.prove_node (M:=25977600) (target:=17309696) (ngoal:=8667904) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j107 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 32471040 7 := Bank.prove_node (M:=32471040) (target:=21575680) (ngoal:=10895360) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j108 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 878592 4 := Bank.prove_node (M:=878592) (target:=600064) (ngoal:=278528) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j109 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 32441280 6 := Bank.prove_node (M:=32441280) (target:=21561536) (ngoal:=10879744) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j110 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 28141568 5 := Bank.prove_node (M:=28141568) (target:=17377280) (ngoal:=10764288) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j111 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 30307200 6 := Bank.prove_node (M:=30307200) (target:=21508224) (ngoal:=8798976) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j112 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 29388800 4 := Bank.prove_node (M:=29388800) (target:=20983808) (ngoal:=8404992) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j113 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 31488960 6 := Bank.prove_node (M:=31488960) (target:=20986048) (ngoal:=10502912) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j114 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 28142400 6 := Bank.prove_node (M:=28142400) (target:=17377344) (ngoal:=10765056) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j115 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 25977600 4 := Bank.prove_node (M:=25977600) (target:=17309696) (ngoal:=8667904) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
 def z767 : Chart := ⟨[992,31744,1015808,32505856,2164802,4329604,17318416],32472000,(2^63-1),packedGuard 9,packedBInit 9 [(32471040,8),(878592,5),(32441280,7),(28141568,6),(30307200,7),(29388800,5),(31488960,7),(28142400,7),(25977600,5)],[(32471040,8),(878592,5),(32441280,7),(28141568,6),(30307200,7),(29388800,5),(31488960,7),(28142400,7),(25977600,5)]⟩
 abbrev r767 := rootStock957 z767 9
-abbrev j514 := r767.getD 0 ⟨0,0,[]⟩
-abbrev j172 := childList z767 8 j514
-theorem j1478 : SafeList z767 8 (j172.drop 35) := group (ends957 12) (done)
-theorem j1477 : SafeList z767 8 (j172.drop 30) := group (ends957 5) (j1478)
-theorem j1475 : SafeList z767 8 (j172.drop 18) := group (ends957 12) (j1477)
-theorem j1474 : SafeList z767 8 (j172.drop 11) := group (ends957 7) (j1475)
-theorem j1476 : SafeList z767 8 (j172.drop 2) := group (ends957 9) (j1474)
-theorem j1473 : SafeList z767 8 (j172.drop 0) := group (ends957 2) (j1476)
+abbrev j160 := r767.getD 0 ⟨0,0,[]⟩
+abbrev j18 := childList z767 8 j160
+theorem j224 : SafeList z767 8 (j18.drop 35) := group (ends957 12) (done)
+theorem j223 : SafeList z767 8 (j18.drop 30) := group (ends957 5) (j224)
+theorem j221 : SafeList z767 8 (j18.drop 18) := group (ends957 12) (j223)
+theorem j220 : SafeList z767 8 (j18.drop 11) := group (ends957 7) (j221)
+theorem j222 : SafeList z767 8 (j18.drop 2) := group (ends957 9) (j220)
+theorem j219 : SafeList z767 8 (j18.drop 0) := group (ends957 2) (j222)
 set_option maxRecDepth 100000 in
-theorem j73 : Safe z767 9 j514 := childSafe j1473 (by decide +kernel)
-abbrev j515 := r767.getD 4 ⟨0,0,[]⟩
-abbrev j173 := childList z767 8 j515
-theorem j1483 : SafeList z767 8 (j173.drop 39) := group (ends957 12) (done)
-theorem j1482 : SafeList z767 8 (j173.drop 27) := group (ends957 12) (j1483)
-theorem j1481 : SafeList z767 8 (j173.drop 18) := group (ends957 9) (j1482)
-theorem j1484 : SafeList z767 8 (j173.drop 6) := group (ends957 12) (j1481)
-theorem j1480 : SafeList z767 8 (j173.drop 1) := group (ends957 5) (j1484)
-theorem j1479 : SafeList z767 8 (j173.drop 0) := group (ends957 1) (j1480)
+theorem j7 : Safe z767 9 j160 := childSafe j219 (by decide +kernel)
+abbrev j161 := r767.getD 4 ⟨0,0,[]⟩
+abbrev j19 := childList z767 8 j161
+theorem j229 : SafeList z767 8 (j19.drop 39) := group (ends957 12) (done)
+theorem j228 : SafeList z767 8 (j19.drop 27) := group (ends957 12) (j229)
+theorem j227 : SafeList z767 8 (j19.drop 18) := group (ends957 9) (j228)
+theorem j230 : SafeList z767 8 (j19.drop 6) := group (ends957 12) (j227)
+theorem j226 : SafeList z767 8 (j19.drop 1) := group (ends957 5) (j230)
+theorem j225 : SafeList z767 8 (j19.drop 0) := group (ends957 1) (j226)
 set_option maxRecDepth 100000 in
-theorem j74 : Safe z767 9 j515 := childSafe j1479 (by decide +kernel)
-theorem j1489 : SafeList z767 9 (r767.drop 4) := one j74 (done)
-theorem j1488 : SafeList z767 9 (r767.drop 3) := group (ends957 1) (j1489)
-theorem j1487 : SafeList z767 9 (r767.drop 2) := group (ends957 1) (j1488)
-theorem j1486 : SafeList z767 9 (r767.drop 1) := group (ends957 1) (j1487)
-theorem j1485 : SafeList z767 9 (r767.drop 0) := one j73 (j1486)
+theorem j8 : Safe z767 9 j161 := childSafe j225 (by decide +kernel)
+theorem j235 : SafeList z767 9 (r767.drop 4) := one j8 (done)
+theorem j234 : SafeList z767 9 (r767.drop 3) := group (ends957 1) (j235)
+theorem j233 : SafeList z767 9 (r767.drop 2) := group (ends957 1) (j234)
+theorem j232 : SafeList z767 9 (r767.drop 1) := group (ends957 1) (j233)
+theorem j231 : SafeList z767 9 (r767.drop 0) := one j7 (j232)
 theorem F767 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,17318416] 32472000 9 := by
   apply @rootsBound z767 9 r767
-  · exact j1485
-  · exact (ball_cons j339 (ball_cons j340 (ball_cons j341 (ball_cons j342 (ball_cons j343 (ball_cons j344 (ball_cons j345 (ball_cons j346 (ball_cons j347 ball_nil)))))))))
+  · exact j231
+  · exact (ball_cons j107 (ball_cons j108 (ball_cons j109 (ball_cons j110 (ball_cons j111 (ball_cons j112 (ball_cons j113 (ball_cons j114 (ball_cons j115 ball_nil)))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
 def z879 : Chart := ⟨[31,992,1082401,2164802],7340263,(2^18-1),packedGuard 0,packedBInit 7 [],[]⟩
 abbrev r879 := initial z879 7
-theorem j1490 : SafeList z879 7 (r879.drop 0) := group (ends957 1) (done)
+theorem j236 : SafeList z879 7 (r879.drop 0) := group (ends957 1) (done)
 theorem F879 : Bank.SubRefute [31,992,1082401,2164802] 7340263 7 := by
   apply @rootsBound z879 7 r879
-  · exact j1490
+  · exact j236
   · exact ball_nil
   all_goals decide +kernel
 end Floor708
@@ -4958,140 +4958,32 @@ theorem F893 : Bank.SubRefute [31,1015808,1082401,17318416] 688821 7 := Bank.pro
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j348 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 22730421 7 := Bank.prove_node (M:=22730421) (target:=22582401) (ngoal:=148020) (m60:=(2^54-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j349 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 32471070 7 := Bank.prove_node (M:=32471070) (target:=21575682) (ngoal:=10895388) (m60:=(2^64-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j360 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 24311 6 := Bank.prove_node (M:=24311) (target:=7363) (ngoal:=16948) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j371 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 22042293 6 := Bank.prove_node (M:=22042293) (target:=22025345) (ngoal:=16948) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j374 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 13741 5 := Bank.prove_node (M:=13741) (target:=13441) (ngoal:=300) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j375 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 7399 5 := Bank.prove_node (M:=7399) (target:=7363) (ngoal:=36) (m60:=(2^14-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j376 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 13631917 5 := Bank.prove_node (M:=13631917) (target:=5243009) (ngoal:=8388908) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j377 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 15728655 5 := Bank.prove_node (M:=15728655) (target:=5242883) (ngoal:=10485772) (m60:=(2^16-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j378 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 22730400 7 := Bank.prove_node (M:=22730400) (target:=22582400) (ngoal:=148000) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j379 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 31458270 6 := Bank.prove_node (M:=31458270) (target:=20971714) (ngoal:=10486556) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j350 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 30306332 6 := Bank.prove_node (M:=30306332) (target:=21508096) (ngoal:=8798236) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j351 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 24894487 7 := Bank.prove_node (M:=24894487) (target:=22649859) (ngoal:=2244628) (m60:=(2^55-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j352 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 32441310 7 := Bank.prove_node (M:=32441310) (target:=21561538) (ngoal:=10879772) (m60:=(2^63-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j353 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 30278556 6 := Bank.prove_node (M:=30278556) (target:=21495936) (ngoal:=8782620) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j354 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 688821 5 := Bank.prove_node (M:=688821) (target:=557185) (ngoal:=131636) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j355 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 23091222 5 := Bank.prove_node (M:=23091222) (target:=20977666) (ngoal:=2113556) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j356 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 24140823 6 := Bank.prove_node (M:=24140823) (target:=22027267) (ngoal:=2113556) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j357 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 31359933 7 := Bank.prove_node (M:=31359933) (target:=22577281) (ngoal:=8782652) (m60:=(2^63-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j358 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 710325 6 := Bank.prove_node (M:=710325) (target:=562305) (ngoal:=148020) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j359 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 14694414 5 := Bank.prove_node (M:=14694414) (target:=4208642) (ngoal:=10485772) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j361 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 1014750 7 := Bank.prove_node (M:=1014750) (target:=604354) (ngoal:=410396) (m60:=(2^64-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j362 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 32506879 7 := Bank.prove_node (M:=32506879) (target:=22020291) (ngoal:=10486588) (m60:=(2^56-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j363 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 754423 6 := Bank.prove_node (M:=754423) (target:=622787) (ngoal:=131636) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j364 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 13645229 6 := Bank.prove_node (M:=13645229) (target:=5256321) (ngoal:=8388908) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j365 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 15729135 6 := Bank.prove_node (M:=15729135) (target:=5243075) (ngoal:=10486060) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j366 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 23812118 6 := Bank.prove_node (M:=23812118) (target:=21567490) (ngoal:=2244628) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j367 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 24871671 7 := Bank.prove_node (M:=24871671) (target:=22642883) (ngoal:=2228788) (m60:=(2^60-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j368 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 30653 6 := Bank.prove_node (M:=30653) (target:=13441) (ngoal:=17212) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j369 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 30307228 7 := Bank.prove_node (M:=30307228) (target:=21508224) (ngoal:=8799004) (m60:=(2^54-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j370 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 777975 7 := Bank.prove_node (M:=777975) (target:=629955) (ngoal:=148020) (m60:=(2^60-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j372 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 6297798 5 := Bank.prove_node (M:=6297798) (target:=4200642) (ngoal:=2097156) (m60:=(2^12-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j373 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 23069398 5 := Bank.prove_node (M:=23069398) (target:=20971714) (ngoal:=2097684) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-def z894 : Chart := ⟨[992,31744,1015808,32505856,1082401,2164802,8659208,17318416],33554431,(2^154-1),packedGuard 32,packedBInit 11 [(22730421,8),(32471070,8),(24311,7),(22042293,7),(13741,6),(7399,6),(13631917,6),(15728655,6),(22730400,8),(31458270,7),(30306332,7),(24894487,8),(32441310,8),(30278556,7),(688821,6),(23091222,6),(24140823,7),(31359933,8),(710325,7),(14694414,6),(1014750,8),(32506879,8),(754423,7),(13645229,7),(15729135,7),(23812118,7),(24871671,8),(30653,7),(30307228,8),(777975,8),(6297798,6),(23069398,6)],[(22730421,8),(32471070,8),(24311,7),(22042293,7),(13741,6),(7399,6),(13631917,6),(15728655,6),(22730400,8),(31458270,7),(30306332,7),(24894487,8),(32441310,8),(30278556,7),(688821,6),(23091222,6),(24140823,7),(31359933,8),(710325,7),(14694414,6),(1014750,8),(32506879,8),(754423,7),(13645229,7),(15729135,7),(23812118,7),(24871671,8),(30653,7),(30307228,8),(777975,8),(6297798,6),(23069398,6)]⟩
-abbrev r894 := [exactRoot z894]
-abbrev j516 := r894.getD 0 ⟨0,0,[]⟩
-abbrev j174 := childList z894 10 j516
-abbrev j518 := j174.getD 7 ⟨0,0,[]⟩
-abbrev j176 := childList z894 9 j518
-abbrev j519 := j176.getD 18 ⟨0,0,[]⟩
-abbrev j177 := childList z894 8 j519
-theorem j1516 : SafeList z894 8 (j177.drop 5) := group (ends957 7) (done)
-theorem j1515 : SafeList z894 8 (j177.drop 0) := group (ends957 5) (j1516)
-set_option maxRecDepth 100000 in
-theorem j78 : Safe z894 9 j519 := childSafe j1515 (by decide +kernel)
-theorem j1521 : SafeList z894 9 (j176.drop 25) := group (ends957 10) (done)
-theorem j1520 : SafeList z894 9 (j176.drop 19) := group (ends957 6) (j1521)
-theorem j1519 : SafeList z894 9 (j176.drop 18) := one j78 (j1520)
-theorem j1523 : SafeList z894 9 (j176.drop 9) := group (ends957 9) (j1519)
-theorem j1522 : SafeList z894 9 (j176.drop 4) := group (ends957 5) (j1523)
-theorem j1518 : SafeList z894 9 (j176.drop 1) := group (ends957 3) (j1522)
-theorem j1517 : SafeList z894 9 (j176.drop 0) := group (ends957 1) (j1518)
-set_option maxRecDepth 100000 in
-theorem j77 : Safe z894 10 j518 := childSafe j1517 (by decide +kernel)
-abbrev j520 := j174.getD 16 ⟨0,0,[]⟩
-abbrev j178 := childList z894 9 j520
-theorem j1527 : SafeList z894 9 (j178.drop 25) := group (ends957 12) (done)
-theorem j1525 : SafeList z894 9 (j178.drop 16) := group (ends957 9) (j1527)
-theorem j1528 : SafeList z894 9 (j178.drop 8) := group (ends957 8) (j1525)
-theorem j1526 : SafeList z894 9 (j178.drop 2) := group (ends957 6) (j1528)
-theorem j1524 : SafeList z894 9 (j178.drop 0) := group (ends957 2) (j1526)
-set_option maxRecDepth 100000 in
-theorem j79 : Safe z894 10 j520 := childSafe j1524 (by decide +kernel)
-abbrev j521 := j174.getD 19 ⟨0,0,[]⟩
-abbrev j179 := childList z894 9 j521
-theorem j1532 : SafeList z894 9 (j179.drop 22) := group (ends957 12) (done)
-theorem j1530 : SafeList z894 9 (j179.drop 10) := group (ends957 12) (j1532)
-theorem j1531 : SafeList z894 9 (j179.drop 2) := group (ends957 8) (j1530)
-theorem j1529 : SafeList z894 9 (j179.drop 0) := group (ends957 2) (j1531)
-set_option maxRecDepth 100000 in
-theorem j80 : Safe z894 10 j521 := childSafe j1529 (by decide +kernel)
-abbrev j517 := j174.getD 32 ⟨0,0,[]⟩
-abbrev j175 := childList z894 9 j517
-theorem j1492 : SafeList z894 9 (j175.drop 10) := group (ends957 4) (done)
-theorem j1493 : SafeList z894 9 (j175.drop 4) := group (ends957 6) (j1492)
-theorem j1491 : SafeList z894 9 (j175.drop 0) := group (ends957 4) (j1493)
-set_option maxRecDepth 100000 in
-theorem j76 : Safe z894 10 j517 := childSafe j1491 (by decide +kernel)
-theorem j1510 : SafeList z894 10 (j174.drop 47) := group (ends957 10) (done)
-theorem j1509 : SafeList z894 10 (j174.drop 44) := group (ends957 3) (j1510)
-theorem j1508 : SafeList z894 10 (j174.drop 36) := group (ends957 8) (j1509)
-theorem j1507 : SafeList z894 10 (j174.drop 33) := group (ends957 3) (j1508)
-theorem j1506 : SafeList z894 10 (j174.drop 32) := one j76 (j1507)
-theorem j1504 : SafeList z894 10 (j174.drop 29) := group (ends957 3) (j1506)
-theorem j1503 : SafeList z894 10 (j174.drop 23) := group (ends957 6) (j1504)
-theorem j1502 : SafeList z894 10 (j174.drop 20) := group (ends957 3) (j1503)
-theorem j1500 : SafeList z894 10 (j174.drop 19) := one j80 (j1502)
-theorem j1499 : SafeList z894 10 (j174.drop 17) := group (ends957 2) (j1500)
-theorem j1498 : SafeList z894 10 (j174.drop 16) := one j79 (j1499)
-theorem j1497 : SafeList z894 10 (j174.drop 12) := group (ends957 4) (j1498)
-theorem j1496 : SafeList z894 10 (j174.drop 11) := group (ends957 1) (j1497)
-theorem j1513 : SafeList z894 10 (j174.drop 9) := group (ends957 2) (j1496)
-theorem j1512 : SafeList z894 10 (j174.drop 8) := group (ends957 1) (j1513)
-theorem j1511 : SafeList z894 10 (j174.drop 7) := one j77 (j1512)
-theorem j1505 : SafeList z894 10 (j174.drop 3) := group (ends957 4) (j1511)
-theorem j1501 : SafeList z894 10 (j174.drop 2) := group (ends957 1) (j1505)
-theorem j1495 : SafeList z894 10 (j174.drop 1) := group (ends957 1) (j1501)
-theorem j1494 : SafeList z894 10 (j174.drop 0) := group (ends957 1) (j1495)
-set_option maxRecDepth 100000 in
-theorem j75 : Safe z894 11 j516 := childSafe j1494 (by decide +kernel)
-theorem j1514 : SafeList z894 11 (r894.drop 0) := one j75 (done)
-theorem F894 : Dispatch.Exact 33554431 22658243 11 [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] := by
-  apply @exactBound z894 11 (exactRoot z894)
-  · exact j1514 _ (by simp [r894])
-  · exact (ball_cons j348 (ball_cons j349 (ball_cons j360 (ball_cons j371 (ball_cons j374 (ball_cons j375 (ball_cons j376 (ball_cons j377 (ball_cons j378 (ball_cons j379 (ball_cons j350 (ball_cons j351 (ball_cons j352 (ball_cons j353 (ball_cons j354 (ball_cons j355 (ball_cons j356 (ball_cons j357 (ball_cons j358 (ball_cons j359 (ball_cons j361 (ball_cons j362 (ball_cons j363 (ball_cons j364 (ball_cons j365 (ball_cons j366 (ball_cons j367 (ball_cons j368 (ball_cons j369 (ball_cons j370 (ball_cons j372 (ball_cons j373 ball_nil))))))))))))))))))))))))))))))))
-  all_goals decide +kernel
-end Floor708
-namespace Floor708
-open FrontPlan
-theorem j380 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 710304 6 := Bank.prove_node (M:=710304) (target:=562304) (ngoal:=148000) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j381 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 980896 7 := Bank.prove_node (M:=980896) (target:=570496) (ngoal:=410400) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j382 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 22730400 7 := Bank.prove_node (M:=22730400) (target:=22582400) (ngoal:=148000) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j383 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 31359904 6 := Bank.prove_node (M:=31359904) (target:=22577280) (ngoal:=8782624) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j384 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 5406880 4 := Bank.prove_node (M:=5406880) (target:=5275776) (ngoal:=131104) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j385 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 14057888 5 := Bank.prove_node (M:=14057888) (target:=5275776) (ngoal:=8782112) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j386 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 709632 4 := Bank.prove_node (M:=709632) (target:=562176) (ngoal:=147456) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j387 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 30306304 5 := Bank.prove_node (M:=30306304) (target:=21508096) (ngoal:=8798208) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j388 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 31388672 6 := Bank.prove_node (M:=31388672) (target:=22590464) (ngoal:=8798208) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j116 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 710304 6 := Bank.prove_node (M:=710304) (target:=562304) (ngoal:=148000) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j117 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 980896 7 := Bank.prove_node (M:=980896) (target:=570496) (ngoal:=410400) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j118 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 22730400 7 := Bank.prove_node (M:=22730400) (target:=22582400) (ngoal:=148000) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j119 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 31359904 6 := Bank.prove_node (M:=31359904) (target:=22577280) (ngoal:=8782624) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j120 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 5406880 4 := Bank.prove_node (M:=5406880) (target:=5275776) (ngoal:=131104) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j121 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 14057888 5 := Bank.prove_node (M:=14057888) (target:=5275776) (ngoal:=8782112) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j122 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 709632 4 := Bank.prove_node (M:=709632) (target:=562176) (ngoal:=147456) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j123 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 30306304 5 := Bank.prove_node (M:=30306304) (target:=21508096) (ngoal:=8798208) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j124 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 31388672 6 := Bank.prove_node (M:=31388672) (target:=22590464) (ngoal:=8798208) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
 def z895 : Chart := ⟨[992,31744,1015808,32505856,1082401,8659208,17318416],31389600,(2^63-1),packedGuard 9,packedBInit 9 [(710304,7),(980896,8),(22730400,8),(31359904,7),(5406880,5),(14057888,6),(709632,5),(30306304,6),(31388672,7)],[(710304,7),(980896,8),(22730400,8),(31359904,7),(5406880,5),(14057888,6),(709632,5),(30306304,6),(31388672,7)]⟩
 abbrev r895 := rootStock957 z895 9
-abbrev j522 := r895.getD 3 ⟨0,0,[]⟩
-abbrev j180 := childList z895 8 j522
-theorem j1534 : SafeList z895 8 (j180.drop 20) := group (ends957 12) (done)
-theorem j1535 : SafeList z895 8 (j180.drop 9) := group (ends957 11) (j1534)
-theorem j1533 : SafeList z895 8 (j180.drop 0) := group (ends957 9) (j1535)
+abbrev j162 := r895.getD 3 ⟨0,0,[]⟩
+abbrev j20 := childList z895 8 j162
+theorem j238 : SafeList z895 8 (j20.drop 20) := group (ends957 12) (done)
+theorem j239 : SafeList z895 8 (j20.drop 9) := group (ends957 11) (j238)
+theorem j237 : SafeList z895 8 (j20.drop 0) := group (ends957 9) (j239)
 set_option maxRecDepth 100000 in
-theorem j81 : Safe z895 9 j522 := childSafe j1533 (by decide +kernel)
-theorem j1539 : SafeList z895 9 (r895.drop 4) := group (ends957 1) (done)
-theorem j1538 : SafeList z895 9 (r895.drop 3) := one j81 (j1539)
-theorem j1537 : SafeList z895 9 (r895.drop 1) := group (ends957 2) (j1538)
-theorem j1536 : SafeList z895 9 (r895.drop 0) := group (ends957 1) (j1537)
+theorem j9 : Safe z895 9 j162 := childSafe j237 (by decide +kernel)
+theorem j243 : SafeList z895 9 (r895.drop 4) := group (ends957 1) (done)
+theorem j242 : SafeList z895 9 (r895.drop 3) := one j9 (j243)
+theorem j241 : SafeList z895 9 (r895.drop 1) := group (ends957 2) (j242)
+theorem j240 : SafeList z895 9 (r895.drop 0) := group (ends957 1) (j241)
 theorem F895 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 31389600 9 := by
   apply @rootsBound z895 9 r895
-  · exact j1536
-  · exact (ball_cons j380 (ball_cons j381 (ball_cons j382 (ball_cons j383 (ball_cons j384 (ball_cons j385 (ball_cons j386 (ball_cons j387 (ball_cons j388 ball_nil)))))))))
+  · exact j240
+  · exact (ball_cons j116 (ball_cons j117 (ball_cons j118 (ball_cons j119 (ball_cons j120 (ball_cons j121 (ball_cons j122 (ball_cons j123 (ball_cons j124 ball_nil)))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
@@ -5102,15 +4994,15 @@ theorem F943 : Bank.SubRefute [31,992,1082401,17318416] 19923571 7 := Bank.prove
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j389 : Bank.SubRefute [992,32505856,1082401,4329604] 5406880 4 := Bank.prove_node (M:=5406880) (target:=5275776) (ngoal:=131104) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j390 : Bank.SubRefute [992,32505856,1082401,4329604] 7340256 4 := Bank.prove_node (M:=7340256) (target:=5243072) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j125 : Bank.SubRefute [992,32505856,1082401,4329604] 5406880 4 := Bank.prove_node (M:=5406880) (target:=5275776) (ngoal:=131104) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j126 : Bank.SubRefute [992,32505856,1082401,4329604] 7340256 4 := Bank.prove_node (M:=7340256) (target:=5243072) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
 def z951 : Chart := ⟨[992,32505856,1082401,4329604],7569632,(2^18-1),packedGuard 2,packedBInit 7 [(5406880,5),(7340256,5)],[(5406880,5),(7340256,5)]⟩
 abbrev r951 := initial z951 7
-theorem j1540 : SafeList z951 7 (r951.drop 0) := group (ends957 1) (done)
+theorem j244 : SafeList z951 7 (r951.drop 0) := group (ends957 1) (done)
 theorem F951 : Bank.SubRefute [992,32505856,1082401,4329604] 7569632 7 := by
   apply @rootsBound z951 7 r951
-  · exact j1540
-  · exact (ball_cons j389 (ball_cons j390 ball_nil))
+  · exact j244
+  · exact (ball_cons j125 (ball_cons j126 ball_nil))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
@@ -5123,10 +5015,10 @@ namespace Floor708
 open FrontPlan
 def z957 : Chart := ⟨[31,32505856,1082401,4329604],7340263,(2^18-1),packedGuard 0,packedBInit 7 [],[]⟩
 abbrev r957 := initial z957 7
-theorem j1541 : SafeList z957 7 (r957.drop 0) := group (ends957 1) (done)
+theorem j245 : SafeList z957 7 (r957.drop 0) := group (ends957 1) (done)
 theorem F957 : Bank.SubRefute [31,32505856,1082401,4329604] 7340263 7 := by
   apply @rootsBound z957 7 r957
-  · exact j1541
+  · exact j245
   · exact ball_nil
   all_goals decide +kernel
 end Floor708
@@ -5138,1742 +5030,1253 @@ theorem F958 : Bank.SubRefute [992,32505856,1082401,4329604] 7340263 7 := Bank.p
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j391 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 19923571 6 := Bank.prove_node (M:=19923571) (target:=17825859) (ngoal:=2097712) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j392 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 19922963 4 := Bank.prove_node (M:=19922963) (target:=17825795) (ngoal:=2097168) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j393 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 23068694 4 := Bank.prove_node (M:=23068694) (target:=20971522) (ngoal:=2097172) (m60:=(2^9-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j394 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 7340263 5 := Bank.prove_node (M:=7340263) (target:=5243075) (ngoal:=2097188) (m60:=(2^18-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j395 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 3145827 4 := Bank.prove_node (M:=3145827) (target:=1048643) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j396 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 24117984 5 := Bank.prove_node (M:=24117984) (target:=22020288) (ngoal:=2097696) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j397 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 23069398 6 := Bank.prove_node (M:=23069398) (target:=20971714) (ngoal:=2097684) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j398 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 7340039 4 := Bank.prove_node (M:=7340039) (target:=5242883) (ngoal:=2097156) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j399 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 24117271 5 := Bank.prove_node (M:=24117271) (target:=22020099) (ngoal:=2097172) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j127 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 19923571 6 := Bank.prove_node (M:=19923571) (target:=17825859) (ngoal:=2097712) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j128 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 19922963 4 := Bank.prove_node (M:=19922963) (target:=17825795) (ngoal:=2097168) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j129 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 23068694 4 := Bank.prove_node (M:=23068694) (target:=20971522) (ngoal:=2097172) (m60:=(2^9-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j130 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 7340263 5 := Bank.prove_node (M:=7340263) (target:=5243075) (ngoal:=2097188) (m60:=(2^18-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j131 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 3145827 4 := Bank.prove_node (M:=3145827) (target:=1048643) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j132 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 24117984 5 := Bank.prove_node (M:=24117984) (target:=22020288) (ngoal:=2097696) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j133 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 23069398 6 := Bank.prove_node (M:=23069398) (target:=20971714) (ngoal:=2097684) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j134 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 7340039 4 := Bank.prove_node (M:=7340039) (target:=5242883) (ngoal:=2097156) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j135 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 24117271 5 := Bank.prove_node (M:=24117271) (target:=22020099) (ngoal:=2097172) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
 def z959 : Chart := ⟨[31,992,32505856,1082401,4329604,17318416],24118007,(2^35-1),packedGuard 9,packedBInit 8 [(19923571,7),(19922963,5),(23068694,5),(7340263,6),(3145827,5),(24117984,6),(23069398,7),(7340039,5),(24117271,6)],[(19923571,7),(19922963,5),(23068694,5),(7340263,6),(3145827,5),(24117984,6),(23069398,7),(7340039,5),(24117271,6)]⟩
 abbrev r959 := initial z959 8
-theorem j1542 : SafeList z959 8 (r959.drop 0) := group (ends957 4) (done)
+theorem j246 : SafeList z959 8 (r959.drop 0) := group (ends957 4) (done)
 theorem F959 : Bank.SubRefute [31,992,32505856,1082401,4329604,17318416] 24118007 8 := by
   apply @rootsBound z959 8 r959
-  · exact j1542
-  · exact (ball_cons j391 (ball_cons j392 (ball_cons j393 (ball_cons j394 (ball_cons j395 (ball_cons j396 (ball_cons j397 (ball_cons j398 (ball_cons j399 ball_nil)))))))))
+  · exact j246
+  · exact (ball_cons j127 (ball_cons j128 (ball_cons j129 (ball_cons j130 (ball_cons j131 (ball_cons j132 (ball_cons j133 (ball_cons j134 (ball_cons j135 ball_nil)))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
 def z975 : Chart := ⟨[31,992,2164802,4329604],7340263,(2^18-1),packedGuard 0,packedBInit 7 [],[]⟩
 abbrev r975 := initial z975 7
-theorem j1543 : SafeList z975 7 (r975.drop 0) := group (ends957 1) (done)
+theorem j247 : SafeList z975 7 (r975.drop 0) := group (ends957 1) (done)
 theorem F975 : Bank.SubRefute [31,992,2164802,4329604] 7340263 7 := by
   apply @rootsBound z975 7 r975
-  · exact j1543
+  · exact j247
   · exact ball_nil
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j400 : Bank.SubRefute [992,32505856,2164802,4329604] 6488256 4 := Bank.prove_node (M:=6488256) (target:=4260032) (ngoal:=2228224) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j401 : Bank.SubRefute [992,32505856,2164802,4329604] 7340256 4 := Bank.prove_node (M:=7340256) (target:=5243072) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j136 : Bank.SubRefute [992,32505856,2164802,4329604] 6488256 4 := Bank.prove_node (M:=6488256) (target:=4260032) (ngoal:=2228224) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j137 : Bank.SubRefute [992,32505856,2164802,4329604] 7340256 4 := Bank.prove_node (M:=7340256) (target:=5243072) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
 def z983 : Chart := ⟨[992,32505856,2164802,4329604],7569632,(2^18-1),packedGuard 2,packedBInit 7 [(6488256,5),(7340256,5)],[(6488256,5),(7340256,5)]⟩
 abbrev r983 := initial z983 7
-theorem j1544 : SafeList z983 7 (r983.drop 0) := group (ends957 1) (done)
+theorem j248 : SafeList z983 7 (r983.drop 0) := group (ends957 1) (done)
 theorem F983 : Bank.SubRefute [992,32505856,2164802,4329604] 7569632 7 := by
   apply @rootsBound z983 7 r983
-  · exact j1544
-  · exact (ball_cons j400 (ball_cons j401 ball_nil))
+  · exact j248
+  · exact (ball_cons j136 (ball_cons j137 ball_nil))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j402 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 28339200 5 := Bank.prove_node (M:=28339200) (target:=17837056) (ngoal:=10502144) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j403 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 27060000 6 := Bank.prove_node (M:=27060000) (target:=18392064) (ngoal:=8667936) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j404 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 913248 6 := Bank.prove_node (M:=913248) (target:=633920) (ngoal:=279328) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j405 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 845600 5 := Bank.prove_node (M:=845600) (target:=566272) (ngoal:=279328) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j406 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 29223936 6 := Bank.prove_node (M:=29223936) (target:=18459648) (ngoal:=10764288) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j407 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 20564992 5 := Bank.prove_node (M:=20564992) (target:=18451456) (ngoal:=2113536) (m60:=(2^14-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j408 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 11545952 5 := Bank.prove_node (M:=11545952) (target:=1059904) (ngoal:=10486048) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j409 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 19943008 5 := Bank.prove_node (M:=19943008) (target:=17828928) (ngoal:=2114080) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j410 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 3247200 4 := Bank.prove_node (M:=3247200) (target:=1150016) (ngoal:=2097184) (m60:=(2^12-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j138 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 28339200 5 := Bank.prove_node (M:=28339200) (target:=17837056) (ngoal:=10502144) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j139 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 27060000 6 := Bank.prove_node (M:=27060000) (target:=18392064) (ngoal:=8667936) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j140 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 913248 6 := Bank.prove_node (M:=913248) (target:=633920) (ngoal:=279328) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j141 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 845600 5 := Bank.prove_node (M:=845600) (target:=566272) (ngoal:=279328) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j142 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 29223936 6 := Bank.prove_node (M:=29223936) (target:=18459648) (ngoal:=10764288) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j143 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 20564992 5 := Bank.prove_node (M:=20564992) (target:=18451456) (ngoal:=2113536) (m60:=(2^14-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j144 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 11545952 5 := Bank.prove_node (M:=11545952) (target:=1059904) (ngoal:=10486048) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j145 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 19943008 5 := Bank.prove_node (M:=19943008) (target:=17828928) (ngoal:=2114080) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j146 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 3247200 4 := Bank.prove_node (M:=3247200) (target:=1150016) (ngoal:=2097184) (m60:=(2^12-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
 def z987 : Chart := ⟨[992,1015808,32505856,2164802,8659208,17318416],29224800,(2^63-1),packedGuard 9,packedBInit 9 [(28339200,6),(27060000,7),(913248,7),(845600,6),(29223936,7),(20564992,6),(11545952,6),(19943008,6),(3247200,5)],[(28339200,6),(27060000,7),(913248,7),(845600,6),(29223936,7),(20564992,6),(11545952,6),(19943008,6),(3247200,5)]⟩
 abbrev r987 := initial z987 9
-abbrev j523 := r987.getD 0 ⟨0,0,[]⟩
-abbrev j181 := childList z987 8 j523
-theorem j1547 : SafeList z987 8 (j181.drop 26) := group (ends957 12) (done)
-theorem j1546 : SafeList z987 8 (j181.drop 16) := group (ends957 10) (j1547)
-theorem j1548 : SafeList z987 8 (j181.drop 4) := group (ends957 12) (j1546)
-theorem j1545 : SafeList z987 8 (j181.drop 0) := group (ends957 4) (j1548)
+abbrev j163 := r987.getD 0 ⟨0,0,[]⟩
+abbrev j21 := childList z987 8 j163
+theorem j251 : SafeList z987 8 (j21.drop 26) := group (ends957 12) (done)
+theorem j250 : SafeList z987 8 (j21.drop 16) := group (ends957 10) (j251)
+theorem j252 : SafeList z987 8 (j21.drop 4) := group (ends957 12) (j250)
+theorem j249 : SafeList z987 8 (j21.drop 0) := group (ends957 4) (j252)
 set_option maxRecDepth 100000 in
-theorem j82 : Safe z987 9 j523 := childSafe j1545 (by decide +kernel)
-theorem j1549 : SafeList z987 9 (r987.drop 0) := one j82 (done)
+theorem j10 : Safe z987 9 j163 := childSafe j249 (by decide +kernel)
+theorem j253 : SafeList z987 9 (r987.drop 0) := one j10 (done)
 theorem F987 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 29224800 9 := by
   apply @rootsBound z987 9 r987
-  · exact j1549
-  · exact (ball_cons j402 (ball_cons j403 (ball_cons j404 (ball_cons j405 (ball_cons j406 (ball_cons j407 (ball_cons j408 (ball_cons j409 (ball_cons j410 ball_nil)))))))))
+  · exact j253
+  · exact (ball_cons j138 (ball_cons j139 (ball_cons j140 (ball_cons j141 (ball_cons j142 (ball_cons j143 (ball_cons j144 (ball_cons j145 (ball_cons j146 ball_nil)))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j411 : Bank.SubRefute [31,31744,1015808,4329604,17318416] 710304 5 := Bank.prove_node (M:=710304) (target:=562304) (ngoal:=148000) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j412 : Bank.SubRefute [31,31744,1015808,4329604,17318416] 688821 5 := Bank.prove_node (M:=688821) (target:=557185) (ngoal:=131636) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j413 : Bank.SubRefute [31,31744,1015808,4329604,17318416] 169125 5 := Bank.prove_node (M:=169125) (target:=38017) (ngoal:=131108) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j414 : Bank.SubRefute [31,31744,1015808,4329604,17318416] 22197 5 := Bank.prove_node (M:=22197) (target:=5249) (ngoal:=16948) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j147 : Bank.SubRefute [31,31744,1015808,4329604,17318416] 710304 5 := Bank.prove_node (M:=710304) (target:=562304) (ngoal:=148000) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j148 : Bank.SubRefute [31,31744,1015808,4329604,17318416] 688821 5 := Bank.prove_node (M:=688821) (target:=557185) (ngoal:=131636) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j149 : Bank.SubRefute [31,31744,1015808,4329604,17318416] 169125 5 := Bank.prove_node (M:=169125) (target:=38017) (ngoal:=131108) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j150 : Bank.SubRefute [31,31744,1015808,4329604,17318416] 22197 5 := Bank.prove_node (M:=22197) (target:=5249) (ngoal:=16948) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
 def z989 : Chart := ⟨[31,31744,1015808,4329604,17318416],710325,(2^36-1),packedGuard 4,packedBInit 8 [(710304,6),(688821,6),(169125,6),(22197,6)],[(710304,6),(688821,6),(169125,6),(22197,6)]⟩
 abbrev r989 := initial z989 8
-theorem j1550 : SafeList z989 8 (r989.drop 0) := group (ends957 1) (done)
+theorem j254 : SafeList z989 8 (r989.drop 0) := group (ends957 1) (done)
 theorem F989 : Bank.SubRefute [31,31744,1015808,4329604,17318416] 710325 8 := by
   apply @rootsBound z989 8 r989
-  · exact j1550
-  · exact (ball_cons j411 (ball_cons j412 (ball_cons j413 (ball_cons j414 ball_nil))))
+  · exact j254
+  · exact (ball_cons j147 (ball_cons j148 (ball_cons j149 (ball_cons j150 ball_nil))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j415 : Bank.SubRefute [992,32505856,2164802,4329604] 7340256 4 := Bank.prove_node (M:=7340256) (target:=5243072) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j416 : Bank.SubRefute [992,32505856,2164802,4329604] 6291654 4 := Bank.prove_node (M:=6291654) (target:=4194498) (ngoal:=2097156) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j151 : Bank.SubRefute [992,32505856,2164802,4329604] 7340256 4 := Bank.prove_node (M:=7340256) (target:=5243072) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j152 : Bank.SubRefute [992,32505856,2164802,4329604] 6291654 4 := Bank.prove_node (M:=6291654) (target:=4194498) (ngoal:=2097156) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
 def z990 : Chart := ⟨[992,32505856,2164802,4329604],7340263,(2^18-1),packedGuard 2,packedBInit 7 [(7340256,5),(6291654,5)],[(7340256,5),(6291654,5)]⟩
 abbrev r990 := initial z990 7
-theorem j1551 : SafeList z990 7 (r990.drop 0) := group (ends957 1) (done)
+theorem j255 : SafeList z990 7 (r990.drop 0) := group (ends957 1) (done)
 theorem F990 : Bank.SubRefute [992,32505856,2164802,4329604] 7340263 7 := by
   apply @rootsBound z990 7 r990
-  · exact j1551
-  · exact (ball_cons j415 (ball_cons j416 ball_nil))
+  · exact j255
+  · exact (ball_cons j151 (ball_cons j152 ball_nil))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j417 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 20565600 6 := Bank.prove_node (M:=20565600) (target:=18451520) (ngoal:=2114080) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j418 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 7340256 4 := Bank.prove_node (M:=7340256) (target:=5243072) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j429 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 5243045 4 := Bank.prove_node (M:=5243045) (target:=5243009) (ngoal:=36) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j434 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 495 5 := Bank.prove_node (M:=495) (target:=195) (ngoal:=300) (m60:=(2^16-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j435 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 759 5 := Bank.prove_node (M:=759) (target:=195) (ngoal:=564) (m60:=(2^16-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j436 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 16236000 7 := Bank.prove_node (M:=16236000) (target:=5356736) (ngoal:=10879264) (m60:=(2^60-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j437 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 1023 6 := Bank.prove_node (M:=1023) (target:=195) (ngoal:=828) (m60:=(2^24-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j438 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 13741 5 := Bank.prove_node (M:=13741) (target:=13441) (ngoal:=300) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j439 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 31359933 7 := Bank.prove_node (M:=31359933) (target:=22577281) (ngoal:=8782652) (m60:=(2^63-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j440 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 5285 4 := Bank.prove_node (M:=5285) (target:=5249) (ngoal:=36) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j419 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 29223936 6 := Bank.prove_node (M:=29223936) (target:=18459648) (ngoal:=10764288) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j420 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 22042293 6 := Bank.prove_node (M:=22042293) (target:=22025345) (ngoal:=16948) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j421 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 16220640 6 := Bank.prove_node (M:=16220640) (target:=5341376) (ngoal:=10879264) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j422 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 32506879 7 := Bank.prove_node (M:=32506879) (target:=22020291) (ngoal:=10486588) (m60:=(2^56-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j423 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 13645229 6 := Bank.prove_node (M:=13645229) (target:=5256321) (ngoal:=8388908) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j424 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 3145827 4 := Bank.prove_node (M:=3145827) (target:=1048643) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j425 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 7569632 5 := Bank.prove_node (M:=7569632) (target:=5341376) (ngoal:=2228256) (m60:=(2^18-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j426 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 31388701 7 := Bank.prove_node (M:=31388701) (target:=22590465) (ngoal:=8798236) (m60:=(2^63-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j427 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 507360 6 := Bank.prove_node (M:=507360) (target:=113856) (ngoal:=393504) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j428 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 693 4 := Bank.prove_node (M:=693) (target:=129) (ngoal:=564) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j430 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 236768 5 := Bank.prove_node (M:=236768) (target:=105664) (ngoal:=131104) (m60:=(2^14-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j431 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 7576807 7 := Bank.prove_node (M:=7576807) (target:=5348547) (ngoal:=2228260) (m60:=(2^44-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j432 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 24140823 6 := Bank.prove_node (M:=24140823) (target:=22027267) (ngoal:=2113556) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j433 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 439712 5 := Bank.prove_node (M:=439712) (target:=46208) (ngoal:=393504) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-def z991 : Chart := ⟨[31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416],33554431,(2^154-1),packedGuard 24,packedBInit 11 [(20565600,7),(7340256,5),(5243045,5),(495,6),(759,6),(16236000,8),(1023,7),(13741,6),(31359933,8),(5285,5),(29223936,7),(22042293,7),(16220640,7),(32506879,8),(13645229,7),(3145827,5),(7569632,6),(31388701,8),(507360,7),(693,5),(236768,6),(7576807,8),(24140823,7),(439712,6)],[(20565600,7),(7340256,5),(5243045,5),(495,6),(759,6),(16236000,8),(1023,7),(13741,6),(31359933,8),(5285,5),(29223936,7),(22042293,7),(16220640,7),(32506879,8),(13645229,7),(3145827,5),(7569632,6),(31388701,8),(507360,7),(693,5),(236768,6),(7576807,8),(24140823,7),(439712,6)]⟩
-abbrev r991 := [exactRoot z991]
-abbrev j524 := r991.getD 0 ⟨0,0,[]⟩
-abbrev j182 := childList z991 10 j524
-abbrev j530 := j182.getD 1 ⟨0,0,[]⟩
-abbrev j188 := childList z991 9 j530
-theorem j1663 : SafeList z991 9 (j188.drop 7) := group (ends957 5) (done)
-theorem j1662 : SafeList z991 9 (j188.drop 3) := group (ends957 4) (j1663)
-theorem j1661 : SafeList z991 9 (j188.drop 0) := group (ends957 3) (j1662)
-set_option maxRecDepth 100000 in
-theorem j89 : Safe z991 10 j530 := childSafe j1661 (by decide +kernel)
-abbrev j537 := j182.getD 8 ⟨0,0,[]⟩
-abbrev j195 := childList z991 9 j537
-theorem j1672 : SafeList z991 9 (j195.drop 44) := group (ends957 6) (done)
-theorem j1671 : SafeList z991 9 (j195.drop 38) := group (ends957 6) (j1672)
-theorem j1670 : SafeList z991 9 (j195.drop 32) := group (ends957 6) (j1671)
-theorem j1669 : SafeList z991 9 (j195.drop 28) := group (ends957 4) (j1670)
-theorem j1668 : SafeList z991 9 (j195.drop 22) := group (ends957 6) (j1669)
-theorem j1666 : SafeList z991 9 (j195.drop 16) := group (ends957 6) (j1668)
-theorem j1665 : SafeList z991 9 (j195.drop 11) := group (ends957 5) (j1666)
-theorem j1673 : SafeList z991 9 (j195.drop 6) := group (ends957 5) (j1665)
-theorem j1667 : SafeList z991 9 (j195.drop 2) := group (ends957 4) (j1673)
-theorem j1664 : SafeList z991 9 (j195.drop 0) := group (ends957 2) (j1667)
-set_option maxRecDepth 100000 in
-theorem j96 : Safe z991 10 j537 := childSafe j1664 (by decide +kernel)
-abbrev j538 := j182.getD 10 ⟨0,0,[]⟩
-abbrev j196 := childList z991 9 j538
-theorem j1676 : SafeList z991 9 (j196.drop 9) := group (ends957 6) (done)
-theorem j1675 : SafeList z991 9 (j196.drop 4) := group (ends957 5) (j1676)
-theorem j1674 : SafeList z991 9 (j196.drop 0) := group (ends957 4) (j1675)
-set_option maxRecDepth 100000 in
-theorem j97 : Safe z991 10 j538 := childSafe j1674 (by decide +kernel)
-abbrev j539 := j182.getD 14 ⟨0,0,[]⟩
-abbrev j197 := childList z991 9 j539
-theorem j1679 : SafeList z991 9 (j197.drop 5) := group (ends957 4) (done)
-theorem j1678 : SafeList z991 9 (j197.drop 1) := group (ends957 4) (j1679)
-theorem j1677 : SafeList z991 9 (j197.drop 0) := group (ends957 1) (j1678)
-set_option maxRecDepth 100000 in
-theorem j98 : Safe z991 10 j539 := childSafe j1677 (by decide +kernel)
-abbrev j525 := j182.getD 20 ⟨0,0,[]⟩
-abbrev j183 := childList z991 9 j525
-theorem j1554 : SafeList z991 9 (j183.drop 8) := group (ends957 7) (done)
-theorem j1553 : SafeList z991 9 (j183.drop 5) := group (ends957 3) (j1554)
-theorem j1552 : SafeList z991 9 (j183.drop 0) := group (ends957 5) (j1553)
-set_option maxRecDepth 100000 in
-theorem j84 : Safe z991 10 j525 := childSafe j1552 (by decide +kernel)
-abbrev j526 := j182.getD 21 ⟨0,0,[]⟩
-abbrev j184 := childList z991 9 j526
-theorem j1557 : SafeList z991 9 (j184.drop 6) := group (ends957 5) (done)
-theorem j1556 : SafeList z991 9 (j184.drop 1) := group (ends957 5) (j1557)
-theorem j1555 : SafeList z991 9 (j184.drop 0) := group (ends957 1) (j1556)
-set_option maxRecDepth 100000 in
-theorem j85 : Safe z991 10 j526 := childSafe j1555 (by decide +kernel)
-abbrev j527 := j182.getD 22 ⟨0,0,[]⟩
-abbrev j185 := childList z991 9 j527
-theorem j1563 : SafeList z991 9 (j185.drop 31) := group (ends957 6) (done)
-theorem j1562 : SafeList z991 9 (j185.drop 25) := group (ends957 6) (j1563)
-theorem j1560 : SafeList z991 9 (j185.drop 18) := group (ends957 7) (j1562)
-theorem j1559 : SafeList z991 9 (j185.drop 13) := group (ends957 5) (j1560)
-theorem j1564 : SafeList z991 9 (j185.drop 7) := group (ends957 6) (j1559)
-theorem j1561 : SafeList z991 9 (j185.drop 2) := group (ends957 5) (j1564)
-theorem j1558 : SafeList z991 9 (j185.drop 0) := group (ends957 2) (j1561)
-set_option maxRecDepth 100000 in
-theorem j86 : Safe z991 10 j527 := childSafe j1558 (by decide +kernel)
-abbrev j528 := j182.getD 25 ⟨0,0,[]⟩
-abbrev j186 := childList z991 9 j528
-theorem j1569 : SafeList z991 9 (j186.drop 24) := group (ends957 6) (done)
-theorem j1568 : SafeList z991 9 (j186.drop 20) := group (ends957 4) (j1569)
-theorem j1567 : SafeList z991 9 (j186.drop 16) := group (ends957 4) (j1568)
-theorem j1566 : SafeList z991 9 (j186.drop 10) := group (ends957 6) (j1567)
-theorem j1570 : SafeList z991 9 (j186.drop 4) := group (ends957 6) (j1566)
-theorem j1565 : SafeList z991 9 (j186.drop 0) := group (ends957 4) (j1570)
-set_option maxRecDepth 100000 in
-theorem j87 : Safe z991 10 j528 := childSafe j1565 (by decide +kernel)
-abbrev j529 := j182.getD 32 ⟨0,0,[]⟩
-abbrev j187 := childList z991 9 j529
-theorem j1580 : SafeList z991 9 (j187.drop 41) := group (ends957 8) (done)
-theorem j1578 : SafeList z991 9 (j187.drop 34) := group (ends957 7) (j1580)
-theorem j1577 : SafeList z991 9 (j187.drop 28) := group (ends957 6) (j1578)
-theorem j1576 : SafeList z991 9 (j187.drop 22) := group (ends957 6) (j1577)
-theorem j1575 : SafeList z991 9 (j187.drop 20) := group (ends957 2) (j1576)
-theorem j1574 : SafeList z991 9 (j187.drop 19) := group (ends957 1) (j1575)
-theorem j1573 : SafeList z991 9 (j187.drop 14) := group (ends957 5) (j1574)
-theorem j1581 : SafeList z991 9 (j187.drop 8) := group (ends957 6) (j1573)
-theorem j1579 : SafeList z991 9 (j187.drop 4) := group (ends957 4) (j1581)
-theorem j1572 : SafeList z991 9 (j187.drop 1) := group (ends957 3) (j1579)
-theorem j1571 : SafeList z991 9 (j187.drop 0) := group (ends957 1) (j1572)
-set_option maxRecDepth 100000 in
-theorem j88 : Safe z991 10 j529 := childSafe j1571 (by decide +kernel)
-abbrev j531 := j182.getD 34 ⟨0,0,[]⟩
-abbrev j189 := childList z991 9 j531
-theorem j1584 : SafeList z991 9 (j189.drop 8) := group (ends957 7) (done)
-theorem j1583 : SafeList z991 9 (j189.drop 3) := group (ends957 5) (j1584)
-theorem j1582 : SafeList z991 9 (j189.drop 0) := group (ends957 3) (j1583)
-set_option maxRecDepth 100000 in
-theorem j90 : Safe z991 10 j531 := childSafe j1582 (by decide +kernel)
-abbrev j532 := j182.getD 35 ⟨0,0,[]⟩
-abbrev j190 := childList z991 9 j532
-theorem j1590 : SafeList z991 9 (j190.drop 35) := group (ends957 9) (done)
-theorem j1589 : SafeList z991 9 (j190.drop 27) := group (ends957 8) (j1590)
-theorem j1588 : SafeList z991 9 (j190.drop 20) := group (ends957 7) (j1589)
-theorem j1587 : SafeList z991 9 (j190.drop 17) := group (ends957 3) (j1588)
-theorem j1586 : SafeList z991 9 (j190.drop 15) := group (ends957 2) (j1587)
-theorem j1592 : SafeList z991 9 (j190.drop 8) := group (ends957 7) (j1586)
-theorem j1591 : SafeList z991 9 (j190.drop 4) := group (ends957 4) (j1592)
-theorem j1585 : SafeList z991 9 (j190.drop 0) := group (ends957 4) (j1591)
-set_option maxRecDepth 100000 in
-theorem j91 : Safe z991 10 j532 := childSafe j1585 (by decide +kernel)
-abbrev j533 := j182.getD 37 ⟨0,0,[]⟩
-abbrev j191 := childList z991 9 j533
-theorem j1595 : SafeList z991 9 (j191.drop 6) := group (ends957 6) (done)
-theorem j1594 : SafeList z991 9 (j191.drop 1) := group (ends957 5) (j1595)
-theorem j1593 : SafeList z991 9 (j191.drop 0) := group (ends957 1) (j1594)
-set_option maxRecDepth 100000 in
-theorem j92 : Safe z991 10 j533 := childSafe j1593 (by decide +kernel)
-abbrev j534 := j182.getD 38 ⟨0,0,[]⟩
-abbrev j192 := childList z991 9 j534
-theorem j1600 : SafeList z991 9 (j192.drop 27) := group (ends957 9) (done)
-theorem j1599 : SafeList z991 9 (j192.drop 19) := group (ends957 8) (j1600)
-theorem j1598 : SafeList z991 9 (j192.drop 13) := group (ends957 6) (j1599)
-theorem j1601 : SafeList z991 9 (j192.drop 8) := group (ends957 5) (j1598)
-theorem j1597 : SafeList z991 9 (j192.drop 1) := group (ends957 7) (j1601)
-theorem j1596 : SafeList z991 9 (j192.drop 0) := group (ends957 1) (j1597)
-set_option maxRecDepth 100000 in
-theorem j93 : Safe z991 10 j534 := childSafe j1596 (by decide +kernel)
-abbrev j535 := j182.getD 44 ⟨0,0,[]⟩
-abbrev j193 := childList z991 9 j535
-theorem j1610 : SafeList z991 9 (j193.drop 42) := group (ends957 7) (done)
-theorem j1609 : SafeList z991 9 (j193.drop 35) := group (ends957 7) (j1610)
-theorem j1608 : SafeList z991 9 (j193.drop 31) := group (ends957 4) (j1609)
-theorem j1607 : SafeList z991 9 (j193.drop 28) := group (ends957 3) (j1608)
-theorem j1606 : SafeList z991 9 (j193.drop 21) := group (ends957 7) (j1607)
-theorem j1604 : SafeList z991 9 (j193.drop 19) := group (ends957 2) (j1606)
-theorem j1603 : SafeList z991 9 (j193.drop 14) := group (ends957 5) (j1604)
-theorem j1611 : SafeList z991 9 (j193.drop 8) := group (ends957 6) (j1603)
-theorem j1605 : SafeList z991 9 (j193.drop 2) := group (ends957 6) (j1611)
-theorem j1602 : SafeList z991 9 (j193.drop 0) := group (ends957 2) (j1605)
-set_option maxRecDepth 100000 in
-theorem j94 : Safe z991 10 j535 := childSafe j1602 (by decide +kernel)
-abbrev j536 := j182.getD 53 ⟨0,0,[]⟩
-abbrev j194 := childList z991 9 j536
-theorem j1614 : SafeList z991 9 (j194.drop 11) := group (ends957 5) (done)
-theorem j1615 : SafeList z991 9 (j194.drop 4) := group (ends957 7) (j1614)
-theorem j1613 : SafeList z991 9 (j194.drop 1) := group (ends957 3) (j1615)
-theorem j1612 : SafeList z991 9 (j194.drop 0) := group (ends957 1) (j1613)
-set_option maxRecDepth 100000 in
-theorem j95 : Safe z991 10 j536 := childSafe j1612 (by decide +kernel)
-theorem j1657 : SafeList z991 10 (j182.drop 78) := group (ends957 4) (done)
-theorem j1656 : SafeList z991 10 (j182.drop 76) := group (ends957 2) (j1657)
-theorem j1655 : SafeList z991 10 (j182.drop 70) := group (ends957 6) (j1656)
-theorem j1654 : SafeList z991 10 (j182.drop 65) := group (ends957 5) (j1655)
-theorem j1653 : SafeList z991 10 (j182.drop 63) := group (ends957 2) (j1654)
-theorem j1652 : SafeList z991 10 (j182.drop 62) := group (ends957 1) (j1653)
-theorem j1651 : SafeList z991 10 (j182.drop 61) := group (ends957 1) (j1652)
-theorem j1650 : SafeList z991 10 (j182.drop 58) := group (ends957 3) (j1651)
-theorem j1649 : SafeList z991 10 (j182.drop 54) := group (ends957 4) (j1650)
-theorem j1648 : SafeList z991 10 (j182.drop 53) := one j95 (j1649)
-theorem j1646 : SafeList z991 10 (j182.drop 49) := group (ends957 4) (j1648)
-theorem j1645 : SafeList z991 10 (j182.drop 47) := group (ends957 2) (j1646)
-theorem j1644 : SafeList z991 10 (j182.drop 45) := group (ends957 2) (j1645)
-theorem j1643 : SafeList z991 10 (j182.drop 44) := one j94 (j1644)
-theorem j1641 : SafeList z991 10 (j182.drop 39) := group (ends957 5) (j1643)
-theorem j1640 : SafeList z991 10 (j182.drop 38) := one j93 (j1641)
-theorem j1639 : SafeList z991 10 (j182.drop 37) := one j92 (j1640)
-theorem j1638 : SafeList z991 10 (j182.drop 36) := group (ends957 1) (j1639)
-theorem j1637 : SafeList z991 10 (j182.drop 35) := one j91 (j1638)
-theorem j1636 : SafeList z991 10 (j182.drop 34) := one j90 (j1637)
-theorem j1635 : SafeList z991 10 (j182.drop 33) := group (ends957 1) (j1636)
-theorem j1634 : SafeList z991 10 (j182.drop 32) := one j88 (j1635)
-theorem j1632 : SafeList z991 10 (j182.drop 28) := group (ends957 4) (j1634)
-theorem j1631 : SafeList z991 10 (j182.drop 26) := group (ends957 2) (j1632)
-theorem j1630 : SafeList z991 10 (j182.drop 25) := one j87 (j1631)
-theorem j1629 : SafeList z991 10 (j182.drop 23) := group (ends957 2) (j1630)
-theorem j1628 : SafeList z991 10 (j182.drop 22) := one j86 (j1629)
-theorem j1627 : SafeList z991 10 (j182.drop 21) := one j85 (j1628)
-theorem j1626 : SafeList z991 10 (j182.drop 20) := one j84 (j1627)
-theorem j1624 : SafeList z991 10 (j182.drop 17) := group (ends957 3) (j1626)
-theorem j1623 : SafeList z991 10 (j182.drop 16) := group (ends957 1) (j1624)
-theorem j1622 : SafeList z991 10 (j182.drop 15) := group (ends957 1) (j1623)
-theorem j1621 : SafeList z991 10 (j182.drop 14) := one j98 (j1622)
-theorem j1620 : SafeList z991 10 (j182.drop 12) := group (ends957 2) (j1621)
-theorem j1619 : SafeList z991 10 (j182.drop 11) := group (ends957 1) (j1620)
-theorem j1618 : SafeList z991 10 (j182.drop 10) := one j97 (j1619)
-theorem j1659 : SafeList z991 10 (j182.drop 9) := group (ends957 1) (j1618)
-theorem j1658 : SafeList z991 10 (j182.drop 8) := one j96 (j1659)
-theorem j1647 : SafeList z991 10 (j182.drop 5) := group (ends957 3) (j1658)
-theorem j1642 : SafeList z991 10 (j182.drop 4) := group (ends957 1) (j1647)
-theorem j1633 : SafeList z991 10 (j182.drop 3) := group (ends957 1) (j1642)
-theorem j1625 : SafeList z991 10 (j182.drop 2) := group (ends957 1) (j1633)
-theorem j1617 : SafeList z991 10 (j182.drop 1) := one j89 (j1625)
-theorem j1616 : SafeList z991 10 (j182.drop 0) := group (ends957 1) (j1617)
-set_option maxRecDepth 100000 in
-theorem j83 : Safe z991 11 j524 := childSafe j1616 (by decide +kernel)
-theorem j1660 : SafeList z991 11 (r991.drop 0) := one j83 (done)
-theorem F991 : Dispatch.Exact 33554431 22658243 11 [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] := by
-  apply @exactBound z991 11 (exactRoot z991)
-  · exact j1660 _ (by simp [r991])
-  · exact (ball_cons j417 (ball_cons j418 (ball_cons j429 (ball_cons j434 (ball_cons j435 (ball_cons j436 (ball_cons j437 (ball_cons j438 (ball_cons j439 (ball_cons j440 (ball_cons j419 (ball_cons j420 (ball_cons j421 (ball_cons j422 (ball_cons j423 (ball_cons j424 (ball_cons j425 (ball_cons j426 (ball_cons j427 (ball_cons j428 (ball_cons j430 (ball_cons j431 (ball_cons j432 (ball_cons j433 ball_nil))))))))))))))))))))))))
-  all_goals decide +kernel
-end Floor708
-namespace Floor708
-open FrontPlan
-theorem j198 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 23069398 6 := Bank.prove_node (M:=23069398) (target:=20971714) (ngoal:=2097684) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j199 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 19464210 4 := Bank.prove_node (M:=19464210) (target:=17367042) (ngoal:=2097168) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j200 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 23789590 6 := Bank.prove_node (M:=23789590) (target:=21561346) (ngoal:=2228244) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j201 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 6488262 5 := Bank.prove_node (M:=6488262) (target:=4260034) (ngoal:=2228228) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j202 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 6488070 4 := Bank.prove_node (M:=6488070) (target:=4259842) (ngoal:=2228228) (m60:=(2^9-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j203 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 23790272 5 := Bank.prove_node (M:=23790272) (target:=21561536) (ngoal:=2228736) (m60:=(2^18-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j204 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 6291654 4 := Bank.prove_node (M:=6291654) (target:=4194498) (ngoal:=2097156) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j205 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 21627520 3 := Bank.prove_node (M:=21627520) (target:=21495936) (ngoal:=131584) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=3) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j206 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 23789568 4 := Bank.prove_node (M:=23789568) (target:=21561344) (ngoal:=2228224) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j22 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 23069398 6 := Bank.prove_node (M:=23069398) (target:=20971714) (ngoal:=2097684) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j23 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 19464210 4 := Bank.prove_node (M:=19464210) (target:=17367042) (ngoal:=2097168) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j24 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 23789590 6 := Bank.prove_node (M:=23789590) (target:=21561346) (ngoal:=2228244) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j25 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 6488262 5 := Bank.prove_node (M:=6488262) (target:=4260034) (ngoal:=2228228) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j26 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 6488070 4 := Bank.prove_node (M:=6488070) (target:=4259842) (ngoal:=2228228) (m60:=(2^9-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j27 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 23790272 5 := Bank.prove_node (M:=23790272) (target:=21561536) (ngoal:=2228736) (m60:=(2^18-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j28 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 6291654 4 := Bank.prove_node (M:=6291654) (target:=4194498) (ngoal:=2097156) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j29 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 21627520 3 := Bank.prove_node (M:=21627520) (target:=21495936) (ngoal:=131584) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=3) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j30 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 23789568 4 := Bank.prove_node (M:=23789568) (target:=21561344) (ngoal:=2228224) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
 def z1007 : Chart := ⟨[31,992,1015808,2164802,4329604,17318416],23790294,(2^35-1),packedGuard 9,packedBInit 8 [(23069398,7),(19464210,5),(23789590,7),(6488262,6),(6488070,5),(23790272,6),(6291654,5),(21627520,4),(23789568,5)],[(23069398,7),(19464210,5),(23789590,7),(6488262,6),(6488070,5),(23790272,6),(6291654,5),(21627520,4),(23789568,5)]⟩
 abbrev r1007 := initial z1007 8
-theorem j540 : SafeList z1007 8 (r1007.drop 0) := group (ends957 4) (done)
+theorem j164 : SafeList z1007 8 (r1007.drop 0) := group (ends957 4) (done)
 theorem F1007 : Bank.SubRefute [31,992,1015808,2164802,4329604,17318416] 23790294 8 := by
   apply @rootsBound z1007 8 r1007
-  · exact j540
-  · exact (ball_cons j198 (ball_cons j199 (ball_cons j200 (ball_cons j201 (ball_cons j202 (ball_cons j203 (ball_cons j204 (ball_cons j205 (ball_cons j206 ball_nil)))))))))
+  · exact j164
+  · exact (ball_cons j22 (ball_cons j23 (ball_cons j24 (ball_cons j25 (ball_cons j26 (ball_cons j27 (ball_cons j28 (ball_cons j29 (ball_cons j30 ball_nil)))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j207 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 30307200 7 := Bank.prove_node (M:=30307200) (target:=21508224) (ngoal:=8798976) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j208 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 1014720 7 := Bank.prove_node (M:=1014720) (target:=604352) (ngoal:=410368) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j209 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 947072 6 := Bank.prove_node (M:=947072) (target:=536704) (ngoal:=410368) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j210 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 811776 4 := Bank.prove_node (M:=811776) (target:=532480) (ngoal:=279296) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j211 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 6488256 4 := Bank.prove_node (M:=6488256) (target:=4260032) (ngoal:=2228224) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j212 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 28142400 6 := Bank.prove_node (M:=28142400) (target:=17377344) (ngoal:=10765056) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j213 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 6494208 4 := Bank.prove_node (M:=6494208) (target:=4265984) (ngoal:=2228224) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j214 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 6494400 5 := Bank.prove_node (M:=6494400) (target:=4266176) (ngoal:=2228224) (m60:=(2^12-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j215 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 21627520 4 := Bank.prove_node (M:=21627520) (target:=21495936) (ngoal:=131584) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j31 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 30307200 7 := Bank.prove_node (M:=30307200) (target:=21508224) (ngoal:=8798976) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j32 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 1014720 7 := Bank.prove_node (M:=1014720) (target:=604352) (ngoal:=410368) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j33 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 947072 6 := Bank.prove_node (M:=947072) (target:=536704) (ngoal:=410368) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j34 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 811776 4 := Bank.prove_node (M:=811776) (target:=532480) (ngoal:=279296) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j35 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 6488256 4 := Bank.prove_node (M:=6488256) (target:=4260032) (ngoal:=2228224) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j36 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 28142400 6 := Bank.prove_node (M:=28142400) (target:=17377344) (ngoal:=10765056) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j37 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 6494208 4 := Bank.prove_node (M:=6494208) (target:=4265984) (ngoal:=2228224) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j38 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 6494400 5 := Bank.prove_node (M:=6494400) (target:=4266176) (ngoal:=2228224) (m60:=(2^12-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j39 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 21627520 4 := Bank.prove_node (M:=21627520) (target:=21495936) (ngoal:=131584) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
 def z1015 : Chart := ⟨[992,31744,32505856,2164802,4329604,8659208,17318416],32472000,(2^63-1),packedGuard 9,packedBInit 9 [(30307200,8),(1014720,8),(947072,7),(811776,5),(6488256,5),(28142400,7),(6494208,5),(6494400,6),(21627520,5)],[(30307200,8),(1014720,8),(947072,7),(811776,5),(6488256,5),(28142400,7),(6494208,5),(6494400,6),(21627520,5)]⟩
 abbrev r1015 := rootStock957 z1015 9
-abbrev j441 := r1015.getD 2 ⟨0,0,[]⟩
-abbrev j99 := childList z1015 8 j441
-theorem j542 : SafeList z1015 8 (j99.drop 16) := group (ends957 12) (done)
-theorem j543 : SafeList z1015 8 (j99.drop 4) := group (ends957 12) (j542)
-theorem j541 : SafeList z1015 8 (j99.drop 0) := group (ends957 4) (j543)
+abbrev j153 := r1015.getD 2 ⟨0,0,[]⟩
+abbrev j11 := childList z1015 8 j153
+theorem j166 : SafeList z1015 8 (j11.drop 16) := group (ends957 12) (done)
+theorem j167 : SafeList z1015 8 (j11.drop 4) := group (ends957 12) (j166)
+theorem j165 : SafeList z1015 8 (j11.drop 0) := group (ends957 4) (j167)
 set_option maxRecDepth 100000 in
-theorem j0 : Safe z1015 9 j441 := childSafe j541 (by decide +kernel)
-theorem j546 : SafeList z1015 9 (r1015.drop 3) := group (ends957 2) (done)
-theorem j545 : SafeList z1015 9 (r1015.drop 2) := one j0 (j546)
-theorem j544 : SafeList z1015 9 (r1015.drop 0) := group (ends957 2) (j545)
+theorem j0 : Safe z1015 9 j153 := childSafe j165 (by decide +kernel)
+theorem j170 : SafeList z1015 9 (r1015.drop 3) := group (ends957 2) (done)
+theorem j169 : SafeList z1015 9 (r1015.drop 2) := one j0 (j170)
+theorem j168 : SafeList z1015 9 (r1015.drop 0) := group (ends957 2) (j169)
 theorem F1015 : Bank.SubRefute [992,31744,32505856,2164802,4329604,8659208,17318416] 32472000 9 := by
   apply @rootsBound z1015 9 r1015
-  · exact j544
-  · exact (ball_cons j207 (ball_cons j208 (ball_cons j209 (ball_cons j210 (ball_cons j211 (ball_cons j212 (ball_cons j213 (ball_cons j214 (ball_cons j215 ball_nil)))))))))
+  · exact j168
+  · exact (ball_cons j31 (ball_cons j32 (ball_cons j33 (ball_cons j34 (ball_cons j35 (ball_cons j36 (ball_cons j37 (ball_cons j38 (ball_cons j39 ball_nil)))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j216 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 29388800 4 := Bank.prove_node (M:=29388800) (target:=20983808) (ngoal:=8404992) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j217 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 28141568 6 := Bank.prove_node (M:=28141568) (target:=17377280) (ngoal:=10764288) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j218 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 30306304 6 := Bank.prove_node (M:=30306304) (target:=21508096) (ngoal:=8798208) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j219 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 19482624 4 := Bank.prove_node (M:=19482624) (target:=17369088) (ngoal:=2113536) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j220 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 25976832 4 := Bank.prove_node (M:=25976832) (target:=17309696) (ngoal:=8667136) (m60:=(2^9-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j221 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 23091200 4 := Bank.prove_node (M:=23091200) (target:=20977664) (ngoal:=2113536) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j222 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 878592 4 := Bank.prove_node (M:=878592) (target:=600064) (ngoal:=278528) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j223 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 21647360 4 := Bank.prove_node (M:=21647360) (target:=21499904) (ngoal:=147456) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j224 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 27289600 3 := Bank.prove_node (M:=27289600) (target:=16787456) (ngoal:=10502144) (m60:=(2^9-1)) (guard:=0) (binit:=0) (K:=3) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j40 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 29388800 4 := Bank.prove_node (M:=29388800) (target:=20983808) (ngoal:=8404992) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j41 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 28141568 6 := Bank.prove_node (M:=28141568) (target:=17377280) (ngoal:=10764288) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j42 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 30306304 6 := Bank.prove_node (M:=30306304) (target:=21508096) (ngoal:=8798208) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j43 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 19482624 4 := Bank.prove_node (M:=19482624) (target:=17369088) (ngoal:=2113536) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j44 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 25976832 4 := Bank.prove_node (M:=25976832) (target:=17309696) (ngoal:=8667136) (m60:=(2^9-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j45 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 23091200 4 := Bank.prove_node (M:=23091200) (target:=20977664) (ngoal:=2113536) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j46 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 878592 4 := Bank.prove_node (M:=878592) (target:=600064) (ngoal:=278528) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j47 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 21647360 4 := Bank.prove_node (M:=21647360) (target:=21499904) (ngoal:=147456) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
+theorem j48 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 27289600 3 := Bank.prove_node (M:=27289600) (target:=16787456) (ngoal:=10502144) (m60:=(2^9-1)) (guard:=0) (binit:=0) (K:=3) (lanes:=[]) ball_nil (by decide +kernel)
 def z1019 : Chart := ⟨[1015808,32505856,2164802,4329604,8659208,17318416],32471040,(2^35-1),packedGuard 9,packedBInit 8 [(29388800,5),(28141568,7),(30306304,7),(19482624,5),(25976832,5),(23091200,5),(878592,5),(21647360,5),(27289600,4)],[(29388800,5),(28141568,7),(30306304,7),(19482624,5),(25976832,5),(23091200,5),(878592,5),(21647360,5),(27289600,4)]⟩
 abbrev r1019 := initial z1019 8
-theorem j547 : SafeList z1019 8 (r1019.drop 0) := group (ends957 5) (done)
+theorem j171 : SafeList z1019 8 (r1019.drop 0) := group (ends957 5) (done)
 theorem F1019 : Bank.SubRefute [1015808,32505856,2164802,4329604,8659208,17318416] 32471040 8 := by
   apply @rootsBound z1019 8 r1019
-  · exact j547
-  · exact (ball_cons j216 (ball_cons j217 (ball_cons j218 (ball_cons j219 (ball_cons j220 (ball_cons j221 (ball_cons j222 (ball_cons j223 (ball_cons j224 ball_nil)))))))))
+  · exact j171
+  · exact (ball_cons j40 (ball_cons j41 (ball_cons j42 (ball_cons j43 (ball_cons j44 (ball_cons j45 (ball_cons j46 (ball_cons j47 (ball_cons j48 ball_nil)))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j225 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 754423 7 := Bank.prove_node (M:=754423) (target:=622787) (ngoal:=131636) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j226 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 32472000 7 := Bank.prove_node (M:=32472000) (target:=21575872) (ngoal:=10896128) (m60:=(2^63-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j237 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 27290432 5 := Bank.prove_node (M:=27290432) (target:=16787520) (ngoal:=10502912) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j248 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 7576800 6 := Bank.prove_node (M:=7576800) (target:=5348544) (ngoal:=2228256) (m60:=(2^27-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j251 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 7340263 5 := Bank.prove_node (M:=7340263) (target:=5243075) (ngoal:=2097188) (m60:=(2^18-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j252 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 710325 7 := Bank.prove_node (M:=710325) (target:=562305) (ngoal:=148020) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j253 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 28142400 6 := Bank.prove_node (M:=28142400) (target:=17377344) (ngoal:=10765056) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j254 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 5285 4 := Bank.prove_node (M:=5285) (target:=5249) (ngoal:=36) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j255 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 5248165 5 := Bank.prove_node (M:=5248165) (target:=5248129) (ngoal:=36) (m60:=(2^12-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j256 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 845625 6 := Bank.prove_node (M:=845625) (target:=566273) (ngoal:=279352) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j227 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 980925 7 := Bank.prove_node (M:=980925) (target:=570497) (ngoal:=410428) (m60:=(2^63-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j228 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 20565600 6 := Bank.prove_node (M:=20565600) (target:=18451520) (ngoal:=2114080) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j229 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 32538592 7 := Bank.prove_node (M:=32538592) (target:=22035648) (ngoal:=10502944) (m60:=(2^54-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j230 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 26240825 6 := Bank.prove_node (M:=26240825) (target:=17835009) (ngoal:=8405816) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j231 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 31458270 6 := Bank.prove_node (M:=31458270) (target:=20971714) (ngoal:=10486556) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j232 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 3148899 5 := Bank.prove_node (M:=3148899) (target:=1051715) (ngoal:=2097184) (m60:=(2^12-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j233 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 688821 6 := Bank.prove_node (M:=688821) (target:=557185) (ngoal:=131636) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j234 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 19943008 5 := Bank.prove_node (M:=19943008) (target:=17828928) (ngoal:=2114080) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j235 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 22730421 7 := Bank.prove_node (M:=22730421) (target:=22582401) (ngoal:=148020) (m60:=(2^54-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j236 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 16220640 6 := Bank.prove_node (M:=16220640) (target:=5341376) (ngoal:=10879264) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j238 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 7569632 5 := Bank.prove_node (M:=7569632) (target:=5341376) (ngoal:=2228256) (m60:=(2^18-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j239 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 5406880 4 := Bank.prove_node (M:=5406880) (target:=5275776) (ngoal:=131104) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j240 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 15744495 7 := Bank.prove_node (M:=15744495) (target:=5258435) (ngoal:=10486060) (m60:=(2^60-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j241 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 23069398 5 := Bank.prove_node (M:=23069398) (target:=20971714) (ngoal:=2097684) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j242 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 19464768 4 := Bank.prove_node (M:=19464768) (target:=17367104) (ngoal:=2097664) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j243 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 5412005 6 := Bank.prove_node (M:=5412005) (target:=5280897) (ngoal:=131108) (m60:=(2^21-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j244 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 3148896 4 := Bank.prove_node (M:=3148896) (target:=1051712) (ngoal:=2097184) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j245 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 710304 5 := Bank.prove_node (M:=710304) (target:=562304) (ngoal:=148000) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j246 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 656020 4 := Bank.prove_node (M:=656020) (target:=524416) (ngoal:=131604) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j247 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 24118007 6 := Bank.prove_node (M:=24118007) (target:=22020291) (ngoal:=2097716) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j249 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 7576807 7 := Bank.prove_node (M:=7576807) (target:=5348547) (ngoal:=2228260) (m60:=(2^44-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j250 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 169125 5 := Bank.prove_node (M:=169125) (target:=38017) (ngoal:=131108) (m60:=(2^15-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-def z1021 : Chart := ⟨[31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416],33554431,(2^154-1),packedGuard 32,packedBInit 11 [(754423,8),(32472000,8),(27290432,6),(7576800,7),(7340263,6),(710325,8),(28142400,7),(5285,5),(5248165,6),(845625,7),(980925,8),(20565600,7),(32538592,8),(26240825,7),(31458270,7),(3148899,6),(688821,7),(19943008,6),(22730421,8),(16220640,7),(7569632,6),(5406880,5),(15744495,8),(23069398,6),(19464768,5),(5412005,7),(3148896,5),(710304,6),(656020,5),(24118007,7),(7576807,8),(169125,6)],[(754423,8),(32472000,8),(27290432,6),(7576800,7),(7340263,6),(710325,8),(28142400,7),(5285,5),(5248165,6),(845625,7),(980925,8),(20565600,7),(32538592,8),(26240825,7),(31458270,7),(3148899,6),(688821,7),(19943008,6),(22730421,8),(16220640,7),(7569632,6),(5406880,5),(15744495,8),(23069398,6),(19464768,5),(5412005,7),(3148896,5),(710304,6),(656020,5),(24118007,7),(7576807,8),(169125,6)]⟩
-abbrev r1021 := [exactRoot z1021]
-abbrev j442 := r1021.getD 0 ⟨0,0,[]⟩
-abbrev j100 := childList z1021 10 j442
-abbrev j443 := j100.getD 5 ⟨0,0,[]⟩
-abbrev j101 := childList z1021 9 j443
-theorem j569 : SafeList z1021 9 (j101.drop 18) := group (ends957 10) (done)
-theorem j570 : SafeList z1021 9 (j101.drop 9) := group (ends957 9) (j569)
-theorem j568 : SafeList z1021 9 (j101.drop 1) := group (ends957 8) (j570)
-theorem j567 : SafeList z1021 9 (j101.drop 0) := group (ends957 1) (j568)
-set_option maxRecDepth 100000 in
-theorem j2 : Safe z1021 10 j443 := childSafe j567 (by decide +kernel)
-abbrev j444 := j100.getD 14 ⟨0,0,[]⟩
-abbrev j102 := childList z1021 9 j444
-theorem j572 : SafeList z1021 9 (j102.drop 18) := group (ends957 12) (done)
-theorem j573 : SafeList z1021 9 (j102.drop 8) := group (ends957 10) (j572)
-theorem j571 : SafeList z1021 9 (j102.drop 0) := group (ends957 8) (j573)
-set_option maxRecDepth 100000 in
-theorem j3 : Safe z1021 10 j444 := childSafe j571 (by decide +kernel)
-abbrev j445 := j100.getD 15 ⟨0,0,[]⟩
-abbrev j103 := childList z1021 9 j445
-theorem j575 : SafeList z1021 9 (j103.drop 15) := group (ends957 12) (done)
-theorem j576 : SafeList z1021 9 (j103.drop 5) := group (ends957 10) (j575)
-theorem j574 : SafeList z1021 9 (j103.drop 0) := group (ends957 5) (j576)
-set_option maxRecDepth 100000 in
-theorem j4 : Safe z1021 10 j445 := childSafe j574 (by decide +kernel)
-abbrev j446 := j100.getD 21 ⟨0,0,[]⟩
-abbrev j104 := childList z1021 9 j446
-theorem j580 : SafeList z1021 9 (j104.drop 24) := group (ends957 7) (done)
-theorem j579 : SafeList z1021 9 (j104.drop 15) := group (ends957 9) (j580)
-theorem j578 : SafeList z1021 9 (j104.drop 10) := group (ends957 5) (j579)
-theorem j581 : SafeList z1021 9 (j104.drop 3) := group (ends957 7) (j578)
-theorem j577 : SafeList z1021 9 (j104.drop 0) := group (ends957 3) (j581)
-set_option maxRecDepth 100000 in
-theorem j5 : Safe z1021 10 j446 := childSafe j577 (by decide +kernel)
-theorem j562 : SafeList z1021 10 (j100.drop 37) := group (ends957 10) (done)
-theorem j561 : SafeList z1021 10 (j100.drop 32) := group (ends957 5) (j562)
-theorem j559 : SafeList z1021 10 (j100.drop 28) := group (ends957 4) (j561)
-theorem j558 : SafeList z1021 10 (j100.drop 25) := group (ends957 3) (j559)
-theorem j557 : SafeList z1021 10 (j100.drop 24) := group (ends957 1) (j558)
-theorem j556 : SafeList z1021 10 (j100.drop 22) := group (ends957 2) (j557)
-theorem j555 : SafeList z1021 10 (j100.drop 21) := one j5 (j556)
-theorem j553 : SafeList z1021 10 (j100.drop 18) := group (ends957 3) (j555)
-theorem j552 : SafeList z1021 10 (j100.drop 16) := group (ends957 2) (j553)
-theorem j551 : SafeList z1021 10 (j100.drop 15) := one j4 (j552)
-theorem j550 : SafeList z1021 10 (j100.drop 14) := one j3 (j551)
-theorem j549 : SafeList z1021 10 (j100.drop 10) := group (ends957 4) (j550)
-theorem j565 : SafeList z1021 10 (j100.drop 8) := group (ends957 2) (j549)
-theorem j564 : SafeList z1021 10 (j100.drop 6) := group (ends957 2) (j565)
-theorem j563 : SafeList z1021 10 (j100.drop 5) := one j2 (j564)
-theorem j560 : SafeList z1021 10 (j100.drop 3) := group (ends957 2) (j563)
-theorem j554 : SafeList z1021 10 (j100.drop 2) := group (ends957 1) (j560)
-theorem j548 : SafeList z1021 10 (j100.drop 0) := group (ends957 2) (j554)
-set_option maxRecDepth 100000 in
-theorem j1 : Safe z1021 11 j442 := childSafe j548 (by decide +kernel)
-theorem j566 : SafeList z1021 11 (r1021.drop 0) := one j1 (done)
-theorem F1021 : Dispatch.Exact 33554431 22658243 11 [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] := by
-  apply @exactBound z1021 11 (exactRoot z1021)
-  · exact j566 _ (by simp [r1021])
-  · exact (ball_cons j225 (ball_cons j226 (ball_cons j237 (ball_cons j248 (ball_cons j251 (ball_cons j252 (ball_cons j253 (ball_cons j254 (ball_cons j255 (ball_cons j256 (ball_cons j227 (ball_cons j228 (ball_cons j229 (ball_cons j230 (ball_cons j231 (ball_cons j232 (ball_cons j233 (ball_cons j234 (ball_cons j235 (ball_cons j236 (ball_cons j238 (ball_cons j239 (ball_cons j240 (ball_cons j241 (ball_cons j242 (ball_cons j243 (ball_cons j244 (ball_cons j245 (ball_cons j246 (ball_cons j247 (ball_cons j249 (ball_cons j250 ball_nil))))))))))))))))))))))))))))))))
-  all_goals decide +kernel
+def ww957 (tt lo hi a b : Nat) : W := ⟨tt,lo,hi,lo &&& (lo ^^^ hi),lo ^^^ hi,a,b,a ||| b⟩
+theorem node957 {c : FrontPlan.Chart} {n : Nat} {s : St} (h : FrontPlan.SafeList c (n+2) ((FrontPlan.childList c (n+2) s).drop 0)) (ng : isGoalW (FrontPlan.tgt c) s.ws = false := by decide +kernel) : FrontPlan.Safe c (n+3) s := FrontPlan.childSafe h ng
+theorem bucket957 {u v : List Nat} {m k : Nat} (h : Bank.SubRefute v m k) (e : Bank.avM u m = Bank.avM v m := by decide +kernel) : Bank.SubRefute u m k := by
+  unfold Bank.SubRefute
+  rw [e]; exact h
+theorem checked957 {u : List Nat} {m k : Nat} (f : Nat) (ok : Bank.runNode u m (TARGET_FULL &&& m) (m ^^^ (TARGET_FULL &&& m)) f 0 0 k [] = true := by decide +kernel) : Bank.SubRefute u m k := Bank.prove_node ball_nil ok
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j257 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 30306332 6 := Bank.prove_node (M:=30306332) (target:=21508096) (ngoal:=8798236) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j258 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 24870935 6 := Bank.prove_node (M:=24870935) (target:=22642691) (ngoal:=2228244) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j265 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 31359933 7 := Bank.prove_node (M:=31359933) (target:=22577281) (ngoal:=8782652) (m60:=(2^63-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j266 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 29197179 7 := Bank.prove_node (M:=29197179) (target:=18448451) (ngoal:=10748728) (m60:=(2^64-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j267 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 19922963 4 := Bank.prove_node (M:=19922963) (target:=17825795) (ngoal:=2097168) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j268 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 23789590 5 := Bank.prove_node (M:=23789590) (target:=21561346) (ngoal:=2228244) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j269 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 231 4 := Bank.prove_node (M:=231) (target:=195) (ngoal:=36) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j270 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 28141594 6 := Bank.prove_node (M:=28141594) (target:=17377282) (ngoal:=10764312) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j271 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 6297798 5 := Bank.prove_node (M:=6297798) (target:=4200642) (ngoal:=2097156) (m60:=(2^12-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j272 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 5243045 4 := Bank.prove_node (M:=5243045) (target:=5243009) (ngoal:=36) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j259 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 5285 4 := Bank.prove_node (M:=5285) (target:=5249) (ngoal:=36) (m60:=(2^8-1)) (guard:=0) (binit:=0) (K:=4) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j260 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 754423 6 := Bank.prove_node (M:=754423) (target:=622787) (ngoal:=131636) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j261 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 30439357 7 := Bank.prove_node (M:=30439357) (target:=22033537) (ngoal:=8405820) (m60:=(2^64-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j262 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 23812118 7 := Bank.prove_node (M:=23812118) (target:=21567490) (ngoal:=2244628) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j263 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 31488990 7 := Bank.prove_node (M:=31488990) (target:=20986050) (ngoal:=10502940) (m60:=(2^64-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j264 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 23790294 7 := Bank.prove_node (M:=23790294) (target:=21561538) (ngoal:=2228756) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=7) (lanes:=[]) ball_nil (by decide +kernel)
-def z1022 : Chart := ⟨[992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416],33554431,(2^154-1),packedGuard 16,packedBInit 11 [(30306332,7),(24870935,7),(31359933,8),(29197179,8),(19922963,5),(23789590,6),(231,5),(28141594,7),(6297798,6),(5243045,5),(5285,5),(754423,7),(30439357,8),(23812118,8),(31488990,8),(23790294,8)],[(30306332,7),(24870935,7),(31359933,8),(29197179,8),(19922963,5),(23789590,6),(231,5),(28141594,7),(6297798,6),(5243045,5),(5285,5),(754423,7),(30439357,8),(23812118,8),(31488990,8),(23790294,8)]⟩
-abbrev r1022 := [exactRoot z1022]
-abbrev j447 := r1022.getD 0 ⟨0,0,[]⟩
-abbrev j105 := childList z1022 10 j447
-abbrev j452 := j105.getD 2 ⟨0,0,[]⟩
-abbrev j110 := childList z1022 9 j452
-theorem j661 : SafeList z1022 9 (j110.drop 23) := group (ends957 9) (done)
-theorem j660 : SafeList z1022 9 (j110.drop 16) := group (ends957 7) (j661)
-theorem j662 : SafeList z1022 9 (j110.drop 9) := group (ends957 7) (j660)
-theorem j659 : SafeList z1022 9 (j110.drop 1) := group (ends957 8) (j662)
-theorem j658 : SafeList z1022 9 (j110.drop 0) := group (ends957 1) (j659)
-set_option maxRecDepth 100000 in
-theorem j11 : Safe z1022 10 j452 := childSafe j658 (by decide +kernel)
-abbrev j457 := j105.getD 4 ⟨0,0,[]⟩
-abbrev j115 := childList z1022 9 j457
-theorem j664 : SafeList z1022 9 (j115.drop 12) := group (ends957 11) (done)
-theorem j665 : SafeList z1022 9 (j115.drop 4) := group (ends957 8) (j664)
-theorem j663 : SafeList z1022 9 (j115.drop 0) := group (ends957 4) (j665)
-set_option maxRecDepth 100000 in
-theorem j16 : Safe z1022 10 j457 := childSafe j663 (by decide +kernel)
-abbrev j458 := j105.getD 5 ⟨0,0,[]⟩
-abbrev j116 := childList z1022 9 j458
-theorem j668 : SafeList z1022 9 (j116.drop 14) := group (ends957 7) (done)
-theorem j670 : SafeList z1022 9 (j116.drop 7) := group (ends957 7) (j668)
-theorem j669 : SafeList z1022 9 (j116.drop 5) := group (ends957 2) (j670)
-theorem j667 : SafeList z1022 9 (j116.drop 1) := group (ends957 4) (j669)
-theorem j666 : SafeList z1022 9 (j116.drop 0) := group (ends957 1) (j667)
-set_option maxRecDepth 100000 in
-theorem j17 : Safe z1022 10 j458 := childSafe j666 (by decide +kernel)
-abbrev j459 := j105.getD 9 ⟨0,0,[]⟩
-abbrev j117 := childList z1022 9 j459
-abbrev j460 := j117.getD 6 ⟨0,0,[]⟩
-abbrev j118 := childList z1022 8 j460
-theorem j583 : SafeList z1022 8 (j118.drop 10) := group (ends957 9) (done)
-theorem j584 : SafeList z1022 8 (j118.drop 3) := group (ends957 7) (j583)
-theorem j582 : SafeList z1022 8 (j118.drop 0) := group (ends957 3) (j584)
-set_option maxRecDepth 100000 in
-theorem j19 : Safe z1022 9 j460 := childSafe j582 (by decide +kernel)
-theorem j591 : SafeList z1022 9 (j117.drop 28) := group (ends957 9) (done)
-theorem j590 : SafeList z1022 9 (j117.drop 22) := group (ends957 6) (j591)
-theorem j589 : SafeList z1022 9 (j117.drop 16) := group (ends957 6) (j590)
-theorem j588 : SafeList z1022 9 (j117.drop 14) := group (ends957 2) (j589)
-theorem j587 : SafeList z1022 9 (j117.drop 12) := group (ends957 2) (j588)
-theorem j594 : SafeList z1022 9 (j117.drop 9) := group (ends957 3) (j587)
-theorem j593 : SafeList z1022 9 (j117.drop 7) := group (ends957 2) (j594)
-theorem j592 : SafeList z1022 9 (j117.drop 6) := one j19 (j593)
-theorem j586 : SafeList z1022 9 (j117.drop 1) := group (ends957 5) (j592)
-theorem j585 : SafeList z1022 9 (j117.drop 0) := group (ends957 1) (j586)
-set_option maxRecDepth 100000 in
-theorem j18 : Safe z1022 10 j459 := childSafe j585 (by decide +kernel)
-abbrev j448 := j105.getD 10 ⟨0,0,[]⟩
-abbrev j106 := childList z1022 9 j448
-theorem j598 : SafeList z1022 9 (j106.drop 24) := group (ends957 9) (done)
-theorem j597 : SafeList z1022 9 (j106.drop 17) := group (ends957 7) (j598)
-theorem j596 : SafeList z1022 9 (j106.drop 14) := group (ends957 3) (j597)
-theorem j600 : SafeList z1022 9 (j106.drop 9) := group (ends957 5) (j596)
-theorem j599 : SafeList z1022 9 (j106.drop 4) := group (ends957 5) (j600)
-theorem j595 : SafeList z1022 9 (j106.drop 0) := group (ends957 4) (j599)
-set_option maxRecDepth 100000 in
-theorem j7 : Safe z1022 10 j448 := childSafe j595 (by decide +kernel)
-abbrev j449 := j105.getD 11 ⟨0,0,[]⟩
-abbrev j107 := childList z1022 9 j449
-theorem j603 : SafeList z1022 9 (j107.drop 5) := group (ends957 7) (done)
-theorem j602 : SafeList z1022 9 (j107.drop 1) := group (ends957 4) (j603)
-theorem j601 : SafeList z1022 9 (j107.drop 0) := group (ends957 1) (j602)
-set_option maxRecDepth 100000 in
-theorem j8 : Safe z1022 10 j449 := childSafe j601 (by decide +kernel)
-abbrev j450 := j105.getD 12 ⟨0,0,[]⟩
-abbrev j108 := childList z1022 9 j450
-theorem j605 : SafeList z1022 9 (j108.drop 8) := group (ends957 10) (done)
-theorem j604 : SafeList z1022 9 (j108.drop 0) := group (ends957 8) (j605)
-set_option maxRecDepth 100000 in
-theorem j9 : Safe z1022 10 j450 := childSafe j604 (by decide +kernel)
-abbrev j451 := j105.getD 16 ⟨0,0,[]⟩
-abbrev j109 := childList z1022 9 j451
-theorem j610 : SafeList z1022 9 (j109.drop 24) := group (ends957 9) (done)
-theorem j609 : SafeList z1022 9 (j109.drop 17) := group (ends957 7) (j610)
-theorem j608 : SafeList z1022 9 (j109.drop 13) := group (ends957 4) (j609)
-theorem j607 : SafeList z1022 9 (j109.drop 11) := group (ends957 2) (j608)
-theorem j611 : SafeList z1022 9 (j109.drop 6) := group (ends957 5) (j607)
-theorem j606 : SafeList z1022 9 (j109.drop 0) := group (ends957 6) (j611)
-set_option maxRecDepth 100000 in
-theorem j10 : Safe z1022 10 j451 := childSafe j606 (by decide +kernel)
-abbrev j453 := j105.getD 18 ⟨0,0,[]⟩
-abbrev j111 := childList z1022 9 j453
-theorem j613 : SafeList z1022 9 (j111.drop 17) := group (ends957 9) (done)
-theorem j615 : SafeList z1022 9 (j111.drop 9) := group (ends957 8) (j613)
-theorem j614 : SafeList z1022 9 (j111.drop 5) := group (ends957 4) (j615)
-theorem j612 : SafeList z1022 9 (j111.drop 0) := group (ends957 5) (j614)
-set_option maxRecDepth 100000 in
-theorem j12 : Safe z1022 10 j453 := childSafe j612 (by decide +kernel)
-abbrev j454 := j105.getD 21 ⟨0,0,[]⟩
-abbrev j112 := childList z1022 9 j454
-theorem j617 : SafeList z1022 9 (j112.drop 13) := group (ends957 9) (done)
-theorem j620 : SafeList z1022 9 (j112.drop 7) := group (ends957 6) (j617)
-theorem j619 : SafeList z1022 9 (j112.drop 5) := group (ends957 2) (j620)
-theorem j618 : SafeList z1022 9 (j112.drop 3) := group (ends957 2) (j619)
-theorem j616 : SafeList z1022 9 (j112.drop 0) := group (ends957 3) (j618)
-set_option maxRecDepth 100000 in
-theorem j13 : Safe z1022 10 j454 := childSafe j616 (by decide +kernel)
-abbrev j455 := j105.getD 24 ⟨0,0,[]⟩
-abbrev j113 := childList z1022 9 j455
-theorem j622 : SafeList z1022 9 (j113.drop 13) := group (ends957 12) (done)
-theorem j623 : SafeList z1022 9 (j113.drop 6) := group (ends957 7) (j622)
-theorem j621 : SafeList z1022 9 (j113.drop 0) := group (ends957 6) (j623)
-set_option maxRecDepth 100000 in
-theorem j14 : Safe z1022 10 j455 := childSafe j621 (by decide +kernel)
-abbrev j456 := j105.getD 26 ⟨0,0,[]⟩
-abbrev j114 := childList z1022 9 j456
-theorem j625 : SafeList z1022 9 (j114.drop 4) := group (ends957 7) (done)
-theorem j624 : SafeList z1022 9 (j114.drop 0) := group (ends957 4) (j625)
-set_option maxRecDepth 100000 in
-theorem j15 : Safe z1022 10 j456 := childSafe j624 (by decide +kernel)
-theorem j652 : SafeList z1022 10 (j105.drop 49) := group (ends957 4) (done)
-theorem j651 : SafeList z1022 10 (j105.drop 43) := group (ends957 6) (j652)
-theorem j650 : SafeList z1022 10 (j105.drop 40) := group (ends957 3) (j651)
-theorem j648 : SafeList z1022 10 (j105.drop 38) := group (ends957 2) (j650)
-theorem j647 : SafeList z1022 10 (j105.drop 37) := group (ends957 1) (j648)
-theorem j646 : SafeList z1022 10 (j105.drop 35) := group (ends957 2) (j647)
-theorem j645 : SafeList z1022 10 (j105.drop 30) := group (ends957 5) (j646)
-theorem j643 : SafeList z1022 10 (j105.drop 28) := group (ends957 2) (j645)
-theorem j642 : SafeList z1022 10 (j105.drop 27) := group (ends957 1) (j643)
-theorem j641 : SafeList z1022 10 (j105.drop 26) := one j15 (j642)
-theorem j640 : SafeList z1022 10 (j105.drop 25) := group (ends957 1) (j641)
-theorem j639 : SafeList z1022 10 (j105.drop 24) := one j14 (j640)
-theorem j638 : SafeList z1022 10 (j105.drop 22) := group (ends957 2) (j639)
-theorem j637 : SafeList z1022 10 (j105.drop 21) := one j13 (j638)
-theorem j636 : SafeList z1022 10 (j105.drop 20) := group (ends957 1) (j637)
-theorem j634 : SafeList z1022 10 (j105.drop 19) := group (ends957 1) (j636)
-theorem j633 : SafeList z1022 10 (j105.drop 18) := one j12 (j634)
-theorem j632 : SafeList z1022 10 (j105.drop 17) := group (ends957 1) (j633)
-theorem j631 : SafeList z1022 10 (j105.drop 16) := one j10 (j632)
-theorem j630 : SafeList z1022 10 (j105.drop 13) := group (ends957 3) (j631)
-theorem j629 : SafeList z1022 10 (j105.drop 12) := one j9 (j630)
-theorem j628 : SafeList z1022 10 (j105.drop 11) := one j8 (j629)
-theorem j627 : SafeList z1022 10 (j105.drop 10) := one j7 (j628)
-theorem j656 : SafeList z1022 10 (j105.drop 9) := one j18 (j627)
-theorem j655 : SafeList z1022 10 (j105.drop 7) := group (ends957 2) (j656)
-theorem j654 : SafeList z1022 10 (j105.drop 6) := group (ends957 1) (j655)
-theorem j653 : SafeList z1022 10 (j105.drop 5) := one j17 (j654)
-theorem j649 : SafeList z1022 10 (j105.drop 4) := one j16 (j653)
-theorem j644 : SafeList z1022 10 (j105.drop 3) := group (ends957 1) (j649)
-theorem j635 : SafeList z1022 10 (j105.drop 2) := one j11 (j644)
-theorem j626 : SafeList z1022 10 (j105.drop 0) := group (ends957 2) (j635)
-set_option maxRecDepth 100000 in
-theorem j6 : Safe z1022 11 j447 := childSafe j626 (by decide +kernel)
-theorem j657 : SafeList z1022 11 (r1022.drop 0) := one j6 (done)
-theorem F1022 : Dispatch.Exact 33554431 22658243 11 [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] := by
-  apply @exactBound z1022 11 (exactRoot z1022)
-  · exact j657 _ (by simp [r1022])
-  · exact (ball_cons j257 (ball_cons j258 (ball_cons j265 (ball_cons j266 (ball_cons j267 (ball_cons j268 (ball_cons j269 (ball_cons j270 (ball_cons j271 (ball_cons j272 (ball_cons j259 (ball_cons j260 (ball_cons j261 (ball_cons j262 (ball_cons j263 (ball_cons j264 ball_nil))))))))))))))))
-  all_goals decide +kernel
+theorem min0 : Bank.SubRefute [31,992,31744,1015808,1082401,4329604,17318416] 710325 6 := checked957 (2^36-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j273 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 710304 5 := Bank.prove_node (M:=710304) (target:=562304) (ngoal:=148000) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j274 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 30306304 5 := Bank.prove_node (M:=30306304) (target:=21508096) (ngoal:=8798208) (m60:=(2^20-1)) (guard:=0) (binit:=0) (K:=5) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j275 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 31458270 6 := Bank.prove_node (M:=31458270) (target:=20971714) (ngoal:=10486556) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j276 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 15729135 6 := Bank.prove_node (M:=15729135) (target:=5243075) (ngoal:=10486060) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j277 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 24141536 6 := Bank.prove_node (M:=24141536) (target:=22027456) (ngoal:=2114080) (m60:=(2^32-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j278 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 1014720 6 := Bank.prove_node (M:=1014720) (target:=604352) (ngoal:=410368) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j279 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 28142400 6 := Bank.prove_node (M:=28142400) (target:=17377344) (ngoal:=10765056) (m60:=(2^36-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-theorem j280 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 32440350 6 := Bank.prove_node (M:=32440350) (target:=21561346) (ngoal:=10879004) (m60:=(2^35-1)) (guard:=0) (binit:=0) (K:=6) (lanes:=[]) ball_nil (by decide +kernel)
-def z1023 : Chart := ⟨[31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416],33554431,(2^154-1),packedGuard 8,packedBInit 11 [(710304,6),(30306304,6),(31458270,7),(15729135,7),(24141536,7),(1014720,7),(28142400,7),(32440350,7)],[(710304,6),(30306304,6),(31458270,7),(15729135,7),(24141536,7),(1014720,7),(28142400,7),(32440350,7)]⟩
-abbrev r1023 := [exactRoot z1023]
-abbrev j461 := r1023.getD 0 ⟨0,0,[]⟩
-abbrev j119 := childList z1023 10 j461
+theorem min1 : Bank.SubRefute [992,1015808,32505856,1082401,2164802,4329604] 7569632 5 := checked957 (2^18-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j462 := j119.getD 6 ⟨0,0,[]⟩
-abbrev j120 := childList z1023 9 j462
-theorem j688 : SafeList z1023 9 (j120.drop 39) := group (ends957 2) (done)
-theorem j687 : SafeList z1023 9 (j120.drop 37) := group (ends957 2) (j688)
-theorem j686 : SafeList z1023 9 (j120.drop 35) := group (ends957 2) (j687)
-theorem j685 : SafeList z1023 9 (j120.drop 33) := group (ends957 2) (j686)
-theorem j684 : SafeList z1023 9 (j120.drop 31) := group (ends957 2) (j685)
-theorem j683 : SafeList z1023 9 (j120.drop 29) := group (ends957 2) (j684)
-theorem j682 : SafeList z1023 9 (j120.drop 27) := group (ends957 2) (j683)
-theorem j681 : SafeList z1023 9 (j120.drop 25) := group (ends957 2) (j682)
-theorem j680 : SafeList z1023 9 (j120.drop 23) := group (ends957 2) (j681)
-theorem j679 : SafeList z1023 9 (j120.drop 21) := group (ends957 2) (j680)
-theorem j677 : SafeList z1023 9 (j120.drop 19) := group (ends957 2) (j679)
-theorem j676 : SafeList z1023 9 (j120.drop 18) := group (ends957 1) (j677)
-theorem j675 : SafeList z1023 9 (j120.drop 16) := group (ends957 2) (j676)
-theorem j674 : SafeList z1023 9 (j120.drop 14) := group (ends957 2) (j675)
-theorem j673 : SafeList z1023 9 (j120.drop 12) := group (ends957 2) (j674)
-theorem j672 : SafeList z1023 9 (j120.drop 11) := group (ends957 1) (j673)
-theorem j692 : SafeList z1023 9 (j120.drop 9) := group (ends957 2) (j672)
-theorem j691 : SafeList z1023 9 (j120.drop 7) := group (ends957 2) (j692)
-theorem j690 : SafeList z1023 9 (j120.drop 6) := group (ends957 1) (j691)
-theorem j689 : SafeList z1023 9 (j120.drop 4) := group (ends957 2) (j690)
-theorem j678 : SafeList z1023 9 (j120.drop 2) := group (ends957 2) (j689)
-theorem j671 : SafeList z1023 9 (j120.drop 0) := group (ends957 2) (j678)
-set_option maxRecDepth 100000 in
-theorem j21 : Safe z1023 10 j462 := childSafe j671 (by decide +kernel)
+theorem min10 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,17318416] 24895200 7 := checked957 (2^55-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j463 := j119.getD 7 ⟨0,0,[]⟩
-abbrev j121 := childList z1023 9 j463
-theorem j697 : SafeList z1023 9 (j121.drop 9) := group (ends957 3) (done)
-theorem j696 : SafeList z1023 9 (j121.drop 6) := group (ends957 3) (j697)
-theorem j695 : SafeList z1023 9 (j121.drop 3) := group (ends957 3) (j696)
-theorem j694 : SafeList z1023 9 (j121.drop 1) := group (ends957 2) (j695)
-theorem j693 : SafeList z1023 9 (j121.drop 0) := group (ends957 1) (j694)
-set_option maxRecDepth 100000 in
-theorem j22 : Safe z1023 10 j463 := childSafe j693 (by decide +kernel)
+theorem min11 : Bank.SubRefute [31744,1015808,32505856,2164802,8659208,17318416] 28141568 5 := checked957 (2^20-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j464 := j119.getD 10 ⟨0,0,[]⟩
-abbrev j122 := childList z1023 9 j464
-theorem j712 : SafeList z1023 9 (j122.drop 33) := group (ends957 2) (done)
-theorem j711 : SafeList z1023 9 (j122.drop 31) := group (ends957 2) (j712)
-theorem j709 : SafeList z1023 9 (j122.drop 29) := group (ends957 2) (j711)
-theorem j708 : SafeList z1023 9 (j122.drop 27) := group (ends957 2) (j709)
-theorem j707 : SafeList z1023 9 (j122.drop 25) := group (ends957 2) (j708)
-theorem j706 : SafeList z1023 9 (j122.drop 23) := group (ends957 2) (j707)
-theorem j705 : SafeList z1023 9 (j122.drop 21) := group (ends957 2) (j706)
-theorem j704 : SafeList z1023 9 (j122.drop 19) := group (ends957 2) (j705)
-theorem j703 : SafeList z1023 9 (j122.drop 17) := group (ends957 2) (j704)
-theorem j702 : SafeList z1023 9 (j122.drop 15) := group (ends957 2) (j703)
-theorem j701 : SafeList z1023 9 (j122.drop 13) := group (ends957 2) (j702)
-theorem j700 : SafeList z1023 9 (j122.drop 11) := group (ends957 2) (j701)
-theorem j715 : SafeList z1023 9 (j122.drop 9) := group (ends957 2) (j700)
-theorem j714 : SafeList z1023 9 (j122.drop 7) := group (ends957 2) (j715)
-theorem j713 : SafeList z1023 9 (j122.drop 5) := group (ends957 2) (j714)
-theorem j710 : SafeList z1023 9 (j122.drop 3) := group (ends957 2) (j713)
-theorem j699 : SafeList z1023 9 (j122.drop 1) := group (ends957 2) (j710)
-theorem j698 : SafeList z1023 9 (j122.drop 0) := group (ends957 1) (j699)
-set_option maxRecDepth 100000 in
-theorem j23 : Safe z1023 10 j464 := childSafe j698 (by decide +kernel)
+theorem min12 : Bank.SubRefute [992,31744,1015808,32505856,2164802,8659208,17318416] 28142400 6 := checked957 (2^36-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j465 := j119.getD 14 ⟨0,0,[]⟩
-abbrev j123 := childList z1023 9 j465
-theorem j732 : SafeList z1023 9 (j123.drop 49) := group (ends957 3) (done)
-theorem j731 : SafeList z1023 9 (j123.drop 46) := group (ends957 3) (j732)
-theorem j730 : SafeList z1023 9 (j123.drop 43) := group (ends957 3) (j731)
-theorem j729 : SafeList z1023 9 (j123.drop 40) := group (ends957 3) (j730)
-theorem j727 : SafeList z1023 9 (j123.drop 37) := group (ends957 3) (j729)
-theorem j726 : SafeList z1023 9 (j123.drop 34) := group (ends957 3) (j727)
-theorem j725 : SafeList z1023 9 (j123.drop 31) := group (ends957 3) (j726)
-theorem j724 : SafeList z1023 9 (j123.drop 28) := group (ends957 3) (j725)
-theorem j723 : SafeList z1023 9 (j123.drop 25) := group (ends957 3) (j724)
-theorem j722 : SafeList z1023 9 (j123.drop 23) := group (ends957 2) (j723)
-theorem j721 : SafeList z1023 9 (j123.drop 20) := group (ends957 3) (j722)
-theorem j719 : SafeList z1023 9 (j123.drop 17) := group (ends957 3) (j721)
-theorem j718 : SafeList z1023 9 (j123.drop 14) := group (ends957 3) (j719)
-theorem j717 : SafeList z1023 9 (j123.drop 12) := group (ends957 2) (j718)
-theorem j734 : SafeList z1023 9 (j123.drop 9) := group (ends957 3) (j717)
-theorem j733 : SafeList z1023 9 (j123.drop 7) := group (ends957 2) (j734)
-theorem j728 : SafeList z1023 9 (j123.drop 4) := group (ends957 3) (j733)
-theorem j720 : SafeList z1023 9 (j123.drop 2) := group (ends957 2) (j728)
-theorem j716 : SafeList z1023 9 (j123.drop 0) := group (ends957 2) (j720)
-set_option maxRecDepth 100000 in
-theorem j24 : Safe z1023 10 j465 := childSafe j716 (by decide +kernel)
+theorem min13 : Bank.SubRefute [31,31744,32505856,1082401,2164802,8659208,17318416] 28339227 6 := checked957 (2^35-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j466 := j119.getD 16 ⟨0,0,[]⟩
-abbrev j124 := childList z1023 9 j466
-theorem j744 : SafeList z1023 9 (j124.drop 29) := group (ends957 4) (done)
-theorem j743 : SafeList z1023 9 (j124.drop 26) := group (ends957 3) (j744)
-theorem j742 : SafeList z1023 9 (j124.drop 23) := group (ends957 3) (j743)
-theorem j741 : SafeList z1023 9 (j124.drop 20) := group (ends957 3) (j742)
-theorem j740 : SafeList z1023 9 (j124.drop 17) := group (ends957 3) (j741)
-theorem j739 : SafeList z1023 9 (j124.drop 14) := group (ends957 3) (j740)
-theorem j738 : SafeList z1023 9 (j124.drop 12) := group (ends957 2) (j739)
-theorem j737 : SafeList z1023 9 (j124.drop 10) := group (ends957 2) (j738)
-theorem j747 : SafeList z1023 9 (j124.drop 8) := group (ends957 2) (j737)
-theorem j746 : SafeList z1023 9 (j124.drop 7) := group (ends957 1) (j747)
-theorem j745 : SafeList z1023 9 (j124.drop 4) := group (ends957 3) (j746)
-theorem j736 : SafeList z1023 9 (j124.drop 1) := group (ends957 3) (j745)
-theorem j735 : SafeList z1023 9 (j124.drop 0) := group (ends957 1) (j736)
-set_option maxRecDepth 100000 in
-theorem j25 : Safe z1023 10 j466 := childSafe j735 (by decide +kernel)
+theorem min14 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 29224800 7 := checked957 (2^63-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j467 := j119.getD 0 ⟨0,0,[]⟩
-abbrev j125 := childList z1023 9 j467
-theorem j893 : SafeList z1023 9 (j125.drop 18) := group (ends957 3) (done)
-theorem j892 : SafeList z1023 9 (j125.drop 15) := group (ends957 3) (j893)
-theorem j891 : SafeList z1023 9 (j125.drop 12) := group (ends957 3) (j892)
-theorem j890 : SafeList z1023 9 (j125.drop 10) := group (ends957 2) (j891)
-theorem j896 : SafeList z1023 9 (j125.drop 7) := group (ends957 3) (j890)
-theorem j895 : SafeList z1023 9 (j125.drop 5) := group (ends957 2) (j896)
-theorem j894 : SafeList z1023 9 (j125.drop 3) := group (ends957 2) (j895)
-theorem j889 : SafeList z1023 9 (j125.drop 0) := group (ends957 3) (j894)
-set_option maxRecDepth 100000 in
-theorem j26 : Safe z1023 10 j467 := childSafe j889 (by decide +kernel)
+theorem min15 : Bank.SubRefute [31744,1015808,32505856,4329604,8659208,17318416] 30306304 5 := checked957 (2^20-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j468 := j119.getD 17 ⟨0,0,[]⟩
-abbrev j126 := childList z1023 9 j468
-theorem j751 : SafeList z1023 9 (j126.drop 7) := group (ends957 2) (done)
-theorem j750 : SafeList z1023 9 (j126.drop 4) := group (ends957 3) (j751)
-theorem j749 : SafeList z1023 9 (j126.drop 1) := group (ends957 3) (j750)
-theorem j748 : SafeList z1023 9 (j126.drop 0) := group (ends957 1) (j749)
-set_option maxRecDepth 100000 in
-theorem j27 : Safe z1023 10 j468 := childSafe j748 (by decide +kernel)
+theorem min16 : Bank.SubRefute [31,992,31744,1015808,32505856,4329604,8659208,17318416] 30307228 7 := checked957 (2^54-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j469 := j119.getD 18 ⟨0,0,[]⟩
-abbrev j127 := childList z1023 9 j469
-theorem j763 : SafeList z1023 9 (j127.drop 36) := group (ends957 3) (done)
-theorem j762 : SafeList z1023 9 (j127.drop 33) := group (ends957 3) (j763)
-theorem j761 : SafeList z1023 9 (j127.drop 30) := group (ends957 3) (j762)
-theorem j759 : SafeList z1023 9 (j127.drop 27) := group (ends957 3) (j761)
-theorem j758 : SafeList z1023 9 (j127.drop 24) := group (ends957 3) (j759)
-theorem j757 : SafeList z1023 9 (j127.drop 21) := group (ends957 3) (j758)
-theorem j756 : SafeList z1023 9 (j127.drop 18) := group (ends957 3) (j757)
-theorem j755 : SafeList z1023 9 (j127.drop 15) := group (ends957 3) (j756)
-theorem j754 : SafeList z1023 9 (j127.drop 12) := group (ends957 3) (j755)
-theorem j753 : SafeList z1023 9 (j127.drop 10) := group (ends957 2) (j754)
-theorem j765 : SafeList z1023 9 (j127.drop 7) := group (ends957 3) (j753)
-theorem j764 : SafeList z1023 9 (j127.drop 5) := group (ends957 2) (j765)
-theorem j760 : SafeList z1023 9 (j127.drop 3) := group (ends957 2) (j764)
-theorem j752 : SafeList z1023 9 (j127.drop 0) := group (ends957 3) (j760)
-set_option maxRecDepth 100000 in
-theorem j28 : Safe z1023 10 j469 := childSafe j752 (by decide +kernel)
+theorem min17 : Bank.SubRefute [31,1015808,32505856,2164802,4329604,8659208,17318416] 32440350 6 := checked957 (2^35-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j470 := j119.getD 20 ⟨0,0,[]⟩
-abbrev j128 := childList z1023 9 j470
-theorem j769 : SafeList z1023 9 (j128.drop 17) := group (ends957 3) (done)
-theorem j768 : SafeList z1023 9 (j128.drop 14) := group (ends957 3) (j769)
-theorem j767 : SafeList z1023 9 (j128.drop 11) := group (ends957 3) (j768)
-theorem j772 : SafeList z1023 9 (j128.drop 8) := group (ends957 3) (j767)
-theorem j771 : SafeList z1023 9 (j128.drop 5) := group (ends957 3) (j772)
-theorem j770 : SafeList z1023 9 (j128.drop 2) := group (ends957 3) (j771)
-theorem j766 : SafeList z1023 9 (j128.drop 0) := group (ends957 2) (j770)
-set_option maxRecDepth 100000 in
-theorem j29 : Safe z1023 10 j470 := childSafe j766 (by decide +kernel)
+theorem min18 : Bank.SubRefute [31,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 33521695 7 := checked957 (2^56-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j471 := j119.getD 22 ⟨0,0,[]⟩
-abbrev j129 := childList z1023 9 j471
-theorem j781 : SafeList z1023 9 (j129.drop 27) := group (ends957 3) (done)
-theorem j780 : SafeList z1023 9 (j129.drop 24) := group (ends957 3) (j781)
-theorem j779 : SafeList z1023 9 (j129.drop 22) := group (ends957 2) (j780)
-theorem j778 : SafeList z1023 9 (j129.drop 19) := group (ends957 3) (j779)
-theorem j777 : SafeList z1023 9 (j129.drop 16) := group (ends957 3) (j778)
-theorem j776 : SafeList z1023 9 (j129.drop 13) := group (ends957 3) (j777)
-theorem j775 : SafeList z1023 9 (j129.drop 10) := group (ends957 3) (j776)
-theorem j783 : SafeList z1023 9 (j129.drop 7) := group (ends957 3) (j775)
-theorem j782 : SafeList z1023 9 (j129.drop 4) := group (ends957 3) (j783)
-theorem j774 : SafeList z1023 9 (j129.drop 1) := group (ends957 3) (j782)
-theorem j773 : SafeList z1023 9 (j129.drop 0) := group (ends957 1) (j774)
-set_option maxRecDepth 100000 in
-theorem j30 : Safe z1023 10 j471 := childSafe j773 (by decide +kernel)
+theorem min19 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 33554400 8 := checked957 (2^96-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j472 := j119.getD 26 ⟨0,0,[]⟩
-abbrev j130 := childList z1023 9 j472
-theorem j787 : SafeList z1023 9 (j130.drop 17) := group (ends957 3) (done)
-theorem j786 : SafeList z1023 9 (j130.drop 14) := group (ends957 3) (j787)
-theorem j785 : SafeList z1023 9 (j130.drop 11) := group (ends957 3) (j786)
-theorem j791 : SafeList z1023 9 (j130.drop 9) := group (ends957 2) (j785)
-theorem j790 : SafeList z1023 9 (j130.drop 6) := group (ends957 3) (j791)
-theorem j789 : SafeList z1023 9 (j130.drop 4) := group (ends957 2) (j790)
-theorem j788 : SafeList z1023 9 (j130.drop 2) := group (ends957 2) (j789)
-theorem j784 : SafeList z1023 9 (j130.drop 0) := group (ends957 2) (j788)
-set_option maxRecDepth 100000 in
-theorem j31 : Safe z1023 10 j472 := childSafe j784 (by decide +kernel)
+theorem min2 : Bank.SubRefute [31,992,31744,32505856,1082401,2164802,4329604,8659208] 15744495 7 := checked957 (2^60-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j473 := j119.getD 27 ⟨0,0,[]⟩
-abbrev j131 := childList z1023 9 j473
-theorem j804 : SafeList z1023 9 (j131.drop 34) := group (ends957 3) (done)
-theorem j803 : SafeList z1023 9 (j131.drop 31) := group (ends957 3) (j804)
-theorem j802 : SafeList z1023 9 (j131.drop 28) := group (ends957 3) (j803)
-theorem j801 : SafeList z1023 9 (j131.drop 25) := group (ends957 3) (j802)
-theorem j800 : SafeList z1023 9 (j131.drop 22) := group (ends957 3) (j801)
-theorem j799 : SafeList z1023 9 (j131.drop 21) := group (ends957 1) (j800)
-theorem j798 : SafeList z1023 9 (j131.drop 20) := group (ends957 1) (j799)
-theorem j796 : SafeList z1023 9 (j131.drop 17) := group (ends957 3) (j798)
-theorem j795 : SafeList z1023 9 (j131.drop 14) := group (ends957 3) (j796)
-theorem j794 : SafeList z1023 9 (j131.drop 12) := group (ends957 2) (j795)
-theorem j793 : SafeList z1023 9 (j131.drop 10) := group (ends957 2) (j794)
-theorem j807 : SafeList z1023 9 (j131.drop 8) := group (ends957 2) (j793)
-theorem j806 : SafeList z1023 9 (j131.drop 6) := group (ends957 2) (j807)
-theorem j805 : SafeList z1023 9 (j131.drop 4) := group (ends957 2) (j806)
-theorem j797 : SafeList z1023 9 (j131.drop 2) := group (ends957 2) (j805)
-theorem j792 : SafeList z1023 9 (j131.drop 0) := group (ends957 2) (j797)
-set_option maxRecDepth 100000 in
-theorem j32 : Safe z1023 10 j473 := childSafe j792 (by decide +kernel)
+theorem min20 : Bank.SubRefute [31,992,2164802,4329604] 231 4 := checked957 (2^8-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j474 := j119.getD 31 ⟨0,0,[]⟩
-abbrev j132 := childList z1023 9 j474
-theorem j811 : SafeList z1023 9 (j132.drop 13) := group (ends957 3) (done)
-theorem j810 : SafeList z1023 9 (j132.drop 11) := group (ends957 2) (j811)
-theorem j815 : SafeList z1023 9 (j132.drop 9) := group (ends957 2) (j810)
-theorem j814 : SafeList z1023 9 (j132.drop 7) := group (ends957 2) (j815)
-theorem j813 : SafeList z1023 9 (j132.drop 5) := group (ends957 2) (j814)
-theorem j812 : SafeList z1023 9 (j132.drop 3) := group (ends957 2) (j813)
-theorem j809 : SafeList z1023 9 (j132.drop 1) := group (ends957 2) (j812)
-theorem j808 : SafeList z1023 9 (j132.drop 0) := group (ends957 1) (j809)
-set_option maxRecDepth 100000 in
-theorem j33 : Safe z1023 10 j474 := childSafe j808 (by decide +kernel)
+theorem min21 : Bank.SubRefute [31,992,31744,4329604,8659208] 13741 5 := checked957 (2^20-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j475 := j119.getD 32 ⟨0,0,[]⟩
-abbrev j133 := childList z1023 9 j475
-abbrev j476 := j133.getD 10 ⟨0,0,[]⟩
-abbrev j134 := childList z1023 8 j476
-theorem j834 : SafeList z1023 8 (j134.drop 40) := group (ends957 2) (done)
-theorem j832 : SafeList z1023 8 (j134.drop 38) := group (ends957 2) (j834)
-theorem j831 : SafeList z1023 8 (j134.drop 36) := group (ends957 2) (j832)
-theorem j830 : SafeList z1023 8 (j134.drop 34) := group (ends957 2) (j831)
-theorem j829 : SafeList z1023 8 (j134.drop 32) := group (ends957 2) (j830)
-theorem j828 : SafeList z1023 8 (j134.drop 30) := group (ends957 2) (j829)
-theorem j827 : SafeList z1023 8 (j134.drop 28) := group (ends957 2) (j828)
-theorem j826 : SafeList z1023 8 (j134.drop 26) := group (ends957 2) (j827)
-theorem j825 : SafeList z1023 8 (j134.drop 24) := group (ends957 2) (j826)
-theorem j824 : SafeList z1023 8 (j134.drop 22) := group (ends957 2) (j825)
-theorem j823 : SafeList z1023 8 (j134.drop 20) := group (ends957 2) (j824)
-theorem j821 : SafeList z1023 8 (j134.drop 18) := group (ends957 2) (j823)
-theorem j820 : SafeList z1023 8 (j134.drop 16) := group (ends957 2) (j821)
-theorem j819 : SafeList z1023 8 (j134.drop 14) := group (ends957 2) (j820)
-theorem j818 : SafeList z1023 8 (j134.drop 12) := group (ends957 2) (j819)
-theorem j817 : SafeList z1023 8 (j134.drop 10) := group (ends957 2) (j818)
-theorem j836 : SafeList z1023 8 (j134.drop 8) := group (ends957 2) (j817)
-theorem j835 : SafeList z1023 8 (j134.drop 6) := group (ends957 2) (j836)
-theorem j833 : SafeList z1023 8 (j134.drop 4) := group (ends957 2) (j835)
-theorem j822 : SafeList z1023 8 (j134.drop 2) := group (ends957 2) (j833)
-theorem j816 : SafeList z1023 8 (j134.drop 0) := group (ends957 2) (j822)
-set_option maxRecDepth 100000 in
-theorem j35 : Safe z1023 9 j476 := childSafe j816 (by decide +kernel)
-abbrev j477 := j133.getD 29 ⟨0,0,[]⟩
-abbrev j135 := childList z1023 8 j477
-theorem j855 : SafeList z1023 8 (j135.drop 41) := group (ends957 2) (done)
-theorem j854 : SafeList z1023 8 (j135.drop 39) := group (ends957 2) (j855)
-theorem j853 : SafeList z1023 8 (j135.drop 37) := group (ends957 2) (j854)
-theorem j852 : SafeList z1023 8 (j135.drop 35) := group (ends957 2) (j853)
-theorem j851 : SafeList z1023 8 (j135.drop 33) := group (ends957 2) (j852)
-theorem j850 : SafeList z1023 8 (j135.drop 31) := group (ends957 2) (j851)
-theorem j848 : SafeList z1023 8 (j135.drop 29) := group (ends957 2) (j850)
-theorem j847 : SafeList z1023 8 (j135.drop 27) := group (ends957 2) (j848)
-theorem j846 : SafeList z1023 8 (j135.drop 25) := group (ends957 2) (j847)
-theorem j845 : SafeList z1023 8 (j135.drop 23) := group (ends957 2) (j846)
-theorem j844 : SafeList z1023 8 (j135.drop 21) := group (ends957 2) (j845)
-theorem j843 : SafeList z1023 8 (j135.drop 19) := group (ends957 2) (j844)
-theorem j842 : SafeList z1023 8 (j135.drop 17) := group (ends957 2) (j843)
-theorem j841 : SafeList z1023 8 (j135.drop 15) := group (ends957 2) (j842)
-theorem j840 : SafeList z1023 8 (j135.drop 13) := group (ends957 2) (j841)
-theorem j839 : SafeList z1023 8 (j135.drop 11) := group (ends957 2) (j840)
-theorem j858 : SafeList z1023 8 (j135.drop 9) := group (ends957 2) (j839)
-theorem j857 : SafeList z1023 8 (j135.drop 7) := group (ends957 2) (j858)
-theorem j856 : SafeList z1023 8 (j135.drop 5) := group (ends957 2) (j857)
-theorem j849 : SafeList z1023 8 (j135.drop 3) := group (ends957 2) (j856)
-theorem j838 : SafeList z1023 8 (j135.drop 1) := group (ends957 2) (j849)
-theorem j837 : SafeList z1023 8 (j135.drop 0) := group (ends957 1) (j838)
-set_option maxRecDepth 100000 in
-theorem j36 : Safe z1023 9 j477 := childSafe j837 (by decide +kernel)
-theorem j886 : SafeList z1023 9 (j133.drop 57) := group (ends957 3) (done)
-theorem j885 : SafeList z1023 9 (j133.drop 54) := group (ends957 3) (j886)
-theorem j884 : SafeList z1023 9 (j133.drop 51) := group (ends957 3) (j885)
-theorem j883 : SafeList z1023 9 (j133.drop 48) := group (ends957 3) (j884)
-theorem j882 : SafeList z1023 9 (j133.drop 46) := group (ends957 2) (j883)
-theorem j881 : SafeList z1023 9 (j133.drop 44) := group (ends957 2) (j882)
-theorem j880 : SafeList z1023 9 (j133.drop 41) := group (ends957 3) (j881)
-theorem j878 : SafeList z1023 9 (j133.drop 38) := group (ends957 3) (j880)
-theorem j877 : SafeList z1023 9 (j133.drop 36) := group (ends957 2) (j878)
-theorem j876 : SafeList z1023 9 (j133.drop 34) := group (ends957 2) (j877)
-theorem j875 : SafeList z1023 9 (j133.drop 32) := group (ends957 2) (j876)
-theorem j874 : SafeList z1023 9 (j133.drop 31) := group (ends957 1) (j875)
-theorem j873 : SafeList z1023 9 (j133.drop 30) := group (ends957 1) (j874)
-theorem j872 : SafeList z1023 9 (j133.drop 29) := one j36 (j873)
-theorem j871 : SafeList z1023 9 (j133.drop 27) := group (ends957 2) (j872)
-theorem j870 : SafeList z1023 9 (j133.drop 24) := group (ends957 3) (j871)
-theorem j869 : SafeList z1023 9 (j133.drop 22) := group (ends957 2) (j870)
-theorem j868 : SafeList z1023 9 (j133.drop 20) := group (ends957 2) (j869)
-theorem j866 : SafeList z1023 9 (j133.drop 18) := group (ends957 2) (j868)
-theorem j865 : SafeList z1023 9 (j133.drop 16) := group (ends957 2) (j866)
-theorem j864 : SafeList z1023 9 (j133.drop 14) := group (ends957 2) (j865)
-theorem j863 : SafeList z1023 9 (j133.drop 13) := group (ends957 1) (j864)
-theorem j862 : SafeList z1023 9 (j133.drop 12) := group (ends957 1) (j863)
-theorem j861 : SafeList z1023 9 (j133.drop 11) := group (ends957 1) (j862)
-theorem j860 : SafeList z1023 9 (j133.drop 10) := one j35 (j861)
-theorem j888 : SafeList z1023 9 (j133.drop 8) := group (ends957 2) (j860)
-theorem j887 : SafeList z1023 9 (j133.drop 6) := group (ends957 2) (j888)
-theorem j879 : SafeList z1023 9 (j133.drop 4) := group (ends957 2) (j887)
-theorem j867 : SafeList z1023 9 (j133.drop 2) := group (ends957 2) (j879)
-theorem j859 : SafeList z1023 9 (j133.drop 0) := group (ends957 2) (j867)
-set_option maxRecDepth 100000 in
-theorem j34 : Safe z1023 10 j475 := childSafe j859 (by decide +kernel)
+theorem min22 : Bank.SubRefute [31,992,31744,2164802,4329604,17318416] 24311 6 := checked957 (2^35-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j478 := j119.getD 1 ⟨0,0,[]⟩
-abbrev j136 := childList z1023 9 j478
-theorem j1052 : SafeList z1023 9 (j136.drop 33) := group (ends957 3) (done)
-theorem j1051 : SafeList z1023 9 (j136.drop 30) := group (ends957 3) (j1052)
-theorem j1049 : SafeList z1023 9 (j136.drop 27) := group (ends957 3) (j1051)
-theorem j1048 : SafeList z1023 9 (j136.drop 24) := group (ends957 3) (j1049)
-theorem j1047 : SafeList z1023 9 (j136.drop 21) := group (ends957 3) (j1048)
-theorem j1046 : SafeList z1023 9 (j136.drop 20) := group (ends957 1) (j1047)
-theorem j1045 : SafeList z1023 9 (j136.drop 18) := group (ends957 2) (j1046)
-theorem j1044 : SafeList z1023 9 (j136.drop 16) := group (ends957 2) (j1045)
-theorem j1043 : SafeList z1023 9 (j136.drop 13) := group (ends957 3) (j1044)
-theorem j1042 : SafeList z1023 9 (j136.drop 11) := group (ends957 2) (j1043)
-theorem j1056 : SafeList z1023 9 (j136.drop 9) := group (ends957 2) (j1042)
-theorem j1055 : SafeList z1023 9 (j136.drop 8) := group (ends957 1) (j1056)
-theorem j1054 : SafeList z1023 9 (j136.drop 7) := group (ends957 1) (j1055)
-theorem j1053 : SafeList z1023 9 (j136.drop 4) := group (ends957 3) (j1054)
-theorem j1050 : SafeList z1023 9 (j136.drop 3) := group (ends957 1) (j1053)
-theorem j1041 : SafeList z1023 9 (j136.drop 1) := group (ends957 2) (j1050)
-theorem j1040 : SafeList z1023 9 (j136.drop 0) := group (ends957 1) (j1041)
-set_option maxRecDepth 100000 in
-theorem j37 : Safe z1023 10 j478 := childSafe j1040 (by decide +kernel)
+theorem min23 : Bank.SubRefute [992,31744,1015808,4329604,8659208] 439712 5 := checked957 (2^20-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j479 := j119.getD 33 ⟨0,0,[]⟩
-abbrev j137 := childList z1023 9 j479
-theorem j901 : SafeList z1023 9 (j137.drop 18) := group (ends957 3) (done)
-theorem j900 : SafeList z1023 9 (j137.drop 15) := group (ends957 3) (j901)
-theorem j899 : SafeList z1023 9 (j137.drop 12) := group (ends957 3) (j900)
-theorem j898 : SafeList z1023 9 (j137.drop 10) := group (ends957 2) (j899)
-theorem j904 : SafeList z1023 9 (j137.drop 7) := group (ends957 3) (j898)
-theorem j903 : SafeList z1023 9 (j137.drop 5) := group (ends957 2) (j904)
-theorem j902 : SafeList z1023 9 (j137.drop 2) := group (ends957 3) (j903)
-theorem j897 : SafeList z1023 9 (j137.drop 0) := group (ends957 2) (j902)
-set_option maxRecDepth 100000 in
-theorem j38 : Safe z1023 10 j479 := childSafe j897 (by decide +kernel)
+theorem min24 : Bank.SubRefute [992,1015808,2164802,4329604,8659208] 492000 5 := checked957 (2^16-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j480 := j119.getD 34 ⟨0,0,[]⟩
-abbrev j138 := childList z1023 9 j480
-theorem j909 : SafeList z1023 9 (j138.drop 17) := group (ends957 4) (done)
-theorem j908 : SafeList z1023 9 (j138.drop 16) := group (ends957 1) (j909)
-theorem j907 : SafeList z1023 9 (j138.drop 15) := group (ends957 1) (j908)
-theorem j906 : SafeList z1023 9 (j138.drop 12) := group (ends957 3) (j907)
-theorem j912 : SafeList z1023 9 (j138.drop 9) := group (ends957 3) (j906)
-theorem j911 : SafeList z1023 9 (j138.drop 6) := group (ends957 3) (j912)
-theorem j910 : SafeList z1023 9 (j138.drop 3) := group (ends957 3) (j911)
-theorem j905 : SafeList z1023 9 (j138.drop 0) := group (ends957 3) (j910)
-set_option maxRecDepth 100000 in
-theorem j39 : Safe z1023 10 j480 := childSafe j905 (by decide +kernel)
+theorem min25 : Bank.SubRefute [31,992,31744,1015808,4329604,17318416] 710325 6 := checked957 (2^36-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j481 := j119.getD 36 ⟨0,0,[]⟩
-abbrev j139 := childList z1023 9 j481
-theorem j926 : SafeList z1023 9 (j139.drop 33) := group (ends957 2) (done)
-theorem j925 : SafeList z1023 9 (j139.drop 31) := group (ends957 2) (j926)
-theorem j924 : SafeList z1023 9 (j139.drop 29) := group (ends957 2) (j925)
-theorem j923 : SafeList z1023 9 (j139.drop 27) := group (ends957 2) (j924)
-theorem j922 : SafeList z1023 9 (j139.drop 25) := group (ends957 2) (j923)
-theorem j921 : SafeList z1023 9 (j139.drop 23) := group (ends957 2) (j922)
-theorem j920 : SafeList z1023 9 (j139.drop 21) := group (ends957 2) (j921)
-theorem j918 : SafeList z1023 9 (j139.drop 19) := group (ends957 2) (j920)
-theorem j917 : SafeList z1023 9 (j139.drop 17) := group (ends957 2) (j918)
-theorem j916 : SafeList z1023 9 (j139.drop 15) := group (ends957 2) (j917)
-theorem j915 : SafeList z1023 9 (j139.drop 13) := group (ends957 2) (j916)
-theorem j914 : SafeList z1023 9 (j139.drop 11) := group (ends957 2) (j915)
-theorem j930 : SafeList z1023 9 (j139.drop 9) := group (ends957 2) (j914)
-theorem j929 : SafeList z1023 9 (j139.drop 7) := group (ends957 2) (j930)
-theorem j928 : SafeList z1023 9 (j139.drop 5) := group (ends957 2) (j929)
-theorem j927 : SafeList z1023 9 (j139.drop 4) := group (ends957 1) (j928)
-theorem j919 : SafeList z1023 9 (j139.drop 2) := group (ends957 2) (j927)
-theorem j913 : SafeList z1023 9 (j139.drop 0) := group (ends957 2) (j919)
-set_option maxRecDepth 100000 in
-theorem j40 : Safe z1023 10 j481 := childSafe j913 (by decide +kernel)
+theorem min26 : Bank.SubRefute [31,992,31744,1015808,2164802,4329604,17318416] 777975 7 := checked957 (2^60-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j482 := j119.getD 40 ⟨0,0,[]⟩
-abbrev j140 := childList z1023 9 j482
-theorem j941 : SafeList z1023 9 (j140.drop 28) := group (ends957 2) (done)
-theorem j940 : SafeList z1023 9 (j140.drop 26) := group (ends957 2) (j941)
-theorem j939 : SafeList z1023 9 (j140.drop 23) := group (ends957 3) (j940)
-theorem j938 : SafeList z1023 9 (j140.drop 21) := group (ends957 2) (j939)
-theorem j936 : SafeList z1023 9 (j140.drop 19) := group (ends957 2) (j938)
-theorem j935 : SafeList z1023 9 (j140.drop 17) := group (ends957 2) (j936)
-theorem j934 : SafeList z1023 9 (j140.drop 15) := group (ends957 2) (j935)
-theorem j933 : SafeList z1023 9 (j140.drop 12) := group (ends957 3) (j934)
-theorem j932 : SafeList z1023 9 (j140.drop 10) := group (ends957 2) (j933)
-theorem j944 : SafeList z1023 9 (j140.drop 8) := group (ends957 2) (j932)
-theorem j943 : SafeList z1023 9 (j140.drop 6) := group (ends957 2) (j944)
-theorem j942 : SafeList z1023 9 (j140.drop 4) := group (ends957 2) (j943)
-theorem j937 : SafeList z1023 9 (j140.drop 2) := group (ends957 2) (j942)
-theorem j931 : SafeList z1023 9 (j140.drop 0) := group (ends957 2) (j937)
-set_option maxRecDepth 100000 in
-theorem j41 : Safe z1023 10 j482 := childSafe j931 (by decide +kernel)
+theorem min27 : Bank.SubRefute [31,992,1015808,4329604,8659208,17318416] 951229 6 := checked957 (2^32-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j483 := j119.getD 45 ⟨0,0,[]⟩
-abbrev j141 := childList z1023 9 j483
-theorem j957 : SafeList z1023 9 (j141.drop 37) := group (ends957 3) (done)
-theorem j956 : SafeList z1023 9 (j141.drop 34) := group (ends957 3) (j957)
-theorem j955 : SafeList z1023 9 (j141.drop 31) := group (ends957 3) (j956)
-theorem j953 : SafeList z1023 9 (j141.drop 28) := group (ends957 3) (j955)
-theorem j952 : SafeList z1023 9 (j141.drop 26) := group (ends957 2) (j953)
-theorem j951 : SafeList z1023 9 (j141.drop 23) := group (ends957 3) (j952)
-theorem j950 : SafeList z1023 9 (j141.drop 20) := group (ends957 3) (j951)
-theorem j949 : SafeList z1023 9 (j141.drop 18) := group (ends957 2) (j950)
-theorem j948 : SafeList z1023 9 (j141.drop 16) := group (ends957 2) (j949)
-theorem j947 : SafeList z1023 9 (j141.drop 13) := group (ends957 3) (j948)
-theorem j946 : SafeList z1023 9 (j141.drop 11) := group (ends957 2) (j947)
-theorem j959 : SafeList z1023 9 (j141.drop 9) := group (ends957 2) (j946)
-theorem j958 : SafeList z1023 9 (j141.drop 6) := group (ends957 3) (j959)
-theorem j954 : SafeList z1023 9 (j141.drop 3) := group (ends957 3) (j958)
-theorem j945 : SafeList z1023 9 (j141.drop 0) := group (ends957 3) (j954)
-set_option maxRecDepth 100000 in
-theorem j42 : Safe z1023 10 j483 := childSafe j945 (by decide +kernel)
+theorem min28 : Bank.SubRefute [992,31744,1015808,2164802,4329604,8659208,17318416] 1048544 7 := checked957 (2^54-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j484 := j119.getD 50 ⟨0,0,[]⟩
-abbrev j142 := childList z1023 9 j484
-theorem j968 : SafeList z1023 9 (j142.drop 27) := group (ends957 3) (done)
-theorem j967 : SafeList z1023 9 (j142.drop 24) := group (ends957 3) (j968)
-theorem j966 : SafeList z1023 9 (j142.drop 22) := group (ends957 2) (j967)
-theorem j964 : SafeList z1023 9 (j142.drop 19) := group (ends957 3) (j966)
-theorem j963 : SafeList z1023 9 (j142.drop 16) := group (ends957 3) (j964)
-theorem j962 : SafeList z1023 9 (j142.drop 13) := group (ends957 3) (j963)
-theorem j961 : SafeList z1023 9 (j142.drop 10) := group (ends957 3) (j962)
-theorem j970 : SafeList z1023 9 (j142.drop 7) := group (ends957 3) (j961)
-theorem j969 : SafeList z1023 9 (j142.drop 4) := group (ends957 3) (j970)
-theorem j965 : SafeList z1023 9 (j142.drop 2) := group (ends957 2) (j969)
-theorem j960 : SafeList z1023 9 (j142.drop 0) := group (ends957 2) (j965)
-set_option maxRecDepth 100000 in
-theorem j43 : Safe z1023 10 j484 := childSafe j960 (by decide +kernel)
+theorem min29 : Bank.SubRefute [992,31744,32505856,2164802] 3148896 4 := checked957 (2^8-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j485 := j119.getD 56 ⟨0,0,[]⟩
-abbrev j143 := childList z1023 9 j485
-theorem j992 : SafeList z1023 9 (j143.drop 41) := group (ends957 2) (done)
-theorem j990 : SafeList z1023 9 (j143.drop 39) := group (ends957 2) (j992)
-theorem j989 : SafeList z1023 9 (j143.drop 37) := group (ends957 2) (j990)
-theorem j988 : SafeList z1023 9 (j143.drop 35) := group (ends957 2) (j989)
-theorem j987 : SafeList z1023 9 (j143.drop 33) := group (ends957 2) (j988)
-theorem j986 : SafeList z1023 9 (j143.drop 31) := group (ends957 2) (j987)
-theorem j985 : SafeList z1023 9 (j143.drop 29) := group (ends957 2) (j986)
-theorem j984 : SafeList z1023 9 (j143.drop 27) := group (ends957 2) (j985)
-theorem j983 : SafeList z1023 9 (j143.drop 25) := group (ends957 2) (j984)
-theorem j982 : SafeList z1023 9 (j143.drop 23) := group (ends957 2) (j983)
-theorem j981 : SafeList z1023 9 (j143.drop 21) := group (ends957 2) (j982)
-theorem j979 : SafeList z1023 9 (j143.drop 19) := group (ends957 2) (j981)
-theorem j978 : SafeList z1023 9 (j143.drop 18) := group (ends957 1) (j979)
-theorem j977 : SafeList z1023 9 (j143.drop 17) := group (ends957 1) (j978)
-theorem j976 : SafeList z1023 9 (j143.drop 15) := group (ends957 2) (j977)
-theorem j975 : SafeList z1023 9 (j143.drop 14) := group (ends957 1) (j976)
-theorem j974 : SafeList z1023 9 (j143.drop 12) := group (ends957 2) (j975)
-theorem j973 : SafeList z1023 9 (j143.drop 10) := group (ends957 2) (j974)
-theorem j996 : SafeList z1023 9 (j143.drop 9) := group (ends957 1) (j973)
-theorem j995 : SafeList z1023 9 (j143.drop 8) := group (ends957 1) (j996)
-theorem j994 : SafeList z1023 9 (j143.drop 7) := group (ends957 1) (j995)
-theorem j993 : SafeList z1023 9 (j143.drop 5) := group (ends957 2) (j994)
-theorem j991 : SafeList z1023 9 (j143.drop 4) := group (ends957 1) (j993)
-theorem j980 : SafeList z1023 9 (j143.drop 2) := group (ends957 2) (j991)
-theorem j972 : SafeList z1023 9 (j143.drop 1) := group (ends957 1) (j980)
-theorem j971 : SafeList z1023 9 (j143.drop 0) := group (ends957 1) (j972)
-set_option maxRecDepth 100000 in
-theorem j44 : Safe z1023 10 j485 := childSafe j971 (by decide +kernel)
+theorem min3 : Bank.SubRefute [992,31744,32505856,1082401,2164802,17318416] 19943008 5 := checked957 (2^20-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j486 := j119.getD 57 ⟨0,0,[]⟩
-abbrev j144 := childList z1023 9 j486
-theorem j1002 : SafeList z1023 9 (j144.drop 9) := group (ends957 3) (done)
-theorem j1001 : SafeList z1023 9 (j144.drop 7) := group (ends957 2) (j1002)
-theorem j1000 : SafeList z1023 9 (j144.drop 5) := group (ends957 2) (j1001)
-theorem j999 : SafeList z1023 9 (j144.drop 3) := group (ends957 2) (j1000)
-theorem j998 : SafeList z1023 9 (j144.drop 1) := group (ends957 2) (j999)
-theorem j997 : SafeList z1023 9 (j144.drop 0) := group (ends957 1) (j998)
-set_option maxRecDepth 100000 in
-theorem j45 : Safe z1023 10 j486 := childSafe j997 (by decide +kernel)
+theorem min30 : Bank.SubRefute [992,1015808,32505856,2164802] 3244128 4 := checked957 (2^8-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j487 := j119.getD 60 ⟨0,0,[]⟩
-abbrev j145 := childList z1023 9 j487
-theorem j1019 : SafeList z1023 9 (j145.drop 35) := group (ends957 2) (done)
-theorem j1018 : SafeList z1023 9 (j145.drop 33) := group (ends957 2) (j1019)
-theorem j1017 : SafeList z1023 9 (j145.drop 31) := group (ends957 2) (j1018)
-theorem j1015 : SafeList z1023 9 (j145.drop 29) := group (ends957 2) (j1017)
-theorem j1014 : SafeList z1023 9 (j145.drop 27) := group (ends957 2) (j1015)
-theorem j1013 : SafeList z1023 9 (j145.drop 25) := group (ends957 2) (j1014)
-theorem j1012 : SafeList z1023 9 (j145.drop 23) := group (ends957 2) (j1013)
-theorem j1011 : SafeList z1023 9 (j145.drop 21) := group (ends957 2) (j1012)
-theorem j1010 : SafeList z1023 9 (j145.drop 19) := group (ends957 2) (j1011)
-theorem j1009 : SafeList z1023 9 (j145.drop 17) := group (ends957 2) (j1010)
-theorem j1008 : SafeList z1023 9 (j145.drop 15) := group (ends957 2) (j1009)
-theorem j1007 : SafeList z1023 9 (j145.drop 13) := group (ends957 2) (j1008)
-theorem j1006 : SafeList z1023 9 (j145.drop 12) := group (ends957 1) (j1007)
-theorem j1005 : SafeList z1023 9 (j145.drop 10) := group (ends957 2) (j1006)
-theorem j1023 : SafeList z1023 9 (j145.drop 9) := group (ends957 1) (j1005)
-theorem j1022 : SafeList z1023 9 (j145.drop 8) := group (ends957 1) (j1023)
-theorem j1021 : SafeList z1023 9 (j145.drop 7) := group (ends957 1) (j1022)
-theorem j1020 : SafeList z1023 9 (j145.drop 5) := group (ends957 2) (j1021)
-theorem j1016 : SafeList z1023 9 (j145.drop 3) := group (ends957 2) (j1020)
-theorem j1004 : SafeList z1023 9 (j145.drop 1) := group (ends957 2) (j1016)
-theorem j1003 : SafeList z1023 9 (j145.drop 0) := group (ends957 1) (j1004)
-set_option maxRecDepth 100000 in
-theorem j46 : Safe z1023 10 j487 := childSafe j1003 (by decide +kernel)
+theorem min31 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604] 7576800 6 := checked957 (2^27-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j488 := j119.getD 65 ⟨0,0,[]⟩
-abbrev j146 := childList z1023 9 j488
-theorem j1035 : SafeList z1023 9 (j146.drop 29) := group (ends957 2) (done)
-theorem j1034 : SafeList z1023 9 (j146.drop 27) := group (ends957 2) (j1035)
-theorem j1033 : SafeList z1023 9 (j146.drop 25) := group (ends957 2) (j1034)
-theorem j1032 : SafeList z1023 9 (j146.drop 23) := group (ends957 2) (j1033)
-theorem j1031 : SafeList z1023 9 (j146.drop 21) := group (ends957 2) (j1032)
-theorem j1029 : SafeList z1023 9 (j146.drop 19) := group (ends957 2) (j1031)
-theorem j1028 : SafeList z1023 9 (j146.drop 17) := group (ends957 2) (j1029)
-theorem j1027 : SafeList z1023 9 (j146.drop 15) := group (ends957 2) (j1028)
-theorem j1026 : SafeList z1023 9 (j146.drop 13) := group (ends957 2) (j1027)
-theorem j1025 : SafeList z1023 9 (j146.drop 11) := group (ends957 2) (j1026)
-theorem j1039 : SafeList z1023 9 (j146.drop 9) := group (ends957 2) (j1025)
-theorem j1038 : SafeList z1023 9 (j146.drop 7) := group (ends957 2) (j1039)
-theorem j1037 : SafeList z1023 9 (j146.drop 6) := group (ends957 1) (j1038)
-theorem j1036 : SafeList z1023 9 (j146.drop 4) := group (ends957 2) (j1037)
-theorem j1030 : SafeList z1023 9 (j146.drop 2) := group (ends957 2) (j1036)
-theorem j1024 : SafeList z1023 9 (j146.drop 0) := group (ends957 2) (j1030)
-set_option maxRecDepth 100000 in
-theorem j47 : Safe z1023 10 j488 := childSafe j1024 (by decide +kernel)
+theorem min32 : Bank.SubRefute [31,992,32505856,4329604,8659208] 13631917 5 := checked957 (2^20-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j489 := j119.getD 3 ⟨0,0,[]⟩
-abbrev j147 := childList z1023 9 j489
-theorem j1182 : SafeList z1023 9 (j147.drop 18) := group (ends957 3) (done)
-theorem j1181 : SafeList z1023 9 (j147.drop 15) := group (ends957 3) (j1182)
-theorem j1180 : SafeList z1023 9 (j147.drop 12) := group (ends957 3) (j1181)
-theorem j1185 : SafeList z1023 9 (j147.drop 9) := group (ends957 3) (j1180)
-theorem j1184 : SafeList z1023 9 (j147.drop 6) := group (ends957 3) (j1185)
-theorem j1183 : SafeList z1023 9 (j147.drop 4) := group (ends957 2) (j1184)
-theorem j1179 : SafeList z1023 9 (j147.drop 1) := group (ends957 3) (j1183)
-theorem j1178 : SafeList z1023 9 (j147.drop 0) := group (ends957 1) (j1179)
-set_option maxRecDepth 100000 in
-theorem j48 : Safe z1023 10 j489 := childSafe j1178 (by decide +kernel)
+theorem min33 : Bank.SubRefute [31,992,31744,32505856,2164802,4329604,8659208] 15744495 7 := checked957 (2^60-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j490 := j119.getD 68 ⟨0,0,[]⟩
-abbrev j148 := childList z1023 9 j490
-theorem j1061 : SafeList z1023 9 (j148.drop 8) := group (ends957 4) (done)
-theorem j1060 : SafeList z1023 9 (j148.drop 5) := group (ends957 3) (j1061)
-theorem j1059 : SafeList z1023 9 (j148.drop 2) := group (ends957 3) (j1060)
-theorem j1058 : SafeList z1023 9 (j148.drop 1) := group (ends957 1) (j1059)
-theorem j1057 : SafeList z1023 9 (j148.drop 0) := group (ends957 1) (j1058)
-set_option maxRecDepth 100000 in
-theorem j49 : Safe z1023 10 j490 := childSafe j1057 (by decide +kernel)
+theorem min34 : Bank.SubRefute [992,1015808,32505856,2164802,4329604,8659208] 16220640 6 := checked957 (2^36-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j491 := j119.getD 70 ⟨0,0,[]⟩
-abbrev j149 := childList z1023 9 j491
-theorem j1071 : SafeList z1023 9 (j149.drop 26) := group (ends957 2) (done)
-theorem j1070 : SafeList z1023 9 (j149.drop 24) := group (ends957 2) (j1071)
-theorem j1069 : SafeList z1023 9 (j149.drop 21) := group (ends957 3) (j1070)
-theorem j1067 : SafeList z1023 9 (j149.drop 19) := group (ends957 2) (j1069)
-theorem j1066 : SafeList z1023 9 (j149.drop 17) := group (ends957 2) (j1067)
-theorem j1065 : SafeList z1023 9 (j149.drop 15) := group (ends957 2) (j1066)
-theorem j1064 : SafeList z1023 9 (j149.drop 12) := group (ends957 3) (j1065)
-theorem j1063 : SafeList z1023 9 (j149.drop 10) := group (ends957 2) (j1064)
-theorem j1074 : SafeList z1023 9 (j149.drop 8) := group (ends957 2) (j1063)
-theorem j1073 : SafeList z1023 9 (j149.drop 6) := group (ends957 2) (j1074)
-theorem j1072 : SafeList z1023 9 (j149.drop 4) := group (ends957 2) (j1073)
-theorem j1068 : SafeList z1023 9 (j149.drop 2) := group (ends957 2) (j1072)
-theorem j1062 : SafeList z1023 9 (j149.drop 0) := group (ends957 2) (j1068)
-set_option maxRecDepth 100000 in
-theorem j50 : Safe z1023 10 j491 := childSafe j1062 (by decide +kernel)
+theorem min35 : Bank.SubRefute [992,31744,1015808,32505856,2164802,4329604,8659208] 16236000 7 := checked957 (2^60-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j492 := j119.getD 75 ⟨0,0,[]⟩
-abbrev j150 := childList z1023 9 j492
-theorem j1078 : SafeList z1023 9 (j150.drop 13) := group (ends957 3) (done)
-theorem j1077 : SafeList z1023 9 (j150.drop 11) := group (ends957 2) (j1078)
-theorem j1082 : SafeList z1023 9 (j150.drop 9) := group (ends957 2) (j1077)
-theorem j1081 : SafeList z1023 9 (j150.drop 7) := group (ends957 2) (j1082)
-theorem j1080 : SafeList z1023 9 (j150.drop 4) := group (ends957 3) (j1081)
-theorem j1079 : SafeList z1023 9 (j150.drop 2) := group (ends957 2) (j1080)
-theorem j1076 : SafeList z1023 9 (j150.drop 1) := group (ends957 1) (j1079)
-theorem j1075 : SafeList z1023 9 (j150.drop 0) := group (ends957 1) (j1076)
-set_option maxRecDepth 100000 in
-theorem j51 : Safe z1023 10 j492 := childSafe j1075 (by decide +kernel)
+theorem min36 : Bank.SubRefute [31,992,32505856,4329604,17318416] 22020789 5 := checked957 (2^20-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j493 := j119.getD 76 ⟨0,0,[]⟩
-abbrev j151 := childList z1023 9 j493
-theorem j1091 : SafeList z1023 9 (j151.drop 27) := group (ends957 3) (done)
-theorem j1090 : SafeList z1023 9 (j151.drop 24) := group (ends957 3) (j1091)
-theorem j1089 : SafeList z1023 9 (j151.drop 21) := group (ends957 3) (j1090)
-theorem j1088 : SafeList z1023 9 (j151.drop 18) := group (ends957 3) (j1089)
-theorem j1087 : SafeList z1023 9 (j151.drop 15) := group (ends957 3) (j1088)
-theorem j1086 : SafeList z1023 9 (j151.drop 12) := group (ends957 3) (j1087)
-theorem j1085 : SafeList z1023 9 (j151.drop 10) := group (ends957 2) (j1086)
-theorem j1094 : SafeList z1023 9 (j151.drop 8) := group (ends957 2) (j1085)
-theorem j1093 : SafeList z1023 9 (j151.drop 5) := group (ends957 3) (j1094)
-theorem j1092 : SafeList z1023 9 (j151.drop 3) := group (ends957 2) (j1093)
-theorem j1084 : SafeList z1023 9 (j151.drop 1) := group (ends957 2) (j1092)
-theorem j1083 : SafeList z1023 9 (j151.drop 0) := group (ends957 1) (j1084)
-set_option maxRecDepth 100000 in
-theorem j52 : Safe z1023 10 j493 := childSafe j1083 (by decide +kernel)
+theorem min37 : Bank.SubRefute [992,31744,1015808,32505856,4329604,17318416] 22730400 6 := checked957 (2^32-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j494 := j119.getD 81 ⟨0,0,[]⟩
-abbrev j152 := childList z1023 9 j494
-abbrev j495 := j152.getD 4 ⟨0,0,[]⟩
-abbrev j153 := childList z1023 8 j495
-theorem j1104 : SafeList z1023 8 (j153.drop 22) := group (ends957 2) (done)
-theorem j1103 : SafeList z1023 8 (j153.drop 20) := group (ends957 2) (j1104)
-theorem j1102 : SafeList z1023 8 (j153.drop 18) := group (ends957 2) (j1103)
-theorem j1101 : SafeList z1023 8 (j153.drop 16) := group (ends957 2) (j1102)
-theorem j1100 : SafeList z1023 8 (j153.drop 14) := group (ends957 2) (j1101)
-theorem j1099 : SafeList z1023 8 (j153.drop 13) := group (ends957 1) (j1100)
-theorem j1098 : SafeList z1023 8 (j153.drop 12) := group (ends957 1) (j1099)
-theorem j1097 : SafeList z1023 8 (j153.drop 10) := group (ends957 2) (j1098)
-theorem j1108 : SafeList z1023 8 (j153.drop 8) := group (ends957 2) (j1097)
-theorem j1107 : SafeList z1023 8 (j153.drop 6) := group (ends957 2) (j1108)
-theorem j1106 : SafeList z1023 8 (j153.drop 5) := group (ends957 1) (j1107)
-theorem j1105 : SafeList z1023 8 (j153.drop 3) := group (ends957 2) (j1106)
-theorem j1096 : SafeList z1023 8 (j153.drop 1) := group (ends957 2) (j1105)
-theorem j1095 : SafeList z1023 8 (j153.drop 0) := group (ends957 1) (j1096)
-set_option maxRecDepth 100000 in
-theorem j54 : Safe z1023 9 j495 := childSafe j1095 (by decide +kernel)
-abbrev j496 := j152.getD 14 ⟨0,0,[]⟩
-abbrev j154 := childList z1023 8 j496
-theorem j1117 : SafeList z1023 8 (j154.drop 22) := group (ends957 2) (done)
-theorem j1116 : SafeList z1023 8 (j154.drop 20) := group (ends957 2) (j1117)
-theorem j1114 : SafeList z1023 8 (j154.drop 18) := group (ends957 2) (j1116)
-theorem j1113 : SafeList z1023 8 (j154.drop 16) := group (ends957 2) (j1114)
-theorem j1112 : SafeList z1023 8 (j154.drop 14) := group (ends957 2) (j1113)
-theorem j1111 : SafeList z1023 8 (j154.drop 12) := group (ends957 2) (j1112)
-theorem j1110 : SafeList z1023 8 (j154.drop 10) := group (ends957 2) (j1111)
-theorem j1121 : SafeList z1023 8 (j154.drop 9) := group (ends957 1) (j1110)
-theorem j1120 : SafeList z1023 8 (j154.drop 8) := group (ends957 1) (j1121)
-theorem j1119 : SafeList z1023 8 (j154.drop 6) := group (ends957 2) (j1120)
-theorem j1118 : SafeList z1023 8 (j154.drop 4) := group (ends957 2) (j1119)
-theorem j1115 : SafeList z1023 8 (j154.drop 2) := group (ends957 2) (j1118)
-theorem j1109 : SafeList z1023 8 (j154.drop 0) := group (ends957 2) (j1115)
-set_option maxRecDepth 100000 in
-theorem j55 : Safe z1023 9 j496 := childSafe j1109 (by decide +kernel)
-theorem j1143 : SafeList z1023 9 (j152.drop 40) := group (ends957 2) (done)
-theorem j1141 : SafeList z1023 9 (j152.drop 38) := group (ends957 2) (j1143)
-theorem j1140 : SafeList z1023 9 (j152.drop 36) := group (ends957 2) (j1141)
-theorem j1139 : SafeList z1023 9 (j152.drop 34) := group (ends957 2) (j1140)
-theorem j1138 : SafeList z1023 9 (j152.drop 32) := group (ends957 2) (j1139)
-theorem j1137 : SafeList z1023 9 (j152.drop 30) := group (ends957 2) (j1138)
-theorem j1136 : SafeList z1023 9 (j152.drop 28) := group (ends957 2) (j1137)
-theorem j1135 : SafeList z1023 9 (j152.drop 26) := group (ends957 2) (j1136)
-theorem j1134 : SafeList z1023 9 (j152.drop 24) := group (ends957 2) (j1135)
-theorem j1133 : SafeList z1023 9 (j152.drop 22) := group (ends957 2) (j1134)
-theorem j1132 : SafeList z1023 9 (j152.drop 20) := group (ends957 2) (j1133)
-theorem j1130 : SafeList z1023 9 (j152.drop 18) := group (ends957 2) (j1132)
-theorem j1129 : SafeList z1023 9 (j152.drop 16) := group (ends957 2) (j1130)
-theorem j1128 : SafeList z1023 9 (j152.drop 15) := group (ends957 1) (j1129)
-theorem j1127 : SafeList z1023 9 (j152.drop 14) := one j55 (j1128)
-theorem j1126 : SafeList z1023 9 (j152.drop 13) := group (ends957 1) (j1127)
-theorem j1125 : SafeList z1023 9 (j152.drop 11) := group (ends957 2) (j1126)
-theorem j1124 : SafeList z1023 9 (j152.drop 10) := group (ends957 1) (j1125)
-theorem j1146 : SafeList z1023 9 (j152.drop 8) := group (ends957 2) (j1124)
-theorem j1145 : SafeList z1023 9 (j152.drop 7) := group (ends957 1) (j1146)
-theorem j1144 : SafeList z1023 9 (j152.drop 5) := group (ends957 2) (j1145)
-theorem j1142 : SafeList z1023 9 (j152.drop 4) := one j54 (j1144)
-theorem j1131 : SafeList z1023 9 (j152.drop 2) := group (ends957 2) (j1142)
-theorem j1123 : SafeList z1023 9 (j152.drop 1) := group (ends957 1) (j1131)
-theorem j1122 : SafeList z1023 9 (j152.drop 0) := group (ends957 1) (j1123)
-set_option maxRecDepth 100000 in
-theorem j53 : Safe z1023 10 j494 := childSafe j1122 (by decide +kernel)
+theorem min38 : Bank.SubRefute [31,31744,32505856,2164802,4329604,17318416] 24140823 6 := checked957 (2^32-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j497 := j119.getD 85 ⟨0,0,[]⟩
-abbrev j155 := childList z1023 9 j497
-theorem j1160 : SafeList z1023 9 (j155.drop 31) := group (ends957 2) (done)
-theorem j1158 : SafeList z1023 9 (j155.drop 29) := group (ends957 2) (j1160)
-theorem j1157 : SafeList z1023 9 (j155.drop 27) := group (ends957 2) (j1158)
-theorem j1156 : SafeList z1023 9 (j155.drop 25) := group (ends957 2) (j1157)
-theorem j1155 : SafeList z1023 9 (j155.drop 23) := group (ends957 2) (j1156)
-theorem j1154 : SafeList z1023 9 (j155.drop 21) := group (ends957 2) (j1155)
-theorem j1153 : SafeList z1023 9 (j155.drop 19) := group (ends957 2) (j1154)
-theorem j1152 : SafeList z1023 9 (j155.drop 17) := group (ends957 2) (j1153)
-theorem j1151 : SafeList z1023 9 (j155.drop 15) := group (ends957 2) (j1152)
-theorem j1150 : SafeList z1023 9 (j155.drop 13) := group (ends957 2) (j1151)
-theorem j1149 : SafeList z1023 9 (j155.drop 11) := group (ends957 2) (j1150)
-theorem j1163 : SafeList z1023 9 (j155.drop 9) := group (ends957 2) (j1149)
-theorem j1162 : SafeList z1023 9 (j155.drop 7) := group (ends957 2) (j1163)
-theorem j1161 : SafeList z1023 9 (j155.drop 5) := group (ends957 2) (j1162)
-theorem j1159 : SafeList z1023 9 (j155.drop 3) := group (ends957 2) (j1161)
-theorem j1148 : SafeList z1023 9 (j155.drop 1) := group (ends957 2) (j1159)
-theorem j1147 : SafeList z1023 9 (j155.drop 0) := group (ends957 1) (j1148)
-set_option maxRecDepth 100000 in
-theorem j56 : Safe z1023 10 j497 := childSafe j1147 (by decide +kernel)
+theorem min39 : Bank.SubRefute [31,31744,1015808,32505856,2164802,8659208,17318416] 29223963 7 := checked957 (2^60-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j498 := j119.getD 90 ⟨0,0,[]⟩
-abbrev j156 := childList z1023 9 j498
-abbrev j499 := j156.getD 0 ⟨0,0,[]⟩
-abbrev j157 := childList z1023 8 j499
-theorem j1173 : SafeList z1023 8 (j157.drop 25) := group (ends957 2) (done)
-theorem j1172 : SafeList z1023 8 (j157.drop 23) := group (ends957 2) (j1173)
-theorem j1171 : SafeList z1023 8 (j157.drop 21) := group (ends957 2) (j1172)
-theorem j1170 : SafeList z1023 8 (j157.drop 19) := group (ends957 2) (j1171)
-theorem j1169 : SafeList z1023 8 (j157.drop 17) := group (ends957 2) (j1170)
-theorem j1168 : SafeList z1023 8 (j157.drop 15) := group (ends957 2) (j1169)
-theorem j1167 : SafeList z1023 8 (j157.drop 13) := group (ends957 2) (j1168)
-theorem j1166 : SafeList z1023 8 (j157.drop 11) := group (ends957 2) (j1167)
-theorem j1177 : SafeList z1023 8 (j157.drop 9) := group (ends957 2) (j1166)
-theorem j1176 : SafeList z1023 8 (j157.drop 7) := group (ends957 2) (j1177)
-theorem j1175 : SafeList z1023 8 (j157.drop 5) := group (ends957 2) (j1176)
-theorem j1174 : SafeList z1023 8 (j157.drop 3) := group (ends957 2) (j1175)
-theorem j1165 : SafeList z1023 8 (j157.drop 1) := group (ends957 2) (j1174)
-theorem j1164 : SafeList z1023 8 (j157.drop 0) := group (ends957 1) (j1165)
-set_option maxRecDepth 100000 in
-theorem j58 : Safe z1023 9 j499 := childSafe j1164 (by decide +kernel)
-abbrev j500 := j156.getD 12 ⟨0,0,[]⟩
-abbrev j158 := childList z1023 8 j500
-theorem j1199 : SafeList z1023 8 (j158.drop 31) := group (ends957 2) (done)
-theorem j1197 : SafeList z1023 8 (j158.drop 29) := group (ends957 2) (j1199)
-theorem j1196 : SafeList z1023 8 (j158.drop 27) := group (ends957 2) (j1197)
-theorem j1195 : SafeList z1023 8 (j158.drop 25) := group (ends957 2) (j1196)
-theorem j1194 : SafeList z1023 8 (j158.drop 23) := group (ends957 2) (j1195)
-theorem j1193 : SafeList z1023 8 (j158.drop 21) := group (ends957 2) (j1194)
-theorem j1192 : SafeList z1023 8 (j158.drop 19) := group (ends957 2) (j1193)
-theorem j1191 : SafeList z1023 8 (j158.drop 17) := group (ends957 2) (j1192)
-theorem j1190 : SafeList z1023 8 (j158.drop 15) := group (ends957 2) (j1191)
-theorem j1189 : SafeList z1023 8 (j158.drop 13) := group (ends957 2) (j1190)
-theorem j1188 : SafeList z1023 8 (j158.drop 11) := group (ends957 2) (j1189)
-theorem j1202 : SafeList z1023 8 (j158.drop 9) := group (ends957 2) (j1188)
-theorem j1201 : SafeList z1023 8 (j158.drop 7) := group (ends957 2) (j1202)
-theorem j1200 : SafeList z1023 8 (j158.drop 5) := group (ends957 2) (j1201)
-theorem j1198 : SafeList z1023 8 (j158.drop 3) := group (ends957 2) (j1200)
-theorem j1187 : SafeList z1023 8 (j158.drop 1) := group (ends957 2) (j1198)
-theorem j1186 : SafeList z1023 8 (j158.drop 0) := group (ends957 1) (j1187)
-set_option maxRecDepth 100000 in
-theorem j59 : Safe z1023 9 j500 := childSafe j1186 (by decide +kernel)
-abbrev j502 := j156.getD 22 ⟨0,0,[]⟩
-abbrev j160 := childList z1023 8 j502
-theorem j1211 : SafeList z1023 8 (j160.drop 25) := group (ends957 3) (done)
-theorem j1210 : SafeList z1023 8 (j160.drop 23) := group (ends957 2) (j1211)
-theorem j1209 : SafeList z1023 8 (j160.drop 21) := group (ends957 2) (j1210)
-theorem j1208 : SafeList z1023 8 (j160.drop 19) := group (ends957 2) (j1209)
-theorem j1207 : SafeList z1023 8 (j160.drop 16) := group (ends957 3) (j1208)
-theorem j1206 : SafeList z1023 8 (j160.drop 14) := group (ends957 2) (j1207)
-theorem j1205 : SafeList z1023 8 (j160.drop 11) := group (ends957 3) (j1206)
-theorem j1214 : SafeList z1023 8 (j160.drop 8) := group (ends957 3) (j1205)
-theorem j1213 : SafeList z1023 8 (j160.drop 5) := group (ends957 3) (j1214)
-theorem j1212 : SafeList z1023 8 (j160.drop 3) := group (ends957 2) (j1213)
-theorem j1204 : SafeList z1023 8 (j160.drop 1) := group (ends957 2) (j1212)
-theorem j1203 : SafeList z1023 8 (j160.drop 0) := group (ends957 1) (j1204)
-set_option maxRecDepth 100000 in
-theorem j61 : Safe z1023 9 j502 := childSafe j1203 (by decide +kernel)
-abbrev j503 := j156.getD 28 ⟨0,0,[]⟩
-abbrev j161 := childList z1023 8 j503
-theorem j1223 : SafeList z1023 8 (j161.drop 25) := group (ends957 2) (done)
-theorem j1222 : SafeList z1023 8 (j161.drop 22) := group (ends957 3) (j1223)
-theorem j1221 : SafeList z1023 8 (j161.drop 20) := group (ends957 2) (j1222)
-theorem j1220 : SafeList z1023 8 (j161.drop 17) := group (ends957 3) (j1221)
-theorem j1219 : SafeList z1023 8 (j161.drop 15) := group (ends957 2) (j1220)
-theorem j1218 : SafeList z1023 8 (j161.drop 13) := group (ends957 2) (j1219)
-theorem j1217 : SafeList z1023 8 (j161.drop 10) := group (ends957 3) (j1218)
-theorem j1226 : SafeList z1023 8 (j161.drop 7) := group (ends957 3) (j1217)
-theorem j1225 : SafeList z1023 8 (j161.drop 5) := group (ends957 2) (j1226)
-theorem j1224 : SafeList z1023 8 (j161.drop 3) := group (ends957 2) (j1225)
-theorem j1216 : SafeList z1023 8 (j161.drop 1) := group (ends957 2) (j1224)
-theorem j1215 : SafeList z1023 8 (j161.drop 0) := group (ends957 1) (j1216)
-set_option maxRecDepth 100000 in
-theorem j62 : Safe z1023 9 j503 := childSafe j1215 (by decide +kernel)
-theorem j1253 : SafeList z1023 9 (j156.drop 55) := group (ends957 3) (done)
-theorem j1252 : SafeList z1023 9 (j156.drop 52) := group (ends957 3) (j1253)
-theorem j1251 : SafeList z1023 9 (j156.drop 50) := group (ends957 2) (j1252)
-theorem j1250 : SafeList z1023 9 (j156.drop 47) := group (ends957 3) (j1251)
-theorem j1249 : SafeList z1023 9 (j156.drop 45) := group (ends957 2) (j1250)
-theorem j1248 : SafeList z1023 9 (j156.drop 43) := group (ends957 2) (j1249)
-theorem j1247 : SafeList z1023 9 (j156.drop 41) := group (ends957 2) (j1248)
-theorem j1245 : SafeList z1023 9 (j156.drop 39) := group (ends957 2) (j1247)
-theorem j1244 : SafeList z1023 9 (j156.drop 36) := group (ends957 3) (j1245)
-theorem j1243 : SafeList z1023 9 (j156.drop 33) := group (ends957 3) (j1244)
-theorem j1242 : SafeList z1023 9 (j156.drop 31) := group (ends957 2) (j1243)
-theorem j1241 : SafeList z1023 9 (j156.drop 29) := group (ends957 2) (j1242)
-theorem j1240 : SafeList z1023 9 (j156.drop 28) := one j62 (j1241)
-theorem j1239 : SafeList z1023 9 (j156.drop 25) := group (ends957 3) (j1240)
-theorem j1238 : SafeList z1023 9 (j156.drop 23) := group (ends957 2) (j1239)
-theorem j1237 : SafeList z1023 9 (j156.drop 22) := one j61 (j1238)
-theorem j1236 : SafeList z1023 9 (j156.drop 20) := group (ends957 2) (j1237)
-theorem j1234 : SafeList z1023 9 (j156.drop 18) := group (ends957 2) (j1236)
-theorem j1233 : SafeList z1023 9 (j156.drop 16) := group (ends957 2) (j1234)
-theorem j1232 : SafeList z1023 9 (j156.drop 14) := group (ends957 2) (j1233)
-theorem j1231 : SafeList z1023 9 (j156.drop 13) := group (ends957 1) (j1232)
-theorem j1230 : SafeList z1023 9 (j156.drop 12) := one j59 (j1231)
-theorem j1229 : SafeList z1023 9 (j156.drop 10) := group (ends957 2) (j1230)
-theorem j1256 : SafeList z1023 9 (j156.drop 9) := group (ends957 1) (j1229)
-theorem j1255 : SafeList z1023 9 (j156.drop 8) := group (ends957 1) (j1256)
-theorem j1254 : SafeList z1023 9 (j156.drop 6) := group (ends957 2) (j1255)
-theorem j1246 : SafeList z1023 9 (j156.drop 4) := group (ends957 2) (j1254)
-theorem j1235 : SafeList z1023 9 (j156.drop 2) := group (ends957 2) (j1246)
-theorem j1228 : SafeList z1023 9 (j156.drop 1) := group (ends957 1) (j1235)
-theorem j1227 : SafeList z1023 9 (j156.drop 0) := one j58 (j1228)
-set_option maxRecDepth 100000 in
-theorem j57 : Safe z1023 10 j498 := childSafe j1227 (by decide +kernel)
+theorem min4 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,17318416] 20565600 6 := checked957 (2^32-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j501 := j119.getD 4 ⟨0,0,[]⟩
-abbrev j159 := childList z1023 9 j501
-theorem j1422 : SafeList z1023 9 (j159.drop 31) := group (ends957 3) (done)
-theorem j1420 : SafeList z1023 9 (j159.drop 28) := group (ends957 3) (j1422)
-theorem j1419 : SafeList z1023 9 (j159.drop 25) := group (ends957 3) (j1420)
-theorem j1418 : SafeList z1023 9 (j159.drop 22) := group (ends957 3) (j1419)
-theorem j1417 : SafeList z1023 9 (j159.drop 19) := group (ends957 3) (j1418)
-theorem j1416 : SafeList z1023 9 (j159.drop 16) := group (ends957 3) (j1417)
-theorem j1415 : SafeList z1023 9 (j159.drop 13) := group (ends957 3) (j1416)
-theorem j1414 : SafeList z1023 9 (j159.drop 12) := group (ends957 1) (j1415)
-theorem j1413 : SafeList z1023 9 (j159.drop 11) := group (ends957 1) (j1414)
-theorem j1425 : SafeList z1023 9 (j159.drop 9) := group (ends957 2) (j1413)
-theorem j1424 : SafeList z1023 9 (j159.drop 7) := group (ends957 2) (j1425)
-theorem j1423 : SafeList z1023 9 (j159.drop 5) := group (ends957 2) (j1424)
-theorem j1421 : SafeList z1023 9 (j159.drop 3) := group (ends957 2) (j1423)
-theorem j1412 : SafeList z1023 9 (j159.drop 1) := group (ends957 2) (j1421)
-theorem j1411 : SafeList z1023 9 (j159.drop 0) := group (ends957 1) (j1412)
-set_option maxRecDepth 100000 in
-theorem j60 : Safe z1023 10 j501 := childSafe j1411 (by decide +kernel)
+theorem min40 : Bank.SubRefute [31,992,1015808,32505856,4329604,8659208,17318416] 31359933 7 := checked957 (2^63-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j504 := j119.getD 91 ⟨0,0,[]⟩
-abbrev j162 := childList z1023 9 j504
-theorem j1260 : SafeList z1023 9 (j162.drop 15) := group (ends957 3) (done)
-theorem j1259 : SafeList z1023 9 (j162.drop 12) := group (ends957 3) (j1260)
-theorem j1263 : SafeList z1023 9 (j162.drop 9) := group (ends957 3) (j1259)
-theorem j1262 : SafeList z1023 9 (j162.drop 6) := group (ends957 3) (j1263)
-theorem j1261 : SafeList z1023 9 (j162.drop 4) := group (ends957 2) (j1262)
-theorem j1258 : SafeList z1023 9 (j162.drop 1) := group (ends957 3) (j1261)
-theorem j1257 : SafeList z1023 9 (j162.drop 0) := group (ends957 1) (j1258)
-set_option maxRecDepth 100000 in
-theorem j63 : Safe z1023 10 j504 := childSafe j1257 (by decide +kernel)
+theorem min41 : Bank.SubRefute [31,992,1015808,32505856,2164802,4329604,8659208,17318416] 33522687 8 := checked957 (2^100-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j505 := j119.getD 92 ⟨0,0,[]⟩
-abbrev j163 := childList z1023 9 j505
-theorem j1271 : SafeList z1023 9 (j163.drop 26) := group (ends957 3) (done)
-theorem j1270 : SafeList z1023 9 (j163.drop 23) := group (ends957 3) (j1271)
-theorem j1269 : SafeList z1023 9 (j163.drop 20) := group (ends957 3) (j1270)
-theorem j1268 : SafeList z1023 9 (j163.drop 17) := group (ends957 3) (j1269)
-theorem j1267 : SafeList z1023 9 (j163.drop 14) := group (ends957 3) (j1268)
-theorem j1266 : SafeList z1023 9 (j163.drop 11) := group (ends957 3) (j1267)
-theorem j1274 : SafeList z1023 9 (j163.drop 8) := group (ends957 3) (j1266)
-theorem j1273 : SafeList z1023 9 (j163.drop 6) := group (ends957 2) (j1274)
-theorem j1272 : SafeList z1023 9 (j163.drop 3) := group (ends957 3) (j1273)
-theorem j1265 : SafeList z1023 9 (j163.drop 1) := group (ends957 2) (j1272)
-theorem j1264 : SafeList z1023 9 (j163.drop 0) := group (ends957 1) (j1265)
-set_option maxRecDepth 100000 in
-theorem j64 : Safe z1023 10 j505 := childSafe j1264 (by decide +kernel)
+theorem min42 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,8659208,17318416] 33553408 7 := checked957 (2^50-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j506 := j119.getD 95 ⟨0,0,[]⟩
-abbrev j164 := childList z1023 9 j506
-theorem j1287 : SafeList z1023 9 (j164.drop 38) := group (ends957 2) (done)
-theorem j1286 : SafeList z1023 9 (j164.drop 36) := group (ends957 2) (j1287)
-theorem j1285 : SafeList z1023 9 (j164.drop 33) := group (ends957 3) (j1286)
-theorem j1284 : SafeList z1023 9 (j164.drop 30) := group (ends957 3) (j1285)
-theorem j1283 : SafeList z1023 9 (j164.drop 27) := group (ends957 3) (j1284)
-theorem j1282 : SafeList z1023 9 (j164.drop 24) := group (ends957 3) (j1283)
-theorem j1281 : SafeList z1023 9 (j164.drop 21) := group (ends957 3) (j1282)
-theorem j1280 : SafeList z1023 9 (j164.drop 19) := group (ends957 2) (j1281)
-theorem j1279 : SafeList z1023 9 (j164.drop 16) := group (ends957 3) (j1280)
-theorem j1278 : SafeList z1023 9 (j164.drop 13) := group (ends957 3) (j1279)
-theorem j1277 : SafeList z1023 9 (j164.drop 11) := group (ends957 2) (j1278)
-theorem j1290 : SafeList z1023 9 (j164.drop 9) := group (ends957 2) (j1277)
-theorem j1289 : SafeList z1023 9 (j164.drop 7) := group (ends957 2) (j1290)
-theorem j1288 : SafeList z1023 9 (j164.drop 4) := group (ends957 3) (j1289)
-theorem j1276 : SafeList z1023 9 (j164.drop 1) := group (ends957 3) (j1288)
-theorem j1275 : SafeList z1023 9 (j164.drop 0) := group (ends957 1) (j1276)
-set_option maxRecDepth 100000 in
-theorem j65 : Safe z1023 10 j506 := childSafe j1275 (by decide +kernel)
+theorem min43 : Bank.SubRefute [992,1015808,32505856,2164802,4329604,17318416] 23790294 7 := checked957 (2^35-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-abbrev j507 := j119.getD 134 ⟨0,0,[]⟩
-abbrev j165 := childList z1023 9 j507
-theorem j1295 : SafeList z1023 9 (j165.drop 21) := group (ends957 3) (done)
-theorem j1294 : SafeList z1023 9 (j165.drop 18) := group (ends957 3) (j1295)
-theorem j1293 : SafeList z1023 9 (j165.drop 15) := group (ends957 3) (j1294)
-theorem j1292 : SafeList z1023 9 (j165.drop 12) := group (ends957 3) (j1293)
-theorem j1298 : SafeList z1023 9 (j165.drop 9) := group (ends957 3) (j1292)
-theorem j1297 : SafeList z1023 9 (j165.drop 6) := group (ends957 3) (j1298)
-theorem j1296 : SafeList z1023 9 (j165.drop 3) := group (ends957 3) (j1297)
-theorem j1291 : SafeList z1023 9 (j165.drop 0) := group (ends957 3) (j1296)
-set_option maxRecDepth 100000 in
-theorem j66 : Safe z1023 10 j507 := childSafe j1291 (by decide +kernel)
+theorem min44 : Bank.SubRefute [31744,1015808,32505856,2164802,4329604,17318416] 23812118 7 := checked957 (2^35-1)
 end Floor708
 namespace Floor708
 open FrontPlan
-theorem j1328 : SafeList z1023 10 (j119.drop 146) := group (ends957 3) (done)
-theorem j1327 : SafeList z1023 10 (j119.drop 144) := group (ends957 2) (j1328)
-theorem j1326 : SafeList z1023 10 (j119.drop 143) := group (ends957 1) (j1327)
-theorem j1324 : SafeList z1023 10 (j119.drop 139) := group (ends957 4) (j1326)
-theorem j1323 : SafeList z1023 10 (j119.drop 136) := group (ends957 3) (j1324)
-theorem j1322 : SafeList z1023 10 (j119.drop 135) := group (ends957 1) (j1323)
-theorem j1321 : SafeList z1023 10 (j119.drop 134) := one j66 (j1322)
-theorem j1320 : SafeList z1023 10 (j119.drop 132) := group (ends957 2) (j1321)
-theorem j1319 : SafeList z1023 10 (j119.drop 131) := group (ends957 1) (j1320)
-theorem j1317 : SafeList z1023 10 (j119.drop 129) := group (ends957 2) (j1319)
-theorem j1316 : SafeList z1023 10 (j119.drop 127) := group (ends957 2) (j1317)
-theorem j1315 : SafeList z1023 10 (j119.drop 125) := group (ends957 2) (j1316)
-theorem j1314 : SafeList z1023 10 (j119.drop 123) := group (ends957 2) (j1315)
-theorem j1313 : SafeList z1023 10 (j119.drop 121) := group (ends957 2) (j1314)
-theorem j1312 : SafeList z1023 10 (j119.drop 120) := group (ends957 1) (j1313)
-theorem j1311 : SafeList z1023 10 (j119.drop 117) := group (ends957 3) (j1312)
-theorem j1310 : SafeList z1023 10 (j119.drop 114) := group (ends957 3) (j1311)
-theorem j1309 : SafeList z1023 10 (j119.drop 111) := group (ends957 3) (j1310)
-theorem j1307 : SafeList z1023 10 (j119.drop 108) := group (ends957 3) (j1309)
-theorem j1306 : SafeList z1023 10 (j119.drop 107) := group (ends957 1) (j1307)
-theorem j1305 : SafeList z1023 10 (j119.drop 105) := group (ends957 2) (j1306)
-theorem j1304 : SafeList z1023 10 (j119.drop 103) := group (ends957 2) (j1305)
-theorem j1303 : SafeList z1023 10 (j119.drop 101) := group (ends957 2) (j1304)
-theorem j1302 : SafeList z1023 10 (j119.drop 100) := group (ends957 1) (j1303)
-theorem j1409 : SafeList z1023 10 (j119.drop 99) := group (ends957 1) (j1302)
-theorem j1408 : SafeList z1023 10 (j119.drop 98) := group (ends957 1) (j1409)
-theorem j1407 : SafeList z1023 10 (j119.drop 97) := group (ends957 1) (j1408)
-theorem j1406 : SafeList z1023 10 (j119.drop 96) := group (ends957 1) (j1407)
-theorem j1405 : SafeList z1023 10 (j119.drop 95) := one j65 (j1406)
-theorem j1404 : SafeList z1023 10 (j119.drop 94) := group (ends957 1) (j1405)
-theorem j1403 : SafeList z1023 10 (j119.drop 93) := group (ends957 1) (j1404)
-theorem j1402 : SafeList z1023 10 (j119.drop 92) := one j64 (j1403)
-theorem j1401 : SafeList z1023 10 (j119.drop 91) := one j63 (j1402)
-theorem j1400 : SafeList z1023 10 (j119.drop 90) := one j57 (j1401)
-theorem j1398 : SafeList z1023 10 (j119.drop 89) := group (ends957 1) (j1400)
-theorem j1397 : SafeList z1023 10 (j119.drop 87) := group (ends957 2) (j1398)
-theorem j1396 : SafeList z1023 10 (j119.drop 86) := group (ends957 1) (j1397)
-theorem j1395 : SafeList z1023 10 (j119.drop 85) := one j56 (j1396)
-theorem j1394 : SafeList z1023 10 (j119.drop 83) := group (ends957 2) (j1395)
-theorem j1393 : SafeList z1023 10 (j119.drop 82) := group (ends957 1) (j1394)
-theorem j1392 : SafeList z1023 10 (j119.drop 81) := one j53 (j1393)
-theorem j1390 : SafeList z1023 10 (j119.drop 79) := group (ends957 2) (j1392)
-theorem j1389 : SafeList z1023 10 (j119.drop 77) := group (ends957 2) (j1390)
-theorem j1388 : SafeList z1023 10 (j119.drop 76) := one j52 (j1389)
-theorem j1387 : SafeList z1023 10 (j119.drop 75) := one j51 (j1388)
-theorem j1386 : SafeList z1023 10 (j119.drop 73) := group (ends957 2) (j1387)
-theorem j1385 : SafeList z1023 10 (j119.drop 72) := group (ends957 1) (j1386)
-theorem j1384 : SafeList z1023 10 (j119.drop 71) := group (ends957 1) (j1385)
-theorem j1383 : SafeList z1023 10 (j119.drop 70) := one j50 (j1384)
-theorem j1381 : SafeList z1023 10 (j119.drop 69) := group (ends957 1) (j1383)
-theorem j1380 : SafeList z1023 10 (j119.drop 68) := one j49 (j1381)
-theorem j1379 : SafeList z1023 10 (j119.drop 66) := group (ends957 2) (j1380)
-theorem j1378 : SafeList z1023 10 (j119.drop 65) := one j47 (j1379)
-theorem j1377 : SafeList z1023 10 (j119.drop 64) := group (ends957 1) (j1378)
-theorem j1376 : SafeList z1023 10 (j119.drop 63) := group (ends957 1) (j1377)
-theorem j1375 : SafeList z1023 10 (j119.drop 62) := group (ends957 1) (j1376)
-theorem j1374 : SafeList z1023 10 (j119.drop 61) := group (ends957 1) (j1375)
-theorem j1373 : SafeList z1023 10 (j119.drop 60) := one j46 (j1374)
-theorem j1371 : SafeList z1023 10 (j119.drop 59) := group (ends957 1) (j1373)
-theorem j1370 : SafeList z1023 10 (j119.drop 58) := group (ends957 1) (j1371)
-theorem j1369 : SafeList z1023 10 (j119.drop 57) := one j45 (j1370)
-theorem j1368 : SafeList z1023 10 (j119.drop 56) := one j44 (j1369)
-theorem j1367 : SafeList z1023 10 (j119.drop 54) := group (ends957 2) (j1368)
-theorem j1366 : SafeList z1023 10 (j119.drop 52) := group (ends957 2) (j1367)
-theorem j1365 : SafeList z1023 10 (j119.drop 51) := group (ends957 1) (j1366)
-theorem j1364 : SafeList z1023 10 (j119.drop 50) := one j43 (j1365)
-theorem j1362 : SafeList z1023 10 (j119.drop 48) := group (ends957 2) (j1364)
-theorem j1361 : SafeList z1023 10 (j119.drop 47) := group (ends957 1) (j1362)
-theorem j1360 : SafeList z1023 10 (j119.drop 46) := group (ends957 1) (j1361)
-theorem j1359 : SafeList z1023 10 (j119.drop 45) := one j42 (j1360)
-theorem j1358 : SafeList z1023 10 (j119.drop 44) := group (ends957 1) (j1359)
-theorem j1357 : SafeList z1023 10 (j119.drop 42) := group (ends957 2) (j1358)
-theorem j1356 : SafeList z1023 10 (j119.drop 41) := group (ends957 1) (j1357)
-theorem j1355 : SafeList z1023 10 (j119.drop 40) := one j41 (j1356)
-theorem j1353 : SafeList z1023 10 (j119.drop 39) := group (ends957 1) (j1355)
-theorem j1352 : SafeList z1023 10 (j119.drop 38) := group (ends957 1) (j1353)
-theorem j1351 : SafeList z1023 10 (j119.drop 37) := group (ends957 1) (j1352)
-theorem j1350 : SafeList z1023 10 (j119.drop 36) := one j40 (j1351)
-theorem j1349 : SafeList z1023 10 (j119.drop 35) := group (ends957 1) (j1350)
-theorem j1348 : SafeList z1023 10 (j119.drop 34) := one j39 (j1349)
-theorem j1347 : SafeList z1023 10 (j119.drop 33) := one j38 (j1348)
-theorem j1346 : SafeList z1023 10 (j119.drop 32) := one j34 (j1347)
-theorem j1345 : SafeList z1023 10 (j119.drop 31) := one j33 (j1346)
-theorem j1343 : SafeList z1023 10 (j119.drop 29) := group (ends957 2) (j1345)
-theorem j1342 : SafeList z1023 10 (j119.drop 28) := group (ends957 1) (j1343)
-theorem j1341 : SafeList z1023 10 (j119.drop 27) := one j32 (j1342)
-theorem j1340 : SafeList z1023 10 (j119.drop 26) := one j31 (j1341)
-theorem j1339 : SafeList z1023 10 (j119.drop 24) := group (ends957 2) (j1340)
-theorem j1338 : SafeList z1023 10 (j119.drop 23) := group (ends957 1) (j1339)
-theorem j1337 : SafeList z1023 10 (j119.drop 22) := one j30 (j1338)
-theorem j1336 : SafeList z1023 10 (j119.drop 21) := group (ends957 1) (j1337)
-theorem j1335 : SafeList z1023 10 (j119.drop 20) := one j29 (j1336)
-theorem j1333 : SafeList z1023 10 (j119.drop 19) := group (ends957 1) (j1335)
-theorem j1332 : SafeList z1023 10 (j119.drop 18) := one j28 (j1333)
-theorem j1331 : SafeList z1023 10 (j119.drop 17) := one j27 (j1332)
-theorem j1330 : SafeList z1023 10 (j119.drop 16) := one j25 (j1331)
-theorem j1329 : SafeList z1023 10 (j119.drop 15) := group (ends957 1) (j1330)
-theorem j1325 : SafeList z1023 10 (j119.drop 14) := one j24 (j1329)
-theorem j1318 : SafeList z1023 10 (j119.drop 13) := group (ends957 1) (j1325)
-theorem j1308 : SafeList z1023 10 (j119.drop 11) := group (ends957 2) (j1318)
-theorem j1301 : SafeList z1023 10 (j119.drop 10) := one j23 (j1308)
-theorem j1399 : SafeList z1023 10 (j119.drop 9) := group (ends957 1) (j1301)
-theorem j1391 : SafeList z1023 10 (j119.drop 8) := group (ends957 1) (j1399)
-theorem j1382 : SafeList z1023 10 (j119.drop 7) := one j22 (j1391)
-theorem j1372 : SafeList z1023 10 (j119.drop 6) := one j21 (j1382)
-theorem j1363 : SafeList z1023 10 (j119.drop 5) := group (ends957 1) (j1372)
-theorem j1354 : SafeList z1023 10 (j119.drop 4) := one j60 (j1363)
-theorem j1344 : SafeList z1023 10 (j119.drop 3) := one j48 (j1354)
-theorem j1334 : SafeList z1023 10 (j119.drop 2) := group (ends957 1) (j1344)
-theorem j1300 : SafeList z1023 10 (j119.drop 1) := one j37 (j1334)
-theorem j1299 : SafeList z1023 10 (j119.drop 0) := one j26 (j1300)
+theorem min45 : Bank.SubRefute [992,32505856,2164802,4329604] 6291654 4 := checked957 (2^8-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min46 : Bank.SubRefute [992,31744,1082401,4329604] 5285 4 := checked957 (2^8-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min47 : Bank.SubRefute [992,32505856,1082401,2164802,4329604] 7340263 5 := checked957 (2^18-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min48 : Bank.SubRefute [992,32505856,1082401,2164802,4329604,8659208] 15729135 6 := checked957 (2^36-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min49 : Bank.SubRefute [31744,32505856,2164802,4329604,17318416] 23091222 5 := checked957 (2^20-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min5 : Bank.SubRefute [992,31744,1015808,32505856,1082401,4329604,17318416] 22730400 6 := checked957 (2^32-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min50 : Bank.SubRefute [31744,32505856,1082401,2164802,4329604,8659208,17318416] 32537631 7 := checked957 (2^54-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min51 : Bank.SubRefute [992,32505856,1082401,4329604] 5243045 4 := checked957 (2^8-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min52 : Bank.SubRefute [992,31744,32505856,1082401,2164802,8659208,17318416] 28340091 7 := checked957 (2^64-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min53 : Bank.SubRefute [32505856,1082401,2164802,4329604] 7340039 4 := checked957 (2^8-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min54 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 29224827 8 := checked957 (2^99-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min55 : Bank.SubRefute [992,1015808,1082401,4329604,17318416] 688821 5 := checked957 (2^20-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min56 : Bank.SubRefute [992,1082401,2164802,4329604] 231 4 := checked957 (2^8-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min57 : Bank.SubRefute [992,32505856,1082401,2164802,8659208,17318416] 28312443 6 := checked957 (2^35-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min58 : Bank.SubRefute [31744,32505856,1082401,2164802,4329604] 7347207 5 := checked957 (2^14-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min59 : Bank.SubRefute [32505856,1082401,2164802,17318416] 19922963 4 := checked957 (2^8-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min6 : Bank.SubRefute [992,1015808,32505856,2164802,4329604,17318416] 23790272 5 := checked957 (2^18-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min60 : Bank.SubRefute [31744,1015808,32505856,2164802,8659208,17318416] 28141594 6 := checked957 (2^36-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min61 : Bank.SubRefute [992,31744,1015808,1082401,2164802,4329604,17318416] 777975 7 := checked957 (2^60-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min62 : Bank.SubRefute [992,1082401,8659208,17318416] 957 5 := checked957 (2^12-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min63 : Bank.SubRefute [992,31744,1082401,2164802,8659208] 15855 6 := checked957 (2^32-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min64 : Bank.SubRefute [992,1015808,1082401,17318416] 688800 4 := checked957 (2^9-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min65 : Bank.SubRefute [992,31744,1015808,1082401,17318416] 710304 6 := checked957 (2^20-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min66 : Bank.SubRefute [992,31744,1015808,1082401,2164802,17318416] 777975 7 := checked957 (2^60-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min67 : Bank.SubRefute [992,31744,1015808,8659208,17318416] 947100 6 := checked957 (2^32-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min68 : Bank.SubRefute [992,1015808,1082401,8659208,17318416] 951229 6 := checked957 (2^32-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min69 : Bank.SubRefute [31744,32505856,1082401,2164802] 7347207 5 := checked957 (2^14-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min7 : Bank.SubRefute [31,992,32505856,1082401,2164802,4329604,17318416] 24118007 6 := checked957 (2^35-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min70 : Bank.SubRefute [992,32505856,1082401,8659208] 13631917 5 := checked957 (2^20-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min71 : Bank.SubRefute [992,32505856,2164802,8659208] 14680526 5 := checked957 (2^20-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min72 : Bank.SubRefute [992,31744,1015808,32505856,17318416] 21648020 5 := checked957 (2^25-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min73 : Bank.SubRefute [992,32505856,1082401,17318416] 22020789 5 := checked957 (2^20-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min74 : Bank.SubRefute [992,31744,32505856,1082401,17318416] 22042293 6 := checked957 (2^35-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min75 : Bank.SubRefute [31744,1015808,32505856,1082401,17318416] 22729749 5 := checked957 (2^32-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min76 : Bank.SubRefute [992,32505856,2164802,17318416] 23069398 5 := checked957 (2^20-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min77 : Bank.SubRefute [992,1015808,32505856,2164802,17318416] 23790294 6 := checked957 (2^35-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min78 : Bank.SubRefute [31744,1015808,32505856,2164802,17318416] 23812118 6 := checked957 (2^35-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min79 : Bank.SubRefute [31744,32505856,1082401,2164802,17318416] 24140823 6 := checked957 (2^32-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min8 : Bank.SubRefute [31,31744,32505856,1082401,2164802,4329604,17318416] 24140823 6 := checked957 (2^32-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min80 : Bank.SubRefute [1015808,32505856,1082401,2164802,17318416] 24870935 6 := checked957 (2^32-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min81 : Bank.SubRefute [31744,1015808,32505856,1082401,2164802,17318416] 24894487 7 := checked957 (2^55-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min82 : Bank.SubRefute [992,1015808,32505856,8659208,17318416] 30278556 6 := checked957 (2^32-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min83 : Bank.SubRefute [31744,1015808,32505856,8659208,17318416] 30306332 6 := checked957 (2^35-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min84 : Bank.SubRefute [992,31744,1015808,32505856,8659208,17318416] 30307228 7 := checked957 (2^54-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min85 : Bank.SubRefute [992,32505856,1082401,8659208,17318416] 30409661 6 := checked957 (2^35-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min86 : Bank.SubRefute [992,31744,1015808,32505856,1082401,8659208,17318416] 31389629 8 := checked957 (2^100-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min87 : Bank.SubRefute [1015808,32505856,2164802,8659208,17318416] 32440350 6 := checked957 (2^35-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min88 : Bank.SubRefute [992,1015808,32505856,2164802,8659208,17318416] 32441310 7 := checked957 (2^63-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min89 : Bank.SubRefute [31744,1015808,1082401,2164802,4329604] 236768 5 := checked957 (2^14-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min9 : Bank.SubRefute [992,31744,32505856,1082401,2164802,4329604,17318416] 24141536 6 := checked957 (2^32-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min90 : Bank.SubRefute [31,1015808,1082401,4329604,17318416] 688821 6 := checked957 (2^20-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min91 : Bank.SubRefute [31,31744,1015808,1082401,4329604,17318416] 710325 7 := checked957 (2^36-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min92 : Bank.SubRefute [31,31744,1015808,1082401,8659208,17318416] 845625 6 := checked957 (2^35-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min93 : Bank.SubRefute [31,32505856,1082401,2164802] 3145827 4 := checked957 (2^8-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min94 : Bank.SubRefute [1015808,32505856,1082401,4329604] 5406880 4 := checked957 (2^8-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min95 : Bank.SubRefute [32505856,1082401,2164802,4329604] 7340256 4 := checked957 (2^8-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min96 : Bank.SubRefute [31,32505856,1082401,2164802,4329604] 7340263 5 := checked957 (2^18-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+theorem min97 : Bank.SubRefute [31744,1015808,32505856,1082401,2164802,4329604,17318416] 24895200 7 := checked957 (2^55-1)
+end Floor708
+namespace Floor708
+open FrontPlan
+def w1023_0 := ww957 31 4194303 ((234995768*576460752303423488+15770299037123456)*576460752303423488+252324784593975303) (36028799200010370*576460752303423488+18014468319739968) 0
+def w1023_1 := ww957 992 17592181850112 ((1879966144*576460752303423488+126162392296987651)*576460752303423488+289216019841531960) (571748194451584*576460752303423488+281474976710656) 0
+def w1023_2 := ww957 31744 (536870911*576460752303423488+576443160117379072) ((2148532736*576460752303423488+144185591196557316)*576460752303423488+1126449931223104) (571746046443520*576460752303423488+4466765987904) 0
+def w1023_3 := ww957 1015808 (4611686017890516992*576460752303423488+0) ((12891196417*576460752303423488+288652794875920408)*576460752303423488+6758699587338624) (524288*576460752303423488+18300271532969984) 0
+def w1023_4 := ww957 32505856 ((68719476728*576460752303423488+0)*576460752303423488+0) ((51564785670*576460752303423488+1689674896834656)*576460752303423488+27034798349354496) 1 0
+def w1023_5 := ww957 1082401 ((16376*576460752303423488+1098974756864)*576460752303423488+36011204832921599) ((268566592*576460752303423488+18023198899569664)*576460752303423488+288371182393114632) (8935679467648*576460752303423488+68719476736) 0
+def w1023_6 := ww957 2164802 (2250700302057599*576460752303423488+540431963874392064) ((17188261890*576460752303423488+563224965611552)*576460752303423488+9011599449784832) (139586437120*576460752303423488+1073741825) 0
+def w1023_7 := ww957 4329604 ((33538048*576460752303423488+262016)*576460752303423488+17583596109824) ((4330636296*576460752303423488+290624082255560840)*576460752303423488+38299297661585537) (34087040*576460752303423488+17039360) 0
+def w1023_8 := ww957 8659208 (536608768*576460752303423488+0) ((43574929557*576460752303423488+41960259938060625)*576460752303423488+94903406705546514) 1171221845949808705 0
+def w1023_9 := ww957 17318416 ((68685922311*576460752303423488+574208952489738240)*576460752303423488+0) ((3357082400*576460752303423488+225289986244620806)*576460752303423488+145875266093391972) 4160 0
+def w1023_10 := ww957 31775 (536870911*576460752303423488+576443160121573375) ((2383528504*576460752303423488+159955890233680772)*576460752303423488+253451234525198407) 68719476800 0
+def w1023_11 := ww957 32736 (536870911*576460752303423488+576460752299229184) ((4028498880*576460752303423488+270347983493544967)*576460752303423488+290342469772755064) (571746046443520*576460752303423488+0) 0
+def w1023_12 := ww957 1083361 ((16376*576460752303423488+1098974756864)*576460752303423488+36028797014771711) ((1879966144*576460752303423488+126162392296987651)*576460752303423488+289216019841531960) (8798240505984*576460752303423488+0) 0
+def w1023_13 := ww957 5214340 ((33538055*576460752303423488+576460751766814592)*576460752303423488+17583596109824) ((12924767241*576460752303423488+290905694738366616)*576460752303423488+42805097386477953) (524288*576460752303423488+262144) 0
+def w1023_14 := ww957 1015839 (4611686017890516992*576460752303423488+4194303) ((13126192185*576460752303423488+304423093913043864)*576460752303423488+259083484181313927) 18014398509744128 0
+def w1023_15 := ww957 1 2047 0 (36037732731986050*576460752303423488+18014468319739968) 0
+def w1023_16 := ww957 1082431 ((16376*576460752303423488+1098974756864)*576460752303423488+36011204837113855) ((503562360*576460752303423488+33793497936693120)*576460752303423488+540695966987089935) (2147491968*576460752303423488+68719476736) 0
+def w1023_17 := ww957 2194498 (2250700838928383*576460752303423488+576443168707311616) ((19336794626*576460752303423488+144748816162168868)*576460752303423488+10138049381007936) 0 0
+def w1023_18 := ww957 3115074 (4611686017890517119*576460752303423488+540431963874392064) ((30079458307*576460752303423488+289216019841531960)*576460752303423488+15770299037123456) 0 0
+def w1023_19 := ww957 2164831 (2250700302057599*576460752303423488+540431963874394111) ((17423257658*576460752303423488+16333524002735008)*576460752303423488+261336384043760135) (2147483648*576460752303423488+1073741824) 0
+def w1023_20 := ww957 4329631 ((33538048*576460752303423488+262016)*576460752303423488+17583600304127) ((4532061240*576460752303423488+304141481430238088)*576460752303423488+254577684456421511) (33562752*576460752303423488+17039360) 0
+def w1023_21 := ww957 8 0 ((67141648*576460752303423488+4505799724892416)*576460752303423488+72092795598278658) (36028799200010370*576460752303423488+18300341342961729) 0
+def w1023_22 := ww957 8659231 (536608768*576460752303423488+4194303) ((43742783677*576460752303423488+53224759250291665)*576460752303423488+275135395701243159) 1170935972926586944 0
+def w1023_23 := ww957 17318896 ((68685922311*576460752303423488+574208952489738240)*576460752303423488+17592181850112) ((4162782176*576460752303423488+279359582943329799)*576460752303423488+434528060969312380) 0 0
+def w1023_24 := ww957 17318431 ((68685922311*576460752303423488+574208952489738240)*576460752303423488+4194303) ((3457794872*576460752303423488+232048685831959430)*576460752303423488+254014459490809959) 64 0
+def w1023_25 := ww957 5214367 ((33538055*576460752303423488+576460751766814592)*576460752303423488+17583600304127) ((13126192185*576460752303423488+304423093913043864)*576460752303423488+259083484181313927) 262144 0
+def w1023_26 := ww957 2165730 (2250700302057599*576460752303423488+540449547470501888) ((19068228034*576460752303423488+126725617262599203)*576460752303423488+298227619291316792) (2147483648*576460752303423488+0) 0
+def w1023_27 := ww957 4357252 ((33538048*576460752303423488+536870911)*576460752303423488+576460743713488896) ((6479169032*576460752303423488+434809673452118156)*576460752303423488+39425747592808641) 0 0
+def w1023_28 := ww957 128 17583596109824 0 (571748228014208*576460752303423488+281474993750016) 0
+def w1023_29 := ww957 4330468 ((33538048*576460752303423488+262016)*576460752303423488+17592181850112) ((6210602440*576460752303423488+416786474552548491)*576460752303423488+327515317503117497) (524416*576460752303423488+0) 0
+def w1023_30 := ww957 8659944 (536608768*576460752303423488+17592181850112) ((44917762517*576460752303423488+132076254435908947)*576460752303423488+383837814064272698) 281474976710656 0
+def w1023_31 := ww957 1113121 ((16376*576460752303423488+1099511627775)*576460752303423488+576443160117381119) ((2417099328*576460752303423488+162208790096126980)*576460752303423488+289497632324337736) (8796093022208*576460752303423488+68719476736) 0
+def w1023_32 := ww957 8682760 (536870911*576460752303423488+576443160117379072) ((45723462293*576460752303423488+186145851134617941)*576460752303423488+96029856636769618) 4466765987904 0
+def w1023_33 := ww957 17333776 ((68685922311*576460752303423488+574208953026609151)*576460752303423488+576443160117379072) ((3357082400*576460752303423488+225289986244620806)*576460752303423488+145875266093391972) 64 0
+def w1023_34 := ww957 2065441 ((16383*576460752303423488+576460751766552576)*576460752303423488+36011204832921599) ((13159763009*576460752303423488+306675993775490072)*576460752303423488+295129881980453256) 0 0
+def w1023_35 := ww957 33047056 ((68719476735*576460752303423488+574208952489738240)*576460752303423488+0) ((54921868070*576460752303423488+226979661141455462)*576460752303423488+172910064442746468) 0 0
+def w1023_36 := ww957 13611404 ((33538055*576460752303423488+576460752303423360)*576460752303423488+17583596109824) ((47905565853*576460752303423488+332584342193621465)*576460752303423488+133202704367132051) 262144 0
+def w1023_37 := ww957 9741609 ((16376*576460752303423488+1099511365632)*576460752303423488+36011204832921599) ((43843496149*576460752303423488+59983458837630289)*576460752303423488+383274589098661146) 68719476736 0
+def w1023_38 := ww957 9412872 (4611686018427125760*576460752303423488+0) ((47871995029*576460752303423488+330331442331175257)*576460752303423488+97156306567992722) 18300271532965888 0
+def w1023_39 := ww957 17809936 ((68685922311*576460752303423488+576460751766552576)*576460752303423488+0) ((16248278817*576460752303423488+513942781120541214)*576460752303423488+152633965680730596) 4096 0
+def w1023_40 := ww957 2097152 0 ((17188261890*576460752303423488+563224965611552)*576460752303423488+9011599449784832) (139586437120*576460752303423488+1073741825) 0
+def w1023_41 := ww957 10824010 (2250700838666367*576460752303423488+540431963874392064) ((60763191447*576460752303423488+42523484903672177)*576460752303423488+103915006155331346) 1073741825 0
+def w1023_42 := ww957 12988812 ((33538048*576460752303423488+536870784)*576460752303423488+17583596109824) ((47905565853*576460752303423488+332584342193621465)*576460752303423488+133202704367132051) 17039360 0
+def w1023_43 := ww957 1048575 (4611686018427387903*576460752303423488+576460752303423487) ((17154691065*576460752303423488+574771077406588831)*576460752303423488+549425953954068991) 0 1
+theorem bank1023_0 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 710325 6 := bucket957 min0
+theorem bank1023_1 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 7569632 5 := bucket957 min1
+theorem bank1023_2 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 15744495 7 := bucket957 min2
+theorem bank1023_3 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 19943008 5 := bucket957 min3
+theorem bank1023_4 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 20565600 6 := bucket957 min4
+theorem bank1023_5 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 22730400 6 := bucket957 min5
+theorem bank1023_6 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 23790272 5 := bucket957 min6
+theorem bank1023_7 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 24118007 6 := bucket957 min7
+theorem bank1023_8 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 24140823 6 := bucket957 min8
+theorem bank1023_9 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 24141536 6 := bucket957 min9
+theorem bank1023_10 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 24895200 7 := bucket957 min10
+theorem bank1023_11 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 28141568 5 := bucket957 min11
+theorem bank1023_12 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 28142400 6 := bucket957 min12
+theorem bank1023_13 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 28339227 6 := bucket957 min13
+theorem bank1023_14 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 29224800 7 := bucket957 min14
+theorem bank1023_15 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 30306304 5 := bucket957 min15
+theorem bank1023_16 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 30307228 7 := bucket957 min16
+theorem bank1023_17 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 32440350 6 := bucket957 min17
+theorem bank1023_18 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 33521695 7 := bucket957 min18
+theorem bank1023_19 : Bank.SubRefute [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 33554400 8 := bucket957 min19
+def z1023 : Chart := ⟨[31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416],33554431,(2^154-1),packedGuard 20,packedBInit 11 [(710325,7),(7569632,6),(15744495,8),(19943008,6),(20565600,7),(22730400,7),(23790272,6),(24118007,7),(24140823,7),(24141536,7),(24895200,8),(28141568,6),(28142400,7),(28339227,7),(29224800,8),(30306304,6),(30307228,8),(32440350,7),(33521695,8),(33554400,9)],[(710325,7),(7569632,6),(15744495,8),(19943008,6),(20565600,7),(22730400,7),(23790272,6),(24118007,7),(24140823,7),(24141536,7),(24895200,8),(28141568,6),(28142400,7),(28339227,7),(29224800,8),(30306304,6),(30307228,8),(32440350,7),(33521695,8),(33554400,9)]⟩
+def n1023_0 : St := ⟨0,(1207822528635744451*576460752303423488+27450512014448737),[w1023_0,w1023_1,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+def n1023_1 : St := ⟨31775,(1171793729435734081*576460752303423488+9436043694708769),[w1023_10,w1023_0,w1023_1,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8,w1023_9]⟩
 set_option maxRecDepth 100000 in
-theorem j20 : Safe z1023 11 j461 := childSafe j1299 (by decide +kernel)
-theorem j1410 : SafeList z1023 11 (r1023.drop 0) := one j20 (done)
+theorem h1023_1 : Safe z1023 10 n1023_1 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) (group (ends957 3) done))))))))))
+def n1023_2 : St := ⟨31775,(1207250782589300931*576460752303423488+27446045248460833),[w1023_10,w1023_2,w1023_1,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+def n1023_3 : St := ⟨32736,(1207250782589300931*576460752303423488+27446045248460833),[w1023_11,w1023_10,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_3 : Safe z1023 9 n1023_3 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) (group [Plan.endp,(.cut 10496330),Plan.endp] done))))))
+def n1023_4 : St := ⟨1083361,(1207250782589300931*576460752303423488+27446045248460833),[w1023_12,w1023_10,w1023_2,w1023_3,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_4 : Safe z1023 9 n1023_4 := node957 (group (ends957 2) (group (ends957 2) (group [(.cut 7569632),Plan.endp,(.cut 19923571),Plan.endp] (group (ends957 2) (group (ends957 2) done)))))
+def n1023_5 : St := ⟨5214340,(1207250782589300931*576460752303423488+27446045248460833),[w1023_13,w1023_10,w1023_2,w1023_1,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_5 : Safe z1023 9 n1023_5 := node957 (group (ends957 1) (group (ends957 3) (group [Plan.endp,(.cut 23789590),Plan.endp] (group (ends957 3) done))))
+set_option maxRecDepth 100000 in
+theorem h1023_2 : Safe z1023 10 n1023_2 := node957 (group [(.cut 21525)] (group [(.cut 22550),Plan.endp,Plan.endp] (one h1023_3 (group (ends957 1) (group (ends957 2) (one h1023_4 (group (ends957 2) (group (ends957 2) (group (ends957 2) (one h1023_5 (group (ends957 2) (group [Plan.endp,Plan.endp,(.cut 22550),Plan.endp] (group (ends957 3) (group (ends957 3) (group (ends957 2) done)))))))))))))))
+def n1023_6 : St := ⟨1015839,(1171793729435734081*576460752303423488+9436043694708769),[w1023_14,w1023_0,w1023_1,w1023_2,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_6 : Safe z1023 10 n1023_6 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) (group (ends957 3) (group (ends957 3) done)))))))))
+def n1023_7 : St := ⟨1015839,(1207822528635220163*576460752303423488+9150240481478753),[w1023_14,w1023_3,w1023_1,w1023_2,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+def n1023_8 : St := ⟨1083361,(1207822528635220163*576460752303423488+9150240481478753),[w1023_12,w1023_14,w1023_3,w1023_2,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_8 : Safe z1023 9 n1023_8 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 19923571),Plan.endp] (group (ends957 3) done))))))
+def n1023_9 : St := ⟨1083361,(1207813592955752515*576460752303423488+9150171762002017),[w1023_12,w1023_5,w1023_14,w1023_3,w1023_2,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_9 : Safe z1023 9 n1023_9 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) (group (ends957 3) done)))))
+set_option maxRecDepth 100000 in
+theorem h1023_7 : Safe z1023 10 n1023_7 := node957 (group [(.cut 819225),(.cut 983070),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 1) (one h1023_8 (one h1023_9 (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) (group (ends957 3) (group (ends957 2) (group (ends957 2) done)))))))))))))))
+def n1023_10 : St := ⟨1,(1171784798051250369*576460752303423488+9436112414185505),[w1023_15,w1023_1,w1023_2,w1023_3,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_10 : Safe z1023 10 n1023_10 := node957 (group [(.cut 7340262),(.cut 7340262),Plan.endp,(.cut 7340263),(.cut 11534698),(.cut 19943026),(.cut 28339226),(.cut 7569414)] done)
+def n1023_11 : St := ⟨1082431,(1207822528635744451*576460752303423488+27450512014448737),[w1023_16,w1023_1,w1023_2,w1023_3,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+def n1023_12 : St := ⟨2194498,(1207822528635744451*576460752303423488+27450512014448737),[w1023_17,w1023_16,w1023_1,w1023_3,w1023_4,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_12 : Safe z1023 9 n1023_12 := node957 (group [Plan.endp,(.cut 19942419),Plan.endp] (group [(.cut 19942419),Plan.endp] (group [(.cut 19942419),(.cut 19942419),Plan.endp] (group [(.cut 19942419),(.cut 11545611),Plan.endp] (group [(.cut 11545611),(.cut 19942419),(.cut 19942419),(.cut 11545611),(.cut 11545611),(.cut 19942419),(.cut 19942419),(.cut 19942419),(.cut 19942419),(.cut 11545611)] done)))))
+def n1023_13 : St := ⟨3115074,(1207822528635744451*576460752303423488+27450512014448737),[w1023_18,w1023_16,w1023_1,w1023_2,w1023_4,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_13 : Safe z1023 9 n1023_13 := node957 (group [(.cut 7569415),Plan.endp] (group [(.cut 20546163),(.cut 229607),Plan.endp,(.cut 229607),(.cut 7569415),(.cut 229607)] (group (ends957 2) (group [(.cut 229607),(.cut 229607),(.cut 429),(.cut 429),(.cut 229607),(.cut 6488064),(.cut 229607),(.cut 229607)] done))))
+set_option maxRecDepth 100000 in
+theorem h1023_11 : Safe z1023 10 n1023_11 := node957 (group (ends957 1) (group [(.cut 21525),Plan.endp] (group [(.cut 819225),Plan.endp,Plan.endp] (group [(.cut 688821),Plan.endp,Plan.endp] (group (ends957 2) (one h1023_12 (group (ends957 2) (group (ends957 2) (group (ends957 2) (one h1023_13 (group (ends957 1) (group (ends957 2) (group [Plan.endp,(.cut 26215291),Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 429),(.cut 429),Plan.endp] (group (ends957 2) (group [(.cut 165),Plan.endp,Plan.endp] done))))))))))))))))))))
+def n1023_14 : St := ⟨1082431,(1171793729435734081*576460752303423488+9436043694708769),[w1023_16,w1023_0,w1023_1,w1023_2,w1023_3,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_14 : Safe z1023 10 n1023_14 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) done))))))
+def n1023_15 : St := ⟨1082431,(1207813592956276803*576460752303423488+27450443294972001),[w1023_16,w1023_5,w1023_1,w1023_2,w1023_3,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_15 : Safe z1023 10 n1023_15 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 3) (group (ends957 3) (group (ends957 3) done)))))
+def n1023_16 : St := ⟨2164831,(1207822528635744451*576460752303423488+27450512014448737),[w1023_19,w1023_1,w1023_2,w1023_3,w1023_4,w1023_5,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_16 : Safe z1023 10 n1023_16 := node957 (group [Plan.endp,(.cut 22550),Plan.endp] (group [(.cut 983070),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [(.cut 27289626),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 6291462),Plan.endp,(.cut 18874386)] done)))))))))))))))
+def n1023_17 : St := ⟨2164831,(1207822389049307331*576460752303423488+27450510940706912),[w1023_19,w1023_6,w1023_1,w1023_2,w1023_3,w1023_4,w1023_5,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_17 : Safe z1023 10 n1023_17 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 3) (group (ends957 3) done))))
+def n1023_18 : St := ⟨4329631,(1207822528635744451*576460752303423488+27450512014448737),[w1023_20,w1023_1,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_18 : Safe z1023 10 n1023_18 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [(.cut 688821),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) (group (ends957 2) (group (ends957 2) (group [(.cut 14680526),Plan.endp,Plan.endp] (group (ends957 3) (group (ends957 3) (group (ends957 3) done))))))))))))))))))))
+def n1023_19 : St := ⟨4329631,(1207822528601657411*576460752303423488+27450511997409377),[w1023_20,w1023_7,w1023_1,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+def n1023_20 : St := ⟨5214340,(1207822528601657411*576460752303423488+27450511997409377),[w1023_13,w1023_20,w1023_1,w1023_2,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_20 : Safe z1023 9 n1023_20 := node957 (group (ends957 1) (group [Plan.endp,Plan.endp,(.cut 426413)] (group (ends957 3) (group [Plan.endp,Plan.endp,(.cut 23789590),Plan.endp] (group [Plan.endp,(.cut 15138830),Plan.endp,Plan.endp] done)))))
+set_option maxRecDepth 100000 in
+theorem h1023_19 : Safe z1023 10 n1023_19 := node957 (group (ends957 1) (group (ends957 3) (one h1023_20 (group (ends957 1) (group (ends957 2) (group (ends957 3) (group (ends957 2) (group (ends957 3) (group (ends957 3) (group (ends957 3) done))))))))))
+def n1023_21 : St := ⟨8,(1171793729435734083*576460752303423488+27164638991226976),[w1023_21,w1023_1,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_21 : Safe z1023 10 n1023_21 := node957 (group (ends957 2) (group (ends957 3) (group [(.cut 28312435),Plan.endp,(.cut 28141586),Plan.endp] done)))
+def n1023_22 : St := ⟨8659231,(1207822528635744451*576460752303423488+27450512014448737),[w1023_22,w1023_1,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_9]⟩
+def n1023_23 : St := ⟨17318896,(1207822528635744451*576460752303423488+27450512014448737),[w1023_23,w1023_22,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_23 : Safe z1023 9 n1023_23 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 820025),(.cut 30653),(.cut 29596),Plan.endp] (group (ends957 2) (group [(.cut 820025),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) done))))))))))))
+set_option maxRecDepth 100000 in
+theorem h1023_22 : Safe z1023 10 n1023_22 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 3) (one h1023_23 (group (ends957 1) (group (ends957 3) (group (ends957 3) (group (ends957 3) (group (ends957 3) (group [(.cut 11364378),(.cut 27289626),Plan.endp,Plan.endp] (group (ends957 2) (group [Plan.endp,(.cut 11534699),Plan.endp] (group (ends957 3) (group (ends957 2) (group (ends957 2) done)))))))))))))))
+def n1023_24 : St := ⟨17318431,(1207822528635744451*576460752303423488+27450512014448737),[w1023_24,w1023_1,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_24 : Safe z1023 10 n1023_24 := node957 (group (ends957 1) (group [Plan.endp,Plan.endp,(.cut 19464210)] (group (ends957 3) (group (ends957 3) (group [(.cut 688821),Plan.endp,Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 3) (group (ends957 3) (group (ends957 3) (group (ends957 3) done))))))))))
+def n1023_25 : St := ⟨17318431,(1207822528635744451*576460752303423488+27450512014444577),[w1023_24,w1023_9,w1023_1,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_25 : Safe z1023 10 n1023_25 := node957 (group (ends957 1) (group (ends957 3) (group (ends957 3) (group (ends957 3) (group (ends957 3) done)))))
+def n1023_26 : St := ⟨32736,(1207250780441292867*576460752303423488+27169037037738081),[w1023_11,w1023_1,w1023_0,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_26 : Safe z1023 10 n1023_26 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) (group (ends957 3) done)))))))))
+def n1023_27 : St := ⟨32736,(1207250782589300931*576460752303423488+27446045248460833),[w1023_11,w1023_2,w1023_0,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+def n1023_28 : St := ⟨5214340,(1207250782589300931*576460752303423488+27446045248460833),[w1023_13,w1023_11,w1023_2,w1023_0,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_28 : Safe z1023 9 n1023_28 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group [(.cut 710304),Plan.endp,(.cut 23789590),Plan.endp] (group (ends957 3) done)))))
+set_option maxRecDepth 100000 in
+theorem h1023_27 : Safe z1023 10 n1023_27 := node957 (group [(.cut 2117216),(.cut 22176),Plan.endp] (group (ends957 2) (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 1) (group (ends957 2) (group (ends957 2) (one h1023_28 (group (ends957 1) (group (ends957 3) (group [(.cut 25193280),Plan.endp,Plan.endp,Plan.endp] (group (ends957 3) (group (ends957 3) done))))))))))))))
+def n1023_29 : St := ⟨1083361,(1207822528635744451*576460752303423488+27450512014448737),[w1023_12,w1023_0,w1023_2,w1023_3,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+def n1023_30 : St := ⟨4329631,(1207822528635744451*576460752303423488+27450512014448737),[w1023_20,w1023_12,w1023_2,w1023_3,w1023_4,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_30 : Safe z1023 9 n1023_30 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [(.cut 688821),Plan.endp,(.cut 7340263),(.cut 22197),(.cut 7340263)] (group [(.cut 7340263),Plan.endp,Plan.endp] (group (ends957 2) (group [(.cut 7340263),Plan.endp,Plan.endp] (group [(.cut 7340263),(.cut 13631917),(.cut 22197),(.cut 22197),Plan.endp] (group (ends957 2) (group (ends957 2) done)))))))))))))))
+def n1023_31 : St := ⟨4329631,(1207822528601657411*576460752303423488+27450511997409377),[w1023_20,w1023_7,w1023_12,w1023_2,w1023_3,w1023_4,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_31 : Safe z1023 9 n1023_31 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [(.cut 19923571),Plan.endp,Plan.endp] (group (ends957 2) done))))))
+def n1023_32 : St := ⟨5214340,(1207822528635744451*576460752303423488+27450512014448737),[w1023_13,w1023_12,w1023_0,w1023_2,w1023_4,w1023_6,w1023_8,w1023_9]⟩
+def n1023_33 : St := ⟨5214367,(1207822528635220163*576460752303423488+27450512014186593),[w1023_25,w1023_13,w1023_12,w1023_2,w1023_4,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_33 : Safe z1023 8 n1023_33 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [(.cut 19923571),Plan.endp,Plan.endp] (group (ends957 2) done)))))))
+set_option maxRecDepth 100000 in
+theorem h1023_32 : Safe z1023 9 n1023_32 := node957 (group (ends957 1) (one h1023_33 (group [(.cut 710304),Plan.endp,Plan.endp] (group (ends957 2) (group [(.cut 710304),Plan.endp,Plan.endp] (group [Plan.endp,(.cut 710304),Plan.endp] (group (ends957 2) (group (ends957 2) (group [(.cut 7569632),(.cut 7569632),(.cut 688821),(.cut 7569632),(.cut 7569632),Plan.endp] (group [(.cut 710304),(.cut 710304),(.cut 710304),(.cut 7569632),Plan.endp] (group [(.cut 710304),(.cut 7569632),(.cut 14057888),(.cut 14057888),(.cut 14057888),(.cut 688821),(.cut 710304),(.cut 710304),(.cut 710304),(.cut 710304)] done)))))))))))
+def n1023_34 : St := ⟨5214340,(1207822528635220163*576460752303423488+9150240481478753),[w1023_13,w1023_3,w1023_12,w1023_0,w1023_2,w1023_4,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_34 : Safe z1023 9 n1023_34 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group [(.cut 19923571),Plan.endp,Plan.endp] (group (ends957 2) done)))))
+set_option maxRecDepth 100000 in
+theorem h1023_29 : Safe z1023 10 n1023_29 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (one h1023_30 (group (ends957 1) (one h1023_31 (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [(.cut 13631917),Plan.endp] (group [(.cut 19923571),Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,(.cut 13631917)] (one h1023_32 (one h1023_34 (group (ends957 1) (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 845600),Plan.endp] (group (ends957 2) (group (ends957 2) (group [(.cut 11534699),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) done)))))))))))))))))))))))))))))
+def n1023_35 : St := ⟨1083361,(1207250780441292867*576460752303423488+27169037037738081),[w1023_12,w1023_1,w1023_0,w1023_2,w1023_3,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_35 : Safe z1023 10 n1023_35 := node957 (group (ends957 3) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) done))))))
+def n1023_36 : St := ⟨1083361,(1207813592956276803*576460752303423488+27450443294972001),[w1023_12,w1023_5,w1023_0,w1023_2,w1023_3,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+def n1023_37 : St := ⟨5214340,(1207813592956276803*576460752303423488+27450443294972001),[w1023_13,w1023_12,w1023_5,w1023_0,w1023_2,w1023_4,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_37 : Safe z1023 9 n1023_37 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [Plan.endp,Plan.endp,(.cut 30306304)] (group [Plan.endp,(.cut 23789590),Plan.endp,Plan.endp] done)))))))
+set_option maxRecDepth 100000 in
+theorem h1023_36 : Safe z1023 10 n1023_36 := node957 (group (ends957 3) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) (one h1023_37 (group (ends957 1) (group (ends957 1) (group (ends957 2) (group (ends957 3) done)))))))))))
+def n1023_38 : St := ⟨2165730,(1207822528635744451*576460752303423488+27450512014448737),[w1023_26,w1023_0,w1023_2,w1023_3,w1023_4,w1023_5,w1023_7,w1023_8,w1023_9]⟩
+def n1023_39 : St := ⟨4357252,(1207822528635744451*576460752303423488+27450512014448737),[w1023_27,w1023_26,w1023_0,w1023_3,w1023_4,w1023_5,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_39 : Safe z1023 9 n1023_39 := node957 (group (ends957 1) (group [(.cut 14694848),(.cut 14798),(.cut 14798),Plan.endp] (group [(.cut 14798),(.cut 14798),Plan.endp,(.cut 14798)] (group [(.cut 14798),(.cut 14798),(.cut 744128),(.cut 14798),(.cut 14798),(.cut 14798),(.cut 744128),(.cut 473536),(.cut 675840),(.cut 14798),(.cut 744128),(.cut 675840)] done))))
+set_option maxRecDepth 100000 in
+theorem h1023_38 : Safe z1023 10 n1023_38 := node957 (group [Plan.endp,(.cut 2117216)] (group (ends957 2) (one h1023_39 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [(.cut 27290432),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [(.cut 19923552),Plan.endp,Plan.endp,(.cut 18874944)] done)))))))))))))))))
+def n1023_40 : St := ⟨2165730,(1207250780441292867*576460752303423488+27169037037738081),[w1023_26,w1023_1,w1023_0,w1023_2,w1023_3,w1023_4,w1023_5,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_40 : Safe z1023 10 n1023_40 := node957 (group (ends957 2) (group (ends957 3) (group (ends957 3) done)))
+def n1023_41 : St := ⟨128,(1207250780408254659*576460752303423488+27169037020698721),[w1023_28,w1023_0,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_41 : Safe z1023 10 n1023_41 := node957 (group [(.cut 7340135),Plan.endp,(.cut 7569632),(.cut 14680398),(.cut 710197),(.cut 23091776),(.cut 15139136)] done)
+def n1023_42 : St := ⟨4330468,(1207822528635744451*576460752303423488+27450512014448737),[w1023_29,w1023_0,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_42 : Safe z1023 10 n1023_42 := node957 (group (ends957 1) (group [(.cut 22176),Plan.endp,(.cut 688821),Plan.endp] (group (ends957 2) (group [(.cut 688821),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 429),(.cut 165),Plan.endp] (group [(.cut 656000),(.cut 165),Plan.endp,Plan.endp,(.cut 656000)] done)))))))))))
+def n1023_43 : St := ⟨8659944,(1207822528635744451*576460752303423488+27450512014448737),[w1023_30,w1023_0,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_9]⟩
+def n1023_44 : St := ⟨17318431,(1207822528635744451*576460752303423488+27450512014448737),[w1023_24,w1023_30,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_44 : Safe z1023 9 n1023_44 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) done))))))))))))
+set_option maxRecDepth 100000 in
+theorem h1023_43 : Safe z1023 10 n1023_43 := node957 (group (ends957 1) (group (ends957 3) (group (ends957 3) (group [Plan.endp,Plan.endp,(.cut 845600)] (one h1023_44 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 947072),Plan.endp] (group (ends957 2) (group [Plan.endp,(.cut 845600),(.cut 11562848),Plan.endp] (group (ends957 2) (group [Plan.endp,(.cut 14680526),(.cut 14057888),(.cut 11895136),Plan.endp] (group (ends957 3) (group (ends957 2) (group (ends957 2) done))))))))))))))))
+def n1023_45 : St := ⟨17318896,(1207822528635744451*576460752303423488+27450512014448737),[w1023_23,w1023_0,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_45 : Safe z1023 10 n1023_45 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 3) (group (ends957 2) (group (ends957 3) (group [Plan.endp,(.cut 688821),(.cut 22197),Plan.endp] (group (ends957 2) (group (ends957 3) (group (ends957 3) (group (ends957 2) (group (ends957 3) (group (ends957 3) done))))))))))))
+def n1023_46 : St := ⟨1113121,(1207822528635744451*576460752303423488+27450512014448737),[w1023_31,w1023_0,w1023_1,w1023_3,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+def n1023_47 : St := ⟨2164831,(1207822528635744451*576460752303423488+27450512014448737),[w1023_19,w1023_31,w1023_1,w1023_3,w1023_4,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_47 : Safe z1023 9 n1023_47 := node957 (group (ends957 1) (group [(.cut 11627),Plan.endp] (group [(.cut 19942419),(.cut 11627),(.cut 11627),Plan.endp] (group [(.cut 11627),(.cut 11627),Plan.endp] (group [(.cut 11627),(.cut 11627),(.cut 11627),(.cut 19942419),(.cut 7399),(.cut 7399),(.cut 19942419),(.cut 11627),(.cut 11627),(.cut 19942419),(.cut 18874386)] done)))))
+def n1023_48 : St := ⟨3115074,(1207822528635744451*576460752303423488+27450512014448737),[w1023_18,w1023_31,w1023_0,w1023_1,w1023_4,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_48 : Safe z1023 9 n1023_48 := node957 (group (ends957 1) (group [(.cut 372064),Plan.endp] (group [(.cut 11906048),(.cut 777952),Plan.endp] (group [(.cut 372064),(.cut 372064),(.cut 29223936),(.cut 372064),Plan.endp] (group [(.cut 777216),(.cut 236768),(.cut 372064),(.cut 236768),(.cut 6488064),Plan.endp,(.cut 372064)] done)))))
+def n1023_49 : St := ⟨5214340,(1207822528635744451*576460752303423488+27450512014448737),[w1023_13,w1023_31,w1023_0,w1023_1,w1023_4,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_49 : Safe z1023 9 n1023_49 := node957 (group (ends957 1) (group [Plan.endp,(.cut 24894464)] done))
+set_option maxRecDepth 100000 in
+theorem h1023_46 : Safe z1023 10 n1023_46 := node957 (group (ends957 1) (group (ends957 1) (group (ends957 2) (one h1023_47 (group (ends957 1) (group (ends957 2) (group (ends957 1) (group (ends957 1) (group (ends957 2) (group (ends957 2) (one h1023_48 (group [Plan.endp,(.cut 710304)] (one h1023_49 (group (ends957 1) (group (ends957 2) (group [(.cut 9448800),(.cut 11627),Plan.endp,(.cut 17847317)] (group (ends957 2) (group [Plan.endp,(.cut 17851417),Plan.endp] (group (ends957 2) (group [Plan.endp,(.cut 710304),Plan.endp] (group [(.cut 710304),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) done))))))))))))))))))))))))
+def n1023_50 : St := ⟨1113121,(1207250782589300931*576460752303423488+27446045248460833),[w1023_31,w1023_2,w1023_0,w1023_1,w1023_3,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_50 : Safe z1023 10 n1023_50 := node957 (group [(.cut 21525),Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 3) (group [(.cut 20972246),Plan.endp,Plan.endp] done)))))
+def n1023_51 : St := ⟨1113121,(1207813592956276803*576460752303423488+27450443294972001),[w1023_31,w1023_5,w1023_0,w1023_1,w1023_3,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_51 : Safe z1023 10 n1023_51 := node957 (group [(.cut 9446688),Plan.endp] (group (ends957 2) (group (ends957 3) (group (ends957 3) done))))
+def n1023_52 : St := ⟨2194498,(1207822528635744451*576460752303423488+27450512014448737),[w1023_17,w1023_0,w1023_1,w1023_3,w1023_4,w1023_5,w1023_7,w1023_8,w1023_9]⟩
+def n1023_53 : St := ⟨4330468,(1207822528635744451*576460752303423488+27450512014448737),[w1023_29,w1023_17,w1023_0,w1023_3,w1023_4,w1023_5,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_53 : Safe z1023 9 n1023_53 := node957 (group (ends957 1) (group [(.cut 14798),Plan.endp] (group [Plan.endp,(.cut 14694848),(.cut 14694848),(.cut 744128)] (group [(.cut 14694848),(.cut 23091904),(.cut 744128),(.cut 744128),(.cut 14694848),(.cut 14694848),(.cut 14694848),(.cut 165),(.cut 656000),(.cut 165),(.cut 744128),(.cut 656000)] done))))
+set_option maxRecDepth 100000 in
+theorem h1023_52 : Safe z1023 10 n1023_52 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 1) (one h1023_53 (group (ends957 1) (group (ends957 2) (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 27289626),Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [Plan.endp,Plan.endp,(.cut 18892800)] done))))))))))))))))))))
+def n1023_54 : St := ⟨2194498,(1207250643002863811*576460752303423488+27446044174719008),[w1023_17,w1023_2,w1023_6,w1023_0,w1023_1,w1023_3,w1023_4,w1023_5,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_54 : Safe z1023 10 n1023_54 := node957 (group (ends957 3) (group [(.cut 688821),Plan.endp,(.cut 688821),(.cut 14057888),Plan.endp,(.cut 14057888),(.cut 14057888),(.cut 13631917)] done))
+def n1023_55 : St := ⟨4357252,(1207822528635744451*576460752303423488+27450512014448737),[w1023_27,w1023_0,w1023_1,w1023_3,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_55 : Safe z1023 10 n1023_55 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 1) (group [(.cut 947072),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group [(.cut 21917696),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 675860),Plan.endp] (group [Plan.endp,(.cut 675840),Plan.endp] (group [Plan.endp,Plan.endp,(.cut 675840)] done))))))))))))))
+def n1023_56 : St := ⟨4357252,(1207250782555213891*576460752303423488+27446045231421473),[w1023_27,w1023_2,w1023_7,w1023_0,w1023_1,w1023_3,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_56 : Safe z1023 10 n1023_56 := node957 (group (ends957 1) (group (ends957 3) (group [(.cut 11534699),(.cut 28114970),(.cut 11895136),(.cut 28115776),Plan.endp,(.cut 11534699),(.cut 11895136)] done)))
+def n1023_57 : St := ⟨8682760,(1207822528635744451*576460752303423488+27450512014448737),[w1023_32,w1023_0,w1023_1,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_57 : Safe z1023 10 n1023_57 := node957 (group [Plan.endp,(.cut 9446688),Plan.endp] (group [(.cut 10496320),Plan.endp,(.cut 12595212),Plan.endp] (group [Plan.endp,(.cut 947072),Plan.endp] (group (ends957 2) (group (ends957 3) (group [(.cut 27290432),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 25976832),Plan.endp] (group [Plan.endp,Plan.endp,(.cut 811008)] done))))))))))
+def n1023_58 : St := ⟨8682760,(1207822528635744449*576460752303423488+9150170671487008),[w1023_32,w1023_8,w1023_0,w1023_1,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_58 : Safe z1023 10 n1023_58 := node957 (group (ends957 1) (group (ends957 3) (group (ends957 3) (group (ends957 3) done))))
+def n1023_59 : St := ⟨17333776,(1207822528635744451*576460752303423488+27450512014448737),[w1023_33,w1023_0,w1023_1,w1023_3,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_59 : Safe z1023 10 n1023_59 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 3) (group [Plan.endp,Plan.endp,(.cut 30298112),Plan.endp] (group (ends957 3) (group (ends957 2) (group (ends957 3) (group (ends957 3) (group (ends957 3) (group (ends957 3) (group (ends957 3) done))))))))))))
+def n1023_60 : St := ⟨2065441,(1207822528635744451*576460752303423488+27450512014448737),[w1023_34,w1023_0,w1023_1,w1023_2,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+def n1023_61 : St := ⟨2164831,(1207822528635744451*576460752303423488+27450512014448737),[w1023_19,w1023_34,w1023_1,w1023_2,w1023_4,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_61 : Safe z1023 9 n1023_61 := node957 (group (ends957 1) (group [(.cut 22550),Plan.endp,(.cut 229607)] (group [(.cut 7569415),(.cut 623219),(.cut 229607),(.cut 623219),(.cut 229607),(.cut 229607),(.cut 229607),Plan.endp] (group [(.cut 27289626),(.cut 229607),(.cut 229607),(.cut 623219),(.cut 229607),(.cut 229607),(.cut 623219),(.cut 164000),(.cut 229607),(.cut 6291462),(.cut 229607),(.cut 18874386)] done))))
+def n1023_62 : St := ⟨2194498,(1207822528635744451*576460752303423488+27450512014448737),[w1023_17,w1023_34,w1023_0,w1023_1,w1023_4,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_62 : Safe z1023 9 n1023_62 := node957 (group (ends957 1) (group [(.cut 11906048),Plan.endp] (group [(.cut 372064),Plan.endp] (group [(.cut 372064),Plan.endp] (group [(.cut 11906048),(.cut 688821),(.cut 11906048),(.cut 11906048),Plan.endp] (group [(.cut 27289626),(.cut 642656),(.cut 11906048),(.cut 11906048),(.cut 642656),(.cut 642656),(.cut 642656),(.cut 11906048),(.cut 164000),(.cut 11906048),(.cut 642656),(.cut 11906048)] done))))))
+def n1023_63 : St := ⟨33047056,(1207822528635744451*576460752303423488+27450512014448737),[w1023_35,w1023_34,w1023_0,w1023_1,w1023_2,w1023_6,w1023_7,w1023_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_63 : Safe z1023 9 n1023_63 := node957 (group [(.cut 27274048),(.cut 25192474),(.cut 22708245),(.cut 22708896),(.cut 164000),(.cut 18892800)] done)
+set_option maxRecDepth 100000 in
+theorem h1023_60 : Safe z1023 10 n1023_60 := node957 (group (ends957 1) (group (ends957 1) (group (ends957 2) (one h1023_61 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group [(.cut 688821),Plan.endp,Plan.endp] (group (ends957 1) (one h1023_62 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [(.cut 25193280),(.cut 623219),Plan.endp] (group [Plan.endp,Plan.endp,(.cut 5931029)] (one h1023_63 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 426400),Plan.endp] (group [(.cut 164000),Plan.endp,Plan.endp] (group [(.cut 426400),Plan.endp,Plan.endp] done)))))))))))))))))))))))
+def n1023_64 : St := ⟨2065441,(1207822528635220163*576460752303423488+9150240481478753),[w1023_34,w1023_3,w1023_0,w1023_1,w1023_2,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_64 : Safe z1023 10 n1023_64 := node957 (group [(.cut 819225),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) done)))))
+def n1023_65 : St := ⟨2065441,(1207813592956276803*576460752303423488+27450443294972001),[w1023_34,w1023_5,w1023_0,w1023_1,w1023_2,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_65 : Safe z1023 10 n1023_65 := node957 (group [(.cut 557617),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 3) done))))
+def n1023_66 : St := ⟨2065441,(1207813592955752515*576460752303423488+9150171762002017),[w1023_34,w1023_3,w1023_5,w1023_0,w1023_1,w1023_2,w1023_4,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_66 : Safe z1023 10 n1023_66 := node957 (group (ends957 2) (group (ends957 3) (group [(.cut 29388828),(.cut 23069398),(.cut 14680526),(.cut 23069398),Plan.endp,(.cut 27290432),(.cut 27289626)] done)))
+def n1023_67 : St := ⟨3115074,(1207822528635744451*576460752303423488+27450512014448737),[w1023_18,w1023_0,w1023_1,w1023_2,w1023_4,w1023_5,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_67 : Safe z1023 10 n1023_67 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group [(.cut 6488064),Plan.endp,Plan.endp] done))))))))))))))))
+def n1023_68 : St := ⟨3115074,(1207822389048783043*576460752303423488+9150239407736928),[w1023_18,w1023_3,w1023_6,w1023_0,w1023_1,w1023_2,w1023_4,w1023_5,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_68 : Safe z1023 10 n1023_68 := node957 (group (ends957 3) (group [Plan.endp,(.cut 22197),(.cut 29388828),Plan.endp,(.cut 26240800),(.cut 22197),(.cut 22197),(.cut 13631917)] done))
+def n1023_69 : St := ⟨5214340,(1207822528635744451*576460752303423488+27450512014448737),[w1023_13,w1023_0,w1023_1,w1023_2,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+def n1023_70 : St := ⟨5214367,(1207822528635220163*576460752303423488+27450512014186593),[w1023_25,w1023_13,w1023_1,w1023_2,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_70 : Safe z1023 9 n1023_70 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) done))))))))))
+def n1023_71 : St := ⟨13611404,(1207822528635220163*576460752303423488+27450512014186593),[w1023_36,w1023_13,w1023_0,w1023_1,w1023_2,w1023_4,w1023_5,w1023_6,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_71 : Safe z1023 9 n1023_71 := node957 (group (ends957 2) (group [(.cut 14057888),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 3) (group (ends957 3) done))))))
+def n1023_72 : St := ⟨8659231,(1207822528635744451*576460752303423488+27450512014448737),[w1023_22,w1023_13,w1023_1,w1023_2,w1023_4,w1023_5,w1023_6,w1023_9]⟩
+def n1023_73 : St := ⟨17318896,(1207822528635744451*576460752303423488+27450512014448737),[w1023_23,w1023_22,w1023_13,w1023_2,w1023_4,w1023_5,w1023_6]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_73 : Safe z1023 8 n1023_73 := node957 (group (ends957 2) (group (ends957 2) (group [(.cut 15138830),Plan.endp,Plan.endp] (group [Plan.endp,(.cut 15138830),Plan.endp] (group [(.cut 710304),Plan.endp,(.cut 951229),(.cut 947100),Plan.endp] (group [(.cut 710304),(.cut 710304),(.cut 15138830),(.cut 710304),(.cut 710304),Plan.endp,(.cut 710304),(.cut 710304)] done))))))
+set_option maxRecDepth 100000 in
+theorem h1023_72 : Safe z1023 9 n1023_72 := node957 (group (ends957 2) (group (ends957 2) (group [Plan.endp,Plan.endp,(.cut 946204)] (one h1023_73 (group (ends957 1) (group [Plan.endp,(.cut 15138830),(.cut 426413),Plan.endp] (group [Plan.endp,(.cut 946204),Plan.endp] (group [Plan.endp,(.cut 27289626),(.cut 426413),Plan.endp] (group [Plan.endp,(.cut 15138830),(.cut 426413),Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) done))))))))))))
+def n1023_74 : St := ⟨17318896,(1207822528635744451*576460752303423488+27450512014448737),[w1023_23,w1023_13,w1023_0,w1023_2,w1023_4,w1023_5,w1023_6,w1023_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_74 : Safe z1023 9 n1023_74 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) (group [(.cut 710304),Plan.endp,(.cut 947072),Plan.endp] (group [(.cut 710304),(.cut 710304),(.cut 710304),(.cut 710304),(.cut 30278528),Plan.endp] (group [(.cut 710304),(.cut 710304),Plan.endp,(.cut 710304),(.cut 710304),(.cut 710304)] done)))))))))
+def n1023_75 : St := ⟨17333776,(1207822528635744451*576460752303423488+27450512014448737),[w1023_33,w1023_13,w1023_0,w1023_1,w1023_4,w1023_5,w1023_6,w1023_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_75 : Safe z1023 9 n1023_75 := node957 (group (ends957 2) (group [(.cut 30306304),Plan.endp,(.cut 30306304),Plan.endp] (group (ends957 3) (group [(.cut 30298112),Plan.endp,(.cut 710304),Plan.endp] (group [Plan.endp,(.cut 947072),Plan.endp] (group [(.cut 710304),(.cut 30306304),(.cut 710304),(.cut 30306304),(.cut 710304),(.cut 710304),(.cut 30306304),(.cut 30306304),(.cut 30306304),(.cut 30306304),(.cut 710304)] done))))))
+def n1023_76 : St := ⟨9741609,(1207813592956276803*576460752303423488+27450443294972001),[w1023_37,w1023_5,w1023_13,w1023_0,w1023_1,w1023_2,w1023_4,w1023_6,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_76 : Safe z1023 9 n1023_76 := node957 (group [(.cut 14057888),(.cut 13926688),Plan.endp] (group (ends957 2) (group (ends957 2) (group [(.cut 30306304),Plan.endp,(.cut 23789590),Plan.endp] done))))
+set_option maxRecDepth 100000 in
+theorem h1023_69 : Safe z1023 10 n1023_69 := node957 (one h1023_70 (group (ends957 1) (group (ends957 2) (group (ends957 2) (one h1023_71 (group [Plan.endp,Plan.endp,(.cut 710304)] (one h1023_72 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (one h1023_74 (group (ends957 2) (group (ends957 2) (one h1023_75 (group (ends957 1) (group (ends957 2) (group [(.cut 947072),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 3) (one h1023_76 (group (ends957 1) (group (ends957 2) (group [(.cut 15139264),Plan.endp,Plan.endp] (group [(.cut 14057888),Plan.endp,Plan.endp] (group (ends957 3) (group (ends957 3) done)))))))))))))))))))))))))))
+def n1023_77 : St := ⟨5214340,(1207822528635220163*576460752303423488+9150240481478753),[w1023_13,w1023_3,w1023_0,w1023_1,w1023_2,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_77 : Safe z1023 10 n1023_77 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 3) (group (ends957 3) (group (ends957 3) (group (ends957 3) done))))))
+def n1023_78 : St := ⟨5214340,(1207822528601657411*576460752303423488+27450511997409377),[w1023_13,w1023_7,w1023_0,w1023_1,w1023_2,w1023_4,w1023_5,w1023_6,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_78 : Safe z1023 10 n1023_78 := node957 (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) (group (ends957 3) done)))))))))
+def n1023_79 : St := ⟨9412872,(1207822528635744451*576460752303423488+27450512014448737),[w1023_38,w1023_0,w1023_1,w1023_2,w1023_4,w1023_5,w1023_6,w1023_7,w1023_9]⟩
+def n1023_80 : St := ⟨17333776,(1207822528635744451*576460752303423488+27450512014448737),[w1023_33,w1023_38,w1023_0,w1023_1,w1023_4,w1023_5,w1023_6,w1023_7]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_80 : Safe z1023 9 n1023_80 := node957 (group (ends957 2) (group [(.cut 30306304),Plan.endp,(.cut 30306304),Plan.endp] (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 947072),Plan.endp,(.cut 947072),(.cut 28141568),(.cut 30306304)] (group [(.cut 32471040),Plan.endp,(.cut 845600),(.cut 845600),(.cut 30306304),(.cut 30306304),(.cut 30306304),(.cut 28141568),(.cut 30306304)] done))))))
+set_option maxRecDepth 100000 in
+theorem h1023_79 : Safe z1023 10 n1023_79 := node957 (group (ends957 1) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) (one h1023_80 (group (ends957 2) (group [(.cut 947072),Plan.endp,Plan.endp] (group (ends957 3) (group [Plan.endp,Plan.endp,(.cut 15139264),(.cut 14057888)] (group (ends957 3) (group (ends957 3) (group (ends957 3) done))))))))))))))))
+def n1023_81 : St := ⟨9412872,(1207822528635220163*576460752303423488+9150240481478753),[w1023_38,w1023_3,w1023_0,w1023_1,w1023_2,w1023_4,w1023_5,w1023_6,w1023_7,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_81 : Safe z1023 10 n1023_81 := node957 (group (ends957 3) (group (ends957 3) (group (ends957 3) (group (ends957 3) done))))
+def n1023_82 : St := ⟨17809936,(1207822528635744451*576460752303423488+27450512014448737),[w1023_39,w1023_0,w1023_1,w1023_2,w1023_4,w1023_5,w1023_6,w1023_7,w1023_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_82 : Safe z1023 10 n1023_82 := node957 (group [(.cut 675844),Plan.endp,(.cut 557617),Plan.endp] (group (ends957 3) (group [Plan.endp,Plan.endp,(.cut 656020),Plan.endp] (group [(.cut 656020),(.cut 675840),Plan.endp,Plan.endp,(.cut 656000),(.cut 811008)] done))))
+def n1023_83 : St := ⟨2097152,(1207822389049307331*576460752303423488+27450510940706912),[w1023_40,w1023_4,w1023_0,w1023_1,w1023_2,w1023_3,w1023_5,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_83 : Safe z1023 10 n1023_83 := node957 (group (ends957 2) (group (ends957 2) (group [Plan.endp,(.cut 17826419),(.cut 20972246),(.cut 25192474),(.cut 721622),(.cut 743446),(.cut 878618),(.cut 721622)] done)))
+def n1023_84 : St := ⟨33047056,(1207822528635744451*576460752303423488+27450512014448737),[w1023_35,w1023_0,w1023_1,w1023_2,w1023_3,w1023_5,w1023_6,w1023_7,w1023_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_84 : Safe z1023 10 n1023_84 := node957 (group [(.cut 27274048),Plan.endp] (group [(.cut 26214961),(.cut 25192474),Plan.endp,(.cut 18892818),(.cut 18874944),(.cut 18892800)] done))
+def n1023_85 : St := ⟨9741609,(1207813592956276803*576460752303423488+27450443294972001),[w1023_37,w1023_5,w1023_0,w1023_1,w1023_2,w1023_3,w1023_4,w1023_6,w1023_7,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_85 : Safe z1023 10 n1023_85 := node957 (group [Plan.endp,(.cut 9446688),Plan.endp] (group (ends957 3) (group (ends957 3) (group (ends957 2) (group (ends957 3) (group (ends957 3) done))))))
+def n1023_86 : St := ⟨10824010,(1207822389049307331*576460752303423488+27450510940706912),[w1023_41,w1023_6,w1023_0,w1023_1,w1023_2,w1023_3,w1023_4,w1023_5,w1023_7,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_86 : Safe z1023 10 n1023_86 := node957 (group [(.cut 10496320),Plan.endp] (group (ends957 3) (group (ends957 3) (group (ends957 3) (group (ends957 3) (group (ends957 3) done))))))
+def n1023_87 : St := ⟨12988812,(1207822528601657411*576460752303423488+27450511997409377),[w1023_42,w1023_7,w1023_0,w1023_1,w1023_2,w1023_3,w1023_4,w1023_5,w1023_6,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_87 : Safe z1023 10 n1023_87 := node957 (group [Plan.endp,(.cut 12595212),Plan.endp] (group [Plan.endp,(.cut 14680526),Plan.endp,Plan.endp] (group (ends957 2) (group (ends957 2) (group (ends957 2) (group (ends957 3) (group (ends957 3) done)))))))
+def n1023_88 : St := ⟨1048575,(1207822528635744451*576460752303423488+27450512014448736),[w1023_43,w1023_0,w1023_1,w1023_2,w1023_3,w1023_5,w1023_6,w1023_7,w1023_8,w1023_9]⟩
+set_option maxRecDepth 100000 in
+theorem h1023_88 : Safe z1023 10 n1023_88 := node957 (group [(.cut 6488064),Plan.endp] (group [(.cut 6291462),Plan.endp,Plan.endp] (group (ends957 2) (group [(.cut 19923552),Plan.endp,Plan.endp] (group (ends957 2) (group [(.cut 18892800),Plan.endp,(.cut 25976832),Plan.endp] (group [Plan.endp,(.cut 6488064),Plan.endp] (group (ends957 2) done))))))))
+set_option maxRecDepth 100000 in
+theorem h1023_0 : Safe z1023 11 n1023_0 := node957 (one h1023_1 (one h1023_2 (one h1023_6 (one h1023_7 (group (ends957 1) (one h1023_10 (one h1023_11 (one h1023_14 (one h1023_15 (group [(.cut 19923569)] (one h1023_16 (group (ends957 1) (one h1023_17 (group [(.cut 688817)] (one h1023_18 (group (ends957 1) (one h1023_19 (one h1023_21 (one h1023_22 (group [Plan.endp,Plan.endp,(.cut 27289610)] (one h1023_24 (group (ends957 1) (one h1023_25 (one h1023_26 (one h1023_27 (group [Plan.endp,(.cut 688789)] (one h1023_29 (one h1023_35 (one h1023_36 (group [(.cut 721558)] (one h1023_38 (one h1023_40 (group (ends957 1) (one h1023_41 (one h1023_42 (group (ends957 1) (group (ends957 2) (one h1023_43 (group [Plan.endp,Plan.endp,(.cut 27289920)] (one h1023_45 (group (ends957 2) (group [Plan.endp,Plan.endp,(.cut 843801)] (one h1023_46 (one h1023_50 (one h1023_51 (group [(.cut 11543904)] (one h1023_52 (group (ends957 1) (group (ends957 1) (one h1023_54 (group [(.cut 9645)] (one h1023_55 (group (ends957 2) (one h1023_56 (group (ends957 1) (one h1023_57 (group (ends957 1) (one h1023_58 (group [(.cut 930688)] (one h1023_59 (group (ends957 1) (group [Plan.endp,Plan.endp,(.cut 677536)] (one h1023_60 (one h1023_64 (one h1023_65 (one h1023_66 (group [(.cut 677910)] (one h1023_67 (group (ends957 2) (one h1023_68 (group [(.cut 816000)] (one h1023_69 (one h1023_77 (one h1023_78 (group [(.cut 684928)] (one h1023_79 (one h1023_81 (group [Plan.endp,(.cut 27617280)] (one h1023_82 (group (ends957 2) (group [(.cut 6291687),Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,(.cut 25193280)] (one h1023_83 (group (ends957 2) (group [Plan.endp,(.cut 17826485),Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,(.cut 18901018)] (group [Plan.endp,Plan.endp,Plan.endp,(.cut 7012374)] (one h1023_84 (group (ends957 3) (one h1023_85 (group (ends957 1) (group (ends957 2) (group (ends957 2) (one h1023_86 (group (ends957 2) (one h1023_87 (group (ends957 3) (group (ends957 3) (one h1023_88 (group (ends957 3) (group (ends957 2) done)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+set_option maxRecDepth 100000 in
 theorem F1023 : Dispatch.Exact 33554431 22658243 11 [31,992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] := by
   apply @exactBound z1023 11 (exactRoot z1023)
-  · exact j1410 _ (by simp [r1023])
-  · exact (ball_cons j273 (ball_cons j274 (ball_cons j275 (ball_cons j276 (ball_cons j277 (ball_cons j278 (ball_cons j279 (ball_cons j280 ball_nil))))))))
+  · exact h1023_0
+  · exact (ball_cons bank1023_0 (ball_cons bank1023_1 (ball_cons bank1023_2 (ball_cons bank1023_3 (ball_cons bank1023_4 (ball_cons bank1023_5 (ball_cons bank1023_6 (ball_cons bank1023_7 (ball_cons bank1023_8 (ball_cons bank1023_9 (ball_cons bank1023_10 (ball_cons bank1023_11 (ball_cons bank1023_12 (ball_cons bank1023_13 (ball_cons bank1023_14 (ball_cons bank1023_15 (ball_cons bank1023_16 (ball_cons bank1023_17 (ball_cons bank1023_18 (ball_cons bank1023_19 ball_nil))))))))))))))))))))
+  all_goals decide +kernel
+end Floor708
+namespace Floor708
+open FrontPlan
+def w991_0 := ww957 31 4194303 ((234995768*576460752303423488+15770299037123456)*576460752303423488+252324784593975303) ((16384*576460752303423488+8798274060418)*576460752303423488+18295873503232000) 0
+def w991_1 := ww957 992 17592181850112 ((1879966144*576460752303423488+126162392296987651)*576460752303423488+289216019841531960) ((16384*576460752303423488+36591746972385280)*576460752303423488+0) 0
+def w991_2 := ww957 31744 (536870911*576460752303423488+576443160117379072) ((2148532736*576460752303423488+144185591196557316)*576460752303423488+1126449931223104) ((260*576460752303423488+137472516098)*576460752303423488+4398063288321) 0
+def w991_3 := ww957 1015808 (4611686017890516992*576460752303423488+0) ((12891196417*576460752303423488+288652794875920408)*576460752303423488+6758699587338624) (563087392907264*576460752303423488+18014398509486145) 0
+def w991_4 := ww957 32505856 ((68719476728*576460752303423488+0)*576460752303423488+0) ((51564785670*576460752303423488+1689674896834656)*576460752303423488+27034798349354496) 285942833483841 0
+def w991_5 := ww957 2164802 (2250700302057599*576460752303423488+540431963874392064) ((17188261890*576460752303423488+563224965611552)*576460752303423488+9011599449784832) (2305851942745677824*576460752303423488+4399120515136) 0
+def w991_6 := ww957 4329604 ((33538048*576460752303423488+262016)*576460752303423488+17583596109824) ((4330636296*576460752303423488+290624082255560840)*576460752303423488+38299297661585537) (36028797018963970*576460752303423488+18014398509481984) 0
+def w991_7 := ww957 8659208 (536608768*576460752303423488+0) ((43574929557*576460752303423488+41960259938060625)*576460752303423488+94903406705546514) (571883485397122*576460752303423488+18014468302704641) 0
+def w991_8 := ww957 17318416 ((68685922311*576460752303423488+574208952489738240)*576460752303423488+0) ((3357082400*576460752303423488+225289986244620806)*576460752303423488+145875266093391972) (2181570690*576460752303423488+18014398526521409) 0
+def w991_9 := ww957 31775 (536870911*576460752303423488+576443160121573375) ((2383528504*576460752303423488+159955890233680772)*576460752303423488+253451234525198407) (33554434*576460752303423488+16777216) 0
+def w991_10 := ww957 2164831 (2250700302057599*576460752303423488+540431963874394111) ((17423257658*576460752303423488+16333524002735008)*576460752303423488+261336384043760135) (8796093022208*576460752303423488+262144) 0
+def w991_11 := ww957 4329631 ((33538048*576460752303423488+262016)*576460752303423488+17583600304127) ((4532061240*576460752303423488+304141481430238088)*576460752303423488+254577684456421511) 1170935903116328960 0
+def w991_12 := ww957 32736 (536870911*576460752303423488+576460752299229184) ((4028498880*576460752303423488+270347983493544967)*576460752303423488+290342469772755064) 0 0
+def w991_13 := ww957 2165730 (2250700302057599*576460752303423488+540449547470501888) ((19068228034*576460752303423488+126725617262599203)*576460752303423488+298227619291316792) 0 0
+def w991_14 := ww957 4330468 ((33538048*576460752303423488+262016)*576460752303423488+17592181850112) ((6210602440*576460752303423488+416786474552548491)*576460752303423488+327515317503117497) (36028797018963968*576460752303423488+0) 0
+def w991_15 := ww957 8659944 (536608768*576460752303423488+17592181850112) ((44917762517*576460752303423488+132076254435908947)*576460752303423488+383837814064272698) (562949953421312*576460752303423488+0) 0
+def w991_16 := ww957 17318896 ((68685922311*576460752303423488+574208952489738240)*576460752303423488+17592181850112) ((4162782176*576460752303423488+279359582943329799)*576460752303423488+434528060969312380) 0 0
+def w991_17 := ww957 2194498 (2250700838928383*576460752303423488+576443168707311616) ((19336794626*576460752303423488+144748816162168868)*576460752303423488+10138049381007936) (2305843146652655616*576460752303423488+4398046511104) 0
+def w991_18 := ww957 4357252 ((33538048*576460752303423488+536870911)*576460752303423488+576460743713488896) ((6479169032*576460752303423488+434809673452118156)*576460752303423488+39425747592808641) 1152921504606846976 0
+def w991_19 := ww957 8682760 (536870911*576460752303423488+576443160117379072) ((45723462293*576460752303423488+186145851134617941)*576460752303423488+96029856636769618) (137438953474*576460752303423488+1) 0
+def w991_20 := ww957 3115074 (4611686017890517119*576460752303423488+540431963874392064) ((30079458307*576460752303423488+289216019841531960)*576460752303423488+15770299037123456) (137438961664*576460752303423488+64) 0
+def w991_21 := ww957 32641156 ((68719476728*576460752303423488+262016)*576460752303423488+17583596109824) ((55895421966*576460752303423488+292313757152395496)*576460752303423488+65334096010940033) 0 0
+def w991_22 := ww957 6494406 ((33538048*576460752303423488+2250700302319615)*576460752303423488+540449547470501888) ((21518898186*576460752303423488+291187307221172392)*576460752303423488+47310897111370369) 0 0
+theorem bank991_20 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 231 4 := bucket957 min20
+theorem bank991_21 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 13741 5 := bucket957 min21
+theorem bank991_22 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 24311 6 := bucket957 min22
+theorem bank991_23 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 439712 5 := bucket957 min23
+theorem bank991_24 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 492000 5 := bucket957 min24
+theorem bank991_25 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 710325 6 := bucket957 min25
+theorem bank991_26 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 777975 7 := bucket957 min26
+theorem bank991_27 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 951229 6 := bucket957 min27
+theorem bank991_28 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 1048544 7 := bucket957 min28
+theorem bank991_29 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 3148896 4 := bucket957 min29
+theorem bank991_30 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 3244128 4 := bucket957 min30
+theorem bank991_31 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 7576800 6 := bucket957 min31
+theorem bank991_32 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 13631917 5 := bucket957 min32
+theorem bank991_33 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 15744495 7 := bucket957 min33
+theorem bank991_34 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 16220640 6 := bucket957 min34
+theorem bank991_35 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 16236000 7 := bucket957 min35
+theorem bank991_36 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 22020789 5 := bucket957 min36
+theorem bank991_37 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 22730400 6 := bucket957 min37
+theorem bank991_38 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 24140823 6 := bucket957 min38
+theorem bank991_39 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 29223963 7 := bucket957 min39
+theorem bank991_40 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 31359933 7 := bucket957 min40
+theorem bank991_41 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 33522687 8 := bucket957 min41
+theorem bank991_42 : Bank.SubRefute [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] 33553408 7 := bucket957 min42
+def z991 : Chart := ⟨[31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416],33554431,(2^154-1),packedGuard 23,packedBInit 11 [(231,5),(13741,6),(24311,7),(439712,6),(492000,6),(710325,7),(777975,8),(951229,7),(1048544,8),(3148896,5),(3244128,5),(7576800,7),(13631917,6),(15744495,8),(16220640,7),(16236000,8),(22020789,6),(22730400,7),(24140823,7),(29223963,8),(31359933,8),(33522687,9),(33553408,8)],[(231,5),(13741,6),(24311,7),(439712,6),(492000,6),(710325,7),(777975,8),(951229,7),(1048544,8),(3148896,5),(3244128,5),(7576800,7),(13631917,6),(15744495,8),(16220640,7),(16236000,8),(22020789,6),(22730400,7),(24140823,7),(29223963,8),(31359933,8),(33522687,9),(33553408,8)]⟩
+def n991_0 : St := ⟨0,((549254*576460752303423488+54901024028897475)*576460752303423488+27450512014448737),[w991_0,w991_1,w991_2,w991_3,w991_4,w991_5,w991_6,w991_7,w991_8]⟩
+def n991_1 : St := ⟨31775,((548994*576460752303423488+54900886556381377)*576460752303423488+27446113951160416),[w991_9,w991_2,w991_1,w991_3,w991_4,w991_5,w991_6,w991_7,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_1 : Safe z991 10 n991_1 := node957 (group (ends957 5) (group (ends957 6) done))
+def n991_2 : St := ⟨2164831,((549254*576460752303423488+54901024028897475)*576460752303423488+27450512014448737),[w991_10,w991_1,w991_2,w991_3,w991_4,w991_6,w991_7,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_2 : Safe z991 10 n991_2 := node957 (group [(.cut 2097383),Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,(.cut 6291655),Plan.endp,Plan.endp] (group [(.cut 18874395),Plan.endp,(.cut 11534688),(.cut 228),Plan.endp,Plan.endp,Plan.endp] (group [Plan.endp,(.cut 26240000),(.cut 26240000),Plan.endp,Plan.endp,Plan.endp,Plan.endp] (group (ends957 7) (group (ends957 5) (group (ends957 8) (group (ends957 7) done))))))))
+def n991_3 : St := ⟨2164831,((549250*576460752303423488+54892090496913603)*576460752303423488+27446112893933601),[w991_10,w991_5,w991_1,w991_2,w991_3,w991_4,w991_6,w991_7,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_3 : Safe z991 10 n991_3 := node957 (group (ends957 2) (group [Plan.endp,Plan.endp,(.cut 165),Plan.endp,(.cut 710304)] (group [(.cut 709653),Plan.endp,(.cut 844825),(.cut 709653),Plan.endp,Plan.endp,Plan.endp,Plan.endp] done)))
+def n991_4 : St := ⟨4329631,((549254*576460752303423488+18872227009933505)*576460752303423488+9436113504966753),[w991_11,w991_6,w991_1,w991_2,w991_3,w991_4,w991_5,w991_7,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_4 : Safe z991 10 n991_4 := node957 (group [(.cut 6291655),(.cut 164005),Plan.endp] (group [Plan.endp,Plan.endp,(.cut 4237),(.cut 19923571),(.cut 844825),Plan.endp,Plan.endp,(.cut 4198421),Plan.endp] done))
+def n991_5 : St := ⟨32736,((532870*576460752303423488+18309277056512195)*576460752303423488+27450512014448737),[w991_12,w991_1,w991_0,w991_3,w991_4,w991_5,w991_6,w991_7,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_5 : Safe z991 10 n991_5 := node957 (group [(.cut 844825),(.cut 169120),(.cut 3148896),Plan.endp] (group [Plan.endp,Plan.endp,(.cut 709653),Plan.endp,(.cut 26240025)] done))
+def n991_6 : St := ⟨2165730,((549250*576460752303423488+54892090496913603)*576460752303423488+27446112893933601),[w991_13,w991_5,w991_0,w991_2,w991_3,w991_4,w991_6,w991_7,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_6 : Safe z991 10 n991_6 := node957 (group [(.cut 165),Plan.endp,(.cut 18874976),Plan.endp,Plan.endp] (group [(.cut 7340263),(.cut 3145824),(.cut 709653),(.cut 3145824),(.cut 844825),(.cut 709653),(.cut 2097376),Plan.endp,Plan.endp,(.cut 3145824)] done))
+def n991_7 : St := ⟨4330468,((549254*576460752303423488+18872227009933505)*576460752303423488+9436113504966753),[w991_14,w991_6,w991_0,w991_2,w991_3,w991_4,w991_5,w991_7,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_7 : Safe z991 10 n991_7 := node957 (group [(.cut 165),Plan.endp] (group [(.cut 656096),Plan.endp,Plan.endp,(.cut 7340263),(.cut 165),(.cut 844825),(.cut 710304),Plan.endp,(.cut 165)] done))
+def n991_8 : St := ⟨8659944,((549254*576460752303423488+54901024028897475)*576460752303423488+27450512014448737),[w991_15,w991_0,w991_2,w991_3,w991_4,w991_5,w991_6,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_8 : Safe z991 10 n991_8 := node957 (group [(.cut 9149),Plan.endp,(.cut 583456),(.cut 434592),(.cut 15729120),Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,(.cut 19922963),Plan.endp,Plan.endp,(.cut 26240000),Plan.endp] (group [Plan.endp,(.cut 16220160),Plan.endp,Plan.endp,Plan.endp,(.cut 11534400),Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 28312416),Plan.endp] (group [(.cut 951200),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done)))))
+def n991_9 : St := ⟨17318896,((549254*576460752303423488+54901024028897475)*576460752303423488+27450512014448737),[w991_16,w991_0,w991_2,w991_3,w991_4,w991_5,w991_6,w991_7]⟩
+set_option maxRecDepth 100000 in
+theorem h991_9 : Safe z991 10 n991_9 := node957 (group [(.cut 19923555),(.cut 693),(.cut 5813)] (group [Plan.endp,(.cut 20021856),(.cut 688800),(.cut 3146336),(.cut 19923552),(.cut 18874976),(.cut 656096),Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,(.cut 26240000),(.cut 26240000),(.cut 19923571),Plan.endp,Plan.endp,(.cut 22708917),Plan.endp] (group [(.cut 19923571),Plan.endp,Plan.endp,Plan.endp,(.cut 19923571),(.cut 19923571),Plan.endp,(.cut 19923571),Plan.endp] done))))
+def n991_10 : St := ⟨2194498,((549254*576460752303423488+54901024028897475)*576460752303423488+27450512014448737),[w991_17,w991_0,w991_1,w991_3,w991_4,w991_6,w991_7,w991_8]⟩
+def n991_11 : St := ⟨8659944,((549254*576460752303423488+54901024028897475)*576460752303423488+27450512014448737),[w991_15,w991_17,w991_0,w991_3,w991_4,w991_6,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_11 : Safe z991 9 n991_11 := node957 (group (ends957 1) (group [(.cut 8687),(.cut 7576576),(.cut 500192),(.cut 11542880),(.cut 28340064),Plan.endp,(.cut 951200),(.cut 11545952),(.cut 15728655),(.cut 19922963),Plan.endp] (group [(.cut 11906400),(.cut 16220160),(.cut 15744480),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,(.cut 951200),Plan.endp,(.cut 11545952),Plan.endp,(.cut 11545952),(.cut 15744480),Plan.endp] done))))
+set_option maxRecDepth 100000 in
+theorem h991_10 : Safe z991 10 n991_10 := node957 (group (ends957 2) (group [Plan.endp,(.cut 912384),Plan.endp,Plan.endp,(.cut 6298630)] (group [Plan.endp,Plan.endp,Plan.endp,(.cut 19483648),Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,(.cut 19943008),(.cut 11534688),Plan.endp] (one h991_11 (group [Plan.endp,Plan.endp,(.cut 19943008),Plan.endp,Plan.endp,(.cut 16220160),Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 11542528),Plan.endp] (group (ends957 7) (group [Plan.endp,(.cut 11545952),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done)))))))))
+def n991_12 : St := ⟨2194498,((549250*576460752303423488+54892090496913603)*576460752303423488+27446112893933601),[w991_17,w991_5,w991_0,w991_1,w991_3,w991_4,w991_6,w991_7,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_12 : Safe z991 10 n991_12 := node957 (group [(.cut 6495232)] (group [Plan.endp,(.cut 844825),Plan.endp,(.cut 7576576),Plan.endp,Plan.endp] (group [(.cut 165),Plan.endp,(.cut 710304),(.cut 709653),Plan.endp,Plan.endp,Plan.endp,Plan.endp] done)))
+def n991_13 : St := ⟨4357252,((549254*576460752303423488+54901024028897475)*576460752303423488+27450512014448737),[w991_18,w991_0,w991_1,w991_3,w991_4,w991_5,w991_7,w991_8]⟩
+def n991_14 : St := ⟨8659944,((549254*576460752303423488+54901024028897475)*576460752303423488+27450512014448737),[w991_15,w991_18,w991_0,w991_3,w991_4,w991_5,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_14 : Safe z991 9 n991_14 := node957 (group [Plan.endp,(.cut 8687),(.cut 434592),Plan.endp,(.cut 13741)] (group [(.cut 980896),(.cut 13741),(.cut 24140800),Plan.endp,(.cut 13741),(.cut 439712),(.cut 13741),(.cut 13741),(.cut 13741),(.cut 13741),(.cut 980925),(.cut 13741)] (group [(.cut 13741),(.cut 11534400),(.cut 13741),(.cut 13741),(.cut 13741),(.cut 13741),Plan.endp,(.cut 13741),(.cut 439712),(.cut 13741),(.cut 13741),(.cut 13741)] done)))
+set_option maxRecDepth 100000 in
+theorem h991_13 : Safe z991 10 n991_13 := node957 (group [(.cut 439305),Plan.endp,(.cut 24140800)] (group [Plan.endp,Plan.endp,(.cut 6495232),Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 8221),Plan.endp,Plan.endp,(.cut 11534688)] (one h991_14 (group [(.cut 709653),Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,(.cut 16220160),Plan.endp,Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 709653),Plan.endp,Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,(.cut 13741),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done))))))))
+def n991_15 : St := ⟨4357252,((549254*576460752303423488+18872227009933505)*576460752303423488+9436113504966753),[w991_18,w991_6,w991_0,w991_1,w991_3,w991_4,w991_5,w991_7,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_15 : Safe z991 10 n991_15 := node957 (group [(.cut 6298630),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,(.cut 19923571),Plan.endp,Plan.endp,Plan.endp] done))
+def n991_16 : St := ⟨8682760,((549254*576460752303423488+54901024028897475)*576460752303423488+27450512014448737),[w991_19,w991_0,w991_1,w991_3,w991_4,w991_5,w991_6,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_16 : Safe z991 10 n991_16 := node957 (group [(.cut 844825),Plan.endp] (group [(.cut 844825),(.cut 13741),Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 26240025),Plan.endp,(.cut 11534688)] (group [Plan.endp,(.cut 844825),Plan.endp,Plan.endp,Plan.endp,Plan.endp] (group [(.cut 26240025),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 844825),Plan.endp,(.cut 844825)] (group [Plan.endp,(.cut 844825),Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 439712),Plan.endp,(.cut 13741),Plan.endp] done)))))
+def n991_17 : St := ⟨3115074,((549254*576460752303423488+54901024028897475)*576460752303423488+27450512014448737),[w991_20,w991_0,w991_1,w991_2,w991_4,w991_6,w991_7,w991_8]⟩
+def n991_18 : St := ⟨17318896,((549254*576460752303423488+54901024028897475)*576460752303423488+27450512014448737),[w991_16,w991_20,w991_0,w991_2,w991_4,w991_6,w991_7]⟩
+set_option maxRecDepth 100000 in
+theorem h991_18 : Safe z991 9 n991_18 := node957 (group [(.cut 19628768)] (group [(.cut 29197163),(.cut 693),(.cut 5813),Plan.endp,(.cut 28836704),(.cut 21627616),(.cut 29197152),(.cut 20546163),(.cut 15728655),(.cut 19922963),(.cut 26240000),(.cut 26240000)] (group [(.cut 24871671),Plan.endp,(.cut 20546163),(.cut 20546163),Plan.endp,Plan.endp,(.cut 20546163),(.cut 20546163),(.cut 20546163),(.cut 20546163)] done)))
+set_option maxRecDepth 100000 in
+theorem h991_17 : Safe z991 10 n991_17 := node957 (group (ends957 1) (group [Plan.endp,(.cut 229600),(.cut 3009536),(.cut 912384),(.cut 6520832),Plan.endp,Plan.endp] (group [Plan.endp,(.cut 19496978),Plan.endp,(.cut 19922963),Plan.endp,Plan.endp] (group [Plan.endp,(.cut 3244128),(.cut 11534688),Plan.endp,Plan.endp,Plan.endp] (one h991_18 (group (ends957 1) (group [Plan.endp,(.cut 26240000),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] (group (ends957 4) (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 754400),Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 7569632),Plan.endp,Plan.endp] done))))))))))
+def n991_19 : St := ⟨3115074,((549250*576460752303423488+54892090496913603)*576460752303423488+27446112893933601),[w991_20,w991_5,w991_0,w991_1,w991_2,w991_4,w991_6,w991_7,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_19 : Safe z991 10 n991_19 := node957 (group [(.cut 19497536),Plan.endp,Plan.endp,(.cut 165),Plan.endp] (group [(.cut 710304),(.cut 709653),Plan.endp,(.cut 844825),Plan.endp,Plan.endp,Plan.endp,Plan.endp] done))
+def n991_20 : St := ⟨32641156,((549254*576460752303423488+54901024028897475)*576460752303423488+27450512014448737),[w991_21,w991_0,w991_1,w991_2,w991_3,w991_5,w991_7,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_20 : Safe z991 10 n991_20 := node957 (group [(.cut 31359001),(.cut 22020661),(.cut 15729120),(.cut 22037525),(.cut 24140800),Plan.endp,(.cut 844800)] (group [(.cut 7536640),Plan.endp,Plan.endp,Plan.endp,(.cut 22676096),(.cut 22020789),(.cut 13631917),Plan.endp,Plan.endp] done))
+def n991_21 : St := ⟨6494406,((549254*576460752303423488+18872227009933505)*576460752303423488+9436113504966753),[w991_22,w991_6,w991_0,w991_1,w991_2,w991_3,w991_4,w991_7,w991_8]⟩
+set_option maxRecDepth 100000 in
+theorem h991_21 : Safe z991 10 n991_21 := node957 (group [(.cut 6291655),(.cut 6298630)] (group [(.cut 6520832),Plan.endp,Plan.endp,Plan.endp,(.cut 19923571),(.cut 844825),Plan.endp,Plan.endp] done))
+set_option maxRecDepth 100000 in
+theorem h991_0 : Safe z991 11 n991_0 := node957 (group [(.cut 165),(.cut 231),Plan.endp] (one h991_1 (group (ends957 1) (group (ends957 3) (one h991_2 (group (ends957 1) (one h991_3 (one h991_4 (group (ends957 2) (one h991_5 (group [Plan.endp,(.cut 229600),(.cut 229600),Plan.endp,(.cut 11534688)] (one h991_6 (one h991_7 (one h991_8 (group (ends957 2) (one h991_9 (group [Plan.endp,Plan.endp,(.cut 844800),(.cut 979968),Plan.endp,Plan.endp] (one h991_10 (group (ends957 1) (one h991_12 (one h991_13 (group (ends957 1) (one h991_15 (one h991_16 (group (ends957 5) (one h991_17 (group (ends957 1) (one h991_19 (group (ends957 1) (group (ends957 5) (one h991_20 (group (ends957 3) (group (ends957 4) (one h991_21 (group (ends957 1) (group (ends957 2) (group (ends957 5) (group (ends957 7) (group (ends957 5) done)))))))))))))))))))))))))))))))))))))))
+set_option maxRecDepth 100000 in
+theorem F991 : Dispatch.Exact 33554431 22658243 11 [31,992,31744,1015808,32505856,2164802,4329604,8659208,17318416] := by
+  apply @exactBound z991 11 (exactRoot z991)
+  · exact h991_0
+  · exact (ball_cons bank991_20 (ball_cons bank991_21 (ball_cons bank991_22 (ball_cons bank991_23 (ball_cons bank991_24 (ball_cons bank991_25 (ball_cons bank991_26 (ball_cons bank991_27 (ball_cons bank991_28 (ball_cons bank991_29 (ball_cons bank991_30 (ball_cons bank991_31 (ball_cons bank991_32 (ball_cons bank991_33 (ball_cons bank991_34 (ball_cons bank991_35 (ball_cons bank991_36 (ball_cons bank991_37 (ball_cons bank991_38 (ball_cons bank991_39 (ball_cons bank991_40 (ball_cons bank991_41 (ball_cons bank991_42 ball_nil)))))))))))))))))))))))
+  all_goals decide +kernel
+end Floor708
+namespace Floor708
+open FrontPlan
+def w1022_0 := ww957 992 17592181850112 ((1879966144*576460752303423488+126162392296987651)*576460752303423488+289216019841531960) (8935679459330*576460752303423488+4466765987904) 0
+def w1022_1 := ww957 31744 (536870911*576460752303423488+576443160117379072) ((2148532736*576460752303423488+144185591196557316)*576460752303423488+1126449931223104) (137473040386*576460752303423488+281476067233793) 0
+def w1022_2 := ww957 1015808 (4611686017890516992*576460752303423488+0) ((12891196417*576460752303423488+288652794875920408)*576460752303423488+6758699587338624) (139620515842*576460752303423488+18300341342965760) 0
+def w1022_3 := ww957 32505856 ((68719476728*576460752303423488+0)*576460752303423488+0) ((51564785670*576460752303423488+1689674896834656)*576460752303423488+27034798349354496) (562949953953792*576460752303423488+262144) 0
+def w1022_4 := ww957 1082401 ((16376*576460752303423488+1098974756864)*576460752303423488+36011204832921599) ((268566592*576460752303423488+18023198899569664)*576460752303423488+288371182393114632) (8796093022208*576460752303423488+68719480897) 0
+def w1022_5 := ww957 2164802 (2250700302057599*576460752303423488+540431963874392064) ((17188261890*576460752303423488+563224965611552)*576460752303423488+9011599449784832) (8192*576460752303423488+281474976972800) 0
+def w1022_6 := ww957 4329604 ((33538048*576460752303423488+262016)*576460752303423488+17583596109824) ((4330636296*576460752303423488+290624082255560840)*576460752303423488+38299297661585537) (8933565530240*576460752303423488+18014398509481984) 0
+def w1022_7 := ww957 8659208 (536608768*576460752303423488+0) ((43574929557*576460752303423488+41960259938060625)*576460752303423488+94903406705546514) (563089540390914*576460752303423488+281543713230913) 0
+def w1022_8 := ww957 17318416 ((68685922311*576460752303423488+574208952489738240)*576460752303423488+0) ((3357082400*576460752303423488+225289986244620806)*576460752303423488+145875266093391972) (2148007938*576460752303423488+281476067495936) 0
+def w1022_9 := ww957 2165730 (2250700302057599*576460752303423488+540449547470501888) ((19068228034*576460752303423488+126725617262599203)*576460752303423488+298227619291316792) 0 0
+def w1022_10 := ww957 8659944 (536608768*576460752303423488+17592181850112) ((44917762517*576460752303423488+132076254435908947)*576460752303423488+383837814064272698) (139586437122*576460752303423488+68719476800) 0
+def w1022_11 := ww957 17318896 ((68685922311*576460752303423488+574208952489738240)*576460752303423488+17592181850112) ((4162782176*576460752303423488+279359582943329799)*576460752303423488+434528060969312380) (2147483650*576460752303423488+0) 0
+def w1022_12 := ww957 1113121 ((16376*576460752303423488+1099511627775)*576460752303423488+576443160117381119) ((2417099328*576460752303423488+162208790096126980)*576460752303423488+289497632324337736) 4097 0
+def w1022_13 := ww957 2194498 (2250700838928383*576460752303423488+576443168707311616) ((19336794626*576460752303423488+144748816162168868)*576460752303423488+10138049381007936) (8192*576460752303423488+281474976710656) 0
+def w1022_14 := ww957 17333776 ((68685922311*576460752303423488+574208953026609151)*576460752303423488+576443160117379072) ((3357082400*576460752303423488+225289986244620806)*576460752303423488+145875266093391972) (524290*576460752303423488+281476067233792) 0
+def w1022_15 := ww957 2065441 ((16383*576460752303423488+576460751766552576)*576460752303423488+36011204832921599) ((13159763009*576460752303423488+306675993775490072)*576460752303423488+295129881980453256) 68719480832 0
+def w1022_16 := ww957 3115074 (4611686017890517119*576460752303423488+540431963874392064) ((30079458307*576460752303423488+289216019841531960)*576460752303423488+15770299037123456) 281474976972800 0
+def w1022_17 := ww957 5214340 ((33538055*576460752303423488+576460751766814592)*576460752303423488+17583596109824) ((12924767241*576460752303423488+290905694738366616)*576460752303423488+42805097386477953) (137472507904*576460752303423488+18014398509481984) 0
+def w1022_18 := ww957 9412872 (4611686018427125760*576460752303423488+0) ((47871995029*576460752303423488+330331442331175257)*576460752303423488+97156306567992722) (139586961410*576460752303423488+281543713230848) 0
+def w1022_19 := ww957 32539681 ((68719476728*576460752303423488+1098974756864)*576460752303423488+36011204832921599) ((51833352262*576460752303423488+19712873796404320)*576460752303423488+315405980742469128) 0 0
+theorem bank1022_43 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 23790294 7 := bucket957 min43
+theorem bank1022_44 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 23812118 7 := bucket957 min44
+theorem bank1022_45 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 6291654 4 := bucket957 min45
+theorem bank1022_46 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 5285 4 := bucket957 min46
+theorem bank1022_47 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 7340263 5 := bucket957 min47
+theorem bank1022_48 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 15729135 6 := bucket957 min48
+theorem bank1022_49 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 23091222 5 := bucket957 min49
+theorem bank1022_50 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 32537631 7 := bucket957 min50
+theorem bank1022_51 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 5243045 4 := bucket957 min51
+theorem bank1022_52 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 28340091 7 := bucket957 min52
+theorem bank1022_53 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 7340039 4 := bucket957 min53
+theorem bank1022_54 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 29224827 8 := bucket957 min54
+theorem bank1022_55 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 688821 5 := bucket957 min55
+theorem bank1022_56 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 231 4 := bucket957 min56
+theorem bank1022_57 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 28312443 6 := bucket957 min57
+theorem bank1022_58 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 7347207 5 := bucket957 min58
+theorem bank1022_59 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 19922963 4 := bucket957 min59
+theorem bank1022_60 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 28141594 6 := bucket957 min60
+theorem bank1022_61 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 777975 7 := bucket957 min61
+def z1022 : Chart := ⟨[992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416],33554431,(2^154-1),packedGuard 19,packedBInit 11 [(23790294,8),(23812118,8),(6291654,5),(5285,5),(7340263,6),(15729135,7),(23091222,6),(32537631,8),(5243045,5),(28340091,8),(7340039,5),(29224827,9),(688821,6),(231,5),(28312443,7),(7347207,6),(19922963,5),(28141594,7),(777975,8)],[(23790294,8),(23812118,8),(6291654,5),(5285,5),(7340263,6),(15729135,7),(23091222,6),(32537631,8),(5243045,5),(28340091,8),(7340039,5),(29224827,9),(688821,6),(231,5),(28312443,7),(7347207,6),(19922963,5),(28141594,7),(777975,8)]⟩
+def n1022_0 : St := ⟨0,(18872227009933507*576460752303423488+27450512014448672),[w1022_0,w1022_1,w1022_2,w1022_3,w1022_4,w1022_5,w1022_6,w1022_7,w1022_8]⟩
+def n1022_1 : St := ⟨2165730,(18872227009933507*576460752303423488+27450512014448672),[w1022_9,w1022_1,w1022_2,w1022_3,w1022_4,w1022_6,w1022_7,w1022_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_1 : Safe z1022 10 n1022_1 := node957 (group (ends957 1) (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 6291526),(.cut 6291654),(.cut 18874450),Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 19923571),(.cut 19923571),Plan.endp] (group (ends957 7) (group [(.cut 231),Plan.endp,(.cut 19923571),(.cut 721622),Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 19923571),Plan.endp] done)))))
+def n1022_2 : St := ⟨2165730,(18872227009925315*576460752303423488+27169037037475872),[w1022_9,w1022_5,w1022_1,w1022_2,w1022_3,w1022_4,w1022_6,w1022_7,w1022_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_2 : Safe z1022 10 n1022_2 := node957 (group (ends957 3) (group (ends957 7) done))
+def n1022_3 : St := ⟨8659944,(18872227009933507*576460752303423488+27450512014448672),[w1022_10,w1022_1,w1022_2,w1022_3,w1022_4,w1022_5,w1022_6,w1022_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_3 : Safe z1022 10 n1022_3 := node957 (group (ends957 1) (group (ends957 10) (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 18874386),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done)))
+def n1022_4 : St := ⟨17318896,(18872227009933507*576460752303423488+27450512014448672),[w1022_11,w1022_1,w1022_2,w1022_3,w1022_4,w1022_5,w1022_6,w1022_7]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_4 : Safe z1022 10 n1022_4 := node957 (group (ends957 2) (group (ends957 5) (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 23069398),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done)))
+def n1022_5 : St := ⟨1113121,(18872227009933507*576460752303423488+27450512014448672),[w1022_12,w1022_0,w1022_2,w1022_3,w1022_5,w1022_6,w1022_7,w1022_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_5 : Safe z1022 10 n1022_5 := node957 (group [Plan.endp,Plan.endp,(.cut 3148899),Plan.endp] (group (ends957 3) (group (ends957 4) (group (ends957 3) (group (ends957 3) (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 6291462),(.cut 6291654),Plan.endp] (group (ends957 10) done)))))))
+def n1022_6 : St := ⟨2194498,(18872227009933507*576460752303423488+27450512014448672),[w1022_13,w1022_0,w1022_2,w1022_3,w1022_4,w1022_6,w1022_7,w1022_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_6 : Safe z1022 10 n1022_6 := node957 (group [Plan.endp,Plan.endp,(.cut 743426),Plan.endp,(.cut 3148899),Plan.endp,Plan.endp] (group (ends957 7) (group (ends957 8) (group [Plan.endp,(.cut 5285),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done))))
+def n1022_7 : St := ⟨2194498,(18872227009925315*576460752303423488+27169037037475872),[w1022_13,w1022_5,w1022_0,w1022_2,w1022_3,w1022_4,w1022_6,w1022_7,w1022_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_7 : Safe z1022 10 n1022_7 := node957 (group [(.cut 3148899),Plan.endp,Plan.endp] (group [(.cut 3148899),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done))
+def n1022_8 : St := ⟨17333776,(18872227009933507*576460752303423488+27450512014448672),[w1022_14,w1022_0,w1022_2,w1022_3,w1022_4,w1022_5,w1022_6,w1022_7]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_8 : Safe z1022 10 n1022_8 := node957 (group (ends957 6) (group (ends957 12) done))
+def n1022_9 : St := ⟨2065441,(18872227009933507*576460752303423488+27450512014448672),[w1022_15,w1022_0,w1022_1,w1022_3,w1022_5,w1022_6,w1022_7,w1022_8]⟩
+def n1022_10 : St := ⟨2194498,(18872227009933507*576460752303423488+27450512014448672),[w1022_13,w1022_15,w1022_0,w1022_3,w1022_6,w1022_7,w1022_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_10 : Safe z1022 9 n1022_10 := node957 (group (ends957 6) (group [Plan.endp,Plan.endp,Plan.endp,(.cut 164005),Plan.endp,Plan.endp,Plan.endp,(.cut 7576583),Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 912411),Plan.endp,Plan.endp,Plan.endp,(.cut 7576583)] done)))
+set_option maxRecDepth 100000 in
+theorem h1022_9 : Safe z1022 10 n1022_9 := node957 (group [Plan.endp,Plan.endp,Plan.endp,(.cut 3375203),Plan.endp] (group [(.cut 164005),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] (one h1022_10 (group (ends957 1) (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 6291462),(.cut 6291654),Plan.endp] (group (ends957 10) done))))))
+def n1022_11 : St := ⟨3115074,(18872227009933507*576460752303423488+27450512014448672),[w1022_16,w1022_0,w1022_1,w1022_3,w1022_4,w1022_6,w1022_7,w1022_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_11 : Safe z1022 10 n1022_11 := node957 (group [(.cut 229607),Plan.endp,Plan.endp,(.cut 3244131),(.cut 6488262),(.cut 20021267),Plan.endp,Plan.endp] (group (ends957 7) (group [Plan.endp,Plan.endp,Plan.endp,(.cut 5285),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done)))
+def n1022_12 : St := ⟨3115074,(18872227009925315*576460752303423488+27169037037475872),[w1022_16,w1022_5,w1022_0,w1022_1,w1022_3,w1022_4,w1022_6,w1022_7,w1022_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_12 : Safe z1022 10 n1022_12 := node957 (group [Plan.endp,(.cut 6488070),Plan.endp,(.cut 19464210),(.cut 3244131),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done)
+def n1022_13 : St := ⟨5214340,(18872227009933507*576460752303423488+27450512014448672),[w1022_17,w1022_0,w1022_1,w1022_3,w1022_4,w1022_5,w1022_7,w1022_8]⟩
+def n1022_14 : St := ⟨17318896,(18872227009933507*576460752303423488+27450512014448672),[w1022_11,w1022_17,w1022_1,w1022_3,w1022_4,w1022_5,w1022_7]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_14 : Safe z1022 9 n1022_14 := node957 (group (ends957 4) (group (ends957 10) done))
+set_option maxRecDepth 100000 in
+theorem h1022_13 : Safe z1022 10 n1022_13 := node957 (group [Plan.endp,(.cut 6488070),Plan.endp,Plan.endp] (one h1022_14 (group (ends957 6) (group (ends957 11) done))))
+def n1022_15 : St := ⟨9412872,(18872227009933507*576460752303423488+27450512014448672),[w1022_18,w1022_0,w1022_1,w1022_3,w1022_4,w1022_5,w1022_6,w1022_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_15 : Safe z1022 10 n1022_15 := node957 (group (ends957 1) (group (ends957 11) (group (ends957 12) done)))
+def n1022_16 : St := ⟨32539681,(18872227009933507*576460752303423488+27450512014448672),[w1022_19,w1022_0,w1022_1,w1022_2,w1022_5,w1022_6,w1022_7,w1022_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1022_16 : Safe z1022 10 n1022_16 := node957 (group (ends957 1) (group [Plan.endp,Plan.endp,Plan.endp,(.cut 1048741),(.cut 5243045),Plan.endp,Plan.endp,Plan.endp] done))
+set_option maxRecDepth 100000 in
+theorem h1022_0 : Safe z1022 11 n1022_0 := node957 (group [(.cut 164005),Plan.endp] (one h1022_1 (one h1022_2 (one h1022_3 (one h1022_4 (group (ends957 3) (one h1022_5 (one h1022_6 (one h1022_7 (one h1022_8 (group (ends957 3) (one h1022_9 (group (ends957 1) (one h1022_11 (group (ends957 1) (one h1022_12 (one h1022_13 (group (ends957 2) (one h1022_15 (group [Plan.endp,(.cut 27617306),Plan.endp,Plan.endp] (one h1022_16 (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 3145827),(.cut 5285)] (group [Plan.endp,(.cut 6291462),(.cut 6291654),Plan.endp,(.cut 18874386),Plan.endp,Plan.endp,Plan.endp] (group (ends957 7) done))))))))))))))))))))))))
+set_option maxRecDepth 100000 in
+theorem F1022 : Dispatch.Exact 33554431 22658243 11 [992,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] := by
+  apply @exactBound z1022 11 (exactRoot z1022)
+  · exact h1022_0
+  · exact (ball_cons bank1022_43 (ball_cons bank1022_44 (ball_cons bank1022_45 (ball_cons bank1022_46 (ball_cons bank1022_47 (ball_cons bank1022_48 (ball_cons bank1022_49 (ball_cons bank1022_50 (ball_cons bank1022_51 (ball_cons bank1022_52 (ball_cons bank1022_53 (ball_cons bank1022_54 (ball_cons bank1022_55 (ball_cons bank1022_56 (ball_cons bank1022_57 (ball_cons bank1022_58 (ball_cons bank1022_59 (ball_cons bank1022_60 (ball_cons bank1022_61 ball_nil)))))))))))))))))))
+  all_goals decide +kernel
+end Floor708
+namespace Floor708
+open FrontPlan
+def w894_0 := ww957 992 17592181850112 ((1879966144*576460752303423488+126162392296987651)*576460752303423488+289216019841531960) ((4294967552*576460752303423488+36600680504885248)*576460752303423488+4398046511104) 0
+def w894_1 := ww957 31744 (536870911*576460752303423488+576443160117379072) ((2148532736*576460752303423488+144185591196557316)*576460752303423488+1126449931223104) ((279173922820*576460752303423488+562952134459520)*576460752303423488+18295942205673473) 0
+def w894_2 := ww957 1015808 (4611686017890516992*576460752303423488+0) ((12891196417*576460752303423488+288652794875920408)*576460752303423488+6758699587338624) ((1048576*576460752303423488+8796126584960)*576460752303423488+18300271532703809) 0
+def w894_3 := ww957 32505856 ((68719476728*576460752303423488+0)*576460752303423488+0) ((51564785670*576460752303423488+1689674896834656)*576460752303423488+27034798349354496) 69810262081 0
+def w894_4 := ww957 1082401 ((16376*576460752303423488+1098974756864)*576460752303423488+36011204832921599) ((268566592*576460752303423488+18023198899569664)*576460752303423488+288371182393114632) ((279172890884*576460752303423488+139619991554)*576460752303423488+18014399583223808) 0
+def w894_5 := ww957 2164802 (2250700302057599*576460752303423488+540431963874392064) ((17188261890*576460752303423488+563224965611552)*576460752303423488+9011599449784832) ((68174084*576460752303423488+532610)*576460752303423488+281544770195457) 0
+def w894_6 := ww957 8659208 (536608768*576460752303423488+0) ((43574929557*576460752303423488+41960259938060625)*576460752303423488+94903406705546514) (36600682685931650*576460752303423488+4398063554560) 0
+def w894_7 := ww957 17318416 ((68685922311*576460752303423488+574208952489738240)*576460752303423488+0) ((3357082400*576460752303423488+225289986244620806)*576460752303423488+145875266093391972) 18300271532703808 0
+def w894_8 := ww957 32736 (536870911*576460752303423488+576460752299229184) ((4028498880*576460752303423488+270347983493544967)*576460752303423488+290342469772755064) ((4294967296*576460752303423488+562949953421312)*576460752303423488+0) 0
+def w894_9 := ww957 1016800 (4611686017890516992*576460752303423488+17592181850112) ((14771162561*576460752303423488+414815187172908059)*576460752303423488+295974719428870584) (8796093022208*576460752303423488+4398046511104) 0
+def w894_10 := ww957 2165730 (2250700302057599*576460752303423488+540449547470501888) ((19068228034*576460752303423488+126725617262599203)*576460752303423488+298227619291316792) ((256*576460752303423488+524288)*576460752303423488+0) 0
+def w894_11 := ww957 32539681 ((68719476728*576460752303423488+1098974756864)*576460752303423488+36011204832921599) ((51833352262*576460752303423488+19712873796404320)*576460752303423488+315405980742469128) 1073741824 0
+def w894_12 := ww957 524288 (4609434218613702656*576460752303423488+0) 0 ((1048576*576460752303423488+8796126584960)*576460752303423488+18300271532703809) 0
+theorem bank894_62 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 957 5 := bucket957 min62
+theorem bank894_63 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 15855 6 := bucket957 min63
+theorem bank894_64 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 688800 4 := bucket957 min64
+theorem bank894_65 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 710304 6 := bucket957 min65
+theorem bank894_66 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 777975 7 := bucket957 min66
+theorem bank894_67 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 947100 6 := bucket957 min67
+theorem bank894_68 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 951229 6 := bucket957 min68
+theorem bank894_69 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 7347207 5 := bucket957 min69
+theorem bank894_70 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 13631917 5 := bucket957 min70
+theorem bank894_71 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 14680526 5 := bucket957 min71
+theorem bank894_72 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 21648020 5 := bucket957 min72
+theorem bank894_73 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 22020789 5 := bucket957 min73
+theorem bank894_74 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 22042293 6 := bucket957 min74
+theorem bank894_75 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 22729749 5 := bucket957 min75
+theorem bank894_76 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 23069398 5 := bucket957 min76
+theorem bank894_77 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 23790294 6 := bucket957 min77
+theorem bank894_78 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 23812118 6 := bucket957 min78
+theorem bank894_79 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 24140823 6 := bucket957 min79
+theorem bank894_80 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 24870935 6 := bucket957 min80
+theorem bank894_81 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 24894487 7 := bucket957 min81
+theorem bank894_82 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 30278556 6 := bucket957 min82
+theorem bank894_83 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 30306332 6 := bucket957 min83
+theorem bank894_84 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 30307228 7 := bucket957 min84
+theorem bank894_85 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 30409661 6 := bucket957 min85
+theorem bank894_86 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 31389629 8 := bucket957 min86
+theorem bank894_87 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 32440350 6 := bucket957 min87
+theorem bank894_88 : Bank.SubRefute [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] 32441310 7 := bucket957 min88
+def z894 : Chart := ⟨[992,31744,1015808,32505856,1082401,2164802,8659208,17318416],33554431,(2^154-1),packedGuard 27,packedBInit 11 [(957,6),(15855,7),(688800,5),(710304,7),(777975,8),(947100,7),(951229,7),(7347207,6),(13631917,6),(14680526,6),(21648020,6),(22020789,6),(22042293,7),(22729749,6),(23069398,6),(23790294,7),(23812118,7),(24140823,7),(24870935,7),(24894487,8),(30278556,7),(30306332,7),(30307228,8),(30409661,7),(31389629,9),(32440350,7),(32441310,8)],[(957,6),(15855,7),(688800,5),(710304,7),(777975,8),(947100,7),(951229,7),(7347207,6),(13631917,6),(14680526,6),(21648020,6),(22020789,6),(22042293,7),(22729749,6),(23069398,6),(23790294,7),(23812118,7),(24140823,7),(24870935,7),(24894487,8),(30278556,7),(30306332,7),(30307228,8),(30409661,7),(31389629,9),(32440350,7),(32441310,8)]⟩
+def n894_0 : St := ⟨0,((9214954594694*576460752303423488+54901024029421765)*576460752303423488+27450512014452833),[w894_0,w894_1,w894_2,w894_3,w894_4,w894_5,w894_6,w894_7]⟩
+def n894_1 : St := ⟨32736,((9210659627142*576460752303423488+18300343524536517)*576460752303423488+27446113967941729),[w894_8,w894_0,w894_2,w894_3,w894_4,w894_5,w894_6,w894_7]⟩
+set_option maxRecDepth 100000 in
+theorem h894_1 : Safe z894 10 n894_1 := node957 (group [Plan.endp,(.cut 23812118),(.cut 710325),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 6291462)] done)
+def n894_2 : St := ⟨1016800,((9210659627142*576460752303423488+18300343524536517)*576460752303423488+27446113967941729),[w894_9,w894_0,w894_1,w894_3,w894_4,w894_5,w894_6,w894_7]⟩
+set_option maxRecDepth 100000 in
+theorem h894_2 : Safe z894 10 n894_2 := node957 (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 23812118),Plan.endp,Plan.endp,Plan.endp,Plan.endp] done)
+def n894_3 : St := ⟨2165730,((9214954594694*576460752303423488+54901024029421765)*576460752303423488+27450512014452833),[w894_10,w894_1,w894_2,w894_3,w894_4,w894_6,w894_7]⟩
+def n894_4 : St := ⟨32539681,((9214954594694*576460752303423488+54901024029421765)*576460752303423488+27450512014452833),[w894_11,w894_10,w894_1,w894_2,w894_6,w894_7]⟩
+set_option maxRecDepth 100000 in
+theorem h894_4 : Safe z894 9 n894_4 := node957 (group (ends957 2) (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 24118007),Plan.endp] done))
+set_option maxRecDepth 100000 in
+theorem h894_3 : Safe z894 10 n894_3 := node957 (group [(.cut 14694862),(.cut 23790294),Plan.endp,Plan.endp,Plan.endp,Plan.endp] (group [(.cut 23790294),Plan.endp,(.cut 31458270),Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 23091926),Plan.endp,Plan.endp,Plan.endp,(.cut 23790294)] (one h894_4 (group (ends957 4) (group [Plan.endp,(.cut 23790294),Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 14680526),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done)))))
+def n894_5 : St := ⟨524288,((9214953546118*576460752303423488+54892227902836805)*576460752303423488+9150240481749024),[w894_12,w894_7,w894_0,w894_1,w894_3,w894_4,w894_5,w894_6]⟩
+set_option maxRecDepth 100000 in
+theorem h894_5 : Safe z894 10 n894_5 := node957 (group (ends957 8) done)
+def n894_6 : St := ⟨32539681,((9214954594694*576460752303423488+54901024029421765)*576460752303423488+27450512014452833),[w894_11,w894_0,w894_1,w894_2,w894_5,w894_6,w894_7]⟩
+set_option maxRecDepth 100000 in
+theorem h894_6 : Safe z894 10 n894_6 := node957 (group [Plan.endp,(.cut 13645229),Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 13631917),Plan.endp,Plan.endp] done))
+set_option maxRecDepth 100000 in
+theorem h894_0 : Safe z894 11 n894_0 := node957 (one h894_1 (group [(.cut 22197)] (one h894_2 (group [(.cut 164005),(.cut 14680526),(.cut 23069398),Plan.endp] (one h894_3 (group (ends957 1) (group [Plan.endp,(.cut 688821),Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,(.cut 7347431),Plan.endp] (group [Plan.endp,(.cut 7347431),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] (group (ends957 4) (one h894_5 (one h894_6 (group (ends957 5) (group (ends957 7) (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 13631917),Plan.endp,Plan.endp,Plan.endp,Plan.endp] done)))))))))))))))
+set_option maxRecDepth 100000 in
+theorem F894 : Dispatch.Exact 33554431 22658243 11 [992,31744,1015808,32505856,1082401,2164802,8659208,17318416] := by
+  apply @exactBound z894 11 (exactRoot z894)
+  · exact h894_0
+  · exact (ball_cons bank894_62 (ball_cons bank894_63 (ball_cons bank894_64 (ball_cons bank894_65 (ball_cons bank894_66 (ball_cons bank894_67 (ball_cons bank894_68 (ball_cons bank894_69 (ball_cons bank894_70 (ball_cons bank894_71 (ball_cons bank894_72 (ball_cons bank894_73 (ball_cons bank894_74 (ball_cons bank894_75 (ball_cons bank894_76 (ball_cons bank894_77 (ball_cons bank894_78 (ball_cons bank894_79 (ball_cons bank894_80 (ball_cons bank894_81 (ball_cons bank894_82 (ball_cons bank894_83 (ball_cons bank894_84 (ball_cons bank894_85 (ball_cons bank894_86 (ball_cons bank894_87 (ball_cons bank894_88 ball_nil)))))))))))))))))))))))))))
+  all_goals decide +kernel
+end Floor708
+namespace Floor708
+open FrontPlan
+def w1021_0 := ww957 31 4194303 ((234995768*576460752303423488+15770299037123456)*576460752303423488+252324784593975303) 281544769929217 0
+def w1021_1 := ww957 31744 (536870911*576460752303423488+576443160117379072) ((2148532736*576460752303423488+144185591196557316)*576460752303423488+1126449931223104) 4467856506944 0
+def w1021_2 := ww957 1015808 (4611686017890516992*576460752303423488+0) ((12891196417*576460752303423488+288652794875920408)*576460752303423488+6758699587338624) 4466782765056 0
+def w1021_3 := ww957 32505856 ((68719476728*576460752303423488+0)*576460752303423488+0) ((51564785670*576460752303423488+1689674896834656)*576460752303423488+27034798349354496) 266305 0
+def w1021_4 := ww957 1082401 ((16376*576460752303423488+1098974756864)*576460752303423488+36011204832921599) ((268566592*576460752303423488+18023198899569664)*576460752303423488+288371182393114632) 0 0
+def w1021_5 := ww957 2164802 (2250700302057599*576460752303423488+540431963874392064) ((17188261890*576460752303423488+563224965611552)*576460752303423488+9011599449784832) 1074008128 0
+def w1021_6 := ww957 4329604 ((33538048*576460752303423488+262016)*576460752303423488+17583596109824) ((4330636296*576460752303423488+290624082255560840)*576460752303423488+38299297661585537) 17039360 0
+def w1021_7 := ww957 8659208 (536608768*576460752303423488+0) ((43574929557*576460752303423488+41960259938060625)*576460752303423488+94903406705546514) 285942833221697 0
+def w1021_8 := ww957 17318416 ((68685922311*576460752303423488+574208952489738240)*576460752303423488+0) ((3357082400*576460752303423488+225289986244620806)*576460752303423488+145875266093391972) 4467856506881 0
+def w1021_9 := ww957 2164831 (2250700302057599*576460752303423488+540431963874394111) ((17423257658*576460752303423488+16333524002735008)*576460752303423488+261336384043760135) 1073741824 0
+def w1021_10 := ww957 2194498 (2250700838928383*576460752303423488+576443168707311616) ((19336794626*576460752303423488+144748816162168868)*576460752303423488+10138049381007936) 1073741888 0
+def w1021_11 := ww957 3115074 (4611686017890517119*576460752303423488+540431963874392064) ((30079458307*576460752303423488+289216019841531960)*576460752303423488+15770299037123456) 0 0
+def w1021_12 := ww957 9412872 (4611686018427125760*576460752303423488+0) ((47871995029*576460752303423488+330331442331175257)*576460752303423488+97156306567992722) 4466782765056 0
+theorem bank1021_89 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 236768 5 := bucket957 min89
+theorem bank1021_90 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 688821 6 := bucket957 min90
+theorem bank1021_91 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 710325 7 := bucket957 min91
+theorem bank1021_92 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 845625 6 := bucket957 min92
+theorem bank1021_93 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 3145827 4 := bucket957 min93
+theorem bank1021_94 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 5406880 4 := bucket957 min94
+theorem bank1021_95 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 7340256 4 := bucket957 min95
+theorem bank1021_96 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 7340263 5 := bucket957 min96
+theorem bank1021_97 : Bank.SubRefute [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] 24895200 7 := bucket957 min97
+def z1021 : Chart := ⟨[31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416],33554431,(2^154-1),packedGuard 9,packedBInit 11 [(236768,6),(688821,7),(710325,8),(845625,7),(3145827,5),(5406880,5),(7340256,5),(7340263,6),(24895200,8)],[(236768,6),(688821,7),(710325,8),(845625,7),(3145827,5),(5406880,5),(7340256,5),(7340263,6),(24895200,8)]⟩
+def n1021_0 : St := ⟨0,9436113504962593,[w1021_0,w1021_1,w1021_2,w1021_3,w1021_4,w1021_5,w1021_6,w1021_7,w1021_8]⟩
+def n1021_1 : St := ⟨2164831,9436113504962593,[w1021_9,w1021_1,w1021_2,w1021_3,w1021_4,w1021_6,w1021_7,w1021_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1021_1 : Safe z1021 10 n1021_1 := node957 (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 726)] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 23790294),Plan.endp,Plan.endp,(.cut 164000),Plan.endp] (group (ends957 12) done)))
+def n1021_2 : St := ⟨2194498,9436113504962593,[w1021_10,w1021_0,w1021_2,w1021_3,w1021_4,w1021_6,w1021_7,w1021_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1021_2 : Safe z1021 10 n1021_2 := node957 (group [Plan.endp,Plan.endp,(.cut 6297798),Plan.endp,Plan.endp,Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 164000),(.cut 165)] (group (ends957 12) done)))
+def n1021_3 : St := ⟨3115074,9436113504962593,[w1021_11,w1021_0,w1021_1,w1021_3,w1021_4,w1021_6,w1021_7,w1021_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1021_3 : Safe z1021 10 n1021_3 := node957 (group (ends957 3) (group [(.cut 165),(.cut 3244128),Plan.endp,Plan.endp,(.cut 19595840),Plan.endp,(.cut 196806),Plan.endp,Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 164000),(.cut 165)] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 656020),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done))))
+def n1021_4 : St := ⟨9412872,9436113504962593,[w1021_12,w1021_0,w1021_1,w1021_3,w1021_4,w1021_5,w1021_6,w1021_8]⟩
+set_option maxRecDepth 100000 in
+theorem h1021_4 : Safe z1021 10 n1021_4 := node957 (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 23069376),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] (group [(.cut 16220640),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done))
+set_option maxRecDepth 100000 in
+theorem h1021_0 : Safe z1021 11 n1021_0 := node957 (group (ends957 2) (group (ends957 3) (one h1021_1 (group (ends957 3) (group (ends957 5) (one h1021_2 (group (ends957 2) (group (ends957 4) (one h1021_3 (group (ends957 2) (one h1021_4 (group (ends957 1) (group [(.cut 23069376),Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 3145827),(.cut 164000),(.cut 165),Plan.endp,Plan.endp] (group [Plan.endp,Plan.endp,Plan.endp,Plan.endp,(.cut 656020),Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp,Plan.endp] done))))))))))))))
+set_option maxRecDepth 100000 in
+theorem F1021 : Dispatch.Exact 33554431 22658243 11 [31,31744,1015808,32505856,1082401,2164802,4329604,8659208,17318416] := by
+  apply @exactBound z1021 11 (exactRoot z1021)
+  · exact h1021_0
+  · exact (ball_cons bank1021_89 (ball_cons bank1021_90 (ball_cons bank1021_91 (ball_cons bank1021_92 (ball_cons bank1021_93 (ball_cons bank1021_94 (ball_cons bank1021_95 (ball_cons bank1021_96 (ball_cons bank1021_97 ball_nil)))))))))
   all_goals decide +kernel
 end Floor708
 namespace Floor708
