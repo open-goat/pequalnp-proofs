@@ -1,5 +1,4 @@
 import PEqualNP.Defs
-import PEqualNP.Defs.NotBracket
 
 namespace PEqualNP.Outside.V_meta_125165__k13.Wires
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
@@ -4509,29 +4508,6 @@ end PEqualNP.Outside.V_meta_125165__k13
 open PEqualNP.Outside.V_meta_125165__k13 in
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem PEqualNP.Outside.V_meta_125165__k13_base1not : (∃ C : PEqualNP.CircuitLowerBounds.Circuit,
-  PEqualNP.MetaComplexity.FanInTwo C ∧
-  PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C ∧
-  PEqualNP.NotBracket.notCount C ≤ 1 ∧
-  C.size ≤ 13 ∧
-  PEqualNP.Represents.Represents (fun (i j : Fin 6) => Nat.testBit 2467762255 (6 * i.val + j.val)) C) ∧
-(∀ C : PEqualNP.CircuitLowerBounds.Circuit,
-  PEqualNP.MetaComplexity.FanInTwo C →
-  PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C →
-  PEqualNP.NotBracket.notCount C ≤ 1 →
-  PEqualNP.Represents.Represents (fun (i j : Fin 6) => Nat.testBit 2467762255 (6 * i.val + j.val)) C →
-  13 ≤ C.size) := by
-  refine ⟨⟨witness, basis, ?_, ?_, ?_, ?_⟩, fun C hb _ _ hr => Finish.lower C hb hr⟩
-  · unfold PEqualNP.MetaComplexity.NestedCover.ReadsBack
-    decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · unfold PEqualNP.Represents.Represents
-    decide +kernel
-
-open PEqualNP.Outside.V_meta_125165__k13 in
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem PEqualNP.Outside.V_meta_125165__k13 : (∃ C : PEqualNP.CircuitLowerBounds.Circuit,
   PEqualNP.MetaComplexity.FanInTwo C ∧
   PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C ∧
@@ -4542,8 +4518,9 @@ theorem PEqualNP.Outside.V_meta_125165__k13 : (∃ C : PEqualNP.CircuitLowerBoun
   PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C →
   PEqualNP.Represents.Represents (fun (i j : Fin 6) => Nat.testBit 2467762255 (6 * i.val + j.val)) C →
   13 ≤ C.size) := by
-  refine ⟨?_, ?_⟩
-  · obtain ⟨C, hf, hb, _, hs, hr⟩ := PEqualNP.Outside.V_meta_125165__k13_base1not.1
-    exact ⟨C, hf, hb, hs, hr⟩
-  ·
-    exact fun C hb _ hr => Finish.lower C hb hr
+  refine ⟨⟨witness, basis, ?_, ?_, ?_⟩, fun C hb _ hr => Finish.lower C hb hr⟩
+  · unfold PEqualNP.MetaComplexity.NestedCover.ReadsBack
+    decide +kernel
+  · decide +kernel
+  · unfold PEqualNP.Represents.Represents
+    decide +kernel
