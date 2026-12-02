@@ -1,130 +1,146 @@
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.Tactic.NormNum
 
 namespace PEqualNP.Outside.L_lib_7339
 
-abbrev Color := ZMod 3
+open scoped BigOperators
 
-noncomputable abbrev character : AddChar Color ℂ := ZMod.stdAddChar
+private noncomputable def root : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
 
-theorem orthogonal (d : Color) :
-    (∑ t : Color, character (t * d)) = if d = 0 then 3 else 0 := by
-  by_cases hd : d = 0
-  · subst d
-    simp [ZMod.card]
-  · rw [ite_eq_right hd]
-    simpa [AddChar.mulShift_apply, mul_comm] using
-      AddChar.sum_eq_zero_of_ne_one (ZMod.isPrimitive_stdAddChar 3 hd)
+private lemma root_primitive : IsPrimitiveRoot root 3 :=
+  Complex.isPrimitiveRoot_exp 3 (by decide)
 
-def edgeWeight (t : Color) : ℂ := if t = 0 then 2 else -1
+private noncomputable def character (x : ZMod 3) : ℂ := root ^ x.val
 
-theorem edgeTransform (d : Color) :
-    (∑ t : Color, edgeWeight t * character (t * d)) = if d ≠ 0 then 3 else 0 := by
-  calc
-    _ = (∑ t : Color, if t = 0 then (3 : ℂ) else 0) - ∑ t : Color, character (t * d) := by
-      rw [← Finset.sum_sub_distrib]
-      apply Finset.sum_congr rfl
-      intro t _
-      by_cases ht : t = 0
-      · subst t
-        norm_num [edgeWeight]
-      · simp [edgeWeight, ht]
-    _ = _ := by rw [orthogonal]; by_cases hd : d = 0 <;> simp [hd]
+private lemma character_zero : character 0 = 1 := by
+  rw [character, ZMod.val_zero, pow_zero]
 
-theorem characterSum {ι : Type} (s : Finset ι) (f : ι → Color) :
-    character (∑ i ∈ s, f i) = ∏ i ∈ s, character (f i) := by
+private lemma character_add (x y : ZMod 3) :
+    character (x + y) = character x * character y := by
+  change root ^ (x + y).val = root ^ x.val * root ^ y.val
+  rw [ZMod.val_add, ← pow_eq_pow_mod _ root_primitive.pow_eq_one, pow_add]
+
+private lemma character_sum {ι : Type*} (s : Finset ι) (a : ι → ZMod 3) :
+    character (∑ i ∈ s, a i) = ∏ i ∈ s, character (a i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => simp [hi, AddChar.map_add_eq_mul, ih]
+  | empty => simp only [Finset.sum_empty, Finset.prod_empty, character_zero]
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi, Finset.prod_insert hi, character_add, ih]
 
-def divergence {n m : ℕ} (src dst : Fin m → Fin n) (f : Fin m → Color) (v : Fin n) : Color :=
+private lemma orthogonality (b : ZMod 3) :
+    (∑ a : ZMod 3, character (a * b)) = if b = 0 then 3 else 0 := by
+  by_cases h : b = 0
+  · simp [h, character_zero, ZMod.card]
+  · rw [if_neg h]
+    letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+    calc
+      (∑ a : ZMod 3, character (a * b)) = ∑ a : ZMod 3, character a :=
+        Fintype.sum_equiv (Equiv.mulRight₀ b h) _ _ (fun _ => rfl)
+      _ = ∑ i : Fin 3, root ^ i.val := rfl
+      _ = 0 := (Fin.sum_univ_eq_sum_range (fun i => root ^ i) 3).trans
+        (root_primitive.geom_sum_eq_zero (by decide))
+
+private noncomputable def coefficient (a : ZMod 3) : ℂ :=
+  if a = 0 then 2 else -1
+
+private lemma edge_sum (x : ZMod 3) :
+    (∑ a : ZMod 3, coefficient a * character (a * x)) =
+      if x ≠ 0 then 3 else 0 := by
+  have hterm (a : ZMod 3) : coefficient a * character (a * x) =
+      (if a = 0 then (3 : ℂ) else 0) - character (a * x) := by
+    by_cases h : a = 0
+    · norm_num [h, coefficient, character_zero]
+    · simp [h, coefficient]
+  simp_rw [hterm]
+  rw [Finset.sum_sub_distrib, Fintype.sum_ite_eq', orthogonality]
+  by_cases h : x = 0 <;> simp [h]
+
+private def balance {n m : ℕ} (src dst : Fin m → Fin n)
+    (f : Fin m → ZMod 3) (v : Fin n) : ZMod 3 :=
   ∑ e : Fin m, ((if src e = v then f e else 0) - (if dst e = v then f e else 0))
 
-theorem pairing {n m : ℕ} (src dst : Fin m → Fin n) (c : Fin n → Color) (f : Fin m → Color) :
-    (∑ e, f e * (c (src e) - c (dst e))) = ∑ v, c v * divergence src dst f v := by
-  classical
-  simp only [divergence, Finset.mul_sum]
-  rw [Finset.sum_comm]
+private lemma incidence {n m : ℕ} (src dst : Fin m → Fin n)
+    (f : Fin m → ZMod 3) (c : Fin n → ZMod 3) :
+    (∑ e : Fin m, f e * (c (src e) - c (dst e))) =
+      ∑ v : Fin n, c v * balance src dst f v := by
+  simp_rw [balance, Finset.mul_sum]
+  rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin n)))]
   apply Finset.sum_congr rfl
   intro e _
-  simp [mul_sub, mul_ite, Finset.sum_sub_distrib, mul_comm]
+  simp only [mul_sub, mul_ite, mul_zero, Finset.sum_sub_distrib, Fintype.sum_ite_eq]
+  simp only [mul_comm (f e)]
 
-theorem phase {n m : ℕ} (src dst : Fin m → Fin n) (c : Fin n → Color) (f : Fin m → Color) :
-    (∏ e, character (f e * (c (src e) - c (dst e)))) =
-      ∏ v, character (c v * divergence src dst f v) := by
-  rw [← characterSum, ← characterSum, pairing]
+private lemma indicator_prod {k : ℕ} (p : Fin k → Prop) [DecidablePred p] :
+    (∏ i : Fin k, if p i then (3 : ℂ) else 0) =
+      if ∀ i : Fin k, p i then (3 : ℂ) ^ k else 0 := by
+  rw [Fintype.prod_ite_zero, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  by_cases h : ∀ i : Fin k, p i <;> simp [h]
 
-theorem indicatorProduct {n : ℕ} (p : Fin n → Prop) [DecidablePred p] (z : ℂ) :
-    (∏ i, if p i then z else 0) = if ∀ i, p i then z ^ n else 0 := by
-  classical
-  by_cases h : ∀ i, p i
-  · simp [h]
-  · rw [ite_eq_right h]
-    obtain ⟨i, hi⟩ := not_forall.mp h
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
+private lemma sum_over_colors {n m : ℕ} (src dst : Fin m → Fin n) (f : Fin m → ZMod 3) :
+    (∑ c : Fin n → ZMod 3, ∏ e : Fin m,
+      character (f e * (c (src e) - c (dst e)))) =
+      if ∀ v : Fin n, balance src dst f v = 0 then (3 : ℂ) ^ n else 0 := by
+  calc
+    _ = ∑ c : Fin n → ZMod 3, ∏ v : Fin n, character (c v * balance src dst f v) := by
+      simp_rw [← character_sum, incidence src dst f]
+    _ = ∏ v : Fin n, ∑ a : ZMod 3, character (a * balance src dst f v) :=
+      (Fintype.prod_sum (fun v a => character (a * balance src dst f v))).symm
+    _ = _ := by
+      simp_rw [orthogonality]
+      exact indicator_prod _
 
-theorem vertexTransform {n m : ℕ} (src dst : Fin m → Fin n) (f : Fin m → Color) :
-    (∑ c : Fin n → Color, ∏ e, character (f e * (c (src e) - c (dst e)))) =
-      if ∀ v, divergence src dst f v = 0 then 3 ^ n else 0 := by
-  classical
-  simp_rw [phase src dst]
-  rw [← Fintype.prod_sum (fun (v : Fin n) (t : Color) => character (t * divergence src dst f v))]
-  simp_rw [orthogonal]
-  exact indicatorProduct _ _
+private def weight {m : ℕ} (f : Fin m → ZMod 3) : ℕ :=
+  ((Finset.univ : Finset (Fin m)).filter (fun e => f e ≠ 0)).card
 
-theorem expandTransform {n m : ℕ} (src dst : Fin m → Fin n) :
-    (∑ c : Fin n → Color, ∏ e : Fin m, ∑ t : Color, edgeWeight t * character (t * (c (src e) - c (dst e)))) =
-    ∑ f : Fin m → Color, (∏ e, edgeWeight (f e)) *
-      ∑ c : Fin n → Color, ∏ e, character (f e * (c (src e) - c (dst e))) := by
-  classical
-  simp_rw [Fintype.prod_sum, Finset.prod_mul_distrib]
+private lemma coefficient_prod {m : ℕ} (f : Fin m → ZMod 3) :
+    (∏ e : Fin m, coefficient (f e)) = (2 : ℂ) ^ (m - weight f) * (-1) ^ weight f := by
+  have h := Finset.card_filter_add_card_filter_not
+    (s := (Finset.univ : Finset (Fin m))) (fun e => f e = 0)
+  rw [Finset.card_univ, Fintype.card_fin] at h
+  change _ + weight f = m at h
+  have hc : ((Finset.univ : Finset (Fin m)).filter (fun e => f e = 0)).card = m - weight f := by
+    omega
+  unfold coefficient
+  rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const, hc] <;> rfl
+
+private lemma color_count {n m : ℕ} (src dst : Fin m → Fin n) :
+    (∑ c : Fin n → ZMod 3, ∏ e : Fin m, ∑ a : ZMod 3,
+      coefficient a * character (a * (c (src e) - c (dst e)))) =
+    (3 : ℂ) ^ m * ((Finset.univ.filter (fun c : Fin n → ZMod 3 =>
+      ∀ e : Fin m, c (src e) ≠ c (dst e))).card : ℂ) := by
+  simp_rw [edge_sum, sub_ne_zero]
+  simp_rw [indicator_prod]
+  rw [Finset.card_eq_sum_ones, Nat.cast_sum, Finset.sum_filter, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro c _
+  by_cases h : ∀ e : Fin m, c (src e) ≠ c (dst e) <;> simp [h]
+
+private lemma flow_count {n m : ℕ} (src dst : Fin m → Fin n) :
+    (∑ c : Fin n → ZMod 3, ∏ e : Fin m, ∑ a : ZMod 3,
+      coefficient a * character (a * (c (src e) - c (dst e)))) =
+    (3 : ℂ) ^ n * ∑ f ∈ Finset.univ.filter (fun f => ∀ v, balance src dst f v = 0),
+      (2 : ℂ) ^ (m - weight f) * (-1) ^ weight f := by
+  simp_rw [Fintype.prod_sum]
   rw [Finset.sum_comm]
+  simp_rw [Finset.prod_mul_distrib, ← Finset.mul_sum, sum_over_colors, coefficient_prod]
+  rw [Finset.sum_filter, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro f _
-  rw [Finset.mul_sum]
+  by_cases h : ∀ v, balance src dst f v = 0 <;> simp [h, mul_comm]
 
-def supportSize {m : ℕ} (f : Fin m → Color) : ℕ := (Finset.univ.filter fun e => f e ≠ 0).card
-
-theorem weightProduct {m : ℕ} (f : Fin m → Color) :
-    (∏ e, edgeWeight (f e)) = 2 ^ (m - supportSize f) * (-1) ^ supportSize f := by
-  classical
-  have hc : (Finset.univ.filter fun e => f e = 0).card + supportSize f = m := by
-    simpa [supportSize] using Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin m))) (fun e => f e = 0)
-  rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ (fun e => f e = 0)]
-  have hz : (∏ e ∈ Finset.univ.filter (fun e => f e = 0), edgeWeight (f e)) =
-      2 ^ (Finset.univ.filter fun e => f e = 0).card := by
-    refine (Finset.prod_congr rfl (fun e he => ?_)).trans (Finset.prod_const _)
-    simp [edgeWeight, (Finset.mem_filter.mp he).2]
-  have hn : (∏ e ∈ Finset.univ.filter (fun e => f e ≠ 0), edgeWeight (f e)) = (-1) ^ supportSize f := by
-    refine (Finset.prod_congr rfl (fun e he => ?_)).trans (Finset.prod_const _)
-    simp [edgeWeight, (Finset.mem_filter.mp he).2]
-  rw [hz, hn, show (Finset.univ.filter fun e => f e = 0).card = m - supportSize f by omega]
-
-theorem coloringCount {n m : ℕ} (src dst : Fin m → Fin n) :
-    (∑ c : Fin n → Color, ∏ e : Fin m, ∑ t : Color, edgeWeight t * character (t * (c (src e) - c (dst e)))) =
-      (3 : ℂ) ^ m * ((Finset.univ.filter fun c : Fin n → Color => ∀ e, c (src e) ≠ c (dst e)).card : ℂ) := by
-  classical
-  simp_rw [edgeTransform, sub_ne_zero, indicatorProduct]
-  rw [← Finset.sum_filter]
-  simp [mul_comm]
-
-theorem flowCount {n m : ℕ} (src dst : Fin m → Fin n) :
-    (∑ f : Fin m → Color, (∏ e, edgeWeight (f e)) *
-      ∑ c : Fin n → Color, ∏ e, character (f e * (c (src e) - c (dst e)))) =
-    (3 : ℂ) ^ n * ∑ f ∈ Finset.univ.filter (fun f : Fin m → Color => ∀ v, divergence src dst f v = 0),
-      2 ^ (m - supportSize f) * (-1) ^ supportSize f := by
-  classical
-  rw [Finset.mul_sum, Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro f _
-  rw [weightProduct, vertexTransform]
-  by_cases h : ∀ v, divergence src dst f v = 0 <;> simp [h, mul_comm]
+private lemma complex_identity {n m : ℕ} (src dst : Fin m → Fin n) :
+    (3 : ℂ) ^ m * ((Finset.univ.filter (fun c : Fin n → ZMod 3 =>
+      ∀ e : Fin m, c (src e) ≠ c (dst e))).card : ℂ) =
+    (3 : ℂ) ^ n * ∑ f ∈ Finset.univ.filter (fun f => ∀ v, balance src dst f v = 0),
+      (2 : ℂ) ^ (m - weight f) * (-1) ^ weight f :=
+  (color_count src dst).symm.trans (flow_count src dst)
 
 end PEqualNP.Outside.L_lib_7339
 
-open PEqualNP.Outside.L_lib_7339 in
 theorem PEqualNP.Outside.L_lib_7339 : ∀ (n m : ℕ) (src dst : Fin m → Fin n),
   let colorings : Finset (Fin n → ZMod 3) :=
     (Finset.univ : Finset (Fin n → ZMod 3)).filter (fun c => ∀ e : Fin m, c (src e) ≠ c (dst e))
@@ -138,6 +154,8 @@ theorem PEqualNP.Outside.L_lib_7339 : ∀ (n m : ℕ) (src dst : Fin m → Fin n
   (3 : ℤ) ^ m * (colorings.card : ℤ) =
     (3 : ℤ) ^ n * Finset.sum flows (fun f => (2 : ℤ) ^ (m - wt f) * (-1 : ℤ) ^ (wt f)) := by
   intro n m src dst
-  have h := (coloringCount src dst).symm.trans ((expandTransform src dst).trans (flowCount src dst))
-  dsimp only [divergence, supportSize] at h
-  exact_mod_cast h
+  dsimp only
+  apply (Int.cast_injective : Function.Injective (fun x : ℤ => (x : ℂ)))
+  simp only [Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast, Int.cast_sum,
+    Int.cast_neg, Int.cast_one]
+  exact PEqualNP.Outside.L_lib_7339.complex_identity src dst
