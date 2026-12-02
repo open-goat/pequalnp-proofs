@@ -2,7 +2,6 @@ import PEqualNP.Defs
 import PEqualNP.Defs.MetaComplexityLgpMono
 import PEqualNP.Defs.NestedCoverCircuit
 import PEqualNP.Defs.Represents
-import PEqualNP.Defs.NotBracket
 
 namespace PEqualNP.Outside.V_meta_125226__k13
 
@@ -2530,9 +2529,6 @@ theorem upperFan : PEqualNP.MetaComplexity.FanInTwo upperCircuit := by
 theorem upperBack : PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 upperCircuit := by
   decide +kernel
 
-theorem upperNot : PEqualNP.NotBracket.notCount upperCircuit ≤ 1 := by
-  decide +kernel
-
 theorem upperSize : upperCircuit.size ≤ 13 := by
   decide +kernel
 
@@ -2541,25 +2537,6 @@ theorem upperRep : PEqualNP.Represents.Represents
   decide +kernel
 
 end PEqualNP.Outside.V_meta_125226__k13
-
-open PEqualNP.Outside.V_meta_125226__k13 in
-private theorem PEqualNP.Outside.V_meta_125226__k13_base1not : ((∃ C : PEqualNP.CircuitLowerBounds.Circuit,
-  PEqualNP.MetaComplexity.FanInTwo C ∧
-  PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C ∧
-  PEqualNP.NotBracket.notCount C ≤ 1 ∧
-  C.size ≤ 13 ∧
-  PEqualNP.Represents.Represents (fun (i j : Fin 6) => Nat.testBit 18797424831 (6 * i.val + j.val)) C) ∧
-(∀ C : PEqualNP.CircuitLowerBounds.Circuit,
-  PEqualNP.MetaComplexity.FanInTwo C →
-  PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C →
-  PEqualNP.NotBracket.notCount C ≤ 1 →
-  PEqualNP.Represents.Represents (fun (i j : Fin 6) => Nat.testBit 18797424831 (6 * i.val + j.val)) C →
-  13 ≤ C.size)) := by
-  refine ⟨⟨upperCircuit, upperFan, upperBack, upperNot, upperSize, upperRep⟩, ?_⟩
-  intro D hf _ _ hrep
-  by_contra h
-  have hs : D.size ≤ 12 := by omega
-  exact refute_core D (fun g hg => ⟨(hf g hg).1, (hf g hg).2, by simp [NT]⟩) hs hrep
 
 open PEqualNP.Outside.V_meta_125226__k13 in
 theorem PEqualNP.Outside.V_meta_125226__k13 : (∃ C : PEqualNP.CircuitLowerBounds.Circuit,
@@ -2572,11 +2549,8 @@ theorem PEqualNP.Outside.V_meta_125226__k13 : (∃ C : PEqualNP.CircuitLowerBoun
   PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C →
   PEqualNP.Represents.Represents (fun (i j : Fin 6) => Nat.testBit 18797424831 (6 * i.val + j.val)) C →
   13 ≤ C.size) := by
-  refine ⟨?_, ?_⟩
-  · obtain ⟨C, hf, hb, _, hs, hr⟩ := PEqualNP.Outside.V_meta_125226__k13_base1not.1
-    exact ⟨C, hf, hb, hs, hr⟩
-  ·
-    intro D hf _ hrep
-    by_contra h
-    have hs : D.size ≤ 12 := by omega
-    exact refute_core D (fun g hg => ⟨(hf g hg).1, (hf g hg).2, by simp [NT]⟩) hs hrep
+  refine ⟨⟨upperCircuit, upperFan, upperBack, upperSize, upperRep⟩, ?_⟩
+  intro D hf _ hrep
+  by_contra h
+  have hs : D.size ≤ 12 := by omega
+  exact refute_core D (fun g hg => ⟨(hf g hg).1, (hf g hg).2, by simp [NT]⟩) hs hrep
