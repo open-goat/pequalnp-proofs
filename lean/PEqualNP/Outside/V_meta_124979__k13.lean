@@ -4187,4074 +4187,3234 @@ theorem rootCached {p : Cfg} {xs : List St} (h : A p p.2.2.2.2.2.2.1 xs)
   rwa [List.map_injective_iff.mpr stInj same]
 end PEqualNP.Outside.V_meta_124979__k13_aux.Reduced
 
+namespace PEqualNP.Outside.V_meta_124979__k13_aux.Bank
+def avM (stock : List ℕ) (M : ℕ) : Finset ℕ := (stock.map (· &&& M)).toFinset.filter (fun w => w ≠ 0 ∧ w ≠ M)
+
+def SubLB (stock : List ℕ) (M k : ℕ) : Prop := ¬ build (bopM M) (uopM M) (tableT &&& M) k (avM stock M)
+
+def mkInpw (stock : List ℕ) (M target : ℕ) (lanes : List (ℕ × ℕ)) : List W :=
+  let pairs := mkPairs M target (List.range NM)
+  let raw := (stock.map (fun x => Nat.land x M)).filter (fun y => !Nat.beq y 0 && !Nat.beq y M)
+  (dedupNat raw []).map (mkW pairs lanes)
+
+def checkNode (stock : List ℕ) (M target ngoal m60 guard binit K : ℕ) (lanes : List (ℕ × ℕ)) (inpw : List W) : Bool :=
+  let pairs := mkPairs M target (List.range NM)
+  Nat.beq (Nat.land M CELL_FULL) M &&
+  Nat.beq target (Nat.land tableT M) && !Nat.beq target 0 && !Nat.beq target M &&
+  Nat.beq ngoal (Nat.xor M target) &&
+  Nat.beq m60 (2 ^ pairs.length - 1) &&
+  Nat.beq guard (guardB lanes.length) &&
+  Nat.beq binit (initB K lanes) &&
+  Nat.ble K 30 &&
+  lanes.all (fun p => Nat.beq (Nat.land p.1 M) p.1 &&
+    !Nat.beq (Nat.land tableT p.1) 0 && !Nat.beq (Nat.land tableT p.1) p.1 &&
+    Nat.ble 1 p.2 && Nat.ble p.2 31) &&
+  decide (inpw.map W.tt).Nodup &&
+  inpw.all (checkW M pairs lanes) &&
+  stock.all (fun x => let y := Nat.land x M; Nat.beq y 0 || Nat.beq y M || (inpw.map W.tt).contains y) &&
+  inpw.all (fun w => (stock.map (fun x => Nat.land x M)).contains w.tt)
+
+theorem prove_submat {stock : List ℕ} {M target ngoal m60 guard binit K : ℕ} {lanes : List (ℕ × ℕ)} {inpw : List W}
+    (hchk : checkNode stock M target ngoal m60 guard binit K lanes inpw = true)
+    (hL : ∀ p ∈ lanes, SubLB stock p.1 (p.2 - 1))
+    (hRoots : ((inpw.sublists.filter (okRoot m60 guard binit K)).map (fun l => (⟨0, Nat.sub binit (sumC l), l⟩ : St))).all
+      (fun s => !noptF M target ngoal m60 guard K s.ls s.pz s.ws) = true) :
+    SubLB stock M K := by
+  unfold checkNode at hchk
+  simp only [Bool.and_eq_true, Bool.not_eq_true', Nat.beq_eq, Nat.ble_eq, land_eq, xor_eq,
+    decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true, List.contains_iff_mem] at hchk
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hM_sub, ht_eq⟩, ht0_b⟩, ht1_b⟩, hngoal⟩, hm60⟩, hguard⟩, hbinit⟩, hK11⟩, hL_chk⟩, hnd_inpw⟩, hwf_inpw⟩, hcov_inpw⟩, hsub_inpw⟩ := hchk
+  have ht0 : target ≠ 0 := fun he => by simp [he] at ht0_b
+  have ht1 : target ≠ M := fun he => by simp [he] at ht1_b
+  let pairs := mkPairs M target (List.range NM)
+  have hpairs : ∀ pq ∈ pairs, M.testBit pq.1 = true ∧ target.testBit pq.1 = true ∧
+      M.testBit pq.2 = true ∧ target.testBit pq.2 = false := valid_mkPairs M target (List.range NM)
+  have hL_props : ∀ p ∈ lanes, p.1 &&& M = p.1 ∧ target &&& p.1 ≠ 0 ∧ target &&& p.1 ≠ p.1 ∧
+      1 ≤ p.2 ∧ ¬ build (bopM p.1) (uopM p.1) (target &&& p.1) (p.2 - 1) (avM stock p.1) := by
+    intro p hp
+    obtain ⟨⟨⟨⟨hp_sub, htp0⟩, htp1⟩, hp1⟩, _⟩ := hL_chk p hp
+    have htp_eq : target &&& p.1 = tableT &&& p.1 := by
+      rw [ht_eq, Nat.and_assoc, Nat.and_comm M p.1, hp_sub]
+    refine ⟨hp_sub, ?_, ?_, hp1, ?_⟩
+    · rw [htp_eq]; intro he; simp [he] at htp0
+    · rw [htp_eq]; intro he; simp [he] at htp1
+    · rw [htp_eq]; exact hL p hp
+  have hL_bnd : ∀ p ∈ lanes, 1 ≤ p.2 ∧ p.2 ≤ 31 := by
+    intro p hp
+    have hc := hL_chk p hp
+    exact ⟨hc.1.2, hc.2⟩
+  intro hb
+  rw [← ht_eq] at hb
+  obtain ⟨zs, hzs_le, S, hS_sub, hpor⟩ := exists_min_por hb
+  let l := inpw.filter (fun w => decide (w.tt ∈ S))
+  have hl_sub : l ∈ inpw.sublists := List.mem_sublists.mpr List.filter_sublist
+  have hl_nd : (l.map W.tt).Nodup := by
+    have hsubl : (l.map W.tt).Sublist (inpw.map W.tt) := List.Sublist.map W.tt List.filter_sublist
+    exact hnd_inpw.sublist hsubl
+  have hwf_l : ∀ w ∈ l, WWF M pairs lanes w := fun w hw =>
+    checkW_WWF (hwf_inpw w (List.mem_filter.mp hw).1)
+  have hl_fs : (l.map W.tt).toFinset = S := by
+    ext x; simp only [l, List.mem_toFinset, List.mem_map, List.mem_filter, decide_eq_true_eq]
+    constructor
+    · rintro ⟨w, ⟨_, hwS⟩, rfl⟩; exact hwS
+    · intro hxS
+      have hx_av := hS_sub hxS
+      simp only [avM, Finset.mem_filter, List.mem_toFinset, List.mem_map] at hx_av
+      rcases hx_av with ⟨⟨u, hu_in, rfl⟩, hx0, hx1⟩
+      rcases hcov_inpw u hu_in with (h0 | h1) | hmem
+      · exact absurd h0 hx0
+      · exact absurd h1 hx1
+      · obtain ⟨w, hw_in, hw_tt⟩ := List.mem_map.mp hmem
+        exact ⟨w, ⟨hw_in, hw_tt.symm ▸ hxS⟩, hw_tt⟩
+  have hpor' : livePor (bopM M) (uopM M) target 0 zs (l.map W.tt).toFinset := hl_fs ▸ hpor
+  have htr' := livePor_to_trace hpor'
+  have hcard_l : l.length ≤ K + 1 := by
+    have := liveTrace_card htr'
+    rw [List.toFinset_card_of_nodup hl_nd, List.length_map] at this; omega
+  have hbi := packedBInit_props K lanes (by omega) hL_bnd
+  have hsc := sumC_props hwf_l (by omega)
+  have hsub_bi := laneVal_sub_packed lanes.length (initB K lanes) (sumC l) hbi.1 hsc.1 (fun idx hidx => by
+    have hmem : lanes.getD idx (0, 0) ∈ lanes := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx]; exact List.getElem_mem hidx
+    have := hL_bnd _ hmem
+    rw [hbi.2 idx hidx, (hsc.2 idx hidx).1]; have := (hsc.2 idx hidx).2; omega)
+  have hinv_l : LaneInv (avM stock) lanes K (binit - sumC l) l := by
+    rw [hbinit]
+    refine ⟨hsub_bi.1, fun idx hidx => ?_⟩
+    have hmem : lanes.getD idx (0, 0) ∈ lanes := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx]; exact List.getElem_mem hidx
+    have hlp := hL_props _ hmem
+    have hlb := hL_bnd _ hmem
+    rw [hsub_bi.2 idx hidx, hbi.2 idx hidx, (hsc.2 idx hidx).1]
+    have hsl := (hsc.2 idx hidx).2
+    refine ⟨by omega, 0, avM stock (lanes.getD idx (0, 0)).1, Finset.Subset.refl _, ?_, by omega⟩
+    intro w hw
+    have hw_inpw : w ∈ inpw := (List.mem_filter.mp hw).1
+    obtain ⟨u, hu_in, hu_eq⟩ := List.mem_map.mp (hsub_inpw w hw_inpw)
+    have hwm : w.tt &&& (lanes.getD idx (0, 0)).1 = u &&& (lanes.getD idx (0, 0)).1 := by
+      rw [← hu_eq, Nat.and_assoc, Nat.and_comm M _, hlp.1]
+    rw [hwm]
+    by_cases h0 : u &&& (lanes.getD idx (0, 0)).1 = 0
+    · exact Or.inl h0
+    · by_cases h1 : u &&& (lanes.getD idx (0, 0)).1 = (lanes.getD idx (0, 0)).1
+      · exact Or.inr (Or.inl h1)
+      · exact Or.inr (Or.inr (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr (List.mem_map.mpr ⟨u, hu_in, rfl⟩), h0, h1⟩))
+  have hgd_l : (binit - sumC l) &&& guard = guard := by
+    rw [hguard]; exact laneInv_guard hL_props hl_nd hwf_l hinv_l htr' hzs_le
+  have hne : l.isEmpty = false := by
+    cases hl : l
+    · exfalso
+      have h1 := ncuts1_of_live hpairs hwf_l htr'
+      rw [hl, ncuts_nil] at h1
+      have hp_pos : 0 < pairs.length := by
+        have hpos : ∃ b < NM, M.testBit b = true ∧ target.testBit b = true := by
+          by_contra hall; push Not at hall
+          apply ht0; apply Nat.eq_of_testBit_eq; intro b
+          rw [Nat.zero_testBit]
+          by_cases hb' : b < NM
+          · by_cases hMb : M.testBit b = true
+            · exact Bool.eq_false_iff.mpr (hall b hb' hMb)
+            · have hm0 : M.testBit b = false := Bool.eq_false_iff.mpr hMb
+              rw [ht_eq, Nat.testBit_land, hm0, Bool.and_false]
+          · have hMb : M.testBit b = false := by
+              have := congrArg (fun n => n.testBit b) hM_sub
+              rw [Nat.testBit_land, testBit_CELL] at this; simp [hb'] at this; exact this
+            rw [ht_eq, Nat.testBit_land, hMb, Bool.and_false]
+        have hneg : ∃ b < NM, M.testBit b = true ∧ target.testBit b = false := by
+          by_contra hall; push Not at hall
+          apply ht1; apply Nat.eq_of_testBit_eq; intro b
+          by_cases hb' : b < NM
+          · by_cases hMb : M.testBit b = true
+            · have htb : target.testBit b = true := by
+                cases h : target.testBit b
+                · exact absurd h (hall b hb' hMb)
+                · rfl
+              rw [htb, hMb]
+            · have hm0 : M.testBit b = false := Bool.eq_false_iff.mpr hMb
+              rw [ht_eq, Nat.testBit_land, hm0, Bool.and_false]
+          · have hMb : M.testBit b = false := by
+              have := congrArg (fun n => n.testBit b) hM_sub
+              rw [Nat.testBit_land, testBit_CELL] at this; simp [hb'] at this; exact this
+            rw [ht_eq, Nat.testBit_land, hMb, Bool.and_false]
+        obtain ⟨p, hp1, hp2, hp3⟩ := hpos
+        obtain ⟨q, hq1, hq2, hq3⟩ := hneg
+        have hmem : (p, q) ∈ pairs := by
+          simp only [pairs, mkPairs, List.mem_flatMap, List.mem_map, List.mem_filter, List.mem_range,
+            Bool.and_eq_true, Bool.not_eq_true']
+          exact ⟨p, ⟨hp1, hp2, hp3⟩, q, ⟨hq1, hq2, hq3⟩, rfl⟩
+        exact List.length_pos_of_mem hmem
+      have hpow : 1 < 2 ^ pairs.length := Nat.one_lt_pow (Nat.ne_of_gt hp_pos) (by decide)
+      omega
+    · rfl
+  have hok : okRoot m60 guard binit K l = true := by
+    unfold okRoot
+    simp only [hne, Bool.not_false, Bool.true_and, Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq, land_eq]
+    refine ⟨⟨⟨hcard_l, hgd_l⟩, ?_⟩, ?_⟩
+    · rw [hm60]
+      cases hlen : Nat.beq l.length (K + 1)
+      · simp only [Bool.not_false]; exact ncuts1_of_live hpairs hwf_l htr'
+      · simp only [Bool.not_true]; exact ncuts0_of_live hpairs hl_nd hwf_l htr' hzs_le (Nat.beq_eq.mp hlen)
+    · split_ifs with h
+      · rw [hm60]; exact disjPair_of_live hpairs hl_nd hwf_l htr' hzs_le h
+      · rfl
+  have hl_root : l ∈ inpw.sublists.filter (okRoot m60 guard binit K) := List.mem_filter.mpr ⟨hl_sub, hok⟩
+  have h1 := noptF_complete ht0 ht1 hpairs hL_props K 0 (binit - sumC l) zs l hl_nd hwf_l hinv_l hpor' hzs_le
+  rw [← hngoal, ← hm60, ← hguard] at h1
+  have h2 := List.all_eq_true.mp hRoots ⟨0, Nat.sub binit (sumC l), l⟩ (List.mem_map.mpr ⟨l, hl_root, rfl⟩)
+  change !noptF M target ngoal m60 guard K 0 (binit - sumC l) l = true at h2
+  rw [h1] at h2; exact Bool.noConfusion h2
+
+def runNode (stock : List ℕ) (M target ngoal m60 guard binit K : ℕ) (lanes : List (ℕ × ℕ)) : Bool :=
+  let inpw := mkInpw stock M target lanes
+  checkNode stock M target ngoal m60 guard binit K lanes inpw &&
+  ((inpw.sublists.filter (okRoot m60 guard binit K)).map (fun l => (⟨0, Nat.sub binit (sumC l), l⟩ : St))).all
+    (fun s => !noptF M target ngoal m60 guard K s.ls s.pz s.ws)
+
+theorem prove_node {stock : List ℕ} {M target ngoal m60 guard binit K : ℕ} {lanes : List (ℕ × ℕ)}
+    (hL : ∀ p ∈ lanes, SubLB stock p.1 (p.2 - 1))
+    (h : runNode stock M target ngoal m60 guard binit K lanes = true) : SubLB stock M K := by
+  unfold runNode at h
+  simp only [Bool.and_eq_true] at h
+  exact prove_submat h.1 hL h.2
+
+end PEqualNP.Outside.V_meta_124979__k13_aux.Bank
+
 namespace PEqualNP.Outside.V_meta_124979__k13_aux
-open Reduced
-def c0 := cfg 24960 2 0xf 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v0 : valid c0 := by decide +kernel
-theorem h0 : SubLB 24960 2 := bound v0 sbn
-def c1 := cfg 83200 2 0xf 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v1 : valid c1 := by decide +kernel
-theorem h1 : SubLB 83200 2 := bound v1 sbn
-def c2 := cfg 1573248 2 0xf 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v2 : valid c2 := by decide +kernel
-theorem h2 : SubLB 1573248 2 := bound v2 sbn
-def c3 := cfg 12884951052 3 0x1ff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v3 : valid c3 := by decide +kernel
-theorem h3 : SubLB 12884951052 3 := bound v3 sbn
-def c4 := cfg 12884951808 3 0x1ff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v4 : valid c4 := by decide +kernel
-theorem h4 : SubLB 12884951808 3 := bound v4 sbn
-def c5 := cfg 13086277632 3 0x1ff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v5 : valid c5 := by decide +kernel
-theorem h5 : SubLB 13086277632 3 := bound v5 sbn
-def c6 := cfg 13958696960 3 0x1ff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v6 : valid c6 := by decide +kernel
-theorem h6 : SubLB 13958696960 3 := bound v6 sbn
-def c7 := cfg 29120 3 0xff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v7 : valid c7 := by decide +kernel
-theorem h7 : SubLB 29120 3 := bound v7 sbn
-def c8 := cfg 87360 3 0xff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v8 : valid c8 := by decide +kernel
-theorem h8 : SubLB 87360 3 := bound v8 sbn
-def c9 := cfg 91520 3 0x1ff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v9 : valid c9 := by decide +kernel
-theorem h9 : SubLB 91520 3 := bound v9 sbn
-def c10 := cfg 158080 3 0xff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v10 : valid c10 := by decide +kernel
-theorem h10 : SubLB 158080 3 := bound v10 sbn
-def c11 := cfg 216320 3 0xff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v11 : valid c11 := by decide +kernel
-theorem h11 : SubLB 216320 3 := bound v11 sbn
-def c12 := cfg 1597824 3 0x1ff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v12 : valid c12 := by decide +kernel
-theorem h12 : SubLB 1597824 3 := bound v12 sbn
-def c13 := cfg 1835456 3 0xff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v13 : valid c13 := by decide +kernel
-theorem h13 : SubLB 1835456 3 := bound v13 sbn
-def c14 := cfg 5326080 3 0xff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v14 : valid c14 := by decide +kernel
-theorem h14 : SubLB 5326080 3 := bound v14 sbn
-def c15 := cfg 5768576 3 0xff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v15 : valid c15 := by decide +kernel
-theorem h15 : SubLB 5768576 3 := bound v15 sbn
-def c16 := cfg 9963904 3 0xff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v16 : valid c16 := by decide +kernel
-theorem h16 : SubLB 9963904 3 := bound v16 sbn
-def c17 := cfg 62400 4 0x7fff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v17 : valid c17 := by decide +kernel
-theorem h17 : SubLB 62400 4 := bound v17 sbn
-def c18 := cfg 95680 4 0x7fff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v18 : valid c18 := by decide +kernel
-theorem h18 : SubLB 95680 4 := bound v18 sbn
-def c19 := cfg 224640 4 0x7fff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v19 : valid c19 := by decide +kernel
-theorem h19 : SubLB 224640 4 := bound v19 sbn
-def c20 := cfg 13958697792 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v20 : valid c20 := by decide +kernel
-theorem h20 : SubLB 13958697792 5 := bound v20 sbn
-def c21 := cfg 14176800768 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v21 : valid c21 := by decide +kernel
-theorem h21 : SubLB 14176800768 5 := bound v21 sbn
-def c22 := cfg 15032443776 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v22 : valid c22 := by decide +kernel
-theorem h22 : SubLB 15032443776 5 := bound v22 sbn
-def c23 := cfg 30064887552 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v23 : valid c23 := by decide +kernel
-theorem h23 : SubLB 30064887552 5 := bound v23 sbn
-def c24 := cfg 30534647808 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v24 : valid c24 := by decide +kernel
-theorem h24 : SubLB 30534647808 5 := bound v24 sbn
-def c25 := cfg 47244820524 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v25 : valid c25 := by decide +kernel
-theorem h25 : SubLB 47244820524 5 := bound v25 sbn
-def c26 := cfg 47244823296 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v26 : valid c26 := by decide +kernel
-theorem h26 : SubLB 47244823296 5 := bound v26 sbn
-def c27 := cfg 47983017984 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v27 : valid c27 := by decide +kernel
-theorem h27 : SubLB 47983017984 5 := bound v27 sbn
-def c28 := cfg 54093 4 0x3ffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v28 : valid c28 := by decide +kernel
-theorem h28 : SubLB 54093 4 := bound v28 sbn
-def c29 := cfg 218157069 4 0x3ffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v29 : valid c29 := by decide +kernel
-theorem h29 : SubLB 218157069 4 := bound v29 sbn
-def c30 := cfg 218157888 4 0x3ffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v30 : valid c30 := by decide +kernel
-theorem h30 : SubLB 218157888 4 := bound v30 sbn
-def c31 := cfg 7516221888 4 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v31 : valid c31 := by decide +kernel
-theorem h31 : SubLB 7516221888 4 := bound v31 sbn
-def c32 := cfg 11811205131 4 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v32 : valid c32 := by decide +kernel
-theorem h32 : SubLB 11811205131 4 := bound v32 sbn
-def c33 := cfg 11995754496 4 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v33 : valid c33 := by decide +kernel
-theorem h33 : SubLB 11995754496 4 := bound v33 sbn
-def c34 := cfg 58254 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v34 : valid c34 := by decide +kernel
-theorem h34 : SubLB 58254 5 := bound v34 sbn
-def c35 := cfg 234939264 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v35 : valid c35 := by decide +kernel
-theorem h35 : SubLB 234939264 5 := bound v35 sbn
-def c36 := cfg 13958696973 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v36 : valid c36 := by decide +kernel
-theorem h36 : SubLB 13958696973 5 := bound v36 sbn
-def c37 := cfg 116508 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v37 : valid c37 := by decide +kernel
-theorem h37 : SubLB 116508 5 := bound v37 sbn
-def c38 := cfg 469876764 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v38 : valid c38 := by decide +kernel
-theorem h38 : SubLB 469876764 5 := bound v38 sbn
-def c39 := cfg 369190272 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v39 : valid c39 := by decide +kernel
-theorem h39 : SubLB 369190272 5 := bound v39 sbn
-def c40 := cfg 1864128 4 0x3ffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v40 : valid c40 := by decide +kernel
-theorem h40 : SubLB 1864128 4 := bound v40 sbn
-def c41 := cfg 5768598 4 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v41 : valid c41 := by decide +kernel
-theorem h41 : SubLB 5768598 4 := bound v41 sbn
-def c42 := cfg 10119552 4 0x3ffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v42 : valid c42 := by decide +kernel
-theorem h42 : SubLB 10119552 4 := bound v42 sbn
-def c43 := cfg 5858688 5 0xfffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v43 : valid c43 := by decide +kernel
-theorem h43 : SubLB 5858688 5 := bound v43 sbn
-def c44 := cfg 62415 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v44 : valid c44 := by decide +kernel
-theorem h44 : SubLB 62415 6 := bound v44 sbn
-def c45 := cfg 120669 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v45 : valid c45 := by decide +kernel
-theorem h45 : SubLB 120669 6 := bound v45 sbn
-def c46 := cfg 191406 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v46 : valid c46 := by decide +kernel
-theorem h46 : SubLB 191406 6 := bound v46 sbn
-def c47 := cfg 249660 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v47 : valid c47 := by decide +kernel
-theorem h47 : SubLB 249660 6 := bound v47 sbn
-def c48 := cfg 251720640 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v48 : valid c48 := by decide +kernel
-theorem h48 : SubLB 251720640 6 := bound v48 sbn
-def c49 := cfg 385971648 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v49 : valid c49 := by decide +kernel
-theorem h49 : SubLB 385971648 6 := bound v49 sbn
-def c50 := cfg 486658077 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v50 : valid c50 := by decide +kernel
-theorem h50 : SubLB 486658077 6 := bound v50 sbn
-def c51 := cfg 771943296 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v51 : valid c51 := by decide +kernel
-theorem h51 : SubLB 771943296 6 := bound v51 sbn
-def c52 := cfg 906194304 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v52 : valid c52 := by decide +kernel
-theorem h52 : SubLB 906194304 6 := bound v52 sbn
-def c53 := cfg 1006878780 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v53 : valid c53 := by decide +kernel
-theorem h53 : SubLB 1006878780 6 := bound v53 sbn
-def c54 := cfg 16106188815 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v54 : valid c54 := by decide +kernel
-theorem h54 : SubLB 16106188815 6 := bound v54 sbn
-def c55 := cfg 16106189760 6 0xfffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v55 : valid c55 := by decide +kernel
-theorem h55 : SubLB 16106189760 6 := bound v55 sbn
-def c56 := cfg 16357847040 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v56 : valid c56 := by decide +kernel
-theorem h56 : SubLB 16357847040 6 := bound v56 sbn
-def c57 := cfg 31138631709 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v57 : valid c57 := by decide +kernel
-theorem h57 : SubLB 31138631709 6 := bound v57 sbn
-def c58 := cfg 31138633536 6 0xfffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v58 : valid c58 := by decide +kernel
-theorem h58 : SubLB 31138633536 6 := bound v58 sbn
-def c59 := cfg 31625170944 6 0xfffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v59 : valid c59 := by decide +kernel
-theorem h59 : SubLB 31625170944 6 := bound v59 sbn
-def c60 := cfg 49392312366 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v60 : valid c60 := by decide +kernel
-theorem h60 : SubLB 49392312366 6 := bound v60 sbn
-def c61 := cfg 49392315264 6 0xfffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v61 : valid c61 := by decide +kernel
-theorem h61 : SubLB 49392315264 6 := bound v61 sbn
-def c62 := cfg 50164064256 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v62 : valid c62 := by decide +kernel
-theorem h62 : SubLB 50164064256 6 := bound v62 sbn
-def c63 := cfg 64424755260 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v63 : valid c63 := by decide +kernel
-theorem h63 : SubLB 64424755260 6 := bound v63 sbn
-def c64 := cfg 64424759040 6 0xfffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v64 : valid c64 := by decide +kernel
-theorem h64 : SubLB 64424759040 6 := bound v64 sbn
-def c65 := cfg 65431388160 6 0xfffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v65 : valid c65 := by decide +kernel
-theorem h65 : SubLB 65431388160 6 := bound v65 sbn
-def c66 := cfg 234939278 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v66 : valid c66 := by decide +kernel
-theorem h66 : SubLB 234939278 5 := bound v66 sbn
-def c67 := cfg 7516221895 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v67 : valid c67 := by decide +kernel
-theorem h67 : SubLB 7516221895 5 := bound v67 sbn
-def c68 := cfg 7633662400 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v68 : valid c68 := by decide +kernel
-theorem h68 : SubLB 7633662400 5 := bound v68 sbn
-def c69 := cfg 11811205835 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v69 : valid c69 := by decide +kernel
-theorem h69 : SubLB 11811205835 5 := bound v69 sbn
-def c70 := cfg 11995755200 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v70 : valid c70 := by decide +kernel
-theorem h70 : SubLB 11995755200 5 := bound v70 sbn
-def c71 := cfg 13958697805 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v71 : valid c71 := by decide +kernel
-theorem h71 : SubLB 13958697805 5 := bound v71 sbn
-def c72 := cfg 14176800781 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v72 : valid c72 := by decide +kernel
-theorem h72 : SubLB 14176800781 5 := bound v72 sbn
-def c73 := cfg 14176801600 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v73 : valid c73 := by decide +kernel
-theorem h73 : SubLB 14176801600 5 := bound v73 sbn
-def c74 := cfg 15032443790 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v74 : valid c74 := by decide +kernel
-theorem h74 : SubLB 15032443790 5 := bound v74 sbn
-def c75 := cfg 15267324800 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v75 : valid c75 := by decide +kernel
-theorem h75 : SubLB 15267324800 5 := bound v75 sbn
-def c76 := cfg 47244823340 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v76 : valid c76 := by decide +kernel
-theorem h76 : SubLB 47244823340 5 := bound v76 sbn
-def c77 := cfg 47983018028 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v77 : valid c77 := by decide +kernel
-theorem h77 : SubLB 47983018028 5 := bound v77 sbn
-def c78 := cfg 47983020800 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v78 : valid c78 := by decide +kernel
-theorem h78 : SubLB 47983020800 5 := bound v78 sbn
-def c79 := cfg 3994560 6 0xffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v79 : valid c79 := by decide +kernel
-theorem h79 : SubLB 3994560 6 := bound v79 sbn
-def c80 := cfg 5858710 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v80 : valid c80 := by decide +kernel
-theorem h80 : SubLB 5858710 6 := bound v80 sbn
-def c81 := cfg 6124992 6 0xffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v81 : valid c81 := by decide +kernel
-theorem h81 : SubLB 6124992 6 := bound v81 sbn
-def c82 := cfg 7456540 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v82 : valid c82 := by decide +kernel
-theorem h82 : SubLB 7456540 6 := bound v82 sbn
-def c83 := cfg 12249984 6 0xffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v83 : valid c83 := by decide +kernel
-theorem h83 : SubLB 12249984 6 := bound v83 sbn
-def c84 := cfg 14380416 6 0xffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v84 : valid c84 := by decide +kernel
-theorem h84 : SubLB 14380416 6 := bound v84 sbn
-def c85 := cfg 13962104845 6 0xffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v85 : valid c85 := by decide +kernel
-theorem h85 : SubLB 13962104845 6 := bound v85 sbn
-def c86 := cfg 13962105664 6 0xffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v86 : valid c86 := by decide +kernel
-theorem h86 : SubLB 13962105664 6 := bound v86 sbn
-def c87 := cfg 15036113792 6 0xfffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v87 : valid c87 := by decide +kernel
-theorem h87 : SubLB 15036113792 6 := bound v87 sbn
-def c88 := cfg 23628178816 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v88 : valid c88 := by decide +kernel
-theorem h88 : SubLB 23628178816 6 := bound v88 sbn
-def c89 := cfg 30072227584 6 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v89 : valid c89 := by decide +kernel
-theorem h89 : SubLB 30072227584 6 := bound v89 sbn
-def c90 := cfg 47256354860 6 0xffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v90 : valid c90 := by decide +kernel
-theorem h90 : SubLB 47256354860 6 := bound v90 sbn
-def c91 := cfg 47256357632 6 0xffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v91 : valid c91 := by decide +kernel
-theorem h91 : SubLB 47256357632 6 := bound v91 sbn
-def c92 := cfg 10226151 4 0xffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v92 : valid c92 := by decide +kernel
-theorem h92 : SubLB 10226151 4 := bound v92 sbn
-def c93 := cfg 10385856 4 0x7ffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v93 : valid c93 := by decide +kernel
-theorem h93 : SubLB 10385856 4 := bound v93 sbn
-def c94 := cfg 13847860 4 0xffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v94 : valid c94 := by decide +kernel
-theorem h94 : SubLB 13847860 4 := bound v94 sbn
-def c95 := cfg 14377014 4 0xfffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v95 : valid c95 := by decide +kernel
-theorem h95 : SubLB 14377014 4 := bound v95 sbn
-def c96 := cfg 6030807 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v96 : valid c96 := by decide +kernel
-theorem h96 : SubLB 6030807 5 := bound v96 sbn
-def c97 := cfg 14159286 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v97 : valid c97 := by decide +kernel
-theorem h97 : SubLB 14159286 5 := bound v97 sbn
-def c98 := cfg 22548665685 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v98 : valid c98 := by decide +kernel
-theorem h98 : SubLB 22548665685 5 := bound v98 sbn
-def c99 := cfg 40802347430 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v99 : valid c99 := by decide +kernel
-theorem h99 : SubLB 40802347430 5 := bound v99 sbn
-def c100 := cfg 40812153254 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v100 : valid c100 := by decide +kernel
-theorem h100 : SubLB 40812153254 5 := bound v100 sbn
-def c101 := cfg 40812308864 5 0xfffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v101 : valid c101 := by decide +kernel
-theorem h101 : SubLB 40812308864 5 := bound v101 sbn
-def c102 := cfg 55834791220 5 0x7ffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v102 : valid c102 := by decide +kernel
-theorem h102 : SubLB 55834791220 5 := bound v102 sbn
-def c103 := cfg 33806217216 7 0x3fffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v103 : valid c103 := by decide +kernel
-theorem h103 : SubLB 33806217216 7 := bound v103 sbn
-def c104 := cfg 67612434432 7 0x3fffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v104 : valid c104 := by decide +kernel
-theorem h104 : SubLB 67612434432 7 := bound v104 sbn
-def c105 := cfg 22900987221 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v105 : valid c105 := by decide +kernel
-theorem h105 : SubLB 22900987221 6 := bound v105 sbn
-def c106 := cfg 27263080025 6 0x3ffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v106 : valid c106 := by decide +kernel
-theorem h106 : SubLB 27263080025 6 := bound v106 sbn
-def c107 := cfg 30534649628 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v107 : valid c107 := by decide +kernel
-theorem h107 : SubLB 30534649628 6 := bound v107 sbn
-def c108 := cfg 50466058287 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v108 : valid c108 := by decide +kernel
-theorem h108 : SubLB 50466058287 6 := bound v108 sbn
-def c109 := cfg 50466061248 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v109 : valid c109 := by decide +kernel
-theorem h109 : SubLB 50466061248 6 := bound v109 sbn
-def c110 := cfg 51254587392 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v110 : valid c110 := by decide +kernel
-theorem h110 : SubLB 51254587392 6 := bound v110 sbn
-def c111 := cfg 56707206452 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v111 : valid c111 := by decide +kernel
-theorem h111 : SubLB 56707206452 6 := bound v111 sbn
-def c112 := cfg 61069299256 6 0x3ffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v112 : valid c112 := by decide +kernel
-theorem h112 : SubLB 61069299256 6 := bound v112 sbn
-def c113 := cfg 65498501181 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v113 : valid c113 := by decide +kernel
-theorem h113 : SubLB 65498501181 6 := bound v113 sbn
-def c114 := cfg 65498505024 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v114 : valid c114 := by decide +kernel
-theorem h114 : SubLB 65498505024 6 := bound v114 sbn
-def c115 := cfg 66521911296 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v115 : valid c115 := by decide +kernel
-theorem h115 : SubLB 66521911296 6 := bound v115 sbn
-def c116 := cfg 922975680 6 0x3ffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v116 : valid c116 := by decide +kernel
-theorem h116 : SubLB 922975680 6 := bound v116 sbn
-def c117 := cfg 1023660093 6 0x3ffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v117 : valid c117 := by decide +kernel
-theorem h117 : SubLB 1023660093 6 := bound v117 sbn
-def c118 := cfg 1040441406 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v118 : valid c118 := by decide +kernel
-theorem h118 : SubLB 1040441406 6 := bound v118 sbn
-def c119 := cfg 1040445312 6 0x3fffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v119 : valid c119 := by decide +kernel
-theorem h119 : SubLB 1040445312 6 := bound v119 sbn
-def c120 := cfg 228855 5 0x3fffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v120 : valid c120 := by decide +kernel
-theorem h120 : SubLB 228855 5 := bound v120 sbn
-def c121 := cfg 14643255 5 0x3fffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v121 : valid c121 := by decide +kernel
-theorem h121 : SubLB 14643255 5 := bound v121 sbn
-def c122 := cfg 14421495 6 0x3ffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v122 : valid c122 := by decide +kernel
-theorem h122 : SubLB 14421495 6 := bound v122 sbn
-def c123 := cfg 14646720 6 0xfffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v123 : valid c123 := by decide +kernel
-theorem h123 : SubLB 14646720 6 := bound v123 sbn
-def c124 := cfg 7518056903 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v124 : valid c124 := by decide +kernel
-theorem h124 : SubLB 7518056903 6 := bound v124 sbn
-def c125 := cfg 22554170709 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v125 : valid c125 := by decide +kernel
-theorem h125 : SubLB 22554170709 6 := bound v125 sbn
-def c126 := cfg 23628178838 6 0x3ffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v126 : valid c126 := by decide +kernel
-theorem h126 : SubLB 23628178838 6 := bound v126 sbn
-def c127 := cfg 40812308902 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v127 : valid c127 := by decide +kernel
-theorem h127 : SubLB 40812308902 6 := bound v127 sbn
-def c128 := cfg 55848422708 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v128 : valid c128 := by decide +kernel
-theorem h128 : SubLB 55848422708 6 := bound v128 sbn
-def c129 := cfg 33286123551 6 0x3ffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v129 : valid c129 := by decide +kernel
-theorem h129 : SubLB 33286123551 6 := bound v129 sbn
-def c130 := cfg 33294249984 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v130 : valid c130 := by decide +kernel
-theorem h130 : SubLB 33294249984 6 := bound v130 sbn
-def c131 := cfg 63366475776 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v131 : valid c131 := by decide +kernel
-theorem h131 : SubLB 63366475776 6 := bound v131 sbn
-def c132 := cfg 66572247102 6 0x3ffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v132 : valid c132 := by decide +kernel
-theorem h132 : SubLB 66572247102 6 := bound v132 sbn
-def c133 := cfg 66588499968 6 0xffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v133 : valid c133 := by decide +kernel
-theorem h133 : SubLB 66588499968 6 := bound v133 sbn
-def c134 := cfg 503441310 7 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v134 : valid c134 := by decide +kernel
-theorem h134 : SubLB 503441310 7 := bound v134 sbn
-def c135 := cfg 16106189775 7 0xffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v135 : valid c135 := by decide +kernel
-theorem h135 : SubLB 16106189775 7 := bound v135 sbn
-def c136 := cfg 16357848000 7 0xffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v136 : valid c136 := by decide +kernel
-theorem h136 : SubLB 16357848000 7 := bound v136 sbn
-def c137 := cfg 25082033600 7 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v137 : valid c137 := by decide +kernel
-theorem h137 : SubLB 25082033600 7 := bound v137 sbn
-def c138 := cfg 31138633565 7 0xffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v138 : valid c138 := by decide +kernel
-theorem h138 : SubLB 31138633565 7 := bound v138 sbn
-def c139 := cfg 31625170973 7 0xffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v139 : valid c139 := by decide +kernel
-theorem h139 : SubLB 31625170973 7 := bound v139 sbn
-def c140 := cfg 32715696000 7 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v140 : valid c140 := by decide +kernel
-theorem h140 : SubLB 32715696000 7 := bound v140 sbn
-def c141 := cfg 49392315310 7 0xffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v141 : valid c141 := by decide +kernel
-theorem h141 : SubLB 49392315310 7 := bound v141 sbn
-def c142 := cfg 50164067200 7 0xffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v142 : valid c142 := by decide +kernel
-theorem h142 : SubLB 50164067200 7 := bound v142 sbn
-def c143 := cfg 58888252800 7 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v143 : valid c143 := by decide +kernel
-theorem h143 : SubLB 58888252800 7 := bound v143 sbn
-def c144 := cfg 64424759100 7 0xffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v144 : valid c144 := by decide +kernel
-theorem h144 : SubLB 64424759100 7 := bound v144 sbn
-def c145 := cfg 65431388220 7 0xffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v145 : valid c145 := by decide +kernel
-theorem h145 : SubLB 65431388220 7 := bound v145 sbn
-def c146 := cfg 251720655 6 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v146 : valid c146 := by decide +kernel
-theorem h146 : SubLB 251720655 6 := bound v146 sbn
-def c147 := cfg 16357847055 6 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v147 : valid c147 := by decide +kernel
-theorem h147 : SubLB 16357847055 6 := bound v147 sbn
-def c148 := cfg 31625172800 6 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v148 : valid c148 := by decide +kernel
-theorem h148 : SubLB 31625172800 6 := bound v148 sbn
-def c149 := cfg 771943342 6 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v149 : valid c149 := by decide +kernel
-theorem h149 : SubLB 771943342 6 := bound v149 sbn
-def c150 := cfg 50164064302 6 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v150 : valid c150 := by decide +kernel
-theorem h150 : SubLB 50164064302 6 := bound v150 sbn
-def c151 := cfg 46171077355 6 0xfffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v151 : valid c151 := by decide +kernel
-theorem h151 : SubLB 46171077355 6 := bound v151 sbn
-def c152 := cfg 48318569325 6 0xfffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v152 : valid c152 := by decide +kernel
-theorem h152 : SubLB 48318569325 6 := bound v152 sbn
-def c153 := cfg 46892497600 6 0xfffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v153 : valid c153 := by decide +kernel
-theorem h153 : SubLB 46892497600 6 := bound v153 sbn
-def c154 := cfg 49073544000 6 0xfffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v154 : valid c154 := by decide +kernel
-theorem h154 : SubLB 49073544000 6 := bound v154 sbn
-def c155 := cfg 65431392000 6 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v155 : valid c155 := by decide +kernel
-theorem h155 : SubLB 65431392000 6 := bound v155 sbn
-def c156 := cfg 61203521145 6 0xfffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v156 : valid c156 := by decide +kernel
-theorem h156 : SubLB 61203521145 6 := bound v156 sbn
-def c157 := cfg 49073541165 6 0xfffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v157 : valid c157 := by decide +kernel
-theorem h157 : SubLB 49073541165 6 := bound v157 sbn
-def c158 := cfg 62159818809 6 0xfffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v158 : valid c158 := by decide +kernel
-theorem h158 : SubLB 62159818809 6 := bound v158 sbn
-def c159 := cfg 1006882620 6 0xfffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v159 : valid c159 := by decide +kernel
-theorem h159 : SubLB 1006882620 6 := bound v159 sbn
-def c160 := cfg 3994575 7 0xfffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v160 : valid c160 := by decide +kernel
-theorem h160 : SubLB 3994575 7 := bound v160 sbn
-def c161 := cfg 6125015 7 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v161 : valid c161 := by decide +kernel
-theorem h161 : SubLB 6125015 7 := bound v161 sbn
-def c162 := cfg 7722845 7 0x7fffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v162 : valid c162 := by decide +kernel
-theorem h162 : SubLB 7722845 7 := bound v162 sbn
-def c163 := cfg 7989150 7 0xffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v163 : valid c163 := by decide +kernel
-theorem h163 : SubLB 7989150 7 := bound v163 sbn
+namespace Supports
+
+structure Claim where
+  mask : Nat
+  stock : List Nat
+  budget : Nat
+  deriving Inhabited
+
+def Valid (c : Claim) : Prop := Bank.SubLB c.stock c.mask c.budget
+
+def compatible (c : Claim) (w : Nat) := inAvailM c.mask (Bank.avM c.stock c.mask) (w &&& c.mask)
+instance (c : Claim) (w : Nat) : Decidable (compatible c w) := by unfold compatible inAvailM; infer_instance
+
+def fits (M T K : Nat) (ws : List Nat) (c : Claim) : Bool := decide (
+  c.mask &&& M = c.mask ∧ T &&& c.mask = tableT &&& c.mask ∧
+  T &&& c.mask ≠ 0 ∧ T &&& c.mask ≠ c.mask ∧
+  (∀ w ∈ ws, compatible c w) ∧ K ≤ c.budget + (ws.toFinset.filter (isFlatOn c.mask · = true)).card)
+
+theorem denied {M T K : Nat} {ws : List Nat} {c : Claim} (ok : fits M T K ws c = true)
+    (valid : Valid c) {zs : List Nat} (len : zs.length ≤ K)
+    (tr : liveTrace (bopM M) (uopM M) T zs ws.toFinset) : False := by
+  have ⟨sm,eq,p0,p1,co,sz⟩ := of_decide_eq_true ok
+  obtain ⟨n,hn,bu⟩ := liveTrace_proj_submat sm p0 p1 zs _ (Bank.avM c.stock c.mask) tr
+    (fun w hw => co _ (List.mem_toFinset.mp hw))
+  rw [eq] at bu
+  exact valid (build_mono bu (by omega))
+
+end Supports
+end PEqualNP.Outside.V_meta_124979__k13_aux
+
+namespace PEqualNP.Outside.V_meta_124979__k13_aux
+theorem semanticRoots {M target ngoal m60 guard binit K : ℕ} {lanes : List (ℕ × ℕ)} {inpw : List W}
+    (hchk : checkNode M target ngoal m60 guard binit K lanes inpw = true)
+    (hL : ∀ p ∈ lanes, SubLB p.1 (p.2 - 1))
+    (hRoots : ∀ l ∈ inpw.sublists.filter (okRoot m60 guard binit K), ∀ zs : List Nat,
+      (l.map W.tt).Nodup → (∀ w ∈ l, WWF M (mkPairs M target (List.range NM)) lanes w) →
+      LaneInv avM lanes K (binit - sumC l) l →
+      livePor (bopM M) (uopM M) target 0 zs (l.map W.tt).toFinset → zs.length ≤ K → False) :
+    SubLB M K := by
+  unfold checkNode at hchk
+  simp only [Bool.and_eq_true, Bool.not_eq_true', Nat.beq_eq, Nat.ble_eq, land_eq, xor_eq,
+    decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true, List.contains_iff_mem] at hchk
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hM_sub, ht_eq⟩, ht0_b⟩, ht1_b⟩, hngoal⟩, hm60⟩, hguard⟩, hbinit⟩, hK11⟩, hL_chk⟩, hnd_inpw⟩, hwf_inpw⟩, hcov_inpw⟩, hsub_inpw⟩ := hchk
+  have ht0 : target ≠ 0 := fun he => by simp [he] at ht0_b
+  have ht1 : target ≠ M := fun he => by simp [he] at ht1_b
+  let pairs := mkPairs M target (List.range NM)
+  have hpairs : ∀ pq ∈ pairs, M.testBit pq.1 = true ∧ target.testBit pq.1 = true ∧
+      M.testBit pq.2 = true ∧ target.testBit pq.2 = false := valid_mkPairs M target (List.range NM)
+  have hL_props : ∀ p ∈ lanes, p.1 &&& M = p.1 ∧ target &&& p.1 ≠ 0 ∧ target &&& p.1 ≠ p.1 ∧
+      1 ≤ p.2 ∧ ¬ build (bopM p.1) (uopM p.1) (target &&& p.1) (p.2 - 1) (avM p.1) := by
+    intro p hp
+    obtain ⟨⟨⟨⟨hp_sub, htp0⟩, htp1⟩, hp1⟩, _⟩ := hL_chk p hp
+    have htp_eq : target &&& p.1 = tableT &&& p.1 := by
+      rw [ht_eq, Nat.and_assoc, Nat.and_comm M p.1, hp_sub]
+    refine ⟨hp_sub, ?_, ?_, hp1, ?_⟩
+    · rw [htp_eq]; intro he; simp [he] at htp0
+    · rw [htp_eq]; intro he; simp [he] at htp1
+    · rw [htp_eq]; exact hL p hp
+  have hL_bnd : ∀ p ∈ lanes, 1 ≤ p.2 ∧ p.2 ≤ 31 := by
+    intro p hp
+    have hc := hL_chk p hp
+    exact ⟨hc.1.2, hc.2⟩
+  intro hb
+  rw [← ht_eq] at hb
+  obtain ⟨zs, hzs_le, S, hS_sub, hpor⟩ := exists_min_por hb
+  let l := inpw.filter (fun w => decide (w.tt ∈ S))
+  have hl_sub : l ∈ inpw.sublists := List.mem_sublists.mpr List.filter_sublist
+  have hl_nd : (l.map W.tt).Nodup := by
+    have hsubl : (l.map W.tt).Sublist (inpw.map W.tt) := List.Sublist.map W.tt List.filter_sublist
+    exact hnd_inpw.sublist hsubl
+  have hwf_l : ∀ w ∈ l, WWF M pairs lanes w := fun w hw =>
+    checkW_WWF (hwf_inpw w (List.mem_filter.mp hw).1)
+  have hl_fs : (l.map W.tt).toFinset = S := by
+    ext x; simp only [l, List.mem_toFinset, List.mem_map, List.mem_filter, decide_eq_true_eq]
+    constructor
+    · rintro ⟨w, ⟨_, hwS⟩, rfl⟩; exact hwS
+    · intro hxS
+      have hx_av := hS_sub hxS
+      simp only [avM, Finset.mem_filter, List.mem_toFinset, List.mem_map] at hx_av
+      rcases hx_av with ⟨⟨u, hu_in, rfl⟩, hx0, hx1⟩
+      rcases hcov_inpw u hu_in with (h0 | h1) | hmem
+      · exact absurd h0 hx0
+      · exact absurd h1 hx1
+      · obtain ⟨w, hw_in, hw_tt⟩ := List.mem_map.mp hmem
+        exact ⟨w, ⟨hw_in, hw_tt.symm ▸ hxS⟩, hw_tt⟩
+  have hpor' : livePor (bopM M) (uopM M) target 0 zs (l.map W.tt).toFinset := hl_fs ▸ hpor
+  have htr' := livePor_to_trace hpor'
+  have hcard_l : l.length ≤ K + 1 := by
+    have := liveTrace_card htr'
+    rw [List.toFinset_card_of_nodup hl_nd, List.length_map] at this; omega
+  have hbi := packedBInit_props K lanes (by omega) hL_bnd
+  have hsc := sumC_props hwf_l (by omega)
+  have hsub_bi := laneVal_sub_packed lanes.length (initB K lanes) (sumC l) hbi.1 hsc.1 (fun idx hidx => by
+    have hmem : lanes.getD idx (0, 0) ∈ lanes := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx]; exact List.getElem_mem hidx
+    have := hL_bnd _ hmem
+    rw [hbi.2 idx hidx, (hsc.2 idx hidx).1]; have := (hsc.2 idx hidx).2; omega)
+  have hinv_l : LaneInv avM lanes K (binit - sumC l) l := by
+    rw [hbinit]
+    refine ⟨hsub_bi.1, fun idx hidx => ?_⟩
+    have hmem : lanes.getD idx (0, 0) ∈ lanes := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx]; exact List.getElem_mem hidx
+    have hlp := hL_props _ hmem
+    have hlb := hL_bnd _ hmem
+    rw [hsub_bi.2 idx hidx, hbi.2 idx hidx, (hsc.2 idx hidx).1]
+    have hsl := (hsc.2 idx hidx).2
+    refine ⟨by omega, 0, avM (lanes.getD idx (0, 0)).1, Finset.Subset.refl _, ?_, by omega⟩
+    intro w hw
+    have hw_inpw : w ∈ inpw := (List.mem_filter.mp hw).1
+    obtain ⟨u, hu_in, hu_eq⟩ := List.mem_map.mp (hsub_inpw w hw_inpw)
+    have hwm : w.tt &&& (lanes.getD idx (0, 0)).1 = u &&& (lanes.getD idx (0, 0)).1 := by
+      rw [← hu_eq, Nat.and_assoc, Nat.and_comm M _, hlp.1]
+    rw [hwm]
+    by_cases h0 : u &&& (lanes.getD idx (0, 0)).1 = 0
+    · exact Or.inl h0
+    · by_cases h1 : u &&& (lanes.getD idx (0, 0)).1 = (lanes.getD idx (0, 0)).1
+      · exact Or.inr (Or.inl h1)
+      · exact Or.inr (Or.inr (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr (List.mem_map.mpr ⟨u, hu_in, rfl⟩), h0, h1⟩))
+  have hgd_l : (binit - sumC l) &&& guard = guard := by
+    rw [hguard]; exact laneInv_guard hL_props hl_nd hwf_l hinv_l htr' hzs_le
+  have hne : l.isEmpty = false := by
+    cases hl : l
+    · exfalso
+      have h1 := ncuts1_of_live hpairs hwf_l htr'
+      rw [hl, ncuts_nil] at h1
+      have hp_pos : 0 < pairs.length := by
+        have hpos : ∃ b < NM, M.testBit b = true ∧ target.testBit b = true := by
+          by_contra hall; push Not at hall
+          apply ht0; apply Nat.eq_of_testBit_eq; intro b
+          rw [Nat.zero_testBit]
+          by_cases hb' : b < NM
+          · by_cases hMb : M.testBit b = true
+            · exact Bool.eq_false_iff.mpr (hall b hb' hMb)
+            · have hm0 : M.testBit b = false := Bool.eq_false_iff.mpr hMb
+              rw [ht_eq, Nat.testBit_land, hm0, Bool.and_false]
+          · have hMb : M.testBit b = false := by
+              have := congrArg (fun n => n.testBit b) hM_sub
+              rw [Nat.testBit_land, testBit_CELL] at this; simp [hb'] at this; exact this
+            rw [ht_eq, Nat.testBit_land, hMb, Bool.and_false]
+        have hneg : ∃ b < NM, M.testBit b = true ∧ target.testBit b = false := by
+          by_contra hall; push Not at hall
+          apply ht1; apply Nat.eq_of_testBit_eq; intro b
+          by_cases hb' : b < NM
+          · by_cases hMb : M.testBit b = true
+            · have htb : target.testBit b = true := by
+                cases h : target.testBit b
+                · exact absurd h (hall b hb' hMb)
+                · rfl
+              rw [htb, hMb]
+            · have hm0 : M.testBit b = false := Bool.eq_false_iff.mpr hMb
+              rw [ht_eq, Nat.testBit_land, hm0, Bool.and_false]
+          · have hMb : M.testBit b = false := by
+              have := congrArg (fun n => n.testBit b) hM_sub
+              rw [Nat.testBit_land, testBit_CELL] at this; simp [hb'] at this; exact this
+            rw [ht_eq, Nat.testBit_land, hMb, Bool.and_false]
+        obtain ⟨p, hp1, hp2, hp3⟩ := hpos
+        obtain ⟨q, hq1, hq2, hq3⟩ := hneg
+        have hmem : (p, q) ∈ pairs := by
+          simp only [pairs, mkPairs, List.mem_flatMap, List.mem_map, List.mem_filter, List.mem_range,
+            Bool.and_eq_true, Bool.not_eq_true']
+          exact ⟨p, ⟨hp1, hp2, hp3⟩, q, ⟨hq1, hq2, hq3⟩, rfl⟩
+        exact List.length_pos_of_mem hmem
+      have hpow : 1 < 2 ^ pairs.length := Nat.one_lt_pow (Nat.ne_of_gt hp_pos) (by decide)
+      omega
+    · rfl
+  have hok : okRoot m60 guard binit K l = true := by
+    unfold okRoot
+    simp only [hne, Bool.not_false, Bool.true_and, Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq, land_eq]
+    refine ⟨⟨⟨hcard_l, hgd_l⟩, ?_⟩, ?_⟩
+    · rw [hm60]
+      cases hlen : Nat.beq l.length (K + 1)
+      · simp only [Bool.not_false]; exact ncuts1_of_live hpairs hwf_l htr'
+      · simp only [Bool.not_true]; exact ncuts0_of_live hpairs hl_nd hwf_l htr' hzs_le (Nat.beq_eq.mp hlen)
+    · split_ifs with h
+      · rw [hm60]; exact disjPair_of_live hpairs hl_nd hwf_l htr' hzs_le h
+      · rfl
+  have hl_root : l ∈ inpw.sublists.filter (okRoot m60 guard binit K) := List.mem_filter.mpr ⟨hl_sub, hok⟩
+  exact hRoots l hl_root zs hl_nd hwf_l hinv_l hpor' hzs_le
+end PEqualNP.Outside.V_meta_124979__k13_aux
+
+namespace PEqualNP.Outside.V_meta_124979__k13_aux
+namespace FrontPlan
+structure Chart where
+  m : Nat
+  mask : Nat
+  guard : Nat
+  init : Nat
+  lanes : List (Nat × Nat)
+
+def tgt (c : Chart) := tableT &&& c.m
+def prs (c : Chart) := mkPairs c.m (tgt c) (List.range NM)
+structure Good (c : Chart) : Prop where
+  nonzero : tgt c ≠ 0
+  nonfull : tgt c ≠ c.m
+  f : c.mask = 2 ^ (prs c).length - 1
+  g : c.guard = guardB c.lanes.length
+  ls : ∀ p ∈ c.lanes, p.1 &&& c.m = p.1 ∧ tgt c &&& p.1 ≠ 0 ∧ tgt c &&& p.1 ≠ p.1 ∧ 1 ≤ p.2 ∧ ¬ build (bopM p.1) (uopM p.1) (tgt c &&& p.1) (p.2 - 1) (avM p.1)
+
+def Alive (c : Chart) (k : Nat) (s : St) : Prop := (s.ws.map W.tt).Nodup ∧ (∀ w ∈ s.ws, WWF c.m (prs c) c.lanes w) ∧ LaneInv avM c.lanes k s.pz s.ws ∧ ∃ zs : List Nat, livePor (bopM c.m) (uopM c.m) (tgt c) s.ls zs (s.ws.map W.tt).toFinset ∧ zs.length ≤ k
+
+def common (m k : Nat) (ws : List Nat) : Bool :=
+  let t := tableT &&& m
+  let f := 2 ^ (mkPairs m t (List.range NM)).length - 1
+  Bank.runNode ws m t (m ^^^ t) f 0 0 k []
+
+def probe (c : Chart) (k m : Nat) (ws : List Nat) :=
+  let leaves := (ws.filter (isFlatOn m)).length
+  Nat.beq (Nat.land m c.m) m && !(Nat.beq (Nat.land (tgt c) m) 0) && !(Nat.beq (Nat.land (tgt c) m) m) && common m (k-leaves) ws
+
+theorem probe_sound {c : Chart} {k m : Nat} {s : St} (h : probe c k m (s.ws.map W.tt) = true) : ¬ Alive c k s := by
+  rintro ⟨nd,_,_,zs,tr,le⟩
+  simp only [probe,Bool.and_eq_true,Bool.not_eq_true',Nat.beq_eq,land_eq] at h
+  obtain ⟨⟨⟨sub,z⟩,u⟩,hc⟩ := h
+  have np : tgt c &&& m ≠ 0 := fun q => by simp [q] at z
+  have nf : tgt c &&& m ≠ m := fun q => by simp [q] at u
+  let ws := s.ws.map W.tt
+  have av : ∀ w ∈ ws.toFinset, inAvailM m (Bank.avM ws m) (w &&& m) := by
+    intro w hw
+    by_cases a : w &&& m = 0
+    · exact Or.inl a
+    by_cases b : w &&& m = m
+    · exact Or.inr (Or.inl b)
+    exact Or.inr (Or.inr (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr (List.mem_map.mpr ⟨w,List.mem_toFinset.mp hw,rfl⟩),a,b⟩))
+  obtain ⟨j,sz,b⟩ := liveTrace_proj_submat sub np nf zs _ _ (livePor_to_trace tr) av
+  have ef : (ws.toFinset.filter (fun w => isFlatOn m w = true)) = (ws.filter (isFlatOn m)).toFinset := by ext; simp
+  rw [ef,List.toFinset_card_of_nodup (nd.filter _)] at sz
+  have te : tgt c &&& m = tableT &&& m := by simp [tgt,Nat.and_assoc,Nat.and_comm c.m m,sub]
+  rw [te] at b
+  exact Bank.prove_node sbn hc (build_mono b (by omega))
+
+inductive Plan where
+  | endp
+  | cut (m : Nat)
+  | known (p : Supports.Claim) (proof : Supports.Valid p)
+  | split (ls : List Plan)
+
+def fact (m k : Nat) (ws : List Nat) (h : common m k ws = true := by decide +kernel) : Plan :=
+  .known ⟨m,ws,k⟩ (Bank.prove_node sbn h)
+
+def both {α β : Type} (f : α → β → Bool) : List α → List β → Bool
+  | [], [] => true
+  | x::xs, y::ys => f x y && both f xs ys
+  | _, _ => false
+
+theorem both_ok {α β : Type} {f : α → β → Bool} {xs : List α} {ys : List β} (h : both f xs ys = true) : ∀ y ∈ ys, ∃ x ∈ xs, f x y = true := by
+  induction xs generalizing ys with
+  | nil => cases ys <;> simp_all [both]
+  | cons a xs ih =>
+    cases ys with
+    | nil => simp
+    | cons b ys =>
+      obtain ⟨ab,tail⟩ := Bool.and_eq_true_iff.mp h
+      intro y hy
+      rcases List.mem_cons.mp hy with rfl | mem
+      · exact ⟨a,by simp,ab⟩
+      · obtain ⟨x,hx,v⟩ := ih tail y mem; exact ⟨x,List.mem_cons_of_mem _ hx,v⟩
+
+def leaf (c : Chart) (k : Nat) (s : St) := !noptF c.m (tgt c) (c.m ^^^ tgt c) c.mask c.guard k s.ls s.pz s.ws
+def eval (c : Chart) : Nat → Plan → St → Bool
+  | k, .endp, s => leaf c k s
+  | k, .cut m, s => probe c k m (s.ws.map W.tt)
+  | k, .known p _, s => Supports.fits c.m (tgt c) k (s.ws.map W.tt) p
+  | n+3, .split xs, s => !isGoalW (tgt c) s.ws && both (eval c (n+2)) xs (kidsL c.m c.mask c.guard (n+2) s)
+  | _, .split _, _ => false
+
+theorem sound {c : Chart} (g : Good c) : ∀ (k : Nat) (x : Plan) (s : St), eval c k x s = true → ¬ Alive c k s := by
+  have hp : ∀ pq ∈ prs c, c.m.testBit pq.1 = true ∧ (tgt c).testBit pq.1 = true ∧ c.m.testBit pq.2 = true ∧ (tgt c).testBit pq.2 = false := valid_mkPairs c.m (tgt c) (List.range NM)
+  intro k; induction k using Nat.strong_induction_on with
+  | ind k ih =>
+    intro x s h al
+    obtain ⟨nd,wf,inv,zs,tr,le⟩ := al
+    cases x with
+    | endp =>
+      simp only [eval,leaf] at h
+      rw [g.f,g.g,noptF_complete g.nonzero g.nonfull hp g.ls k s.ls s.pz zs s.ws nd wf inv tr le] at h
+      contradiction
+    | cut m =>
+      simp only [eval] at h
+      exact probe_sound (s:=s) h ⟨nd,wf,inv,zs,tr,le⟩
+    | known p hP =>
+      simp only [eval] at h
+      exact Supports.denied h hP le (livePor_to_trace tr)
+    | split xs =>
+      cases k with
+      | zero => contradiction
+      | succ k => cases k with
+        | zero => contradiction
+        | succ k => cases k with
+          | zero => contradiction
+          | succ n =>
+            obtain ⟨ng,ok⟩ := Bool.and_eq_true_iff.mp h
+            have notg : s.ws.map W.tt ≠ [tgt c] := by
+              intro one; simp [isGoalW_eq,one] at ng
+            obtain ⟨child,hch,zs',le',nd',wf',inv',tr'⟩ := step_kidsL hp g.ls nd wf inv tr le notg
+            rw [←g.g,←g.f] at hch
+            obtain ⟨p,_,cert⟩ := both_ok ok child hch
+            exact ih (n+2) (by omega) p child cert ⟨nd',wf',inv',zs',tr',le'⟩
+
+def initial (c : Chart) (k : Nat) := ((mkInpw c.m (tgt c) c.lanes).sublists.filter (okRoot c.mask c.guard c.init k)).map fun l => (⟨0,c.init - sumC l,l⟩ : St)
+
+theorem closeNode {c : Chart} {k : Nat} (prev : ∀ p ∈ c.lanes, SubLB p.1 (p.2-1))
+    (hc : checkNode c.m (tgt c) (c.m ^^^ tgt c) c.mask c.guard c.init k c.lanes (mkInpw c.m (tgt c) c.lanes) = true)
+    (ds : ∀ s ∈ initial c k, ¬ Alive c k s) : SubLB c.m k := by
+  apply semanticRoots hc prev
+  intro l mem zs nd wf inv tr le
+  exact ds ⟨0,c.init - sumC l,l⟩ (List.mem_map.mpr ⟨l,mem,rfl⟩) ⟨nd,wf,inv,zs,tr,le⟩
+
+theorem good {c : Chart} (prev : ∀ p ∈ c.lanes, SubLB p.1 (p.2-1))
+    (a : decide (tgt c ≠ 0 ∧ tgt c ≠ c.m ∧ c.mask = 2 ^ (prs c).length - 1 ∧ c.guard = guardB c.lanes.length ∧ ∀ p ∈ c.lanes, p.1 &&& c.m = p.1 ∧ tgt c &&& p.1 ≠ 0 ∧ tgt c &&& p.1 ≠ p.1 ∧ 1 ≤ p.2) = true) : Good c := by
+  obtain ⟨z,u,m,g,ps⟩ := of_decide_eq_true a
+  refine ⟨z,u,m,g,?_⟩
+  intro p hp
+  obtain ⟨sub,zn,un,le⟩ := ps p hp
+  have eq : tgt c &&& p.1 = tableT &&& p.1 := by simp [tgt,Nat.and_assoc,Nat.and_comm c.m p.1,sub]
+  exact ⟨sub,zn,un,le,eq ▸ prev _ hp⟩
+end FrontPlan
+end PEqualNP.Outside.V_meta_124979__k13_aux
+
+namespace PEqualNP.Outside.V_meta_124979__k13_aux.FrontPlan
+abbrev Safe (c : Chart) (k : Nat) (s : St) := Good c → ¬ Alive c k s
+abbrev SafeList (c : Chart) (k : Nat) (l : List St) := ∀ s ∈ l, Safe c k s
+
+theorem chain {c : Chart} {k : Nat} {l : List St} {i : Nat} (n : Nat)
+    (a : SafeList c k ((l.drop i).take n)) (b : SafeList c k (l.drop (i+n))) : SafeList c k (l.drop i) := by
+  intro s hs; rw [← List.take_append_drop n (l.drop i),List.mem_append] at hs
+  rcases hs with h | h
+  · exact a s h
+  · exact b s (by simpa [List.drop_drop] using h)
+
+theorem group {c : Chart} {k : Nat} {l : List St} {i : Nat} (xs : List Plan) (b : SafeList c k (l.drop (i+xs.length)))
+    (ok : both (eval c k) xs ((l.drop i).take xs.length) = true := by decide +kernel) : SafeList c k (l.drop i) := by
+  apply chain xs.length _ b
+  intro s hs g
+  obtain ⟨p,_,h⟩ := both_ok ok s hs
+  exact sound g k p s h
+
+theorem one {c : Chart} {k : Nat} {l : List St} {i : Nat} {s : St} (h : Safe c k s) (b : SafeList c k (l.drop (i+1)))
+    (eq : ((l.drop i).take 1).map Reduced.ss = [Reduced.ss s] := by decide +kernel) : SafeList c k (l.drop i) := by
+  apply chain 1 _ b
+  have eql : (l.drop i).take 1 = [s] := List.map_injective_iff.mpr Reduced.stInj eq
+  simpa [SafeList,eql] using h
+
+theorem done {c : Chart} {k : Nat} {l : List St} {i : Nat}
+    (e : (l.drop i).isEmpty = true := by decide +kernel) : SafeList c k (l.drop i) := by
+  simpa [SafeList,List.isEmpty_iff.mp e]
+
+def childList (c : Chart) (n : Nat) (s : St) := kidsL c.m c.mask c.guard n s
+
+theorem childSafe {c : Chart} {n : Nat} {s : St} (a : SafeList c (n+2) (childList c (n+2) s))
+    (ng : isGoalW (tgt c) s.ws = false := by decide +kernel) : Safe c (n+3) s := by
+  rintro g ⟨nd,wf,inv,zs,tr,le⟩
+  have hp : ∀ pq ∈ prs c, c.m.testBit pq.1 = true ∧ (tgt c).testBit pq.1 = true ∧ c.m.testBit pq.2 = true ∧ (tgt c).testBit pq.2 = false := valid_mkPairs c.m (tgt c) (List.range NM)
+  have notg : s.ws.map W.tt ≠ [tgt c] := by intro one; simp [isGoalW_eq,one] at ng
+  obtain ⟨child,hch,zz,cz,nd',wf',inv',tr'⟩ := step_kidsL hp g.ls nd wf inv tr le notg
+  rw [←g.g,←g.f] at hch
+  exact a child hch g ⟨nd',wf',inv',zz,tr',cz⟩
+
+theorem rootsBound {c : Chart} {k : Nat} {rr : List St}
+    (a : SafeList c k rr) (prev : ∀ p ∈ c.lanes, SubLB p.1 (p.2-1))
+    (eq : (initial c k).map Reduced.ss = rr.map Reduced.ss := by decide +kernel)
+    (hc : checkNode c.m (tgt c) (c.m ^^^ tgt c) c.mask c.guard c.init k c.lanes (mkInpw c.m (tgt c) c.lanes) = true := by decide +kernel)
+    (gg : decide (tgt c ≠ 0 ∧ tgt c ≠ c.m ∧ c.mask = 2 ^ (prs c).length - 1 ∧ c.guard = guardB c.lanes.length ∧ ∀ p ∈ c.lanes, p.1 &&& c.m = p.1 ∧ tgt c &&& p.1 ≠ 0 ∧ tgt c &&& p.1 ≠ p.1 ∧ 1 ≤ p.2) = true := by decide +kernel) : SubLB c.m k := by
+  apply closeNode prev hc
+  intro s hs
+  rw [List.map_injective_iff.mpr Reduced.stInj eq] at hs
+  exact a s hs (good prev gg)
+end PEqualNP.Outside.V_meta_124979__k13_aux.FrontPlan
+
+namespace PEqualNP.Outside.V_meta_124979__k13_aux.FrontMap
+
+def route (n : Nat) : List (Nat × Nat) := (List.range 36).map fun i => ((n >>> (6*i)) % 64,0)
+def pull (m n x : Nat) := loOf (route n) x &&& m
+lemma sub (m n x : Nat) : pull m n x &&& m = pull m n x := by simp [pull]
+lemma andMap (m n a b : Nat) : pull m n (a &&& b) = pull m n a &&& pull m n b := by unfold pull; rw [loOf_and]; apply restrict_and
+lemma orMap (m n a b : Nat) : pull m n (a ||| b) = pull m n a ||| pull m n b := by unfold pull; rw [loOf_or]; apply restrict_or
+lemma xorMap (m n a b : Nat) : pull m n (a ^^^ b) = pull m n a ^^^ pull m n b := by
+  apply Nat.eq_of_testBit_eq; intro i
+  simp only [pull,Nat.testBit_land,Nat.testBit_xor,testBit_loOf]
+  split_ifs <;> cases m.testBit i <;> simp [Nat.testBit_xor]
+
+theorem carry {m M n t k : Nat} {bank av : Finset Nat} (hm : pull m n M = m)
+    (t0 : pull m n t ≠ 0) (t1 : pull m n t ≠ m) (run : build (bopM M) (uopM M) t k bank)
+    (ini : ∀ w ∈ bank, inAvailM m av (pull m n w)) : build (bopM m) (uopM m) (pull m n t) k av := by
+  induction k generalizing bank av with
+  | zero => rcases ini t run with z | u | mem; exact (t0 z).elim; exact (t1 u).elim; exact mem
+  | succ k ih =>
+    rcases run with run | ⟨a,ha,b,hb,_,z,hz,run⟩ | ⟨a,ha,z,hz,run⟩
+    · exact Or.inl (ih run ini)
+    · let f := pull m n
+      have next : inAvailM m av (f z) ∨ ∃ a' ∈ av, ∃ b' ∈ av, a' ≠ b' ∧ f z ∈ bopM m a' b' := by
+        by_cases z0 : f z = 0
+        · exact Or.inl (Or.inl z0)
+        by_cases z1 : f z = m
+        · exact Or.inl (Or.inr (Or.inl z1))
+        have image : f z ∈ bopM m (f a) (f b) := by
+          apply Finset.mem_filter.mpr; refine ⟨?_,z0,z1⟩
+          rcases Finset.mem_insert.mp (Finset.mem_filter.mp hz).1 with rfl | h
+          · exact Finset.mem_insert.mpr (Or.inl (andMap m n a b))
+          · obtain rfl := Finset.mem_singleton.mp h; simp [f,orMap]
+        have aug := restrict_step_bop (M:=m) (M':=m) (a:=pull m n a) (b:=pull m n b) (z:=pull m n z) av (by simpa only [sub] using ini a ha) (by simpa only [sub] using ini b hb) image
+        simpa only [f,sub] using aug
+      rcases next with got | ⟨a',ha',b',hb',ne,op⟩
+      · apply Or.inl (ih run ?_); intro w hw; rcases Finset.mem_insert.mp hw with rfl | h; exact got; exact ini w h
+      · refine Or.inr (Or.inl ⟨a',ha',b',hb',ne,f z,op,ih run ?_⟩)
+        intro w hw; rcases Finset.mem_insert.mp hw with rfl | h
+        · exact Or.inr (Or.inr (Finset.mem_insert_self _ _))
+        · rcases ini w h with z | m | mem; exact Or.inl z; exact Or.inr (Or.inl m); exact Or.inr (Or.inr (Finset.mem_insert_of_mem mem))
+    · let f := pull m n
+      obtain rfl := Finset.mem_singleton.mp (Finset.mem_filter.mp hz).1
+      have eq : f (M ^^^ a) = m ^^^ f a := by rw [show f (M ^^^ a) = _ from xorMap m n M a,hm]
+      have next : inAvailM m av (f (M ^^^ a)) ∨ ∃ a' ∈ av, f (M ^^^ a) ∈ uopM m a' := by
+        rw [eq]; rcases ini a ha with z | u | mem
+        · exact Or.inl (Or.inr (Or.inl (by simp [f,z])))
+        · exact Or.inl (Or.inl (by simp [f,u]))
+        · by_cases z : m ^^^ f a = 0
+          · exact Or.inl (Or.inl z)
+          by_cases u : m ^^^ f a = m
+          · exact Or.inl (Or.inr (Or.inl u))
+          exact Or.inr ⟨f a,mem,Finset.mem_filter.mpr ⟨Finset.mem_singleton_self _,z,u⟩⟩
+      rcases next with got | ⟨a',ha',op⟩
+      · apply Or.inl (ih run ?_); intro w hw; rcases Finset.mem_insert.mp hw with rfl | h; exact got; exact ini w h
+      · refine Or.inr (Or.inr ⟨a',ha',f (M ^^^ a),op,ih run ?_⟩)
+        intro w hw; rcases Finset.mem_insert.mp hw with rfl | h
+        · exact Or.inr (Or.inr (Finset.mem_insert_self _ _))
+        · rcases ini w h with z | m | mem; exact Or.inl z; exact Or.inr (Or.inl m); exact Or.inr (Or.inr (Finset.mem_insert_of_mem mem))
+
+def relates (m M n : Nat) (ws xs : List Nat) : Bool :=
+  let t := tableT &&& m
+  Nat.beq (pull m n M) m && Nat.beq (pull m n (tableT &&& M)) t && !Nat.beq t 0 && !Nat.beq t m &&
+    ws.all fun w => let u := pull m n (w &&& M); Nat.beq u 0 || Nat.beq u m || ((xs.map (· &&& m)).contains u)
+
+theorem transport {m M n k : Nat} {ws xs : List Nat} (h : relates m M n ws xs = true) : Bank.SubLB xs m k → Bank.SubLB ws M k := by
+  intro v b
+  simp only [relates,Bool.and_eq_true,Nat.beq_eq,Bool.not_eq_true',List.all_eq_true,Bool.or_eq_true,List.contains_iff_mem] at h
+  obtain ⟨⟨⟨⟨hm,ht⟩,nz⟩,nf⟩,ok⟩ := h
+  have z : tableT &&& m ≠ 0 := by intro e; simp [e] at nz
+  have u : tableT &&& m ≠ m := by intro e; simp [e] at nf
+  apply v; rw [←ht]
+  apply carry hm (ht ▸ z) (ht ▸ u) b
+  intro w hw; obtain ⟨mem,_⟩ := Finset.mem_filter.mp hw
+  obtain ⟨a,ha,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp mem)
+  rcases ok _ ha with (zz | uu) | vv
+  · exact Or.inl zz
+  · exact Or.inr (Or.inl uu)
+  · by_cases zz : pull m n (a &&& M) = 0
+    · exact Or.inl zz
+    by_cases uu : pull m n (a &&& M) = m
+    · exact Or.inr (Or.inl uu)
+    exact Or.inr (Or.inr (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr vv,zz,uu⟩))
+
+theorem move {m M k : Nat} (n : Nat) (b : SubLB m k) (h : relates m M n INP_ALL INP_ALL = true := by decide +kernel) : SubLB M k := transport h b
+
+theorem atom (m k : Nat) (xs : List Nat) (h : FrontPlan.common m k xs = true := by decide +kernel) : Bank.SubLB xs m k := Bank.prove_node sbn h
+def home {m k : Nat} {xs : List Nat} (v : Bank.SubLB xs m k) : FrontPlan.Plan := .known ⟨m,xs,k⟩ v
+def reuse {m k : Nat} {xs : List Nat} (M n : Nat) (ws : List Nat) (v : Bank.SubLB xs m k)
+    (h : relates m M n ws xs = true := by decide +kernel) : FrontPlan.Plan := .known ⟨M,ws,k⟩ (transport h v)
+end PEqualNP.Outside.V_meta_124979__k13_aux.FrontMap
+
+namespace PEqualNP.Outside.V_meta_124979__k13_aux
+open Reduced FrontPlan
+abbrev Z := Plan.endp
+abbrev Br := Plan.split
+theorem fM0 : Bank.SubLB [217088,67125248,268500992] 889409536 4 := FrontMap.atom 889409536 4 [217088,67125248,268500992]
+theorem fM1 : Bank.SubLB [2496,1048832,1573248] 10226112 5 := FrontMap.atom 10226112 5 [2496,1048832,1573248]
+theorem fM2 : Bank.SubLB [12,49152,524288,1064964] 12369932 5 := FrontMap.atom 12369932 5 [12,49152,524288,1064964]
+theorem fM3 : Bank.SubLB [184320,8589967368,44023414784,44023582760] 44023599148 6 := FrontMap.atom 44023599148 6 [184320,8589967368,44023414784,44023582760]
+theorem fM4 : Bank.SubLB [16640,180224,8589967872,42949672960] 42949856000 6 := FrontMap.atom 42949856000 6 [16640,180224,8589967872,42949672960]
+theorem fM5 : Bank.SubLB [21,67194884,268501008,352321536] 352407573 5 := FrontMap.atom 352407573 5 [21,67194884,268501008,352321536]
+theorem fM6 : Bank.SubLB [184320,8724185088,14025768960,14160019456] 14697025536 5 := FrontMap.atom 14697025536 5 [184320,8724185088,14025768960,14160019456]
+theorem fM7 : Bank.SubLB [44,16388,8589967368,42949672960] 42949853228 6 := FrontMap.atom 42949853228 6 [44,16388,8589967368,42949672960]
+theorem fM8 : Bank.SubLB [143360,532608,1048832,10223616] 10369472 5 := FrontMap.atom 10369472 5 [143360,532608,1048832,10223616]
+theorem fM9 : Bank.SubLB [176128,2147491840,37581107200] 46171077184 5 := FrontMap.atom 46171077184 5 [176128,2147491840,37581107200]
+theorem fM10 : Bank.SubLB [55,1048580,4194320,4718610] 5767223 5 := FrontMap.atom 5767223 5 [55,1048580,4194320,4718610]
+theorem fM11 : Bank.SubLB [384,532608,1106176,2129920] 3727744 5 := FrontMap.atom 3727744 5 [384,532608,1106176,2129920]
+theorem fM12 : Bank.SubLB [233472,134250504,134250553,956366864] 956534841 5 := FrontMap.atom 956534841 5 [233472,134250504,134250553,956366864]
+theorem fM13 : Bank.SubLB [39,256,8322,16644,159744] 162279 5 := FrontMap.atom 162279 5 [39,256,8322,16644,159744]
+theorem fM14 : Bank.SubLB [8192,65536,258048,4295225344,8589967360] 12885159936 5 := FrontMap.atom 12885159936 5 [8192,65536,258048,4295225344,8589967360]
+theorem fM15 : Bank.SubLB [67125248,8724185088,46204461056,46204645376] 46959620096 6 := FrontMap.atom 46959620096 6 [67125248,8724185088,46204461056,46204645376]
+theorem fM16 : Bank.SubLB [33554434,268435472,855638016] 855638067 3 := FrontMap.atom 855638067 3 [33554434,268435472,855638016]
+theorem fM17 : Bank.SubLB [1408,90112,532610,1065222,5767168] 5858694 6 := FrontMap.atom 5858694 6 [1408,90112,532610,1065222,5767168]
+theorem fM18 : Bank.SubLB [217088,67125252,268501008,889409536] 889409589 6 := FrontMap.atom 889409589 6 [217088,67125252,268501008,889409536]
+theorem fM19 : Bank.SubLB [249856,8589967368,61203349520,61203365908] 61203533885 6 := FrontMap.atom 61203533885 6 [249856,8589967368,61203349520,61203365908]
+theorem fM20 : Bank.SubLB [180224,4294983724,8589967368,34359869472,47244640256] 47244820524 5 := FrontMap.atom 47244820524 5 [180224,4294983724,8589967368,34359869472,47244640256]
+theorem fM21 : Bank.SubLB [43,176128,2147491970,8589968072] 46171075307 6 := FrontMap.atom 46171075307 6 [43,176128,2147491970,8589968072]
+theorem fM22 : Bank.SubLB [1280,32776,66576,114688] 115996 6 := FrontMap.atom 115996 6 [1280,32776,66576,114688]
+theorem fM23 : Bank.SubLB [167936,8589969984] 44023585344 3 := FrontMap.atom 44023585344 3 [167936,8589969984]
+theorem fM24 : Bank.SubLB [184320,4362092544,13639925760] 49073541120 5 := FrontMap.atom 49073541120 5 [184320,4362092544,13639925760]
+theorem fM25 : Bank.SubLB [28,16384,114688,134250504,268501008] 469876764 5 := FrontMap.atom 469876764 5 [28,16384,114688,134250504,268501008]
+theorem fM26 : Bank.SubLB [130,260,1040,32768,36812] 36863 5 := FrontMap.atom 36863 5 [130,260,1040,32768,36812]
+theorem fM27 : Bank.SubLB [53,268501008,822083633,889192448] 889409589 5 := FrontMap.atom 889409589 5 [53,268501008,822083633,889192448]
+theorem fM28 : Bank.SubLB [118784,8589967872,65498267904,65498334464] 65498373888 6 := FrontMap.atom 65498373888 6 [118784,8589967872,65498267904,65498334464]
+theorem fM29 : Bank.SubLB [532608,1065216,10223616,10226112] 10381760 6 := FrontMap.atom 10381760 6 [532608,1065216,10223616,10226112]
+theorem fM30 : Bank.SubLB [233472,268501008,8724185145,9546268729] 44979949625 6 := FrontMap.atom 44979949625 6 [233472,268501008,8724185145,9546268729]
+theorem fM31 : Bank.SubLB [184320,4362092544,8724185088,13086277632,48318382080] 49056763904 6 := FrontMap.atom 49056763904 6 [184320,4362092544,8724185088,13086277632,48318382080]
+theorem fM32 : Bank.SubLB [118784,4294983684,8589967368,65498333204] 65498370109 6 := FrontMap.atom 65498370109 6 [118784,4294983684,8589967368,65498333204]
+theorem fM33 : Bank.SubLB [53,4259856,12845105] 14110773 5 := FrontMap.atom 14110773 5 [53,4259856,12845105]
+theorem fM34 : Bank.SubLB [10,130,896,33288] 50058 6 := FrontMap.atom 50058 6 [10,130,896,33288]
+theorem fM35 : Bank.SubLB [43,176128,2147491970,8589967880,46170898432] 46171077291 7 := FrontMap.atom 46171077291 7 [43,176128,2147491970,8589967880,46170898432]
+theorem fM36 : Bank.SubLB [10,896,8322,33288,57344] 58250 6 := FrontMap.atom 58250 6 [10,896,8322,33288,57344]
+theorem fM37 : Bank.SubLB [45,184320,11812868,11845644] 11980845 5 := FrontMap.atom 11980845 5 [45,184320,11812868,11845644]
+theorem fM38 : Bank.SubLB [233472,9546268680,9546268729,17448370192] 62159818809 6 := FrontMap.atom 62159818809 6 [233472,9546268680,9546268729,17448370192]
+theorem fM39 : Bank.SubLB [39,2496,16644,159744,2147491970] 37581126119 6 := FrontMap.atom 37581126119 6 [39,2496,16644,159744,2147491970]
+theorem fM40 : Bank.SubLB [176128,8592067264,46173563584] 46182349504 3 := FrontMap.atom 46182349504 3 [176128,8592067264,46173563584]
+theorem fM41 : Bank.SubLB [60,16644,36616,66576,118784] 122684 6 := FrontMap.atom 122684 6 [60,16644,36616,66576,118784]
+theorem fM42 : Bank.SubLB [184320,4295151620,4295151661,8589967368] 48318566445 5 := FrontMap.atom 48318566445 5 [184320,4295151620,4295151661,8589967368]
+theorem fM43 : Bank.SubLB [16640,36672,83200,249856] 253760 5 := FrontMap.atom 253760 5 [16640,36672,83200,249856]
+theorem fM44 : Bank.SubLB [3008,16644,24966,33288,192512] 195567 7 := FrontMap.atom 195567 7 [3008,16644,24966,33288,192512]
+theorem fM45 : Bank.SubLB [28,16644,33288,67344,114688] 116508 5 := FrontMap.atom 116508 5 [28,16644,33288,67344,114688]
+theorem fM46 : Bank.SubLB [217088,1064964,4259856,14110720] 14110773 5 := FrontMap.atom 14110773 5 [217088,1064964,4259856,14110720]
+theorem fM47 : Bank.SubLB [32768,524416,1048832,12354048] 12356544 5 := FrontMap.atom 12356544 5 [32768,524416,1048832,12354048]
+theorem fM48 : Bank.SubLB [8724185088,17448370176,65565376512,66504884224] 66505134080 6 := FrontMap.atom 66505134080 6 [8724185088,17448370176,65565376512,66504884224]
+theorem fM49 : Bank.SubLB [56,233472,8604909576,8605110280,17184129040] 61218459704 6 := FrontMap.atom 61218459704 6 [56,233472,8604909576,8605110280,17184129040]
+theorem fM50 : Bank.SubLB [233472,8592064512,17194876928,61203283968] 61218459648 5 := FrontMap.atom 61218459648 5 [233472,8592064512,17194876928,61203283968]
+theorem fM51 : Bank.SubLB [16388,16429,184320,8589967368,9663676416] 9663860781 6 := FrontMap.atom 9663860781 6 [16388,16429,184320,8589967368,9663676416]
+theorem fM52 : Bank.SubLB [2496,12288,654311424,2181046400,4362088704] 42530257344 6 := FrontMap.atom 42530257344 6 [2496,12288,654311424,2181046400,4362088704]
+theorem fM53 : Bank.SubLB [1408,90112,1065220,4260886,5767168] 5858710 6 := FrontMap.atom 5858710 6 [1408,90112,1065220,4260886,5767168]
+theorem fM54 : Bank.SubLB [38,159744,2147491970,4294983940,4294986180] 41876093414 6 := FrontMap.atom 41876093414 6 [38,159744,2147491970,4294983940,4294986180]
+theorem fM55 : Bank.SubLB [184320,4294983684,4294983725,8589967368] 48318566445 6 := FrontMap.atom 48318566445 6 [184320,4294983684,4294983725,8589967368]
+theorem fM56 : Bank.SubLB [167936,4362076416,8724185600,48318550016] 49073527616 6 := FrontMap.atom 49073527616 6 [167936,4362076416,8724185600,48318550016]
+theorem fM57 : Bank.SubLB [60,249856,67125252,402751512,1023442952] 1023660092 6 := FrontMap.atom 1023660092 6 [60,249856,67125252,402751512,1023442952]
+theorem fM58 : Bank.SubLB [384,5767168,4296016128,6444024192] 23628087680 5 := FrontMap.atom 23628087680 5 [384,5767168,4296016128,6444024192]
+theorem fM59 : Bank.SubLB [4,10,12,16] 63 4 := FrontMap.atom 63 4 [4,10,12,16]
+theorem fM60 : Bank.SubLB [128,8589967360,17179934720,63350775936] 63351009408 5 := FrontMap.atom 63351009408 5 [128,8589967360,17179934720,63350775936]
+theorem fM61 : Bank.SubLB [53,1265668,4259856] 14110773 4 := FrontMap.atom 14110773 4 [53,1265668,4259856]
+theorem fM62 : Bank.SubLB [55,524418,1048836,14418960] 14421495 7 := FrontMap.atom 14421495 7 [55,524418,1048836,14418960]
+theorem fM63 : Bank.SubLB [192512,33562752,67125504,134251008,788545792] 788724672 7 := FrontMap.atom 788724672 7 [192512,33562752,67125504,134251008,788545792]
+theorem fM64 : Bank.SubLB [49152,67125248] 201375744 3 := FrontMap.atom 201375744 3 [49152,67125248]
+theorem fM65 : Bank.SubLB [151589,184320,4294983684,8589967368] 48318566445 5 := FrontMap.atom 48318566445 5 [151589,184320,4294983684,8589967368]
+theorem fM66 : Bank.SubLB [10223616,10226112,2148008064,4296016128] 41886157248 5 := FrontMap.atom 41886157248 5 [10223616,10226112,2148008064,4296016128]
+theorem fM67 : Bank.SubLB [16388,32776,32792,184320] 184381 5 := FrontMap.atom 184381 5 [16388,32776,32792,184320]
+theorem fM68 : Bank.SubLB [130,260,32768,36808,36824] 36863 5 := FrontMap.atom 36863 5 [130,260,32768,36808,36824]
+theorem fM69 : Bank.SubLB [1408,614528,1065216,5767168] 5858688 5 := FrontMap.atom 5858688 5 [1408,614528,1065216,5767168]
+theorem fM70 : Bank.SubLB [245760,67125252,134250557,268501008,1023442952] 1023655997 6 := FrontMap.atom 1023655997 6 [245760,67125252,134250557,268501008,1023442952]
+theorem fM71 : Bank.SubLB [8194,16388,32776,192512,192520] 192559 5 := FrontMap.atom 192559 5 [8194,16388,32776,192512,192520]
+theorem fM72 : Bank.SubLB [47,1048836,2100168,2624458] 3935215 5 := FrontMap.atom 3935215 5 [47,1048836,2100168,2624458]
+theorem fM73 : Bank.SubLB [47,35528,43722,192516] 195311 5 := FrontMap.atom 195311 5 [47,35528,43722,192516]
+theorem fM74 : Bank.SubLB [43,167936,2147483650,8589934592,8589967368] 46171066411 5 := FrontMap.atom 46171066411 5 [43,167936,2147483650,8589934592,8589967368]
+theorem fM75 : Bank.SubLB [184320,1048576,1064964,11829256] 11980845 5 := FrontMap.atom 11980845 5 [184320,1048576,1064964,11829256]
+theorem fM76 : Bank.SubLB [114688,4294983936,4294985472,8589967872] 30064887552 5 := FrontMap.atom 30064887552 5 [114688,4294983936,4294985472,8589967872]
+theorem fM77 : Bank.SubLB [4,2496,8322,160004] 162279 5 := FrontMap.atom 162279 5 [4,2496,8322,160004]
+theorem fM78 : Bank.SubLB [4294983936,8589970240,48318382080,48318384960] 48318569280 5 := FrontMap.atom 48318569280 5 [4294983936,8589970240,48318382080,48318384960]
+theorem fM79 : Bank.SubLB [60,249856,67125252,1023442952,1023508504] 1023660092 6 := FrontMap.atom 1023660092 6 [60,249856,67125252,1023442952,1023508504]
+theorem fM80 : Bank.SubLB [47,8322,35528,192516,195276] 195311 5 := FrontMap.atom 195311 5 [47,8322,35528,192516,195276]
+theorem fM81 : Bank.SubLB [8320,16640,52160,192512] 195520 5 := FrontMap.atom 195520 5 [8320,16640,52160,192512]
+theorem fM82 : Bank.SubLB [184320,1064964,11829256] 11980845 5 := FrontMap.atom 11980845 5 [184320,1064964,11829256]
+theorem fM83 : Bank.SubLB [176128,2181046272,37581107200,46170898432] 46892494848 5 := FrontMap.atom 46892494848 5 [176128,2181046272,37581107200,46170898432]
+theorem fM84 : Bank.SubLB [57,233472,8604909625,17184129040] 61218459705 6 := FrontMap.atom 61218459705 6 [57,233472,8604909625,17184129040]
+theorem fM85 : Bank.SubLB [13,184320,8589967368,12884951052] 13958828045 6 := FrontMap.atom 13958828045 6 [13,184320,8589967368,12884951052]
+theorem fM86 : Bank.SubLB [896,8334,16644,33288,57344] 58254 5 := FrontMap.atom 58254 5 [896,8334,16644,33288,57344]
+theorem fM87 : Bank.SubLB [8194,159783,192512,1064964] 11989039 6 := FrontMap.atom 11989039 6 [8194,159783,192512,1064964]
+theorem fM88 : Bank.SubLB [122880,2155356160,4296032256,8592064512,17184129024] 32220241920 6 := FrontMap.atom 32220241920 6 [122880,2155356160,4296032256,8592064512,17184129024]
+theorem fM89 : Bank.SubLB [14,8322,33288,57344] 58254 6 := FrontMap.atom 58254 6 [14,8322,33288,57344]
+theorem fM90 : Bank.SubLB [1792,114688,4296032512,8595210752] 30070130432 6 := FrontMap.atom 30070130432 6 [1792,114688,4296032512,8595210752]
+theorem fM91 : Bank.SubLB [3008,192512,8589967872,50465882368,50465890688] 50466061248 6 := FrontMap.atom 50466061248 6 [3008,192512,8589967872,50465882368,50465890688]
+theorem fM92 : Bank.SubLB [43,2147491842,8589967368,11811160107] 11811336235 6 := FrontMap.atom 11811336235 6 [43,2147491842,8589967368,11811160107]
+theorem fM93 : Bank.SubLB [249856,4294983684,8589967405,21474918404] 65498501165 6 := FrontMap.atom 65498501165 6 [249856,4294983684,8589967405,21474918404]
+theorem fM94 : Bank.SubLB [896,57344,3670016,8592065024,10738483456] 10741146496 6 := FrontMap.atom 10741146496 6 [896,57344,3670016,8592065024,10738483456]
+theorem fM95 : Bank.SubLB [39,2496,8322,16644,160004] 162279 5 := FrontMap.atom 162279 5 [39,2496,8322,16644,160004]
+theorem fM96 : Bank.SubLB [55,225280,33562626,67334148,268501008,385875968] 386101303 6 := FrontMap.atom 386101303 6 [55,225280,33562626,67334148,268501008,385875968]
+theorem fM97 : Bank.SubLB [57,233472,8589967880,17179938384,61203283968] 61203521145 7 := FrontMap.atom 61203521145 7 [57,233472,8589967880,17179938384,61203283968]
+theorem fM98 : Bank.SubLB [61,184320,4295151620,8589967368,25769836568] 65498435645 6 := FrontMap.atom 65498435645 6 [61,184320,4295151620,8589967368,25769836568]
+theorem fM99 : Bank.SubLB [53,217088,4259856,13045809] 14110773 5 := FrontMap.atom 14110773 5 [53,217088,4259856,13045809]
+theorem fM100 : Bank.SubLB [245760,4294983936,4294987520,8589967872,34359871488,64424509440] 64424759040 6 := FrontMap.atom 64424759040 6 [245760,4294983936,4294987520,8589967872,34359871488,64424509440]
+theorem fM101 : Bank.SubLB [3520,33554562,67109124,268436496,922746880] 922750455 6 := FrontMap.atom 922750455 6 [3520,33554562,67109124,268436496,922746880]
+theorem fM102 : Bank.SubLB [39,8322,33024,35776,192772] 195559 5 := FrontMap.atom 195559 5 [39,8322,33024,35776,192772]
+theorem fM103 : Bank.SubLB [1408,81920,5849088,2148008064,4296032512,17184130048] 23628170624 6 := FrontMap.atom 23628170624 6 [1408,81920,5849088,2148008064,4296032512,17184130048]
+theorem fM104 : Bank.SubLB [55,225280,33562626,67125252,922812432] 922972215 6 := FrontMap.atom 922972215 6 [55,225280,33562626,67125252,922812432]
+theorem fM105 : Bank.SubLB [122880,33562754,67127172,134251016,268502032,503316480] 503441310 7 := FrontMap.atom 503441310 7 [122880,33562754,67127172,134251016,268502032,503316480]
+theorem fM106 : Bank.SubLB [57344,532608,1065856,2130432,3670016] 3728256 5 := FrontMap.atom 3728256 5 [57344,532608,1065856,2130432,3670016]
+theorem fM107 : Bank.SubLB [25,233472,17184129040,25776193560,61203283968] 61218459673 7 := FrontMap.atom 61218459673 7 [25,233472,17184129040,25776193560,61203283968]
+theorem fM108 : Bank.SubLB [52,212992,67125252,34359738368,34896740384] 35232366644 7 := FrontMap.atom 35232366644 7 [52,212992,67125252,34359738368,34896740384]
+theorem fM109 : Bank.SubLB [47,16644,33288,41610,192512] 195567 7 := FrontMap.atom 195567 7 [47,16644,33288,41610,192512]
+theorem fM110 : Bank.SubLB [8322,16644,35784,192512] 195567 7 := FrontMap.atom 195567 7 [8322,16644,35784,192512]
+theorem fM111 : Bank.SubLB [225280,33562752,67125504,268502016,385875968] 386104768 7 := FrontMap.atom 386104768 7 [225280,33562752,67125504,268502016,385875968]
+theorem fM112 : Bank.SubLB [23,1273860,4259856,4792338] 14643223 6 := FrontMap.atom 14643223 6 [23,1273860,4259856,4792338]
+theorem fM113 : Bank.SubLB [45,4296200452,12888234828,48320514888] 48330365805 5 := FrontMap.atom 48330365805 5 [45,4296200452,12888234828,48320514888]
+theorem fM114 : Bank.SubLB [57,233472,4259856,8604909576,8604909625] 44038590521 6 := FrontMap.atom 44038590521 6 [57,233472,4259856,8604909576,8604909625]
+theorem fM115 : Bank.SubLB [46,2147672066,4294983684,8589967368,34359869472,49392123904] 49392312366 6 := FrontMap.atom 49392312366 6 [46,2147672066,4294983684,8589967368,34359869472,49392123904]
+theorem fM116 : Bank.SubLB [3520,225280,532608,4260864,5326080] 14646720 7 := FrontMap.atom 14646720 7 [3520,225280,532608,4260864,5326080]
+theorem fM117 : Bank.SubLB [1920,122880,67125508,134251016,268502032,503324802] 503441310 7 := FrontMap.atom 503441310 7 [1920,122880,67125508,134251016,268502032,503324802]
+theorem fM118 : Bank.SubLB [192512,2181046272,4362092544,42530402304,50465865728] 51254587392 7 := FrontMap.atom 51254587392 7 [192512,2181046272,4362092544,42530402304,50465865728]
+theorem fM119 : Bank.SubLB [10,12,16] 63 4 := FrontMap.atom 63 4 [10,12,16]
+theorem fM120 : Bank.SubLB [2624,167936,8589967872] 44023585344 4 := FrontMap.atom 44023585344 4 [2624,167936,8589967872]
+theorem fM121 : Bank.SubLB [25,233472,14942233,8592064520,17184129040] 61218459673 7 := FrontMap.atom 61218459673 7 [25,233472,14942233,8592064520,17184129040]
+theorem fM122 : Bank.SubLB [81920,83200,5242880,4296032512] 21480162560 5 := FrontMap.atom 21480162560 5 [81920,83200,5242880,4296032512]
+theorem fM123 : Bank.SubLB [192512,33562624,67125248,788578304] 788721664 5 := FrontMap.atom 788721664 5 [192512,33562624,67125248,788578304]
+theorem fM124 : Bank.SubLB [53,16388,217088,4259856] 13062197 4 := FrontMap.atom 13062197 4 [53,16388,217088,4259856]
+theorem fM125 : Bank.SubLB [130,1040,32768,36603,36808] 36863 5 := FrontMap.atom 36863 5 [130,1040,32768,36603,36808]
+theorem fM126 : Bank.SubLB [8194,32776,49164,192512] 192559 5 := FrontMap.atom 192559 5 [8194,32776,49164,192512]
+theorem fM127 : Bank.SubLB [47,16644,24966,33288,192512] 195567 7 := FrontMap.atom 195567 7 [47,16644,24966,33288,192512]
+theorem fM128 : Bank.SubLB [8194,16388,49164,192512] 192559 5 := FrontMap.atom 192559 5 [8194,16388,49164,192512]
+theorem fM129 : Bank.SubLB [245760,4294983680,12884951040,34359869440] 64424755200 5 := FrontMap.atom 64424755200 5 [245760,4294983680,12884951040,34359869440]
+theorem fM130 : Bank.SubLB [2147491840,8589967360,17179934720,63350767616] 63351009280 5 := FrontMap.atom 63351009280 5 [2147491840,8589967360,17179934720,63350767616]
+theorem fM131 : Bank.SubLB [4296032256,4296200192,8601763840,48318382080] 48330362880 5 := FrontMap.atom 48330362880 5 [4296032256,4296200192,8601763840,48318382080]
+theorem fM132 : Bank.SubLB [32768,33554562,134254280,268436496,989892296] 989892347 5 := FrontMap.atom 989892347 5 [32768,33554562,134254280,268436496,989892296]
+theorem fM133 : Bank.SubLB [90112,532608,1065216,1066368,5767168] 5858688 5 := FrontMap.atom 5858688 5 [90112,532608,1065216,1066368,5767168]
+theorem fM134 : Bank.SubLB [1280,81920,5324800,4296032512] 21480162560 5 := FrontMap.atom 21480162560 5 [1280,81920,5324800,4296032512]
+theorem fM135 : Bank.SubLB [241664,10737459200,25769902080,63350767616] 63351009280 5 := FrontMap.atom 63351009280 5 [241664,10737459200,25769902080,63350767616]
+theorem fM136 : Bank.SubLB [8724185088,17448370176,61203283968,62159585280] 62159835136 5 := FrontMap.atom 62159835136 5 [8724185088,17448370176,61203283968,62159585280]
+theorem fM137 : Bank.SubLB [2496,16644,24966,159744] 162279 5 := FrontMap.atom 162279 5 [2496,16644,24966,159744]
+theorem fM138 : Bank.SubLB [8194,16388,159783,192512] 192559 5 := FrontMap.atom 192559 5 [8194,16388,159783,192512]
+theorem fM139 : Bank.SubLB [10,40960,167772160,8724185608,10737418240] 10905232010 5 := FrontMap.atom 10905232010 5 [10,40960,167772160,8724185608,10737418240]
+theorem fM140 : Bank.SubLB [55,225280,2147491842,4294983684,17179934736] 59056025655 5 := FrontMap.atom 59056025655 5 [55,225280,2147491842,4294983684,17179934736]
+theorem fM141 : Bank.SubLB [51,208896,13369344,2148016130,17184129040] 54774411315 5 := FrontMap.atom 54774411315 5 [51,208896,13369344,2148016130,17184129040]
+theorem fM142 : Bank.SubLB [9,2624,167936,8600715784] 44034333257 5 := FrontMap.atom 44034333257 5 [9,2624,167936,8600715784]
+theorem fM143 : Bank.SubLB [192512,33562752,67125504,201378752,788564928] 788724672 5 := FrontMap.atom 788724672 5 [192512,33562752,67125504,201378752,788564928]
+theorem fM144 : Bank.SubLB [176128,8592067264,10740083392,46170898432] 46182349504 4 := FrontMap.atom 46182349504 4 [176128,8592067264,10740083392,46170898432]
+theorem fM145 : Bank.SubLB [4,184320,8589967368,48318398468] 48318566445 5 := FrontMap.atom 48318566445 5 [4,184320,8589967368,48318398468]
+theorem fM146 : Bank.SubLB [32776,65536,81924,249856] 249901 5 := FrontMap.atom 249901 5 [32776,65536,81924,249856]
+theorem fM147 : Bank.SubLB [47,8322,159783,192516] 195311 5 := FrontMap.atom 195311 5 [47,8322,159783,192516]
+theorem fM148 : Bank.SubLB [184320,4294983684,8589967368,48318431244] 48318566445 5 := FrontMap.atom 48318566445 5 [184320,4294983684,8589967368,48318431244]
+theorem fM149 : Bank.SubLB [44,163840,8589967368,34359869472,47244640256] 47244804140 4 := FrontMap.atom 47244804140 4 [44,163840,8589967368,34359869472,47244640256]
+theorem fM150 : Bank.SubLB [55,217088,524290,1064964,4259856] 14635063 5 := FrontMap.atom 14635063 5 [55,217088,524290,1064964,4259856]
+theorem fM151 : Bank.SubLB [16644,32768,36680,66576,249856] 253821 5 := FrontMap.atom 253821 5 [16644,32768,36680,66576,249856]
+theorem fM152 : Bank.SubLB [2147491968,4295160064,8589970368,50465865728] 50466061248 5 := FrontMap.atom 50466061248 5 [2147491968,4295160064,8589970368,50465865728]
+theorem fM153 : Bank.SubLB [192512,67125504,134253504,167816128,788564928] 788724672 5 := FrontMap.atom 788724672 5 [192512,67125504,134253504,167816128,788564928]
+theorem fM154 : Bank.SubLB [249856,249917,67125252,134250504,335626260] 1023660093 6 := FrontMap.atom 1023660093 6 [249856,249917,67125252,134250504,335626260]
+theorem fM155 : Bank.SubLB [1408,122880,1065220,2129928,4260880,7864320] 7988638 8 := FrontMap.atom 7988638 8 [1408,122880,1065220,2129928,4260880,7864320]
+theorem fM156 : Bank.SubLB [184320,4294983680,12884951040,48318382080] 48318566400 5 := FrontMap.atom 48318566400 5 [184320,4294983680,12884951040,48318382080]
+theorem fM157 : Bank.SubLB [55,3520,2147483778,4294967556,17179870224] 59055803895 5 := FrontMap.atom 59055803895 5 [55,3520,2147483778,4294967556,17179870224]
+theorem fM158 : Bank.SubLB [63,130,1040,1048836,2101192] 3149823 5 := FrontMap.atom 3149823 5 [63,130,1040,1048836,2101192]
+theorem fM159 : Bank.SubLB [14,896,8322,33288,57604] 58254 5 := FrontMap.atom 58254 5 [14,896,8322,33288,57604]
+theorem fM160 : Bank.SubLB [55,3520,524418,4195344,13372659] 14421495 7 := FrontMap.atom 14421495 7 [55,3520,524418,4195344,13372659]
+theorem fM161 : Bank.SubLB [1408,90112,33562752,67125504,369115392] 369190272 5 := FrontMap.atom 369190272 5 [1408,90112,33562752,67125504,369115392]
+theorem fM162 : Bank.SubLB [184320,8589967368,48318414856,48318431244] 48318566445 5 := FrontMap.atom 48318566445 5 [184320,8589967368,48318414856,48318431244]
+theorem fM163 : Bank.SubLB [176128,2147491968,37581107200,46170898432] 46171077312 5 := FrontMap.atom 46171077312 5 [176128,2147491968,37581107200,46170898432]
+theorem fM164 : Bank.SubLB [16640,249856,8589971264,17179952384] 61203537728 6 := FrontMap.atom 61203537728 6 [16640,249856,8589971264,17179952384]
+theorem fM165 : Bank.SubLB [176128,33562754,134253291,721455816] 721599211 5 := FrontMap.atom 721599211 5 [176128,33562754,134253291,721455816]
+theorem fM166 : Bank.SubLB [55,532482,1273860,4259856] 14643255 5 := FrontMap.atom 14643255 5 [55,532482,1273860,4259856]
+theorem fM167 : Bank.SubLB [241664,2147491840,8589967368,17179934720,63350800392] 63351009288 5 := FrontMap.atom 63351009288 5 [241664,2147491840,8589967368,17179934720,63350800392]
+theorem fM168 : Bank.SubLB [3008,4296016128,8592032256,50466390144] 50478189504 5 := FrontMap.atom 50478189504 5 [3008,4296016128,8592032256,50466390144]
+theorem fM169 : Bank.SubLB [176128,2147491970,8589967880,46170898432,46170901184] 46171077355 6 := FrontMap.atom 46171077355 6 [176128,2147491970,8589967880,46170898432,46170901184]
+theorem fM170 : Bank.SubLB [47,524418,2100168,10223655,11274987] 12323823 5 := FrontMap.atom 12323823 5 [47,524418,2100168,10223655,11274987]
+theorem fM171 : Bank.SubLB [4362260736,8724185600,8724337152,48318382080] 49073544000 5 := FrontMap.atom 49073544000 5 [4362260736,8724185600,8724337152,48318382080]
+theorem fM172 : Bank.SubLB [45,4295151620,8589967368,12885086220,48318382080] 48318566445 5 := FrontMap.atom 48318566445 5 [45,4295151620,8589967368,12885086220,48318382080]
+theorem fM173 : Bank.SubLB [167936,167976,8724185096,44023582720] 44711448616 5 := FrontMap.atom 44711448616 5 [167936,167976,8724185096,44023582720]
+theorem fM174 : Bank.SubLB [184320,4362260736,8724185600,48452633088] 49073544000 5 := FrontMap.atom 49073544000 5 [184320,4362260736,8724185600,48452633088]
+theorem fM175 : Bank.SubLB [896,57344,532608,1065216,3703296] 3728256 5 := FrontMap.atom 3728256 5 [896,57344,532608,1065216,3703296]
+theorem fM176 : Bank.SubLB [176128,532482,8601239560,44023590912] 44034863147 6 := FrontMap.atom 44034863147 6 [176128,532482,8601239560,44023590912]
+theorem fM177 : Bank.SubLB [3008,3055,8322,16644,33288] 64495 7 := FrontMap.atom 64495 7 [3008,3055,8322,16644,33288]
+theorem fM178 : Bank.SubLB [3008,192512,8589967872,50465874048,50465890688] 50466061248 6 := FrontMap.atom 50466061248 6 [3008,192512,8589967872,50465874048,50465890688]
+theorem fM179 : Bank.SubLB [55,524290,1265668,4259856,14417920] 14635063 5 := FrontMap.atom 14635063 5 [55,524290,1265668,4259856,14417920]
+theorem fM180 : Bank.SubLB [241664,2147491840,8589967360,17179934720] 63351009280 5 := FrontMap.atom 63351009280 5 [241664,2147491840,8589967360,17179934720]
+theorem fM181 : Bank.SubLB [43,172075,2147491842,8589967368] 46171070507 6 := FrontMap.atom 46171070507 6 [43,172075,2147491842,8589967368]
+theorem fM182 : Bank.SubLB [192512,532608,1065216,2132928,2292672] 12516288 5 := FrontMap.atom 12516288 5 [192512,532608,1065216,2132928,2292672]
+theorem fM183 : Bank.SubLB [2944,188416,12058624,2148016256,4296032512,8592065024] 49404373888 8 := FrontMap.atom 49404373888 8 [2944,188416,12058624,2148016256,4296032512,8592065024]
+theorem fM184 : Bank.SubLB [3520,524418,1048836,4195344,14417920] 14421495 6 := FrontMap.atom 14421495 6 [3520,524418,1048836,4195344,14417920]
+theorem fM185 : Bank.SubLB [57,233472,13045809,8592067144,17184129040] 61218462329 6 := FrontMap.atom 61218462329 6 [57,233472,13045809,8592067144,17184129040]
+theorem fM186 : Bank.SubLB [2880,184320,4296200448,8601764352] 48330365760 6 := FrontMap.atom 48330365760 6 [2880,184320,4296200448,8601764352]
+theorem fM187 : Bank.SubLB [233472,233529,8724185096,17448370192,61203283968] 62159818809 6 := FrontMap.atom 62159818809 6 [233472,233529,8724185096,17448370192,61203283968]
+theorem fM188 : Bank.SubLB [896,581760,1065216,2130432,3670016] 3728256 5 := FrontMap.atom 3728256 5 [896,581760,1065216,2130432,3670016]
+theorem fM189 : Bank.SubLB [225280,33562752,67125504,268502016,922746880,922750400] 922975680 6 := FrontMap.atom 922975680 6 [225280,33562752,67125504,268502016,922746880,922750400]
+theorem fM190 : Bank.SubLB [1408,5767168,2148098176,4296032512] 23628178816 6 := FrontMap.atom 23628178816 6 [1408,5767168,2148098176,4296032512]
+theorem fM191 : Bank.SubLB [192512,2147491968,8589967872,50466058496] 50466061248 6 := FrontMap.atom 50466061248 6 [192512,2147491968,8589967872,50466058496]
+theorem fM192 : Bank.SubLB [1408,90112,5767168,2148016256,4296032512,4296106240] 23628178816 6 := FrontMap.atom 23628178816 6 [1408,90112,5767168,2148016256,4296032512,4296106240]
+theorem fM193 : Bank.SubLB [241664,2133696,2666176,4260864,4436992] 15711936 5 := FrontMap.atom 15711936 5 [241664,2133696,2666176,4260864,4436992]
+theorem fM194 : Bank.SubLB [3008,4294983936,8589967872,50465868736,50465874048] 50466061248 6 := FrontMap.atom 50466061248 6 [3008,4294983936,8589967872,50465868736,50465874048]
+theorem fM195 : Bank.SubLB [43,176128,2147491970,8589970155,46170898432] 46171077355 6 := FrontMap.atom 46171077355 6 [43,176128,2147491970,8589970155,46170898432]
+theorem fM196 : Bank.SubLB [30,1920,16644,532610,2220552,6815744] 6940574 7 := FrontMap.atom 6940574 7 [30,1920,16644,532610,2220552,6815744]
+theorem fM197 : Bank.SubLB [896,8322,16644,32768,57344] 58254 5 := FrontMap.atom 58254 5 [896,8322,16644,32768,57344]
+theorem fM198 : Bank.SubLB [249856,67125508,134251016,134251069,268502032] 1023663997 7 := FrontMap.atom 1023663997 7 [249856,67125508,134251016,134251069,268502032]
+theorem fM199 : Bank.SubLB [61,249856,67125508,134251016,134468104,268502032] 1023663997 7 := FrontMap.atom 1023663997 7 [61,249856,67125508,134251016,134468104,268502032]
+theorem fM200 : Bank.SubLB [58,237568,838860800,2181046274,8589967368,17448370192] 63116124218 8 := FrontMap.atom 63116124218 8 [58,237568,838860800,2181046274,8589967368,17448370192]
+theorem fM201 : Bank.SubLB [192512,33562752,67125504,134251008,134253504] 788724672 7 := FrontMap.atom 788724672 7 [192512,33562752,67125504,134251008,134253504]
+theorem fM202 : Bank.SubLB [225280,922746880,2181046272,4362092544,17448370176] 25619034112 6 := FrontMap.atom 25619034112 6 [225280,922746880,2181046272,4362092544,17448370176]
+theorem fM203 : Bank.SubLB [1920,33562752,67125504,134341120,503316480] 503441280 6 := FrontMap.atom 503441280 6 [1920,33562752,67125504,134341120,503316480]
+theorem fM204 : Bank.SubLB [4294983684,8589967360,50465873922,50466058242] 50466058279 6 := FrontMap.atom 50466058279 6 [4294983684,8589967360,50465873922,50466058242]
+theorem fM205 : Bank.SubLB [184320,4296032260,8601763848,8601763885] 48330362925 6 := FrontMap.atom 48330362925 6 [184320,4296032260,8601763848,8601763885]
+theorem fM206 : Bank.SubLB [39,1048836,2100160,2624450,3148740] 12323815 5 := FrontMap.atom 12323815 5 [39,1048836,2100160,2624450,3148740]
+theorem fM207 : Bank.SubLB [8322,16644,19396,33288,192512] 195567 6 := FrontMap.atom 195567 6 [8322,16644,19396,33288,192512]
+theorem fM208 : Bank.SubLB [192512,2147491968,8589967872,50465882368,50465885120] 50466061248 6 := FrontMap.atom 50466061248 6 [192512,2147491968,8589967872,50465882368,50465885120]
+theorem fM209 : Bank.SubLB [57344,1065216,1065856,2130432,3670016] 3728256 5 := FrontMap.atom 3728256 5 [57344,1065216,1065856,2130432,3670016]
+theorem fM210 : Bank.SubLB [47,8322,35784,178923,192512] 195567 6 := FrontMap.atom 195567 6 [47,8322,35784,178923,192512]
+theorem fM211 : Bank.SubLB [1408,90112,5767168,2148098176,4296032512] 23628178816 6 := FrontMap.atom 23628178816 6 [1408,90112,5767168,2148098176,4296032512]
+theorem fM212 : Bank.SubLB [225280,532608,1065216,5326080,14417920] 14646656 7 := FrontMap.atom 14646656 7 [225280,532608,1065216,5326080,14417920]
+theorem fM213 : Bank.SubLB [241664,532608,2133696,11451072] 15711936 6 := FrontMap.atom 15711936 6 [241664,532608,2133696,11451072]
+theorem fM214 : Bank.SubLB [3008,8322,33288,192512,192772] 195567 6 := FrontMap.atom 195567 6 [3008,8322,33288,192512,192772]
+theorem fM215 : Bank.SubLB [45,2148008064,4296016132,8592034760,50467965896] 50478189549 5 := FrontMap.atom 50478189549 5 [45,2148008064,4296016132,8592034760,50467965896]
+theorem fM216 : Bank.SubLB [61,184320,4294983684,8589967368,25769836568] 65498435645 7 := FrontMap.atom 65498435645 7 [61,184320,4294983684,8589967368,25769836568]
+theorem fM217 : Bank.SubLB [896,57344,1065220,1065230,2130440,3670016] 3728270 6 := FrontMap.atom 3728270 6 [896,57344,1065220,1065230,2130440,3670016]
+theorem fM218 : Bank.SubLB [896,57344,581760,1065216,2130432,3670016] 3728256 5 := FrontMap.atom 3728256 5 [896,57344,581760,1065216,2130432,3670016]
+theorem fM219 : Bank.SubLB [61,249856,4259856,15175737,16023560] 16240701 6 := FrontMap.atom 16240701 6 [61,249856,4259856,15175737,16023560]
+theorem fM220 : Bank.SubLB [61,1048836,2101192,2625480,6295512] 16519165 6 := FrontMap.atom 16519165 6 [61,1048836,2101192,2625480,6295512]
+theorem fM221 : Bank.SubLB [32768,2147491840,8589967360,17179934720,63350767616] 63351009280 5 := FrontMap.atom 63351009280 5 [32768,2147491840,8589967360,17179934720,63350767616]
+theorem fM222 : Bank.SubLB [45,4296016132,8592034760,10740042696,50465865728] 50478189549 5 := FrontMap.atom 50478189549 5 [45,4296016132,8592034760,10740042696,50465865728]
+theorem fM223 : Bank.SubLB [3008,16644,33288,41610,192512] 195567 7 := FrontMap.atom 195567 7 [3008,16644,33288,41610,192512]
+theorem fM224 : Bank.SubLB [32768,249856,1064964,4259856,16023560] 16240701 6 := FrontMap.atom 16240701 6 [32768,249856,1064964,4259856,16023560]
+theorem fM225 : Bank.SubLB [44,184320,4296032260,8601763848,12896747532] 48330362924 6 := FrontMap.atom 48330362924 6 [44,184320,4296032260,8601763848,12896747532]
+theorem fM226 : Bank.SubLB [217141,249856,1064964,4259856,16023560] 16240701 6 := FrontMap.atom 16240701 6 [217141,249856,1064964,4259856,16023560]
+theorem fM227 : Bank.SubLB [122880,532608,1065216,2131840,7864320] 7989120 6 := FrontMap.atom 7989120 6 [122880,532608,1065216,2131840,7864320]
+theorem fM228 : Bank.SubLB [55,524418,1048836,4197840,14417920] 14421495 6 := FrontMap.atom 14421495 6 [55,524418,1048836,4197840,14417920]
+theorem fM229 : Bank.SubLB [61,249856,1064964,5324820,16023560] 16240701 6 := FrontMap.atom 16240701 6 [61,249856,1064964,5324820,16023560]
+theorem fM230 : Bank.SubLB [233472,15175680,8592064569,17184129040,61203283968] 61218459705 6 := FrontMap.atom 61218459705 6 [233472,15175680,8592064569,17184129040,61203283968]
+theorem fM231 : Bank.SubLB [53,225280,14110773,4296032260,17184129040] 59070443573 5 := FrontMap.atom 59070443573 5 [53,225280,14110773,4296032260,17184129040]
+theorem fM232 : Bank.SubLB [249856,1064964,4259856,16023560,16240648] 16240701 6 := FrontMap.atom 16240701 6 [249856,1064964,4259856,16023560,16240648]
+theorem fM233 : Bank.SubLB [4032,225280,532608,1065216,4260864,16515584] 16744384 6 := FrontMap.atom 16744384 6 [4032,225280,532608,1065216,4260864,16515584]
+theorem fM234 : Bank.SubLB [1408,90112,33562774,67125508,369098752] 369190294 6 := FrontMap.atom 369190294 6 [1408,90112,33562774,67125508,369098752]
+theorem fM235 : Bank.SubLB [188416,2147491970,4294986628,8589967872,34359871520,49392123904] 49392315302 7 := FrontMap.atom 49392315302 7 [188416,2147491970,4294986628,8589967872,34359871520,49392123904]
+theorem fM236 : Bank.SubLB [46,2147672066,4294983684,8589967368,34359869472] 49392312366 6 := FrontMap.atom 49392312366 6 [46,2147672066,4294983684,8589967368,34359869472]
+theorem fM237 : Bank.SubLB [192512,532482,1064964,12320815,12353544] 12513327 6 := FrontMap.atom 12513327 6 [192512,532482,1064964,12320815,12353544]
+theorem fM238 : Bank.SubLB [3392,249856,4294983936,8589967360,21474919680] 65498504512 7 := FrontMap.atom 65498504512 7 [3392,249856,4294983936,8589967360,21474919680]
+theorem fM239 : Bank.SubLB [217088,4296032260,17184129040,59056324610,59056324663] 59070435383 5 := FrontMap.atom 59070435383 5 [217088,4296032260,17184129040,59056324610,59056324663]
+theorem fM240 : Bank.SubLB [47,8322,16644,35784,192512,193032] 195567 6 := FrontMap.atom 195567 6 [47,8322,16644,35784,192512,193032]
+theorem fM241 : Bank.SubLB [44,184320,4296200196,8601763848,48318382080] 48330362924 6 := FrontMap.atom 48330362924 6 [44,184320,4296200196,8601763848,48318382080]
+theorem fM242 : Bank.SubLB [2432,188416,532608,1065216,12091392] 12249472 6 := FrontMap.atom 12249472 6 [2432,188416,532608,1065216,12091392]
+theorem fM243 : Bank.SubLB [237568,13107200,2148016186,8589967368,34368258080] 62290370618 7 := FrontMap.atom 62290370618 7 [237568,13107200,2148016186,8589967368,34368258080]
+theorem fM244 : Bank.SubLB [192512,2147491968,4294983936,8589967360,50465865728,50465868224] 50466060736 7 := FrontMap.atom 50466060736 7 [192512,2147491968,4294983936,8589967360,50465865728,50465868224]
+theorem fM245 : Bank.SubLB [8322,16644,35784,192512,192772] 195567 6 := FrontMap.atom 195567 6 [8322,16644,35784,192512,192772]
+theorem fM246 : Bank.SubLB [1408,122880,532608,1065216,7897088] 7988608 6 := FrontMap.atom 7988608 6 [1408,122880,532608,1065216,7897088]
+theorem fM247 : Bank.SubLB [47,8322,16644,35784,192512,195528] 195567 6 := FrontMap.atom 195567 6 [47,8322,16644,35784,192512,195528]
+theorem fM248 : Bank.SubLB [192512,2147491842,4295159812,8589967368,50465865728] 50466058287 7 := FrontMap.atom 50466058287 7 [192512,2147491842,4295159812,8589967368,50465865728]
+theorem fM249 : Bank.SubLB [253952,67125248,134471680,167813120,268500992,1056964608] 1057218560 6 := FrontMap.atom 1057218560 6 [253952,67125248,134471680,167813120,268500992,1056964608]
+theorem fM250 : Bank.SubLB [47,8322,16644,35784,52172,192512] 195567 6 := FrontMap.atom 195567 6 [47,8322,16644,35784,52172,192512]
+theorem fM251 : Bank.SubLB [3328,212992,4294983936,4294983984,34359871520] 55834791216 6 := FrontMap.atom 55834791216 6 [3328,212992,4294983936,4294983984,34359871520]
+theorem fM252 : Bank.SubLB [59,241664,532610,2133755,4260880] 15711995 7 := FrontMap.atom 15711995 7 [59,241664,532610,2133755,4260880]
+theorem fM253 : Bank.SubLB [225280,33562752,67125504,335627520,922746880] 922975680 7 := FrontMap.atom 922975680 7 [225280,33562752,67125504,335627520,922746880]
+theorem fM254 : Bank.SubLB [172032,2181046400,9311388160,9311390400,46170898432] 46892493504 6 := FrontMap.atom 46892493504 6 [172032,2181046400,9311388160,9311390400,46170898432]
+theorem fM255 : Bank.SubLB [63,1048836,2625482,6295512] 16519167 6 := FrontMap.atom 16519167 6 [63,1048836,2625482,6295512]
+theorem fM256 : Bank.SubLB [1920,122880,503316480,2181046400,4362092800,8724185600] 32715696000 8 := FrontMap.atom 32715696000 8 [1920,122880,503316480,2181046400,4362092800,8724185600]
+theorem fM257 : Bank.SubLB [192512,2181046400,8724185088,50532991232,50532993472] 51254589888 7 := FrontMap.atom 51254589888 7 [192512,2181046400,8724185088,50532991232,50532993472]
+theorem fM258 : Bank.SubLB [61,67125252,134250504,268501008,1023410176] 1023660093 8 := FrontMap.atom 1023660093 8 [61,67125252,134250504,268501008,1023410176]
+theorem fM259 : Bank.SubLB [47,8322,178923,192512,8589967880] 48318577647 7 := FrontMap.atom 48318577647 7 [47,8322,178923,192512,8589967880]
+theorem fM260 : Bank.SubLB [249856,4294983940,4294987588,8589967880,17179935760,65498251264] 65498505085 8 := FrontMap.atom 65498505085 8 [249856,4294983940,4294987588,8589967880,17179935760,65498251264]
+theorem fM261 : Bank.SubLB [57,233472,8592064569,17184129040,61203283968] 61218459705 7 := FrontMap.atom 61218459705 7 [57,233472,8592064569,17184129040,61203283968]
+theorem fM262 : Bank.SubLB [241664,532610,2133704,2133755,4260880] 15711995 7 := FrontMap.atom 15711995 7 [241664,532610,2133704,2133755,4260880]
+theorem fM263 : Bank.SubLB [57,3705,233472,8589967880,17179935760,61203283968] 61203521145 7 := FrontMap.atom 61203521145 7 [57,3705,233472,8589967880,17179935760,61203283968]
+theorem fM264 : Bank.SubLB [225280,532608,1065216,4260864,14417920] 14646720 7 := FrontMap.atom 14646720 7 [225280,532608,1065216,4260864,14417920]
+theorem fM265 : Bank.SubLB [3840,245760,245820,4294983940,8589967880,34359871520] 64424759100 7 := FrontMap.atom 64424759100 7 [3840,245760,245820,4294983940,8589967880,34359871520]
+theorem fM266 : Bank.SubLB [2432,155648,4294983974,34359871520,40802189312] 40802347430 6 := FrontMap.atom 40802347430 6 [2432,155648,4294983974,34359871520,40802189312]
+theorem fM267 : Bank.SubLB [3520,225280,532608,1065216,5326080] 14646720 7 := FrontMap.atom 14646720 7 [3520,225280,532608,1065216,5326080]
+theorem fM268 : Bank.SubLB [2496,159744,2147491970,2147492007,4294983940] 41876093415 6 := FrontMap.atom 41876093415 6 [2496,159744,2147491970,2147492007,4294983940]
+theorem fM269 : Bank.SubLB [192512,532608,1065216,12354048] 12516288 7 := FrontMap.atom 12516288 7 [192512,532608,1065216,12354048]
+theorem fM270 : Bank.SubLB [896,1065216,2155008,3670016] 3728256 5 := FrontMap.atom 3728256 5 [896,1065216,2155008,3670016]
+theorem fM271 : Bank.SubLB [47,8322,16644,162279,192512] 195567 7 := FrontMap.atom 195567 7 [47,8322,16644,162279,192512]
+theorem fM272 : Bank.SubLB [55,3520,8322,66576,225540] 228855 6 := FrontMap.atom 228855 6 [55,3520,8322,66576,225540]
+theorem fM273 : Bank.SubLB [47,3008,8322,16644,33288,193032] 195567 7 := FrontMap.atom 195567 7 [47,3008,8322,16644,33288,193032]
+theorem fM274 : Bank.SubLB [55,3520,1048836,4195344,4719762] 14421495 7 := FrontMap.atom 14421495 7 [55,3520,1048836,4195344,4719762]
+theorem fM275 : Bank.SubLB [43,3051,8322,16640,33288] 195563 7 := FrontMap.atom 195563 7 [43,3051,8322,16640,33288]
+theorem fM276 : Bank.SubLB [47,3008,8322,33288,192772,193032] 195567 6 := FrontMap.atom 195567 6 [47,3008,8322,33288,192772,193032]
+theorem fM277 : Bank.SubLB [57,233472,15175680,8592064520,17184129040] 61218459705 7 := FrontMap.atom 61218459705 7 [57,233472,15175680,8592064520,17184129040]
+theorem fM278 : Bank.SubLB [258048,67125248,134250496,167813120,268500992] 1057222656 7 := FrontMap.atom 1057222656 7 [258048,67125248,134250496,167813120,268500992]
+theorem fM279 : Bank.SubLB [241664,989855744,990097467,2181046274,8724185096,17448370192] 64340865083 7 := FrontMap.atom 64340865083 7 [241664,989855744,990097467,2181046274,8724185096,17448370192]
+theorem fM280 : Bank.SubLB [3520,922746880,2181038208,4362076420,59324236816] 59978550773 6 := FrontMap.atom 59978550773 6 [3520,922746880,2181038208,4362076420,59324236816]
+theorem fM281 : Bank.SubLB [47,192512,4294983684,6442475526,8589967368] 50466058287 7 := FrontMap.atom 50466058287 7 [47,192512,4294983684,6442475526,8589967368]
+theorem fM282 : Bank.SubLB [192512,2147491968,4295160064,8589967872,50465865728] 50466061248 7 := FrontMap.atom 50466061248 7 [192512,2147491968,4295160064,8589967872,50465865728]
+theorem fM283 : Bank.SubLB [3520,532608,1065216,4260864,14417920] 14646720 7 := FrontMap.atom 14646720 7 [3520,532608,1065216,4260864,14417920]
+theorem fM284 : Bank.SubLB [249856,249917,4362326020,8724185096,17448370192,65498251264] 66521911357 7 := FrontMap.atom 66521911357 7 [249856,249917,4362326020,8724185096,17448370192,65498251264]
+theorem fM285 : Bank.SubLB [249856,1064964,4259856,16023560,16023613] 16240701 6 := FrontMap.atom 16240701 6 [249856,1064964,4259856,16023560,16023613]
+theorem fM286 : Bank.SubLB [3520,524418,1048836,4195344,14417920] 14421495 7 := FrontMap.atom 14421495 7 [3520,524418,1048836,4195344,14417920]
+theorem fM287 : Bank.SubLB [253952,4362092544,8724185088,17448370176,34896740352,66571993088] 67612434432 8 := FrontMap.atom 67612434432 8 [253952,4362092544,8724185088,17448370176,34896740352,66571993088]
+theorem fM288 : Bank.SubLB [2944,16644,188416,8589967880,34359871520,45097156608] 45097348014 8 := FrontMap.atom 45097348014 8 [2944,16644,188416,8589967880,34359871520,45097156608]
+theorem fM289 : Bank.SubLB [3520,3571,14417920,2148008066,4296016128,17184064528] 59070221811 7 := FrontMap.atom 59070221811 7 [3520,3571,14417920,2148008066,4296016128,17184064528]
+theorem fM290 : Bank.SubLB [1920,122880,532608,1065220,2130440,7864320] 7989148 8 := FrontMap.atom 7989148 8 [1920,122880,532608,1065220,2130440,7864320]
+theorem fM291 : Bank.SubLB [180224,4294983684,4294983724,8589967368,34359869472,47244640256] 47244820524 5 := FrontMap.atom 47244820524 5 [180224,4294983684,4294983724,8589967368,34359869472,47244640256]
+theorem fM292 : Bank.SubLB [3520,225280,922746880,2181046400,4362092800,17448371200] 59978776000 8 := FrontMap.atom 59978776000 8 [3520,225280,922746880,2181046400,4362092800,17448371200]
+theorem fM293 : Bank.SubLB [47,192512,2147491970,4295160068,8589970376] 50466061295 7 := FrontMap.atom 50466061295 7 [47,192512,2147491970,4295160068,8589970376]
+theorem fM294 : Bank.SubLB [3008,192512,2181046400,4362268928,9378497024] 51254590400 7 := FrontMap.atom 51254590400 7 [3008,192512,2181046400,4362268928,9378497024]
+theorem fM295 : Bank.SubLB [55,3520,922746880,2181038210,4362076420,17448305680] 59978550775 7 := FrontMap.atom 59978550775 7 [55,3520,922746880,2181038210,4362076420,17448305680]
+theorem fM296 : Bank.SubLB [192512,192559,2147491970,4294983940,8589967880,50465865728] 50466061295 8 := FrontMap.atom 50466061295 8 [192512,192559,2147491970,4294983940,8589967880,50465865728]
+theorem fM297 : Bank.SubLB [192512,2147491968,4294983936,4295160064,8589967872,50465865728] 50466061248 7 := FrontMap.atom 50466061248 7 [192512,2147491968,4294983936,4295160064,8589967872,50465865728]
+theorem fM298 : Bank.SubLB [249856,4294983684,4295217156,8589967368,17179934736,65498251264] 65498501181 7 := FrontMap.atom 65498501181 7 [249856,4294983684,4295217156,8589967368,17179934736,65498251264]
+theorem fM299 : Bank.SubLB [3008,2181046400,4362268928,9378497024,50465865728] 51254590400 7 := FrontMap.atom 51254590400 7 [3008,2181046400,4362268928,9378497024,50465865728]
+theorem fM300 : Bank.SubLB [47,3008,16644,24966,33288,192512] 195567 7 := FrontMap.atom 195567 7 [47,3008,16644,24966,33288,192512]
+theorem fM301 : Bank.SubLB [53,4296016132,17184064528,56922210357,65498251264] 65514246005 7 := FrontMap.atom 65514246005 7 [53,4296016132,17184064528,56922210357,65498251264]
+theorem fM302 : Bank.SubLB [1298692,2133832,2133885,4260880] 16244605 6 := FrontMap.atom 16244605 6 [1298692,2133832,2133885,4260880]
+theorem fM303 : Bank.SubLB [63,1306884,2133960,2666442,4260880] 16777215 7 := FrontMap.atom 16777215 7 [63,1306884,2133960,2666442,4260880]
+theorem fM304 : Bank.SubLB [524418,1048836,1052100,4195344,14417920] 14421495 7 := FrontMap.atom 14421495 7 [524418,1048836,1052100,4195344,14417920]
+theorem fM305 : Bank.SubLB [258048,532482,1064964,16547848,16613400] 16773183 7 := FrontMap.atom 16773183 7 [258048,532482,1064964,16547848,16613400]
+theorem fM306 : Bank.SubLB [241664,2148016256,8605434368,17184132800,63350767616] 63366479552 7 := FrontMap.atom 63366479552 7 [241664,2148016256,8605434368,17184132800,63350767616]
+def vL13 := FrontMap.reuse 14421495 0x4c01c00530000000000000000005002000945c02c0140580280116 [55,3520,524418,1048836,4195344] fM35
+def vL14 := FrontMap.home fM283
+def vL15 := FrontMap.home fM264
+def vL16 := FrontMap.home fM286
+def vL17 := FrontMap.reuse 162279 0xe00d01100000000000800b00b000000000002001005 [39,10690,16644,159744] fM5
+def vL18 := FrontMap.reuse 162279 0x2c000720b44000d391140001085 [39,8322,10690,16644,159744] fM95
+def vL19 := FrontMap.home fM13
+def vL20 := FrontMap.reuse 220533 0xe01001100000000000800b00b000000000002004005 [53,16644,68944,217088] fM5
+def vL21 := FrontMap.home fM272
+def vL22 := FrontMap.home fM95
+def vL23 := FrontMap.reuse 1023660093 0x300210500000000044f00e41175b01a71d000000000 [61,249856,67125252,134250504,268501008] fM111
+def vL24 := FrontMap.reuse 195567 0x300204500000000044f00e3512c90081cb000000000 [47,8322,16644,33288,192512] fM111
+def vL25 := FrontMap.reuse 220480 0x2ca00800b00000000045000e011000000000000000000 [16640,66560,217088] fM0
+def vL26 := FrontMap.home fM207
+def vL27 := FrontMap.reuse 195567 0x803800000000000000000000002c03c7000140441000000000000 [8322,16644,35784,192512] fM4
+def vL28 := FrontMap.home fM214
+def vL29 := FrontMap.reuse 1023660093 0x1007000000000000000000000004403ce000140742000000000000 [249856,67125252,268501008,1023442952] fM4
+def vL30 := FrontMap.home fM137
+def vL31 := FrontMap.home fM128
+def vL32 := FrontMap.reuse 192559 0x4404453510003c3000000000000000382000 [47,8194,16388,32776] fM2
+def vL33 := FrontMap.reuse 63366475835 0x8e28407c05d60004c00000000004503c03400000000001440c0040 [59,241664,15466496,2148016130,8592064520,17184129040] fM200
+def vL34 := FrontMap.reuse 61218459673 0x8c08408a30000000000000000004403c04115c05405800000c0100 [25,233472,8592064520,17184129040,61203283968] fM35
+def vL35 := FrontMap.reuse 48318566445 0x8c08400000000000000000000004403ce0000000000001400c2000 [45,4294983684,8589967368,48318382080] fM7
+def vL36 := FrontMap.reuse 48318566445 0x8c08400000000000000000000004403ce0001400c2000000000000 [184320,4294983684,8589967368,48318382080] fM4
+def vL37 := FrontMap.reuse 48318566445 0x1518c000009180000000f840000000000 [45,4295151620,8589967368,48318382080] fM11
+def vL38 := FrontMap.home fM221
+def vL39 := FrontMap.home fM50
+def vL40 := FrontMap.home fM74
+def vL41 := FrontMap.reuse 66521849709 0x8c08400000000000000000000004403ce0007406da000000000000 [184320,4362092804,8724185608,65498251264] fM4
+def vL42 := FrontMap.reuse 44711451241 0x7400218dd00000000014000f445000000000 [167977,8724185608,44023582720] fM1
+def vL43 := FrontMap.reuse 249917 0x4403ce4110000000001400c2105 [16388,32776,65552,249856,249864] fM71
+def vL44 := FrontMap.reuse 49164 0x803800020000000000000000000c03c000338038000e000000000 [32776,49152] fM23
+def vL45 := FrontMap.home fM146
+def vL46 := FrontMap.home fM198
+def vL47 := FrontMap.home fM56
+def vL48 := FrontMap.home fM171
+def vL49 := FrontMap.home fM174
+def vL50 := FrontMap.reuse 889412977 0x44000e41114000010574001a71d000000000 [49,217088,67125504,268502032] fM8
+def vL51 := FrontMap.home fM199
+def vL52 := FrontMap.reuse 49073543744 0x8c08400000000000000000000004403ce0007406da000000000000 [184320,4362092544,8724185600,48318382080] fM4
+def vL53 := FrontMap.reuse 49073527616 0x75102301d0000000006cf02101b000000000000000000 [167936,8724185600,48385491200] fM0
+def vL54 := FrontMap.reuse 40483609408 0x75b02301d00000000044f00e011000000000000000000 [184320,134251008,39795572992] fM0
+def vL55 := FrontMap.reuse 49073544000 0x7400218dd00000000044000f391000000000 [184320,8724185600,48519758592] fM1
+def vL56 := FrontMap.reuse 755161920 0x74001b69d00000000044000f391000000000 [184320,134251008,201376512] fM1
+def vL57 := FrontMap.reuse 889412928 0x74001c69d000000000440010391000000000 [217088,268502016,335627520] fM1
+def vL58 := FrontMap.reuse 49073544000 0x8c08400000000000000000000004403ce0007406da000000000000 [184320,4362092800,8724185600,48318382080] fM4
+def vL59 := FrontMap.home fM256
+def vL61 := FrontMap.reuse 116508 0x220e00000300f000004290000 [28,1792,16644,33288] fM22
+def vL64 := FrontMap.reuse 335627540 0x71000000000000000000000038868e08e000000000000000000 [20,1280,67125508,67191044,335544320] fM14
+def vL65 := FrontMap.home fM203
+def vL67 := FrontMap.home fM161
+def vL70 := FrontMap.reuse 58254 0x20e08000024f0c00001cd040 [14,896,8322,16644] fM89
+def vL74 := FrontMap.reuse 15032443776 0xd3ce00000700800001f860000 [896,57344,2147491968,8589967872] fM22
+def vL75 := FrontMap.reuse 234939264 0xd3ce0000070080000196da000 [896,57344,33562752,134251008] fM22
+def vL76 := FrontMap.home fM89
+def vL77 := FrontMap.home fM22
+def vL78 := FrontMap.reuse 58254 0x3ce3400002481c00000c0040 [14,896,8322,33288,57344] fM36
+def vL81 := FrontMap.reuse 58254 0x220e00000300f0000011cd000 [14,896,16644,33288] fM22
+def vL85 := FrontMap.reuse 503441310 0x1c29010000000000001a20e08001b24f0c00191cd100 [1920,122880,67125508,134251016,268502046,503316480] fM117
+def vL87 := FrontMap.reuse 100688262 0x1cd00000000000000000000039a20e08e000000000000000000 [6,384,67125508,67133700,100663296] fM14
+def vL88 := FrontMap.reuse 503441310 0x1c29010000000000001a20e08001b24f0c00191cf040 [30,1920,67125508,134341128,268502032,503316480] fM105
+def vL99 := FrontMap.home fM25
+def vL100 := FrontMap.reuse 58254 0x20e08000024f0c00001c0040 [14,896,8322,16644,33288] fM36
+def vL103 := FrontMap.reuse 124800 0x28800000000000000000000038f40e34e000000000000000000 [8320,33280,66560,122880,123136] fM14
+def vL105 := FrontMap.home fM105
+def vL108 := FrontMap.home fM197
+def vL110 := FrontMap.home fM86
+def vL116 := FrontMap.home fM159
+def vL119 := FrontMap.reuse 234939264 0x3ce3400002481c00006da640 [896,57344,67125504,134251008,234889344] fM86
+def vL121 := FrontMap.home fM200
+def vL122 := FrontMap.reuse 47983017984 0x8c08400000000000000000000004403ce0007406da000000000000 [180224,4362092544,8724185088,47244640256] fM4
+def vL123 := FrontMap.reuse 47244820524 0x8c08400000000000000000000004403ce0000000000001400c2000 [44,4294983684,8589967368,47244640256] fM7
+def vL124 := FrontMap.reuse 47244823296 0x8c08400000000000000000000004403ce0002c0248000000000000 [180224,4294983936,8589967872,47244640256] fM4
+def vL125 := FrontMap.reuse 47244820524 0x8c08400000000000000000000004403ce0001400c2000000000000 [180224,4294983684,8589967368,47244640256] fM4
+def vL126 := FrontMap.home fM108
+def vL127 := FrontMap.reuse 55834791220 0x8c00000002ca00800000000000045000e000000000000144002000 [52,212992,4294983940,34359871520,55834574848] fM108
+def vL128 := FrontMap.reuse 503441310 0x40c204001c6da6400000000000103ce34000a2481c0000000000 [1920,122880,33562754,67125508,134251016,503316480] fM256
+def vL129 := FrontMap.home fM234
+def vL130 := FrontMap.home fM100
+def vL131 := FrontMap.reuse 42949853228 0x8e100000044f380000140080 [44,16388,180224,34359869472] fM34
+def vL132 := FrontMap.reuse 43688050688 0x6803800000000000000000000006c03e1000000000000740463000 [180224,67125248,34896740352,42949672960] fM7
+def vL133 := FrontMap.reuse 42949856000 0x2003800000000000000000000002403e10000000000002c0463000 [16640,180224,34359871488,42949672960] fM7
+def vL134 := FrontMap.reuse 47244820524 0x803800000000000000000000000c03e1000000000000140463000 [180224,4294983684,34359869472,47244640256] fM7
+def vL135 := FrontMap.reuse 47244820516 0x8e180000044f380000140080 [36,180224,4294983684,34359869472,47244640256] fM36
+def vL136 := FrontMap.reuse 50164066688 0x1d2d18c001a20e80001b00f8400191cd7c0 [2432,188416,771751936,4362092800,8724185088,34896742400] fM155
+def vL137 := FrontMap.home fM287
+def vL138 := FrontMap.reuse 38654863782 0x8c00000002c700800000000000044d00e000000000000141002000 [38,155648,4294983940,34359871520,38654705664] fM108
+def vL139 := FrontMap.home fM288
+def vL140 := FrontMap.home fM266
+def vL141 := FrontMap.reuse 49392315264 0x8df86000000000000000000000044d3ce0002c7248000000000000 [188416,4294983936,4294986624,8589967872,34359871488,49392123904] fM100
+def vL142 := FrontMap.reuse 49392312366 0x50118c000200e80000300f84001f00d7c0 [188416,2147491886,4294983684,8589967368,34359869472] fM53
+def vL143 := FrontMap.home fM236
+def vL144 := FrontMap.reuse 50164064256 0x1d0118c001a00e80001b00f84001f00d7c0 [188416,2919243776,4362092544,8724185088,34896740352] fM53
+def vL145 := FrontMap.reuse 50164064256 0x1d0118c001a00e80001b00f8400000197c0 [2181226496,4362092544,8724185088,34896740352,49392123904] fM17
+def vL146 := FrontMap.reuse 45097331328 0x2100f00900000000002301101100000000001f00d007 [2147491968,8589967872,34359912448,45097156608] fM5
+def vL147 := FrontMap.reuse 234939264 0x1db20000065b68000000f380000000000 [57344,33562752,67125504,234914304] fM11
+def vL148 := FrontMap.reuse 49392312366 0x50118c000200e80000300f84000000d7c0 [2147672066,4294983684,8589967368,34359869472,49392123904] fM17
+def vL149 := FrontMap.reuse 64424755260 0x50118c000200e80000300f840000010880 [4294983684,8589967368,17180114960,34359869472,64424509440] fM17
+def vL150 := FrontMap.home fM117
+def vL151 := FrontMap.home fM20
+def vL152 := FrontMap.reuse 58254 0x220e00000324f0000011cd000 [896,8322,16644,33294,57344] fM45
+def vL153 := FrontMap.reuse 47244823296 0x8c08600000000000000000000004403ce0000000000002c0248000 [180224,4294986496,8589967872,34359871488,47244640256] fM20
+def vL154 := FrontMap.home fM45
+def vL155 := FrontMap.home fM115
+def vL156 := FrontMap.home fM149
+def vL157 := FrontMap.reuse 47244820524 0x1518c000008e8000000cf840000000000 [44,4294983684,8590114824,34359869472,47244640256] fM106
+def vL158 := FrontMap.reuse 64424755260 0x8c08608800000000000000000004403ce4000000000001400c2100 [60,4294983684,8589967368,17180114960,34359869472,64424509440] fM115
+def vL159 := FrontMap.reuse 47983017984 0x8c08600000000000000000000004403ce0000000000007406da000 [180224,5033181184,8724185088,34896740352,47244640256] fM20
+def vL160 := FrontMap.home fM289
+def vL161 := FrontMap.home fM268
+def vL162 := FrontMap.reuse 40802351591 0x8c00007e300000000000000000044000e3512c00081cb140002045 [39,2496,159744,2147491970,4294983940] fM39
+def vL163 := FrontMap.reuse 228800 0x44044b411000347000000000000000388000 [3520,8320,16640,66560] fM2
+def vL164 := FrontMap.reuse 41886157248 0x8c001f8230000000002c000720b0000000005c0013517000000000 [2496,10226112,2148008064,4296016128] fM66
+def vL165 := FrontMap.home fM66
+def vL166 := FrontMap.home fM140
+def vL167 := FrontMap.reuse 41876093415 0x8c001f82314000108500000000000000020b44000d391000000000 [39,2496,159744,2147494338,4294983940] fM52
+def vL168 := FrontMap.reuse 56922427445 0x54630000000000000044160000000000000023a0000 [53,217088,13893632,4296032260,17184129040] fM25
+def vL169 := FrontMap.reuse 41876093159 0x54630000000000000013470000000000000023a0000 [39,2240,159744,2147491970,4294983684] fM25
+def vL170 := FrontMap.home fM54
+def vL171 := FrontMap.home fM141
+def vL172 := FrontMap.reuse 41886314535 0x8c05007e3000000000000000000140080005000000000440380351 [39,159744,10223616,2148016130,4296032260] fM74
+def vL173 := FrontMap.home fM39
+def vL174 := FrontMap.reuse 41876093415 0x8c001f8230000000000000000002c000720b44001f391140001080 [39,2496,2147491970,2147643522,4294983940] fM54
+def vL175 := FrontMap.reuse 41886157286 0x8c001f8230000000000000000002c000720b5c001f517140001080 [38,2496,2148008066,2157707394,4296016132] fM54
+def vL176 := FrontMap.reuse 41876093376 0x2301f80000000000000b00720000000000000000d380000000000 [2496,159744,2147491968,6442475904] fM58
+def vL177 := FrontMap.reuse 54774205683 0x55e30000000000000014c70000000000000045a2000 [51,3264,13369344,2148008066,17184064528] fM25
+def vL179 := FrontMap.reuse 5858688 0x4c01c000000000000000000000050020e000580290000000000000 [1408,90112,532608,1065216] fM4
+def vL180 := FrontMap.reuse 5858688 0x400380000000000000000000000280207000000000000580513000 [90112,532608,1065216,5767168] fM7
+def vL181 := FrontMap.home fM290
+def vL184 := FrontMap.reuse 5858688 0x58a4000004ca340000008380000000000 [90112,533888,1065216,5767168] fM11
+def vL185 := FrontMap.home fM133
+def vL186 := FrontMap.home fM69
+def vL187 := FrontMap.reuse 21474919700 0x2900000000000000000000003a020e08e000000000000000000 [20,1280,4294983940,4295049476,21474836480] fM14
+def vL188 := FrontMap.reuse 3728256 0x4c01c000000000000000000000050020e00054024f000000000000 [896,57344,532608,1065216] fM4
+def vL189 := FrontMap.reuse 3728256 0x3c0380000000000000000000000240207000000000000540513000 [57344,532608,1065216,3670016] fM7
+def vL192 := FrontMap.reuse 32220243328 0x165544c00103ce34000a0081c00228607c0 [1408,122880,7864320,4296032512,8592064512,17184130048] fM155
+def vL194 := FrontMap.reuse 3728256 0x2070000005135400003803c0 [57344,1065216,2130432,3670016] fM34
+def vL195 := FrontMap.home fM155
+def vL196 := FrontMap.reuse 3728270 0xc00800000000000005544c00003ce3400002481c0000000000 [896,57344,1065230,2130440,3670016] fM94
+def vL197 := FrontMap.home fM217
+def vL198 := FrontMap.home fM53
+def vL199 := FrontMap.home fM209
+def vL200 := FrontMap.reuse 6442475910 0x1cd0000000000000000000003a020e08e000000000000000000 [6,384,4294983940,4294992132,6442450944] fM14
+def vL201 := FrontMap.home fM270
+def vL213 := FrontMap.reuse 3728256 0x150093c00130074c0014008380000000000 [896,581760,1065216,2130432] fM69
+def vL214 := FrontMap.reuse 3728256 0x4c73400005083800005403c0 [57344,532608,1065216,2130432,3670016] fM36
+def vL215 := FrontMap.reuse 5858710 0x40020400000000000160144c001000e00000a0081c0000000000 [1408,90112,532610,1065220,4260880,5857280] fM103
+def vL218 := FrontMap.reuse 7987230 0x40c24c00000000000165544c00103ce340000000000000000000 [122880,1064964,2129928,4259856,7872514] fM88
+def vL219 := FrontMap.home fM106
+def vL220 := FrontMap.home fM188
+def vL221 := FrontMap.home fM218
+def vL222 := FrontMap.reuse 3728256 0x4c01cd00000000000000000000050020e00000000000054024f000 [896,532608,1065216,2155008,3670016] fM20
+def vL224 := FrontMap.reuse 3728256 0x3c038d000000000000000000000240207000000000000540513000 [896,57344,1065216,2130432,3678336] fM20
+def vL225 := FrontMap.home fM175
+def vL226 := FrontMap.home fM183
+def vL227 := FrontMap.reuse 60144451640 0x8c08408a30000000000000000004403c04115c05405801400c0105 [56,229376,8592064520,17184129040,60129542144] fM35
+def vL228 := FrontMap.home fM7
+def vL229 := FrontMap.home fM4
+def vL230 := FrontMap.reuse 158118 0xe00d01100000000000800b00b000000000002001005 [38,10626,16644,155648] fM5
+def vL231 := FrontMap.reuse 191406 0xd3ce0112c72c80001410c2000 [46,8322,16644,35720,188416] fM41
+def vL232 := FrontMap.reuse 47244820524 0x1518c000009180000000f840000000000 [44,4295147524,8589967368,47244640256] fM11
+def vL233 := FrontMap.home fM242
+def vL234 := FrontMap.home fM265
+def vL235 := FrontMap.home fM243
+def vL236 := FrontMap.reuse 30064887576 0x228600000000000000210030000103ce00000a248000000000000 [1792,114688,4294983960,8589967880] fM90
+def vL237 := FrontMap.home fM251
+def vL238 := FrontMap.home fM122
+def vL239 := FrontMap.home fM76
+def vL240 := FrontMap.home fM134
+def vL241 := FrontMap.home fM190
+def vL242 := FrontMap.home fM211
+def vL243 := FrontMap.home fM192
+def vL244 := FrontMap.reuse 30064887552 0x2229000000000000000000000002020e000021250000000000000 [1792,114688,4294983936,8590049792] fM76
+def vL245 := FrontMap.home fM90
+def vL246 := FrontMap.home fM58
+def vL247 := FrontMap.home fM129
+def vL248 := FrontMap.home fM17
+def vL249 := FrontMap.home fM227
+def vL250 := FrontMap.home fM196
+def vL251 := FrontMap.home fM246
+def vL252 := FrontMap.reuse 23628178816 0x160144c001000e34000a0081c00000227c0 [1408,90112,5767168,2148016256,23623385344] fM17
+def vL253 := FrontMap.reuse 47244823296 0x8e100000044f3800002c0200 [2816,180224,4294983936,34359871488] fM34
+def vL254 := FrontMap.reuse 3728256 0x4c01c000000000000000000000050020e00000000000054024f000 [896,57344,532608,2130432] fM7
+def vL255 := FrontMap.home fM34
+def vL256 := FrontMap.home fM36
+def vL257 := FrontMap.reuse 49404373888 0x4c01cd7c00000000005c02d18c050020e80054024f840000000000 [2944,188416,4296032512,8592065024,34368260096,49392123904] fM183
+def vL258 := FrontMap.home fM94
+def vL259 := FrontMap.home fM103
+def vL260 := FrontMap.home fM88
+def vL261 := FrontMap.home fM11
+def vL262 := FrontMap.home fM235
+def vL263 := FrontMap.reuse 49392304174 0x50118c000200e80000300f8400000017c0 [2147663874,4294983684,8589967368,34359869472,49392123904] fM17
+def vL264 := FrontMap.home fM291
+def vL265 := FrontMap.reuse 58254 0xd3ce0000072480000010c2000 [14,9090,16644,33288,57344] fM45
+def vL266 := FrontMap.reuse 48318566445 0x803800020000000000000000000c03e1003000000000140463000 [184320,184365,4294983684,8589967368] fM3
+def vL267 := FrontMap.home fM55
+def vL268 := FrontMap.reuse 46171077355 0x8c08400232c784000b00000000044d3c0011000000000841840021 [176128,2147491970,8589967915,8589970155] fM30
+def vL269 := FrontMap.home fM30
+def vL270 := FrontMap.reuse 48318566445 0x8c08600238408600210000000004403ce011000000000000000000 [184320,4294983684,12884951085] fM24
+def vL271 := FrontMap.reuse 65498370109 0x8e28600230000000000000000003103ce00c000000000840842021 [118784,4294983684,8589967421,21474918420] fM93
+def vL272 := FrontMap.reuse 46171074603 0x8c04407e30000000000000000008403c0061440440011000000000 [2147491842,8589967403,46170898475] fM9
+def vL273 := FrontMap.reuse 48318569280 0x2003800080000000000000000002403e10090000000002c0463000 [184320,187200,4294983936,8589967872] fM3
+def vL274 := FrontMap.reuse 48318569280 0x8c08600230000000000000000004403ce0110000000002c026000b [184320,4294983936,4294986560,8589967872] fM55
+def vL275 := FrontMap.reuse 46171077355 0x8df84002384784002100000000044d3c0011000000000141840005 [176128,2147491970,8589970120,8589970155] fM38
+def vL276 := FrontMap.home fM202
+def vL277 := FrontMap.reuse 46171077291 0x8df84002300000000084784002144d3c00110000000001410c0000 [43,176128,2147491970,8589970056,8590113416] fM49
+def vL278 := FrontMap.reuse 46892497600 0x8df84002384784002100000000044d3c001100000000075984001d [176128,2181046400,8724187840,9311390400] fM38
+def vL279 := FrontMap.home fM23
+def vL280 := FrontMap.reuse 48318569280 0x8c08600238408600210000000004403ce011000000000000000000 [184320,4294983936,12884953920] fM24
+def vL281 := FrontMap.home fM21
+def vL282 := FrontMap.home fM164
+def vL283 := FrontMap.home fM9
+def vL284 := FrontMap.reuse 48318569280 0x8c04408230000000000000000008403c0221440440011000000000 [4294983936,8589970240,48318384960] fM9
+def vL285 := FrontMap.home fM292
+def vL286 := FrontMap.reuse 49073541120 0x68038001a0000000000000000006c03e101b000000000740463000 [184320,755159040,4362092544,8724185088] fM3
+def vL287 := FrontMap.home fM180
+def vL288 := FrontMap.home fM42
+def vL289 := FrontMap.reuse 48318569280 0x8c08600230000000000000000004403d10110000000002c026000b [184320,4295151872,4295154496,8589967872] fM42
+def vL290 := FrontMap.reuse 49073541120 0x8c08600230000000000000000004403d10110000000007406e001d [184320,4362260480,5050126336,8724185088] fM42
+def vL291 := FrontMap.home fM14
+def vL292 := FrontMap.home fM52
+def vL293 := FrontMap.home fM157
+def vL294 := FrontMap.reuse 41876093415 0x8c00207e31400020450000000000000003512c00081cb000000000 [39,2496,159744,2147491970,4295127300] fM52
+def vL295 := FrontMap.home fM293
+def vL296 := FrontMap.home fM294
+def vL297 := FrontMap.reuse 50466054191 0x8df8600230000000000000000004403d10110000000001410c2005 [47,188416,4295155716,8589967368,10737459210] fM98
+def vL298 := FrontMap.home fM98
+def vL299 := FrontMap.reuse 64340865083 0x8e28407c075c0006400000000004503c03400000000001440c0040 [59,241664,989855744,2181046274,8724185096,17448370192] fM200
+def vL300 := FrontMap.home fM295
+def vL301 := FrontMap.reuse 49073541120 0x8c08600230000000000000000004403ce0110000000007406e001d [184320,4362092544,5049958400,8724185088] fM55
+def vL302 := FrontMap.home fM38
+def vL303 := FrontMap.reuse 46892497600 0x8c08400232c784000b00000000044d3c0011000000000859840021 [176128,2181046400,9311388160,9311390400] fM30
+def vL304 := FrontMap.reuse 56908533109 0x8c00008a300000000000000000044000e4112c000828b140002105 [53,3392,212992,4294983940,17179935760] fM39
+def vL305 := FrontMap.reuse 62159818809 0x8e284002300000000085c8400214503c00110000000001440c0000 [57,233472,9546268680,9546469384,17448370192] fM49
+def vL306 := FrontMap.reuse 44711448576 0x8c08400230000000000000000004403c0011840840021000000000 [167936,9277833216] fM23
+def vL307 := FrontMap.home fM24
+def vL308 := FrontMap.reuse 62159687737 0x8c08408a30000000000000000003003c040c0008407211400c0105 [57,102400,9546268680,17448370192] fM21
+def vL309 := FrontMap.reuse 46892494848 0x8c08407e30000000000000000004403c0351840840021000000000 [176128,2181046272,37581107200] fM9
+def vL310 := FrontMap.reuse 46892494848 0x8c04407e30000000000000000008403c0661440440011000000000 [2181046272,9311387648,46892318720] fM9
+def vL311 := FrontMap.reuse 27800080441 0x78084089e0000000000000000004403c04110008407211400c0105 [57,233472,9546268680,17448370192] fM21
+def vL312 := FrontMap.home fM281
+def vL313 := FrontMap.reuse 50466058286 0x8df8600230000000000000000004403ce0110000000001410c2005 [46,192512,4294983684,8589967368,10737459210] fM216
+def vL314 := FrontMap.reuse 48318566400 0x8c08600238408600210000000004403ce011000000000000000000 [184320,4294983680,12884951040] fM24
+def vL315 := FrontMap.home fM85
+def vL316 := FrontMap.home fM216
+def vL317 := FrontMap.home fM92
+def vL318 := FrontMap.reuse 249917 0x14015110500008e0000000000000000cf000 [16388,32776,65552,249856] fM2
+def vL319 := FrontMap.reuse 67293229 0x14301a00500000000044f00e011000000000000000000 [32776,184320,67125252] fM0
+def vL320 := FrontMap.reuse 134410287 0x14015104500008e0000000000000006cf000 [8194,16388,192512,134250504] fM2
+def vL321 := FrontMap.reuse 654473703 0x2c700800b00000000044d00e01100000000075901a01d [159783,162240,33562754,67125508] fM18
+def vL322 := FrontMap.reuse 44711448617 0x7400218dd00000000014000f445000000000 [167977,8724185096,44023582720] fM1
+def vL323 := FrontMap.home fM173
+def vL324 := FrontMap.home fM284
+def vL325 := FrontMap.home fM71
+def vL326 := FrontMap.home fM187
+def vL327 := FrontMap.reuse 159783 0x44e000351000000000000000000000000000142000045 [8194,16388,159744] fM16
+def vL328 := FrontMap.reuse 49164 0xcf00000000000000008e000000000000000000000 [16388,49152] fM64
+def vL329 := FrontMap.home fM67
+def vL330 := FrontMap.reuse 44711451241 0x7400218dd00000000014000f445000000000 [167977,8724187720,44023582720] fM1
+def vL331 := FrontMap.reuse 184364 0x14300200500000000044f00e011000000000000000000 [16388,32776,184320] fM0
+def vL332 := FrontMap.reuse 192559 0x14015104500008e0000000000000000cf000 [8194,16388,32776,192512] fM2
+def vL333 := FrontMap.reuse 855641331 0x74501901d00000000070400701c000000000000000000 [51,33554562,268438736] fM0
+def vL334 := FrontMap.reuse 192559 0x4403ce0110000000001410c2005 [16388,32776,40970,192512] fM67
+def vL335 := FrontMap.home fM126
+def vL336 := FrontMap.home fM154
+def vL337 := FrontMap.home fM138
+def vL338 := FrontMap.reuse 1023660093 0x1400da1050000000004403ce4117406da71d000000000 [249856,67125252,67125309,134250504,268501008] fM63
+def vL339 := FrontMap.reuse 62159818809 0x6db0213db00000000075b02345d70402241c [233472,8724185145,17448370192,61203283968] fM62
+def vL340 := FrontMap.reuse 1023660085 0x75c6da01d0000000004503ce01175c6da01d1446c2005 [249856,67125252,134250496,134250549,268501008] fM198
+def vL341 := FrontMap.reuse 654473664 0x2c700800b00000000044d00e01100000000075901a01d [159744,162240,33562752,67125504] fM18
+def vL342 := FrontMap.reuse 62159818809 0x8c08408a30000000000000000004403c04117406c07001400c0105 [57,233472,8724185096,17448370192,61203283968] fM35
+def vL343 := FrontMap.reuse 788724672 0x4403ce3516c06c81db7406da65d [192512,33562752,67125504,134253504] fM110
+def vL344 := FrontMap.home fM201
+def vL345 := FrontMap.reuse 922975680 0x44040e3517007081dc74071a65d [225280,33562752,67125504,268504512] fM110
+def vL346 := FrontMap.reuse 44711448576 0x7400118dd0000000006c000f85b000000000 [167936,8724185088,44023582720] fM1
+def vL347 := FrontMap.reuse 44711448576 0x75102301d0000000006cf02101b000000000000000000 [167936,8724185088,44023414784] fM0
+def vL348 := FrontMap.reuse 51254587392 0x8c08607e30000000000000000004403d13510000000007406da65d [192512,2181046272,4362268672,8724185088,50465865728] fM248
+def vL349 := FrontMap.reuse 1023660093 0x75c6da01d0000000004503ce01175c6da01d1440c2005 [61,249856,67125252,134250504,134467592,268501008] fM199
+def vL350 := FrontMap.home fM15
+def vL351 := FrontMap.reuse 51254583296 0x6803a001a7404630000000000006c03e101b000000000000000000 [188416,4362092544,8724185088,50499428352,50499608576] fM31
+def vL352 := FrontMap.reuse 51221032960 0x8e384002300000000000000000044d3ce0110000000007636da01d [192512,8724185088,50465873920,50532999168] fM19
+def vL353 := FrontMap.reuse 51254587392 0x8e386002300000000000000000000d3ce0110000000007636e001d [192512,4362092544,8724185088,50566553600] fM32
+def vL354 := FrontMap.reuse 889409585 0x44000e41114000010574001a71d000000000 [49,217088,67125248,268501008] fM8
+def vL355 := FrontMap.reuse 51254587392 0x68038001a0000000000000000006c03e101b000000000740463000 [192512,755159040,4362092544,8724185088] fM3
+def vL356 := FrontMap.reuse 66521911357 0x1400e31050000000004403ce4117406e371d000000000 [249856,8724185096,17448370192,65565376516,65565376573] fM63
+def vL357 := FrontMap.home fM257
+def vL358 := FrontMap.reuse 49073524736 0x75102301d0000000006cf02101b000000000000000000 [167936,8724185088,48385490944] fM0
+def vL359 := FrontMap.reuse 51254587392 0x8c085f0237406d901d0000000004403c00117406d901d000000000 [192512,2181046272,8724185088,50533167104] fM56
+def vL360 := FrontMap.reuse 44778573824 0x3a30237404630000000000006c03e101b000000000000000000 [184320,8724185088,44090540032,44090707968] fM6
+def vL361 := FrontMap.reuse 51254590400 0x4403ce3512c02481cb7406e365d [3008,192512,8724185600,50532991232,50566553984] fM44
+def vL362 := FrontMap.reuse 49073541120 0x7400218dd00000000044000f391000000000 [184320,8724185088,48519757824] fM1
+def vL363 := FrontMap.home fM6
+def vL364 := FrontMap.reuse 66521911296 0x8e38630230000000000000000000103ce01175c6e3000000000000 [249856,8724185088,65565376512,65833877504] fM28
+def vL365 := FrontMap.reuse 66521911357 0x8c08630230000000000000000004403ce4117406e371d1400c2105 [61,249856,956534841,8724185096,17448370192] fM259
+def vL366 := FrontMap.home fM48
+def vL367 := FrontMap.reuse 788724672 0x4403ce3512c02481cb7406da65d [3008,192512,67125504,100688256,134251008] fM44
+def vL368 := FrontMap.home fM278
+def vL369 := FrontMap.reuse 49073541120 0x68038069a74046369d0000000006c03e169b000000000000000000 [184320,4362092544,13086277632,48318382080] fM15
+def vL370 := FrontMap.reuse 755159040 0x74001b69d00000000044000f391000000000 [184320,134250496,201375744] fM1
+def vL371 := FrontMap.home fM31
+def vL372 := FrontMap.reuse 1023660093 0x4403ce4117406da71d1400c2105 [61,249856,67125252,134250504,335626260] fM127
+def vL373 := FrontMap.reuse 1023660093 0x4403ce4117406da71d1400c2105 [61,249856,67125252,134250504,402751512] fM109
+def vL374 := FrontMap.home fM136
+def vL375 := FrontMap.reuse 66387693568 0x8c08608a30000000000000000004403ce41174001a71d000000000 [249856,4362092544,8589967360,17448370176,65498251264,66387443712] fM244
+def vL376 := FrontMap.reuse 43167961088 0x8c08400230000000000000000004403ce0110000000006006da000 [184320,8724185088,42949672960,43100835840] fM3
+def vL377 := FrontMap.reuse 46892486656 0x74075b65d0008e100000000000000044f000 [167936,2181038080,8724185088,46170898432] fM2
+def vL378 := FrontMap.home fM118
+def vL379 := FrontMap.home fM258
+def vL380 := FrontMap.home fM296
+def vL381 := FrontMap.reuse 195567 0x1400c80450000000004403ce3512c02481cb000000000 [8322,16644,16687,33288,192512] fM63
+def vL382 := FrontMap.reuse 195567 0x45100e3510000000002d10081cb24f002049 [8322,16644,33327,192512] fM62
+def vL383 := FrontMap.reuse 195567 0x2c724800b00000000044d3ce0112c724800b141242005 [8322,16644,33288,33327,192512] fM198
+def vL384 := FrontMap.reuse 44711451200 0x2c00218cb00000000074000f45d000000000 [688033792,8724185600,44023582720] fM1
+def vL385 := FrontMap.home fM0
+def vL386 := FrontMap.home fM64
+def vL387 := FrontMap.reuse 44023585344 0x2c00118cb00000000024000f849000000000 [167936,8589967872,44023582720] fM1
+def vL388 := FrontMap.reuse 44023585280 0x2d102300b00000000024f021009000000000000000000 [167936,8589967872,44023414784] fM0
+def vL389 := FrontMap.home fM282
+def vL390 := FrontMap.home fM297
+def vL391 := FrontMap.reuse 195567 0x2c724800b00000000044d3ce0112c724800b1410c2005 [47,8322,16644,33288,192512,193032] fM199
+def vL392 := FrontMap.home fM63
+def vL393 := FrontMap.reuse 788724672 0x45100e3510000000002d10081cb74f01a65d [192512,33562752,67125504,788562432] fM62
+def vL394 := FrontMap.home fM111
+def vL395 := FrontMap.reuse 922975680 0x45100e3510000000002d10081cb75001a65d [225280,33562752,67125504,922813440] fM62
+def vL396 := FrontMap.reuse 50466061295 0x1400e30450000000004403ce3512c02631cb000000000 [192512,2147491970,8589967880,50465882372,50465882415] fM63
+def vL397 := FrontMap.reuse 65498488640 0x2400213c928000040a2c002344b000000000 [233472,8589967872,17179935744,65498251520] fM8
+def vL398 := FrontMap.reuse 48318569280 0x2c00118cb00000000024000f849000000000 [184320,8589967872,48318566656] fM1
+def vL399 := FrontMap.reuse 44023601984 0x3a30232c04630000000000002403e1009000000000000000000 [184320,8589967872,44023431424,44023599360] fM6
+def vL400 := FrontMap.reuse 50466061248 0x8e386302300000000000000000000d3ce0112c7263000000000000 [192512,8589967872,50465882368,50465890688] fM28
+def vL401 := FrontMap.reuse 48318569216 0x2c00218cb00000000044000f391000000000 [184320,8589967872,48318432000] fM1
+def vL402 := FrontMap.reuse 13958830656 0x8600202c02600000000000004403ce011000000000000000000 [184320,8589967872,13958660096,13958693376] fM6
+def vL403 := FrontMap.home fM28
+def vL404 := FrontMap.home fM259
+def vL405 := FrontMap.reuse 50466059200 0x8df86302318726300000000000044d3ce011000000000000000000 [2147491968,8589967872,50465866688,50465882368] fM48
+def vL406 := FrontMap.home fM35
+def vL407 := FrontMap.home fM127
+def vL408 := FrontMap.home fM109
+def vL409 := FrontMap.reuse 48318569280 0x2003802082c046320b0000000002403e1209000000000000000000 [184320,4294983936,12884951808,48318382080] fM15
+def vL410 := FrontMap.reuse 187200 0x2c000920b00000000044000f391000000000 [33280,49920,184320] fM1
+def vL411 := FrontMap.reuse 47244827456 0x8c08600232c02480000000000004403ce011000000000000000000 [184320,4294983936,8589967872,12884951808,47244640256] fM31
+def vL412 := FrontMap.home fM253
+def vL413 := FrontMap.reuse 253821 0x4403ce4112c024828b1400c2105 [61,16644,33288,99864,249856] fM109
+def vL414 := FrontMap.home fM275
+def vL415 := FrontMap.home fM244
+def vL416 := FrontMap.reuse 48318569280 0x8c08400230000000000000000004403ce0110000000002c0248000 [184320,8589967872,44023585344,48318382080] fM3
+def vL417 := FrontMap.reuse 46171077312 0x2400213c91c00003472c002344b000000000 [176128,2147491968,8589967872,46170898432] fM8
+def vL418 := FrontMap.home fM271
+def vL419 := FrontMap.reuse 162214 0x2c700800b00000000044d00e011000000000141002005 [8322,16644,159744,162176] fM18
+def vL420 := FrontMap.home fM260
+def vL421 := FrontMap.home fM110
+def vL422 := FrontMap.reuse 253821 0x1402421050000000004403ce4112c024828b000000000 [16644,33288,36680,66576,249856] fM201
+def vL423 := FrontMap.home fM18
+def vL424 := FrontMap.reuse 44023582761 0x1400118c50000000000c000f843000000000 [167936,8589967368,44023582720] fM1
+def vL425 := FrontMap.reuse 44023582761 0x1510230050000000000cf021003000000000000000000 [167936,8589967368,44023414784] fM0
+def vL426 := FrontMap.home fM248
+def vL427 := FrontMap.home fM298
+def vL428 := FrontMap.home fM101
+def vL429 := FrontMap.reuse 66521911357 0x8e28600230000000000000000004503ce01175c6da01d1440da005 [249856,4362092548,5318393860,8724185096,17448370192,65498251264] fM260
+def vL430 := FrontMap.reuse 1023660093 0x7403dc69d440450391140444085 [249856,67125252,268501008,1023442952] fM110
+def vL431 := FrontMap.reuse 1023660093 0x1406c21050000000004403ce4117406da71d000000000 [249856,67125252,134250504,268501008,1023442952] fM201
+def vL432 := FrontMap.home fM204
+def vL433 := FrontMap.reuse 50466058286 0x803a00021404630000000000000c03e1003000000000000000000 [192512,4294983684,8589967368,50465873922,50466058242] fM31
+def vL434 := FrontMap.reuse 50466058287 0x8e384002300000000000000000044d3ce0110000000001630c2005 [192512,8589967368,50465873922,50465890310] fM19
+def vL435 := FrontMap.reuse 16106319919 0x803800020000000000000000000c03e100300000000014045f000 [184365,192512,4294983684,8589967368] fM3
+def vL436 := FrontMap.reuse 253821 0x3ce4112c024828b1400c2105 [3904,3965,16644,33288,66576] fM177
+def vL437 := FrontMap.reuse 59978550775 0x75c01a65d0000000000000000002ca0081cb1440028c5 [3520,922746880,4362076420,17448305680,59089354882] fM101
+def vL438 := FrontMap.reuse 50466061295 0x8c08637e31400e30450000000004403ce3512c00231cb000000000 [192512,2147491970,8589967880,50465882372,50465885124] fM257
+def vL439 := FrontMap.reuse 48318550061 0x1510230050000000000cf021003000000000000000000 [167936,8589967368,48318382084] fM0
+def vL440 := FrontMap.reuse 48318566445 0x1400118c50000000000c000f843000000000 [184320,8589967368,48318566404] fM1
+def vL441 := FrontMap.reuse 48318566413 0x3a30230004630000000000000c03e1003000000000000000000 [184320,8589967368,48318398468,48318566404] fM6
+def vL442 := FrontMap.reuse 50466061295 0x4403ce3512c02481cb1400e3045 [3008,192512,8589967880,50465882372,50465890694] fM44
+def vL443 := FrontMap.reuse 39728631853 0x14302300500000000044f00e011000000000000000000 [32776,184320,39728463876] fM0
+def vL444 := FrontMap.reuse 48318566445 0x1400218c500000000044000f391000000000 [184320,8589967368,48318431244] fM1
+def vL445 := FrontMap.reuse 48318435369 0x8630231400e30000000000003003ce00c000000000000000000 [53248,8589967368,48318398464,48318431240] fM6
+def vL446 := FrontMap.home fM169
+def vL447 := FrontMap.home fM148
+def vL448 := FrontMap.reuse 65498501181 0x8e38600230000000000000000000103ce0110000000001630e0005 [249856,4294983684,8589967368,65498333204] fM32
+def vL449 := FrontMap.home fM279
+def vL450 := FrontMap.home fM167
+def vL451 := FrontMap.home fM162
+def vL452 := FrontMap.reuse 65498501181 0x8c08600230000000000000000004403ce011000000000140842005 [151589,249856,4294983684,8589967368] fM65
+def vL453 := FrontMap.home fM65
+def vL454 := FrontMap.reuse 889192501 0x75c00069d000000000000000000000000000144000085 [67108868,268435472,889192448] fM16
+def vL455 := FrontMap.reuse 65498501180 0x8c08408e31400c28c50000000004403ce8d1000000000000000000 [4294983684,8589967368,65498316816,65498501136] fM15
+def vL456 := FrontMap.reuse 65498501180 0x803a00021404630000000000000c03e1003000000000000000000 [249856,4294983684,8589967368,65498316816,65498501136] fM31
+def vL457 := FrontMap.home fM19
+def vL458 := FrontMap.home fM32
+def vL459 := FrontMap.reuse 65498501181 0x803800020000000000000000000c03e1003000000000140463000 [184365,249856,4294983684,8589967368] fM3
+def vL460 := FrontMap.home fM177
+def vL461 := FrontMap.home fM280
+def vL462 := FrontMap.home fM44
+def vL463 := FrontMap.home fM223
+def vL464 := FrontMap.reuse 48318566445 0x803800821404630850000000000c03e1083000000000000000000 [184320,4294983684,12884951052,48318382080] fM15
+def vL465 := FrontMap.reuse 184365 0x14000308500000000044000f391000000000 [32776,49164,184320] fM1
+def vL466 := FrontMap.reuse 48318566445 0x8c08600231400c20000000000004403ce011000000000000000000 [184320,4294983684,8589967368,12884951052,48318382080] fM31
+def vL467 := FrontMap.reuse 253821 0x4403ce4112c024828b1400c2105 [3904,16644,33288,83220,249856] fM44
+def vL468 := FrontMap.reuse 253821 0x4403ce4112c024828b1400c2105 [3904,16644,33288,99864,249856] fM223
+def vL469 := FrontMap.home fM16
+def vL470 := FrontMap.home fM3
+def vL471 := FrontMap.reuse 50466058287 0x8c08607e31400c20450000000004403ce351000000000000000000 [192512,2147491842,4294983684,41876090919,50465865728] fM118
+def vL472 := FrontMap.reuse 184365 0x14300200500000000044f00e011000000000000000000 [16388,32776,184320] fM0
+def vL473 := FrontMap.home fM51
+def vL474 := FrontMap.reuse 195566 0x2c724800b00000000044d3ce000000000000141242005 [8322,16644,33326,35784,192512] fM70
+def vL475 := FrontMap.home fM70
+def vL476 := FrontMap.home fM12
+def vL477 := FrontMap.reuse 162240 0x2c700800b00000000044d00e011000000000000000000 [8320,16640,159744] fM0
+def vL478 := FrontMap.reuse 46171077355 0x8df84002300000000000000000044d3c00112cb24000b1410c0005 [43,176128,2147494594,8589967880,46170898432] fM97
+def vL479 := FrontMap.reuse 47244827456 0x8400230000000000000000004403ce0110000000002c024800b [184320,4294983936,4294986560,8589967872,47244640256] fM51
+def vL480 := FrontMap.home fM151
+def vL481 := FrontMap.reuse 134254591 0x3c00006ca6c81db1446c8045 [130,260,1040,32768,134254536] fM26
+def vL482 := FrontMap.reuse 36863 0x3c00002ca2c81cb1442c8045 [130,260,1040,32768,36808] fM26
+def vL483 := FrontMap.home fM165
+def vL484 := FrontMap.reuse 36863 0x3c00002cb2c828b1412c2105 [260,1040,32768,36808,36810] fM68
+def vL485 := FrontMap.home fM26
+def vL486 := FrontMap.home fM68
+def vL487 := FrontMap.reuse 956538489 0x75d6c001d0000000004503c00110000000001442c0005 [233472,134254152,134254201,956367888] fM12
+def vL488 := FrontMap.reuse 162752 0x44e00d0110000000002c800700b000000000000000000 [3008,8320,16640] fM0
+def vL489 := FrontMap.home fM247
+def vL490 := FrontMap.home fM132
+def vL491 := FrontMap.reuse 620974132 0xe01001100000000001a01d01d000000000002004005 [52,217088,67125252,620822544] fM5
+def vL492 := FrontMap.home fM153
+def vL493 := FrontMap.home fM143
+def vL494 := FrontMap.reuse 195567 0x2cb2c800b00000000044d3ce0110000000001410c2000 [47,16644,35784,43978,192512] fM79
+def vL495 := FrontMap.home fM81
+def vL496 := FrontMap.home fM250
+def vL497 := FrontMap.reuse 253821 0x2cb2c800b0000000004503ce0110000000001440c2000 [61,16644,36680,102232,249856] fM79
+def vL498 := FrontMap.home fM41
+def vL499 := FrontMap.reuse 122685 0x103ce00c2ca2c80001440c2000 [61,16644,36616,66576,118784] fM41
+def vL500 := FrontMap.reuse 50466061248 0x2c03e120b440463391000000000 [4294983936,8589970368,50465874048,50466058368] fM81
+def vL501 := FrontMap.reuse 50466061248 0x2c83e100b44e44d011000000000 [192512,8589970368,50465874048,50465890688] fM43
+def vL502 := FrontMap.home fM43
+def vL503 := FrontMap.home fM163
+def vL504 := FrontMap.home fM210
+def vL505 := FrontMap.reuse 654313920 0x2c700020b00000000000000000000000000075900069d [2496,33554560,67109120] fM16
+def vL506 := FrontMap.reuse 31207 0xe00d00c00000000000800b00b000000000002001005 [39,10690,16644,28672] fM5
+def vL507 := FrontMap.home fM240
+def vL508 := FrontMap.reuse 788724608 0x2c76c800b00000000044d3ce0000000000007596da01d [192512,33562752,67125504,134253440,788562432] fM70
+def vL509 := FrontMap.reuse 195567 0x2c924800b00000000044d3ce0110000000001410c2000 [47,16644,35784,41610,192512] fM57
+def vL510 := FrontMap.reuse 253821 0x2ca28800b0000000004503ce0110000000001440c2000 [61,16644,36680,99864,249856] fM57
+def vL511 := FrontMap.home fM104
+def vL512 := FrontMap.home fM97
+def vL513 := FrontMap.reuse 788721664 0x74075165d00068e0000000000000006cf000 [192512,33562624,67125248,134250496] fM2
+def vL514 := FrontMap.home fM130
+def vL515 := FrontMap.home fM172
+def vL516 := FrontMap.reuse 654473664 0x700800b00000000000d01101100000000001901a01d [2496,33562752,67268864,654311424] fM5
+def vL517 := FrontMap.reuse 195567 0x4403d13512c02cf1cb140002045 [47,8322,33024,35784,192772] fM102
+def vL518 := FrontMap.home fM80
+def vL519 := FrontMap.reuse 352538677 0x1c01a018000000000010011011000000000004002005 [53,67325956,268501008,352321536] fM5
+def vL520 := FrontMap.home fM5
+def vL521 := FrontMap.reuse 922972215 0x45101035100000000075a01c65d000000000142004045 [55,33562626,67334148,268501008,922746880] fM104
+def vL522 := FrontMap.home fM27
+def vL523 := FrontMap.home fM299
+def vL524 := FrontMap.reuse 162279 0x2c700800b00000000044d011011000000000141002005 [39,2275,2496,8322] fM27
+def vL525 := FrontMap.home fM276
+def vL526 := FrontMap.home fM96
+def vL527 := FrontMap.reuse 922972183 0x1c01a65d000000000450011351000000000004002040 [23,225280,33562626,67334148,268501008,922746880] fM96
+def vL528 := FrontMap.reuse 922972215 0x1c01a65d000000000450011351000000000144002045 [55,225280,33562626,67334148,268501008,922746880] fM96
+def vL529 := FrontMap.reuse 61203521088 0x8e28400230000000002cb24000b4503c0011000000000000000000 [233472,8589967872,17179938368,61203283968] fM50
+def vL530 := FrontMap.reuse 62159818752 0x8e284002300000000075d6c001d4503c0011000000000000000000 [233472,8724185088,18136236032,61203283968] fM50
+def vL531 := FrontMap.home fM273
+def vL532 := FrontMap.home fM249
+def vL533 := FrontMap.reuse 49073541120 0x8400230000000000000000004403ce0110000000007406da01d [184320,4362092544,5049958400,8724185088,48318382080] fM51
+def vL534 := FrontMap.home fM254
+def vL535 := FrontMap.home fM123
+def vL536 := FrontMap.home fM79
+def vL537 := FrontMap.reuse 1023660032 0x4503ce01175c75a01d000000000 [249856,67125248,335626240,1023442944] fM43
+def vL538 := FrontMap.home fM83
+def vL539 := FrontMap.reuse 922746935 5409706245 [33554434,67108868,268435472,922746880] fM59
+def vL540 := FrontMap.home fM189
+def vL541 := FrontMap.home fM57
+def vL542 := FrontMap.reuse 62159818809 0x8e28400230000000000000000004503c001175d6c001d1440c0005 [57,233472,8724185096,18136236048,61203283968] fM97
+def vL543 := FrontMap.home fM60
+def vL544 := FrontMap.home fM178
+def vL545 := FrontMap.home fM208
+def vL546 := FrontMap.reuse 50466058240 0x8df8408e300000000000000000044d3c08d1000000380000000000 [16384,2147491840,8589967360,50465882112] fM60
+def vL547 := FrontMap.home fM91
+def vL548 := FrontMap.reuse 65498505024 0x8c08638e30000000000000000004403ce4112c024828b000000000 [3904,249856,8589967872,65498267904,65498334464] fM91
+def vL549 := FrontMap.home fM300
+def vL550 := FrontMap.home fM139
+def vL551 := FrontMap.home fM119
+def vL552 := FrontMap.home fM59
+def vL553 := FrontMap.home fM135
+def vL554 := FrontMap.home fM156
+def vL555 := FrontMap.reuse 61203521145 0x8e28400230000000002ca24000b4503c00110000000000040c0005 [57,3705,233472,8589967880,17179935760] fM121
+def vL556 := FrontMap.home fM181
+def vL557 := FrontMap.reuse 50478382016 0x8c08607c00000000005c05544c04403ce3402c02481c0000000000 [3008,192512,12320768,2148016256,4296032512,8592065024] fM183
+def vL558 := FrontMap.home fM121
+def vL559 := FrontMap.reuse 61218459673 0x8c08400235d68400170000000004503c0011000000000844840021 [233472,8592064537,8604909593,17184129040] fM30
+def vL560 := FrontMap.home fM93
+def vL561 := FrontMap.reuse 46171077355 0x8df84002300000000084784002144d3c0011000000000141140005 [43,176128,2147491970,8589970155] fM84
+def vL562 := FrontMap.reuse 46171077355 0x8c084002300000000084784002144d3c00110000000001410c0005 [43,176128,2147491970,8589970120,8589970155] fM114
+def vL563 := FrontMap.reuse 48318544879 0x8c000082300000000000000000084000722144000d391140001085 [47,8322,159744,4294983940,8589937608] fM39
+def vL564 := FrontMap.reuse 46171077355 0x8df84002300000000084784002144d3c00110000000001410c0000 [43,176128,2147491970,8589970120,8590113480] fM49
+def vL565 := FrontMap.reuse 46182349504 0x8df84002384784002100000000044d3c00110000000005d3840017 [176128,2148016256,8592067264,8601242304] fM38
+def vL566 := FrontMap.reuse 46171077355 0x8c08407e30000000000000000004403c03510008401e11400c0045 [43,176128,2147491970,8589970120] fM21
+def vL567 := FrontMap.reuse 61203521088 0x8c08408a30000000000000000004403c0411840840021000000000 [233472,17179935744,52613550080] fM9
+def vL568 := FrontMap.home fM277
+def vL569 := FrontMap.home fM120
+def vL570 := FrontMap.home fM186
+def vL571 := FrontMap.home fM205
+def vL572 := FrontMap.home fM84
+def vL573 := FrontMap.home fM114
+def vL574 := FrontMap.reuse 45108476608 0x8c08400232c784000b00000000030d3c000c000000000853840021 [45056,2148016256,8601240064,8601242304] fM30
+def vL575 := FrontMap.home fM49
+def vL576 := FrontMap.reuse 44034330624 0x8c08400230000000000000000004403c0011840840021000000000 [167936,8600715264] fM23
+def vL577 := FrontMap.reuse 48330362925 0x8600230000000000000000004403ce0110000000000000c2005 [45,184320,8601763848,12896747532] fM85
+def vL578 := FrontMap.home fM225
+def vL579 := FrontMap.reuse 61218459704 0x8c08408a30000000000000000004403c04110008405a11400c0105 [56,233472,8604909576,17184129040] fM21
+def vL580 := FrontMap.reuse 46182346752 0x8c08407e30000000000000000004403c0351840840021000000000 [176128,2148016128,37581107200] fM9
+def vL581 := FrontMap.reuse 46182346752 0x8c04407e30000000000000000008403c04e1440440011000000000 [2148016128,8601239552,46182170624] fM9
+def vL582 := FrontMap.home fM142
+def vL583 := FrontMap.home fM238
+def vL584 := FrontMap.reuse 46171074603 0x8407e30000000000000000004403c03510000000001400c0045 [43,2147491842,8589967368,46170898475] fM92
+def vL585 := FrontMap.reuse 14421495 0x4c11c00130000000005c52c0017502200014000000000004280016 [55,3575,524418,1048836,4195344] fM107
+def vL586 := FrontMap.reuse 48330362925 0x5c50118d750200e81454300f855000000000 [45,184365,4296032260,8592064520,48318382080] fM116
+def vL587 := FrontMap.reuse 41886157248 0x5c05cb8d70004c7000000000000000508000 [2496,2148008064,4296016128,41875931136] fM2
+def vL588 := FrontMap.reuse 46182346752 0x5c05d54d70008e100000000000000044f000 [176128,2148016128,8592064512,46170898432] fM2
+def vL589 := FrontMap.reuse 61218459705 0x5550213d50000000005d5023457584022416 [233472,8592064569,17184129040,61203283968] fM62
+def vL590 := FrontMap.home fM261
+def vL591 := FrontMap.reuse 10385856 0x44000e3515c00144c02c00081cb000000000 [159744,162240,532608,1065216] fM29
+def vL592 := FrontMap.home fM262
+def vL593 := FrontMap.home fM252
+def vL594 := FrontMap.home fM182
+def vL595 := FrontMap.reuse 52626395185 0x50118c0000000000000000000584010896 [49,200704,17184129040,52613349425] fM10
+def vL596 := FrontMap.reuse 12516288 0x5405473d50002000005c0553457000000000 [256,192512,532608,2132928] fM47
+def vL597 := FrontMap.home fM158
+def vL598 := FrontMap.reuse 61218463296 0x8518d700000000084084f861580290896 [233472,8592068160,17184130048,61205417536] fM72
+def vL599 := FrontMap.reuse 15711936 0x150164c000000000000000000044f010351 [241664,2133696,2666176,4260864] fM10
+def vL600 := FrontMap.home fM99
+def vL601 := FrontMap.reuse 12323776 0x5d4013017000000000548007015000000000000000000 [524416,1048832,2100160] fM0
+def vL602 := FrontMap.reuse 14422015 0x4c01c00530000000000000000005002000945c02c0140580280116 [63,4040,524418,1048836,4195344] fM35
+def vL603 := FrontMap.reuse 14118967 0x50000e0945c000d157580010116 [55,8194,225280,1064964,4259856] fM13
+def vL604 := FrontMap.reuse 50478189504 0x8c08408e30000000005c08408d7500200814840840861000000000 [4296016128,8592034752,50468490176] fM40
+def vL605 := FrontMap.home fM40
+def vL606 := FrontMap.home fM124
+def vL607 := FrontMap.reuse 14110773 0x5c501101750200e014000000000584010016 [53,1064964,4259856,13893685] fM99
+def vL608 := FrontMap.reuse 48330181485 0x210058c0000000000000000000508002814 [45,4296016132,8592034632,48320482120] fM10
+def vL609 := FrontMap.home fM185
+def vL610 := FrontMap.home fM215
+def vL611 := FrontMap.home fM150
+def vL612 := FrontMap.reuse 67662254079 0x8c18400230000000005c5840017502200014840840021584280016 [63,13893685,4296016132,8592035784,17184064528] fM185
+def vL613 := FrontMap.reuse 11451072 0x4c05404d30000000005c05404d74403c0351540540555000000000 [176128,2132672,2665152] fM40
+def vL614 := FrontMap.reuse 14417975 0x140164c0000000000000000000142004045 [55,1048580,1572870,4194320] fM10
+def vL615 := FrontMap.reuse 14417975 0x160144c0000000000000000000144002045 [55,1048580,4194320,4718610] fM10
+def vL616 := FrontMap.home fM72
+def vL617 := FrontMap.reuse 12323823 0x4c05480130000000005c05540175002140145405480151400c2005 [47,1048836,2624458,3148748] fM113
+def vL618 := FrontMap.home fM206
+def vL619 := FrontMap.home fM255
+def vL620 := FrontMap.home fM220
+def vL621 := FrontMap.home fM193
+def vL622 := FrontMap.home fM144
+def vL623 := FrontMap.reuse 14643255 0x50000e0945c000d157580010116 [55,225280,532482,1064964,4259856] fM13
+def vL624 := FrontMap.home fM222
+def vL625 := FrontMap.reuse 15711936 0x150164c000000000000000000044f010351 [241664,2133696,2666176,4260864] fM10
+def vL626 := FrontMap.reuse 14110741 0x5c001101750200e014000000000584010016 [21,217088,1064964,9850885] fM46
+def vL627 := FrontMap.reuse 15711936 0x5400073d55800004165c0013457000000000 [241664,532608,2133696,4260864] fM8
+def vL628 := FrontMap.reuse 61218463353 0x8c08408a30000000000000000004403c04115c05405801400c0105 [57,233472,8592068168,17184130064,61203283968] fM35
+def vL629 := FrontMap.reuse 65514246013 0x5c55408d7502200814543540855584540896 [61,4296016132,8592035656,25776099160,65498251264] fM262
+def vL630 := FrontMap.reuse 65514246013 0x5c55408d7502200814543540855584580896 [61,4296016132,17184064528,25776099160,65498251264] fM252
+def vL631 := FrontMap.reuse 12483520 0x5d4013017000000000548007015000000000000000000 [532608,1065216,2100160] fM0
+def vL632 := FrontMap.home fM10
+def vL633 := FrontMap.reuse 44034333248 0x5c00118d700000000054000f855000000000 [167936,8592067136,44023582720] fM1
+def vL634 := FrontMap.reuse 16244597 0x54000a2155c0010517140004085 [53,249856,1065220,2133824,4260880] fM13
+def vL635 := FrontMap.reuse 15179321 0x5962800160000000004503c0011000000000144540005 [233472,2133512,2133561,4260880] fM12
+def vL636 := FrontMap.home fM46
+def vL637 := FrontMap.reuse 15994749 0x1450c0005000000000502200014000000000584540016 [61,1048836,2101064,6295384] fM12
+def vL638 := FrontMap.reuse 50478189504 0x5d4023017000000000548021015000000000000000000 [4296016128,8592034752,50466390144] fM0
+def vL639 := FrontMap.reuse 63366237888 0x5610170155e30170170000000005a2013016 [19332072576,25776099008,63350767616] fM33
+def vL640 := FrontMap.reuse 44034333248 0x5d102301700000000054f021015000000000000000000 [167936,8592067136,44023414784] fM0
+def vL641 := FrontMap.reuse 46182349504 0x5c05d58d70004c700000000000000044f000 [176128,2148016256,8592067264,46170898432] fM2
+def vL642 := FrontMap.home fM301
+def vL643 := FrontMap.reuse 12516296 0x5405472150003c00005c0553517000000000 [192512,532608,1065216,2132936] fM47
+def vL644 := FrontMap.reuse 14143541 0x50000e0945c000f157580010116 [53,32768,249856,1064964,4259856] fM13
+def vL645 := FrontMap.reuse 14111029 0x44000e4115c0008597140002105 [53,256,217088,1065220,4259856] fM13
+def vL646 := FrontMap.reuse 15711936 0x5400073d55800004165c0013457000000000 [241664,532608,2133696,4259840] fM8
+def vL647 := FrontMap.home fM239
+def vL648 := FrontMap.home fM231
+def vL649 := FrontMap.home fM170
+def vL650 := FrontMap.reuse 16519159 0x5d60144d700000000054a0081d5144002045 [55,524418,2101184,4195344,15470323] fM160
+def vL651 := FrontMap.home fM213
+def vL652 := FrontMap.reuse 14421495 0x5960072160000000005d6013517144001085 [55,524418,1048836,4197840] fM62
+def vL653 := FrontMap.reuse 14421495 0x4c11c00130000000005c52c0017502200014000000000584580016 [55,524418,1048836,4195344,4197840] fM261
+def vL654 := FrontMap.reuse 44034330624 0x5c00118d700000000054000f855000000000 [167936,8592064512,44023582720] fM1
+def vL655 := FrontMap.reuse 10226112 0x5d40130170000000002c800700b000000000000000000 [2496,524416,1048832] fM0
+def vL656 := FrontMap.home fM166
+def vL657 := FrontMap.home fM113
+def vL658 := FrontMap.home fM302
+def vL659 := FrontMap.reuse 14110773 0x5d6014017510014014000000000144002005 [53,1265668,4259856] fM61
+def vL660 := FrontMap.home fM61
+def vL661 := FrontMap.home fM303
+def vL662 := FrontMap.reuse 25776197440 0x5610003d50000000000000000000000000005a2000416 [98560,8592068416,25769803776] fM16
+def vL663 := FrontMap.reuse 14635063 0x160144c0000000000000000000144002045 [55,1265668,4259856,4784146] fM10
+def vL664 := FrontMap.reuse 14110773 0x5d6014017510014014000000000144002005 [53,4259856,12845105] fM33
+def vL665 := FrontMap.reuse 14643255 0x5d60144d7510014354000000000004002045 [55,1273860,4259856,4792338] fM112
+def vL666 := FrontMap.home fM33
+def vL667 := FrontMap.reuse 14110773 0x5d4016017590016016000000000142004005 [53,1265668,9850917] fM33
+def vL668 := FrontMap.home fM112
+def vL669 := FrontMap.reuse 65514491965 0x8e28400230000000005d65400175103c00140000000000040c0005 [61,4296265732,17184129040,25776193560,65498251264] fM107
+def vL670 := FrontMap.reuse 10226151 0x2c000720b1400000855c0013517000000000 [39,2496,524418,1048836] fM8
+def vL671 := FrontMap.reuse 13897077 0x5d40160172c800a00b000000000142004005 [3392,1048836,4195344,13897024] fM46
+def vL672 := FrontMap.home fM168
+def vL673 := FrontMap.home fM1
+def vL674 := FrontMap.home fM274
+def vL675 := FrontMap.reuse 48330362880 0x50000e8145c00118c054000f855000000000 [184320,4296032256,12888096768,48318382080] fM29
+def vL676 := FrontMap.home fM267
+def vL677 := FrontMap.home fM116
+def vL678 := FrontMap.home fM107
+def vL679 := FrontMap.home fM160
+def vL680 := FrontMap.reuse 61218459648 0x5d102301700000000054f021015000000000590022016 [233472,8592064512,44034330624,61203283968] fM18
+def vL681 := FrontMap.reuse 253821 0x2ca24800b0000000004503ce0110000000001440c2005 [61,3904,16644,33288,66576] fM258
+def vL682 := FrontMap.reuse 187245 0x1400030852c000920044000f391000000000 [45,16644,33288,184365] fM29
+def vL683 := FrontMap.reuse 14421495 0x2005000880000000000000000001c04c00472c05c014028058010a [55,524418,1048836,4195344,14417920] fM35
+def vL684 := FrontMap.reuse 41886157248 0x2c02d78cb0002140000000000000001d3000 [10223616,2148008064,4296016128,41875931136] fM2
+def vL685 := FrontMap.reuse 13958826752 0x7808400000000000000000000004403ce0002c0248000000000000 [180224,4294983936,8589967872,13958643712] fM4
+def vL686 := FrontMap.home fM8
+def vL687 := FrontMap.home fM269
+def vL688 := FrontMap.home fM62
+def vL689 := FrontMap.reuse 48318569280 0x2402610094403ce0110000000002c026300b [184320,8589967872,48318398720] fM82
+def vL690 := FrontMap.reuse 48318569280 0x44044e0112403e10090000000002c046300b [16384,184320,8589967872,48318398720] fM75
+def vL691 := FrontMap.home fM191
+def vL692 := FrontMap.reuse 50465930176 0x8e386302300000000000000000000d3ce00c2c7263000000000000 [61440,8589967872,50465882368,50465890688] fM28
+def vL693 := FrontMap.reuse 50466061248 0x8df8630232c726300000000000044d3ce011000000000000000000 [2147491968,8589967872,50465868736,50465882368] fM48
+def vL694 := FrontMap.home fM212
+def vL695 := FrontMap.home fM29
+def vL696 := FrontMap.reuse 10226112 0x2c700800b0000000005d3014017000000000000000000 [524416,1048832,10223616] fM0
+def vL697 := FrontMap.home fM304
+def vL698 := FrontMap.reuse 48318550061 0x1401430850008e100000000000000044f000 [167936,4294967300,8589967368,48318382080] fM2
+def vL699 := FrontMap.home fM245
+def vL700 := FrontMap.reuse 11980845 0x3820021404420000000000005c03d4017000000000000000000 [184320,1064964,1232900,11829256] fM6
+def vL701 := FrontMap.reuse 12323823 0x2c700800b0000000005d3014017000000000141002005 [524418,1048836,12321288,12323784] fM18
+def vL702 := FrontMap.home fM224
+def vL703 := FrontMap.home fM232
+def vL704 := FrontMap.home fM75
+def vL705 := FrontMap.reuse 11980845 0x14001708500000000044000f391000000000 [184320,11829256,11845644] fM1
+def vL706 := FrontMap.reuse 11980845 0x5020021405c20000000000004403ce011000000000000000000 [184320,1064964,11829256,11845644] fM6
+def vL707 := FrontMap.home fM305
+def vL708 := FrontMap.home fM176
+def vL709 := FrontMap.reuse 15175737 0x1510040050000000005cf016017000000000000000000 [233472,4259856,14974984] fM0
+def vL710 := FrontMap.reuse 48330362924 0x1400218c500000000044000f391000000000 [184320,8601763848,48330227724] fM1
+def vL711 := FrontMap.reuse 48330362925 0x8630231405e30000000000004403ce011000000000000000000 [184320,8601763848,48319447044,48330227724] fM6
+def vL712 := FrontMap.reuse 48330362925 0x1400118c50000000005c000f857000000000 [184320,8601763848,48319614980] fM1
+def vL713 := FrontMap.home fM82
+def vL714 := FrontMap.reuse 12382255 0x30030e00c5c03d44d7000000000140302045 [532482,1064964,12320815,12353544] fM87
+def vL715 := FrontMap.reuse 16240701 0x1045820040000000000000000000103ce0110000000001445c2005 [249856,1064964,5324820,16023560] fM32
+def vL716 := FrontMap.home fM87
+def vL717 := FrontMap.home fM226
+def vL718 := FrontMap.home fM237
+def vL719 := FrontMap.reuse 16240701 0x1005800040000000000000000004403ce0110000000001405c2000 [249856,4259856,15175737,16023560] fM3
+def vL720 := FrontMap.reuse 15642683 0x14015704500011600000000000000044f000 [176128,532482,4194320,15499272] fM2
+def vL721 := FrontMap.reuse 50466058287 0x8c08408e31400c28c50000000004403ce8d1000000000000000000 [4294983684,8589967368,50465873922,50466058242] fM15
+def vL722 := FrontMap.reuse 50466058285 0x8e384002300000000000000000044d3ce0110000000001630c2005 [192512,8589967368,50465873920,50465890308] fM19
+def vL723 := FrontMap.reuse 50466058287 0x803800020000000000000000000c03e1003000000000140463000 [184365,192512,4294983684,8589967368] fM3
+def vL724 := FrontMap.reuse 50466058287 0x8c085f0231400c10050000000004403c00111400c1005000000000 [192512,2147491842,8589967368,50466058244] fM56
+def vL725 := FrontMap.reuse 65498501181 0x8e38400230000000000000000004503ce0110000000001630c2005 [249856,8589967368,65498316816,65498333204] fM19
+def vL726 := FrontMap.home fM184
+def vL727 := FrontMap.reuse 46171074571 0x30400008e100000000000000044f000 [176128,2147491842,8589967368,46170898432] fM2
+def vL728 := FrontMap.home fM263
+def vL729 := FrontMap.reuse 61218459705 0x8e28400230000000000000000004503c00115d65400171440c0005 [57,233472,14942265,8592064520,17184129040,61203283968] fM263
+def vL730 := FrontMap.reuse 46171074603 0x1401430450008e100000000000000044f000 [176128,2147491842,8589967368,46170898432] fM2
+def vL731 := FrontMap.reuse 48318566445 0x8400230000000000000000004403ce0110000000001400c2005 [184320,4294983684,4294983725,8589967368,48318382080] fM51
+def vL732 := FrontMap.reuse 195559 0x14015104500008e0000000000000002cf000 [8322,16644,35776,192512] fM2
+def vL733 := FrontMap.reuse 2134015 0x3c000054a5481d5144548045 [130,260,1040,32768,2133960] fM26
+def vL734 := FrontMap.reuse 195567 0x14014b08500004700000000000000044f000 [260,8322,35784,192512] fM2
+def vL735 := FrontMap.reuse 12323784 0x5d4013017000000000548007015000000000000000000 [524416,1048832,2100168] fM0
+def vL736 := FrontMap.reuse 15179385 0x5d75400170000000004503c00110000000001442c0005 [233472,2133576,2133625,15008784] fM12
+def vL737 := FrontMap.home fM125
+def vL738 := FrontMap.home fM195
+def vL739 := FrontMap.reuse 253757 0x103ce0112ca2c80001440c2000 [61,16644,36616,66576,249856] fM41
+def vL740 := FrontMap.reuse 50466061248 0x8c08600230000000000000000004403ce0112c02c800b000000000 [4294983936,8589970368,50465868736,50465874048] fM78
+def vL741 := FrontMap.home fM78
+def vL742 := FrontMap.home fM230
+def vL743 := FrontMap.reuse 10226151 0x1401301700000000000800b00b000000000002001005 [39,526786,1048836,10223616] fM5
+def vL744 := FrontMap.home fM228
+def vL745 := FrontMap.home fM77
+def vL746 := FrontMap.reuse 48318569280 0x2d18c000021180000000f840000000000 [2880,4295151872,8589967872,48318382080] fM11
+def vL747 := FrontMap.home fM102
+def vL748 := FrontMap.reuse 195567 0x4403d13512c02c01cb1400c2045 [47,8322,35784,192772,195532] fM80
+def vL749 := FrontMap.home fM152
+def vL750 := FrontMap.reuse 12356544 0x5d401301700000000054f007015000000000000000000 [524416,1081600,2132928] fM0
+def vL751 := FrontMap.home fM73
+def vL752 := FrontMap.reuse 253821 0x4403d14112c02c02cb1400c2105 [61,36680,102232,250116] fM73
+def vL753 := FrontMap.home fM147
+def vL754 := FrontMap.home fM179
+def vL755 := FrontMap.reuse 195567 0x2c700f00b00000000044d011011000000000141002005 [47,2795,8322,35784] fM27
+def vL756 := FrontMap.home fM241
+def vL757 := FrontMap.home fM131
+def vL758 := FrontMap.reuse 14110773 0x5d7500017000000000144080005000000000450380011 [53,1064964,1265668,13959184] fM12
+def vL759 := FrontMap.reuse 10226151 0x5c00174d72c00081cb140002045 [4,2496,524418,10223876] fM77
+def vL760 := FrontMap.home fM37
+def vL761 := FrontMap.reuse 10226151 0x2c700800b0000000005d3017017000000000141002005 [39,2275,2496,524418] fM27
+def vL762 := FrontMap.home fM2
+def vL763 := FrontMap.reuse 14501120 0x5c05d44d700040e000000000000000288000 [1280,81920,524288,1065216] fM2
+def vL764 := FrontMap.reuse 11980845 0x5405550154403ce0110000000001400c2005 [45,184320,3194892,11812868] fM37
+def vL765 := FrontMap.reuse 14114112 0x58059601644040e0110000000002c028800b [3392,217088,5326080,13910272] fM37
+def vL766 := FrontMap.reuse 11980837 0x15700200500000000044f00e011000000000000000000 [184320,1064964,11829248] fM0
+def vL767 := FrontMap.home fM285
+def vL768 := FrontMap.home fM47
+def vL769 := FrontMap.home fM233
+def vL770 := FrontMap.reuse 11980845 0x5c05d701714008300500000000044038f011 [45,184320,11829256,11845644] fM37
+def vL771 := FrontMap.home fM306
+def vL772 := FrontMap.home fM229
+def vL773 := FrontMap.reuse 46182346752 0x8c08407e35c05c04d70000000004403c0351000000000000000000 [176128,2148016128,37581107200,46170898432] fM83
+def vL774 := FrontMap.home fM219
+def vL775 := FrontMap.reuse 61218459705 0x8e28400230000000000000000004503c00115d75400171440c0005 [57,233472,8592064520,17194876944,61203283968] fM97
+def vL776 := FrontMap.home fM194
+def vL777 := FrontMap.home fM145
 def c164 := cfg 12250030 7 0xfffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem v164 : valid c164 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem h164 : SubLB 12250030 7 := bound v164 sbn
-def c165 := cfg 14380470 7 0x7fffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v165 : valid c165 := by decide +kernel
-theorem h165 : SubLB 14380470 7 := bound v165 sbn
-def c166 := cfg 15978300 7 0x7fffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v166 : valid c166 := by decide +kernel
-theorem h166 : SubLB 15978300 7 := bound v166 sbn
-def c167 := cfg 16110120975 7 0xffffffffffffffff 32 32 [(16106188815,7)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v167 : valid c167 := by decide +kernel
-theorem h167 : SubLB 16110120975 7 := bound v167 (lc h54 sbn)
-def c168 := cfg 16110121920 7 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v168 : valid c168 := by decide +kernel
-theorem h168 : SubLB 16110121920 7 := bound v168 sbn
-def c169 := cfg 24702186944 7 0xffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v169 : valid c169 := by decide +kernel
-theorem h169 : SubLB 24702186944 7 := bound v169 sbn
-def c170 := cfg 31146233885 7 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v170 : valid c170 := by decide +kernel
-theorem h170 : SubLB 31146233885 7 := bound v170 sbn
-def c171 := cfg 31146235712 7 0xfffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v171 : valid c171 := by decide +kernel
-theorem h171 : SubLB 31146235712 7 := bound v171 sbn
-def c172 := cfg 32220243840 7 0xffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v172 : valid c172 := by decide +kernel
-theorem h172 : SubLB 32220243840 7 := bound v172 sbn
-def c173 := cfg 49404370990 7 0xffffffffffffffff 32 32 [(49392312366,7)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v173 : valid c173 := by decide +kernel
-theorem h173 : SubLB 49404370990 7 := bound v173 (lc h60 sbn)
-def c174 := cfg 49404373888 7 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v174 : valid c174 := by decide +kernel
-theorem h174 : SubLB 49404373888 7 := bound v174 sbn
-def c175 := cfg 57996438912 7 0xffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v175 : valid c175 := by decide +kernel
-theorem h175 : SubLB 57996438912 7 := bound v175 sbn
-def c176 := cfg 64440483900 7 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v176 : valid c176 := by decide +kernel
-theorem h176 : SubLB 64440483900 7 := bound v176 sbn
-def c177 := cfg 64440487680 7 0xfffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v177 : valid c177 := by decide +kernel
-theorem h177 : SubLB 64440487680 7 := bound v177 sbn
-def c178 := cfg 10385895 5 0x7fffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v178 : valid c178 := by decide +kernel
-theorem h178 : SubLB 10385895 5 := bound v178 sbn
-def c179 := cfg 14114165 5 0xffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v179 : valid c179 := by decide +kernel
-theorem h179 : SubLB 14114165 5 := bound v179 sbn
-def c180 := cfg 24702092759 6 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v180 : valid c180 := by decide +kernel
-theorem h180 : SubLB 24702092759 6 := bound v180 sbn
-def c181 := cfg 57996217782 6 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v181 : valid c181 := by decide +kernel
-theorem h181 : SubLB 57996217782 6 := bound v181 sbn
-def c182 := cfg 48330362925 6 0x7fffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v182 : valid c182 := by decide +kernel
-theorem h182 : SubLB 48330362925 6 := bound v182 sbn
-def c183 := cfg 61218459705 6 0xfffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v183 : valid c183 := by decide +kernel
-theorem h183 : SubLB 61218459705 6 := bound v183 sbn
-def c184 := cfg 62292467770 6 0x7fffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v184 : valid c184 := by decide +kernel
-theorem h184 : SubLB 62292467770 6 := bound v184 sbn
-def c185 := cfg 262143 7 0x1fffffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v185 : valid c185 := by decide +kernel
-theorem h185 : SubLB 262143 7 := bound v185 sbn
-def c186 := cfg 1057222719 7 0xffffffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v186 : valid c186 := by decide +kernel
-theorem h186 : SubLB 1057222719 7 := bound v186 sbn
-def c187 := cfg 1057226688 7 0xffffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v187 : valid c187 := by decide +kernel
-theorem h187 : SubLB 1057226688 7 := bound v187 sbn
-def c188 := cfg 67645993023 7 0x1fffffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v188 : valid c188 := by decide +kernel
-theorem h188 : SubLB 67645993023 7 := bound v188 sbn
-def c189 := cfg 520222687 8 0x7ffffffffffffffffffffffff 32 32 [(503441310,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v189 : valid c189 := by decide +kernel
-theorem h189 : SubLB 520222687 8 := bound v189 (lc h134 sbn)
-def c190 := cfg 1040445374 8 0x7ffffffffffffffffffffffff 32 32 [(503441310,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v190 : valid c190 := by decide +kernel
-theorem h190 : SubLB 1040445374 8 := bound v190 (lc h134 sbn)
-def c191 := cfg 16357848015 8 0xfffffffffffffffffffffffff 53491957672917936100529791839324664034994334171707485081554782240 60178452282396142630745095001327621910956525310160834675224221728 [(16357848000,8),(16106189775,8),(16357847040,7),(16106189760,7),(16106188815,7),(251720640,7),(62415,7),(15032443776,6),(14176800768,6),(13958697792,6),(13958696973,6),(234939264,6),(58254,6),(16357847055,7),(251720655,7),(15267324800,6),(15032443790,6),(14176801600,6),(14176800781,6),(13958697805,6),(11995755200,6),(11811205835,6),(7633662400,6),(7516221895,6),(234939278,6),(11995754496,5),(11811205131,5),(7516221888,5),(218157888,5),(218157069,5),(62400,5),(54093,5),(13958696960,4),(13086277632,4),(12884951808,4),(12884951052,4)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v191 : valid c191 := by decide +kernel
-theorem h191 : SubLB 16357848015 8 := bound v191 (lc h136 (lc h135 (lc h56 (lc h55 (lc h54 (lc h48 (lc h44 (lc h22 (lc h21 (lc h20 (lc h36 (lc h35 (lc h34 (lc h147 (lc h146 (lc h75 (lc h74 (lc h73 (lc h72 (lc h71 (lc h70 (lc h69 (lc h68 (lc h67 (lc h66 (lc h33 (lc h32 (lc h31 (lc h30 (lc h29 (lc h17 (lc h28 (lc h6 (lc h5 (lc h4 (lc h3 sbn))))))))))))))))))))))))))))))))))))
-def c192 := cfg 31625172829 8 0x7ffffffffffffffffffffffff 164834820905867543762872899340320 169985909366204684090060594092064 [(31625170973,8),(31138633565,8),(31625170944,7),(31138633536,7),(31138631709,7),(486658077,7),(120669,7),(30534647808,6),(30064887552,6),(14176800768,6),(13958697792,6),(13958696973,6),(469876764,6),(116508,6),(31625172800,7),(30534649628,7),(27263080025,7),(22900987221,7)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v192 : valid c192 := by decide +kernel
-theorem h192 : SubLB 31625172829 8 := bound v192 (lc h139 (lc h138 (lc h59 (lc h58 (lc h57 (lc h50 (lc h45 (lc h24 (lc h23 (lc h21 (lc h20 (lc h36 (lc h38 (lc h37 (lc h148 (lc h107 (lc h106 (lc h105 sbn))))))))))))))))))
-def c193 := cfg 33806217247 8 0xffffffffffffffffffffffff 32 32 [(33806217216,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v193 : valid c193 := by decide +kernel
-theorem h193 : SubLB 33806217247 8 := bound v193 (lc h103 sbn)
-def c194 := cfg 33806219200 8 0xfffffffffffffffffffffffff 32 32 [(33806217216,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v194 : valid c194 := by decide +kernel
-theorem h194 : SubLB 33806219200 8 := bound v194 (lc h103 sbn)
-def c195 := cfg 50164067246 8 0xfffffffffffffffffffffffff 164834820905867543762872899340320 175136977567439696510258556311584 [(50164067200,8),(49392315310,8),(50164064256,7),(49392315264,7),(49392312366,7),(771943296,7),(191406,7),(47983017984,6),(47244823296,6),(47244820524,6),(15032443776,6),(234939264,6),(58254,6),(50164064302,7),(771943342,7),(47983020800,6),(47983018028,6),(47244823340,6)]
-def a195xW : List W := [word 2944 0x3fffffff00000 0x100401004010040100401004 0x1000040000040040001001000 0,word 0x2e000 0x3ffffc000000000000 0x601806018060180601806018 0 0,word 0xb80000000 0xffc0000000000000000000000 0xe0380e0380e0380e0380e0380 0x1001040000001040000000 0,word 0x82002082 0x3ff00000 0x2a4a92a4a92a4a92a4a92a4a9 0x41040000000041040000000000 0,word 0x104004104 0xffc000000000000 0x5194651946519465194651946 0 0,word 0x208008208 0xffc00ffc0000000ffc00003ff 0x401004010040100401004010 0 0,word 0x820020820 0x3ff003ff003ff00000ffc00 0x8020080200802008020080200 0x1041000000000000000 0]
-def a195xS := state a195xW [0x860860821862821820820860820,0x860860820821821820820860820,0x8a18a0820821862860820860820]
-def a195x0 := [0x510308101a0,0x610308101a1,0x614308101a1,0x614408101a2,0x18510308101e1].map a195xS
-def a195x1 := children c195 7 (a195xS 0x510308101a0)
-def a195x2 := children c195 7 (a195xS 0x610308101a1)
-def a195x3 := children c195 7 (a195xS 0x614308101a1)
-def a195x4 := children c195 7 (a195xS 0x614408101a2)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a195x4h : A c195 7 a195x4 := start c195 (jx 4 (jx 4 (jx 8 (jx 3 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a195x3h : A c195 7 a195x3 := start c195 (jx 11 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a195x2h : A c195 7 a195x2 := start c195 (jx 7 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a195x1h : A c195 7 a195x1 := start c195 (jx 2 (jx 1 (jx 3 (jx 6 (jx 7 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a195x0h : A c195 8 a195x0 := start c195 (jb 1 (jc a195x1h) (jb 1 (jc a195x2h) (jb 1 (jc a195x3h) (jb 1 (jc a195x4h) (jx 1 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v195 : valid c195  := rootCached a195x0h
-theorem h195 : SubLB 50164067246 8 := bound v195 (lc h142 (lc h141 (lc h62 (lc h61 (lc h60 (lc h51 (lc h46 (lc h27 (lc h26 (lc h25 (lc h22 (lc h35 (lc h34 (lc h150 (lc h149 (lc h78 (lc h77 (lc h76 sbn))))))))))))))))))
-def c196 := cfg 50466061295 8 0x7ffffffffffffffffffffffff 164834820905867543762872899340320 169985909366204684085662547580960 [(49392315310,8),(16106189775,8),(49392315264,7),(49392312366,7),(16106189760,7),(16106188815,7),(191406,7),(62415,7),(47244823296,6),(47244820524,6),(15032443776,6),(13958697792,6),(13958696973,6),(58254,6),(50466061248,7),(50466058287,7),(48318569325,7),(46171077355,7)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v196 : valid c196 := by decide +kernel
-theorem h196 : SubLB 50466061295 8 := bound v196 (lc h141 (lc h135 (lc h61 (lc h60 (lc h55 (lc h54 (lc h46 (lc h44 (lc h26 (lc h25 (lc h22 (lc h20 (lc h36 (lc h34 (lc h109 (lc h108 (lc h152 (lc h151 sbn))))))))))))))))))
-def c197 := cfg 51254590400 8 0x7ffffffffffffffffffffffff 164834820905867543762872899340320 169985909366204684085662547580960 [(50164067200,8),(16357848000,8),(50164064256,7),(49392315264,7),(16357847040,7),(16106189760,7),(771943296,7),(251720640,7),(47983017984,6),(47244823296,6),(15032443776,6),(14176800768,6),(13958697792,6),(234939264,6),(51254587392,7),(50466061248,7),(49073544000,7),(46892497600,7)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v197 : valid c197 := by decide +kernel
-theorem h197 : SubLB 51254590400 8 := bound v197 (lc h142 (lc h136 (lc h62 (lc h61 (lc h56 (lc h55 (lc h51 (lc h48 (lc h27 (lc h26 (lc h22 (lc h21 (lc h20 (lc h35 (lc h110 (lc h109 (lc h154 (lc h153 sbn))))))))))))))))))
-def c198 := cfg 65431392060 8 0x7ffffffffffffffffffffffff 164834820905867543762872899340320 169985909366204684090060594092064 [(65431388220,8),(64424759100,8),(65431388160,7),(64424759040,7),(64424755260,7),(1006878780,7),(249660,7),(47983017984,6),(47244823296,6),(47244820524,6),(30534647808,6),(30064887552,6),(469876764,6),(116508,6),(65431392000,7),(61069299256,7),(56707206452,7),(30534649628,7)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v198 : valid c198 := by decide +kernel
-theorem h198 : SubLB 65431392060 8 := bound v198 (lc h145 (lc h144 (lc h65 (lc h64 (lc h63 (lc h53 (lc h47 (lc h27 (lc h26 (lc h25 (lc h24 (lc h23 (lc h38 (lc h37 (lc h155 (lc h112 (lc h111 (lc h107 sbn))))))))))))))))))
-def c199 := cfg 65498505085 8 0x7ffffffffffffffffffffffff 164834820905867543762872899340320 169985909366204684085662547580960 [(64424759100,8),(31138633565,8),(64424759040,7),(64424755260,7),(31138633536,7),(31138631709,7),(249660,7),(120669,7),(47244823296,6),(47244820524,6),(30064887552,6),(13958697792,6),(13958696973,6),(116508,6),(65498505024,7),(65498501181,7),(61203521145,7),(48318569325,7)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v199 : valid c199 := by decide +kernel
-theorem h199 : SubLB 65498505085 8 := bound v199 (lc h144 (lc h138 (lc h64 (lc h63 (lc h58 (lc h57 (lc h47 (lc h45 (lc h26 (lc h25 (lc h23 (lc h20 (lc h36 (lc h37 (lc h114 (lc h113 (lc h156 (lc h152 sbn))))))))))))))))))
-def c200 := cfg 66521911357 8 0x7ffffffffffffffffffffffff 164834820905867543762872899340320 169985909366204684085662547580960 [(65431388220,8),(31625170973,8),(65431388160,7),(64424755260,7),(31625170944,7),(31138631709,7),(1006878780,7),(486658077,7),(47983017984,6),(47244820524,6),(30534647808,6),(14176800768,6),(13958696973,6),(469876764,6),(66521911296,7),(65498501181,7),(62159818809,7),(49073541165,7)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v200 : valid c200 := by decide +kernel
-theorem h200 : SubLB 66521911357 8 := bound v200 (lc h145 (lc h139 (lc h65 (lc h63 (lc h59 (lc h57 (lc h53 (lc h50 (lc h27 (lc h25 (lc h24 (lc h21 (lc h36 (lc h38 (lc h115 (lc h113 (lc h158 (lc h157 sbn))))))))))))))))))
-def c201 := cfg 67612434494 8 0xffffffffffffffffffffffff 32 32 [(67612434432,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v201 : valid c201 := by decide +kernel
-theorem h201 : SubLB 67612434494 8 := bound v201 (lc h104 sbn)
-def c202 := cfg 67612438400 8 0xfffffffffffffffffffffffff 32 32 [(67612434432,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v202 : valid c202 := by decide +kernel
-theorem h202 : SubLB 67612438400 8 := bound v202 (lc h104 sbn)
-def c203 := cfg 922975735 7 0xffffffffffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v203 : valid c203 := by decide +kernel
-theorem h203 : SubLB 922975735 7 := bound v203 sbn
-def c204 := cfg 1023663997 7 0xfffffffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v204 : valid c204 := by decide +kernel
-theorem h204 : SubLB 1023663997 7 := bound v204 sbn
-def c205 := cfg 62159822457 7 0xfffffffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v205 : valid c205 := by decide +kernel
-theorem h205 : SubLB 62159822457 7 := bound v205 sbn
-def c206 := cfg 66521915200 7 0xffffffffffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v206 : valid c206 := by decide +kernel
-theorem h206 : SubLB 66521915200 7 := bound v206 sbn
-def c207 := cfg 66572251070 7 0x7ffffffffffffffffffffffff 0 0 []
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v207 : valid c207 := by decide +kernel
-theorem h207 : SubLB 66572251070 7 := bound v207 sbn
-def c208 := cfg 8255455 8 0xffffffffffffffffffffffff 32 32 [(7989150,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v208 : valid c208 := by decide +kernel
-theorem h208 : SubLB 8255455 8 := bound v208 (lc h163 sbn)
-def c209 := cfg 14646775 8 0x7ffffffffffffffffffffff 53491957672917936100529791839324664034994334171707485081554782240 58506828605117474944004451230689062357163765444640229632854333472 [(14380470,8),(6125015,8),(14380416,7),(6124992,7),(5858710,7),(5858688,6),(14646720,7),(14421495,7),(14159286,6),(6030807,6),(10119552,5),(5768598,5),(1864128,5),(224640,5),(95680,5),(9963904,4),(5768576,4),(5326080,4),(1835456,4),(1597824,4),(216320,4),(158080,4),(91520,4),(87360,4),(29120,4),(1573248,3),(83200,3),(24960,3),(14643255,6),(14114165,6),(10385895,6),(228855,6),(14377014,5),(13847860,5),(10385856,5),(10226151,5)]
-def a209xW : List W := [word 55 16383 0x70e1c3870e1c3870e1c387 0x1000000000041041041041041041041041001000001040041000 0,word 3520 0x3ffffffc000 0x8102040810204081020408 0x1000001000000000000000000000000000000000000000000 0,word 0x37000 0x7ffffc0000000000 0x3060c183060c183060c1830 0x40000000000000040000000001001040000040041040000000000 0,word 0x82082 0xfe00000 0x51a3468d1a3468d1a3468d1 0x40000040001000040001000040000000000000000000000000 0,word 0x104104 0x1fc000fe000000000000 0xa142850a142850a142850a 0 0,word 0x410410 0xfe00000000007f0000000 0x24489122448912244891224 0x41000001000040041000040041000040001001000000000000000 0,word 0xdc0000 0x7ffffff8000000000000000 0x40810204081020408102040 0x40000041001041041000000001040000000000000000000 0]
-def a209xS := state a209xW [0x8618a28a18618e38a28a38a28a18a28628a18a1861820861820820,0x8a18a28618618a28e18628618a28a38a18618e18a2860861820820,0x8618a38618628a28a18628618a18a28618618a1861820861820820,0x8628a28618618e38e28a38a28e28e38a28a28a28618218a1861820,0x8618a28618618a28a18628618a18a28618618a1861820861820820]
-def a209x0 := [0x510308101a0,0x510318101a1,0x510318201a2,0x510318205a3,0x1440c608101e4].map a209xS
-def a209x1 := children c209 7 (a209xS 0x510308101a0)
-def a209x2 := children c209 7 (a209xS 0x510318101a1)
-def a209x3 := children c209 7 (a209xS 0x510318205a3)
-def a209x4 := children c209 7 (a209xS 0x1440c608101e4)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a209x4h : A c209 7 a209x4 := start c209 (jx 8 (jx 9 (jx 15 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a209x3h : A c209 7 a209x3 := start c209 (jx 8 (jx 4 (jx 10 (jx 9 (jx 3 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a209x2h : A c209 7 a209x2 := start c209 (jx 3 (jx 8 (jx 17 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a209x1h : A c209 7 a209x1 := start c209 (jx 3 (jx 7 (jx 13 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a209x0h : A c209 8 a209x0 := start c209 (jb 1 (jc a209x1h) (jb 1 (jc a209x2h) (jx 1 (jb 1 (jc a209x3h) (jb 1 (jc a209x4h) (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v209 : valid c209  := rootCached a209x0h
-theorem h209 : SubLB 14646775 8 := bound v209 (lc h165 (lc h161 (lc h84 (lc h81 (lc h80 (lc h43 (lc h123 (lc h122 (lc h97 (lc h96 (lc h42 (lc h41 (lc h40 (lc h19 (lc h18 (lc h16 (lc h15 (lc h14 (lc h13 (lc h12 (lc h11 (lc h10 (lc h9 (lc h8 (lc h7 (lc h2 (lc h1 (lc h0 (lc h121 (lc h179 (lc h178 (lc h120 (lc h95 (lc h94 (lc h93 (lc h92 sbn))))))))))))))))))))))))))))))))))))
-def c210 := cfg 16510910 8 0xffffffffffffffffffffffff 32 32 [(15978300,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v210 : valid c210 := by decide +kernel
-theorem h210 : SubLB 16510910 8 := bound v210 (lc h166 sbn)
-def c211 := cfg 16110121935 8 0x7ffffffffffffffffffffffff 32 32 [(16110121920,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v211 : valid c211 := by decide +kernel
-theorem h211 : SubLB 16110121935 8 := bound v211 (lc h168 sbn)
-def c212 := cfg 24702186967 8 0x7ffffffffffffffffffffffff 2080 2080 [(24702186944,8),(6125015,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v212 : valid c212 := by decide +kernel
-theorem h212 : SubLB 24702186967 8 := bound v212 (lc h169 (lc h161 sbn))
-def c213 := cfg 31146235741 8 0xffffffffffffffffffffffff 32 32 [(31146235712,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v213 : valid c213 := by decide +kernel
-theorem h213 : SubLB 31146235741 8 := bound v213 (lc h171 sbn)
-def c214 := cfg 33294250015 8 0x7ffffffffffffffffffffffff 2080 2080 [(31146233885,8),(16110120975,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v214 : valid c214 := by decide +kernel
-theorem h214 : SubLB 33294250015 8 := bound v214 (lc h170 (lc h167 sbn))
-def c215 := cfg 33294251968 8 0x7ffffffffffffffffffffffff 32 32 [(32220243840,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v215 : valid c215 := by decide +kernel
-theorem h215 : SubLB 33294251968 8 := bound v215 (lc h172 sbn)
-def c216 := cfg 49404373934 8 0x7ffffffffffffffffffffffff 32 32 [(49404373888,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v216 : valid c216 := by decide +kernel
-theorem h216 : SubLB 49404373934 8 := bound v216 (lc h174 sbn)
-def c217 := cfg 57996438966 8 0x7ffffffffffffffffffffffff 2080 2080 [(57996438912,8),(14380470,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v217 : valid c217 := by decide +kernel
-theorem h217 : SubLB 57996438966 8 := bound v217 (lc h175 (lc h165 sbn))
-def c218 := cfg 64440487740 8 0xffffffffffffffffffffffff 32 32 [(64440487680,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v218 : valid c218 := by decide +kernel
-theorem h218 : SubLB 64440487740 8 := bound v218 (lc h177 sbn)
-def c219 := cfg 66588500030 8 0x7ffffffffffffffffffffffff 2080 2080 [(64440483900,8),(49404370990,8)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v219 : valid c219 := by decide +kernel
-theorem h219 : SubLB 66588500030 8 := bound v219 (lc h176 (lc h173 sbn))
+theorem h177 : SubLB 64440487680 7 := FrontMap.move 0x5c02d18c050020e80054024f840580290880 h164
 def c220 := cfg 66588503936 8 0x7ffffffffffffffffffffffff 32 32 [(64440487680,8)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem v220 : valid c220 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem h220 : SubLB 66588503936 8 := bound v220 (lc h177 sbn)
-def c221 := cfg 59070221815 7 0xfffffffffffffffffffffffff 0 0 []
+def c54 := cfg 16106188815 6 0x7ffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v221 : valid c221 := by decide +kernel
-theorem h221 : SubLB 59070221815 7 := bound v221 sbn
-def c222 := cfg 59070447040 7 0x7ffffffffffffffffffffffff 0 0 []
+theorem v54 : valid c54 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v222 : valid c222 := by decide +kernel
-theorem h222 : SubLB 59070447040 7 := bound v222 sbn
-def c223 := cfg 50478379055 7 0x7ffffffffffffffffffffffff 0 0 []
+theorem h54 : SubLB 16106188815 6 := bound v54 sbn
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v223 : valid c223 := by decide +kernel
-theorem h223 : SubLB 50478379055 7 := bound v223 sbn
-def c224 := cfg 63366475835 7 0xfffffffffffffffffffffffff 0 0 []
+theorem h60 : SubLB 49392312366 6 := FrontMap.move 0x8607e30000000000000000000003ce3510000000000000c2045 h54
+def c173 := cfg 49404370990 7 0xffffffffffffffff 32 32 [(49392312366,7)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v224 : valid c224 := by decide +kernel
-theorem h224 : SubLB 63366475835 7 := bound v224 sbn
+theorem v173 : valid c173 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h173 : SubLB 49404370990 7 := bound v173 (lc h60 sbn)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h175 : SubLB 57996438912 7 := FrontMap.move 0x4c01cd7c00000000005c02d18c050020e800000000000580290880 h173
+def c176 := cfg 64440483900 7 0x7fffffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v176 : valid c176 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h176 : SubLB 64440483900 7 := bound v176 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h165 : SubLB 14380470 7 := FrontMap.move 0x4c11cd0000000000005c52d100050220e000000000000584290000 h176
+def c217 := cfg 57996438966 8 0x7ffffffffffffffffffffffff 2080 2080 [(57996438912,8),(14380470,8)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v217 : valid c217 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h217 : SubLB 57996438966 8 := bound v217 (lc h175 (lc h165 sbn))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h219 : SubLB 66588500030 8 := FrontMap.move 0x4c100d7c00000000005c50118c050200e80054300f840584010880 h217
+def c162 := cfg 7722845 7 0x7fffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v162 : valid c162 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h162 : SubLB 7722845 7 := bound v162 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h166 : SubLB 15978300 7 := FrontMap.move 0x165540170103ce01100a24800b0040c2005 h162
+def c210 := cfg 16510910 8 0xffffffffffffffffffffffff 32 32 [(15978300,8)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v210 : valid c210 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h210 : SubLB 16510910 8 := bound v210 (lc h166 sbn)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h218 : SubLB 64440487740 8 := FrontMap.move 0x5c52d18c050220e80054324f840584290880 h210
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h216 : SubLB 49404373934 8 := FrontMap.move 0x4c11cd7c00000000005c52d18c050220e80054324f840000000000 h220
+def c163 := cfg 7989150 7 0xffffffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v163 : valid c163 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h163 : SubLB 7989150 7 := bound v163 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h144 : SubLB 64424759100 7 := FrontMap.move 0x52d18c000220e80000324f840004290880 h163
+def c174 := cfg 49404373888 7 0x7fffffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v174 : valid c174 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h174 : SubLB 49404373888 7 := bound v174 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h141 : SubLB 49392315310 7 := FrontMap.move 0x52d18c000220e80000324f8400011cd7c0 h163
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h172 : SubLB 32220243840 7 := FrontMap.move 0x165544c00103ce34000a2481c00228607c0 h163
+def c58 := cfg 31138633536 6 0xfffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v58 : valid c58 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h58 : SubLB 31138633536 6 := bound v58 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h64 : SubLB 64424759040 6 := FrontMap.move 0x228600230000000000000000000103ce01100a24800b000000000 h58
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h63 : SubLB 64424755260 6 := FrontMap.move 0x8608a30000000000000000000003ce4110000000000000c2105 h54
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h61 : SubLB 49392315264 6 := FrontMap.move 0x1f86002300000000000000000000d3ce01100724800b000000000 h58
+def c90 := cfg 47256354860 6 0xffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v90 : valid c90 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h90 : SubLB 47256354860 6 := bound v90 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h91 : SubLB 47256357632 6 := FrontMap.move 0x8c08600000000000005c05540004403ce0000000000002c0248000 h90
+def c47 := cfg 249660 6 0x7ffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v47 : valid c47 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h47 : SubLB 249660 6 := bound v47 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h89 : SubLB 30072227584 6 := FrontMap.move 0x52020e00056124f0005a2290000 h47
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h88 : SubLB 23628178816 6 := FrontMap.move 0x1cd7d300000000000000000000020e814000000000000290896 h54
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h87 : SubLB 15036113792 6 := FrontMap.move 0x1f1cd01300000000000000000002020e01402124f015000000000 h58
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h84 : SubLB 14380416 6 := FrontMap.move 0x4c01cd0000000000005c02d100050020e000000000000580290000 h90
+set_option maxRecDepth 100000 in
+def s237 : Chart := ⟨66588503998,0xfffffffffffffffffffffffffffffffffffffff,0x820820820820820820820820820820820820820820,0x8e38e38e38e38e38a28a28a28a28a28a2861861861,[(66588503936,9),(66588500030,9),(64440487740,9),(57996438966,9),(49404373934,9),(16510910,9),(64440487680,8),(64440483900,8),(64424759100,8),(57996438912,8),(49404373888,8),(49404370990,8),(49392315310,8),(32220243840,8),(15978300,8),(14380470,8),(12250030,8),(7989150,8),(64424759040,7),(64424755260,7),(49392315264,7),(49392312366,7),(47256357632,7),(47256354860,7),(30072227584,7),(23628178816,7),(15036113792,7),(14380416,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def s237W : List W := [word 62 16777215 0x7007007007007007007007007007007007007 0x41041001001001000000040001040001000000001 0,word 3968 0xffffffffffff000000 0x8008008008008008008008008008008008008 0x40040040000000000040000040000000040 0,word 253952 0xffffff000000000000000000 0x70070070070070070070070070070070070070 0 0,word 16252928 0xffffffffffff000000000000000000000000 0x80080080080080080080080080080080080080 0x41041000000001000001000000000000 0,word 2148016258 68702699520 0x191191191191191191191191191191191191191 0x1041000041000001000000001041000001000 0,word 4296032516 0xfff000fff000000000000000000 0x20a20a20a20a20a20a20a20a20a20a20a20a20a 0 0,word 8592065032 0xfff000000fff000000000000000fff000000fff 0x20020020020020020020020020020020020020 0x40040000000000000040000000040000000040000 0,word 34368260128 0xfff000000000fff000fff000000000fff000 0x800800800800800800800800800800800800800 0x1041000000000040000040000000000000000000 0,word 66571993088 0xfff000000000000000000000000000000000000 0xf00f00f00f00f00f00f00f00f00f00f00f00f00 0x40000000000000041041000000000000040000000 0,word 17184130064 0xfff000000000000000fff000000000000 0x444444444444444444444444444444444444444 0x1000041041000001000001041000000001000000 0]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def s237S := state s237W [0x861820861861820862861821861820820861820820,0x821820861861820821820821861820820821820820,0x820821861820861820821820820821861820821820,0x860820820820820861861820820820820860820820,0x820820820861861820820821820821820820820820,0x861861821821821820820860821860821820820821,0x820820820820820820820820820820820820820820,0x8618618208208208a1861860820820820860820820,0x821861820861861860820861820821820820820820,0x821861820820820860820860820820820820820820,0x821861860860860860820860860820860820820860,0x8628a28218218218608208a0821860821820820821,0x8218208618a2861821820822861821820821820820,0x8218208a18a18608218208218a1820860821820860,0x862861862862821821820861862860821821820821,0x8a08608208208208618a1820820860820860860820,0x860860820861861820860821820861820820860820,0x860860820820820820860820820860820820860820,0x860860860860860820860820860860860820860860,0x8a18a18218218218208608608218a0821820860821,0x820820860860860820820820860820860820820860,0x860821861820861861862820820821861860821820,0x8208218618618a2820821821820822861820821820,0x8208218a18608a18208218208608218a1820821860,0x861862862821862820821860821861862820821821]
+def s237g1L := childList s237 9 (s237S 0x71851030810220)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s237g1 : Safe s237 10 (s237S 0x71851030810220) := childSafe (show SafeList s237 9 s237g1L from (show SafeList s237 9 (s237g1L.drop 0) from (group [vL234,vL235,vL236,vL237,vL238,vL239] (group [Z,vL240,vL241,vL242,vL243,vL244,vL245,vL246,vL247,Z] (group [Z,Z] (done))))))
+def s237g2L := childList s237 9 (s237S 0x1c61442030810261)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s237g2 : Safe s237 10 (s237S 0x1c61442030810261) := childSafe (show SafeList s237 9 s237g2L from (show SafeList s237 9 (s237g2L.drop 0) from (group [Z,vL248,Z,vL184,vL185,vL249,Z,vL186,vL187,vL250] (group [Z,Z,vL251,Z,Z,vL252,Z,Z,Z] (done)))))
+def s237g3L := childList s237 9 (s237S 0x1c91852030810262)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s237g3 : Safe s237 10 (s237S 0x1c91852030810262) := childSafe (show SafeList s237 9 s237g3L from (show SafeList s237 9 (s237g3L.drop 0) from (group [vL196,vL197,vL198,vL199,Z,Z,Z,vL200] (group [vL201,Z,Z,vL258,Z,Z,Z,Z,Z] (done)))))
+def s237g4L := childList s237 9 (s237S 0x1c91851030810263)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s237g4 : Safe s237 10 (s237S 0x1c91851030810263) := childSafe (show SafeList s237 9 s237g4L from (show SafeList s237 9 (s237g4L.drop 0) from (group [vL142,Z,Z,Z,Z,Z,vL259,vL143] (group [Z,Z,Z,Z,Z,Z,vL260,Z,Z] (done)))))
+def s237g5L := childList s237 9 (s237S 0x1c91851080810264)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s237g5 : Safe s237 10 (s237S 0x1c91851080810264) := childSafe (show SafeList s237 9 s237g5L from (show SafeList s237 9 (s237g5L.drop 0) from (group [Z,Z,Z,Z,Z,Z,vL213] (group [vL261,Z,Z,Z] (done)))))
+def s237g6L := childList s237 9 (s237S 0x1c91851080c20665)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s237g6 : Safe s237 10 (s237S 0x1c91851080c20665) := childSafe (show SafeList s237 9 s237g6L from (show SafeList s237 9 (s237g6L.drop 0) from (group [vL262,Z,Z,vL215,vL263,Z,Z,Z,Z] (group [Z,Z,Z,vL218,Z,Z,Z,Z,Z,Z] (done)))))
+def s237g7L := childList s237 9 (s237S 0x724614420308102a6)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s237g7 : Safe s237 10 (s237S 0x724614420308102a6) := childSafe (show SafeList s237 9 s237g7L from (show SafeList s237 9 (s237g7L.drop 0) from (group [vL110,vL151,vL264,Z,Z,Z,vL265,vL219,Z,Z,Z,Z,vL220] (group [vL221,vL116,vL222,Z,Z,Z,Z,vL224,Z,vL225,Z,Z,Z,Z,Z,Z,Z,Z] (done)))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def s237g0L : List St := [s237S 0x91851030810227,s237S 0x91851080810228,s237S 0x91851080c10229,s237S 0x91851080c2022a,s237S 0x91851080c2062b,s237S 0x2461442030810269,s237S 0x71851030810220,s237S 0x7185108081022c,s237S 0x71851080c10221,s237S 0x71851080c2022d,s237S 0x71851080c2062e,s237S 0x1c61442030810261,s237S 0x7245103081022f,s237S 0x72451080810230,s237S 0x72451080c10231,s237S 0x72451080c20232,s237S 0x72451080c20633,s237S 0x1c91442030810271,s237S 0x72461030810223,s237S 0x72461080810224,s237S 0x72461080c10226,s237S 0x72461080c20234,s237S 0x72461080c20625,s237S 0x1c91842030810266,s237S 0x72461430810235,s237S 0x72461480810236,s237S 0x72461480c10222,s237S 0x72461480c20237,s237S 0x72461480c20638,s237S 0x1c91852030810262,s237S 0x1c91851030810263,s237S 0x1c91851080810264,s237S 0x1c91851080c10266,s237S 0x1c91851080c20274,s237S 0x1c91851080c20665,s237S 0x724614420308102a6]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s237g0 : SafeList s237 10 s237g0L := (show SafeList s237 10 (s237g0L.drop 0) from (group [vL226] (group [vL227,vL228,vL229,vL125] (group [Br [Z,vL230,vL231,Z,vL232,Z,vL233,Z,Z,Z,Z]] (one s237g1 (group [vL179,vL61,vL180] (group [vL181] (one s237g2 (group [vL253,vL188,vL70,vL189,vL134] (group [vL135,vL74,vL254,vL255,vL76,vL77,vL256] (group [vL192] (group [vL257,vL81,vL194] (group [vL195] (one s237g3 (one s237g4 (one s237g5 (group [vL100,vL214] (one s237g6 (one s237g7 (done))))))))))))))))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h237 : SubLB 66588503998 10 := rootsBound s237g0 (lc h220 (lc h219 (lc h218 (lc h217 (lc h216 (lc h210 (lc h177 (lc h176 (lc h144 (lc h175 (lc h174 (lc h173 (lc h141 (lc h172 (lc h166 (lc h165 (lc h164 (lc h163 (lc h64 (lc h63 (lc h61 (lc h60 (lc h91 (lc h90 (lc h89 (lc h88 (lc h87 (lc h84 sbn))))))))))))))))))))))))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h236 : SubLB 33294251999 10 := FrontMap.move 0x7a28607c00000000004965544c03103ce34018a2481c00040c2040 h237
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h214 : SubLB 33294250015 8 := FrontMap.move 0x4c100d7c000000000048000c78050200e80054300f840584010880 h217
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h170 : SubLB 31146233885 7 := FrontMap.move 0x7a28600000000000004965540003103ce0000000000000040c2000 h176
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h167 : SubLB 16110120975 7 := FrontMap.move 0x7808607c00000000004805544c03003ce3400000000000000c2040 h173
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h57 : SubLB 31138631709 6 := FrontMap.move 0x86089e0000000000000000000003ce40c0000000000000c2100 h54
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h85 : SubLB 13962104845 6 := FrontMap.move 0x7808600000000000004805540003003ce0000000000000000c2000 h90
+def c27 := cfg 47983017984 5 0xfffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v27 : valid c27 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h27 : SubLB 47983017984 5 := bound v27 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h25 : SubLB 47244820524 5 := FrontMap.move 0x8c08600001400c20000000000004403ce000000000000000000000 h27
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h36 : SubLB 13958696973 5 := FrontMap.move 0x7808600000000c20000000000003003ce000000000000000000000 h27
+def c188 := cfg 67645993023 7 0x1fffffffffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v188 : valid c188 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h188 : SubLB 67645993023 7 := bound v188 sbn
 def c225 := cfg 65514491965 7 0xffffffffffffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem v225 : valid c225 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem h225 : SubLB 65514491965 7 := bound v225 sbn
-def c226 := cfg 1057226751 9 0x7fffffffffffffffffffffffffffffffff 190041609730392963586104542057330007889228561778720 201919210333011585031220141339534187360916840519712 [(1040445374,9),(520222687,9),(503441310,8),(1006878780,7),(906194304,7),(771943296,7),(486658077,7),(385971648,7),(251720640,7),(249660,7),(191406,7),(120669,7),(62415,7),(469876764,6),(369190272,6),(234939264,6),(116508,6),(58254,6),(1057226688,8),(1057222719,8),(1023663997,8),(922975735,8),(262143,8),(1040445312,7),(1040441406,7),(1023660093,7),(1006882620,7),(922975680,7)]
-def a226xW : List W := [word 63 0x7ffffff 0x1c0e070381c0e070381c0e070381c0e07 0x40000040000001000041000000001040041000000 0,word 4032 0xfffffffffff8000000 0x201008040201008040201008040201008 0x41000000040000000040000000001000040000 0,word 0x3f000 0x7ffffff000000000000000000 0x1c0e070381c0e070381c0e070381c0e070 0 0,word 0x2002082 0x1ff000000000 0x245229148a45229148a45229148a452291 0x1040000001000001000040040040001000040000 0,word 0x4004104 0x3fe00000000000000000000 0x42a150a8542a150a8542a150a8542a150a 0 0,word 0x8008208 0x1ff00000000000003fe0000003fe00 0x804020100804020100804020100804020 0x40000000040000000001000000000040001000000 0,word 0x10010410 0x3fe00000000000007fc0000000000000 0x1108844221108844221108844221108844 0x40040001001001000040000000 0,word 0x3f000000 0x7ffffffff8000000000000000000000000 0x6030180c06030180c06030180c06030180 0x1000000041000001041040000000000000 0]
-def a226xS := state a226xW [0x8218218618208208a2861861861860820820821820,0x821821860820820861861860820820820820821820,0x8218628608208608618618a0820820821820861820,0x8618218a08208218618a2860820821860861821820]
-def a226x0 := [0x18510308101e0,0x1851031c101e1,0x1851031c201e2,0x1851031c205e3,0x61440c70810221].map a226xS
-def a226x1 := children c226 8 (a226xS 0x18510308101e0)
-def a226x2 := children c226 8 (a226xS 0x1851031c201e2)
-def a226x3 := children c226 8 (a226xS 0x1851031c205e3)
-def a226x4 := children c226 8 (a226xS 0x61440c70810221)
+def c224 := cfg 63366475835 7 0xfffffffffffffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a226x4h : A c226 8 a226x4 := start c226 (jx 7 (jx 8 (by decide +kernel)))
+theorem v224 : valid c224 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a226x3h : A c226 8 a226x3 := start c226 (jx 8 (jx 7 (by decide +kernel)))
+theorem h224 : SubLB 63366475835 7 := bound v224 sbn
+def c223 := cfg 50478379055 7 0x7ffffffffffffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a226x2h : A c226 8 a226x2 := start c226 (jx 5 (jx 5 (jx 6 (by decide +kernel))))
+theorem v223 : valid c223 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a226x1h : A c226 8 a226x1 := start c226 (jx 3 (jx 4 (jx 4 (jx 5 (by decide +kernel)))))
+theorem h223 : SubLB 50478379055 7 := bound v223 sbn
+def c133 := cfg 66588499968 6 0xffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a226x0h : A c226 9 a226x0 := start c226 (jb 1 (jc a226x1h) (jx 1 (jb 1 (jc a226x2h) (jb 1 (jc a226x3h) (jb 1 (jc a226x4h) (by decide +kernel))))))
+theorem v133 : valid c133 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v226 : valid c226  := rootCached a226x0h
-theorem h226 : SubLB 1057226751 9 := bound v226 (lc h190 (lc h189 (lc h134 (lc h53 (lc h52 (lc h51 (lc h50 (lc h49 (lc h48 (lc h47 (lc h46 (lc h45 (lc h44 (lc h38 (lc h39 (lc h35 (lc h37 (lc h34 (lc h187 (lc h186 (lc h204 (lc h203 (lc h185 (lc h119 (lc h118 (lc h117 (lc h159 (lc h116 sbn))))))))))))))))))))))))))))
-def c227 := cfg 68702957631 9 0x7fffffffffffffffffffffffffffffffffff 2080 2080 [(67612434494,9),(66521911357,9)]
+theorem h133 : SubLB 66588499968 6 := bound v133 sbn
+def c132 := cfg 66572247102 6 0x3ffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v227 : valid c227 := by decide +kernel
-theorem h227 : SubLB 68702957631 9 := bound v227 (lc h201 (lc h200 sbn))
-def c228 := cfg 68702961600 9 0x7fffffffffffffffffffffffffffffffffff 2080 2080 [(67612438400,9),(51254590400,9)]
+theorem v132 : valid c132 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v228 : valid c228 := by decide +kernel
-theorem h228 : SubLB 68702961600 9 := bound v228 (lc h202 (lc h197 sbn))
+theorem h132 : SubLB 66572247102 6 := bound v132 sbn
+def c113 := cfg 65498501181 6 0xffffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v113 : valid c113 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h113 : SubLB 65498501181 6 := bound v113 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h131 : SubLB 63366475776 6 := FrontMap.move 0x8e285e7c00000000005d65524c04503cc340000000000000000000 h133
+def c181 := cfg 57996217782 6 0x7fffffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v181 : valid c181 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h181 : SubLB 57996217782 6 := bound v181 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h184 : SubLB 62292467770 6 := FrontMap.move 0x4c101f3400000000005430213c00000000005c5023440584022400 h181
+def c158 := cfg 62159818809 6 0xfffffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v158 : valid c158 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h158 : SubLB 62159818809 6 := bound v158 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h183 : SubLB 61218459705 6 := FrontMap.move 0x8e284001e5d65400120000000004503c000c0000000001440c0000 h158
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h108 : SubLB 50466058287 6 := FrontMap.move 0x8df86001e00000000000000000044d3ce00c0000000001410c2000 h113
+def c182 := cfg 48330362925 6 0x7fffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v182 : valid c182 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h182 : SubLB 48330362925 6 := bound v182 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h130 : SubLB 33294249984 6 := FrontMap.move 0x82285e7c00000000005165524c03903cc340000000000000000000 h133
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h129 : SubLB 33286123551 6 := FrontMap.move 0x7a28607c00000000000000000003103ce3400000000000040c2040 h132
+set_option maxRecDepth 100000 in
+def s230 : Chart := ⟨67662508095,0xffffffffffffffffffffffffffffffffffff,0x820820820820820820820820820820820820820820,0x8a28a28a28a28a28618618e38a28a28a2861861820,[(66588500030,9),(33294250015,9),(64440483900,8),(49404370990,8),(31146233885,8),(16110120975,8),(64424755260,7),(49392312366,7),(47256354860,7),(31138631709,7),(16106188815,7),(13962104845,7),(47244820524,6),(13958696973,6),(67645993023,8),(65514491965,8),(63366475835,8),(50478379055,8),(66588499968,7),(66572247102,7),(65498501181,7),(63366475776,7),(62292467770,7),(61218459705,7),(50466058287,7),(48330362925,7),(33294249984,7),(33286123551,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def s230W : List W := [word 63 68719476735 0x7007007007007007007007007007007007 0x1000000040001000000000000000000000000000 0,word 258048 0xfffffffff000000000 0x38038038038038038038038038038038038 0 0,word 16515072 0xfffffffffffffff000000000000000000 0x40040040040040040040040040040040040 0x40001000001040000001041001040041000000000 0,word 67645734912 0xfff000000000000000000000000000000000 0xf80f80f80f80f80f80f80f80f80f80f80f80 0 0,word 2148016130 0 0x149149149149149149149149149149149149 0x40040001000000040041040041001001001000 0,word 4296032260 0xfff000000fff000000000000 0x202202202202202202202202202202202202 0x41040000001000000000000000000000000 0,word 8592064520 0xfff000000fff000000000000000000fff000 0x10010010010010010010010010010010010 0 0,word 17184129040 0xfff000000000000000000000000000 0x424424424424424424424424424424424424 0x41000000000040000041041001040040040000 0]
+def s230S := state s230W [0x861820821820861820820820820820820820820820,0x8a18218218218a1820821861821860861820820820,0x862820821860862820820820820820820820820820]
+def s230g1L := childList s230 8 (s230S 0x71851030810220)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s230g1 : Safe s230 9 (s230S 0x71851030810220) := childSafe (show SafeList s230 8 s230g1L from (show SafeList s230 8 (s230g1L.drop 0) from (group [Z,Z,vL37,vL38,Z,Z,Z] (group [Z,vL39,Z,Z,vL40,Z,Z,Z,Z] (done)))))
+def s230g0L : List St := [s230S 499265260552672,s230S 499265264746977,s230S 499265264812512,s230S 499265264813538,s230S 0x71851030810220]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s230g0 : SafeList s230 9 s230g0L := (show SafeList s230 9 (s230g0L.drop 0) from (group [vL33] (group [vL34,vL35,vL36] (one s230g1 (done)))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h230 : SubLB 67662508095 9 := rootsBound s230g0 (lc h219 (lc h214 (lc h176 (lc h173 (lc h170 (lc h167 (lc h63 (lc h60 (lc h90 (lc h57 (lc h54 (lc h85 (lc h25 (lc h36 (lc h188 (lc h225 (lc h224 (lc h223 (lc h133 (lc h132 (lc h113 (lc h131 (lc h184 (lc h183 (lc h108 (lc h182 (lc h130 (lc h129 sbn))))))))))))))))))))))))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h138 : SubLB 31138633565 7 := FrontMap.move 0x18c78000220e80000324f840004290880 h163
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h45 : SubLB 120669 6 := FrontMap.move 0x3103ce00018a2480000040c2000 h47
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h26 : SubLB 47244823296 5 := FrontMap.move 0x8c08600002c02480000000000004403ce000000000000000000000 h27
+def c37 := cfg 116508 5 0xfffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v37 : valid c37 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h37 : SubLB 116508 5 := bound v37 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h23 : SubLB 30064887552 5 := FrontMap.move 0x103ce00000a248000022860000 h37
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h20 : SubLB 13958697792 5 := FrontMap.move 0x7808600001802480000000000003003ce000000000000000000000 h27
+def c115 := cfg 66521911296 6 0xffffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v115 : valid c115 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h115 : SubLB 66521911296 6 := bound v115 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h114 : SubLB 65498505024 6 := FrontMap.move 0x8e286001e2ca2480060000000004503ce00c000000000000000000 h115
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h156 : SubLB 61203521145 6 := FrontMap.move 0x8e284001e2ca2400060000000004503c000c0000000001440c0000 h158
+def c154 := cfg 49073544000 6 0xfffffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v154 : valid c154 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h154 : SubLB 49073544000 6 := bound v154 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h152 : SubLB 48318569325 6 := FrontMap.move 0x8c086001e2c02480060000000004403ce00c1400c2000000000000 h154
+def c199 := cfg 65498505085 8 0x7ffffffffffffffffffffffff 164834820905867543762872899340320 169985909366204684085662547580960 [(64424759100,8),(31138633565,8),(64424759040,7),(64424755260,7),(31138633536,7),(31138631709,7),(249660,7),(120669,7),(47244823296,6),(47244820524,6),(30064887552,6),(13958697792,6),(13958696973,6),(116508,6),(65498505024,7),(65498501181,7),(61203521145,7),(48318569325,7)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v199 : valid c199 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h199 : SubLB 65498505085 8 := bound v199 (lc h144 (lc h138 (lc h64 (lc h63 (lc h58 (lc h57 (lc h47 (lc h45 (lc h26 (lc h25 (lc h23 (lc h20 (lc h36 (lc h37 (lc h114 (lc h113 (lc h156 (lc h152 sbn))))))))))))))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h213 : SubLB 31146235741 8 := FrontMap.move 0x48018c78050220e80054324f840584290880 h210
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h171 : SubLB 31146235712 7 := FrontMap.move 0x48018c78050020e80054024f840580290880 h164
+def s235 : Chart := ⟨65514495869,0xffffffffffffffffffffffffffffffffffff,0x820820820820820820820820820,0x8a28a28a28a1861861861860820,[(65498505085,9),(64440487740,9),(31146235741,9),(64440487680,8),(64440483900,8),(64424759100,8),(31146235712,8),(31146233885,8),(31138633565,8),(15978300,8),(7722845,8),(64424759040,7),(64424755260,7),(47256357632,7),(47256354860,7),(31138633536,7),(31138631709,7),(30072227584,7)]⟩
+set_option maxRecDepth 100000 in
+def s235W : List W := [word 61 134217727 0x180c06030180c06030180c06030180c0603 0x40040040040000001000040000 0,word 3904 0x7ffffffff8000000 0x20100804020100804020100804020100804 0x1001001000000040001000000 0,word 249856 0x3ffffff8000000000000000 0xc06030180c06030180c06030180c0603018 0 0,word 65498251264 0xff8000000000000000000000000000000000 0xf0783c1e0f0783c1e0f0783c1e0f0783c1e0 0x1040000000000000 0,word 4296032516 0xff80001ff000000000000000000 0x229148a45229148a45229148a45229148a45 0 0,word 8592065032 0xff80001ff0000000000000001ff00003fe00 0x40201008040201008040201008040201008 0 0,word 17184130064 0x3fe0000000000000003fe00000000000 0x492492492492492492492492492492492492 0x1040000000000000000000 0]
+def s235S := state s235W [0x861860821860821820860820820]
+def s235g0L : List St := [s235S 427779556442592]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s235g0 : SafeList s235 9 s235g0L := (show SafeList s235 9 (s235g0L.drop 0) from (group [vL34] (done)))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h235 : SubLB 65514495869 9 := rootsBound s235g0 (lc h199 (lc h218 (lc h213 (lc h177 (lc h176 (lc h144 (lc h171 (lc h170 (lc h138 (lc h166 (lc h162 (lc h64 (lc h63 (lc h91 (lc h90 (lc h58 (lc h57 (lc h89 sbn))))))))))))))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h212 : SubLB 24702186967 8 := FrontMap.move 0x7a20207c00000000004960144c031000e34018a0081c0004002040 h217
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h161 : SubLB 6125015 7 := FrontMap.move 0x4c11cd00000000000048018c00050220e000000000000584290000 h176
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h81 : SubLB 6124992 6 := FrontMap.move 0x4c01cd00000000000048018c00050020e000000000000580290000 h90
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h80 : SubLB 5858710 6 := FrontMap.move 0x1cd05300000000000000000000020e094000000000000290116 h54
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h43 : SubLB 5858688 5 := FrontMap.move 0x40038d000580513000000000000280207000000000000000000000 h27
+def c123 := cfg 14646720 6 0xfffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v123 : valid c123 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h123 : SubLB 14646720 6 := bound v123 sbn
+def c122 := cfg 14421495 6 0x3ffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v122 : valid c122 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h122 : SubLB 14421495 6 := bound v122 sbn
+def c97 := cfg 14159286 5 0x7ffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v97 : valid c97 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h97 : SubLB 14159286 5 := bound v97 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h96 : SubLB 6030807 5 := FrontMap.move 0x4960144c000000000018a0081c0004002040 h97
+def c42 := cfg 10119552 4 0x3ffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v42 : valid c42 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h42 : SubLB 10119552 4 := bound v42 sbn
+def c41 := cfg 5768598 4 0xfffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v41 : valid c41 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h41 : SubLB 5768598 4 := bound v41 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h40 : SubLB 1864128 4 := FrontMap.move 0x4800144c030000e3401800081c0000000000 h42
+def c19 := cfg 224640 4 0x7fff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v19 : valid c19 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h19 : SubLB 224640 4 := bound v19 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h18 : SubLB 95680 4 := FrontMap.move 0x31000e34018a0081c0000000000 h19
+def c16 := cfg 9963904 3 0xff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v16 : valid c16 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h16 : SubLB 9963904 3 := bound v16 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h15 : SubLB 5768576 3 := FrontMap.move 0x5800144c00000000002800081c0000000000 h16
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h14 : SubLB 5326080 3 := FrontMap.move 0x58000a400000000000500008380000000000 h16
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h13 : SubLB 1835456 3 := FrontMap.move 0x4800144c00000000001800081c0000000000 h16
+def c9 := cfg 91520 3 0x1ff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v9 : valid c9 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h9 : SubLB 91520 3 := bound v9 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h12 : SubLB 1597824 3 := FrontMap.move 0x13007340014008380000000000 h9
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h11 : SubLB 216320 3 := FrontMap.move 0x44000e4000000000002c0008280000000000 h16
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h10 : SubLB 158080 3 := FrontMap.move 0x44000e3400000000002c00081c0000000000 h16
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h8 : SubLB 87360 3 := FrontMap.move 0x30000e400000000000180008280000000000 h16
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h7 : SubLB 29120 3 := FrontMap.move 0x30000e3400000000001800081c0000000000 h16
+def c0 := cfg 24960 2 0xf 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v0 : valid c0 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h0 : SubLB 24960 2 := bound v0 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h2 : SubLB 1573248 2 := FrontMap.move 0x144c00000081c0000000000 h0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h1 : SubLB 83200 2 := FrontMap.move 0xe400000008280000000000 h0
+def c121 := cfg 14643255 5 0x3fffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v121 : valid c121 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h121 : SubLB 14643255 5 := bound v121 sbn
+def c179 := cfg 14114165 5 0xffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v179 : valid c179 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h179 : SubLB 14114165 5 := bound v179 sbn
+def c178 := cfg 10385895 5 0x7fffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v178 : valid c178 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h178 : SubLB 10385895 5 := bound v178 sbn
+def c120 := cfg 228855 5 0x3fffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v120 : valid c120 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h120 : SubLB 228855 5 := bound v120 sbn
+def c95 := cfg 14377014 4 0xfffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v95 : valid c95 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h95 : SubLB 14377014 4 := bound v95 sbn
+def c94 := cfg 13847860 4 0xffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v94 : valid c94 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h94 : SubLB 13847860 4 := bound v94 sbn
+def c93 := cfg 10385856 4 0x7ffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v93 : valid c93 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h93 : SubLB 10385856 4 := bound v93 sbn
+def c92 := cfg 10226151 4 0xffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v92 : valid c92 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h92 : SubLB 10226151 4 := bound v92 sbn
+set_option maxRecDepth 100000 in
+def s209 : Chart := ⟨14646775,0x7ffffffffffffffffffffff,0x820820820820820820820820820820820820820820820820820820,0x8e38e38a28a29659649249249249249238e38e38a28618a1861820,[(14380470,8),(6125015,8),(14380416,7),(6124992,7),(5858710,7),(5858688,6),(14646720,7),(14421495,7),(14159286,6),(6030807,6),(10119552,5),(5768598,5),(1864128,5),(224640,5),(95680,5),(9963904,4),(5768576,4),(5326080,4),(1835456,4),(1597824,4),(216320,4),(158080,4),(91520,4),(87360,4),(29120,4),(1573248,3),(83200,3),(24960,3),(14643255,6),(14114165,6),(10385895,6),(228855,6),(14377014,5),(13847860,5),(10385856,5),(10226151,5)]⟩
+set_option maxRecDepth 100000 in
+def s209W : List W := [word 55 16383 0x70e1c3870e1c3870e1c387 0x1000000000041041041041041041041041001000001040041000 0,word 3520 4398046494720 0x8102040810204081020408 0x1000001000000000000000000000000000000000000000000 0,word 225280 0x7ffffc0000000000 0x3060c183060c183060c1830 0x40000000000000040000000001001040000040041040000000000 0,word 14417920 0x7ffffff8000000000000000 0x40810204081020408102040 0x40000041001041041000000001040000000000000000000 0,word 532610 266338304 0x51a3468d1a3468d1a3468d1 0x40000040001000040001000040000000000000000000000000 0,word 1065220 0x1fc000fe000000000000 0xa142850a142850a142850a 0 0,word 4260880 0xfe00000000007f0000000 0x24489122448912244891224 0x41000001000040041000040041000040001001000000000000000 0]
+def s209S := state s209W [0x8618a28618618a28a18628618a18a28618618a1861820861820820,0x8618a28a18618e38a28a38a28a18a28628a18a1861820861820820,0x8a18a28618618a28e18628618a28a38a18618e18a2860861820820,0x8618a38618628a28a18628618a18a28618618a1861820861820820,0x8628a28618618e38e28a38a28e28e38a28a28a28618218a1861820]
+def s209g1L := childList s209 7 (s209S 427779556442592)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s209g1 : Safe s209 8 (s209S 427779556442592) := childSafe (show SafeList s209 7 s209g1L from (show SafeList s209 7 (s209g1L.drop 0) from (group [Z,Z,Z,Z,Z,vL17,Z,vL18,vL19,Z,vL20,Z,Z,Z,Z] (group [vL21,vL22,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z] (done)))))
+def s209g0L : List St := [s209S 6684051308961,s209S 6684055503266,s209S 6684055568803,s209S 6684055569828,s209S 427779556442592]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s209g0 : SafeList s209 8 s209g0L := (show SafeList s209 8 (s209g0L.drop 0) from (group [vL13,vL14] (group [vL15] (group [vL16] (one s209g1 (done))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h209 : SubLB 14646775 8 := rootsBound s209g0 (lc h165 (lc h161 (lc h84 (lc h81 (lc h80 (lc h43 (lc h123 (lc h122 (lc h97 (lc h96 (lc h42 (lc h41 (lc h40 (lc h19 (lc h18 (lc h16 (lc h15 (lc h14 (lc h13 (lc h12 (lc h11 (lc h10 (lc h9 (lc h8 (lc h7 (lc h2 (lc h1 (lc h0 (lc h121 (lc h179 (lc h178 (lc h120 (lc h95 (lc h94 (lc h93 (lc h92 sbn))))))))))))))))))))))))))))))))))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h169 : SubLB 24702186944 7 := FrontMap.move 0x4c01cd7c000000000048018c78050020e800000000000580290880 h173
+def c222 := cfg 59070447040 7 0x7ffffffffffffffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v222 : valid c222 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h222 : SubLB 59070447040 7 := bound v222 sbn
+def c221 := cfg 59070221815 7 0xfffffffffffffffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v221 : valid c221 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h221 : SubLB 59070221815 7 := bound v221 sbn
+def c128 := cfg 55848422708 6 0xffffffffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v128 : valid c128 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h128 : SubLB 55848422708 6 := bound v128 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h127 : SubLB 40812308902 6 := FrontMap.move 0x4c11cd7c00000000005c52d18c050220e800000000000000000000 h133
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h180 : SubLB 24702092759 6 := FrontMap.move 0x7a20207c00000000004960144c000000000018a0081c0004002040 h181
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h126 : SubLB 23628178838 6 := FrontMap.move 0x4df1cd04000000000000000000052020e0800000000005a2290100 h132
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h125 : SubLB 22554170709 6 := FrontMap.move 0x7a202000000000000049601400031000e00018a008000004002000 h128
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h124 : SubLB 7518056903 6 := FrontMap.move 0x4c11cd7c000000000048018c78050220e800000000000000000000 h133
+def c68 := cfg 7633662400 5 0x7ffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v68 : valid c68 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h68 : SubLB 7633662400 5 := bound v68 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h102 : SubLB 55834791220 5 := FrontMap.move 0x2282300000408500000000000000a20b000010391000000000 h68
+def c101 := cfg 40812308864 5 0xfffffffff 0 0 []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem v101 : valid c101 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h101 : SubLB 40812308864 5 := bound v101 sbn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h100 : SubLB 40812153254 5 := FrontMap.move 0x207e30000020450000000000000144d70000081cb000000000 h68
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h99 : SubLB 40802347430 5 := FrontMap.move 0x207e300000204500000000000000e3510000081cb000000000 h68
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h98 : SubLB 22548665685 5 := FrontMap.move 0x2281e00000408000000000000000a20600001038c000000000 h68
+set_option maxRecDepth 100000 in
+def s234 : Chart := ⟨59070447095,0xfffffffffffffffffffffffffffffffffffffff,0x820820820820820820820820820820820820820820,0x8e38e38e28a28a28a28a28618e28a28a1861860820,[(57996438966,9),(24702186967,9),(14646775,9),(57996438912,8),(24702186944,8),(14380470,8),(6125015,8),(23628178816,7),(14380416,7),(6124992,7),(5858710,7),(5858688,6),(59070447040,8),(59070221815,8),(57996217782,7),(55848422708,7),(40812308902,7),(24702092759,7),(23628178838,7),(22554170709,7),(7518056903,7),(14646720,7),(14421495,7),(55834791220,6),(40812308864,6),(40812153254,6),(40802347430,6),(22548665685,6)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def s234W : List W := [word 55 16777215 0x7007007007007007007007007007007007007 0x1000040000000000001040041040001040000 0,word 3520 0xffffffffffff000000 0x8008008008008008008008008008008008008 0 0,word 225280 0xfffffffff000000000000000000 0x30030030030030030030030030030030030030 0x40001000000040001040000000000000000000 0,word 14417920 0xffffffffffff000000000000000000000000000 0x40040040040040040040040040040040040040 0x41000040000000000000000000000000000000000 0,word 2148016258 0xfff000000000 0x151151151151151151151151151151151151151 0x40000040000040000040000000000000000000000 0,word 4296032516 0xfff000000fff000000000000000000000 0x20a20a20a20a20a20a20a20a20a20a20a20a20a 0 0,word 17184130064 0xfff000000000000000000fff000000000000 0x424424424424424424424424424424424424424 0x1041000001000001000000000000000000000000 0]
+def s234S := state s234W [0x8618618618618628618618208a2861861860820820]
+def s234g1L := childList s234 8 (s234S 427779556442592)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s234g1 : Safe s234 9 (s234S 427779556442592) := childSafe (show SafeList s234 8 s234g1L from (show SafeList s234 8 (s234g1L.drop 0) from (group [vL160] (group [Z,vL161] (group [Z,vL162,vL163,vL164,vL165,vL166] (group [vL167,vL168,vL169,vL170,vL171,Z,vL172,vL173] (group [vL174,vL162,vL175,Z,Z,Z,vL176,Z,Z,Z,vL162] (group [Z,Z,Z,Z,Z,Z,Z,Z,Z,vL177,Z] (done)))))))))
+def s234g0L : List St := [s234S 427779556442592]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem s234g0 : SafeList s234 9 s234g0L := (show SafeList s234 9 (s234g0L.drop 0) from (one s234g1 (done)))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h234 : SubLB 59070447095 9 := rootsBound s234g0 (lc h217 (lc h212 (lc h209 (lc h175 (lc h169 (lc h165 (lc h161 (lc h88 (lc h84 (lc h81 (lc h80 (lc h43 (lc h222 (lc h221 (lc h181 (lc h128 (lc h127 (lc h180 (lc h126 (lc h125 (lc h124 (lc h123 (lc h122 (lc h102 (lc h101 (lc h100 (lc h99 (lc h98 sbn))))))))))))))))))))))))))))
 def c229 := cfg 16777215 9 0xffffffffffffffffffffffffffffffff 2080 2080 [(16510910,9),(14646775,9)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem v229 : valid c229 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem h229 : SubLB 16777215 9 := bound v229 (lc h210 (lc h209 sbn))
-def c230 := cfg 67662508095 9 0xffffffffffffffffffffffffffffffffffff 190041609730392963586104542057330007889228561778720 201919210338542523805084988396587373610909143799840 [(66588500030,9),(33294250015,9),(64440483900,8),(49404370990,8),(31146233885,8),(16110120975,8),(64424755260,7),(49392312366,7),(47256354860,7),(31138631709,7),(16106188815,7),(13962104845,7),(47244820524,6),(13958696973,6),(67645993023,8),(65514491965,8),(63366475835,8),(50478379055,8),(66588499968,7),(66572247102,7),(65498501181,7),(63366475776,7),(62292467770,7),(61218459705,7),(50466058287,7),(48330362925,7),(33294249984,7),(33286123551,7)]
-def a230xW : List W := [word 63 0xfffffffff 0x7007007007007007007007007007007007 0x1000000040001000000000000000000000000000 0,word 0x3f000 0xfffffffff000000000 0x38038038038038038038038038038038038 0 0,word 0xfc0000 0xfffffffffffffff000000000000000000 0x40040040040040040040040040040040040 0x40001000001040000001041001040041000000000 0,word 0x80082002 0 0x149149149149149149149149149149149149 0x40040001000000040041040041001001001000 0,word 0x100104004 0xfff000000fff000000000000 0x202202202202202202202202202202202202 0x41040000001000000000000000000000000 0,word 0x200208008 0xfff000000fff000000000000000000fff000 0x10010010010010010010010010010010010 0 0,word 0x400410010 0xfff000000000000000000000000000 0x424424424424424424424424424424424424 0x41000000000040000041041001040040040000 0,word 0xfc0000000 0xfff000000000000000000000000000000000 0xf80f80f80f80f80f80f80f80f80f80f80f80 0 0,word 0x10013f004 0xfff000fffffffff000000000 0x23a23a23a23a23a23a23a23a23a23a23a23a 0 0]
-def a230xS := state a230xW [0x861820821820861820820820820820820820820820,0x8a18218218218a1820821861821860861820820820,0x862820821860862820820820820820820820820820]
-def a230x0 := [0x18510308101e0,0x1851031c101e1,0x1851031c201e0,0x1851031c205e2,0x61440c70810220].map a230xS
-def a230x1 := children c230 8 (a230xS 0x18510308101e0)
-def a230x2 := children c230 8 (a230xS 0x1851031c101e1)
-def a230x3 := children c230 8 (a230xS 0x1851031c201e0)
-def a230x4 := children c230 8 (a230xS 0x1851031c205e2)
-def a230x5 := children c230 8 (a230xS 0x61440c70810220)
-def a230x6 := children c230 7 (a230xS 0x61431c02181)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a230x6h : A c230 7 a230x6 := start c230 (jx 6 (jx 7 (jx 4 (by decide +kernel))))
+theorem h196 : SubLB 50466061295 8 := FrontMap.move 0x8df86001e00000000000000000044d3ce00c2c72480061410c2000 h199
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a230x5h : A c230 8 a230x5 := start c230 (jx 5 (jx 10 (jx 1 (by decide +kernel))))
+theorem h215 : SubLB 33294251968 8 := FrontMap.move 0x7a28607c00000000004965544c03103ce34018a2481c0000000000 h220
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a230x4h : A c230 8 a230x4 := start c230 (jx 3 (jx 2 (jx 2 (jx 1 (jx 6 (jx 8 (by decide +kernel)))))))
+theorem h211 : SubLB 16110121935 8 := FrontMap.move 0x4c11cd7c000000000048018c78050220e80054324f840000000000 h220
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a230x3h : A c230 8 a230x3 := start c230 (jx 7 (jx 6 (by decide +kernel)))
+theorem h208 : SubLB 8255455 8 := FrontMap.move 0x4965544c03103ce34018a2481c00040c2040 h210
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a230x2h : A c230 8 a230x2 := start c230 (jx 3 (jx 3 (jb 1 (jc a230x6h) (jx 3 (jx 3 (jx 5 (jx 5 (jx 1 (by decide +kernel)))))))))
+theorem h168 : SubLB 16110121920 7 := FrontMap.move 0x7808607c00000000004805544c03003ce3401802481c0000000000 h174
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a230x1h : A c230 8 a230x1 := start c230 (jx 6 (jx 8 (by decide +kernel)))
+theorem h135 : SubLB 16106189775 7 := FrontMap.move 0x18c78000220e80000324f8400011cd7c0 h163
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a230x0h : A c230 9 a230x0 := start c230 (jb 1 (jc a230x1h) (jb 1 (jc a230x2h) (jb 1 (jc a230x3h) (jb 1 (jc a230x4h) (jb 1 (jc a230x5h) (by decide +kernel))))))
+theorem h160 : SubLB 3994575 7 := FrontMap.move 0x4805544c03003ce3401802481c00000c2040 h164
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v230 : valid c230  := rootCached a230x0h
-theorem h230 : SubLB 67662508095 9 := bound v230 (lc h219 (lc h214 (lc h176 (lc h173 (lc h170 (lc h167 (lc h63 (lc h60 (lc h90 (lc h57 (lc h54 (lc h85 (lc h25 (lc h36 (lc h188 (lc h225 (lc h224 (lc h223 (lc h133 (lc h132 (lc h113 (lc h131 (lc h184 (lc h183 (lc h108 (lc h182 (lc h130 (lc h129 sbn))))))))))))))))))))))))))))
-def c231 := cfg 66521915261 9 0x3fffffffffffffffffffffffffffffffffffff 53491957672917936100529791839324664034994334171707485081554782240 56835205025918498117502132821145306109093557907575388540210645024 [(66521911357,9),(65498505085,9),(65431392060,9),(31625172829,9),(65431388220,8),(64424759100,8),(31625170973,8),(31138633565,8),(65431388160,7),(64424759040,7),(64424755260,7),(31625170944,7),(31138633536,7),(31138631709,7),(1006878780,7),(486658077,7),(249660,7),(120669,7),(47983017984,6),(47244823296,6),(47244820524,6),(30534647808,6),(30064887552,6),(14176800768,6),(13958697792,6),(13958696973,6),(469876764,6),(116508,6),(66521915200,8),(62159822457,8),(1023663997,8),(66521911296,7),(65498505024,7),(65498501181,7),(65431392000,7),(62159818809,7)]
-def a231xW : List W := [word 61 0x3fffffff 0x300c0300c0300c0300c0300c0300c0300c03 0x1001040001000001041040041000000001040041000000000000 0,word 0x3d000 0xfffffffc00000000000000000 0x1806018060180601806018060180601806018 0 0,word 0xf40000000 0x3ff00000000000000000000000000000000000 0x3c0f03c0f03c0f03c0f03c0f03c0f03c0f03c0 0x1000041000000000000041041000000000000000000000 0,word 0x104004104 0x3ff00000000000000000000 0xa5294a5294a5294a5294a5294a5294a5294a5 0x40000000040000000000000000000000000000000000000000000 0,word 0x208008208 0x3ff00000ffc000000000000003ff00000ffc00 0x802008020080200802008020080200802008 0 0,word 0x410010410 0x3ff000000000000000ffc000000000000 0x11244912449124491244912449124491244912 0x41040001041000000000000000000000000000 0,word 0x3d03d 0xfffffffc0000000003fffffff 0x1b06c1b06c1b06c1b06c1b06c1b06c1b06c1b 0 0,word 0x20800823d 0x3ff00000ffc000000000000003ff003fffffff 0xb02c0b02c0b02c0b02c0b02c0b02c0b02c0b 0 0,word 0x10403d104 0xfffffffc00000000000000000 0xbd2f4bd2f4bd2f4bd2f4bd2f4bd2f4bd2f4bd 0 0,word 32768 0 0x802008020080200802008020080200802008 0 0,word 0x20803d208 0x3ff00000ffc00fffffffc00003ff00000ffc00 0x1806018060180601806018060180601806018 0 0,word 0xf44004104 0x3ff0000000000003ff00000000000000000000 0x3e5f97e5f97e5f97e5f97e5f97e5f97e5f97e5 0 0]
-def a231xS := state a231xW [0x8618a18608208a28a18628a28618618618a1862861861861820820]
-def a231x0 := [0x510308101a0].map a231xS
-def a231x1 := children c231 8 (a231xS 0x510308101a0)
-def a231x2 := children c231 7 (a231xS 0x51030811980)
-def a231x3 := children c231 7 (a231xS 0x1430811d40)
-def a231x4 := children c231 7 (a231xS 0x50c20441d80)
-def a231x5 := children c231 7 (a231xS 0x51020012180)
-def a231x6 := children c231 7 (a231xS 0x14308010125c0)
-def a231x7 := children c231 7 (a231xS 0x14308010129c0)
-def a231x8 := children c231 7 (a231xS 0x1440402d40)
+theorem h55 : SubLB 16106189760 6 := FrontMap.move 0x1f86001e00000000000000000000d3ce00c007248006000000000 h58
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a231x8h : A c231 7 a231x8 := start c231 (jx 6 (jx 7 (by decide +kernel)))
+theorem h86 : SubLB 13962105664 6 := FrontMap.move 0x7808600000000000004805540003003ce000000000000180248000 h90
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a231x7h : A c231 7 a231x7 := start c231 (jx 13 (jx 6 (by decide +kernel)))
+theorem h83 : SubLB 12249984 6 := FrontMap.move 0x4c01cd0000000000005c02d100050020e00000000000054024f000 h90
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a231x6h : A c231 7 a231x6 := start c231 (jx 8 (jx 3 (by decide +kernel)))
+theorem h82 : SubLB 7456540 6 := FrontMap.move 0x50220e00054324f000584290000 h47
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a231x5h : A c231 7 a231x5 := start c231 (jx 8 (jx 3 (jx 2 (jx 9 (by decide +kernel)))))
+theorem h79 : SubLB 3994560 6 := FrontMap.move 0x4c01cd00000000000048018c00050020e00000000000054024f000 h90
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a231x4h : A c231 7 a231x4 := start c231 (jx 10 (jx 9 (by decide +kernel)))
+def s239 : Chart := ⟨67662512127,0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffff,0x820820820820820820820820820820820820820820820820820820820820820820820820820820820820820820820820,0x9249249249249249249249249249249238e38e38e38e38e38e38e38e38e38e38e28a28a28a28a28a28a28a2861861820,[(66588503998,11),(33294251999,11),(67662508095,10),(65514495869,10),(59070447095,10),(16777215,10),(66588503936,9),(66588500030,9),(65498505085,9),(64440487740,9),(57996438966,9),(50466061295,9),(49404373934,9),(33294251968,9),(33294250015,9),(31146235741,9),(24702186967,9),(16110121935,9),(16510910,9),(14646775,9),(8255455,9),(64440487680,8),(64440483900,8),(64424759100,8),(57996438912,8),(49404373888,8),(49404370990,8),(49392315310,8),(32220243840,8),(31146235712,8),(31146233885,8),(31138633565,8),(24702186944,8),(16110121920,8),(16110120975,8),(16106189775,8),(15978300,8),(14380470,8),(12250030,8),(7989150,8),(7722845,8),(6125015,8),(3994575,8),(64424759040,7),(64424755260,7),(49392315264,7),(49392312366,7),(47256357632,7),(47256354860,7),(31138633536,7),(31138631709,7),(30072227584,7),(23628178816,7),(16106189760,7),(16106188815,7),(15036113792,7),(13962105664,7),(13962104845,7),(14380416,7),(12249984,7),(7456540,7),(6124992,7),(5858710,7),(3994560,7)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a231x3h : A c231 7 a231x3 := start c231 (jx 12 (by decide +kernel))
+def s239W : List W := [word 63 549755813887 0x7003801c00e007003801c00e007003801c00e007003801c00e007 0x40040041001040041040040040040040000000000000041000041000041000040000000000040000000001000000000 0,word 4032 0xffffffffffffffff8000000000 0x80040020010008004002001000800400200100080040020010008 0x40001000001001001001000000000000001000001000001000001000000000001000000000040000001000 0,word 258048 0x7fffffffff00000000000000000000000000 0x7003801c00e007003801c00e007003801c00e007003801c00e0070 0 0,word 16515072 0xffffffffffffffff800000000000000000000000000000000000 0x800400200100080040020010008004002001000800400200100080 0x1040001040001041040000000000040000040000040000040000000000000000040001000000000000 0,word 2148016258 0x1fff0000000000000 0x2911488a445222911488a445222911488a445222911488a44522291 0x1000041000000041041040001040001000001000000041040000000041040000000040000000041000000040000 0,word 4296032516 0x1fff0000003ffe00000000000000000000000000000 0x40a205102881440a205102881440a205102881440a205102881440a 0 0,word 8592065032 0x1fff0000003ffe00000000000000000000003ffe0000000003ffe000 0x200100080040020010008004002001000800400200100080040020 0x1040001000000001000000000000000040000040000001000000000001000000040001000000001000000001000000 0,word 17184130064 0x7ffc00000000000000000000007ffc0000000000000000000 0x8444222111088844422211108884442221110888444222111088844 0x40000040041041040000001041040001000001000041040000000041040000000000040000001040000000000000000 0,word 8592065087 0x1fff0000003ffe00000000000000000000003ffe0000007fffffffff 0x27013809c04e027013809c04e027013809c04e027013809c04e027 0x40001000000001000000000000000000000000000001000000000001000000000000000000000000000000000000 0,word 8592068552 0x1fff0000003ffe0000000000000000ffffffffffffffff8003ffe000 0x2801400a005002801400a005002801400a005002801400a0050028 0 0,word 4296274180 0x1fff0007fffffffff00000000000000000000000000 0x47a23d11e88f447a23d11e88f447a23d11e88f447a23d11e88f447a 0 0,word 8606482952 0x1fffffffffffffffffff80000000000000003ffe0000000003ffe000 0xa005002801400a005002801400a005002801400a005002801400a0 0 0,word 67645734912 0x1fff0000000000000000000000000000000000000000000000000000 0x1f00f807c03e01f00f807c03e01f00f807c03e01f00f807c03e01f00 0x41041041000000000000000000000001041041041000000000000000000000001041000000000000000000040000000 0,word 8592068607 0x1fff0000003ffe0000000000000000ffffffffffffffffffffffffff 0x2f01780bc05e02f01780bc05e02f01780bc05e02f01780bc05e02f 0 0,word 67647868872 0x1fff0000003ffe0000000000000000ffffffffffffffff8003ffe000 0x1f28f947ca3e51f28f947ca3e51f28f947ca3e51f28f947ca3e51f28 0 0,word 67648401354 0x1fff0000003ffe0000000000000000ffffffffffffffff8003ffe000 0x1fb9fdcfee7f73fb9fdcfee7f73fb9fdcfee7f73fb9fdcfee7f73fb9 0 0,word 10740084682 0x1fff0000003ffe0000000000000000ffffffffffffffff8003ffe000 0x2b915c8ae45722b915c8ae45722b915c8ae45722b915c8ae45722b9 0 0,word 67646267522 0x1fff000000000000000000000000000000000001fff0000000000000 0x1f91fc8fe47f23f91fc8fe47f23f91fc8fe47f23f91fc8fe47f23f91 0x1000000000000000000000000000001000001000000000000000000000000000000000000000000000000000000 0,word 67646267583 0x1fff000000000000000000000000000000000001fff0007fffffffff 0x1f97fcbfe5ff2ff97fcbfe5ff2ff97fcbfe5ff2ff97fcbfe5ff2ff97 0 0,word 16244605 0xfffffffffffffffffffffffffffffffffffe000fffffffffffff 0x6e03701b80dc06e03701b80dc06e03701b80dc06e03701b80dc06e 0 0x1000000000000000000000000000001000001000000000000000000000000000000000000000000000000000000,word 19332146322 0x7ffc00000000000000000000007ffc001fff0000000000000 0xad556aab555aaad556aab555aaad556aab555aaad556aab555aaad5 0x41000000000001040000000000000000000000000000000000000000000000000000000000000000000000 0,word 59070443575 0xffffffc001ffffffffffffffff00000000000000007ffc001fff 0x1fd7febff5ffaffd7febff5ffaffd7febff5ffaffd7febff5ffaffd7 0 0,word 12888309708 0x1fff0000003ffffff0007fffffffffffffffffffffffff8003ffe000 0x47a23d11e88f447a23d11e88f447a23d11e88f447a23d11e88f447a 0 0,word 25776197592 0x1fff0007fffffe0000000000000000ffffffffffffffff8003ffe000 0x86c43621b10d886c43621b10d886c43621b10d886c43621b10d886c 0 0,word 67646800132 0x1fff0000000001fff0000003ffe00000000000000000000000000000 0x1f0af857c2be15f0af857c2be15f0af857c2be15f0af857c2be15f0a 0 0,word 67649995792 0x1fff0007ffc00000000000000000000007ffc0000000000000000000 0x1f44fa27d13e89f44fa27d13e89f44fa27d13e89f44fa27d13e89f44 0x40000040000000000000000000000001000001000000000000000000000000000000000000000000000000000000000 0,word 16773120 0xffffffffffffffffffffffffff00000000000000000000000000 0xf007803c01e00f007803c01e00f007803c01e00f007803c01e00f0 0 0,word 4311499012 0xffffffffffffffff8003ffe00000000000000000000000000000 0x48a245122891448a245122891448a245122891448a245122891448a 0 0]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a231x2h : A c231 7 a231x2 := start c231 (jx 6 (jx 7 (jx 6 (by decide +kernel))))
+def s239S := state s239W [0x8a38a38a28618a18628a18618618618628a28e28a2861861861862861861861862862861861861821860861860820820,0x8628628618618a28a28a28a18628a28a18618a18618a18618a18628a18618a1861821861861861861861861820820820,0x8228228208608628618628618228628618618a18618a18208a18218a18208a1821821861861821861861860820820820,0x8628618618618a28a28a28a18628a28a18608a18608a18618a18628a18618a1861821861861861861861861820820820,0x8228628218208618628a28a08218628a08618a08618608218a18628608218a1861821821861860821861861820820820,0x8628628618a18a28628a28628628628618618a18618628618628628628618628618218618628618218608a1820821820,0x8a28a28a28628e18a38e18a18a18a18a18618a18618618a28618a38618a28618a18218618618a1821860862820820820,0x8628628618618a18628a18618618618618618a1861861861861862861861861861821861861861821860861820820820]
+def s239g2L := childList s239 9 (s239S 498148300628416)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a231x1h : A c231 8 a231x1 := start c231 (jb 1 (jc a231x2h) (jb 1 (jc a231x3h) (jb 1 (jc a231x4h) (jx 1 (jb 1 (jc a231x5h) (jb 1 (jc a231x6h) (jb 1 (jc a231x7h) (jx 1 (jb 1 (jc a231x8h) (jx 2 (jx 2 (jx 5 (jx 2 (by decide +kernel))))))))))))))
+theorem s239g2 : Safe s239 10 (s239S 498148300628416) := childSafe (show SafeList s239 9 s239g2L from (show SafeList s239 9 (s239g2L.drop 0) from (group [vL268,Z,vL559,vL270,Z,vL560,Z,vL272,Z] (group [Z,Z] (done)))))
+def s239g3L := childList s239 9 (s239S 498148300563904)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a231x0h : A c231 9 a231x0 := start c231 (jb 1 (jc a231x1h) (by decide +kernel))
+theorem s239g3 : Safe s239 10 (s239S 498148300563904) := childSafe (show SafeList s239 9 s239g3L from (show SafeList s239 9 (s239g3L.drop 0) from (group [vL275,vL561,vL562,vL563,vL564,vL565] (group [Z] (group [vL279,vL280,vL566,Z,Z,vL567] (group [Z,Z,vL284,Z,vL566,Z] (done)))))))
+def s239g4L := childList s239 9 (s239S 0x71840c10022a00)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v231 : valid c231  := rootCached a231x0h
-theorem h231 : SubLB 66521915261 9 := bound v231 (lc h200 (lc h199 (lc h198 (lc h192 (lc h145 (lc h144 (lc h139 (lc h138 (lc h65 (lc h64 (lc h63 (lc h59 (lc h58 (lc h57 (lc h53 (lc h50 (lc h47 (lc h45 (lc h27 (lc h26 (lc h25 (lc h24 (lc h23 (lc h21 (lc h20 (lc h36 (lc h38 (lc h37 (lc h206 (lc h205 (lc h204 (lc h115 (lc h114 (lc h113 (lc h155 (lc h158 sbn))))))))))))))))))))))))))))))))))))
-def c232 := cfg 33806219231 10 0xfffffffffffffffffffffffffffffffffffffff 190041609730392963586104542057330007889228561778720 213796810592712001518008512325004993358683403851873 [(33806219200,9),(33806217247,9),(31625172829,9),(16357848015,9),(520222687,9),(33806217216,8),(32715696000,8),(31625170973,8),(31138633565,8),(25082033600,8),(16357848000,8),(16106189775,8),(503441310,8),(31625170944,7),(31138633536,7),(31138631709,7),(16357847040,7),(16106189760,7),(16106188815,7),(486658077,7),(385971648,7),(251720640,7),(120669,7),(62415,7),(30534647808,6),(30064887552,6),(15032443776,6),(14176800768,6)]
-def a232xW : List W := [word 31 0x3ffffff 0x3801c00e007003801c00e007003801c00e007 0x41041000041000041001040001040001040000001 0,word 1984 0x3ffffffffffffc000000 0x4002001000800400200100080040020010008 0x40001000000041001040040000000040040000040 0,word 0x1f000 0xffffffc0000000000000000000 0x3801c00e007003801c00e007003801c00e0070 0 0,word 0x1f000000 0x7fffffffff00000000000000000000000000 0xc006003001800c006003001800c00600300180 0x1040041000001040041000040001000000000000 0,word 0x41001041 0x1fff0007ffc0000000007ffc001fff 0x100080040020010008004002001000800400200 0x1041000000000000000001000000001000000000 0,word 0x82002082 0xfff8000000000 0x248924492249124892449224912489244922491 0x40041001000040000041040000001040000001000 0,word 0x104004104 0xfff80000000000000000000000 0x485242921490a485242921490a485242921490a 0 0,word 0x208008208 0xfff8003ffe0000000000001fff0000003ffe000 0x10008004002001000800400200100080040020 0x1000000000000000040000000000000 0,word 0x8201f082 0xffffffc000000fff8000000000 0x27893c49e24f127893c49e24f127893c49e24f1 0 0,word 0x7c0000000 0xfff800000000000000000000000000000000000 0xf007803c01e00f007803c01e00f007803c01e00 0x41041040000000001000000000001000000 0,word 0x410010410 0x7ffc0000000000003ffe0000000000000000 0x822411208904482241120890448224112089044 0x41000040040001041000000041000000000040000 0,word 0x410017c1 0x1fff0007fffffffffffffffc001fff 0x104082041020810408204102081040820410208 0x1000000000000000000000000000000000000 0,word 0x5f001041 0x7fffffffff0007ffc0000000007ffc001fff 0x1c00e007003801c00e007003801c00e00700380 0x1040000000000000000000000000000000000000 0,word 0x8200209f 0xfff8003ffffff 0x24b925c92e49724b925c92e49724b925c92e497 0x40041000000000000001040000000000000000000 0,word 0x11f004104 0x7ffffffffffff80000000000000000000000 0x4c5262931498a4c5262931498a4c5262931498a 0 0,word 0x2080087c8 0xfff8003ffe0000000003fffffffffffffffe000 0x1400a005002801400a005002801400a0050028 0 0,word 0x10401f104 0xffffffc0000000000000000000 0x4bd25e92f497a4bd25e92f497a4bd25e92f497a 0 0,word 0x145005145 0x1fffffffffc0000000007ffc001fff 0x5852c29614b0a5852c29614b0a5852c29614b0a 0 0]
-def a232xS := state a232xW [0x8618208a18a1861861820821861820820821860820,0x8628608a18608228a18618208a1821820820860820,0x8618618208628208618218608218a0821860820821,0x820820820821820820820820820860820820820820,0x820820861861860820820821820820820821820820,0x821860861820821860861820860821820820820820,0x820820820820820820820820820820820820820820,0x860821820820861821860860820820860860820860,0x861861820861820861821860821860821860820821,0x8608618628618a0820861861820821860821821820,0x8618a18628208618608a2860860822860820821820,0x861820860860821861820820861820820820860820,0x860861821820860820861860820821860820821820,0x8a08628218208a18218a18a08208218a0860821860,0x8a18a28218618608618628a0821861861860821821,0x821861861861860820820822820820821821820820,0x8228a1861820821860861821860821821820820820,0x821861820820820820820821820820821820820820,0x861862820820861821860861820820861860820860,0x8628a2820861820861821861821860822860820821,0x8a1821860860862862860860861820860860860860,0x8a28618608a18218a2821860862860821860860821,0x820820861862860820820821820860820821820820,0x821860861821821860861820860861820820820820,0x860821820821861821860860820860860860820860]
-def a232x0 := [0x71851030810220,0x71851090810221,0x71851090c1022b,0x71851090c20234,0x71851090c20635,0x1c6144243081026b,0xa1851030810236,0xa1851090810237,0xa1851090c10223,0xa1851090c20238,0xa1851090c20622,0x2861442430810263,0xa1c51030810224,0xa1c51090810225,0xa1c51090c10226,0xa1c51090c20227,0xa1c51090c20628,0x2871442430810266,0xa1c61030810229,0xa1c6109081022a,0xa1c61090c1022c,0xa1c61090c2022d,0xa1c61090c2062e,0x287184243081026c,0xa1c6143081022f,0xa1c61490810230,0xa1c61490c10231,0xa1c61490c20232,0xa1c61490c20633,0x2871852430810271,0x2871851030810264,0x2871851090810265,0x2871851090c10266,0x2871851090c20267,0x2871851090c20668,0xa1c614424308102a6].map a232xS
-def a232x1 := children c232 9 (a232xS 0x71851030810220)
-def a232x2 := children c232 9 (a232xS 0x71851090810221)
-def a232x3 := children c232 9 (a232xS 0x71851090c20234)
-def a232x4 := children c232 9 (a232xS 0x71851090c20635)
-def a232x5 := children c232 9 (a232xS 0x1c6144243081026b)
-def a232x6 := children c232 9 (a232xS 0xa1851030810236)
-def a232x7 := children c232 9 (a232xS 0xa1851090810237)
-def a232x8 := children c232 9 (a232xS 0xa1851090c20238)
-def a232x9 := children c232 9 (a232xS 0xa1851090c20622)
-def a232x10 := children c232 9 (a232xS 0xa1c51090c20628)
-def a232x11 := children c232 9 (a232xS 0xa1c61030810229)
-def a232x12 := children c232 9 (a232xS 0xa1c6109081022a)
-def a232x13 := children c232 9 (a232xS 0xa1c61090c2022d)
-def a232x14 := children c232 9 (a232xS 0xa1c61090c2062e)
-def a232x15 := children c232 9 (a232xS 0x287184243081026c)
-def a232x16 := children c232 9 (a232xS 0xa1c6143081022f)
-def a232x17 := children c232 9 (a232xS 0xa1c61490810230)
-def a232x18 := children c232 9 (a232xS 0xa1c61490c20232)
-def a232x19 := children c232 9 (a232xS 0xa1c61490c20633)
-def a232x20 := children c232 9 (a232xS 0x2871852430810271)
-def a232x21 := children c232 9 (a232xS 0x2871851030810264)
-def a232x22 := children c232 9 (a232xS 0x2871851090810265)
-def a232x23 := children c232 9 (a232xS 0x2871851090c20267)
-def a232x24 := children c232 9 (a232xS 0x2871851090c20668)
-def a232x25 := children c232 9 (a232xS 0xa1c614424308102a6)
-def a232x26 := children c232 8 (a232xS 0x1c610304021c0)
-def a232x27 := children c232 8 (a232xS 0x1c610908135c1)
-def a232x28 := children c232 8 (a232xS 0x1c61490802dc1)
-def a232x29 := children c232 8 (a232xS 0x1c610904021c1)
-def a232x30 := children c232 8 (a232xS 0x71842410022201)
-def a232x31 := children c232 8 (a232xS 0x1c61490c22dd5)
-def a232x32 := children c232 8 (a232xS 0x1c61090c121d5)
-def a232x33 := children c232 8 (a232xS 0x71842430422215)
-def a232x34 := children c232 8 (a232xS 0x1c614908131d5)
-def a232x35 := children c232 8 (a232xS 0x71490c20464615)
-def a232x36 := children c232 8 (a232xS 0x2861490c22dc2)
-def a232x37 := children c232 8 (a232xS 0x28614908131c2)
-def a232x38 := children c232 8 (a232xS 0x2871890802dca)
-def a232x39 := children c232 8 (a232xS 0x2871890c22dce)
-def a232x40 := children c232 8 (a232xS 0x28710908139ce)
-def a232x41 := children c232 8 (a232xS 0x2861490c23dd3)
-def a232x42 := children c232 8 (a232xS 0xa1c52430424213)
-def a232x43 := children c232 7 (a232xS 0x71890cb2195)
+theorem s239g4 : Safe s239 10 (s239S 0x71840c10022a00) := childSafe (show SafeList s239 9 s239g4L from (show SafeList s239 9 (s239g4L.drop 0) from (group [vL288,vL289,Z,Z] (group [vL295] (group [vL570,Z,Z,Z] (done))))))
+def s239g5L := childList s239 9 (s239S 498148027936192)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x43h : A c232 7 a232x43 := start c232 (jx 16 (jx 4 (by decide +kernel)))
+theorem s239g5 : Safe s239 10 (s239S 498148027936192) := childSafe (show SafeList s239 9 s239g5L from (show SafeList s239 9 (s239g5L.drop 0) from (group [vL571,vL572,vL573,vL574,vL304,vL575,vL576,vL577,vL578] (group [Z,vL579,vL580,Z,Z,vL581,Z] (group [vL579,vL582] (done))))))
+def s239g1L := childList s239 10 (s239S 0x71851030810220)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x42h : A c232 8 a232x42 := start c232 (jx 8 (jx 3 (by decide +kernel)))
+theorem s239g1 : Safe s239 11 (s239S 0x71851030810220) := childSafe (show SafeList s239 10 s239g1L from (show SafeList s239 10 (s239g1L.drop 0) from (group [vL555,vL556,vL266] (group [vL557,vL558] (group [vL267,vL287] (one s239g2 (group [vL557,vL273,vL274] (one s239g3 (group [vL568,vL569] (one s239g4 (group [Z] (one s239g5 (group [vL312,vL314,vL583,Z,vL584] (group [Z,Z,vL287] (done)))))))))))))))
+def s239g8L := childList s239 8 (s239S 0x71443020093602)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x41h : A c232 8 a232x41 := start c232 (jx 15 (by decide +kernel))
+theorem s239g8 : Safe s239 9 (s239S 0x71443020093602) := childSafe (show SafeList s239 8 s239g8L from (show SafeList s239 8 (s239g8L.drop 0) from (group [vL594,vL595,Z,vL596,vL596,vL597,Z,vL598,vL598,vL599,Z,Z,Z,Z] (group [Z,Z,Z,vL600] (done)))))
+def s239g10L := childList s239 7 (s239S 7783018216833)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x40h : A c232 8 a232x40 := start c232 (jx 8 (jx 7 (by decide +kernel)))
+theorem s239g10 : Safe s239 8 (s239S 7783018216833) := childSafe (show SafeList s239 7 s239g10L from (show SafeList s239 7 (s239g10L.drop 0) from (group [Z,Z,vL604,Z,vL605,Z,Z,Z] (group [Z,vL606,Z,vL607,vL604] (done)))))
+def s239g9L := childList s239 8 (s239S 498148024334785)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x39h : A c232 8 a232x39 := start c232 (jx 7 (jx 5 (jx 12 (by decide +kernel))))
+theorem s239g9 : Safe s239 9 (s239S 498148024334785) := childSafe (show SafeList s239 8 s239g9L from (show SafeList s239 8 (s239g9L.drop 0) from (group [Z,vL595,vL598,vL603,Z,Z] (one s239g10 (group [Z,vL603,Z,Z,vL608] (group [vL609,vL603,Z,vL607,vL610] (done)))))))
+def s239g12L := childList s239 7 (s239S 7783018216833)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x38h : A c232 8 a232x38 := start c232 (jx 10 (jx 7 (by decide +kernel)))
+theorem s239g12 : Safe s239 8 (s239S 7783018216833) := childSafe (show SafeList s239 7 s239g12L from (show SafeList s239 7 (s239g12L.drop 0) from (group [Z,Z,vL604,Z,vL605,Z,Z,Z] (group [vL612,vL606,Z,vL607,Z] (done)))))
+def s239g11L := childList s239 8 (s239S 498285463290305)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x37h : A c232 8 a232x37 := start c232 (jx 15 (by decide +kernel))
+theorem s239g11 : Safe s239 9 (s239S 498285463290305) := childSafe (show SafeList s239 8 s239g11L from (show SafeList s239 8 (s239g11L.drop 0) from (group [Z,vL599] (group [vL611,Z] (one s239g12 (group [Z,vL613,vL614,Z,Z] (group [vL615,vL616,Z,vL617,vL618,vL619,vL620] (group [vL616,vL616,Z,Z,vL621,vL599,Z,vL622,Z,Z] (group [Z,vL623,Z,vL607,vL624] (group [vL600,vL625,vL626] (done)))))))))))
+def s239g14L := childList s239 7 (s239S 7783018216833)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x36h : A c232 8 a232x36 := start c232 (jx 8 (jx 9 (by decide +kernel)))
+theorem s239g14 : Safe s239 8 (s239S 7783018216833) := childSafe (show SafeList s239 7 s239g14L from (show SafeList s239 7 (s239g14L.drop 0) from (group [Z,Z,vL604,Z,vL605,Z,Z,Z] (group [Z,Z,Z,vL607,vL604] (done)))))
+def s239g15L := childList s239 7 (s239S 7783056492931)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x35h : A c232 8 a232x35 := start c232 (jx 9 (by decide +kernel))
+theorem s239g15 : Safe s239 8 (s239S 7783056492931) := childSafe (show SafeList s239 7 s239g15L from (show SafeList s239 7 (s239g15L.drop 0) from (group [vL634,vL635,Z,Z,Z,Z,Z,Z,Z] (group [Z,Z,Z,vL636,Z] (done)))))
+def s239g16L := childList s239 7 (s239S 7783018220931)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x34h : A c232 8 a232x34 := start c232 (jx 5 (jx 4 (jx 5 (jx 10 (by decide +kernel)))))
+theorem s239g16 : Safe s239 8 (s239S 7783018220931) := childSafe (show SafeList s239 7 s239g16L from (show SafeList s239 7 (s239g16L.drop 0) from (group [vL635,Z,Z,Z,Z,vL637,Z,Z,Z,Z,Z,Z,Z,Z,Z] (group [Z,Z,Z,Z] (done)))))
+def s239g13L := childList s239 8 (s239S 7783018218881)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x33h : A c232 8 a232x33 := start c232 (jx 7 (jx 3 (by decide +kernel)))
+theorem s239g13 : Safe s239 9 (s239S 7783018218881) := childSafe (show SafeList s239 8 s239g13L from (show SafeList s239 8 (s239g13L.drop 0) from (one s239g14 (group [Z] (one s239g15 (group [Z,Z] (group [Z,Z,Z] (group [Z,Z] (one s239g16 (group [Z,Z,vL638] (done)))))))))))
+def s239g17L := childList s239 8 (s239S 365072258388420)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x32h : A c232 8 a232x32 := start c232 (jx 7 (jx 7 (jx 5 (by decide +kernel))))
+theorem s239g17 : Safe s239 9 (s239S 365072258388420) := childSafe (show SafeList s239 8 s239g17L from (show SafeList s239 8 (s239g17L.drop 0) from (group [Z,Z,vL639,Z,Z,vL640,Z,Z,Z,Z,Z,Z] (done))))
+def s239g18L := childList s239 8 (s239S 0x71443020095601)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x31h : A c232 8 a232x31 := start c232 (jx 7 (jb 1 (jc a232x43h) (jx 3 (jx 6 (jx 8 (by decide +kernel))))))
+theorem s239g18 : Safe s239 9 (s239S 0x71443020095601) := childSafe (show SafeList s239 8 s239g18L from (show SafeList s239 8 (s239g18L.drop 0) from (group [vL643,vL603,Z,vL644,vL645,vL646,vL603,Z,Z,Z,Z] (group [Br [Z,Z,Z,Z,vL606,Z,vL647,Z,vL648,Z,Z],Z,Z] (group [vL649] (done))))))
+def s239g7L := childList s239 9 (s239S 498150716483009)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x30h : A c232 8 a232x30 := start c232 (jx 10 (jx 1 (by decide +kernel)))
+theorem s239g7 : Safe s239 10 (s239S 498150716483009) := childSafe (show SafeList s239 9 s239g7L from (show SafeList s239 9 (s239g7L.drop 0) from (group [vL592] (group [vL593] (one s239g8 (group [vL601,vL602] (one s239g9 (one s239g11 (group [vL627] (group [vL628] (group [vL629] (group [vL630] (group [Br [vL631,vL631,Z,vL632,Z,Z,Z,Z,Z,Z,Z,Z],Z,vL633] (group [Z] (one s239g13 (one s239g17 (group [Z] (group [Z,vL641] (group [vL642] (one s239g18 (group [Z,Z,vL601] (group [vL650,vL627,vL651] (done)))))))))))))))))))))))
+def s239g20L := childList s239 8 (s239S 7768526954881)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x29h : A c232 8 a232x29 := start c232 (jx 8 (jx 4 (by decide +kernel)))
+theorem s239g20 : Safe s239 9 (s239S 7768526954881) := childSafe (show SafeList s239 8 s239g20L from (show SafeList s239 8 (s239g20L.drop 0) from (group [Z,Z,Z,Z,Z] (group [Z,Z,Z,Z,Z,Z] (done)))))
+def s239g22L := childList s239 7 (s239S 497185456740801)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x28h : A c232 8 a232x28 := start c232 (jx 4 (jx 5 (jx 5 (by decide +kernel))))
+theorem s239g22 : Safe s239 8 (s239S 497185456740801) := childSafe (show SafeList s239 7 s239g22L from (show SafeList s239 7 (s239g22L.drop 0) from (group [Z,Z,vL657,Z,Z,Z,Z,Z,Z,Z] (group [Z,Z,Z,Z,Z] (done)))))
+def s239g23L := childList s239 7 (s239S 7765343418753)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x27h : A c232 8 a232x27 := start c232 (jx 6 (jx 7 (by decide +kernel)))
+theorem s239g23 : Safe s239 8 (s239S 7765343418753) := childSafe (show SafeList s239 7 s239g23L from (show SafeList s239 7 (s239g23L.drop 0) from (group [vL659,Z,vL660,Z,Z,Z,vL660,Z,Z,vL660,Z,Z] (done))))
+def s239g24L := childList s239 7 (s239S 4604247498113)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x26h : A c232 8 a232x26 := start c232 (jx 9 (jx 3 (by decide +kernel)))
+theorem s239g24 : Safe s239 8 (s239S 4604247498113) := childSafe (show SafeList s239 7 s239g24L from (show SafeList s239 7 (s239g24L.drop 0) from (group [Z,Z,vL662,vL663,Z,Z] (group [Z,Z,Z,vL660,vL659,vL664,Z,Z] (done)))))
+def s239g25L := childList s239 7 (s239S 120301634881)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x25h : A c232 9 a232x25 := start c232 (jx 8 (jx 6 (jx 1 (jx 2 (jx 6 (jx 10 (by decide +kernel)))))))
+theorem s239g25 : Safe s239 8 (s239S 120301634881) := childSafe (show SafeList s239 7 s239g25L from (show SafeList s239 7 (s239g25L.drop 0) from (group [Z,vL660,Z,Z] (group [Z,Z] (group [Z,Z,Z,Z] (done))))))
+def s239g21L := childList s239 8 (s239S 7768522761601)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x24h : A c232 9 a232x24 := start c232 (jx 5 (jx 9 (jx 7 (by decide +kernel))))
+theorem s239g21 : Safe s239 9 (s239S 7768522761601) := childSafe (show SafeList s239 8 s239g21L from (show SafeList s239 8 (s239g21L.drop 0) from (group [vL656] (one s239g22 (group [vL658] (group [Z] (group [Z] (one s239g23 (group [vL661] (one s239g24 (group [Z] (group [Z] (group [Z,Z] (one s239g25 (group [vL665] (group [Z] (group [vL656,vL666,Z,Z,vL667] (done))))))))))))))))))
+def s239g19L := childList s239 9 (s239S 499250223917505)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x23h : A c232 9 a232x23 := start c232 (jx 16 (by decide +kernel))
+theorem s239g19 : Safe s239 10 (s239S 499250223917505) := childSafe (show SafeList s239 9 s239g19L from (show SafeList s239 9 (s239g19L.drop 0) from (group [Z] (group [Z,Z] (one s239g20 (group [Z] (one s239g21 (group [Z] (group [Z] (group [Z] (group [vL668,vL669,vL666,Z,Z,vL667] (done))))))))))))
+def s239g27L := childList s239 8 (s239S 499264720554435)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x22h : A c232 9 a232x22 := start c232 (jx 10 (jx 9 (by decide +kernel)))
+theorem s239g27 : Safe s239 9 (s239S 499264720554435) := childSafe (show SafeList s239 8 s239g27L from (show SafeList s239 8 (s239g27L.drop 0) from (group [Z,Z,Z,Z,Z,Z,Z,Z,vL671] (group [Z] (done)))))
+def s239g26L := childList s239 9 (s239S 499264719439297)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x21h : A c232 9 a232x21 := start c232 (jx 8 (jx 9 (by decide +kernel)))
+theorem s239g26 : Safe s239 10 (s239S 499264719439297) := childSafe (show SafeList s239 9 s239g26L from (show SafeList s239 9 (s239g26L.drop 0) from (one s239g27 (group [Z,Z] (group [Z,Z,Z] (group [Z,Z] (group [Z] (group [Z,Z,vL672] (done)))))))))
+def s239g6L := childList s239 10 (s239S 0x718510c0810221)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x20h : A c232 9 a232x20 := start c232 (jx 4 (jx 6 (by decide +kernel)))
+theorem s239g6 : Safe s239 11 (s239S 0x718510c0810221) := childSafe (show SafeList s239 10 s239g6L from (show SafeList s239 10 (s239g6L.drop 0) from (group [vL585,vL586] (group [vL13,vL587,Z,vL588] (group [vL589] (group [vL590] (group [vL591] (one s239g7 (group [vL652] (group [vL653] (group [vL654,vL655] (one s239g19 (group [vL13,vL34] (group [vL13,vL670] (one s239g26 (group [vL673,vL674,vL675,vL676] (group [vL677,vL588,vL678,Z,Br [vL655,Z,vL655,Z],vL655] (group [vL679,vL588,vL680] (done)))))))))))))))))))
+def s239g29L := childList s239 9 (s239S 499247812207045)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x19h : A c232 9 a232x19 := start c232 (jx 2 (jb 1 (jc a232x41h) (jx 3 (jb 1 (jc a232x42h) (jx 2 (jx 3 (jx 5 (jx 8 (by decide +kernel)))))))))
+theorem s239g29 : Safe s239 10 (s239S 499247812207045) := childSafe (show SafeList s239 9 s239g29L from (show SafeList s239 9 (s239g29L.drop 0) from (group [Z,vL689,vL690,vL691,Z,vL692,Z] (group [Z,Z,Z,vL693] (group [Z] (done))))))
+def s239g28L := childList s239 10 (s239S 0x718510c0c20225)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x18h : A c232 9 a232x18 := start c232 (jx 3 (jx 4 (jx 2 (jx 6 (jx 1 (by decide +kernel))))))
+theorem s239g28 : Safe s239 11 (s239S 0x718510c0c20225) := childSafe (show SafeList s239 10 s239g28L from (show SafeList s239 10 (s239g28L.drop 0) from (group [vL682] (group [vL683] (group [vL684,vL685,Z,vL381,vL417] (group [vL382,vL685] (group [vL683] (group [vL387,vL686,vL389] (group [vL406,vL687] (group [vL688] (one s239g29 (group [vL406,vL407,vL409,vL694,Z,vL695,vL696] (group [vL416,vL388] (done))))))))))))))
+def s239g32L := childList s239 8 (s239S 7765842682246)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x17h : A c232 9 a232x17 := start c232 (jx 2 (jx 3 (jx 1 (jx 4 (jx 4 (jx 3 (by decide +kernel)))))))
+theorem s239g32 : Safe s239 9 (s239S 7765842682246) := childSafe (show SafeList s239 8 s239g32L from (show SafeList s239 8 (s239g32L.drop 0) from (group [vL709,vL710,vL711,Z,Z,vL712,Z] (group [Z,Z,Z,vL709,Z,Z] (done)))))
+def s239g31L := childList s239 9 (s239S 498150716550598)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x16h : A c232 9 a232x16 := start c232 (jx 5 (jx 4 (jx 6 (by decide +kernel))))
+theorem s239g31 : Safe s239 10 (s239S 498150716550598) := childSafe (show SafeList s239 9 s239g31L from (show SafeList s239 9 (s239g31L.drop 0) from (group [vL701,vL702,vL703] (group [Z,vL704,vL705,vL706] (group [vL707] (group [vL708] (one s239g32 (group [Z] (group [Br [Z,vL713,vL713,vL713,vL713,vL713,Z,Z,vL713,vL714,Z],vL715] (group [vL716,vL717,vL714,vL718,vL719,vL720] (done)))))))))))
+def s239g33L := childList s239 9 (s239S 499264992134598)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x15h : A c232 9 a232x15 := start c232 (jx 3 (jx 3 (jx 7 (jx 5 (by decide +kernel)))))
+theorem s239g33 : Safe s239 10 (s239S 499264992134598) := childSafe (show SafeList s239 9 s239g33L from (show SafeList s239 9 (s239g33L.drop 0) from (group [vL721,Z,Z,vL722,Z,Z,Z] (group [vL723,Z,Z] (done)))))
+def s239g34L := childList s239 9 (s239S 499247812272582)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x14h : A c232 9 a232x14 := start c232 (jx 1 (jb 1 (jc a232x39h) (jx 1 (jx 1 (jx 3 (jx 2 (jx 3 (jb 1 (jc a232x40h) (jx 1 (jx 1 (jx 4 (jx 1 (jx 8 (by decide +kernel))))))))))))))
+theorem s239g34 : Safe s239 10 (s239S 499247812272582) := childSafe (show SafeList s239 9 s239g34L from (show SafeList s239 9 (s239g34L.drop 0) from (group [Z,vL439,vL724,Z,Z,Z] (group [Z,Z,Z,Z] (done)))))
+def s239g35L := childList s239 9 (s239S 427779556468166)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x13h : A c232 9 a232x13 := start c232 (jx 3 (jx 6 (jx 3 (jx 6 (by decide +kernel)))))
+theorem s239g35 : Safe s239 10 (s239S 427779556468166) := childSafe (show SafeList s239 9 s239g35L from (show SafeList s239 9 (s239g35L.drop 0) from (group [vL455,Z,Z,vL725] (group [Z,Z,vL459,Z,Z] (done)))))
+def s239g30L := childList s239 10 (s239S 0x718510c0c20626)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x12h : A c232 9 a232x12 := start c232 (jx 1 (jx 1 (jx 2 (jb 1 (jc a232x38h) (jx 1 (jx 3 (jx 2 (jx 3 (jx 6 (by decide +kernel))))))))))
+theorem s239g30 : Safe s239 11 (s239S 0x718510c0c20626) := childSafe (show SafeList s239 10 s239g30L from (show SafeList s239 10 (s239g30L.drop 0) from (group [vL419,vL697] (group [vL421] (group [vL16,vL424,vL698] (group [vL426] (group [Br [Z,Z,Z,vL699,vL700,Z,Z]] (one s239g31 (one s239g33 (one s239g34 (group [Z] (one s239g35 (group [vL462,vL464,vL467,vL460,vL726,vL470] (group [vL727] (done)))))))))))))))
+def s239g38L := childList s239 8 (s239S 0x71443030893607)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x11h : A c232 9 a232x11 := start c232 (jx 2 (jx 3 (jx 1 (jx 2 (jx 4 (jx 2 (jx 5 (by decide +kernel))))))))
+theorem s239g38 : Safe s239 9 (s239S 0x71443030893607) := childSafe (show SafeList s239 8 s239g38L from (show SafeList s239 8 (s239g38L.drop 0) from (group [vL482,vL480,vL733,Z,vL734,vL482,vL482,vL735,vL735,Z,Z,vL484,vL485,vL486,vL736,Z] (group [Z,vL482,Z,Z,vL737] (done)))))
+def s239g39L := childList s239 8 (s239S 0x71440c20093a07)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x10h : A c232 9 a232x10 := start c232 (jx 4 (jx 3 (jx 9 (by decide +kernel))))
+theorem s239g39 : Safe s239 9 (s239S 0x71440c20093a07) := childSafe (show SafeList s239 8 s239g39L from (show SafeList s239 8 (s239g39L.drop 0) from (group [Z,Z,Z,Z,Z,Z,Z] (group [Z,Z,Z,Z,Z] (done)))))
+def s239g40L := childList s239 8 (s239S 498130844468679)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x9h : A c232 9 a232x9 := start c232 (jx 1 (jb 1 (jc a232x36h) (jx 5 (jx 2 (jb 1 (jc a232x37h) (jx 7 (by decide +kernel)))))))
+theorem s239g40 : Safe s239 9 (s239S 498130844468679) := childSafe (show SafeList s239 8 s239g40L from (show SafeList s239 8 (s239g40L.drop 0) from (group [Z,vL739,vL739,vL500,Z,vL501,Z,Z,vL739] (group [Z,vL740] (done)))))
+def s239g37L := childList s239 9 (s239S 0x71443030802607)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x8h : A c232 9 a232x8 := start c232 (jx 2 (jx 5 (jx 4 (jx 5 (by decide +kernel)))))
+theorem s239g37 : Safe s239 10 (s239S 0x71443030802607) := childSafe (show SafeList s239 9 s239g37L from (show SafeList s239 9 (s239g37L.drop 0) from (group [vL732] (one s239g38 (group [vL738,Z,vL488,Z,vL489,vL601] (one s239g39 (group [vL494,vL495,vL496,vL497,Z,Z] (group [Z] (one s239g40 (group [Z] (group [Z] (group [vL502,vL503,Z,Z,vL741,vL504] (done)))))))))))))
+def s239g41L := childList s239 9 (s239S 0x1c61443010026a47)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x7h : A c232 9 a232x7 := start c232 (jx 2 (jx 2 (jx 2 (jx 6 (jx 5 (by decide +kernel))))))
+theorem s239g41 : Safe s239 10 (s239S 0x1c61443010026a47) := childSafe (show SafeList s239 9 s239g41L from (show SafeList s239 9 (s239g41L.drop 0) from (group [Z,Z,Z,vL742] (group [vL743,Z,vL744,Z,Z,Z] (done)))))
+def s239g43L := childList s239 8 (s239S 497186220156359)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x6h : A c232 9 a232x6 := start c232 (jx 5 (jx 10 (by decide +kernel)))
+theorem s239g43 : Safe s239 9 (s239S 497186220156359) := childSafe (show SafeList s239 8 s239g43L from (show SafeList s239 8 (s239g43L.drop 0) from (group [vL747,vL748] (group [Z] (group [vL749,vL749,vL750,Z,vL751,vL752,Z] (group [Z,Z,vL753,vL754,vL755,Z] (done)))))))
+def s239g42L := childList s239 9 (s239S 0x71843030402a07)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x5h : A c232 9 a232x5 := start c232 (jx 7 (jx 10 (jx 1 (by decide +kernel))))
+theorem s239g42 : Safe s239 10 (s239S 0x71843030402a07) := childSafe (show SafeList s239 9 s239g42L from (show SafeList s239 9 (s239g42L.drop 0) from (group [vL745,Z,Z,Z] (group [vL746] (one s239g43 (group [Z,Z,Z,vL524,Z] (done)))))))
+def s239g44L := childList s239 9 (s239S 0x1c610c0c10022a47)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x4h : A c232 9 a232x4 := start c232 (jx 1 (jb 1 (jc a232x31h) (jx 1 (jx 1 (jx 1 (jx 2 (jb 1 (jc a232x32h) (jb 1 (jc a232x33h) (jx 1 (jx 1 (jx 1 (jb 1 (jc a232x34h) (jx 1 (jx 3 (jx 3 (jb 1 (jc a232x35h) (jx 8 (by decide +kernel))))))))))))))))))
+theorem s239g44 : Safe s239 10 (s239S 0x1c610c0c10022a47) := childSafe (show SafeList s239 9 s239g44L from (show SafeList s239 9 (s239g44L.drop 0) from (group [Z,Z,Z] (group [Z,Z] (group [vL756,Z,Z,Z] (done))))))
+def s239g45L := childList s239 9 (s239S 0x1c610c0c10052a47)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x3h : A c232 9 a232x3 := start c232 (jx 3 (jx 5 (jx 3 (jx 4 (jx 4 (by decide +kernel))))))
+theorem s239g45 : Safe s239 10 (s239S 0x1c610c0c10052a47) := childSafe (show SafeList s239 9 s239g45L from (show SafeList s239 9 (s239g45L.drop 0) from (group [Z,Z] (group [Z] (group [Z,vL757,vL758,Z,Z] (done))))))
+def s239g46L := childList s239 9 (s239S 0x71843020406e07)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x2h : A c232 9 a232x2 := start c232 (jx 1 (jb 1 (jc a232x27h) (jx 1 (jx 2 (jb 1 (jc a232x28h) (jx 2 (jx 1 (jb 1 (jc a232x29h) (jb 1 (jc a232x30h) (jx 1 (jx 3 (jx 2 (jx 5 (by decide +kernel))))))))))))))
+theorem s239g46 : Safe s239 10 (s239S 0x71843020406e07) := childSafe (show SafeList s239 9 s239g46L from (show SafeList s239 9 (s239g46L.drop 0) from (group [vL759,vL514,Z,Z,vL760,Z,Z,Z,Z,Z,vL761,Z,Z] (done))))
+def s239g47L := childList s239 9 (s239S 0x1c610c0810056e47)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x1h : A c232 9 a232x1 := start c232 (jx 1 (jx 2 (jx 3 (jx 2 (jb 1 (jc a232x26h) (jx 3 (jx 6 (jx 1 (by decide +kernel)))))))))
+theorem s239g47 : Safe s239 10 (s239S 0x1c610c0810056e47) := childSafe (show SafeList s239 9 s239g47L from (show SafeList s239 9 (s239g47L.drop 0) from (group [vL762,vL763,vL764,vL765,Z,Z,Z,Z,Z] (done))))
+def s239g48L := childList s239 9 (s239S 0x71443020402e07)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a232x0h : A c232 10 a232x0 := start c232 (jb 1 (jc a232x1h) (jb 1 (jc a232x2h) (jx 1 (jb 1 (jc a232x3h) (jb 1 (jc a232x4h) (jb 1 (jc a232x5h) (jb 1 (jc a232x6h) (jb 1 (jc a232x7h) (jx 1 (jb 1 (jc a232x8h) (jb 1 (jc a232x9h) (jx 1 (jx 1 (jx 2 (jx 1 (jb 1 (jc a232x10h) (jx 1 (jb 1 (jc a232x11h) (jb 1 (jc a232x12h) (jx 1 (jb 1 (jc a232x13h) (jb 1 (jc a232x14h) (jb 1 (jc a232x15h) (jb 1 (jc a232x16h) (jb 1 (jc a232x17h) (jx 1 (jb 1 (jc a232x18h) (jb 1 (jc a232x19h) (jb 1 (jc a232x20h) (jb 1 (jc a232x21h) (jb 1 (jc a232x22h) (jx 1 (jb 1 (jc a232x23h) (jb 1 (jc a232x24h) (jb 1 (jc a232x25h) (by decide +kernel))))))))))))))))))))))))))))))))))))
+theorem s239g48 : Safe s239 10 (s239S 0x71443020402e07) := childSafe (show SafeList s239 9 s239g48L from (show SafeList s239 9 (s239g48L.drop 0) from (group [vL766,vL767,Z] (group [Z,vL768,vL163,vL769,Z] (group [Z,vL770,vL762,Z] (group [Z,Z] (group [vL771] (group [vL287,Z,Z] (group [Z,vL772,vL773,Z,Z,Z,vL774] (done))))))))))
+def s239g49L := childList s239 9 (s239S 0x71850c20404607)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v232 : valid c232  := rootCached a232x0h
-theorem h232 : SubLB 33806219231 10 := bound v232 (lc h194 (lc h193 (lc h192 (lc h191 (lc h189 (lc h103 (lc h140 (lc h139 (lc h138 (lc h137 (lc h136 (lc h135 (lc h134 (lc h59 (lc h58 (lc h57 (lc h56 (lc h55 (lc h54 (lc h50 (lc h49 (lc h48 (lc h45 (lc h44 (lc h24 (lc h23 (lc h22 (lc h21 sbn))))))))))))))))))))))))))))
-def c233 := cfg 67612438462 10 0xfffffffffffffffffffffffffffffffffffffff 53491957672917936100529791839324664034994334171707485081554782240 56887443267390266028785723474043029670305664720638244291323762785 [(67612438400,9),(67612434494,9),(65431392060,9),(50164067246,9),(1040445374,9),(67612434432,8),(65431388220,8),(64424759100,8),(58888252800,8),(50164067200,8),(49392315310,8),(32715696000,8),(503441310,8),(65431388160,7),(64424759040,7),(64424755260,7),(50164064256,7),(49392315264,7),(49392312366,7),(1006878780,7),(906194304,7),(771943296,7),(249660,7),(191406,7),(47983017984,6),(47244823296,6),(47244820524,6),(30534647808,6),(30064887552,6),(15032443776,6),(469876764,6),(369190272,6),(234939264,6),(116508,6),(58254,6),(66572251070,8)]
-def a233xW : List W := [word 62 0x3ffffff 0x3801c00e007003801c00e007003801c00e007 0x1040041040041000041000041001040040041000040000001 0,word 3968 0x3ffffffffffffc000000 0x4002001000800400200100080040020010008 0x1000041001000000041001040040000000001040000040 0,word 0x3e000 0xffffffc0000000000000000000 0x3801c00e007003801c00e007003801c00e0070 0 0,word 0x3e000000 0x7fffffffff00000000000000000000000000 0xc006003001800c006003001800c00600300180 0x41040000041001040041000001040041000001000040000000000 0,word 0x82002082 0x7ffc000000 0x1488a445222911488a445222911488a44522291 0x40001001041041001000040000041040000000041000001000 0,word 0x104004104 0x7ffc0000000000000000000 0x2851428a1450a2851428a1450a2851428a1450a 0 0,word 0x208008208 0xfff8000001fff0000000000000fff8000001fff 0x10008004002001000800400200100080040020 0x40000000000000001000000000000000001000000000000 0,word 0x410010410 0x3ffe0000000000001fff0000000000000 0x422211108884442221110888444222111088844 0x1001000040001041040040001041000000001040000000040000 0,word 0xf80000000 0xfff800000000000000000000000000000000000 0xf007803c01e00f007803c01e00f007803c01e00 0x1041041000000000041041040000000001000000000001000000 0,word 0x820020820 0x7ffc000000fff8003ffe0000000003ffe000 0x800400200100080040020010008004002001000 0x1041041041040000000000000000000001040000000000000000 0,word 0x208008f88 0xfff8000001fff0000003ffffffffffffc001fff 0x1400a005002801400a005002801400a0050028 0 0,word 0x8203e082 0xffffffc0000000007ffc000000 0x1788bc45e22f11788bc45e22f11788bc45e22f1 0 0,word 0x13e004104 0x7fffffffff0007ffc0000000000000000000 0x2c51628b1458a2c51628b1458a2c51628b1458a 0 0,word 0x820020fa0 0x7ffc000000fff8003fffffffffffffffe000 0x804402201100880440220110088044022011008 0x1000040000000000000000000000000000000000000000 0,word 16384 0x7ffc0000000000000000000 0 0 0,word 0x10403e104 0xffffffc0000000000000000000 0x2bd15e8af457a2bd15e8af457a2bd15e8af457a 0 0,word 0x820020be 0x7fffffffff 0x14b8a5c52e29714b8a5c52e29714b8a5c52e297 0x1040041000000000000001040000000000000000000 0]
-def a233xS := state a233xW [0x8628a28a2861860820861861860820820822860820820821820820,0x8a28a18618a2861860861820821860861821861820860820820820,0x8618228608a18618a28608a18218a28218608618a1820860860821,0x861821820860821861860860821861820820821860820820860820,0x8618618a1820820820861862860820820821820821820821820820,0x8a1860860861821860861821821860861820821821860820820820,0x860820860820820820820821820820820820820821820820820820,0x860820861820861821820821861821860860820821821860820860,0x8608218a0861860861820862820861821860860862820860820821,0x861861861820820820861861860820820821820820820821820820,0x8a1860820861821860861820821860861820821820860820820820,0x861861861861860820820820820820820821860820820820820820,0x860820820820820820820820820820820820820820820820820820,0x860820821820861821820820861821860860820820821860820860,0x860821860861860861820861820861821860860861820860820821,0x8618a18628218618618628618a0820861861820820861821821820,0x8a18a08218628628a18628208618608a28608218208a1820821820,0x860860821821861861821820860820861860820820861820821820,0x8608608228218a28628218208a18218a18a0820820862860821860,0x8608618618628a18a28218618608618628a0860861861860821821,0x8618618628618a1821820820861821860861860820821860820860,0x8618628a18a28a08618208618208618218618a0861820860820821,0x8628628618608218618a18a1861861820821821860820821860820,0x8a28618208a18228a18a18608228a1861820822860860820860820,0x861821821860862862860860862862860860821860821860860860]
-def a233x0 := [0x71851030810220,0x71851080810221,0x71851080c1022b,0x71851080c20234,0x71851080c20635,0x1c6144203081026b,0x91851030810236,0x91851080810237,0x91851080c10223,0x91851080c20238,0x91851080c20622,0x2461442030810263,0x91c51030810224,0x91c51080810225,0x91c51080c10226,0x91c51080c20227,0x91c51080c20628,0x2471442030810266,0x91c61030810229,0x91c6108081022a,0x91c61080c1022c,0x91c61080c2022d,0x91c61080c2062e,0x247184203081026c,0x91c6143081022f,0x91c61480810230,0x91c61480c10231,0x91c61480c20232,0x91c61480c20633,0x2471852030810271,0x2471851030810269,0x247185108081026a,0x2471851080c1026c,0x2471851080c2026d,0x2471851080c2066e,0x91c614420308102ac].map a233xS
-def a233x1 := children c233 9 (a233xS 0x71851030810220)
-def a233x2 := children c233 9 (a233xS 0x71851080810221)
-def a233x3 := children c233 9 (a233xS 0x71851080c20234)
-def a233x4 := children c233 9 (a233xS 0x71851080c20635)
-def a233x5 := children c233 9 (a233xS 0x1c6144203081026b)
-def a233x6 := children c233 9 (a233xS 0x91851030810236)
-def a233x7 := children c233 9 (a233xS 0x91851080810237)
-def a233x8 := children c233 9 (a233xS 0x91851080c20238)
-def a233x9 := children c233 9 (a233xS 0x91851080c20622)
-def a233x10 := children c233 9 (a233xS 0x2461442030810263)
-def a233x11 := children c233 9 (a233xS 0x91c51030810224)
-def a233x12 := children c233 9 (a233xS 0x91c51080810225)
-def a233x13 := children c233 9 (a233xS 0x91c51080c20227)
-def a233x14 := children c233 9 (a233xS 0x91c51080c20628)
-def a233x15 := children c233 9 (a233xS 0x91c61080c2062e)
-def a233x16 := children c233 9 (a233xS 0x91c6143081022f)
-def a233x17 := children c233 9 (a233xS 0x91c61480810230)
-def a233x18 := children c233 9 (a233xS 0x91c61480c20232)
-def a233x19 := children c233 9 (a233xS 0x91c61480c20633)
-def a233x20 := children c233 9 (a233xS 0x2471852030810271)
-def a233x21 := children c233 9 (a233xS 0x2471851030810269)
-def a233x22 := children c233 9 (a233xS 0x247185108081026a)
-def a233x23 := children c233 9 (a233xS 0x2471851080c2026d)
-def a233x24 := children c233 9 (a233xS 0x2471851080c2066e)
-def a233x25 := children c233 9 (a233xS 0x91c614420308102ac)
-def a233x26 := children c233 8 (a233xS 0x1c51080c229d5)
-def a233x27 := children c233 8 (a233xS 0x71842030423e15)
-def a233x28 := children c233 8 (a233xS 0x2461430402dd6)
-def a233x29 := children c233 8 (a233xS 0x24614808141d7)
-def a233x30 := children c233 8 (a233xS 0x2461480402dd7)
-def a233x31 := children c233 8 (a233xS 0x91852010022e17)
-def a233x32 := children c233 8 (a233xS 0x2451080c229c2)
-def a233x33 := children c233 8 (a233xS 0x2461480c12dc2)
-def a233x34 := children c233 8 (a233xS 0x91852030422e02)
-def a233x35 := children c233 8 (a233xS 0x24714308029cf)
-def a233x36 := children c233 8 (a233xS 0x2471480c229d3)
-def a233x37 := children c233 8 (a233xS 0x1c61480c235d3)
-def a233x38 := children c233 8 (a233xS 0x24718808131d3)
-def a233x39 := children c233 8 (a233xS 0x91c61080c10023a8c)
+theorem s239g49 : Safe s239 10 (s239S 0x71850c20404607) := childSafe (show SafeList s239 9 s239g49L from (show SafeList s239 9 (s239g49L.drop 0) from (group [Z,vL543,Z,vL544,Z,Z,Z,Z,vL776] (done))))
+def s239g36L := childList s239 10 (s239S 0x1c61443030810267)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x39h : A c233 8 a233x39 := start c233 (jx 14 (by decide +kernel))
+theorem s239g36 : Safe s239 11 (s239S 0x1c61443030810267) := childSafe (show SafeList s239 10 s239g36L from (show SafeList s239 10 (s239g36L.drop 0) from (group [vL728] (group [vL32,vL318] (group [vL729] (group [Z,vL730,vL731] (group [Z] (group [Z,vL477] (group [vL478,vL479] (one s239g37 (group [vL512] (one s239g41 (group [Z,vL514] (one s239g42 (one s239g44 (one s239g45 (one s239g46 (one s239g47 (one s239g48 (group [vL775] (one s239g49 (group [Br [vL777,Z,vL545,vL546,Z,vL547,Z,Z,Z,Z]] (group [Z,Z] (group [vL549,vL554] (group [Z,Z,Z,Z] (done))))))))))))))))))))))))))
+def s239g0L : List St := [s239S 0x71851030810220,s239S 0x718510c0810221,s239S 0x718510c0c10227,s239S 0x718510c0c20225,s239S 0x718510c0c20626,s239S 0x1c61443030810267]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x38h : A c233 8 a233x38 := start c233 (jx 11 (jx 4 (by decide +kernel)))
+theorem s239g0 : SafeList s239 11 s239g0L := (show SafeList s239 11 (s239g0L.drop 0) from (one s239g1 (one s239g6 (group [vL681] (one s239g28 (one s239g30 (one s239g36 (done))))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x37h : A c233 8 a233x37 := start c233 (jx 14 (by decide +kernel))
+theorem h239 : SubLB 67662512127 11 := rootsBound s239g0 (lc h237 (lc h236 (lc h230 (lc h235 (lc h234 (lc h229 (lc h220 (lc h219 (lc h199 (lc h218 (lc h217 (lc h196 (lc h216 (lc h215 (lc h214 (lc h213 (lc h212 (lc h211 (lc h210 (lc h209 (lc h208 (lc h177 (lc h176 (lc h144 (lc h175 (lc h174 (lc h173 (lc h141 (lc h172 (lc h171 (lc h170 (lc h138 (lc h169 (lc h168 (lc h167 (lc h135 (lc h166 (lc h165 (lc h164 (lc h163 (lc h162 (lc h161 (lc h160 (lc h64 (lc h63 (lc h61 (lc h60 (lc h91 (lc h90 (lc h58 (lc h57 (lc h89 (lc h88 (lc h55 (lc h54 (lc h87 (lc h86 (lc h85 (lc h84 (lc h83 (lc h82 (lc h81 (lc h80 (lc h79 sbn))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+def c103 := cfg 33806217216 7 0x3fffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x36h : A c233 8 a233x36 := start c233 (jx 15 (by decide +kernel))
+theorem v103 : valid c103 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x35h : A c233 8 a233x35 := start c233 (jx 13 (by decide +kernel))
+theorem h103 : SubLB 33806217216 7 := bound v103 sbn
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x34h : A c233 8 a233x34 := start c233 (jx 6 (jx 6 (by decide +kernel)))
+theorem h104 : SubLB 67612434432 7 := FrontMap.move 0x228607e301c6da65d0000000000103ce351000000000000000000 h103
+def c202 := cfg 67612438400 8 0xfffffffffffffffffffffffff 32 32 [(67612434432,8)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x33h : A c233 8 a233x33 := start c233 (jx 5 (jx 4 (jx 8 (jx 3 (by decide +kernel)))))
+theorem v202 : valid c202 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x32h : A c233 8 a233x32 := start c233 (jx 10 (jx 4 (by decide +kernel)))
+theorem h202 : SubLB 67612438400 8 := bound v202 (lc h104 sbn)
+def c193 := cfg 33806217247 8 0xffffffffffffffffffffffff 32 32 [(33806217216,8)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x31h : A c233 8 a233x31 := start c233 (jx 9 (jx 3 (by decide +kernel)))
+theorem v193 : valid c193 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x30h : A c233 8 a233x30 := start c233 (jx 7 (jx 6 (by decide +kernel)))
+theorem h193 : SubLB 33806217247 8 := bound v193 (lc h103 sbn)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x29h : A c233 8 a233x29 := start c233 (jx 4 (jx 7 (jx 3 (by decide +kernel))))
+theorem h201 : SubLB 67612434494 8 := FrontMap.move 0x228607e301c6da65d0000000000103ce3510000000000040c2045 h193
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x28h : A c233 8 a233x28 := start c233 (jx 9 (jx 3 (by decide +kernel)))
+theorem h145 : SubLB 65431388220 7 := FrontMap.move 0x57518c000268e8000036cf840004710880 h163
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x27h : A c233 8 a233x27 := start c233 (jx 6 (jx 5 (by decide +kernel)))
+theorem h65 : SubLB 65431388160 6 := FrontMap.move 0x228600230000000000000000000103ce01101c6da01d000000000 h58
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x26h : A c233 8 a233x26 := start c233 (jx 15 (by decide +kernel))
+theorem h53 : SubLB 1006878780 6 := FrontMap.move 0x4503ce00075c6da0001440c2000 h47
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x25h : A c233 9 a233x25 := start c233 (jx 7 (jx 5 (jx 2 (jb 1 (jc a233x39h) (jx 4 (jx 14 (by decide +kernel)))))))
+theorem h24 : SubLB 30534647808 5 := FrontMap.move 0x103ce00001c6da000022860000 h37
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x24h : A c233 9 a233x24 := start c233 (jx 8 (jx 9 (jx 4 (by decide +kernel))))
+theorem h38 : SubLB 469876764 5 := FrontMap.move 0x103ce00001c6da0000040c2000 h37
+def c148 := cfg 31625172800 6 0x7fffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x23h : A c233 9 a233x23 := start c233 (jx 16 (by decide +kernel))
+theorem v148 : valid c148 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x22h : A c233 9 a233x22 := start c233 (jx 9 (jx 10 (by decide +kernel)))
+theorem h148 : SubLB 31625172800 6 := bound v148 sbn
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x21h : A c233 9 a233x21 := start c233 (jx 6 (jx 8 (jx 3 (by decide +kernel))))
+theorem h155 : SubLB 65431392000 6 := FrontMap.move 0x2286002301c6da01d0000000000103ce01100a24800b000000000 h148
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x20h : A c233 9 a233x20 := start c233 (jx 3 (jx 5 (jx 3 (jx 7 (by decide +kernel)))))
+theorem h112 : SubLB 61069299256 6 := FrontMap.move 0x7450118cb0000000006c300f84970401088a h122
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x19h : A c233 9 a233x19 := start c233 (jx 1 (jx 1 (jb 1 (jc a233x36h) (jx 1 (jb 1 (jc a233x37h) (jx 3 (jx 1 (jx 1 (jx 1 (jx 1 (jb 1 (jc a233x38h) (jx 1 (jx 1 (jx 5 (jx 7 (jx 1 (by decide +kernel)))))))))))))))))
+theorem h111 : SubLB 56707206452 6 := FrontMap.move 0x68238880000000000074544b8c070440a880000000000000000000 h133
+def c107 := cfg 30534649628 6 0xffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x18h : A c233 9 a233x18 := start c233 (jx 5 (jx 4 (jx 4 (jx 5 (by decide +kernel)))))
+theorem v107 : valid c107 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x17h : A c233 9 a233x17 := start c233 (jx 1 (jx 1 (jx 2 (jx 1 (jx 2 (jx 2 (jx 2 (jx 2 (jx 6 (jx 1 (by decide +kernel)))))))))))
+theorem h107 : SubLB 30534649628 6 := bound v107 sbn
+def c198 := cfg 65431392060 8 0x7ffffffffffffffffffffffff 164834820905867543762872899340320 169985909366204684090060594092064 [(65431388220,8),(64424759100,8),(65431388160,7),(64424759040,7),(64424755260,7),(1006878780,7),(249660,7),(47983017984,6),(47244823296,6),(47244820524,6),(30534647808,6),(30064887552,6),(469876764,6),(116508,6),(65431392000,7),(61069299256,7),(56707206452,7),(30534649628,7)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x16h : A c233 9 a233x16 := start c233 (jx 2 (jx 3 (jx 1 (jb 1 (jc a233x35h) (jx 2 (jx 3 (jx 2 (jx 5 (by decide +kernel)))))))))
+theorem v198 : valid c198 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x15h : A c233 9 a233x15 := start c233 (jx 4 (jx 5 (jx 7 (by decide +kernel))))
+theorem h198 : SubLB 65431392060 8 := bound v198 (lc h145 (lc h144 (lc h65 (lc h64 (lc h63 (lc h53 (lc h47 (lc h27 (lc h26 (lc h25 (lc h24 (lc h23 (lc h38 (lc h37 (lc h155 (lc h112 (lc h111 (lc h107 sbn))))))))))))))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x14h : A c233 9 a233x14 := start c233 (jx 5 (jx 2 (jx 3 (jx 7 (by decide +kernel)))))
+theorem h136 : SubLB 16357848000 7 := FrontMap.move 0x1818c78001a20e80001b24f8400191cd7c0 h163
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x13h : A c233 9 a233x13 := start c233 (jx 3 (jx 5 (jx 5 (jx 3 (by decide +kernel)))))
+theorem h56 : SubLB 16357847040 6 := FrontMap.move 0x8607de0000000000000000000003ce34c0000000000006da658 h54
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x12h : A c233 9 a233x12 := start c233 (jx 3 (jx 5 (jx 1 (jx 5 (jx 3 (by decide +kernel))))))
+theorem h48 : SubLB 251720640 6 := FrontMap.move 0x30d3ce0001872480006196da000 h47
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x11h : A c233 9 a233x11 := start c233 (jx 5 (jx 10 (by decide +kernel)))
+theorem h44 : SubLB 62415 6 := FrontMap.move 0x30d3ce0001872480000010c2000 h47
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x10h : A c233 9 a233x10 := start c233 (jx 8 (jx 10 (by decide +kernel)))
+theorem h22 : SubLB 15032443776 5 := FrontMap.move 0xd3ce00000724800001f860000 h37
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x9h : A c233 9 a233x9 := start c233 (jx 1 (jx 1 (jb 1 (jc a233x32h) (jx 1 (jx 2 (jx 1 (jb 1 (jc a233x33h) (jb 1 (jc a233x34h) (jx 1 (jx 1 (jx 1 (jx 1 (jx 1 (jx 2 (jx 4 (jx 1 (jx 3 (jx 5 (by decide +kernel)))))))))))))))))))
+theorem h21 : SubLB 14176800768 5 := FrontMap.move 0x7808600006006da0000000000003003ce000000000000000000000 h27
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x8h : A c233 9 a233x8 := start c233 (jx 3 (jx 5 (jx 3 (jx 4 (jx 4 (by decide +kernel))))))
+theorem h35 : SubLB 234939264 5 := FrontMap.move 0xd3ce0000072480000196da000 h37
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x7h : A c233 9 a233x7 := start c233 (jx 1 (jb 1 (jc a233x29h) (jx 1 (jx 2 (jx 1 (jx 1 (jx 2 (jb 1 (jc a233x30h) (jb 1 (jc a233x31h) (jx 2 (jx 4 (jx 5 (by decide +kernel)))))))))))))
+theorem h34 : SubLB 58254 5 := FrontMap.move 0xd3ce0000072480000010c2000 h37
+def c150 := cfg 50164064302 6 0x7fffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x6h : A c233 9 a233x6 := start c233 (jx 1 (jx 1 (jx 2 (jx 3 (jx 1 (jb 1 (jc a233x28h) (jx 3 (jx 6 (jx 1 (by decide +kernel))))))))))
+theorem v150 : valid c150 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x5h : A c233 9 a233x5 := start c233 (jx 4 (jx 6 (by decide +kernel)))
+theorem h150 : SubLB 50164064302 6 := bound v150 sbn
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x4h : A c233 9 a233x4 := start c233 (jx 2 (jb 1 (jc a233x26h) (jx 3 (jb 1 (jc a233x27h) (jx 2 (jx 3 (jx 4 (jx 2 (jx 7 (by decide +kernel))))))))))
+theorem h147 : SubLB 16357847055 6 := FrontMap.move 0x7808607c06006da6400000000003003ce3400000000000000c2040 h150
+def c146 := cfg 251720655 6 0x7fffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x3h : A c233 9 a233x3 := start c233 (jx 5 (jx 3 (jx 4 (jx 4 (by decide +kernel)))))
+theorem v146 : valid c146 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x2h : A c233 9 a233x2 := start c233 (jx 2 (jx 3 (jx 3 (jx 4 (jx 5 (by decide +kernel))))))
+theorem h146 : SubLB 251720655 6 := bound v146 sbn
+def c75 := cfg 15267324800 5 0x7ffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x1h : A c233 9 a233x1 := start c233 (jx 4 (jx 3 (jx 3 (jx 5 (by decide +kernel)))))
+theorem v75 : valid c75 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a233x0h : A c233 10 a233x0 := start c233 (jb 1 (jc a233x1h) (jb 1 (jc a233x2h) (jx 1 (jb 1 (jc a233x3h) (jb 1 (jc a233x4h) (jb 1 (jc a233x5h) (jb 1 (jc a233x6h) (jb 1 (jc a233x7h) (jx 1 (jb 1 (jc a233x8h) (jb 1 (jc a233x9h) (jb 1 (jc a233x10h) (jb 1 (jc a233x11h) (jb 1 (jc a233x12h) (jx 1 (jb 1 (jc a233x13h) (jb 1 (jc a233x14h) (jx 1 (jx 1 (jx 3 (jb 1 (jc a233x15h) (jx 1 (jb 1 (jc a233x16h) (jb 1 (jc a233x17h) (jx 1 (jb 1 (jc a233x18h) (jb 1 (jc a233x19h) (jb 1 (jc a233x20h) (jb 1 (jc a233x21h) (jb 1 (jc a233x22h) (jx 1 (jb 1 (jc a233x23h) (jb 1 (jc a233x24h) (jb 1 (jc a233x25h) (by decide +kernel)))))))))))))))))))))))))))))))))))
+theorem h75 : SubLB 15267324800 5 := bound v75 sbn
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v233 : valid c233  := rootCached a233x0h
-theorem h233 : SubLB 67612438462 10 := bound v233 (lc h202 (lc h201 (lc h198 (lc h195 (lc h190 (lc h104 (lc h145 (lc h144 (lc h143 (lc h142 (lc h141 (lc h140 (lc h134 (lc h65 (lc h64 (lc h63 (lc h62 (lc h61 (lc h60 (lc h53 (lc h52 (lc h51 (lc h47 (lc h46 (lc h27 (lc h26 (lc h25 (lc h24 (lc h23 (lc h22 (lc h38 (lc h39 (lc h35 (lc h37 (lc h34 (lc h207 sbn))))))))))))))))))))))))))))))))))))
-def c234 := cfg 59070447095 9 0xfffffffffffffffffffffffffffffffffffffff 190041609730392963586104542057330007889228561778720 207858010637086365132983731670126318892984199153696 [(57996438966,9),(24702186967,9),(14646775,9),(57996438912,8),(24702186944,8),(14380470,8),(6125015,8),(23628178816,7),(14380416,7),(6124992,7),(5858710,7),(5858688,6),(59070447040,8),(59070221815,8),(57996217782,7),(55848422708,7),(40812308902,7),(24702092759,7),(23628178838,7),(22554170709,7),(7518056903,7),(14646720,7),(14421495,7),(55834791220,6),(40812308864,6),(40812153254,6),(40802347430,6),(22548665685,6)]
-def a234xW : List W := [word 55 0xffffff 0x7007007007007007007007007007007007007 0x1000040000000000001040041040001040000 0,word 3520 0xffffffffffff000000 0x8008008008008008008008008008008008008 0 0,word 0x37000 0xfffffffff000000000000000000 0x30030030030030030030030030030030030030 0x40001000000040001040000000000000000000 0,word 0xdc0000 0xffffffffffff000000000000000000000000000 0x40040040040040040040040040040040040040 0x41000040000000000000000000000000000000000 0,word 0x80082082 0xfff000000000 0x151151151151151151151151151151151151151 0x40000040000040000040000000000000000000000 0,word 0x100104104 0xfff000000fff000000000000000000000 0x20a20a20a20a20a20a20a20a20a20a20a20a20a 0 0,word 0x400410410 0xfff000000000000000000fff000000000000 0x424424424424424424424424424424424424424 0x1041000001000001000000000000000000000000 0,word 3575 0xffffffffffffffffff 0xf00f00f00f00f00f00f00f00f00f00f00f00f 0 0]
-def a234xS := state a234xW [0x8618618618618628618618208a2861861860820820]
-def a234x0 := [0x18510308101e0].map a234xS
-def a234x1 := children c234 8 (a234xS 0x18510308101e0)
-def a234x2 := children c234 7 (a234xS 0x1851030811dc0)
+theorem h74 : SubLB 15032443790 5 := FrontMap.move 0x8607c00000c20400000000000003ce3400002481c0000000000 h75
+def c73 := cfg 14176801600 5 0x7ffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a234x2h : A c234 7 a234x2 := start c234 (jx 24 (jx 5 (by decide +kernel)))
+theorem v73 : valid c73 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a234x1h : A c234 8 a234x1 := start c234 (jb 1 (jc a234x2h) (jx 2 (jx 2 (jx 4 (jx 4 (jx 4 (jx 6 (jx 16 (by decide +kernel)))))))))
+theorem h73 : SubLB 14176801600 5 := bound v73 sbn
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a234x0h : A c234 9 a234x0 := start c234 (jb 1 (jc a234x1h) (by decide +kernel))
+theorem h72 : SubLB 14176800781 5 := FrontMap.move 0x86001e0006da0180000000000003ce00c0000c2000000000000 h73
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v234 : valid c234  := rootCached a234x0h
-theorem h234 : SubLB 59070447095 9 := bound v234 (lc h217 (lc h212 (lc h209 (lc h175 (lc h169 (lc h165 (lc h161 (lc h88 (lc h84 (lc h81 (lc h80 (lc h43 (lc h222 (lc h221 (lc h181 (lc h128 (lc h127 (lc h180 (lc h126 (lc h125 (lc h124 (lc h123 (lc h122 (lc h102 (lc h101 (lc h100 (lc h99 (lc h98 sbn))))))))))))))))))))))))))))
-def c235 := cfg 65514495869 9 0xffffffffffffffffffffffffffffffffffff 164834820905867543762872899340320 175136997212483094026206505732128 [(65498505085,9),(64440487740,9),(31146235741,9),(64440487680,8),(64440483900,8),(64424759100,8),(31146235712,8),(31146233885,8),(31138633565,8),(15978300,8),(7722845,8),(64424759040,7),(64424755260,7),(47256357632,7),(47256354860,7),(31138633536,7),(31138631709,7),(30072227584,7)]
-def a235xW : List W := [word 61 0x7ffffff 0x180c06030180c06030180c06030180c0603 0x40040040040000001000040000 0,word 3904 0x7ffffffff8000000 0x20100804020100804020100804020100804 0x1001001000000040001000000 0,word 0x3d000 0x3ffffff8000000000000000 0xc06030180c06030180c06030180c0603018 0 0,word 0xf40000000 0xff8000000000000000000000000000000000 0xf0783c1e0f0783c1e0f0783c1e0f0783c1e0 0x1040000000000000 0,word 0x100104104 0xff80001ff000000000000000000 0x229148a45229148a45229148a45229148a45 0 0,word 0x200208208 0xff80001ff0000000000000001ff00003fe00 0x40201008040201008040201008040201008 0 0,word 0x400410410 0x3fe0000000000000003fe00000000000 0x492492492492492492492492492492492492 0x1040000000000000000000 0,word 0x10013d104 0xff803ffffff8000000000000000 0x2e974ba5d2e974ba5d2e974ba5d2e974ba5d 0 0]
-def a235xS := state a235xW [0x861860821860821820860820820]
-def a235x0 := [0x18510308101e0].map a235xS
-def a235x1 := children c235 8 (a235xS 0x18510308101e0)
-def a235x2 := children c235 7 (a235xS 0x61430401d80)
+theorem h71 : SubLB 13958697805 5 := FrontMap.move 0x86001e0002480060000000000003ce00c0000c2000000000000 h73
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a235x2h : A c235 7 a235x2 := start c235 (jx 4 (jx 4 (jx 4 (by decide +kernel))))
+theorem h70 : SubLB 11995755200 5 := FrontMap.move 0x25b0213c000000000019801e3001d901f340 h97
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a235x1h : A c235 8 a235x1 := start c235 (jx 2 (jx 2 (jx 1 (jx 3 (jb 1 (jc a235x2h) (jx 1 (jx 2 (jx 8 (jx 3 (by decide +kernel))))))))))
+theorem h69 : SubLB 11811205835 5 := FrontMap.move 0x2430213c000000000018001e3001c101f340 h97
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a235x0h : A c235 9 a235x0 := start c235 (jb 1 (jc a235x1h) (by decide +kernel))
+theorem h67 : SubLB 7516221895 5 := FrontMap.move 0x207de00000204000000000000000e34c0000081c6000000000 h68
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v235 : valid c235  := rootCached a235x0h
-theorem h235 : SubLB 65514495869 9 := bound v235 (lc h199 (lc h218 (lc h213 (lc h177 (lc h176 (lc h144 (lc h171 (lc h170 (lc h138 (lc h166 (lc h162 (lc h64 (lc h63 (lc h91 (lc h90 (lc h58 (lc h57 (lc h89 sbn))))))))))))))))))
-def c236 := cfg 33294251999 10 0xfffffffffffffffffffffffffffffffffffffff 190041609730392963586104542057330007889228561778720 207858010642617303917150754721896335386252870555745 [(33294251968,9),(33294250015,9),(31146235741,9),(24702186967,9),(16110121935,9),(8255455,9),(32220243840,8),(31146235712,8),(31146233885,8),(31138633565,8),(24702186944,8),(16110121920,8),(16110120975,8),(16106189775,8),(7989150,8),(7722845,8),(6125015,8),(3994575,8),(31138633536,7),(31138631709,7),(30072227584,7),(23628178816,7),(16106189760,7),(16106188815,7),(15036113792,7),(13962105664,7),(13962104845,7),(7456540,7)]
-def a236xW : List W := [word 31 0xffffff 0x7007007007007007007007007007007007007 0x41001041001000000000041000041000000001 0,word 1984 0xffffffffffff000000 0x8008008008008008008008008008008008008 0x1000040000040000000001000001000000000040 0,word 0x1f000 0xffffff000000000000000000 0x70070070070070070070070070070070070070 0 0,word 0x7c0000 0xffffffffffff000000000000000000000000 0x80080080080080080080080080080080080080 0x41000041000000040000040000000000000 0,word 0x40041041 0xfff000fff000000000fff000fff 0x100100100100100100100100100100100100100 0x40001000041000000001000000000001000000000 0,word 0x80082082 0xfff000000000 0x291291291291291291291291291291291291291 0x41040000001041000040000000041040000001000 0,word 0x100104104 0xfff000fff000000000000000000000 0x40a40a40a40a40a40a40a40a40a40a40a40a40a 0 0,word 0x200208208 0xfff000fff000000000000000fff000000fff000 0x20020020020020020020020020020020020020 0x40000001000000001000000000040000 0,word 0x7df000 0xffffffffffffffffff000000000000000000 0xf00f00f00f00f00f00f00f00f00f00f00f00f0 0 0,word 0x8009f082 0xffffff000000fff000000000 0x2f12f12f12f12f12f12f12f12f12f12f12f12f1 0 0,word 0x7c0000000 0xfff000000000000000000000000000000000000 0xf00f00f00f00f00f00f00f00f00f00f00f00f00 0x40000000000000041041000000000000040000000 0,word 0x400410410 0xfff000000000000000fff000000000000000 0x844844844844844844844844844844844844844 0x1041041000000040000041040000000001000000 0,word 0x400417c1 0xfff000fffffffffffffff000fff 0x108108108108108108108108108108108108108 0 0,word 0x407c1041 0xffffffffffff000fff000000000fff000fff 0x180180180180180180180180180180180180180 0 0,word 0x2002087c8 0xfff000fff000000000000fffffffffffffff000 0x28028028028028028028028028028028028028 0 0,word 0x10011f104 0xfff000ffffff000000000000000000 0x47a47a47a47a47a47a47a47a47a47a47a47a47a 0 0,word 0x2007c8208 0xfffffffffffffff000000000fff000000fff000 0xa00a00a00a00a00a00a00a00a00a00a00a00a0 0 0,word 16384 0xfff000000000000000000000 0 0 0]
-def a236xS := state a236xW [0x8618618618208208a1861861860820820861820820,0x8218618a28208618608208a1860860820821820820,0x8208618218a1821821820820862820861820860821,0x820820820860820821820820821820820820860820,0x860820820820820861861820820820820860820820,0x820820861820861820820860820860820820820820,0x820820820820820820820820820820820820820820,0x821820860820860820820821820821820820820860,0x820861821861821820820820861820861820820821,0x8a18608208218618618a1820820861860860821820,0x8618608618218a28208608608208a1860820821820,0x821861861820820860820861860820820821820820,0x861860820821861820860820820861860820821820,0x8628608608218a1820860821820862860820821860,0x8618a18218628628208608208618618a1820821821,0x8a0821820861820861862820820820821860820820,0x860821861861861820821860820860821820820820,0x860821820861820820821820820820821820820820,0x861821860861860820821821820821821820820860,0x8608628218a2821820821820861820862820820821,0x8228618a1820860860820862860821820821820860,0x8218a28628618218608208618a1820861821820821,0x860820820860820862861820821820820860860820,0x820820861860861821820860821860820820860820,0x821820860860860821820821821821820820860860]
-def a236x0 := [0x71851030810220,0x718510a0810221,0x718510a0c1022b,0x718510a0c20234,0x718510a0c20635,0x1c6144283081026b,0xb1851030810236,0xb18510a0810237,0xb18510a0c10223,0xb18510a0c20238,0xb18510a0c20622,0x2c61442830810263,0xb1c51030810224,0xb1c510a0810225,0xb1c510a0c10226,0xb1c510a0c20227,0xb1c510a0c20628,0x2c71442830810266,0xb1c61030810229,0xb1c610a081022a,0xb1c610a0c1022c,0xb1c610a0c2022d,0xb1c610a0c2062e,0x2c7184283081026c,0xb1c6143081022f,0xb1c614a0810230,0xb1c614a0c10231,0xb1c614a0c20232,0xb1c614a0c20633,0x2c71852830810271,0x2c71851030810264,0x2c718510a0810265,0x2c718510a0c10266,0x2c718510a0c20267,0x2c718510a0c20668,0xb1c614428308102a6].map a236xS
-def a236x1 := children c236 9 (a236xS 0x71851030810220)
-def a236x2 := children c236 9 (a236xS 0x718510a0810221)
-def a236x3 := children c236 9 (a236xS 0x718510a0c1022b)
-def a236x4 := children c236 9 (a236xS 0x718510a0c20234)
-def a236x5 := children c236 9 (a236xS 0x718510a0c20635)
-def a236x6 := children c236 9 (a236xS 0x1c6144283081026b)
-def a236x7 := children c236 9 (a236xS 0xb1851030810236)
-def a236x8 := children c236 9 (a236xS 0xb18510a0810237)
-def a236x9 := children c236 9 (a236xS 0xb18510a0c10223)
-def a236x10 := children c236 9 (a236xS 0xb18510a0c20238)
-def a236x11 := children c236 9 (a236xS 0xb18510a0c20622)
-def a236x12 := children c236 9 (a236xS 0xb1c51030810224)
-def a236x13 := children c236 9 (a236xS 0xb1c510a0c20227)
-def a236x14 := children c236 9 (a236xS 0xb1c510a0c20628)
-def a236x15 := children c236 9 (a236xS 0xb1c61030810229)
-def a236x16 := children c236 9 (a236xS 0xb1c610a081022a)
-def a236x17 := children c236 9 (a236xS 0xb1c610a0c1022c)
-def a236x18 := children c236 9 (a236xS 0xb1c610a0c2022d)
-def a236x19 := children c236 9 (a236xS 0xb1c610a0c2062e)
-def a236x20 := children c236 9 (a236xS 0x2c7184283081026c)
-def a236x21 := children c236 9 (a236xS 0xb1c6143081022f)
-def a236x22 := children c236 9 (a236xS 0xb1c614a0810230)
-def a236x23 := children c236 9 (a236xS 0xb1c614a0c20232)
-def a236x24 := children c236 9 (a236xS 0xb1c614a0c20633)
-def a236x25 := children c236 9 (a236xS 0x2c71852830810271)
-def a236x26 := children c236 9 (a236xS 0x2c71851030810264)
-def a236x27 := children c236 9 (a236xS 0x2c718510a0810265)
-def a236x28 := children c236 9 (a236xS 0x2c718510a0c20668)
-def a236x29 := children c236 9 (a236xS 0xb1c614428308102a6)
-def a236x30 := children c236 8 (a236xS 0x71851010022200)
-def a236x31 := children c236 8 (a236xS 0x1c610304025c0)
-def a236x32 := children c236 8 (a236xS 0x1c614a08031c1)
-def a236x33 := children c236 8 (a236xS 0x1c614a08035d4)
-def a236x34 := children c236 8 (a236xS 0x1c614a0c231d5)
-def a236x35 := children c236 8 (a236xS 0x718510a0422215)
-def a236x36 := children c236 8 (a236xS 0x1c610a0c125d5)
-def a236x37 := children c236 8 (a236xS 0x71842830422615)
-def a236x38 := children c236 8 (a236xS 0x1c510a0c11824655)
-def a236x39 := children c236 8 (a236xS 0x1c614a08135d5)
-def a236x40 := children c236 8 (a236xS 0x2c614a08031d7)
-def a236x41 := children c236 8 (a236xS 0x2c614a0c231c2)
-def a236x42 := children c236 8 (a236xS 0x2c614a08135c2)
-def a236x43 := children c236 8 (a236xS 0x2c718a0c231ce)
-def a236x44 := children c236 8 (a236xS 0xb1c610a042220e)
-def a236x45 := children c236 8 (a236xS 0x2c614a08039d0)
-def a236x46 := children c236 8 (a236xS 0x2c714a0403dd0)
-def a236x47 := children c236 8 (a236xS 0x2c614a0c239d3)
-def a236x48 := children c236 8 (a236xS 0x2c614a08141d3)
-def a236x49 := children c236 7 (a236xS 0x718a0cc2595)
-def a236x50 := children c236 7 (a236xS 0xb14a00f3990)
+theorem h66 : SubLB 234939278 5 := FrontMap.move 0x6da6400000c20400000000000003ce3400002481c0000000000 h75
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a236x50h : A c236 7 a236x50 := start c236 (jx 10 (by decide +kernel))
+theorem h33 : SubLB 11995754496 4 := FrontMap.move 0x1b0213c000000000001801e30001901f340 h41
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a236x49h : A c236 7 a236x49 := start c236 (jx 14 (by decide +kernel))
+theorem h32 : SubLB 11811205131 4 := FrontMap.move 0x30213c000000000000001e30000101f340 h41
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a236x48h : A c236 8 a236x48 := start c236 (jx 10 (jx 4 (by decide +kernel)))
+theorem h31 : SubLB 7516221888 4 := FrontMap.move 0xc00e3400000000000060081c001e0207c0 h41
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a236x47h : A c236 8 a236x47 := start c236 (jx 12 (jx 3 (by decide +kernel)))
+theorem h30 : SubLB 218157888 4 := FrontMap.move 0x60001b68018000920030000f380000000000 h42
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a236x46h : A c236 8 a236x46 := start c236 (jx 1 (jb 1 (jc a236x50h) (jx 3 (by decide +kernel))))
+theorem h29 : SubLB 218157069 4 := FrontMap.move 0x60001b68000000308030000f380000000000 h42
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a236x45h : A c236 8 a236x45 := start c236 (jx 3 (jx 10 (by decide +kernel)))
+theorem h17 : SubLB 62400 4 := FrontMap.move 0x30f00e3401890081c0000000000 h19
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a236x44h : A c236 8 a236x44 := start c236 (jx 9 (by decide +kernel))
+theorem h28 : SubLB 54093 4 := FrontMap.move 0x18000920000000308030000f380000000000 h42
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a236x43h : A c236 8 a236x43 := start c236 (jx 8 (jx 9 (by decide +kernel)))
+theorem h6 : SubLB 13958696960 3 := FrontMap.move 0x2002178000e00f300000000000 h9
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a236x42h : A c236 8 a236x42 := start c236 (jx 15 (by decide +kernel))
+theorem h5 : SubLB 13086277632 3 := FrontMap.move 0x2000e68002100f6c0000000000 h9
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a236x41h : A c236 8 a236x41 := start c236 (jx 9 (jx 7 (by decide +kernel)))
+theorem h4 : SubLB 12884951808 3 := FrontMap.move 0x2000e20002100f240000000000 h9
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a236x40h : A c236 8 a236x40 := start c236 (jx 13 (jx 2 (by decide +kernel)))
+theorem h3 : SubLB 12884951052 3 := FrontMap.move 0x2000e08002100f0c0000000000 h9
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x39h : A c236 8 a236x39 := start c236 (jx 5 (jx 7 (jx 5 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x38h : A c236 8 a236x38 := start c236 (jx 10 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x37h : A c236 8 a236x37 := start c236 (jx 8 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x36h : A c236 8 a236x36 := start c236 (jx 5 (jx 3 (jx 4 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x35h : A c236 8 a236x35 := start c236 (jx 4 (jx 6 (jx 1 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x34h : A c236 8 a236x34 := start c236 (jx 6 (jb 1 (jc a236x49h) (jx 3 (jx 5 (jx 3 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x33h : A c236 8 a236x33 := start c236 (jx 15 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x32h : A c236 8 a236x32 := start c236 (jx 8 (jx 9 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x31h : A c236 8 a236x31 := start c236 (jx 7 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x30h : A c236 8 a236x30 := start c236 (jx 9 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x29h : A c236 9 a236x29 := start c236 (jx 8 (jx 6 (jx 7 (jx 10 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x28h : A c236 9 a236x28 := start c236 (jx 4 (jx 3 (jx 7 (jx 5 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x27h : A c236 9 a236x27 := start c236 (jx 4 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x26h : A c236 9 a236x26 := start c236 (jx 7 (jx 2 (jx 8 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x25h : A c236 9 a236x25 := start c236 (jx 5 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x24h : A c236 9 a236x24 := start c236 (jx 2 (jb 1 (jc a236x47h) (jx 2 (jx 1 (jb 1 (jc a236x48h) (jx 6 (jx 3 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x23h : A c236 9 a236x23 := start c236 (jx 5 (jx 3 (jx 7 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x22h : A c236 9 a236x22 := start c236 (jx 3 (jb 1 (jc a236x45h) (jx 2 (jb 1 (jc a236x46h) (jx 7 (jx 1 (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x21h : A c236 9 a236x21 := start c236 (jx 4 (jx 3 (jx 4 (jx 3 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x20h : A c236 9 a236x20 := start c236 (jx 3 (jx 4 (jx 5 (jx 5 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x19h : A c236 9 a236x19 := start c236 (jx 1 (jb 1 (jc a236x43h) (jx 1 (jx 1 (jb 1 (jc a236x44h) (jx 4 (jx 4 (jx 2 (jx 3 (by decide +kernel))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x18h : A c236 9 a236x18 := start c236 (jx 9 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x17h : A c236 9 a236x17 := start c236 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x16h : A c236 9 a236x16 := start c236 (jx 2 (jx 1 (jx 4 (jx 7 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x15h : A c236 9 a236x15 := start c236 (jx 3 (jx 3 (jx 1 (jx 1 (jx 4 (jx 5 (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x14h : A c236 9 a236x14 := start c236 (jx 5 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x13h : A c236 9 a236x13 := start c236 (jx 6 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x12h : A c236 9 a236x12 := start c236 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x11h : A c236 9 a236x11 := start c236 (jx 1 (jb 1 (jc a236x41h) (jx 7 (jb 1 (jc a236x42h) (jx 6 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x10h : A c236 9 a236x10 := start c236 (jx 3 (jx 4 (jx 4 (jx 4 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x9h : A c236 9 a236x9 := start c236 (jx 5 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x8h : A c236 9 a236x8 := start c236 (jx 3 (jb 1 (jc a236x40h) (jx 11 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x7h : A c236 9 a236x7 := start c236 (jx 8 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x6h : A c236 9 a236x6 := start c236 (jx 5 (jx 11 (jx 3 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x5h : A c236 9 a236x5 := start c236 (jx 1 (jb 1 (jc a236x34h) (jx 1 (jx 1 (jb 1 (jc a236x35h) (jx 1 (jb 1 (jc a236x36h) (jb 1 (jc a236x37h) (jb 1 (jc a236x38h) (jx 2 (jb 1 (jc a236x39h) (jx 2 (jx 2 (jx 5 (by decide +kernel)))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x4h : A c236 9 a236x4 := start c236 (jx 3 (jx 4 (jb 1 (jc a236x33h) (jx 4 (jx 4 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x3h : A c236 9 a236x3 := start c236 (jx 2 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x2h : A c236 9 a236x2 := start c236 (jx 1 (jx 2 (jb 1 (jc a236x32h) (jx 2 (jx 3 (jx 7 (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x1h : A c236 9 a236x1 := start c236 (jx 2 (jx 2 (jx 3 (jb 1 (jc a236x30h) (jb 1 (jc a236x31h) (jx 3 (jx 6 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a236x0h : A c236 10 a236x0 := start c236 (jb 1 (jc a236x1h) (jb 1 (jc a236x2h) (jb 1 (jc a236x3h) (jb 1 (jc a236x4h) (jb 1 (jc a236x5h) (jb 1 (jc a236x6h) (jb 1 (jc a236x7h) (jb 1 (jc a236x8h) (jb 1 (jc a236x9h) (jb 1 (jc a236x10h) (jb 1 (jc a236x11h) (jx 1 (jb 1 (jc a236x12h) (jx 1 (jx 1 (jb 1 (jc a236x13h) (jb 1 (jc a236x14h) (jx 1 (jb 1 (jc a236x15h) (jb 1 (jc a236x16h) (jb 1 (jc a236x17h) (jb 1 (jc a236x18h) (jb 1 (jc a236x19h) (jb 1 (jc a236x20h) (jb 1 (jc a236x21h) (jb 1 (jc a236x22h) (jx 1 (jb 1 (jc a236x23h) (jb 1 (jc a236x24h) (jb 1 (jc a236x25h) (jb 1 (jc a236x26h) (jb 1 (jc a236x27h) (jx 1 (jx 1 (jb 1 (jc a236x28h) (jb 1 (jc a236x29h) (by decide +kernel)))))))))))))))))))))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v236 : valid c236  := rootCached a236x0h
-theorem h236 : SubLB 33294251999 10 := bound v236 (lc h215 (lc h214 (lc h213 (lc h212 (lc h211 (lc h208 (lc h172 (lc h171 (lc h170 (lc h138 (lc h169 (lc h168 (lc h167 (lc h135 (lc h163 (lc h162 (lc h161 (lc h160 (lc h58 (lc h57 (lc h89 (lc h88 (lc h55 (lc h54 (lc h87 (lc h86 (lc h85 (lc h82 sbn))))))))))))))))))))))))))))
-def c237 := cfg 66588503998 10 0xfffffffffffffffffffffffffffffffffffffff 190041609730392963586104542057330007889228561778720 207858010642617303917150754721896335386252870555745 [(66588503936,9),(66588500030,9),(64440487740,9),(57996438966,9),(49404373934,9),(16510910,9),(64440487680,8),(64440483900,8),(64424759100,8),(57996438912,8),(49404373888,8),(49404370990,8),(49392315310,8),(32220243840,8),(15978300,8),(14380470,8),(12250030,8),(7989150,8),(64424759040,7),(64424755260,7),(49392315264,7),(49392312366,7),(47256357632,7),(47256354860,7),(30072227584,7),(23628178816,7),(15036113792,7),(14380416,7)]
-def a237xW : List W := [word 62 0xffffff 0x7007007007007007007007007007007007007 0x41041001001001000000040001040001000000001 0,word 3968 0xffffffffffff000000 0x8008008008008008008008008008008008008 0x40040040000000000040000040000000040 0,word 0x3e000 0xffffff000000000000000000 0x70070070070070070070070070070070070070 0 0,word 0xf80000 0xffffffffffff000000000000000000000000 0x80080080080080080080080080080080080080 0x41041000000001000001000000000000 0,word 0x80082082 0xfff000000 0x191191191191191191191191191191191191191 0x1041000041000001000000001041000001000 0,word 0x100104104 0xfff000fff000000000000000000 0x20a20a20a20a20a20a20a20a20a20a20a20a20a 0 0,word 0x200208208 0xfff000000fff000000000000000fff000000fff 0x20020020020020020020020020020020020020 0x40040000000000000040000000040000000040000 0,word 0x400410410 0xfff000000000000000fff000000000000 0x444444444444444444444444444444444444444 0x1000041041000001000001041000000001000000 0,word 0xf80000000 0xfff000000000000000000000000000000000000 0xf00f00f00f00f00f00f00f00f00f00f00f00f00 0x40000000000000041041000000000000040000000 0,word 0x800820820 0xfff000000000fff000fff000000000fff000 0x800800800800800800800800800800800800800 0x1041000000000040000040000000000000000000 0,word 0x200f88208 0xfffffffffffffff000000000000fff000000fff 0xa00a00a00a00a00a00a00a00a00a00a00a00a0 0 0,word 0x200208f88 0xfff000000fff000000000ffffffffffff000fff 0x28028028028028028028028028028028028028 0 0,word 0xfbe000 0xffffffffffffffffff000000000000000000 0xf00f00f00f00f00f00f00f00f00f00f00f00f0 0 0,word 0x800be082 0xffffff000000000fff000000 0x1f11f11f11f11f11f11f11f11f11f11f11f11f1 0 0,word 16384 0xfff000000000000000000 0 0 0,word 0x10013e104 0xfffffffff000000000000000000 0x27a27a27a27a27a27a27a27a27a27a27a27a27a 0 0,word 0x800820be 0xfffffffff 0x197197197197197197197197197197197197197 0x1001000001000000000000000001000000000 0]
-def a237xS := state a237xW [0x8618618208208208a1861860820820820860820820,0x821861820861861860820861820821820820820820,0x862861862862821821820861862860821821820821,0x821820861861820821820821861820820821820820,0x8a08608208208208618a1820820860820860860820,0x860860820861861820860821820861820820860820,0x860860820820820820860820820860820820860820,0x860860860860860820860820860860860820860860,0x8a18a18218218218208608608218a0821820860821,0x860820820820820861861820820820820860820820,0x820820820861861820820821820821820820820820,0x821861820820820860820860820820820820820820,0x820820820820820820820820820820820820820820,0x820820860860860820820820860820860820820860,0x861861821821821820820860821860821820820821,0x860821861820861861862820820821861860821820,0x8208218618618a2820821821820822861820821820,0x820821861820861820821820820821861820821820,0x8208218a18608a18208218208608218a1820821860,0x861862862821862820821860821861862820821821,0x821861860860860860820860860820860820820860,0x8628a28218218218608208a0821860821820820821,0x861820861861820862861821861820820861820820,0x8218208618a2861821820822861821820821820820,0x8218208a18a18608218208218a1820860821820860]
-def a237x0 := [0x71851030810220,0x71851080810221,0x71851080c1022b,0x71851080c20234,0x71851080c20635,0x1c6144203081026b,0x91851030810236,0x91851080810237,0x91851080c10223,0x91851080c20238,0x91851080c20622,0x2461442030810263,0x91c51030810224,0x91c51080810225,0x91c51080c10226,0x91c51080c20227,0x91c51080c20628,0x2471442030810266,0x91c61030810229,0x91c6108081022a,0x91c61080c1022c,0x91c61080c2022d,0x91c61080c2062e,0x247184203081026c,0x91c6143081022f,0x91c61480810230,0x91c61480c10231,0x91c61480c20232,0x91c61480c20633,0x2471852030810271,0x2471851030810269,0x247185108081026a,0x2471851080c1026c,0x2471851080c2026d,0x2471851080c2066e,0x91c614420308102ac].map a237xS
-def a237x1 := children c237 9 (a237xS 0x71851030810220)
-def a237x2 := children c237 9 (a237xS 0x71851080810221)
-def a237x3 := children c237 9 (a237xS 0x71851080c20234)
-def a237x4 := children c237 9 (a237xS 0x71851080c20635)
-def a237x5 := children c237 9 (a237xS 0x1c6144203081026b)
-def a237x6 := children c237 9 (a237xS 0x91851030810236)
-def a237x7 := children c237 9 (a237xS 0x91851080810237)
-def a237x8 := children c237 9 (a237xS 0x91851080c10223)
-def a237x9 := children c237 9 (a237xS 0x91851080c20238)
-def a237x10 := children c237 9 (a237xS 0x91851080c20622)
-def a237x11 := children c237 9 (a237xS 0x2461442030810263)
-def a237x12 := children c237 9 (a237xS 0x91c51030810224)
-def a237x13 := children c237 9 (a237xS 0x91c51080810225)
-def a237x14 := children c237 9 (a237xS 0x91c51080c10226)
-def a237x15 := children c237 9 (a237xS 0x91c51080c20227)
-def a237x16 := children c237 9 (a237xS 0x91c51080c20628)
-def a237x17 := children c237 9 (a237xS 0x91c61030810229)
-def a237x18 := children c237 9 (a237xS 0x91c61080c2022d)
-def a237x19 := children c237 9 (a237xS 0x91c61080c2062e)
-def a237x20 := children c237 9 (a237xS 0x91c6143081022f)
-def a237x21 := children c237 9 (a237xS 0x91c61480810230)
-def a237x22 := children c237 9 (a237xS 0x91c61480c10231)
-def a237x23 := children c237 9 (a237xS 0x91c61480c20232)
-def a237x24 := children c237 9 (a237xS 0x91c61480c20633)
-def a237x25 := children c237 9 (a237xS 0x2471852030810271)
-def a237x26 := children c237 9 (a237xS 0x2471851030810269)
-def a237x27 := children c237 9 (a237xS 0x247185108081026a)
-def a237x28 := children c237 9 (a237xS 0x2471851080c2066e)
-def a237x29 := children c237 9 (a237xS 0x91c614420308102ac)
-def a237x30 := children c237 8 (a237xS 0x1c51080802dc1)
-def a237x31 := children c237 8 (a237xS 0x1c61080403dc1)
-def a237x32 := children c237 8 (a237xS 0x1c51080c22dd5)
-def a237x33 := children c237 8 (a237xS 0x1c510808129d5)
-def a237x34 := children c237 8 (a237xS 0x91851010023216)
-def a237x35 := children c237 8 (a237xS 0x24614304035d6)
-def a237x36 := children c237 8 (a237xS 0x24614808141d7)
-def a237x37 := children c237 8 (a237xS 0x2451080802dd7)
-def a237x38 := children c237 8 (a237xS 0x2451080c22dc2)
-def a237x39 := children c237 8 (a237xS 0x91851080423202)
-def a237x40 := children c237 8 (a237xS 0x2461480c135c2)
-def a237x41 := children c237 8 (a237xS 0x91852030423602)
-def a237x42 := children c237 8 (a237xS 0x2461080c11423a42)
-def a237x43 := children c237 8 (a237xS 0x24510808129c2)
-def a237x44 := children c237 8 (a237xS 0x2471430802dcf)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x44h : A c237 8 a237x44 := start c237 (jx 13 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x43h : A c237 8 a237x43 := start c237 (jx 5 (jx 2 (jx 6 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x42h : A c237 8 a237x42 := start c237 (jx 7 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x41h : A c237 8 a237x41 := start c237 (jx 5 (jx 5 (jx 1 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x40h : A c237 8 a237x40 := start c237 (jx 3 (jx 2 (jx 2 (jx 6 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x39h : A c237 8 a237x39 := start c237 (jx 3 (jx 7 (jx 1 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x38h : A c237 8 a237x38 := start c237 (jx 8 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x37h : A c237 8 a237x37 := start c237 (jx 9 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x36h : A c237 8 a237x36 := start c237 (jx 10 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x35h : A c237 8 a237x35 := start c237 (jx 6 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x34h : A c237 8 a237x34 := start c237 (jx 9 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x33h : A c237 8 a237x33 := start c237 (jx 14 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x32h : A c237 8 a237x32 := start c237 (jx 15 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x31h : A c237 8 a237x31 := start c237 (jx 5 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x30h : A c237 8 a237x30 := start c237 (jx 3 (jx 10 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x29h : A c237 9 a237x29 := start c237 (jx 8 (jx 7 (jx 16 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x28h : A c237 9 a237x28 := start c237 (jx 4 (jx 6 (jx 9 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x27h : A c237 9 a237x27 := start c237 (jx 7 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x26h : A c237 9 a237x26 := start c237 (jx 7 (jx 4 (jx 6 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x25h : A c237 9 a237x25 := start c237 (jx 5 (jx 6 (jx 6 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x24h : A c237 9 a237x24 := start c237 (jx 2 (jx 1 (jx 1 (jx 2 (jx 2 (jx 2 (jx 8 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x23h : A c237 9 a237x23 := start c237 (jx 8 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x22h : A c237 9 a237x22 := start c237 (jx 6 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x21h : A c237 9 a237x21 := start c237 (jx 2 (jx 2 (jx 4 (jx 6 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x20h : A c237 9 a237x20 := start c237 (jx 3 (jx 3 (jb 1 (jc a237x44h) (jx 1 (jx 4 (jx 5 (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x19h : A c237 9 a237x19 := start c237 (jx 5 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x18h : A c237 9 a237x18 := start c237 (jx 7 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x17h : A c237 9 a237x17 := start c237 (jx 6 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x16h : A c237 9 a237x16 := start c237 (jx 3 (jx 3 (jx 2 (jx 4 (jx 4 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x15h : A c237 9 a237x15 := start c237 (jx 3 (jx 5 (jx 7 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x14h : A c237 9 a237x14 := start c237 (jx 6 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x13h : A c237 9 a237x13 := start c237 (jx 4 (jx 2 (jx 2 (jx 7 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x12h : A c237 9 a237x12 := start c237 (jx 5 (jx 9 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x11h : A c237 9 a237x11 := start c237 (jx 5 (jx 5 (jx 9 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x10h : A c237 9 a237x10 := start c237 (jx 1 (jx 1 (jb 1 (jc a237x38h) (jx 1 (jb 1 (jc a237x39h) (jx 1 (jb 1 (jc a237x40h) (jb 1 (jc a237x41h) (jb 1 (jc a237x42h) (jx 1 (jx 1 (jb 1 (jc a237x43h) (jx 2 (jx 2 (jx 2 (jx 3 (by decide +kernel)))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x9h : A c237 9 a237x9 := start c237 (jx 1 (jx 2 (jx 3 (jx 2 (jx 6 (jx 2 (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x8h : A c237 9 a237x8 := start c237 (jx 3 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x7h : A c237 9 a237x7 := start c237 (jx 1 (jb 1 (jc a237x36h) (jx 1 (jb 1 (jc a237x37h) (jx 2 (jx 1 (jx 2 (jx 7 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x6h : A c237 9 a237x6 := start c237 (jx 2 (jx 2 (jx 3 (jb 1 (jc a237x34h) (jb 1 (jc a237x35h) (jx 3 (jx 6 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x5h : A c237 9 a237x5 := start c237 (jx 6 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x4h : A c237 9 a237x4 := start c237 (jx 2 (jb 1 (jc a237x32h) (jx 3 (jb 1 (jc a237x33h) (jx 9 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x3h : A c237 9 a237x3 := start c237 (jx 5 (jx 3 (jx 7 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x2h : A c237 9 a237x2 := start c237 (jx 3 (jb 1 (jc a237x30h) (jx 2 (jb 1 (jc a237x31h) (jx 8 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x1h : A c237 9 a237x1 := start c237 (jx 5 (jx 3 (jx 6 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a237x0h : A c237 10 a237x0 := start c237 (jb 1 (jc a237x1h) (jb 1 (jc a237x2h) (jx 1 (jb 1 (jc a237x3h) (jb 1 (jc a237x4h) (jb 1 (jc a237x5h) (jb 1 (jc a237x6h) (jb 1 (jc a237x7h) (jb 1 (jc a237x8h) (jb 1 (jc a237x9h) (jb 1 (jc a237x10h) (jb 1 (jc a237x11h) (jb 1 (jc a237x12h) (jb 1 (jc a237x13h) (jb 1 (jc a237x14h) (jb 1 (jc a237x15h) (jb 1 (jc a237x16h) (jx 1 (jb 1 (jc a237x17h) (jx 1 (jx 1 (jb 1 (jc a237x18h) (jb 1 (jc a237x19h) (jx 1 (jb 1 (jc a237x20h) (jb 1 (jc a237x21h) (jb 1 (jc a237x22h) (jb 1 (jc a237x23h) (jb 1 (jc a237x24h) (jb 1 (jc a237x25h) (jb 1 (jc a237x26h) (jb 1 (jc a237x27h) (jx 2 (jb 1 (jc a237x28h) (jb 1 (jc a237x29h) (by decide +kernel))))))))))))))))))))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v237 : valid c237  := rootCached a237x0h
-theorem h237 : SubLB 66588503998 10 := bound v237 (lc h220 (lc h219 (lc h218 (lc h217 (lc h216 (lc h210 (lc h177 (lc h176 (lc h144 (lc h175 (lc h174 (lc h173 (lc h141 (lc h172 (lc h166 (lc h165 (lc h164 (lc h163 (lc h64 (lc h63 (lc h61 (lc h60 (lc h91 (lc h90 (lc h89 (lc h88 (lc h87 (lc h84 sbn))))))))))))))))))))))))))))
-def c238 := cfg 68702961663 11 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 20013717433089259282427448939755486377183359629442766561497545856124811058538265707385024129465353976282731677616160 23140860782009453823337747580834135729330282817134192763262416985450030633133437898073798495958915422232858600020000 [(67612438462,11),(33806219231,11),(68702961600,10),(68702957631,10),(66521915261,10),(1057226751,10),(67612438400,9),(67612434494,9),(66521911357,9),(65498505085,9),(65431392060,9),(51254590400,9),(50466061295,9),(50164067246,9),(33806219200,9),(33806217247,9),(31625172829,9),(16357848015,9),(1040445374,9),(520222687,9),(67612434432,8),(65431388220,8),(64424759100,8),(58888252800,8),(50164067200,8),(49392315310,8),(33806217216,8),(32715696000,8),(31625170973,8),(31138633565,8),(25082033600,8),(16357848000,8),(16106189775,8),(503441310,8),(65431388160,7),(64424759040,7),(64424755260,7),(50164064256,7),(49392315264,7),(49392312366,7),(31625170944,7),(31138633536,7),(31138631709,7),(16357847040,7),(16106189760,7),(16106188815,7),(1006878780,7),(906194304,7),(771943296,7),(486658077,7),(385971648,7),(251720640,7),(249660,7),(191406,7),(120669,7),(62415,7),(47983017984,6),(47244823296,6),(47244820524,6),(30534647808,6),(30064887552,6),(15032443776,6),(14176800768,6),(13958697792,6)]
-def a238xW : List W := [word 63 0x3ffffffffff 0x1c007001c007001c007001c007001c007001c007001c007001c007 0x41041040041000000041001040001040041001040041000041000041001040001000000001000040000001000001000 0,word 4032 0xfffffffffffffffffc0000000000 0x200080020008002000800200080020008002000800200080020008 0x1000041001000000000040001040041001040041001000000001001000000041000000040000000001040000040000 0,word 0x3f000 0x3ffffffffff0000000000000000000000000000 0x1c007001c007001c007001c007001c007001c007001c007001c0070 0 0,word 0x3f000000 0x3fffffffffffffc00000000000000000000000000000000000000 0x6001800600180060018006001800600180060018006001800600180 0x40041001040041041000000000041001040041001040001000040000040001000000000000001000040000000000000 0,word 0x82002082 0x3fff00000000000000 0x12444911244491124449112444911244491124449112444911244491 0x41001041041001001000040001000001041000001041000000041000000001040000001000000001041000001000000 0,word 0x104004104 0xfffc0000000000000000000000000000000 0x242890a242890a242890a242890a242890a242890a242890a242890a 0 0,word 0x208008208 0xfffc0000003fff000000000000000000000fffc0000000000fffc000 0x800200080020008002000800200080020008002000800200080020 0x1000040000000000000000000000001000000000040000000000000000000000000000000000 0,word 0x410010410 0xfffc000000000000000000003fff000000000000000000000 0x41110444111044411104441110444111044411104441110444111044 0x41040001041040040040001000041040000041040000001040000000041000000000040000041040000000000000000 0,word 0x3f03f 0x3ffffffffff000000000000000003ffffffffff 0x1dc07701dc07701dc07701dc07701dc07701dc07701dc07701dc077 0 0,word 0x10400413f 0xfffc000000000000000000003ffffffffff 0x243c90f243c90f243c90f243c90f243c90f243c90f243c90f243c90f 0 0,word 0x10403f104 0x3ffffffffff0000000000000000000000000000 0x25e897a25e897a25e897a25e897a25e897a25e897a25e897a25e897a 0 0,word 0x208008fc8 0xfffc0000003fff00000000000000fffffffffffffffffc000fffc000 0xa002800a002800a002800a002800a002800a002800a002800a0028 0 0,word 0x23f008208 0xfffffffffffffffffc00000000000000000fffc0000000000fffc000 0x6801a006801a006801a006801a006801a006801a006801a006801a0 0 0,word 0x20803f208 0xfffc0000003fff0003ffffffffff0000000fffc0000000000fffc000 0x1c007001c007001c007001c007001c007001c007001c007001c0070 0 0,word 0x13f004104 0x3fffffffffffffc000fffc0000000000000000000000000000000 0x262898a262898a262898a262898a262898a262898a262898a262898a 0 0,word 0x186006186 0xfffc00000000000003fff00000000000000 0x366cd9b366cd9b366cd9b366cd9b366cd9b366cd9b366cd9b366cd9b 0 0,word 0x23f008fc8 0xfffffffffffffffffc0000000000fffffffffffffffffc000fffc000 0x6a01a806a01a806a01a806a01a806a01a806a01a806a01a806a01a8 0 0,word 32768 0 0x800200080020008002000800200080020008002000800200080020 0 0,word 0x28a00a28a 0xfffc0000003fff000000000000000000000fffffff0000000fffc000 0x12c44b112c44b112c44b112c44b112c44b112c44b112c44b112c44b1 0 0,word 0x30c00c30c 0xfffc0000003fff0000000fffc0000000000fffc0000000000fffc000 0x24a892a24a892a24a892a24a892a24a892a24a892a24a892a24a892a 0 0,word 0x104004fc4 0xfffc000fffffffffffffffffc0000000000 0x242890a242890a242890a242890a242890a242890a242890a242890a 0 0,word 0x20800823f 0xfffc0000003fff000000000000000000000fffc0000003ffffffffff 0x9c027009c027009c027009c027009c027009c027009c027009c027 0x1000040000000000000000000000001000000000040000000000000000000000000000000000 0,word 0x3ffc0 0x3fffffffffffffffffffffffffffc0000000000 0x1e007801e007801e007801e007801e007801e007801e007801e0078 0 0,word 0x208008fff 0xfffc0000003fff00000000000000ffffffffffffffffffffffffffff 0xbc02f00bc02f00bc02f00bc02f00bc02f00bc02f00bc02f00bc02f 0 0,word 0x3f03f000 0x3ffffffffffffffffffffffff0000000000000000000000000000 0x7c01f007c01f007c01f007c01f007c01f007c01f007c01f007c01f0 0 0,word 16384 0xfffc0000000000000000000000000000000 0 0 0,word 0xfc0000000 0xfffc0000000000000000000000000000000000000000000000000000 0xf803e00f803e00f803e00f803e00f803e00f803e00f803e00f803e00 0x41041041041041000000000000000000040000000000000000000041000000000000000000040000000 0,word 0x410010fd0 0xfffc00000000000000000fffffffffffffffffc0000000000 0x413104c413104c413104c413104c413104c413104c413104c413104c 0x1000001001000000000000000040040000040040000000000000000000000000000000000000000000000000000000 0,word 0x618018618 0xfffc000fffffff000000000000000003ffffffc0000000000fffc000 0x41910644191064419106441910644191064419106441910644191064 0 0,word 0x10403f13f 0x3ffffffffff000000000000000003ffffffffff 0x25fc97f25fc97f25fc97f25fc97f25fc97f25fc97f25fc97f25fc97f 0 0,word 0x20803ffc8 0xfffc0000003fff0003fffffffffffffffffffffffffffc000fffc000 0x1e007801e007801e007801e007801e007801e007801e007801e0078 0 0,word 0xfc2002082 0xfffc00000000000000000000000000000000003fff00000000000000 0xfa47e91fa47e91fa47e91fa47e91fa47e91fa47e91fa47e91fa47e91 0x1001000040001000000000000000000000000000000000000000000000000000000000000000000000 0,word 0xfc20020bf 0xfffc00000000000000000000000000000000003fff0003ffffffffff 0xfa5fe97fa5fe97fa5fe97fa5fe97fa5fe97fa5fe97fa5fe97fa5fe97 0 0,word 0x3d03df7d 0x3ffffffffffffffffffffffffffffffffffc000ffffffffffffff 0x5b816e05b816e05b816e05b816e05b816e05b816e05b816e05b816e 0 0x1001000040001000000000000000000000000000000000000000000000000000000000000000000000,word 0xfc4004104 0xfffc00000000000000000fffc0000000000000000000000000000000 0xfc2bf0afc2bf0afc2bf0afc2bf0afc2bf0afc2bf0afc2bf0afc2bf0a 0 0,word 0xfc400413f 0xfffc00000000000000000fffc000000000000000000003ffffffffff 0xfc3ff0ffc3ff0ffc3ff0ffc3ff0ffc3ff0ffc3ff0ffc3ff0ffc3ff0f 0 0,word 0x3b03befb 0x3fffffffffffffffff0003fffffffffffffffffffffffffffffff 0x3d40f503d40f503d40f503d40f503d40f503d40f503d40f503d40f5 0 0,word 0xfc8008208 0xfffc0000003fff000000000000000000000fffc0000000000fffc000 0xf883e20f883e20f883e20f883e20f883e20f883e20f883e20f883e20 0x1000040000000000000000000000000000000000000000000000000000000000000000000000 0,word 0x514014514 0xfffc0000000000fffc0000003fff000000000000000000000 0x653994e653994e653994e653994e653994e653994e653994e653994e 0 0,word 0xfff000fff 0xfffffffffffffffffc0000000000ffffffffffffffffffffffffffff 0xfe3ff8ffe3ff8ffe3ff8ffe3ff8ffe3ff8ffe3ff8ffe3ff8ffe3ff8f 0 0,word 0x28a00afca 0xfffc0000003fff00000000000000fffffffffffffffffc000fffc000 0x12e44b912e44b912e44b912e44b912e44b912e44b912e44b912e44b9 0 0,word 0x618018fd8 0xfffc000fffffff00000000000000fffffffffffffffffc000fffc000 0x41b106c41b106c41b106c41b106c41b106c41b106c41b106c41b106c 0 0,word 0x492012fd2 0xfffc00000000000000000fffffffffffffffffc0000000000 0x53754dd53754dd53754dd53754dd53754dd53754dd53754dd53754dd 0x1000001001000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0,word 0x23f00823f 0xfffffffffffffffffc00000000000000000fffc0000003ffffffffff 0x69c1a7069c1a7069c1a7069c1a7069c1a7069c1a7069c1a7069c1a7 0 0,word 0x43f010410 0x3fffffffffffffc00000000000003fff000000000000000000000 0x47111c447111c447111c447111c447111c447111c447111c447111c4 0x40040001040040040000000000041000000041000000001000000000040000000000000000001000000000000000000 0,word 0x13f004fc4 0x3fffffffffffffc000fffc000fffffffffffffffffc0000000000 0x262898a262898a262898a262898a262898a262898a262898a262898a 0 0,word 0xfd0010410 0xfffc000fffc000000000000000000003fff000000000000000000000 0xf913e44f913e44f913e44f913e44f913e44f913e44f913e44f913e44 0x40040040001000000000000000000000000000000000000000000000000000000000000000000000000 0,word 0x23f03f208 0xffffffffffffffffffffffffffff0000000fffc0000000000fffc000 0x7c01f007c01f007c01f007c01f007c01f007c01f007c01f007c01f0 0 0,word 0x63f018618 0xfffffffffffffffffc00000000000003ffffffc0000000000fffc000 0x47911e447911e447911e447911e447911e447911e447911e447911e4 0 0,word 0xfd8018618 0xfffc000fffffff000000000000000003ffffffc0000000000fffc000 0xf993e64f993e64f993e64f993e64f993e64f993e64f993e64f993e64 0 0,word 0x2f02fbef 0x3fff0003ffffffffffffffffffffc000fffffffffffffffffffff 0x6ec1bb06ec1bb06ec1bb06ec1bb06ec1bb06ec1bb06ec1bb06ec1bb 0 0x40040040001000000000000000000000000000000000000000000000000000000000000000000000000,word 0x30c00cfcc 0xfffc0000003fff0000000fffc000fffffffffffffffffc000fffc000 0x24a892a24a892a24a892a24a892a24a892a24a892a24a892a24a892a 0 0,word 0x104000104 0 0x242890a242890a242890a242890a242890a242890a242890a242890a 0 0,word 0xefb03befb 0xfffffffffffffffffffff0003fffffffffffffffffffffffffffffff 0xdbd76f5dbd76f5dbd76f5dbd76f5dbd76f5dbd76f5dbd76f5dbd76f5 0 0,word 0xfc8008fc8 0xfffc0000003fff00000000000000fffffffffffffffffc000fffc000 0xf8a3e28f8a3e28f8a3e28f8a3e28f8a3e28f8a3e28f8a3e28f8a3e28 0 0,word 0xdf7037df7 0x3ffffffc000fffffffffffffffffffff0003ffffffffff0003fff 0xff7ffdfff7ffdfff7ffdfff7ffdfff7ffdfff7ffdfff7ffdfff7ffdf 0 0x1000040000000000000000000000001000000000040000000000000000000000000000000000,word 0x10403ffc4 0x3fffffffffffffffffffffffffffc0000000000 0x25e897a25e897a25e897a25e897a25e897a25e897a25e897a25e897a 0 0,word 0x13f03f104 0x3ffffffffffffffffffffffff0000000000000000000000000000 0x27e89fa27e89fa27e89fa27e89fa27e89fa27e89fa27e89fa27e89fa 0 0,word 32768 0 0x800200080020008002000800200080020008002000800200080020 0x1000040000000000000000000000001000000000040000000000000000000000000000000000 0,word 0x8200a082 0x3fff00000000000000 0x12c44b112c44b112c44b112c44b112c44b112c44b112c44b112c44b1 0 0,word 0x82002fc2 0xfffffffffffffffffc0000000000 0x12644991264499126449912644991264499126449912644991264499 0x1000041001000000000040001000001001000001001000000001000000000040000000000000000001000000000000 0]
-def a238xS := state a238xW [0x8618a28a18618a28a28a28a28a28618618618618618618e18618618a18618618618a2861861860821820861860820820,0x8618a28a18618a28a28a18a28628618618618618618618e18608618a18618218618a2861861860821820861860820820,0x8a18e38a28a18a28a28618618618a28628a18a28628a18a28618a18a18a1862861861861861861821860861820820820,0x8a18e38a28a18a28a28608618218a28628a18a28628a18a28608a18a18a1822861861861861861821860861820820820,0x8a18e38a28a18a18a18618218608a28628a18a28628a18a28618a18a18a1862861861861861861821860861820820820,0x8a08e38a18a08a28a28618618618628228a18628228a18a28618a18a18a1862861861861861861821860861820820820,0x8618a28a18618618618618618618618618618618618618a18618618a1861861861861861861860821820861820820820,0x8628a28e28628618618618a18628a18a28628a18a28628a18618628a28618618a28618618a18608218218a1820860820,0x8628a28e28628618618608a18228a18a28628a18a28628a18608628a28618218a28618618a18608218218a1820860820,0x8a28e38e18a28618618a28628a18628a18a28628a18a28a18a28618e28628a1862861861862860861820862820821820,0x8a28e38e18a28618618a18628618628a18a28628a18a28a18a18618e2862861862861861862860861820862820821820,0x8a28e38e18a28608608a28228a08628a18a28628a18a28a18a28618e28628a1862861861862860861820862820821820,0x8a28e38e18a28218218628618a18628a18a28628a18a28a18a28618e28628a1862861861862860861820862820821820,0x8a28e38e18a28618618a08628218628a18a28628a18a28a18a08618e2862821862861861862860861820862820821820,0x8618a28a18618618618608618218618618618618618618a18608618a1861821861861861861860821820861820820820]
-def a238x0 := [0x71851030810220,0x718511a0810222,0x718511a0c10226,0x718511a0c20227,0x718511a0c20629,0x1c61446830810266].map a238xS
-def a238x1 := children c238 10 (a238xS 0x71851030810220)
-def a238x2 := children c238 10 (a238xS 0x718511a0810222)
-def a238x3 := children c238 10 (a238xS 0x718511a0c10226)
-def a238x4 := children c238 10 (a238xS 0x718511a0c20227)
-def a238x5 := children c238 10 (a238xS 0x718511a0c20629)
-def a238x6 := children c238 10 (a238xS 0x1c61446830810266)
-def a238x7 := children c238 9 (a238xS 0x71851030422200)
-def a238x8 := children c238 9 (a238xS 0x71840c20452600)
-def a238x9 := children c238 9 (a238xS 0x1c510308155c0)
-def a238x10 := children c238 9 (a238xS 0x71440c20465601)
-def a238x11 := children c238 9 (a238xS 0x71851030025a00)
-def a238x12 := children c238 9 (a238xS 0x71840c20055200)
-def a238x13 := children c238 9 (a238xS 0x1c51030802dc0)
-def a238x14 := children c238 9 (a238xS 0x71440c20062e01)
-def a238x15 := children c238 9 (a238xS 0x71851010026200)
-def a238x16 := children c238 9 (a238xS 0x1c61030401426640)
-def a238x17 := children c238 9 (a238xS 0x71840c10022a00)
-def a238x18 := children c238 9 (a238xS 0x1c61030401422a40)
-def a238x19 := children c238 9 (a238xS 0x1c51030401823641)
-def a238x20 := children c238 9 (a238xS 0x71840810053a00)
-def a238x21 := children c238 9 (a238xS 0x1c510204031c0)
-def a238x22 := children c238 9 (a238xS 0x71440810063201)
-def a238x23 := children c238 9 (a238xS 0x71830810053e00)
-def a238x24 := children c238 9 (a238xS 0x71430810064a01)
-def a238x25 := children c238 9 (a238xS 0x71030810054e00)
-def a238x26 := children c238 9 (a238xS 0x718511a0422202)
-def a238x27 := children c238 9 (a238xS 0x71846820452602)
-def a238x28 := children c238 9 (a238xS 0x1c511a08155c2)
-def a238x29 := children c238 9 (a238xS 0x71446820465603)
-def a238x30 := children c238 9 (a238xS 0x718511a0025a02)
-def a238x31 := children c238 9 (a238xS 0x71846820055202)
-def a238x32 := children c238 9 (a238xS 0x1c511a0802dc2)
-def a238x33 := children c238 9 (a238xS 0x71446820062e03)
-def a238x34 := children c238 9 (a238xS 0x18511a0806dc2)
-def a238x35 := children c238 9 (a238xS 0x1c611a0401426642)
-def a238x36 := children c238 9 (a238xS 0x71846810022a02)
-def a238x37 := children c238 9 (a238xS 0x1c611a0401422a42)
-def a238x38 := children c238 9 (a238xS 0x1c511a0401823643)
-def a238x39 := children c238 9 (a238xS 0x1c61420407dc2)
-def a238x40 := children c238 9 (a238xS 0x1c610204089c2)
-def a238x41 := children c238 9 (a238xS 0x71840810058a02)
-def a238x42 := children c238 9 (a238xS 0x71440810069603)
-def a238x43 := children c238 9 (a238xS 0x719a0810053e02)
-def a238x44 := children c238 9 (a238xS 0x715a0810064a03)
-def a238x45 := children c238 9 (a238xS 0x711a0810054e02)
-def a238x46 := children c238 9 (a238xS 0x711a0810064e03)
-def a238x47 := children c238 9 (a238xS 0x1c46820401854e43)
-def a238x48 := children c238 9 (a238xS 0x611a0810059a02)
-def a238x49 := children c238 9 (a238xS 0x511a0810067203)
-def a238x50 := children c238 9 (a238xS 0x718511a0409e02)
-def a238x51 := children c238 9 (a238xS 0x1c61430407dc6)
-def a238x52 := children c238 9 (a238xS 0x719a0c10053e06)
-def a238x53 := children c238 9 (a238xS 0x718511a0c22207)
-def a238x54 := children c238 9 (a238xS 0x71846830852607)
-def a238x55 := children c238 9 (a238xS 0x1c511a0c255c7)
-def a238x56 := children c238 9 (a238xS 0x71446830865608)
-def a238x57 := children c238 9 (a238xS 0x718511a0026207)
-def a238x58 := children c238 9 (a238xS 0x1c611a0c01426647)
-def a238x59 := children c238 9 (a238xS 0x71846830022a07)
-def a238x60 := children c238 9 (a238xS 0x1c611a0c01422a47)
-def a238x61 := children c238 9 (a238xS 0x1c511a0c01823648)
-def a238x62 := children c238 9 (a238xS 0x71846820053a07)
-def a238x63 := children c238 9 (a238xS 0x1c511a08031c7)
-def a238x64 := children c238 9 (a238xS 0x71446820063208)
-def a238x65 := children c238 9 (a238xS 0x18511a080b1c7)
-def a238x66 := children c238 9 (a238xS 0x1c610308089c7)
-def a238x67 := children c238 9 (a238xS 0x719a0c20053e07)
-def a238x68 := children c238 9 (a238xS 0x715a0c20064a08)
-def a238x69 := children c238 9 (a238xS 0x711a0c20054e07)
-def a238x70 := children c238 9 (a238xS 0x711a0c20064e08)
-def a238x71 := children c238 9 (a238xS 0x1c46830801854e48)
-def a238x72 := children c238 9 (a238xS 0x611a0c20059a07)
-def a238x73 := children c238 9 (a238xS 0x511a0c20067208)
-def a238x74 := children c238 9 (a238xS 0x718511a0c25a09)
-def a238x75 := children c238 9 (a238xS 0x71846830855209)
-def a238x76 := children c238 9 (a238xS 0x1c511a0c22dc9)
-def a238x77 := children c238 9 (a238xS 0x71446830862e0a)
-def a238x78 := children c238 9 (a238xS 0x718511a0426209)
-def a238x79 := children c238 9 (a238xS 0x1c611a0c11426649)
-def a238x80 := children c238 9 (a238xS 0x71846830422a09)
-def a238x81 := children c238 9 (a238xS 0x1c611a0c11422a49)
-def a238x82 := children c238 9 (a238xS 0x1c511a0c1182ea4d)
-def a238x83 := children c238 9 (a238xS 0x1c511a0c1182364a)
-def a238x84 := children c238 9 (a238xS 0x71846820453a09)
-def a238x85 := children c238 9 (a238xS 0x1c511a08131c9)
-def a238x86 := children c238 9 (a238xS 0x7144682046320a)
-def a238x87 := children c238 9 (a238xS 0x1c61430817dc9)
-def a238x88 := children c238 9 (a238xS 0x1c610308189c9)
-def a238x89 := children c238 9 (a238xS 0x71840c20458a09)
-def a238x90 := children c238 9 (a238xS 0x71440c2046960a)
-def a238x91 := children c238 9 (a238xS 0x185103081b9c9)
-def a238x92 := children c238 9 (a238xS 0x719a0c20453e09)
-def a238x93 := children c238 9 (a238xS 0x715a0c20464a0a)
-def a238x94 := children c238 9 (a238xS 0x711a0c20454e09)
-def a238x95 := children c238 9 (a238xS 0x711a0c20464e0a)
-def a238x96 := children c238 9 (a238xS 0x1c46830811854e4a)
-def a238x97 := children c238 9 (a238xS 0x611a0c20459a09)
-def a238x98 := children c238 9 (a238xS 0x511a0c2046720a)
-def a238x99 := children c238 9 (a238xS 0x718511a0c19e09)
-def a238x100 := children c238 9 (a238xS 0x1c61446830429e49)
-def a238x101 := children c238 9 (a238xS 0x7184683081d609)
-def a238x102 := children c238 9 (a238xS 0x7144683081de0a)
-def a238x103 := children c238 9 (a238xS 0x1c61446830422246)
-def a238x104 := children c238 9 (a238xS 0x1c611a0c20452646)
-def a238x105 := children c238 9 (a238xS 0x1c511a0c2046564e)
-def a238x106 := children c238 9 (a238xS 0x7185683080f206)
-def a238x107 := children c238 9 (a238xS 0x1c611a0c20055246)
-def a238x108 := children c238 9 (a238xS 0x71446830802e06)
-def a238x109 := children c238 9 (a238xS 0x1c511a0c20062e4e)
-def a238x110 := children c238 9 (a238xS 0x61446830806e06)
-def a238x111 := children c238 9 (a238xS 0x71846830402a06)
-def a238x112 := children c238 9 (a238xS 0x1c611a0c10022a46)
-def a238x113 := children c238 9 (a238xS 0x1c611a0c10052a46)
-def a238x114 := children c238 9 (a238xS 0x1c511a0c1006364e)
-def a238x115 := children c238 9 (a238xS 0x7144683040182368e)
-def a238x116 := children c238 9 (a238xS 0x1c611a0810053a46)
-def a238x117 := children c238 9 (a238xS 0x71446820403206)
-def a238x118 := children c238 9 (a238xS 0x1c511a081006324e)
-def a238x119 := children c238 9 (a238xS 0x6144682040b206)
-def a238x120 := children c238 9 (a238xS 0x71850c20407e06)
-def a238x121 := children c238 9 (a238xS 0x71840c20408a06)
-def a238x122 := children c238 9 (a238xS 0x1c66830810053e46)
-def a238x123 := children c238 9 (a238xS 0x1c56830810064a4e)
-def a238x124 := children c238 8 (a238xS 0x1c610308951c0)
-def a238x125 := children c238 8 (a238xS 0x1c60c20493dc0)
-def a238x126 := children c238 8 (a238xS 0x1c510308b5dc0)
-def a238x127 := children c238 8 (a238xS 0x71440c008b4600)
-def a238x128 := children c238 8 (a238xS 0x1c40c008a2dc0)
-def a238x129 := children c238 8 (a238xS 0x71030022862e01)
-def a238x130 := children c238 8 (a238xS 0x1c404008a31c0)
-def a238x131 := children c238 8 (a238xS 0x1c608100e3dc0)
-def a238x132 := children c238 8 (a238xS 0x1c510200c41c0)
-def a238x133 := children c238 8 (a238xS 0x714404008c4600)
-def a238x134 := children c238 8 (a238xS 0x1c204014f31c0)
-def a238x135 := children c238 8 (a238xS 0x1c614468859c2)
-def a238x136 := children c238 8 (a238xS 0x71846812022a02)
-def a238x137 := children c238 8 (a238xS 0x1c511a0882dc2)
-def a238x138 := children c238 8 (a238xS 0x18511a0886dc2)
-def a238x139 := children c238 8 (a238xS 0x511a0422067203)
-def a238x140 := children c238 8 (a238xS 0x1c611a08951c2)
-def a238x141 := children c238 8 (a238xS 0x1c66820493dc2)
-def a238x142 := children c238 8 (a238xS 0x18468204999c2)
-def a238x143 := children c238 8 (a238xS 0x1c46821492dc2)
-def a238x144 := children c238 8 (a238xS 0x711a0852462e03)
-def a238x145 := children c238 8 (a238xS 0x1846821496dc2)
-def a238x146 := children c238 8 (a238xS 0x1c511a0952dc3)
-def a238x147 := children c238 8 (a238xS 0x1c511a08b5dc2)
-def a238x148 := children c238 8 (a238xS 0x714468008b7a02)
-def a238x149 := children c238 8 (a238xS 0x1c568200ba1c2)
-def a238x150 := children c238 8 (a238xS 0x14468200ba5c2)
-def a238x151 := children c238 8 (a238xS 0x714200b7d82)
-def a238x152 := children c238 8 (a238xS 0x11a0802c599c2)
-def a238x153 := children c238 8 (a238xS 0x1c568200b49c3)
-def a238x154 := children c238 8 (a238xS 0x14468200b71c3)
-def a238x155 := children c238 8 (a238xS 0x1c508018b7dc3)
-def a238x156 := children c238 8 (a238xS 0x18568201ba9c5)
-def a238x157 := children c238 8 (a238xS 0x610201b8982)
-def a238x158 := children c238 8 (a238xS 0x718468108a7602)
-def a238x159 := children c238 8 (a238xS 0x711a0402863603)
-def a238x160 := children c238 8 (a238xS 0x711a0422865603)
-def a238x161 := children c238 8 (a238xS 0x1c468008a2dc2)
-def a238x162 := children c238 8 (a238xS 0x711a0022862e03)
-def a238x163 := children c238 8 (a238xS 0x18468008a6dc2)
-def a238x164 := children c238 8 (a238xS 0x1c604008a7dc2)
-def a238x165 := children c238 8 (a238xS 0x76810022864a03)
-def a238x166 := children c238 8 (a238xS 0x715a04008d4a03)
-def a238x167 := children c238 8 (a238xS 0x1c614205f81c4)
-def a238x168 := children c238 8 (a238xS 0x1c614204085c4)
-def a238x169 := children c238 8 (a238xS 0x1c61020628dc2)
-def a238x170 := children c238 8 (a238xS 0x1c610204091c2)
-def a238x171 := children c238 8 (a238xS 0x1da08100f4dc2)
-def a238x172 := children c238 8 (a238xS 0x1da08114f55c2)
-def a238x173 := children c238 8 (a238xS 0x1da08014f2dc2)
-def a238x174 := children c238 8 (a238xS 0x15a08101271c3)
-def a238x175 := children c238 8 (a238xS 0x15a0801926dc3)
-def a238x176 := children c238 8 (a238xS 0x1c611a08939c7)
-def a238x177 := children c238 8 (a238xS 0x1c66830893dc7)
-def a238x178 := children c238 8 (a238xS 0x1c468214931c7)
-def a238x179 := children c238 8 (a238xS 0x711a0c02863608)
-def a238x180 := children c238 8 (a238xS 0x1c468008a31c7)
-def a238x181 := children c238 8 (a238xS 0x1c668200e3dc7)
-def a238x182 := children c238 8 (a238xS 0x1c511a08cadc7)
-def a238x183 := children c238 8 (a238xS 0x610202c8987)
-def a238x184 := children c238 8 (a238xS 0x1c61030a28dc7)
-def a238x185 := children c238 8 (a238xS 0x1da0c214f55c7)
-def a238x186 := children c238 8 (a238xS 0x1da08014f31c7)
-def a238x187 := children c238 8 (a238xS 0x1c614469661c9)
-def a238x188 := children c238 8 (a238xS 0x718511a5826209)
-def a238x189 := children c238 8 (a238xS 0x71846835822a09)
-def a238x190 := children c238 8 (a238xS 0x1c511a09631c9)
-def a238x191 := children c238 8 (a238xS 0x1c4683085cdc9)
-def a238x192 := children c238 8 (a238xS 0x71846835022a09)
-def a238x193 := children c238 8 (a238xS 0x1c611a09439c9)
-def a238x194 := children c238 8 (a238xS 0x71846825053a09)
-def a238x195 := children c238 8 (a238xS 0x1c468215431c9)
-def a238x196 := children c238 8 (a238xS 0x714468308b4609)
-def a238x197 := children c238 8 (a238xS 0x714468308b7a09)
-def a238x198 := children c238 8 (a238xS 0x1c511a08b41c9)
-def a238x199 := children c238 8 (a238xS 0x1c510308bd9c9)
-def a238x200 := children c238 8 (a238xS 0x1c568308ba1c9)
-def a238x201 := children c238 8 (a238xS 0x1c4683085cdc9)
-def a238x202 := children c238 8 (a238xS 0x14468308ba5c9)
-def a238x203 := children c238 8 (a238xS 0x714308b7d89)
-def a238x204 := children c238 8 (a238xS 0x510308bb989)
-def a238x205 := children c238 8 (a238xS 0x11a0c22c599c9)
-def a238x206 := children c238 8 (a238xS 0x1c511a0c608b7a4a)
-def a238x207 := children c238 8 (a238xS 0x714468218b420a)
-def a238x208 := children c238 8 (a238xS 0x1c511a08b31ca)
-def a238x209 := children c238 8 (a238xS 0x1c510308b95ca)
-def a238x210 := children c238 8 (a238xS 0x1c568308b49ca)
-def a238x211 := children c238 8 (a238xS 0x14468308b71ca)
-def a238x212 := children c238 8 (a238xS 0x1c50c218b7dca)
-def a238x213 := children c238 8 (a238xS 0x1440c218bb9ca)
-def a238x214 := children c238 8 (a238xS 0x71846816022a09)
-def a238x215 := children c238 8 (a238xS 0x1c511a0982dc9)
-def a238x216 := children c238 8 (a238xS 0x718468308ae209)
-def a238x217 := children c238 8 (a238xS 0x718468108ae609)
-def a238x218 := children c238 8 (a238xS 0x711a0c1286360a)
-def a238x219 := children c238 8 (a238xS 0x1c468308a2dc9)
-def a238x220 := children c238 8 (a238xS 0x711a0c22862e0a)
-def a238x221 := children c238 8 (a238xS 0x1c468108a31c9)
-def a238x222 := children c238 8 (a238xS 0x711a042286320a)
-def a238x223 := children c238 8 (a238xS 0x718468108a3a09)
-def a238x224 := children c238 8 (a238xS 0x715a0c1182ee0d)
-def a238x225 := children c238 8 (a238xS 0x71446830ba2e0d)
-def a238x226 := children c238 8 (a238xS 0x715a0c108d4a0a)
-def a238x227 := children c238 8 (a238xS 0x511a0c108d720a)
-def a238x228 := children c238 8 (a238xS 0x718468214eb609)
-def a238x229 := children c238 8 (a238xS 0x1c668204e3dc9)
-def a238x230 := children c238 8 (a238xS 0x719a0813853e09)
-def a238x231 := children c238 8 (a238xS 0x1c468214e2dc9)
-def a238x232 := children c238 8 (a238xS 0x711a0853862e0a)
-def a238x233 := children c238 8 (a238xS 0x1c511a08c41c9)
-def a238x234 := children c238 8 (a238xS 0x714468108c4609)
-def a238x235 := children c238 8 (a238xS 0x714468108cbe09)
-def a238x236 := children c238 8 (a238xS 0x14468204cc1c9)
-def a238x237 := children c238 8 (a238xS 0x510204cb989)
-def a238x238 := children c238 8 (a238xS 0x1c510204c95ca)
-def a238x239 := children c238 8 (a238xS 0x14468204c71ca)
-def a238x240 := children c238 8 (a238xS 0x14408118cb9ca)
-def a238x241 := children c238 8 (a238xS 0x1c614308185cb)
-def a238x242 := children c238 8 (a238xS 0x1440c2046c5ca)
-def a238x243 := children c238 8 (a238xS 0x1440c2046c5ca)
-def a238x244 := children c238 8 (a238xS 0x185103081c9cc)
-def a238x245 := children c238 8 (a238xS 0x1da0c204f4dc9)
-def a238x246 := children c238 8 (a238xS 0x1da0c214f2dc9)
-def a238x247 := children c238 8 (a238xS 0x76830853c62e0a)
-def a238x248 := children c238 8 (a238xS 0x1da08114f31c9)
-def a238x249 := children c238 8 (a238xS 0x76820453c6320a)
-def a238x250 := children c238 8 (a238xS 0x1c4683085cdc9)
-def a238x251 := children c238 8 (a238xS 0x1440c2046c5ca)
-def a238x252 := children c238 8 (a238xS 0x7184683067d209)
-def a238x253 := children c238 8 (a238xS 0x7184683042d209)
-def a238x254 := children c238 8 (a238xS 0x714468308b5e06)
-def a238x255 := children c238 8 (a238xS 0x714468200b4206)
-def a238x256 := children c238 8 (a238xS 0x715a0c200ba206)
-def a238x257 := children c238 8 (a238xS 0x511a0c200ba606)
-def a238x258 := children c238 8 (a238xS 0x14468200bb1c6)
-def a238x259 := children c238 8 (a238xS 0x1c50c200b7dc6)
-def a238x260 := children c238 8 (a238xS 0x1c468300a2dc6)
-def a238x261 := children c238 8 (a238xS 0x711a0c02862e0e)
-def a238x262 := children c238 8 (a238xS 0x1c468100a31c6)
-def a238x263 := children c238 7 (a238xS 0x1c468028b79c2)
-def a238x264 := children c238 7 (a238xS 0x511a090a589)
-def a238x265 := children c238 7 (a238xS 0x1c468328b79c9)
-def a238x266 := children c238 7 (a238xS 0x1c468228c41c9)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x266h : A c238 7 a238x266 := start c238 (jx 15 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x265h : A c238 7 a238x265 := start c238 (jx 8 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x264h : A c238 7 a238x264 := start c238 (jx 14 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x263h : A c238 7 a238x263 := start c238 (jx 10 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x262h : A c238 8 a238x262 := start c238 (jx 4 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x261h : A c238 8 a238x261 := start c238 (jx 5 (jx 6 (jx 7 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x260h : A c238 8 a238x260 := start c238 (jx 2 (jx 1 (jx 1 (jx 2 (jx 2 (jx 5 (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x259h : A c238 8 a238x259 := start c238 (jx 8 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x258h : A c238 8 a238x258 := start c238 (jx 4 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x257h : A c238 8 a238x257 := start c238 (jx 11 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x256h : A c238 8 a238x256 := start c238 (jx 14 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x255h : A c238 8 a238x255 := start c238 (jx 12 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x254h : A c238 8 a238x254 := start c238 (jx 12 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x253h : A c238 8 a238x253 := start c238 (jx 5 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x252h : A c238 8 a238x252 := start c238 (jx 4 (jx 3 (jx 5 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x251h : A c238 8 a238x251 := start c238 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x250h : A c238 8 a238x250 := start c238 (jx 13 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x249h : A c238 8 a238x249 := start c238 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x248h : A c238 8 a238x248 := start c238 (jx 4 (jx 5 (jx 7 (jx 3 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x247h : A c238 8 a238x247 := start c238 (jx 7 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x246h : A c238 8 a238x246 := start c238 (jx 6 (jx 7 (jx 5 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x245h : A c238 8 a238x245 := start c238 (jx 4 (jx 9 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x244h : A c238 8 a238x244 := start c238 (jx 4 (jx 13 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x243h : A c238 8 a238x243 := start c238 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x242h : A c238 8 a238x242 := start c238 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x241h : A c238 8 a238x241 := start c238 (jx 15 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x240h : A c238 8 a238x240 := start c238 (jx 8 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x239h : A c238 8 a238x239 := start c238 (jx 4 (jx 7 (jx 8 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x238h : A c238 8 a238x238 := start c238 (jx 11 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x237h : A c238 8 a238x237 := start c238 (jx 4 (jx 5 (jx 2 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x236h : A c238 8 a238x236 := start c238 (jx 10 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x235h : A c238 8 a238x235 := start c238 (jx 10 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x234h : A c238 8 a238x234 := start c238 (jx 5 (jx 12 (jx 7 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x233h : A c238 8 a238x233 := start c238 (jx 8 (jx 3 (jx 4 (jx 4 (jx 3 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x232h : A c238 8 a238x232 := start c238 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x231h : A c238 8 a238x231 := start c238 (jx 6 (jx 8 (jx 6 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x230h : A c238 8 a238x230 := start c238 (jx 7 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x229h : A c238 8 a238x229 := start c238 (jx 7 (jx 3 (jx 2 (jx 8 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x228h : A c238 8 a238x228 := start c238 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x227h : A c238 8 a238x227 := start c238 (jx 13 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x226h : A c238 8 a238x226 := start c238 (jx 15 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x225h : A c238 8 a238x225 := start c238 (jx 14 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x224h : A c238 8 a238x224 := start c238 (jx 9 (jx 4 (jx 8 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x223h : A c238 8 a238x223 := start c238 (jx 9 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x222h : A c238 8 a238x222 := start c238 (jx 6 (jx 3 (jx 6 (jx 5 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x221h : A c238 8 a238x221 := start c238 (jx 3 (jx 2 (jb 1 (jc a238x266h) (jx 8 (jx 1 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x220h : A c238 8 a238x220 := start c238 (jx 2 (jx 6 (jx 3 (jx 2 (jx 2 (jx 6 (jx 5 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x219h : A c238 8 a238x219 := start c238 (jx 3 (jb 1 (jc a238x265h) (jx 1 (jx 1 (jx 2 (jx 4 (jx 5 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x218h : A c238 8 a238x218 := start c238 (jx 5 (jx 5 (jx 7 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x217h : A c238 8 a238x217 := start c238 (jx 6 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x216h : A c238 8 a238x216 := start c238 (jx 10 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x215h : A c238 8 a238x215 := start c238 (jx 9 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x214h : A c238 8 a238x214 := start c238 (jx 5 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x213h : A c238 8 a238x213 := start c238 (jx 9 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x212h : A c238 8 a238x212 := start c238 (jx 10 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x211h : A c238 8 a238x211 := start c238 (jx 5 (jx 7 (jx 6 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x210h : A c238 8 a238x210 := start c238 (jx 4 (jx 6 (jx 6 (jx 6 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x209h : A c238 8 a238x209 := start c238 (jx 8 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x208h : A c238 8 a238x208 := start c238 (jx 9 (jx 8 (jx 5 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x207h : A c238 8 a238x207 := start c238 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x206h : A c238 8 a238x206 := start c238 (jx 7 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x205h : A c238 8 a238x205 := start c238 (jx 9 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x204h : A c238 8 a238x204 := start c238 (jx 4 (jx 5 (jx 2 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x203h : A c238 8 a238x203 := start c238 (jx 6 (jx 5 (jx 1 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x202h : A c238 8 a238x202 := start c238 (jx 8 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x201h : A c238 8 a238x201 := start c238 (jx 11 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x200h : A c238 8 a238x200 := start c238 (jx 9 (jx 8 (jx 3 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x199h : A c238 8 a238x199 := start c238 (jx 9 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x198h : A c238 8 a238x198 := start c238 (jx 6 (jx 4 (jb 1 (jc a238x264h) (jx 5 (jx 5 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x197h : A c238 8 a238x197 := start c238 (jx 6 (jx 3 (jx 4 (jx 7 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x196h : A c238 8 a238x196 := start c238 (jx 7 (jx 12 (jx 7 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x195h : A c238 8 a238x195 := start c238 (jx 9 (jx 9 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x194h : A c238 8 a238x194 := start c238 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x193h : A c238 8 a238x193 := start c238 (jx 9 (jx 11 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x192h : A c238 8 a238x192 := start c238 (jx 9 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x191h : A c238 8 a238x191 := start c238 (jx 13 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x190h : A c238 8 a238x190 := start c238 (jx 15 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x189h : A c238 8 a238x189 := start c238 (jx 7 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x188h : A c238 8 a238x188 := start c238 (jx 7 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x187h : A c238 8 a238x187 := start c238 (jx 8 (jx 9 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x186h : A c238 8 a238x186 := start c238 (jx 9 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x185h : A c238 8 a238x185 := start c238 (jx 15 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x184h : A c238 8 a238x184 := start c238 (jx 11 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x183h : A c238 8 a238x183 := start c238 (jx 5 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x182h : A c238 8 a238x182 := start c238 (jx 18 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x181h : A c238 8 a238x181 := start c238 (jx 8 (jx 11 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x180h : A c238 8 a238x180 := start c238 (jx 5 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x179h : A c238 8 a238x179 := start c238 (jx 8 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x178h : A c238 8 a238x178 := start c238 (jx 16 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x177h : A c238 8 a238x177 := start c238 (jx 9 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x176h : A c238 8 a238x176 := start c238 (jx 18 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x175h : A c238 8 a238x175 := start c238 (jx 10 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x174h : A c238 8 a238x174 := start c238 (jx 12 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x173h : A c238 8 a238x173 := start c238 (jx 10 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x172h : A c238 8 a238x172 := start c238 (jx 10 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x171h : A c238 8 a238x171 := start c238 (jx 12 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x170h : A c238 8 a238x170 := start c238 (jx 11 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x169h : A c238 8 a238x169 := start c238 (jx 8 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x168h : A c238 8 a238x168 := start c238 (jx 6 (jx 9 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x167h : A c238 8 a238x167 := start c238 (jx 10 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x166h : A c238 8 a238x166 := start c238 (jx 15 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x165h : A c238 8 a238x165 := start c238 (jx 15 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x164h : A c238 8 a238x164 := start c238 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x163h : A c238 8 a238x163 := start c238 (jx 13 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x162h : A c238 8 a238x162 := start c238 (jx 5 (jx 5 (jx 5 (jx 4 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x161h : A c238 8 a238x161 := start c238 (jx 3 (jb 1 (jc a238x263h) (jx 2 (jx 5 (jx 5 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x160h : A c238 8 a238x160 := start c238 (jx 8 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x159h : A c238 8 a238x159 := start c238 (jx 7 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x158h : A c238 8 a238x158 := start c238 (jx 4 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x157h : A c238 8 a238x157 := start c238 (jx 4 (jx 5 (jx 4 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x156h : A c238 8 a238x156 := start c238 (jx 12 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x155h : A c238 8 a238x155 := start c238 (jx 9 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x154h : A c238 8 a238x154 := start c238 (jx 8 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x153h : A c238 8 a238x153 := start c238 (jx 4 (jx 7 (jx 10 (jx 1 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x152h : A c238 8 a238x152 := start c238 (jx 12 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x151h : A c238 8 a238x151 := start c238 (jx 3 (jx 6 (jx 3 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x150h : A c238 8 a238x150 := start c238 (jx 13 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x149h : A c238 8 a238x149 := start c238 (jx 9 (jx 9 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x148h : A c238 8 a238x148 := start c238 (jx 7 (jx 9 (jx 1 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x147h : A c238 8 a238x147 := start c238 (jx 9 (jx 10 (jx 1 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x146h : A c238 8 a238x146 := start c238 (jx 10 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x145h : A c238 8 a238x145 := start c238 (jx 8 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x144h : A c238 8 a238x144 := start c238 (jx 9 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x143h : A c238 8 a238x143 := start c238 (jx 8 (jx 5 (jx 5 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x142h : A c238 8 a238x142 := start c238 (jx 8 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x141h : A c238 8 a238x141 := start c238 (jx 9 (jx 10 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x140h : A c238 8 a238x140 := start c238 (jx 10 (jx 10 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x139h : A c238 8 a238x139 := start c238 (jx 6 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x138h : A c238 8 a238x138 := start c238 (jx 14 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x137h : A c238 8 a238x137 := start c238 (jx 6 (jx 6 (jx 5 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x136h : A c238 8 a238x136 := start c238 (jx 7 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x135h : A c238 8 a238x135 := start c238 (jx 11 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x134h : A c238 8 a238x134 := start c238 (jx 10 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x133h : A c238 8 a238x133 := start c238 (jx 14 (jx 9 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x132h : A c238 8 a238x132 := start c238 (jx 13 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x131h : A c238 8 a238x131 := start c238 (jx 9 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x130h : A c238 8 a238x130 := start c238 (jx 6 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x129h : A c238 8 a238x129 := start c238 (jx 10 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x128h : A c238 8 a238x128 := start c238 (jx 5 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x127h : A c238 8 a238x127 := start c238 (jx 24 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x126h : A c238 8 a238x126 := start c238 (jx 17 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x125h : A c238 8 a238x125 := start c238 (jx 9 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x124h : A c238 8 a238x124 := start c238 (jx 14 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x123h : A c238 9 a238x123 := start c238 (jx 8 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x122h : A c238 9 a238x122 := start c238 (jx 7 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x121h : A c238 9 a238x121 := start c238 (jx 9 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x120h : A c238 9 a238x120 := start c238 (jx 9 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x119h : A c238 9 a238x119 := start c238 (jx 4 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x118h : A c238 9 a238x118 := start c238 (jx 8 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x117h : A c238 9 a238x117 := start c238 (jx 1 (jx 3 (jx 5 (jx 5 (jx 4 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x116h : A c238 9 a238x116 := start c238 (jx 6 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x115h : A c238 9 a238x115 := start c238 (jx 9 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x114h : A c238 9 a238x114 := start c238 (jx 8 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x113h : A c238 9 a238x113 := start c238 (jx 3 (jx 1 (jx 8 (jx 2 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x112h : A c238 9 a238x112 := start c238 (jx 4 (jx 1 (jx 2 (jx 4 (jx 4 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x111h : A c238 9 a238x111 := start c238 (jx 3 (jx 1 (jb 1 (jc a238x260h) (jb 1 (jc a238x261h) (jx 1 (jb 1 (jc a238x262h) (jx 1 (jx 4 (jx 2 (jx 2 (by decide +kernel)))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x110h : A c238 9 a238x110 := start c238 (jx 7 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x109h : A c238 9 a238x109 := start c238 (jx 4 (jx 4 (jx 2 (jx 3 (jx 7 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x108h : A c238 9 a238x108 := start c238 (jb 1 (jc a238x254h) (jx 3 (jb 1 (jc a238x255h) (jx 1 (jb 1 (jc a238x256h) (jx 2 (jb 1 (jc a238x257h) (jx 1 (jb 1 (jc a238x258h) (jb 1 (jc a238x259h) (jx 6 (jx 1 (by decide +kernel)))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x107h : A c238 9 a238x107 := start c238 (jx 12 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x106h : A c238 9 a238x106 := start c238 (jx 5 (jx 3 (jx 7 (jx 8 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x105h : A c238 9 a238x105 := start c238 (jx 2 (jx 10 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x104h : A c238 9 a238x104 := start c238 (jx 4 (jx 3 (jx 3 (jx 6 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x103h : A c238 9 a238x103 := start c238 (jx 6 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x102h : A c238 9 a238x102 := start c238 (jx 6 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x101h : A c238 9 a238x101 := start c238 (jx 7 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x100h : A c238 9 a238x100 := start c238 (jb 1 (jc a238x253h) (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x99h : A c238 9 a238x99 := start c238 (jb 1 (jc a238x252h) (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x98h : A c238 9 a238x98 := start c238 (jx 2 (jb 1 (jc a238x251h) (jx 6 (jx 1 (jx 2 (jx 3 (jx 2 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x97h : A c238 9 a238x97 := start c238 (jx 5 (jx 4 (jx 5 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x96h : A c238 9 a238x96 := start c238 (jx 2 (jx 5 (jx 5 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x95h : A c238 9 a238x95 := start c238 (jx 3 (jx 4 (jx 5 (jx 5 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x94h : A c238 9 a238x94 := start c238 (jb 1 (jc a238x250h) (jx 1 (jx 1 (jx 3 (jx 7 (jx 4 (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x93h : A c238 9 a238x93 := start c238 (jx 2 (jx 1 (jx 2 (jx 4 (jx 1 (jx 2 (jx 3 (jx 2 (jx 2 (jx 4 (jx 1 (by decide +kernel))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x92h : A c238 9 a238x92 := start c238 (jx 3 (jx 3 (jx 2 (jb 1 (jc a238x245h) (jx 1 (jx 1 (jx 2 (jb 1 (jc a238x246h) (jb 1 (jc a238x247h) (jx 1 (jb 1 (jc a238x248h) (jb 1 (jc a238x249h) (jx 5 (jx 2 (by decide +kernel)))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x91h : A c238 9 a238x91 := start c238 (jx 2 (jx 2 (jx 2 (jb 1 (jc a238x243h) (jx 1 (jb 1 (jc a238x244h) (jx 1 (jx 1 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x90h : A c238 9 a238x90 := start c238 (jx 6 (jx 3 (jb 1 (jc a238x242h) (jx 4 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x89h : A c238 9 a238x89 := start c238 (jx 8 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x88h : A c238 9 a238x88 := start c238 (jx 1 (jx 3 (jx 2 (jx 2 (jx 2 (jx 2 (jx 2 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x87h : A c238 9 a238x87 := start c238 (jx 3 (jx 3 (jx 2 (jx 1 (jb 1 (jc a238x241h) (jx 1 (jx 1 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x86h : A c238 9 a238x86 := start c238 (jx 1 (jx 1 (jx 3 (jx 2 (jb 1 (jc a238x238h) (jx 3 (jx 1 (jb 1 (jc a238x239h) (jx 3 (jx 2 (jb 1 (jc a238x240h) (jx 3 (jx 3 (by decide +kernel))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x85h : A c238 9 a238x85 := start c238 (jb 1 (jc a238x233h) (jb 1 (jc a238x234h) (jb 1 (jc a238x235h) (jx 1 (jx 1 (jx 1 (jx 1 (jb 1 (jc a238x236h) (jx 2 (jb 1 (jc a238x237h) (jx 1 (jx 2 (jx 1 (jx 2 (jx 1 (by decide +kernel))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x84h : A c238 9 a238x84 := start c238 (jb 1 (jc a238x228h) (jx 3 (jx 3 (jx 2 (jb 1 (jc a238x229h) (jb 1 (jc a238x230h) (jx 2 (jx 1 (jb 1 (jc a238x231h) (jb 1 (jc a238x232h) (jx 3 (jx 3 (jx 5 (by decide +kernel))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x83h : A c238 9 a238x83 := start c238 (jx 2 (jx 5 (jx 3 (jx 3 (jb 1 (jc a238x226h) (jx 3 (jb 1 (jc a238x227h) (jx 2 (jx 2 (jx 5 (by decide +kernel)))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x82h : A c238 9 a238x82 := start c238 (jx 3 (jb 1 (jc a238x224h) (jx 2 (jx 1 (jx 3 (jx 1 (jb 1 (jc a238x225h) (jx 2 (jx 3 (jx 3 (jx 2 (by decide +kernel))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x81h : A c238 9 a238x81 := start c238 (jx 4 (jx 1 (jb 1 (jc a238x223h) (jx 2 (jx 1 (jx 1 (jx 1 (jx 6 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x80h : A c238 9 a238x80 := start c238 (jb 1 (jc a238x216h) (jb 1 (jc a238x217h) (jx 2 (jx 2 (jx 2 (jb 1 (jc a238x218h) (jx 1 (jb 1 (jc a238x219h) (jb 1 (jc a238x220h) (jb 1 (jc a238x221h) (jb 1 (jc a238x222h) (jx 1 (jx 1 (jx 1 (jx 1 (jx 3 (jx 2 (by decide +kernel))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x79h : A c238 9 a238x79 := start c238 (jx 4 (jx 3 (jx 3 (jx 1 (jx 2 (jx 6 (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x78h : A c238 9 a238x78 := start c238 (jx 6 (jb 1 (jc a238x214h) (jx 2 (jb 1 (jc a238x215h) (jx 1 (jx 5 (jx 2 (jx 7 (jx 1 (by decide +kernel))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x77h : A c238 9 a238x77 := start c238 (jx 1 (jx 1 (jb 1 (jc a238x206h) (jb 1 (jc a238x207h) (jx 3 (jx 2 (jx 1 (jb 1 (jc a238x208h) (jx 1 (jb 1 (jc a238x209h) (jx 1 (jb 1 (jc a238x210h) (jx 2 (jx 1 (jb 1 (jc a238x211h) (jx 2 (jb 1 (jc a238x212h) (jx 2 (jb 1 (jc a238x213h) (jx 3 (jx 1 (jx 2 (by decide +kernel)))))))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x76h : A c238 9 a238x76 := start c238 (jb 1 (jc a238x196h) (jb 1 (jc a238x197h) (jb 1 (jc a238x198h) (jb 1 (jc a238x199h) (jb 1 (jc a238x200h) (jx 1 (jb 1 (jc a238x201h) (jx 1 (jb 1 (jc a238x202h) (jx 1 (jb 1 (jc a238x203h) (jx 1 (jb 1 (jc a238x204h) (jb 1 (jc a238x205h) (jx 1 (jx 1 (jx 1 (jx 1 (jx 2 (by decide +kernel))))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x75h : A c238 9 a238x75 := start c238 (jx 3 (jx 1 (jb 1 (jc a238x191h) (jx 3 (jb 1 (jc a238x192h) (jb 1 (jc a238x193h) (jb 1 (jc a238x194h) (jx 2 (jx 1 (jx 2 (jx 3 (jb 1 (jc a238x195h) (jx 2 (jx 3 (jx 5 (by decide +kernel))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x74h : A c238 9 a238x74 := start c238 (jx 4 (jb 1 (jc a238x187h) (jb 1 (jc a238x188h) (jx 2 (jb 1 (jc a238x189h) (jx 2 (jb 1 (jc a238x190h) (jx 2 (jx 4 (jx 2 (jx 8 (by decide +kernel))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x73h : A c238 9 a238x73 := start c238 (jx 5 (jx 7 (jx 1 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x72h : A c238 9 a238x72 := start c238 (jx 5 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x71h : A c238 9 a238x71 := start c238 (jx 9 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x70h : A c238 9 a238x70 := start c238 (jx 5 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x69h : A c238 9 a238x69 := start c238 (jx 3 (jx 12 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x68h : A c238 9 a238x68 := start c238 (jx 5 (jx 3 (jx 1 (jx 7 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x67h : A c238 9 a238x67 := start c238 (jx 5 (jx 1 (jx 2 (jx 2 (jb 1 (jc a238x185h) (jx 2 (jb 1 (jc a238x186h) (jx 1 (jx 7 (by decide +kernel))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x66h : A c238 9 a238x66 := start c238 (jb 1 (jc a238x184h) (jx 1 (jx 3 (jx 1 (jx 3 (jx 1 (jx 3 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x65h : A c238 9 a238x65 := start c238 (jx 2 (jx 1 (jb 1 (jc a238x183h) (jx 3 (jx 4 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x64h : A c238 9 a238x64 := start c238 (jx 5 (jx 4 (jx 2 (jx 4 (jx 3 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x63h : A c238 9 a238x63 := start c238 (jb 1 (jc a238x182h) (jx 2 (jx 3 (jx 4 (jx 5 (jx 2 (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x62h : A c238 9 a238x62 := start c238 (jx 5 (jx 3 (jx 2 (jb 1 (jc a238x181h) (jx 2 (jx 2 (jx 3 (jx 8 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x61h : A c238 9 a238x61 := start c238 (jx 7 (jx 2 (jx 2 (jx 2 (jx 1 (jx 1 (jx 5 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x60h : A c238 9 a238x60 := start c238 (jx 4 (jx 5 (jx 6 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x59h : A c238 9 a238x59 := start c238 (jx 1 (jx 6 (jb 1 (jc a238x179h) (jx 2 (jx 1 (jb 1 (jc a238x180h) (jx 1 (jx 3 (jx 4 (by decide +kernel))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x58h : A c238 9 a238x58 := start c238 (jx 5 (jx 6 (jx 6 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x57h : A c238 9 a238x57 := start c238 (jx 6 (jx 2 (jx 2 (jx 5 (jx 9 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x56h : A c238 9 a238x56 := start c238 (jx 2 (jx 1 (jx 3 (jx 2 (jx 6 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x55h : A c238 9 a238x55 := start c238 (jx 3 (jx 4 (jx 6 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x54h : A c238 9 a238x54 := start c238 (jx 3 (jx 2 (jx 2 (jb 1 (jc a238x176h) (jx 1 (jx 2 (jb 1 (jc a238x177h) (jx 2 (jx 2 (jx 3 (jb 1 (jc a238x178h) (jx 1 (jx 2 (jx 6 (by decide +kernel)))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x53h : A c238 9 a238x53 := start c238 (jx 4 (jx 1 (jx 3 (jx 1 (jx 1 (jx 1 (jx 1 (jx 1 (jx 1 (jx 3 (jx 1 (jx 4 (jx 5 (by decide +kernel))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x52h : A c238 9 a238x52 := start c238 (jx 13 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x51h : A c238 9 a238x51 := start c238 (jx 6 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x50h : A c238 9 a238x50 := start c238 (jx 2 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x49h : A c238 9 a238x49 := start c238 (jx 2 (jx 6 (jx 1 (jx 5 (jx 1 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x48h : A c238 9 a238x48 := start c238 (jx 3 (jx 5 (jx 6 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x47h : A c238 9 a238x47 := start c238 (jx 6 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x46h : A c238 9 a238x46 := start c238 (jx 3 (jx 5 (jx 5 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x45h : A c238 9 a238x45 := start c238 (jx 2 (jx 1 (jx 5 (jx 4 (jx 4 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x44h : A c238 9 a238x44 := start c238 (jx 2 (jx 3 (jx 2 (jx 1 (jx 1 (jb 1 (jc a238x174h) (jb 1 (jc a238x175h) (jx 4 (jx 4 (by decide +kernel))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x43h : A c238 9 a238x43 := start c238 (jx 1 (jx 4 (jx 3 (jb 1 (jc a238x171h) (jx 2 (jx 2 (jb 1 (jc a238x172h) (jx 1 (jb 1 (jc a238x173h) (jx 1 (jx 5 (jx 3 (by decide +kernel)))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x42h : A c238 9 a238x42 := start c238 (jx 4 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x41h : A c238 9 a238x41 := start c238 (jx 7 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x40h : A c238 9 a238x40 := start c238 (jb 1 (jc a238x169h) (jx 1 (jx 1 (jx 3 (jx 3 (jb 1 (jc a238x170h) (jx 3 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x39h : A c238 9 a238x39 := start c238 (jb 1 (jc a238x167h) (jx 2 (jx 3 (jx 2 (jx 1 (jb 1 (jc a238x168h) (jx 2 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x38h : A c238 9 a238x38 := start c238 (jx 3 (jx 7 (jb 1 (jc a238x166h) (jx 2 (jx 2 (jx 5 (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x37h : A c238 9 a238x37 := start c238 (jx 5 (jx 3 (jx 1 (jx 6 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x36h : A c238 9 a238x36 := start c238 (jb 1 (jc a238x158h) (jx 4 (jx 2 (jb 1 (jc a238x159h) (jx 2 (jb 1 (jc a238x160h) (jb 1 (jc a238x161h) (jb 1 (jc a238x162h) (jb 1 (jc a238x163h) (jb 1 (jc a238x164h) (jx 1 (jb 1 (jc a238x165h) (jx 4 (by decide +kernel))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x35h : A c238 9 a238x35 := start c238 (jx 4 (jx 6 (jx 3 (jx 5 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x34h : A c238 9 a238x34 := start c238 (jx 1 (jb 1 (jc a238x156h) (jx 2 (jx 1 (jx 2 (jx 1 (jb 1 (jc a238x157h) (jx 5 (jx 3 (by decide +kernel))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x33h : A c238 9 a238x33 := start c238 (jx 2 (jx 3 (jx 3 (jx 1 (jx 1 (jb 1 (jc a238x153h) (jx 1 (jb 1 (jc a238x154h) (jx 1 (jb 1 (jc a238x155h) (jx 4 (jx 3 (by decide +kernel)))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x32h : A c238 9 a238x32 := start c238 (jb 1 (jc a238x147h) (jx 1 (jb 1 (jc a238x148h) (jx 1 (jb 1 (jc a238x149h) (jx 1 (jx 1 (jx 1 (jb 1 (jc a238x150h) (jx 1 (jb 1 (jc a238x151h) (jx 1 (jb 1 (jc a238x152h) (jx 2 (jx 3 (jx 1 (by decide +kernel)))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x31h : A c238 9 a238x31 := start c238 (jx 4 (jx 2 (jx 3 (jx 1 (jx 2 (jx 2 (jx 2 (jx 2 (jx 4 (jx 6 (by decide +kernel)))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x30h : A c238 9 a238x30 := start c238 (jx 6 (jx 1 (jx 2 (jx 2 (jx 4 (jx 3 (jx 7 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x29h : A c238 9 a238x29 := start c238 (jx 2 (jb 1 (jc a238x146h) (jx 2 (jx 3 (jx 3 (jx 4 (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x28h : A c238 9 a238x28 := start c238 (jx 1 (jx 3 (jx 3 (jx 5 (jx 1 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x27h : A c238 9 a238x27 := start c238 (jx 3 (jx 2 (jx 1 (jb 1 (jc a238x140h) (jx 1 (jx 1 (jx 2 (jb 1 (jc a238x141h) (jx 1 (jx 2 (jb 1 (jc a238x142h) (jx 1 (jb 1 (jc a238x143h) (jb 1 (jc a238x144h) (jb 1 (jc a238x145h) (jx 4 (jx 1 (jx 5 (by decide +kernel)))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x26h : A c238 9 a238x26 := start c238 (jx 4 (jb 1 (jc a238x135h) (jx 3 (jb 1 (jc a238x136h) (jx 2 (jb 1 (jc a238x137h) (jx 1 (jb 1 (jc a238x138h) (jx 4 (jx 2 (jx 3 (jb 1 (jc a238x139h) (jx 4 (by decide +kernel))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x25h : A c238 9 a238x25 := start c238 (jx 4 (jx 9 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x24h : A c238 9 a238x24 := start c238 (jx 7 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x23h : A c238 9 a238x23 := start c238 (jx 2 (jx 4 (jx 4 (jx 1 (jx 2 (jx 1 (jb 1 (jc a238x134h) (jx 6 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x22h : A c238 9 a238x22 := start c238 (jx 7 (jx 6 (jx 1 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x21h : A c238 9 a238x21 := start c238 (jx 1 (jb 1 (jc a238x132h) (jb 1 (jc a238x133h) (jx 2 (jx 3 (jx 6 (jx 1 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x20h : A c238 9 a238x20 := start c238 (jx 1 (jx 5 (jx 1 (jb 1 (jc a238x131h) (jx 4 (jx 2 (jx 3 (jx 6 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x19h : A c238 9 a238x19 := start c238 (jx 9 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x18h : A c238 9 a238x18 := start c238 (jx 5 (jx 5 (jx 4 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x17h : A c238 9 a238x17 := start c238 (jx 1 (jx 3 (jx 3 (jx 2 (jb 1 (jc a238x128h) (jb 1 (jc a238x129h) (jb 1 (jc a238x130h) (jx 6 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x16h : A c238 9 a238x16 := start c238 (jx 8 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x15h : A c238 9 a238x15 := start c238 (jx 4 (jx 2 (jx 3 (jx 3 (jx 10 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x14h : A c238 9 a238x14 := start c238 (jx 3 (jx 5 (jx 1 (jx 1 (jx 1 (jx 4 (jx 3 (by decide +kernel))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x13h : A c238 9 a238x13 := start c238 (jb 1 (jc a238x126h) (jb 1 (jc a238x127h) (jx 1 (jx 1 (jx 1 (jx 3 (jx 4 (jx 4 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x12h : A c238 9 a238x12 := start c238 (jx 4 (jx 4 (jx 1 (jx 1 (jx 3 (jx 5 (jx 5 (jx 3 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x11h : A c238 9 a238x11 := start c238 (jx 4 (jx 1 (jx 2 (jx 4 (jx 4 (jx 9 (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x10h : A c238 9 a238x10 := start c238 (jx 4 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x9h : A c238 9 a238x9 := start c238 (jx 2 (jx 5 (jx 4 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x8h : A c238 9 a238x8 := start c238 (jx 2 (jx 4 (jb 1 (jc a238x124h) (jx 1 (jx 1 (jx 1 (jx 1 (jb 1 (jc a238x125h) (jx 5 (jx 1 (jx 2 (jx 2 (jx 6 (by decide +kernel))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x7h : A c238 9 a238x7 := start c238 (jx 4 (jx 1 (jx 1 (jx 1 (jx 1 (jx 2 (jx 3 (jx 3 (jx 10 (by decide +kernel))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x6h : A c238 10 a238x6 := start c238 (jb 1 (jc a238x103h) (jb 1 (jc a238x104h) (jx 1 (jb 1 (jc a238x105h) (jx 1 (jb 1 (jc a238x106h) (jb 1 (jc a238x107h) (jb 1 (jc a238x108h) (jb 1 (jc a238x109h) (jb 1 (jc a238x110h) (jx 3 (jb 1 (jc a238x111h) (jb 1 (jc a238x112h) (jb 1 (jc a238x113h) (jb 1 (jc a238x114h) (jb 1 (jc a238x115h) (jb 1 (jc a238x116h) (jb 1 (jc a238x117h) (jb 1 (jc a238x118h) (jb 1 (jc a238x119h) (jb 1 (jc a238x120h) (jb 1 (jc a238x121h) (jx 2 (jx 1 (jb 1 (jc a238x122h) (jb 1 (jc a238x123h) (jx 2 (jx 2 (jx 2 (jx 2 (by decide +kernel)))))))))))))))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x5h : A c238 10 a238x5 := start c238 (jb 1 (jc a238x74h) (jb 1 (jc a238x75h) (jb 1 (jc a238x76h) (jb 1 (jc a238x77h) (jb 1 (jc a238x78h) (jx 1 (jb 1 (jc a238x79h) (jb 1 (jc a238x80h) (jb 1 (jc a238x81h) (jb 1 (jc a238x82h) (jb 1 (jc a238x83h) (jb 1 (jc a238x84h) (jb 1 (jc a238x85h) (jb 1 (jc a238x86h) (jb 1 (jc a238x87h) (jb 1 (jc a238x88h) (jb 1 (jc a238x89h) (jb 1 (jc a238x90h) (jb 1 (jc a238x91h) (jb 1 (jc a238x92h) (jb 1 (jc a238x93h) (jb 1 (jc a238x94h) (jb 1 (jc a238x95h) (jb 1 (jc a238x96h) (jb 1 (jc a238x97h) (jb 1 (jc a238x98h) (jb 1 (jc a238x99h) (jb 1 (jc a238x100h) (jb 1 (jc a238x101h) (jx 1 (jb 1 (jc a238x102h) (jx 1 (by decide +kernel)))))))))))))))))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x4h : A c238 10 a238x4 := start c238 (jb 1 (jc a238x53h) (jb 1 (jc a238x54h) (jb 1 (jc a238x55h) (jb 1 (jc a238x56h) (jb 1 (jc a238x57h) (jx 1 (jb 1 (jc a238x58h) (jb 1 (jc a238x59h) (jb 1 (jc a238x60h) (jb 1 (jc a238x61h) (jb 1 (jc a238x62h) (jb 1 (jc a238x63h) (jb 1 (jc a238x64h) (jb 1 (jc a238x65h) (jb 1 (jc a238x66h) (jx 1 (jx 1 (jb 1 (jc a238x67h) (jb 1 (jc a238x68h) (jb 1 (jc a238x69h) (jb 1 (jc a238x70h) (jb 1 (jc a238x71h) (jb 1 (jc a238x72h) (jb 1 (jc a238x73h) (jx 1 (jx 2 (jx 2 (by decide +kernel))))))))))))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x3h : A c238 10 a238x3 := start c238 (jb 1 (jc a238x51h) (jx 1 (jb 1 (jc a238x52h) (jx 1 (jx 1 (jx 2 (jx 2 (jx 3 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x2h : A c238 10 a238x2 := start c238 (jb 1 (jc a238x26h) (jb 1 (jc a238x27h) (jb 1 (jc a238x28h) (jb 1 (jc a238x29h) (jb 1 (jc a238x30h) (jb 1 (jc a238x31h) (jb 1 (jc a238x32h) (jb 1 (jc a238x33h) (jb 1 (jc a238x34h) (jx 1 (jb 1 (jc a238x35h) (jb 1 (jc a238x36h) (jb 1 (jc a238x37h) (jb 1 (jc a238x38h) (jb 1 (jc a238x39h) (jb 1 (jc a238x40h) (jb 1 (jc a238x41h) (jb 1 (jc a238x42h) (jb 1 (jc a238x43h) (jb 1 (jc a238x44h) (jb 1 (jc a238x45h) (jb 1 (jc a238x46h) (jb 1 (jc a238x47h) (jb 1 (jc a238x48h) (jb 1 (jc a238x49h) (jb 1 (jc a238x50h) (jx 1 (jx 2 (jx 1 (by decide +kernel))))))))))))))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x1h : A c238 10 a238x1 := start c238 (jb 1 (jc a238x7h) (jb 1 (jc a238x8h) (jb 1 (jc a238x9h) (jb 1 (jc a238x10h) (jb 1 (jc a238x11h) (jb 1 (jc a238x12h) (jb 1 (jc a238x13h) (jb 1 (jc a238x14h) (jb 1 (jc a238x15h) (jb 1 (jc a238x16h) (jb 1 (jc a238x17h) (jb 1 (jc a238x18h) (jb 1 (jc a238x19h) (jb 1 (jc a238x20h) (jb 1 (jc a238x21h) (jb 1 (jc a238x22h) (jb 1 (jc a238x23h) (jb 1 (jc a238x24h) (jb 1 (jc a238x25h) (jx 1 (jx 2 (jx 2 (jx 4 (by decide +kernel))))))))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a238x0h : A c238 11 a238x0 := start c238 (jb 1 (jc a238x1h) (jb 1 (jc a238x2h) (jb 1 (jc a238x3h) (jb 1 (jc a238x4h) (jb 1 (jc a238x5h) (jb 1 (jc a238x6h) (by decide +kernel)))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem v238 : valid c238  := rootCached a238x0h
-theorem h238 : SubLB 68702961663 11 := bound v238 (lc h233 (lc h232 (lc h228 (lc h227 (lc h231 (lc h226 (lc h202 (lc h201 (lc h200 (lc h199 (lc h198 (lc h197 (lc h196 (lc h195 (lc h194 (lc h193 (lc h192 (lc h191 (lc h190 (lc h189 (lc h104 (lc h145 (lc h144 (lc h143 (lc h142 (lc h141 (lc h103 (lc h140 (lc h139 (lc h138 (lc h137 (lc h136 (lc h135 (lc h134 (lc h65 (lc h64 (lc h63 (lc h62 (lc h61 (lc h60 (lc h59 (lc h58 (lc h57 (lc h56 (lc h55 (lc h54 (lc h53 (lc h52 (lc h51 (lc h50 (lc h49 (lc h48 (lc h47 (lc h46 (lc h45 (lc h44 (lc h27 (lc h26 (lc h25 (lc h24 (lc h23 (lc h22 (lc h21 (lc h20 sbn))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-def c239 := cfg 67662512127 11 0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffff 20013717433089259282427448939755486377183359629442766561497545856124811058538265707385024129465353976282731677616160 22515432112225416692730880057224922174323927704441378020070544104965257653055339952407290360080686776021508388427808 [(66588503998,11),(33294251999,11),(67662508095,10),(65514495869,10),(59070447095,10),(16777215,10),(66588503936,9),(66588500030,9),(65498505085,9),(64440487740,9),(57996438966,9),(50466061295,9),(49404373934,9),(33294251968,9),(33294250015,9),(31146235741,9),(24702186967,9),(16110121935,9),(16510910,9),(14646775,9),(8255455,9),(64440487680,8),(64440483900,8),(64424759100,8),(57996438912,8),(49404373888,8),(49404370990,8),(49392315310,8),(32220243840,8),(31146235712,8),(31146233885,8),(31138633565,8),(24702186944,8),(16110121920,8),(16110120975,8),(16106189775,8),(15978300,8),(14380470,8),(12250030,8),(7989150,8),(7722845,8),(6125015,8),(3994575,8),(64424759040,7),(64424755260,7),(49392315264,7),(49392312366,7),(47256357632,7),(47256354860,7),(31138633536,7),(31138631709,7),(30072227584,7),(23628178816,7),(16106189760,7),(16106188815,7),(15036113792,7),(13962105664,7),(13962104845,7),(14380416,7),(12249984,7),(7456540,7),(6124992,7),(5858710,7),(3994560,7)]
-def a239xW : List W := [word 63 0x7fffffffff 0x7003801c00e007003801c00e007003801c00e007003801c00e007 0x40040041001040041040040040040040000000000000041000041000041000040000000000040000000001000000000 0,word 4032 0xffffffffffffffff8000000000 0x80040020010008004002001000800400200100080040020010008 0x40001000001001001001000000000000001000001000001000001000000000001000000000040000001000 0,word 0x3f000 0x7fffffffff00000000000000000000000000 0x7003801c00e007003801c00e007003801c00e007003801c00e0070 0 0,word 0xfc0000 0xffffffffffffffff800000000000000000000000000000000000 0x800400200100080040020010008004002001000800400200100080 0x1040001040001041040000000000040000040000040000040000000000000000040001000000000000 0,word 0x80082082 0x1fff0000000000000 0x2911488a445222911488a445222911488a445222911488a44522291 0x1000041000000041041040001040001000001000000041040000000041040000000040000000041000000040000 0,word 0x100104104 0x1fff0000003ffe00000000000000000000000000000 0x40a205102881440a205102881440a205102881440a205102881440a 0 0,word 0x200208208 0x1fff0000003ffe00000000000000000000003ffe0000000003ffe000 0x200100080040020010008004002001000800400200100080040020 0x1040001000000001000000000000000040000040000001000000000001000000040001000000001000000001000000 0,word 0x400410410 0x7ffc00000000000000000000007ffc0000000000000000000 0x8444222111088844422211108884442221110888444222111088844 0x40000040041041040000001041040001000001000041040000000041040000000000040000001040000000000000000 0,word 4095 0xffffffffffffffffffffffffff 0xf007803c01e00f007803c01e00f007803c01e00f007803c01e00f 0 0,word 0x3f03f 0x7fffffffff00000000000000007fffffffff 0x7703b81dc0ee07703b81dc0ee07703b81dc0ee07703b81dc0ee077 0 0,word 0x100104fc4 0x1fff0000003ffe000ffffffffffffffff8000000000 0x40a205102881440a205102881440a205102881440a205102881440a 0 0,word 0x200208fc8 0x1fff0000003ffe0000000000000000ffffffffffffffff8003ffe000 0x2801400a005002801400a005002801400a005002801400a0050028 0 0,word 0x200208fff 0x1fff0000003ffe0000000000000000ffffffffffffffffffffffffff 0x2f01780bc05e02f01780bc05e02f01780bc05e02f01780bc05e02f 0 0,word 32768 0 0x200100080040020010008004002001000800400200100080040020 0 0,word 0xfff000 0xffffffffffffffffffffffffff00000000000000000000000000 0xf007803c01e00f007803c01e00f007803c01e00f007803c01e00f0 0 0,word 0x10013f104 0x1fff0007fffffffff00000000000000000000000000 0x47a23d11e88f447a23d11e88f447a23d11e88f447a23d11e88f447a 0 0,word 16384 0x3ffe00000000000000000000000000000 0 0 0,word 0x200fc8208 0x1fffffffffffffffffff80000000000000003ffe0000000003ffe000 0xa005002801400a005002801400a005002801400a005002801400a0 0 0,word 0x180186186 0x1fff0000003ffe0000000000001fff0000000000000 0x69b34d9a6cd3669b34d9a6cd3669b34d9a6cd3669b34d9a6cd3669b 0 0,word 0x30030c30c 0x1fff0000003ffffff0000003ffe0000000003ffe0000000003ffe000 0x42a21510a885442a21510a885442a21510a885442a21510a885442a 0 0,word 0xfc003f 0xffffffffffffffff800000000000000000000000007fffffffff 0x87043821c10e087043821c10e087043821c10e087043821c10e087 0x40000040000040040000000000000000000000000000000000000000000000000000000000000000 0,word 0x10010413f 0x1fff0000003ffe00000000000000000007fffffffff 0x40f207903c81e40f207903c81e40f207903c81e40f207903c81e40f 0 0,word 0x20020823f 0x1fff0000003ffe00000000000000000000003ffe0000007fffffffff 0x27013809c04e027013809c04e027013809c04e027013809c04e027 0x40001000000001000000000000000000000000000001000000000001000000000000000000000000000000000000 0,word 0x3ffc0 0x7fffffffffffffffffffffffff8000000000 0x7803c01e00f007803c01e00f007803c01e00f007803c01e00f0078 0 0,word 0xfc0000000 0x1fff0000000000000000000000000000000000000000000000000000 0x1f00f807c03e01f00f807c03e01f00f807c03e01f00f807c03e01f00 0x41041041000000000000000000000001041041041000000000000000000000001041000000000000000000040000000 0,word 0x400410fd0 0x7ffc0000000000000000000ffffffffffffffff8000000000 0x84c426213109884c426213109884c426213109884c426213109884c 0x40001000000001001000000000000000001000000000001000000000000000000000000000000000000000 0,word 0x480492fd2 0x7ffc0000000000000000000ffffffffffffffff8000000000 0xadd56eab755baadd56eab755baadd56eab755baadd56eab755baadd 0x40000000000001000000000000000000000000000000000000000000000000000000000000000000000000 0,word 0x600618fd8 0x1fff0007fffffe0000000000000000ffffffffffffffff8003ffe000 0x86c43621b10d886c43621b10d886c43621b10d886c43621b10d886c 0 0,word 0x10013f13f 0x1fff0007fffffffff00000000000000007fffffffff 0x47f23f91fc8fe47f23f91fc8fe47f23f91fc8fe47f23f91fc8fe47f 0 0,word 33024 0 0x2801400a005002801400a005002801400a005002801400a0050028 0 0,word 0x30033ffcc 0x1fff0000003ffffff0007fffffffffffffffffffffffff8003ffe000 0x47a23d11e88f447a23d11e88f447a23d11e88f447a23d11e88f447a 0 0,word 0xfc0082082 0x1fff000000000000000000000000000000000001fff0000000000000 0x1f91fc8fe47f23f91fc8fe47f23f91fc8fe47f23f91fc8fe47f23f91 0x1000000000000000000000000000001000001000000000000000000000000000000000000000000000000000000 0,word 0xdc0df7037 0xffffffc001ffffffffffffffff00000000000000007ffc001fff 0x1fd7febff5ffaffd7febff5ffaffd7febff5ffaffd7febff5ffaffd7 0 0,word 0xfc0208fc8 0x1fff0000003ffe0000000000000000ffffffffffffffff8003ffe000 0x1f28f947ca3e51f28f947ca3e51f28f947ca3e51f28f947ca3e51f28 0 0,word 0x28028afca 0x1fff0000003ffe0000000000000000ffffffffffffffff8003ffe000 0x2b915c8ae45722b915c8ae45722b915c8ae45722b915c8ae45722b9 0 0,word 0x20023ffc8 0x1fff0000003ffe0000007fffffffffffffffffffffffff8003ffe000 0x7803c01e00f007803c01e00f007803c01e00f007803c01e00f0078 0 0,word 0x30030cfcc 0x1fff0000003ffffff0000003ffe000ffffffffffffffff8003ffe000 0x42a21510a885442a21510a885442a21510a885442a21510a885442a 0 0,word 0xfc00820bf 0x1fff000000000000000000000000000000000001fff0007fffffffff 0x1f97fcbfe5ff2ff97fcbfe5ff2ff97fcbfe5ff2ff97fcbfe5ff2ff97 0 0,word 0xf7df7d 0xfffffffffffffffffffffffffffffffffffe000fffffffffffff 0x6e03701b80dc06e03701b80dc06e03701b80dc06e03701b80dc06e 0 0x1000000000000000000000000000001000001000000000000000000000000000000000000000000000000000000,word 0x500514514 0x7ffc001fff0000003ffe0000007ffc0000000000000000000 0xc4e627313989cc4e627313989cc4e627313989cc4e627313989cc4e 0 0,word 0x600618618 0x1fff0007fffffe00000000000000000007fffffe0000000003ffe000 0x86443221910c886443221910c886443221910c886443221910c8864 0 0,word 0xfc0fc0fff 0x1fffffffffffffffffff8000000000ffffffffffffffffffffffffff 0x1f8ffc7fe3ff1ff8ffc7fe3ff1ff8ffc7fe3ff1ff8ffc7fe3ff1ff8f 0 0,word 0xec0efbefb 0x1ffffffffffffe000ffffffc001fffffffffffffffffffffffffffff 0x1bf5dfaefd77ebbf5dfaefd77ebbf5dfaefd77ebbf5dfaefd77ebbf5 0 0,word 260 0 0xa005002801400a005002801400a005002801400a005002801400a 0 0,word 0xfc028afca 0x1fff0000003ffe0000000000000000ffffffffffffffff8003ffe000 0x1fb9fdcfee7f73fb9fdcfee7f73fb9fdcfee7f73fb9fdcfee7f73fb9 0 0,word 0x480492492 0x7ffc00000000000000000000007ffc001fff0000000000000 0xad556aab555aaad556aab555aaad556aab555aaad556aab555aaad5 0x41000000000001040000000000000000000000000000000000000000000000000000000000000000000000 0,word 256 0 0x80040020010008004002001000800400200100080040020010008 0 0,word 98304 0 0x6003001800c006003001800c006003001800c006003001800c0060 0 0,word 0x100fc4104 0xffffffffffffffff8003ffe00000000000000000000000000000 0x48a245122891448a245122891448a245122891448a245122891448a 0 0,word 0x200fc823f 0x1fffffffffffffffffff80000000000000003ffe0000007fffffffff 0xa7053829c14e0a7053829c14e0a7053829c14e0a7053829c14e0a7 0 0,word 0xfc0104104 0x1fff0000000001fff0000003ffe00000000000000000000000000000 0x1f0af857c2be15f0af857c2be15f0af857c2be15f0af857c2be15f0a 0 0,word 0x200fff208 0x1fffffffffffffffffffffffffffff0000003ffe0000000003ffe000 0xf007803c01e00f007803c01e00f007803c01e00f007803c01e00f0 0 0,word 0xfc0410410 0x1fff0007ffc00000000000000000000007ffc0000000000000000000 0x1f44fa27d13e89f44fa27d13e89f44fa27d13e89f44fa27d13e89f44 0x40000040000000000000000000000001000001000000000000000000000000000000000000000000000000000000000 0,word 0x200fc8fc8 0x1fffffffffffffffffff8000000000ffffffffffffffff8003ffe000 0xa805402a01500a805402a01500a805402a01500a805402a01500a8 0 0,word 0x8008a082 0x1fff0000000000000 0x2b11588ac45622b11588ac45622b11588ac45622b11588ac45622b1 0 0,word 0x300fcc30c 0x1fffffffffffffffffff8003ffe0000000003ffe0000000003ffe000 0x4aa25512a89544aa25512a89544aa25512a89544aa25512a89544aa 0 0,word 0x600fd8618 0x1fffffffffffffffffff80000000000007fffffe0000000003ffe000 0x8e447223911c88e447223911c88e447223911c88e447223911c88e4 0 0,word 0x80082fc2 0xffffffffffffffff8000000000 0x29914c8a6453229914c8a6453229914c8a6453229914c8a64532299 0x40000000001001000001000000000000000000001000000000001000000000000000000000000000000000 0,word 0x400fd0410 0xffffffffffffffff80000000000007ffc0000000000000000000 0x8c446223111888c446223111888c446223111888c446223111888c4 0x1040000000001040000000000000040000000000040000000000000000000000040000000000000000 0,word 4 0 0x20010008004002001000800400200100080040020010008004002 0x40040041001040041040040040040040000000000000041000041000041000040000000000040000000001000000000 0]
-def a239xS := state a239xW [0x8a38a38a28618a18628a18618618618628a28e28a2861861861862861861861862862861861861821860861860820820,0x8638638618608618218618218218218228a28e28a2861820861821861820861822862861861821821860860860820820,0x8a38638a18618a18618a18618618618628a28e28a2861860861862861860861862862861861861821860861860820820,0x8628628618618a28a28a28a18628a28a18618a18618a18618a18628a18618a1861821861861861861861861820820820,0x8228228208608628618628618228628618618a18618a18208a18218a18208a1821821861861821861861860820820820,0x8628628618218a18a28a28a08618a28a18618a18618a08618a18628a08618a1861821861861861861861861820820820,0x8228628218208618628a28a08218628a08618a08618608218a18628608218a1861821821861860821861861820820820,0x8628618618618a28a28a28a18628a28a18608a18608a18618a18628a18618a1861821861861861861861861820820820,0x8628228608618a28a18a28a18628a28a18618a18618a18608a18628a18608a1861821861861861861861861820820820,0x8628628618618a18628a18618618618618618a1861861861861862861861861861821861861861821860861820820820,0x8228228208608618218618218218218218618a1861861820861821861820861821821861861821821860860820820820,0x8628628618a18a28628a28628628628618618a18618628618628628628618628618218618628618218608a1820821820,0x8228228208a08628218628228228228218618a18618628208628218628208628218218618628218218608a0820821820,0x8a28a28a28628e18a38e18a18a18a18a18618a18618618a28618a38618a28618a18218618618a1821860862820820820]
-def a239x0 := [0x71851030810220,0x71851180810223,0x71851180c10229,0x71851180c2022b,0x71851180c2062d,0x1c61446030810269].map a239xS
-def a239x1 := children c239 10 (a239xS 0x71851030810220)
-def a239x2 := children c239 10 (a239xS 0x71851180810223)
-def a239x3 := children c239 10 (a239xS 0x71851180c10229)
-def a239x4 := children c239 10 (a239xS 0x71851180c2022b)
-def a239x5 := children c239 10 (a239xS 0x71851180c2062d)
-def a239x6 := children c239 10 (a239xS 0x1c61446030810269)
-def a239x7 := children c239 9 (a239xS 0x71851030802201)
-def a239x8 := children c239 9 (a239xS 0x71851030402601)
-def a239x9 := children c239 9 (a239xS 0x71851030422600)
-def a239x10 := children c239 9 (a239xS 0x1c61440c10802641)
-def a239x11 := children c239 9 (a239xS 0x71851020405201)
-def a239x12 := children c239 9 (a239xS 0x71840c20455600)
-def a239x13 := children c239 9 (a239xS 0x1c61030811405641)
-def a239x14 := children c239 9 (a239xS 0x1c510308159c0)
-def a239x15 := children c239 9 (a239xS 0x71851030025e00)
-def a239x16 := children c239 9 (a239xS 0x71840c20052a00)
-def a239x17 := children c239 9 (a239xS 0x1c51030802dc0)
-def a239x18 := children c239 9 (a239xS 0x71851010023a00)
-def a239x19 := children c239 9 (a239xS 0x1c61030401424240)
-def a239x20 := children c239 9 (a239xS 0x71840c10023e00)
-def a239x21 := children c239 9 (a239xS 0x1c510204045c0)
-def a239x22 := children c239 9 (a239xS 0x71830810054a00)
-def a239x23 := children c239 9 (a239xS 0x71030810054e00)
-def a239x24 := children c239 9 (a239xS 0x71851180802204)
-def a239x25 := children c239 9 (a239xS 0x71851180402604)
-def a239x26 := children c239 9 (a239xS 0x71851180422603)
-def a239x27 := children c239 9 (a239xS 0x1c61446010802644)
-def a239x28 := children c239 9 (a239xS 0x1c61180811405644)
-def a239x29 := children c239 9 (a239xS 0x1c511808159c3)
-def a239x30 := children c239 9 (a239xS 0x71446020405a04)
-def a239x31 := children c239 9 (a239xS 0x71851180025e03)
-def a239x32 := children c239 9 (a239xS 0x1c51180802dc3)
-def a239x33 := children c239 9 (a239xS 0x18511808065c3)
-def a239x34 := children c239 9 (a239xS 0x61446020076606)
-def a239x35 := children c239 9 (a239xS 0x1c61180401424243)
-def a239x36 := children c239 9 (a239xS 0x1c61180403dc3)
-def a239x37 := children c239 9 (a239xS 0x71846010023e03)
-def a239x38 := children c239 9 (a239xS 0x71846010053e03)
-def a239x39 := children c239 9 (a239xS 0x1c61180401423e43)
-def a239x40 := children c239 9 (a239xS 0x1c61420407dc3)
-def a239x41 := children c239 9 (a239xS 0x71980810054a03)
-def a239x42 := children c239 9 (a239xS 0x71180810054e03)
-def a239x43 := children c239 9 (a239xS 0x61180810059e03)
-def a239x44 := children c239 9 (a239xS 0x61180810079e06)
-def a239x45 := children c239 9 (a239xS 0x5118081007a206)
-def a239x46 := children c239 9 (a239xS 0x7185118040a603)
-def a239x47 := children c239 9 (a239xS 0x7184602040aa03)
-def a239x48 := children c239 9 (a239xS 0x71851180c0220a)
-def a239x49 := children c239 9 (a239xS 0x1c6118040c1c9)
-def a239x50 := children c239 9 (a239xS 0x7184601005c209)
-def a239x51 := children c239 9 (a239xS 0x1c61430407dc9)
-def a239x52 := children c239 9 (a239xS 0x71980c10054a09)
-def a239x53 := children c239 9 (a239xS 0x71180c10054e09)
-def a239x54 := children c239 9 (a239xS 0x71851180c0260c)
-def a239x55 := children c239 9 (a239xS 0x71851180c2260b)
-def a239x56 := children c239 9 (a239xS 0x1c6144603080264c)
-def a239x57 := children c239 9 (a239xS 0x7185118080520c)
-def a239x58 := children c239 9 (a239xS 0x7184603085560b)
-def a239x59 := children c239 9 (a239xS 0x1c61180c2140564c)
-def a239x60 := children c239 9 (a239xS 0x1c51180c259cb)
-def a239x61 := children c239 9 (a239xS 0x71446030805a0c)
-def a239x62 := children c239 9 (a239xS 0x71851180023a0b)
-def a239x63 := children c239 9 (a239xS 0x1c61180c0142424b)
-def a239x64 := children c239 9 (a239xS 0x71846030023e0b)
-def a239x65 := children c239 9 (a239xS 0x1c511808045cb)
-def a239x66 := children c239 9 (a239xS 0x1c6103080c9cb)
-def a239x67 := children c239 9 (a239xS 0x71980c20054a0b)
-def a239x68 := children c239 9 (a239xS 0x71180c20054e0b)
-def a239x69 := children c239 9 (a239xS 0x71851180c25e0d)
-def a239x70 := children c239 9 (a239xS 0x71846030852a0d)
-def a239x71 := children c239 9 (a239xS 0x1c51180c22dcd)
-def a239x72 := children c239 9 (a239xS 0x71851180423a0d)
-def a239x73 := children c239 9 (a239xS 0x1c61180c1142424d)
-def a239x74 := children c239 9 (a239xS 0x71846030423e0d)
-def a239x75 := children c239 9 (a239xS 0x1c61180c11423e4d)
-def a239x76 := children c239 9 (a239xS 0x1c511808145cd)
-def a239x77 := children c239 9 (a239xS 0x1c61430817dcd)
-def a239x78 := children c239 9 (a239xS 0x1c6103081c9cd)
-def a239x79 := children c239 9 (a239xS 0x185103081d1cd)
-def a239x80 := children c239 9 (a239xS 0x71980c20454a0d)
-def a239x81 := children c239 9 (a239xS 0x71180c20454e0d)
-def a239x82 := children c239 9 (a239xS 0x61180c20459e0d)
-def a239x83 := children c239 9 (a239xS 0x71851180c1a60d)
-def a239x84 := children c239 9 (a239xS 0x1c6144603080224a)
-def a239x85 := children c239 9 (a239xS 0x1c6144603040264a)
-def a239x86 := children c239 9 (a239xS 0x1c61446030422649)
-def a239x87 := children c239 9 (a239xS 0x1c6144602040524a)
-def a239x88 := children c239 9 (a239xS 0x1c61180c2045ee4a)
-def a239x89 := children c239 9 (a239xS 0x1c61180c20455649)
-def a239x90 := children c239 9 (a239xS 0x7185603080e609)
-def a239x91 := children c239 9 (a239xS 0x71446030802e09)
-def a239x92 := children c239 9 (a239xS 0x61446030806609)
-def a239x93 := children c239 9 (a239xS 0x1c61446010023a49)
-def a239x94 := children c239 9 (a239xS 0x71846030403e09)
-def a239x95 := children c239 9 (a239xS 0x1c61180c10023e49)
-def a239x96 := children c239 9 (a239xS 0x1c61180c10053e49)
-def a239x97 := children c239 9 (a239xS 0x7184602040c209)
-def a239x98 := children c239 9 (a239xS 0x1c6118081005c249)
-def a239x99 := children c239 9 (a239xS 0x71446020404609)
-def a239x100 := children c239 9 (a239xS 0x71850c20407e09)
-def a239x101 := children c239 9 (a239xS 0x71840c2040ca09)
-def a239x102 := children c239 9 (a239xS 0x1c66030810054a49)
-def a239x103 := children c239 8 (a239xS 0x1c510309631c2)
-def a239x104 := children c239 8 (a239xS 0x1c510308b31c0)
-def a239x105 := children c239 8 (a239xS 0x71440c008b3600)
-def a239x106 := children c239 8 (a239xS 0x1c610100e3dc0)
-def a239x107 := children c239 8 (a239xS 0x1c510008e2dc0)
-def a239x108 := children c239 8 (a239xS 0x1c40c008f2dc0)
-def a239x109 := children c239 8 (a239xS 0x71440400913600)
-def a239x110 := children c239 8 (a239xS 0x1c511808031c4)
-def a239x111 := children c239 8 (a239xS 0x1c61180083dc4)
-def a239x112 := children c239 8 (a239xS 0x1c51180892dc3)
-def a239x113 := children c239 8 (a239xS 0x1c511809631c8)
-def a239x114 := children c239 8 (a239xS 0x1c511808031c4)
-def a239x115 := children c239 8 (a239xS 0x1c511808b31c3)
-def a239x116 := children c239 8 (a239xS 0x1c511808031c4)
-def a239x117 := children c239 8 (a239xS 0x714460200b3204)
-def a239x118 := children c239 8 (a239xS 0x714460008b3603)
-def a239x119 := children c239 8 (a239xS 0x714460008b8e03)
-def a239x120 := children c239 8 (a239xS 0x1c510200b85c3)
-def a239x121 := children c239 8 (a239xS 0x1c560200b89c3)
-def a239x122 := children c239 8 (a239xS 0x711808014bba03)
-def a239x123 := children c239 8 (a239xS 0x711808014b9203)
-def a239x124 := children c239 8 (a239xS 0x14460200b6dc3)
-def a239x125 := children c239 8 (a239xS 0x1446020076dc6)
-def a239x126 := children c239 8 (a239xS 0x51180801cb6e06)
-def a239x127 := children c239 8 (a239xS 0x714200b7d83)
-def a239x128 := children c239 8 (a239xS 0x1580802c7b5c6)
-def a239x129 := children c239 8 (a239xS 0x1c511808081c3)
-def a239x130 := children c239 8 (a239xS 0x714460200b8203)
-def a239x131 := children c239 8 (a239xS 0x1c460200ba9c3)
-def a239x132 := children c239 8 (a239xS 0x18560201969c5)
-def a239x133 := children c239 8 (a239xS 0x1446020196dc5)
-def a239x134 := children c239 8 (a239xS 0x1446020076dc6)
-def a239x135 := children c239 8 (a239xS 0x718460100f7204)
-def a239x136 := children c239 8 (a239xS 0x711804f5983)
-def a239x137 := children c239 8 (a239xS 0x711800f2d83)
-def a239x138 := children c239 8 (a239xS 0x611800f6583)
-def a239x139 := children c239 8 (a239xS 0x1846003c765c6)
-def a239x140 := children c239 8 (a239xS 0x718100f7d83)
-def a239x141 := children c239 8 (a239xS 0x1c460008f2dc3)
-def a239x142 := children c239 8 (a239xS 0x1c460014f2dc3)
-def a239x143 := children c239 8 (a239xS 0x711800508f2e03)
-def a239x144 := children c239 8 (a239xS 0x1c614205f95c7)
-def a239x145 := children c239 8 (a239xS 0x1c614204099c7)
-def a239x146 := children c239 8 (a239xS 0x1d80801522dc3)
-def a239x147 := children c239 8 (a239xS 0x1446020076dc6)
-def a239x148 := children c239 8 (a239xS 0x1c511808945cb)
-def a239x149 := children c239 8 (a239xS 0x1c460215545cb)
-def a239x150 := children c239 8 (a239xS 0x1c5118091c5cb)
-def a239x151 := children c239 8 (a239xS 0x7144600091ce0b)
-def a239x152 := children c239 8 (a239xS 0x7102011c98b)
-def a239x153 := children c239 8 (a239xS 0x1d808015245cb)
-def a239x154 := children c239 8 (a239xS 0x1c614461739cd)
-def a239x155 := children c239 8 (a239xS 0x1c511809745cd)
-def a239x156 := children c239 8 (a239xS 0x1c460214a45cd)
-def a239x157 := children c239 8 (a239xS 0x714460308b360d)
-def a239x158 := children c239 8 (a239xS 0x714460308b8e0d)
-def a239x159 := children c239 8 (a239xS 0x1c511808bd5cd)
-def a239x160 := children c239 8 (a239xS 0x1c510308b85cd)
-def a239x161 := children c239 8 (a239xS 0x1c560308b89cd)
-def a239x162 := children c239 8 (a239xS 0x14460308b6dcd)
-def a239x163 := children c239 8 (a239xS 0x714308b7d8d)
-def a239x164 := children c239 8 (a239xS 0x510308bd18d)
-def a239x165 := children c239 8 (a239xS 0x1180c22c59dcd)
-def a239x166 := children c239 8 (a239xS 0x1c51180c281cd)
-def a239x167 := children c239 8 (a239xS 0x1c611804e3dcd)
-def a239x168 := children c239 8 (a239xS 0x1c511808e2dcd)
-def a239x169 := children c239 8 (a239xS 0x1c460308f2dcd)
-def a239x170 := children c239 8 (a239xS 0x1c460108f45cd)
-def a239x171 := children c239 8 (a239xS 0x71180c508f2e0d)
-def a239x172 := children c239 8 (a239xS 0x1c5118091d5cd)
-def a239x173 := children c239 8 (a239xS 0x7144601091360d)
-def a239x174 := children c239 8 (a239xS 0x7144601091ce0d)
-def a239x175 := children c239 8 (a239xS 0x1c4602051ddcd)
-def a239x176 := children c239 8 (a239xS 0x144602051e1cd)
-def a239x177 := children c239 8 (a239xS 0x7102051c98d)
-def a239x178 := children c239 8 (a239xS 0x5102051d18d)
-def a239x179 := children c239 8 (a239xS 0x1d80c21522dcd)
-def a239x180 := children c239 8 (a239xS 0x1d808115245cd)
-def a239x181 := children c239 8 (a239xS 0x718460307b3e0a)
-def a239x182 := children c239 8 (a239xS 0x71180c217b2e0a)
-def a239x183 := children c239 8 (a239xS 0x714460308b3209)
-def a239x184 := children c239 8 (a239xS 0x714460200bd609)
-def a239x185 := children c239 8 (a239xS 0x71440c200b8609)
-def a239x186 := children c239 8 (a239xS 0x71580c200b8a09)
-def a239x187 := children c239 8 (a239xS 0x51180c200b6e09)
-def a239x188 := children c239 8 (a239xS 0x14460200be9c9)
-def a239x189 := children c239 8 (a239xS 0x1c50c200b7dc9)
-def a239x190 := children c239 8 (a239xS 0x718460304fee0a)
-def a239x191 := children c239 8 (a239xS 0x1c460300f2dc9)
-def a239x192 := children c239 8 (a239xS 0x71180c014f2e09)
-def a239x193 := children c239 8 (a239xS 0x7144602051c609)
-def a239x194 := children c239 8 (a239xS 0x14460201165c9)
-def a239x195 := children c239 7 (a239xS 0x1c46022ccadc3)
-def a239x196 := children c239 7 (a239xS 0x71422cc7d83)
-def a239x197 := children c239 7 (a239xS 0x714200bb183)
-def a239x198 := children c239 7 (a239xS 0x714200bb183)
-def a239x199 := children c239 7 (a239xS 0x1446002dbbdc3)
-def a239x200 := children c239 7 (a239xS 0x50802db7d83)
-def a239x201 := children c239 7 (a239xS 0x714200bb183)
-def a239x202 := children c239 7 (a239xS 0x71422df9587)
-def a239x203 := children c239 7 (a239xS 0x714200b9987)
-def a239x204 := children c239 7 (a239xS 0x1c50802e07dc3)
-def a239x205 := children c239 7 (a239xS 0x1c46003cb75c3)
-def a239x206 := children c239 7 (a239xS 0x1c46003cb79c3)
-def a239x207 := children c239 7 (a239xS 0x71183cb3183)
-def a239x208 := children c239 7 (a239xS 0x71003cb8583)
-def a239x209 := children c239 7 (a239xS 0x76003cb8983)
-def a239x210 := children c239 7 (a239xS 0x46003cb6d83)
-def a239x211 := children c239 7 (a239xS 0x1c03cb7d43)
-def a239x212 := children c239 7 (a239xS 0x1c46003cb81c3)
-def a239x213 := children c239 7 (a239xS 0x1c46003cb8dc3)
-def a239x214 := children c239 7 (a239xS 0x1c46023cb31c3)
-def a239x215 := children c239 7 (a239xS 0x1d80023cb89c3)
-def a239x216 := children c239 7 (a239xS 0x1c46003cb91c3)
-def a239x217 := children c239 7 (a239xS 0x1c46053cb31c3)
-def a239x218 := children c239 7 (a239xS 0x1d80053cb89c3)
-def a239x219 := children c239 7 (a239xS 0x711838f2d8d)
-def a239x220 := children c239 7 (a239xS 0x1c46033cb8dcd)
-def a239x221 := children c239 7 (a239xS 0x1c5601091d9cd)
-def a239x222 := children c239 7 (a239xS 0x1c4603ecf2dca)
-def a239x223 := children c239 7 (a239xS 0x1c46033fb2dca)
-def a239x224 := children c239 7 (a239xS 0x1c46033cb31c9)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x224h : A c239 7 a239x224 := start c239 (jx 8 (jx 9 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x223h : A c239 7 a239x223 := start c239 (jx 9 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x222h : A c239 7 a239x222 := start c239 (jx 9 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x221h : A c239 7 a239x221 := start c239 (jx 19 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x220h : A c239 7 a239x220 := start c239 (jx 7 (jx 8 (jx 2 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x219h : A c239 7 a239x219 := start c239 (jx 6 (jx 7 (jx 3 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x218h : A c239 7 a239x218 := start c239 (jx 13 (jx 11 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x217h : A c239 7 a239x217 := start c239 (jx 17 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x216h : A c239 7 a239x216 := start c239 (jx 11 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x215h : A c239 7 a239x215 := start c239 (jx 21 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x214h : A c239 7 a239x214 := start c239 (jx 11 (jx 10 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x213h : A c239 7 a239x213 := start c239 (jx 9 (jx 11 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x212h : A c239 7 a239x212 := start c239 (jx 11 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x211h : A c239 7 a239x211 := start c239 (jx 3 (jx 3 (jx 4 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x210h : A c239 7 a239x210 := start c239 (jx 6 (jx 5 (jx 3 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x209h : A c239 7 a239x209 := start c239 (jx 4 (jx 5 (jx 6 (jx 10 (jx 1 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x208h : A c239 7 a239x208 := start c239 (jx 6 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x207h : A c239 7 a239x207 := start c239 (jx 8 (jx 4 (jx 5 (jx 4 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x206h : A c239 7 a239x206 := start c239 (jx 12 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x205h : A c239 7 a239x205 := start c239 (jx 5 (jx 6 (jx 12 (jx 3 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x204h : A c239 7 a239x204 := start c239 (jx 11 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x203h : A c239 7 a239x203 := start c239 (jx 14 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x202h : A c239 7 a239x202 := start c239 (jx 8 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x201h : A c239 7 a239x201 := start c239 (jx 8 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x200h : A c239 7 a239x200 := start c239 (jx 10 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x199h : A c239 7 a239x199 := start c239 (jx 15 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x198h : A c239 7 a239x198 := start c239 (jx 7 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x197h : A c239 7 a239x197 := start c239 (jx 8 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x196h : A c239 7 a239x196 := start c239 (jx 10 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x195h : A c239 7 a239x195 := start c239 (jx 15 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x194h : A c239 8 a239x194 := start c239 (jx 16 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x193h : A c239 8 a239x193 := start c239 (jx 17 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x192h : A c239 8 a239x192 := start c239 (jx 9 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x191h : A c239 8 a239x191 := start c239 (jx 2 (jb 1 (jc a239x224h) (jx 3 (jx 1 (jx 1 (jx 2 (jx 3 (jx 3 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x190h : A c239 8 a239x190 := start c239 (jx 5 (jb 1 (jc a239x223h) (jx 2 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x189h : A c239 8 a239x189 := start c239 (jx 5 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x188h : A c239 8 a239x188 := start c239 (jx 8 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x187h : A c239 8 a239x187 := start c239 (jx 9 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x186h : A c239 8 a239x186 := start c239 (jx 7 (jx 11 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x185h : A c239 8 a239x185 := start c239 (jx 8 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x184h : A c239 8 a239x184 := start c239 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x183h : A c239 8 a239x183 := start c239 (jx 7 (jx 8 (jx 6 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x182h : A c239 8 a239x182 := start c239 (jx 7 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x181h : A c239 8 a239x181 := start c239 (jx 3 (jb 1 (jc a239x222h) (jx 2 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x180h : A c239 8 a239x180 := start c239 (jx 10 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x179h : A c239 8 a239x179 := start c239 (jx 10 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x178h : A c239 8 a239x178 := start c239 (jx 6 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x177h : A c239 8 a239x177 := start c239 (jx 6 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x176h : A c239 8 a239x176 := start c239 (jx 8 (jx 7 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x175h : A c239 8 a239x175 := start c239 (jx 12 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x174h : A c239 8 a239x174 := start c239 (jx 10 (jx 6 (jx 4 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x173h : A c239 8 a239x173 := start c239 (jx 4 (jb 1 (jc a239x221h) (jx 11 (jx 9 (jx 1 (by decide +kernel))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x172h : A c239 8 a239x172 := start c239 (jx 9 (jx 5 (jx 6 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x171h : A c239 8 a239x171 := start c239 (jx 10 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x170h : A c239 8 a239x170 := start c239 (jx 9 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x169h : A c239 8 a239x169 := start c239 (jx 2 (jx 1 (jb 1 (jc a239x220h) (jx 1 (jx 1 (jx 1 (jx 1 (jx 3 (jx 2 (jx 4 (by decide +kernel)))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x168h : A c239 8 a239x168 := start c239 (jx 2 (jx 3 (jx 1 (jx 2 (jx 3 (jx 4 (jx 4 (jx 3 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x167h : A c239 8 a239x167 := start c239 (jx 4 (jb 1 (jc a239x219h) (jx 4 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x166h : A c239 8 a239x166 := start c239 (jx 10 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x165h : A c239 8 a239x165 := start c239 (jx 10 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x164h : A c239 8 a239x164 := start c239 (jx 4 (jx 5 (jx 2 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x163h : A c239 8 a239x163 := start c239 (jx 4 (jx 6 (jx 2 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x162h : A c239 8 a239x162 := start c239 (jx 8 (jx 6 (jx 1 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x161h : A c239 8 a239x161 := start c239 (jx 8 (jx 8 (jx 4 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x160h : A c239 8 a239x160 := start c239 (jx 9 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x159h : A c239 8 a239x159 := start c239 (jx 5 (jx 4 (jx 8 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x158h : A c239 8 a239x158 := start c239 (jx 6 (jx 4 (jx 6 (jx 4 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x157h : A c239 8 a239x157 := start c239 (jx 8 (jx 10 (jx 7 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x156h : A c239 8 a239x156 := start c239 (jx 8 (jx 9 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x155h : A c239 8 a239x155 := start c239 (jx 10 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x154h : A c239 8 a239x154 := start c239 (jx 12 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x153h : A c239 8 a239x153 := start c239 (jx 11 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x152h : A c239 8 a239x152 := start c239 (jx 5 (jx 5 (jx 5 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x151h : A c239 8 a239x151 := start c239 (jx 12 (jx 10 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x150h : A c239 8 a239x150 := start c239 (jx 11 (jx 8 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x149h : A c239 8 a239x149 := start c239 (jx 12 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x148h : A c239 8 a239x148 := start c239 (jx 14 (jx 1 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x147h : A c239 8 a239x147 := start c239 (jx 10 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x146h : A c239 8 a239x146 := start c239 (jx 15 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x145h : A c239 8 a239x145 := start c239 (jx 3 (jx 11 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x144h : A c239 8 a239x144 := start c239 (jx 8 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x143h : A c239 8 a239x143 := start c239 (jx 4 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x142h : A c239 8 a239x142 := start c239 (jx 2 (jx 1 (jb 1 (jc a239x216h) (jx 1 (jb 1 (jc a239x217h) (jx 3 (jb 1 (jc a239x218h) (jx 2 (jx 4 (jx 3 (jx 5 (by decide +kernel))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x141h : A c239 8 a239x141 := start c239 (jx 2 (jx 1 (jb 1 (jc a239x213h) (jx 1 (jb 1 (jc a239x214h) (jx 2 (jx 1 (jb 1 (jc a239x215h) (jx 5 (jx 2 (jx 3 (jx 5 (by decide +kernel)))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x140h : A c239 8 a239x140 := start c239 (jx 6 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x139h : A c239 8 a239x139 := start c239 (jx 4 (jx 2 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x138h : A c239 8 a239x138 := start c239 (jx 3 (jx 6 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x137h : A c239 8 a239x137 := start c239 (jb 1 (jc a239x205h) (jb 1 (jc a239x206h) (jb 1 (jc a239x207h) (jx 1 (jx 1 (jb 1 (jc a239x208h) (jb 1 (jc a239x209h) (jb 1 (jc a239x210h) (jx 1 (jx 1 (jx 2 (jb 1 (jc a239x211h) (jx 1 (jx 1 (jb 1 (jc a239x212h) (jx 1 (jx 3 (by decide +kernel))))))))))))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x136h : A c239 8 a239x136 := start c239 (jx 6 (jx 5 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x135h : A c239 8 a239x135 := start c239 (jx 2 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x134h : A c239 8 a239x134 := start c239 (jx 10 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x133h : A c239 8 a239x133 := start c239 (jx 3 (jx 12 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x132h : A c239 8 a239x132 := start c239 (jx 8 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x131h : A c239 8 a239x131 := start c239 (jx 6 (jx 4 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x130h : A c239 8 a239x130 := start c239 (jx 6 (jx 5 (jb 1 (jc a239x204h) (jx 3 (by decide +kernel)))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x129h : A c239 8 a239x129 := start c239 (jx 10 (jx 3 (jx 3 (by decide +kernel))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x128h : A c239 8 a239x128 := start c239 (jx 12 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x127h : A c239 8 a239x127 := start c239 (jb 1 (jc a239x201h) (jx 1 (jb 1 (jc a239x202h) (jx 3 (jx 2 (jx 2 (jb 1 (jc a239x203h) (jx 3 (by decide +kernel)))))))))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x126h : A c239 8 a239x126 := start c239 (jx 9 (jx 3 (by decide +kernel)))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x125h : A c239 8 a239x125 := start c239 (jx 10 (by decide +kernel))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x124h : A c239 8 a239x124 := start c239 (jx 1 (jb 1 (jc a239x199h) (jx 3 (jx 3 (jx 3 (jb 1 (jc a239x200h) (jx 5 (jx 4 (by decide +kernel)))))))))
+def c191 := cfg 16357848015 8 0xfffffffffffffffffffffffff 53491957672917936100529791839324664034994334171707485081554782240 60178452282396142630745095001327621910956525310160834675224221728 [(16357848000,8),(16106189775,8),(16357847040,7),(16106189760,7),(16106188815,7),(251720640,7),(62415,7),(15032443776,6),(14176800768,6),(13958697792,6),(13958696973,6),(234939264,6),(58254,6),(16357847055,7),(251720655,7),(15267324800,6),(15032443790,6),(14176801600,6),(14176800781,6),(13958697805,6),(11995755200,6),(11811205835,6),(7633662400,6),(7516221895,6),(234939278,6),(11995754496,5),(11811205131,5),(7516221888,5),(218157888,5),(218157069,5),(62400,5),(54093,5),(13958696960,4),(13086277632,4),(12884951808,4),(12884951052,4)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x123h : A c239 8 a239x123 := start c239 (jx 9 (jx 6 (jx 8 (by decide +kernel))))
+theorem v191 : valid c191 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x122h : A c239 8 a239x122 := start c239 (jx 3 (jx 6 (jx 2 (by decide +kernel))))
+theorem h191 : SubLB 16357848015 8 := bound v191 (lc h136 (lc h135 (lc h56 (lc h55 (lc h54 (lc h48 (lc h44 (lc h22 (lc h21 (lc h20 (lc h36 (lc h35 (lc h34 (lc h147 (lc h146 (lc h75 (lc h74 (lc h73 (lc h72 (lc h71 (lc h70 (lc h69 (lc h68 (lc h67 (lc h66 (lc h33 (lc h32 (lc h31 (lc h30 (lc h29 (lc h17 (lc h28 (lc h6 (lc h5 (lc h4 (lc h3 sbn))))))))))))))))))))))))))))))))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x121h : A c239 8 a239x121 := start c239 (jx 1 (jx 3 (jb 1 (jc a239x198h) (jx 4 (jx 4 (jx 3 (jx 6 (jx 5 (jx 4 (jx 4 (by decide +kernel)))))))))))
+theorem h195 : SubLB 50164067246 8 := FrontMap.move 0x8607e30006da65d0000000000003ce3510002481cb0000c2045 h191
+def c140 := cfg 32715696000 7 0x7fffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x120h : A c239 8 a239x120 := start c239 (jx 3 (jx 3 (jb 1 (jc a239x197h) (jx 3 (jx 3 (jx 4 (by decide +kernel)))))))
+theorem v140 : valid c140 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x119h : A c239 8 a239x119 := start c239 (jx 9 (jx 3 (jx 12 (by decide +kernel))))
+theorem h140 : SubLB 32715696000 7 := bound v140 sbn
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x118h : A c239 8 a239x118 := start c239 (jx 3 (jx 6 (jx 2 (by decide +kernel))))
+theorem h134 : SubLB 503441310 7 := FrontMap.move 0x40c204001c6da6400000000000103ce34000a2481c0000000000 h140
+def c189 := cfg 520222687 8 0x7ffffffffffffffffffffffff 32 32 [(503441310,8)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x117h : A c239 8 a239x117 := start c239 (jx 9 (jx 9 (by decide +kernel)))
+theorem v189 : valid c189 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x116h : A c239 8 a239x116 := start c239 (jx 11 (jx 1 (by decide +kernel)))
+theorem h189 : SubLB 520222687 8 := bound v189 (lc h134 sbn)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x115h : A c239 8 a239x115 := start c239 (jx 4 (jb 1 (jc a239x195h) (jx 3 (jx 3 (jx 2 (jx 3 (jx 3 (jb 1 (jc a239x196h) (jx 6 (jx 4 (jx 3 (by decide +kernel))))))))))))
+theorem h190 : SubLB 1040445374 8 := FrontMap.move 0x1c6da65d0000000000103ce35100a2481cb0040c2045 h189
+def c137 := cfg 25082033600 7 0x7fffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x114h : A c239 8 a239x114 := start c239 (jx 11 (jx 1 (by decide +kernel)))
+theorem v137 : valid c137 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x113h : A c239 8 a239x113 := start c239 (jx 4 (jx 12 (jx 4 (by decide +kernel))))
+theorem h137 : SubLB 25082033600 7 := bound v137 sbn
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x112h : A c239 8 a239x112 := start c239 (jx 10 (jx 9 (by decide +kernel)))
+theorem h143 : SubLB 58888252800 7 := FrontMap.move 0x220207e301c01a65d00000000001000e35100a0081cb000000000 h137
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x111h : A c239 8 a239x111 := start c239 (jx 5 (jx 4 (by decide +kernel)))
+theorem h142 : SubLB 50164067200 7 := FrontMap.move 0x1d2d18c001a20e80001b24f8400191cd7c0 h163
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x110h : A c239 8 a239x110 := start c239 (jx 12 (by decide +kernel))
+theorem h62 : SubLB 50164064256 6 := FrontMap.move 0x8607e30000000000000000000003ce3510000000000006da65d h54
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x109h : A c239 8 a239x109 := start c239 (jx 11 (jx 17 (by decide +kernel)))
+theorem h52 : SubLB 906194304 6 := FrontMap.move 0x44d40e0002c728800075971a000 h47
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x108h : A c239 8 a239x108 := start c239 (jx 4 (jx 5 (jx 7 (by decide +kernel))))
+theorem h51 : SubLB 771943296 6 := FrontMap.move 0x44d3ce0002c72480007596da000 h47
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x107h : A c239 8 a239x107 := start c239 (jx 11 (jx 8 (by decide +kernel)))
+theorem h46 : SubLB 191406 6 := FrontMap.move 0x44d3ce0002c72480001410c2000 h47
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x106h : A c239 8 a239x106 := start c239 (jx 4 (jx 4 (by decide +kernel)))
+theorem h39 : SubLB 369190272 5 := FrontMap.move 0xd40e00000728800001971a000 h37
+def c207 := cfg 66572251070 7 0x7ffffffffffffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x105h : A c239 8 a239x105 := start c239 (jx 24 (jx 4 (by decide +kernel)))
+theorem v207 : valid c207 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x104h : A c239 8 a239x104 := start c239 (jx 15 (jx 3 (by decide +kernel)))
+theorem h207 : SubLB 66572251070 7 := bound v207 sbn
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x103h : A c239 8 a239x103 := start c239 (jx 14 (by decide +kernel))
+def s233 : Chart := ⟨67612438462,0xfffffffffffffffffffffffffffffffffffffff,0x820820820820820820820820820820820820820820820820820820,0x8a49249249249249248e38e38e38e38e38e28a28a28a28a1861861,[(67612438400,9),(67612434494,9),(65431392060,9),(50164067246,9),(1040445374,9),(67612434432,8),(65431388220,8),(64424759100,8),(58888252800,8),(50164067200,8),(49392315310,8),(32715696000,8),(503441310,8),(65431388160,7),(64424759040,7),(64424755260,7),(50164064256,7),(49392315264,7),(49392312366,7),(1006878780,7),(906194304,7),(771943296,7),(249660,7),(191406,7),(47983017984,6),(47244823296,6),(47244820524,6),(30534647808,6),(30064887552,6),(15032443776,6),(469876764,6),(369190272,6),(234939264,6),(116508,6),(58254,6),(66572251070,8)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x102h : A c239 9 a239x102 := start c239 (jx 8 (jx 3 (by decide +kernel)))
+def s233W : List W := [word 62 67108863 0x3801c00e007003801c00e007003801c00e007 0x1040041040041000041000041001040040041000040000001 0,word 3968 0x3ffffffffffffc000000 0x4002001000800400200100080040020010008 0x1000041001000000041001040040000000001040000040 0,word 253952 0xffffffc0000000000000000000 0x3801c00e007003801c00e007003801c00e0070 0 0,word 1040187392 0x7fffffffff00000000000000000000000000 0xc006003001800c006003001800c00600300180 0x41040000041001040041000001040041000001000040000000000 0,word 66571993088 0xfff800000000000000000000000000000000000 0xf007803c01e00f007803c01e00f007803c01e00 0x1041041000000000041041040000000001000000000001000000 0,word 2181046402 549688705024 0x1488a445222911488a445222911488a44522291 0x40001001041041001000040000041040000000041000001000 0,word 4362092804 0x7ffc0000000000000000000 0x2851428a1450a2851428a1450a2851428a1450a 0 0,word 8724185608 0xfff8000001fff0000000000000fff8000001fff 0x10008004002001000800400200100080040020 0x40000000000000001000000000000000001000000000000 0,word 17448371216 0x3ffe0000000000001fff0000000000000 0x422211108884442221110888444222111088844 0x1001000040001041040040001041000000001040000000040000 0,word 34896742432 0x7ffc000000fff8003ffe0000000003ffe000 0x800400200100080040020010008004002001000 0x1041041041040000000000000000000001040000000000000000 0]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x101h : A c239 9 a239x101 := start c239 (jx 7 (jx 3 (by decide +kernel)))
+def s233S := state s233W [0x861861861861860820820820820820820821860820820820820820,0x861821820860821861860860821861820820821860820820860820,0x860860821821861861821820860820861860820820861820821820,0x861861861820820820861861860820820821820820820821820820,0x8a1860820861821860861820821860861820821820860820820820,0x860821860861860861820861820861821860860861820860820821,0x860820820820820820820820820820820820820820820820820820,0x8628a28a2861860820861861860820820822860820820821820820,0x8a28a18618a2861860861820821860861821861820860820820820,0x8618618628618a1821820820861821860861860820821860820860,0x8618628a18a28a08618208618208618218618a0861820860820821,0x8628628618608218618a18a1861861820821821860820821860820,0x8a28618208a18228a18a18608228a1861820822860860820860820,0x861821821860862862860860862862860860821860821860860860,0x8618228608a18618a28608a18218a28218608618a1820860860821,0x8618618a1820820820861862860820820821820821820821820820,0x8a1860860861821860861821821860861820821821860820820820,0x860820860820820820820821820820820820820821820820820820,0x860820861820861821820821861821860860820821821860820860,0x8608218a0861860861820862820861821860860862820860820821,0x860820821820861821820820861821860860820820821860820860,0x8618a18628218618618628618a0820861861820820861821821820,0x8a18a08218628628a18628208618608a28608218208a1820821820,0x8608608228218a28628218208a18218a18a0820820862860821860,0x8608618618628a18a28218618608618628a0860861861860821821]
+def s233g1L := childList s233 9 (s233S 0x2071851030810260)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x100h : A c239 9 a239x100 := start c239 (jx 8 (jx 1 (by decide +kernel)))
+theorem s233g1 : Safe s233 10 (s233S 0x2071851030810260) := childSafe (show SafeList s233 9 s233g1L from (show SafeList s233 9 (s233g1L.drop 0) from (group [Z,Z,Z,Z] (group [Z,Z,Z,Z,Z] (group [Z] (done))))))
+def s233g2L := childList s233 9 (s233S 0x2471851030810261)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x99h : A c239 9 a239x99 := start c239 (jx 1 (jb 1 (jc a239x193h) (jx 4 (jx 3 (jx 5 (jb 1 (jc a239x194h) (jx 3 (jx 6 (jx 1 (by decide +kernel))))))))))
+theorem s233g2 : Safe s233 10 (s233S 0x2471851030810261) := childSafe (show SafeList s233 9 s233g2L from (show SafeList s233 9 (s233g2L.drop 0) from (group [vL129,Z,Z,Z,vL130,Z,Z] (group [Z,vL64,vL65,vL67,Z,Z,Z,Z,Z,Z,Z] (done)))))
+def s233g3L := childList s233 9 (s233S 0x2481c61030810262)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x98h : A c239 9 a239x98 := start c239 (jx 7 (jx 2 (by decide +kernel)))
+theorem s233g3 : Safe s233 10 (s233S 0x2481c61030810262) := childSafe (show SafeList s233 9 s233g3L from (show SafeList s233 9 (s233g3L.drop 0) from (group [vL140,Z,vL85,vL141,Z,Z] (group [Z,vL87,vL88,Z,Z] (group [Z,Z,Z,Z,Z,Z,Z] (done))))))
+def s233g4L := childList s233 9 (s233S 0x2481c61430810263)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x97h : A c239 9 a239x97 := start c239 (jx 9 (jx 4 (by decide +kernel)))
+theorem s233g4 : Safe s233 10 (s233S 0x2481c61430810263) := childSafe (show SafeList s233 9 s233g4L from (show SafeList s233 9 (s233g4L.drop 0) from (group [vL142,Z,Z,Z,Z,Z,vL143,Z,Z,Z] (group [Z,Z,Z,vL144,Z,Z,Z] (done)))))
+def s233g5L := childList s233 9 (s233S 0x2481c61440810264)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x96h : A c239 9 a239x96 := start c239 (jx 2 (jb 1 (jc a239x192h) (jx 5 (by decide +kernel))))
+theorem s233g5 : Safe s233 10 (s233S 0x2481c61440810264) := childSafe (show SafeList s233 9 s233g5L from (show SafeList s233 9 (s233g5L.drop 0) from (group [Z,Z,Z,Z,Z,Z,Z,Z,vL145] (group [Z,vL99,Z,Z,Z,Z,Z,Z,Z,Z] (done)))))
+def s233g6L := childList s233 9 (s233S 0x2481c61440c20665)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x95h : A c239 9 a239x95 := start c239 (jx 3 (jx 2 (jx 4 (by decide +kernel))))
+theorem s233g6 : Safe s233 10 (s233S 0x2481c61440c20665) := childSafe (show SafeList s233 9 s233g6L from (show SafeList s233 9 (s233g6L.drop 0) from (group [vL105,Z,Z,vL148,Z,Z,Z,vL108,Z,vL149,Z] (group [Z,Z,vL150,Z,Z,Z,Z,Z,Z,Z] (done)))))
+def s233g7L := childList s233 9 (s233S 0x920718510308102a6)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x94h : A c239 9 a239x94 := start c239 (jb 1 (jc a239x190h) (jx 3 (jx 1 (jb 1 (jc a239x191h) (jx 5 (by decide +kernel))))))
+theorem s233g7 : Safe s233 10 (s233S 0x920718510308102a6) := childSafe (show SafeList s233 9 s233g7L from (show SafeList s233 9 (s233g7L.drop 0) from (group [vL110,vL151,Z,vL152,Z,Z,Z,vL153,Z,Z] (group [vL154,Z,vL155,Z,vL156,vL116,vL157] (group [Z,vL158,Z,Z,vL119,vL159,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z] (done))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x93h : A c239 9 a239x93 := start c239 (jx 4 (jx 4 (jx 2 (by decide +kernel))))
+def s233g0L : List St := [s233S 0x81c61430810227,s233S 0x81c61440810228,s233S 0x81c61440c10220,s233S 0x81c61440c20229,s233S 0x81c61440c2062a,s233S 0x2071851030810260,s233S 0x91c6143081022b,s233S 0x91c6144081022c,s233S 0x91c61440c10221,s233S 0x91c61440c2022d,s233S 0x91c61440c2062e,s233S 0x2471851030810261,s233S 0x9206143081022f,s233S 0x92061440810230,s233S 0x92061440c10231,s233S 0x92061440c20232,s233S 0x92061440c20633,s233S 0x2481851030810271,s233S 0x92071430810223,s233S 0x92071440810224,s233S 0x92071440c10226,s233S 0x92071440c20234,s233S 0x92071440c20625,s233S 0x2481c51030810266,s233S 0x92071830810235,s233S 0x92071840810236,s233S 0x92071840c10222,s233S 0x92071840c20237,s233S 0x92071840c20638,s233S 0x2481c61030810262,s233S 0x2481c61430810263,s233S 0x2481c61440810264,s233S 0x2481c61440c10266,s233S 0x2481c61440c20274,s233S 0x2481c61440c20665,s233S 0x920718510308102a6]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x92h : A c239 9 a239x92 := start c239 (jx 6 (jx 6 (by decide +kernel)))
+theorem s233g0 : SafeList s233 10 s233g0L := (show SafeList s233 10 (s233g0L.drop 0) from (group [vL121] (group [vL122,vL123,vL124,vL125] (one s233g1 (group [vL59] (group [vL126,vL61,vL127] (group [vL128] (one s233g2 (group [vL131,vL132,Z,vL133,vL134] (group [vL135,vL74,vL75,Z,vL76,vL77,vL78] (group [vL136] (group [vL137] (group [vL81,vL138] (group [vL139] (one s233g3 (one s233g4 (one s233g5 (group [vL100] (group [Br [Z,Z,Z,Z,Z,vL103,Z,Z,vL146,Z,Z,vL147,Z,Z,Z,Z]] (one s233g6 (one s233g7 (done))))))))))))))))))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x91h : A c239 9 a239x91 := start c239 (jx 1 (jb 1 (jc a239x183h) (jx 2 (jx 2 (jx 1 (jb 1 (jc a239x184h) (jb 1 (jc a239x185h) (jb 1 (jc a239x186h) (jx 2 (jb 1 (jc a239x187h) (jx 2 (jb 1 (jc a239x188h) (jb 1 (jc a239x189h) (jx 2 (jx 4 (jx 2 (by decide +kernel)))))))))))))))))
+theorem h233 : SubLB 67612438462 10 := rootsBound s233g0 (lc h202 (lc h201 (lc h198 (lc h195 (lc h190 (lc h104 (lc h145 (lc h144 (lc h143 (lc h142 (lc h141 (lc h140 (lc h134 (lc h65 (lc h64 (lc h63 (lc h62 (lc h61 (lc h60 (lc h53 (lc h52 (lc h51 (lc h47 (lc h46 (lc h27 (lc h26 (lc h25 (lc h24 (lc h23 (lc h22 (lc h38 (lc h39 (lc h35 (lc h37 (lc h34 (lc h207 sbn))))))))))))))))))))))))))))))))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x90h : A c239 9 a239x90 := start c239 (jx 10 (jx 5 (jx 5 (by decide +kernel))))
+theorem h232 : SubLB 33806219231 10 := FrontMap.move 0x7a28607c061c6da6400000000003103ce34018a2481c00040c2040 h233
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x89h : A c239 9 a239x89 := start c239 (jx 5 (jx 6 (by decide +kernel)))
+theorem h197 : SubLB 51254590400 8 := FrontMap.move 0x8df86001e00000000000000000044d3ce00c2c72480067596da018 h199
+def c228 := cfg 68702961600 9 0x7fffffffffffffffffffffffffffffffffff 2080 2080 [(67612438400,9),(51254590400,9)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x88h : A c239 9 a239x88 := start c239 (jx 2 (jx 3 (jb 1 (jc a239x181h) (jx 2 (jb 1 (jc a239x182h) (jx 3 (by decide +kernel)))))))
+theorem v228 : valid c228 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x87h : A c239 9 a239x87 := start c239 (jx 6 (jx 4 (by decide +kernel)))
+theorem h228 : SubLB 68702961600 9 := bound v228 (lc h202 (lc h197 sbn))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x86h : A c239 9 a239x86 := start c239 (jx 6 (jx 6 (by decide +kernel)))
+theorem h200 : SubLB 66521911357 8 := FrontMap.move 0x8e286001e0000000000000000004503ce00c75c6da0181440c2000 h199
+def c227 := cfg 68702957631 9 0x7fffffffffffffffffffffffffffffffffff 2080 2080 [(67612434494,9),(66521911357,9)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x85h : A c239 9 a239x85 := start c239 (jx 11 (by decide +kernel))
+theorem v227 : valid c227 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x84h : A c239 9 a239x84 := start c239 (jx 3 (jx 5 (jx 5 (by decide +kernel))))
+theorem h227 : SubLB 68702957631 9 := bound v227 (lc h201 (lc h200 sbn))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x83h : A c239 9 a239x83 := start c239 (jx 2 (by decide +kernel))
+theorem h192 : SubLB 31625172829 8 := FrontMap.move 0x7a286000061c6da0000000000003103ce00018a2480000040c2000 h198
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x82h : A c239 9 a239x82 := start c239 (jx 8 (jx 3 (by decide +kernel)))
+theorem h139 : SubLB 31625170973 7 := FrontMap.move 0x60c78000268e8000036cf840004710880 h163
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x81h : A c239 9 a239x81 := start c239 (jx 1 (jx 4 (jx 6 (jx 4 (by decide +kernel)))))
+theorem h59 : SubLB 31625170944 6 := FrontMap.move 0x2286001e0000000000000000000103ce00c01c6da018000000000 h58
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x80h : A c239 9 a239x80 := start c239 (jx 6 (jx 2 (jx 2 (jb 1 (jc a239x179h) (jx 1 (jb 1 (jc a239x180h) (jx 4 (by decide +kernel))))))))
+theorem h50 : SubLB 486658077 6 := FrontMap.move 0x3103ce00061c6da0000040c2000 h47
+def c206 := cfg 66521915200 7 0xffffffffffffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x79h : A c239 9 a239x79 := start c239 (jx 4 (jx 3 (jx 2 (by decide +kernel))))
+theorem v206 : valid c206 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x78h : A c239 9 a239x78 := start c239 (jx 4 (jx 4 (jx 2 (by decide +kernel))))
+theorem h206 : SubLB 66521915200 7 := bound v206 sbn
+def c205 := cfg 62159822457 7 0xfffffffffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x77h : A c239 9 a239x77 := start c239 (jx 4 (jx 4 (jx 2 (by decide +kernel))))
+theorem v205 : valid c205 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x76h : A c239 9 a239x76 := start c239 (jb 1 (jc a239x172h) (jb 1 (jc a239x173h) (jb 1 (jc a239x174h) (jx 1 (jx 1 (jb 1 (jc a239x175h) (jx 1 (jb 1 (jc a239x176h) (jx 1 (jb 1 (jc a239x177h) (jx 1 (jb 1 (jc a239x178h) (jx 1 (jx 1 (jx 1 (jx 1 (jx 3 (by decide +kernel))))))))))))))))))
+theorem h205 : SubLB 62159822457 7 := bound v205 sbn
+def c204 := cfg 1023663997 7 0xfffffffffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x75h : A c239 9 a239x75 := start c239 (jx 3 (jb 1 (jc a239x171h) (jx 3 (by decide +kernel))))
+theorem v204 : valid c204 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x74h : A c239 9 a239x74 := start c239 (jx 4 (jb 1 (jc a239x169h) (jb 1 (jc a239x170h) (jx 4 (by decide +kernel)))))
+theorem h204 : SubLB 1023663997 7 := bound v204 sbn
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem a239x73h : A c239 9 a239x73 := start c239 (jx 3 (jx 4 (jx 1 (jx 3 (by decide +kernel)))))
+def s231 : Chart := ⟨66521915261,0x3fffffffffffffffffffffffffffffffffffff,0x820820820820820820820820820820820820820820820820820820,0x8a28a28a18618e38e38e38e38e38a28a28a28a28a2861861820820,[(66521911357,9),(65498505085,9),(65431392060,9),(31625172829,9),(65431388220,8),(64424759100,8),(31625170973,8),(31138633565,8),(65431388160,7),(64424759040,7),(64424755260,7),(31625170944,7),(31138633536,7),(31138631709,7),(1006878780,7),(486658077,7),(249660,7),(120669,7),(47983017984,6),(47244823296,6),(47244820524,6),(30534647808,6),(30064887552,6),(14176800768,6),(13958697792,6),(13958696973,6),(469876764,6),(116508,6),(66521915200,8),(62159822457,8),(1023663997,8),(66521911296,7),(65498505024,7),(65498501181,7),(65431392000,7),(62159818809,7)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x72h : A c239 9 a239x72 := start c239 (jx 5 (jb 1 (jc a239x167h) (jx 1 (jx 1 (jx 1 (jb 1 (jc a239x168h) (jx 3 (jx 3 (jx 4 (by decide +kernel))))))))))
+def s231W : List W := [word 61 1073741823 0x300c0300c0300c0300c0300c0300c0300c03 0x1001040001000001041040041000000001040041000000000000 0,word 249856 0xfffffffc00000000000000000 0x1806018060180601806018060180601806018 0 0,word 65498251264 0x3ff00000000000000000000000000000000000 0x3c0f03c0f03c0f03c0f03c0f03c0f03c0f03c0 0x1000041000000000000041041000000000000000000000 0,word 4362092804 0x3ff00000000000000000000 0xa5294a5294a5294a5294a5294a5294a5294a5 0x40000000040000000000000000000000000000000000000000000 0,word 8724185608 0x3ff00000ffc000000000000003ff00000ffc00 0x802008020080200802008020080200802008 0 0,word 17448371216 0x3ff000000000000000ffc000000000000 0x11244912449124491244912449124491244912 0x41040001041000000000000000000000000000 0,word 249917 0xfffffffc0000000003fffffff 0x1b06c1b06c1b06c1b06c1b06c1b06c1b06c1b 0 0,word 4362326276 0xfffffffc00000000000000000 0xbd2f4bd2f4bd2f4bd2f4bd2f4bd2f4bd2f4bd 0 0,word 65565376772 0x3ff0000000000003ff00000000000000000000 0x3e5f97e5f97e5f97e5f97e5f97e5f97e5f97e5 0 0]
+def s231S := state s231W [0x8618a18608208a28a18628a28618618618a1862861861861820820]
+def s231g2L := childList s231 7 (s231S 5567091382656)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x71h : A c239 9 a239x71 := start c239 (jb 1 (jc a239x157h) (jb 1 (jc a239x158h) (jb 1 (jc a239x159h) (jb 1 (jc a239x160h) (jb 1 (jc a239x161h) (jx 1 (jx 1 (jx 1 (jb 1 (jc a239x162h) (jx 1 (jb 1 (jc a239x163h) (jx 1 (jb 1 (jc a239x164h) (jb 1 (jc a239x165h) (jb 1 (jc a239x166h) (jx 1 (jx 1 (jx 1 (jx 1 (jx 1 (by decide +kernel)))))))))))))))))))))
+theorem s231g2 : Safe s231 8 (s231S 5567091382656) := childSafe (show SafeList s231 7 s231g2L from (show SafeList s231 7 (s231g2L.drop 0) from (group [Z,Z,vL41,Z,vL42,Z,Z,vL43,Z] (group [Z,Z,vL44,vL45,Z,Z,Z,Z,Z,Z] (done)))))
+def s231g3L := childList s231 7 (s231S 5566814559616)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x70h : A c239 9 a239x70 := start c239 (jx 3 (jx 1 (jx 5 (jx 3 (jx 1 (jb 1 (jc a239x156h) (jx 5 (by decide +kernel))))))))
+theorem s231g3 : Safe s231 8 (s231S 5566814559616) := childSafe (show SafeList s231 7 s231g3L from (show SafeList s231 7 (s231g3L.drop 0) from (group [Z,Z,Z,Z,Z,Z,Z,Z,vL48] (group [Z,Z,Z] (group [Z,vL49,Z,Z,Z,Z,Z,Z] (group [Z,Z] (done)))))))
+def s231g4L := childList s231 7 (s231S 86977290560)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x69h : A c239 9 a239x69 := start c239 (jx 3 (jb 1 (jc a239x154h) (jx 4 (jb 1 (jc a239x155h) (jx 4 (jx 6 (by decide +kernel)))))))
+theorem s231g4 : Safe s231 8 (s231S 86977290560) := childSafe (show SafeList s231 7 s231g4L from (show SafeList s231 7 (s231g4L.drop 0) from (group [Z,vL53,Z,Z,vL54,vL55,Z,Z,Z] (group [Z,Z,Z,Z] (done)))))
+def s231g1L := childList s231 8 (s231S 5567091376544)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x68h : A c239 9 a239x68 := start c239 (jx 7 (jx 9 (by decide +kernel)))
+theorem s231g1 : Safe s231 9 (s231S 5567091376544) := childSafe (show SafeList s231 8 s231g1L from (show SafeList s231 8 (s231g1L.drop 0) from (one s231g2 (group [Z] (group [vL46] (group [vL47] (one s231g3 (group [vL50] (group [vL51] (group [vL52] (one s231g4 (group [Z,vL56,vL57] (group [Z,vL58,vL58,Z,Z] (group [Z,Z,vL52] (done)))))))))))))))
+def s231g0L : List St := [s231S 5567091376544]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x67h : A c239 9 a239x67 := start c239 (jx 4 (jx 2 (jx 3 (jx 1 (jx 2 (jb 1 (jc a239x153h) (jx 5 (by decide +kernel))))))))
+theorem s231g0 : SafeList s231 9 s231g0L := (show SafeList s231 9 (s231g0L.drop 0) from (one s231g1 (done)))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x66h : A c239 9 a239x66 := start c239 (jx 3 (jx 4 (jx 5 (by decide +kernel))))
+theorem h231 : SubLB 66521915261 9 := rootsBound s231g0 (lc h200 (lc h199 (lc h198 (lc h192 (lc h145 (lc h144 (lc h139 (lc h138 (lc h65 (lc h64 (lc h63 (lc h59 (lc h58 (lc h57 (lc h53 (lc h50 (lc h47 (lc h45 (lc h27 (lc h26 (lc h25 (lc h24 (lc h23 (lc h21 (lc h20 (lc h36 (lc h38 (lc h37 (lc h206 (lc h205 (lc h204 (lc h115 (lc h114 (lc h113 (lc h155 (lc h158 sbn))))))))))))))))))))))))))))))))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x65h : A c239 9 a239x65 := start c239 (jb 1 (jc a239x150h) (jx 2 (jx 1 (jb 1 (jc a239x151h) (jx 2 (jx 1 (jx 1 (jx 2 (jx 1 (jb 1 (jc a239x152h) (jx 2 (jx 3 (jx 4 (by decide +kernel))))))))))))))
+theorem h49 : SubLB 385971648 6 := FrontMap.move 0x30d40e00018728800061971a000 h47
+def c187 := cfg 1057226688 7 0xffffffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x64h : A c239 9 a239x64 := start c239 (jx 7 (jx 5 (by decide +kernel)))
+theorem v187 : valid c187 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x63h : A c239 9 a239x63 := start c239 (jx 7 (jx 3 (by decide +kernel)))
+theorem h187 : SubLB 1057226688 7 := bound v187 sbn
+def c186 := cfg 1057222719 7 0xffffffffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x62h : A c239 9 a239x62 := start c239 (jx 6 (jx 4 (jx 2 (jx 4 (jx 6 (by decide +kernel))))))
+theorem v186 : valid c186 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x61h : A c239 9 a239x61 := start c239 (jx 7 (jx 3 (by decide +kernel)))
+theorem h186 : SubLB 1057222719 7 := bound v186 sbn
+def c203 := cfg 922975735 7 0xffffffffffffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x60h : A c239 9 a239x60 := start c239 (jx 5 (jx 6 (jx 2 (by decide +kernel))))
+theorem v203 : valid c203 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x59h : A c239 9 a239x59 := start c239 (jx 9 (by decide +kernel))
+theorem h203 : SubLB 922975735 7 := bound v203 sbn
+def c185 := cfg 262143 7 0x1fffffffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x58h : A c239 9 a239x58 := start c239 (jx 7 (jx 1 (jx 5 (jb 1 (jc a239x149h) (jx 4 (by decide +kernel))))))
+theorem v185 : valid c185 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x57h : A c239 9 a239x57 := start c239 (jx 5 (jx 8 (by decide +kernel)))
+theorem h185 : SubLB 262143 7 := bound v185 sbn
+def c119 := cfg 1040445312 6 0x3fffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x56h : A c239 9 a239x56 := start c239 (jx 7 (jx 4 (by decide +kernel)))
+theorem v119 : valid c119 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x55h : A c239 9 a239x55 := start c239 (jx 4 (jx 4 (jb 1 (jc a239x148h) (jx 8 (jx 1 (by decide +kernel))))))
+theorem h119 : SubLB 1040445312 6 := bound v119 sbn
+def c118 := cfg 1040441406 6 0xffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x54h : A c239 9 a239x54 := start c239 (jx 6 (jx 7 (by decide +kernel)))
+theorem v118 : valid c118 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x53h : A c239 9 a239x53 := start c239 (jx 4 (jx 8 (by decide +kernel)))
+theorem h118 : SubLB 1040441406 6 := bound v118 sbn
+def c117 := cfg 1023660093 6 0x3ffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x52h : A c239 9 a239x52 := start c239 (jx 10 (jx 3 (by decide +kernel)))
+theorem v117 : valid c117 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x51h : A c239 9 a239x51 := start c239 (jx 3 (jx 5 (by decide +kernel)))
+theorem h117 : SubLB 1023660093 6 := bound v117 sbn
+def c159 := cfg 1006882620 6 0xfffffffffffffff 0 0 []
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x50h : A c239 9 a239x50 := start c239 (jx 4 (jx 2 (jx 9 (by decide +kernel))))
+theorem v159 : valid c159 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x49h : A c239 9 a239x49 := start c239 (jx 2 (jx 4 (jx 3 (by decide +kernel))))
+theorem h159 : SubLB 1006882620 6 := bound v159 sbn
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x48h : A c239 9 a239x48 := start c239 (jx 4 (jx 3 (jx 1 (jx 1 (jx 5 (jx 3 (by decide +kernel)))))))
+theorem h116 : SubLB 922975680 6 := FrontMap.move 0x2c728800600000000044d40e00c00000000075971a018 h117
+def s226 : Chart := ⟨1057226751,0x7fffffffffffffffffffffffffffffffff,0x820820820820820820820820820820820820820820,0x8a28a28a18618618e38e38e28a28a28a28a28a1820,[(1040445374,9),(520222687,9),(503441310,8),(1006878780,7),(906194304,7),(771943296,7),(486658077,7),(385971648,7),(251720640,7),(249660,7),(191406,7),(120669,7),(62415,7),(469876764,6),(369190272,6),(234939264,6),(116508,6),(58254,6),(1057226688,8),(1057222719,8),(1023663997,8),(922975735,8),(262143,8),(1040445312,7),(1040441406,7),(1023660093,7),(1006882620,7),(922975680,7)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x47h : A c239 9 a239x47 := start c239 (jx 5 (jx 3 (by decide +kernel)))
+def s226W : List W := [word 4032 0xfffffffffff8000000 0x201008040201008040201008040201008 0x41000000040000000040000000001000040000 0,word 258048 0x7ffffff000000000000000000 0x1c0e070381c0e070381c0e070381c0e070 0 0,word 1056964608 0x7ffffffff8000000000000000000000000 0x6030180c06030180c06030180c06030180 0x1000000041000001041040000000000000 0,word 33562754 35115652612096 0x245229148a45229148a45229148a452291 0x1040000001000001000040040040001000040000 0,word 67125508 0x3fe00000000000000000000 0x42a150a8542a150a8542a150a8542a150a 0 0,word 134251016 0x1ff00000000000003fe0000003fe00 0x804020100804020100804020100804020 0x40000000040000000001000000000040001000000 0,word 268502032 0x3fe00000000000007fc0000000000000 0x1108844221108844221108844221108844 0x40040001001001000040000000 0,word 63 134217727 0x1c0e070381c0e070381c0e070381c0e07 0x40000040000001000041000000001040041000000 0]
+def s226S := state s226W [0x8618218a08208218618a2860820821860861821820,0x821821860820820861861860820820820820821820,0x8218218618208208a2861861861860820820821820,0x8218628608208608618618a0820820821820861820]
+def s226g1L := childList s226 8 (s226S 427779556442592)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x46h : A c239 9 a239x46 := start c239 (jx 4 (by decide +kernel))
+theorem s226g1 : Safe s226 9 (s226S 427779556442592) := childSafe (show SafeList s226 8 s226g1L from (show SafeList s226 8 (s226g1L.drop 0) from (group [vL25,vL26,vL27,Z,Z,vL28,Z,Z,vL29,vL30,vL31,Z,vL32,Z,Z] (done))))
+def s226g2L := childList s226 8 (s226S 0x61440c20401e21)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x45h : A c239 9 a239x45 := start c239 (jb 1 (jc a239x147h) (jx 6 (jx 4 (by decide +kernel))))
+theorem s226g2 : Safe s226 9 (s226S 0x61440c20401e21) := childSafe (show SafeList s226 8 s226g2L from (show SafeList s226 8 (s226g2L.drop 0) from (group [Z,Z,Z,Z,Z,Z,Z] (group [Z,Z,Z,Z,Z,Z,Z] (group [Z] (done))))))
+def s226g0L : List St := [s226S 427779552189922,s226S 427779556384225,s226S 427779556449763,s226S 427779556442592,s226S 0x61440c20401e21]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x44h : A c239 9 a239x44 := start c239 (jx 5 (jx 3 (by decide +kernel)))
+theorem s226g0 : SafeList s226 9 s226g0L := (show SafeList s226 9 (s226g0L.drop 0) from (group [vL23,Z] (group [vL24] (one s226g1 (one s226g2 (done))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x43h : A c239 9 a239x43 := start c239 (jx 7 (jx 3 (by decide +kernel)))
+theorem h226 : SubLB 1057226751 9 := rootsBound s226g0 (lc h190 (lc h189 (lc h134 (lc h53 (lc h52 (lc h51 (lc h50 (lc h49 (lc h48 (lc h47 (lc h46 (lc h45 (lc h44 (lc h38 (lc h39 (lc h35 (lc h37 (lc h34 (lc h187 (lc h186 (lc h204 (lc h203 (lc h185 (lc h119 (lc h118 (lc h117 (lc h159 (lc h116 sbn))))))))))))))))))))))))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x42h : A c239 9 a239x42 := start c239 (jx 8 (jx 6 (jx 4 (by decide +kernel))))
+theorem h194 : SubLB 33806219200 8 := FrontMap.move 0x7a28607c061c6da6400000000003103ce34018a2481c0000000000 h202
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x41h : A c239 9 a239x41 := start c239 (jx 4 (jx 2 (jx 4 (jx 2 (jb 1 (jc a239x146h) (jx 9 (by decide +kernel)))))))
+def s238 : Chart := ⟨68702961663,0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff,0x820820820820820820820820820820820820820820820820820820820820820820820820820820820820820820820820,0x9659659659659249249249249249249249249249249248e38e38e38e38e38e38e38a28a28a28a28a28a28a2861861820,[(67612438462,11),(33806219231,11),(68702961600,10),(68702957631,10),(66521915261,10),(1057226751,10),(67612438400,9),(67612434494,9),(66521911357,9),(65498505085,9),(65431392060,9),(51254590400,9),(50466061295,9),(50164067246,9),(33806219200,9),(33806217247,9),(31625172829,9),(16357848015,9),(1040445374,9),(520222687,9),(67612434432,8),(65431388220,8),(64424759100,8),(58888252800,8),(50164067200,8),(49392315310,8),(33806217216,8),(32715696000,8),(31625170973,8),(31138633565,8),(25082033600,8),(16357848000,8),(16106189775,8),(503441310,8),(65431388160,7),(64424759040,7),(64424755260,7),(50164064256,7),(49392315264,7),(49392312366,7),(31625170944,7),(31138633536,7),(31138631709,7),(16357847040,7),(16106189760,7),(16106188815,7),(1006878780,7),(906194304,7),(771943296,7),(486658077,7),(385971648,7),(251720640,7),(249660,7),(191406,7),(120669,7),(62415,7),(47983017984,6),(47244823296,6),(47244820524,6),(30534647808,6),(30064887552,6),(15032443776,6),(14176800768,6),(13958697792,6)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x40h : A c239 9 a239x40 := start c239 (jb 1 (jc a239x144h) (jx 3 (jx 2 (jx 2 (jb 1 (jc a239x145h) (jx 3 (by decide +kernel)))))))
+def s238W : List W := [word 63 4398046511103 0x1c007001c007001c007001c007001c007001c007001c007001c007 0x41041040041000000041001040001040041001040041000041000041001040001000000001000040000001000001000 0,word 4032 0xfffffffffffffffffc0000000000 0x200080020008002000800200080020008002000800200080020008 0x1000041001000000000040001040041001040041001000000001001000000041000000040000000001040000040000 0,word 258048 0x3ffffffffff0000000000000000000000000000 0x1c007001c007001c007001c007001c007001c007001c007001c0070 0 0,word 1056964608 0x3fffffffffffffc00000000000000000000000000000000000000 0x6001800600180060018006001800600180060018006001800600180 0x40041001040041041000000000041001040041001040001000040000040001000000000000001000040000000000000 0,word 2181046402 0x3fff00000000000000 0x12444911244491124449112444911244491124449112444911244491 0x41001041041001001000040001000001041000001041000000041000000001040000001000000001041000001000000 0,word 4362092804 0xfffc0000000000000000000000000000000 0x242890a242890a242890a242890a242890a242890a242890a242890a 0 0,word 8724185608 0xfffc0000003fff000000000000000000000fffc0000000000fffc000 0x800200080020008002000800200080020008002000800200080020 0x1000040000000000000000000000001000000000040000000000000000000000000000000000 0,word 17448371216 0xfffc000000000000000000003fff000000000000000000000 0x41110444111044411104441110444111044411104441110444111044 0x41040001041040040040001000041040000041040000001040000000041000000000040000041040000000000000000 0,word 8724185663 0xfffc0000003fff000000000000000000000fffc0000003ffffffffff 0x9c027009c027009c027009c027009c027009c027009c027009c027 0x1000040000000000000000000000001000000000040000000000000000000000000000000000 0,word 8724189128 0xfffc0000003fff00000000000000fffffffffffffffffc000fffc000 0xa002800a002800a002800a002800a002800a002800a002800a0028 0 0,word 4362334468 0x3ffffffffff0000000000000000000000000000 0x25e897a25e897a25e897a25e897a25e897a25e897a25e897a25e897a 0 0,word 9646932488 0xfffffffffffffffffc00000000000000000fffc0000000000fffc000 0x6801a006801a006801a006801a006801a006801a006801a006801a0 0 0,word 67645734912 0xfffc0000000000000000000000000000000000000000000000000000 0xf803e00f803e00f803e00f803e00f803e00f803e00f803e00f803e00 0x41041041041041000000000000000000040000000000000000000041000000000000000000040000000 0,word 258111 0x3ffffffffff000000000000000003ffffffffff 0x1dc07701dc07701dc07701dc07701dc07701dc07701dc07701dc077 0 0,word 67679297666 0xfffc00000000000000000000000000000000003fff00000000000000 0xfa47e91fa47e91fa47e91fa47e91fa47e91fa47e91fa47e91fa47e91 0x1001000040001000000000000000000000000000000000000000000000000000000000000000000000 0,word 67712860420 0xfffc00000000000000000fffc0000000000000000000000000000000 0xfc2bf0afc2bf0afc2bf0afc2bf0afc2bf0afc2bf0afc2bf0afc2bf0a 0 0,word 67779985928 0xfffc0000003fff000000000000000000000fffc0000000000fffc000 0xf883e20f883e20f883e20f883e20f883e20f883e20f883e20f883e20 0x1000040000000000000000000000000000000000000000000000000000000000000000000000 0,word 1057222656 0x3ffffffffffffffffffffffff0000000000000000000000000000 0x7c01f007c01f007c01f007c01f007c01f007c01f007c01f007c01f0 0 0,word 67914236944 0xfffc000fffc000000000000000000003fff000000000000000000000 0xf913e44f913e44f913e44f913e44f913e44f913e44f913e44f913e44 0x40040040001000000000000000000000000000000000000000000000000000000000000000000000000 0,word 8724189183 0xfffc0000003fff00000000000000ffffffffffffffffffffffffffff 0xbc02f00bc02f00bc02f00bc02f00bc02f00bc02f00bc02f00bc02f 0 0,word 9646936008 0xfffffffffffffffffc0000000000fffffffffffffffffc000fffc000 0x6a01a806a01a806a01a806a01a806a01a806a01a806a01a806a01a8 0 0,word 18236900368 0x3fffffffffffffc00000000000003fff000000000000000000000 0x47111c447111c447111c447111c447111c447111c447111c447111c4 0x40040001040040040000000000041000000041000000001000000000040000000000000000001000000000000000000 0,word 8724410888 0xfffc0000003fff0003ffffffffff0000000fffc0000000000fffc000 0x1c007001c007001c007001c007001c007001c007001c007001c0070 0 0]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x39h : A c239 9 a239x39 := start c239 (jx 1 (jb 1 (jc a239x143h) (jx 2 (by decide +kernel))))
+def s238S := state s238W [0x8618a28a18618a28a28a28a28a28618618618618618618e18618618a18618618618a2861861860821820861860820820,0x8618a28a18618a28a28a18a28628618618618618618618e18608618a18618218618a2861861860821820861860820820,0x8a18e38a28a18a28a28618618618a28628a18a28628a18a28618a18a18a1862861861861861861821860861820820820,0x8a18e38a28a18a28a28608618218a28628a18a28628a18a28608a18a18a1822861861861861861821860861820820820,0x8628a28e28628618618618a18628a18a28628a18a28628a18618628a28618618a28618618a18608218218a1820860820,0x8a28e38e18a28618618a28628a18628a18a28628a18a28a18a28618e28628a1862861861862860861820862820821820,0x8a28e38e18a28618618a18628618628a18a28628a18a28a18a18618e2862861862861861862860861820862820821820,0x8618a28a18618618618618618618618618618618618618a18618618a1861861861861861861860821820861820820820,0x8618a28a18618618618608618218618618618618618618a18608618a1861821861861861861860821820861820820820]
+def s238g2L := childList s238 9 (s238S 498148300628416)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x38h : A c239 9 a239x38 := start c239 (jx 6 (jx 2 (jb 1 (jc a239x142h) (jx 2 (jx 7 (by decide +kernel))))))
+theorem s238g2 : Safe s238 10 (s238S 498148300628416) := childSafe (show SafeList s238 9 s238g2L from (show SafeList s238 9 (s238g2L.drop 0) from (group [vL268,Z,vL269,vL270,Z,vL271,Z,vL272,Z] (group [Z,Z] (done)))))
+def s238g3L := childList s238 9 (s238S 498148300563904)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x37h : A c239 9 a239x37 := start c239 (jx 5 (jx 1 (jb 1 (jc a239x141h) (jx 2 (jx 7 (by decide +kernel))))))
+theorem s238g3 : Safe s238 10 (s238S 498148300563904) := childSafe (show SafeList s238 9 s238g3L from (show SafeList s238 9 (s238g3L.drop 0) from (group [vL275,vL276,vL277,vL278] (group [Z,vL279,vL280] (group [vL281,Z,vL282,vL283,vL276,vL284,Z,vL281,Z] (done))))))
+def s238g4L := childList s238 9 (s238S 0x71840c10022a00)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x36h : A c239 9 a239x36 := start c239 (jb 1 (jc a239x135h) (jx 2 (jb 1 (jc a239x136h) (jx 1 (jb 1 (jc a239x137h) (jb 1 (jc a239x138h) (jb 1 (jc a239x139h) (jb 1 (jc a239x140h) (jx 1 (jx 1 (jx 4 (by decide +kernel))))))))))))
+theorem s238g4 : Safe s238 10 (s238S 0x71840c10022a00) := childSafe (show SafeList s238 9 s238g4L from (show SafeList s238 9 (s238g4L.drop 0) from (group [vL288,vL289,vL290,Z,vL291,vL292,vL293] (group [Z,vL294] (group [vL295] (group [vL292] (group [vL296] (group [vL294,vL297,vL298,Z,Z,Z] (done)))))))))
+def s238g5L := childList s238 9 (s238S 498148027936192)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x35h : A c239 9 a239x35 := start c239 (jx 5 (jx 3 (jx 3 (by decide +kernel))))
+theorem s238g5 : Safe s238 10 (s238S 498148027936192) := childSafe (show SafeList s238 9 s238g5L from (show SafeList s238 9 (s238g5L.drop 0) from (group [vL302,vL303,vL304,vL305,vL306,vL307,vL308] (group [Z,Z,vL309,vL162,vL310] (group [Z,vL311,Z] (done))))))
+def s238g6L := childList s238 9 (s238S 0x71440810062e01)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x34h : A c239 9 a239x34 := start c239 (jx 1 (jb 1 (jc a239x134h) (jx 3 (jx 5 (by decide +kernel)))))
+theorem s238g6 : Safe s238 10 (s238S 0x71440810062e01) := childSafe (show SafeList s238 9 s238g6L from (show SafeList s238 9 (s238g6L.drop 0) from (group [Z,Z,Z,Z,Z,Z,Z] (group [Z,Z,Z,Z] (group [Z,Z,Z] (done))))))
+def s238g1L := childList s238 10 (s238S 0x71851030810220)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x33h : A c239 9 a239x33 := start c239 (jx 2 (jb 1 (jc a239x132h) (jx 1 (jb 1 (jc a239x133h) (jx 8 (by decide +kernel))))))
+theorem s238g1 : Safe s238 11 (s238S 0x71851030810220) := childSafe (show SafeList s238 10 s238g1L from (show SafeList s238 10 (s238g1L.drop 0) from (group [vL266,vL267] (one s238g2 (group [Z] (group [vL273,vL274] (one s238g3 (group [vL285] (group [vL286,vL287] (one s238g4 (group [vL299] (group [vL300] (group [vL301] (one s238g5 (one s238g6 (group [vL312,vL313,vL314,vL315] (group [Z,Z] (group [vL316,vL317,Z,Z,Z,Z] (done)))))))))))))))))))
+def s238g9L := childList s238 8 (s238S 498150717334978)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x32h : A c239 9 a239x32 := start c239 (jb 1 (jc a239x115h) (jb 1 (jc a239x116h) (jb 1 (jc a239x117h) (jb 1 (jc a239x118h) (jb 1 (jc a239x119h) (jb 1 (jc a239x120h) (jb 1 (jc a239x121h) (jb 1 (jc a239x122h) (jb 1 (jc a239x123h) (jb 1 (jc a239x124h) (jb 1 (jc a239x125h) (jb 1 (jc a239x126h) (jx 3 (jb 1 (jc a239x127h) (jb 1 (jc a239x128h) (jx 1 (jx 2 (jb 1 (jc a239x129h) (jb 1 (jc a239x130h) (jx 2 (jx 1 (jb 1 (jc a239x131h) (jx 1 (jx 1 (by decide +kernel)))))))))))))))))))))))))
+theorem s238g9 : Safe s238 9 (s238S 498150717334978) := childSafe (show SafeList s238 8 s238g9L from (show SafeList s238 8 (s238g9L.drop 0) from (group [Z,vL327,Z,Z,Z,vL328,vL329,Z,vL330,Z] (group [Z,Z,Z,Z,Z,Z,Z] (done)))))
+def s238g8L := childList s238 9 (s238S 0x718510c0423602)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x31h : A c239 9 a239x31 := start c239 (jx 8 (jx 2 (jx 4 (jx 8 (by decide +kernel)))))
+theorem s238g8 : Safe s238 10 (s238S 0x718510c0423602) := childSafe (show SafeList s238 9 s238g8L from (show SafeList s238 9 (s238g8L.drop 0) from (group [vL318,Z,vL319,vL320,vL321,Z,vL322,vL323] (group [vL324,vL325,vL326] (one s238g9 (group [Z] (group [Br [vL331,vL332,Z,Z,vL333,Z,vL322,Z,Z,Z,Z,Z,Z,Z,Z,Z]] (group [Z,Z] (group [Z,Z,vL326,vL334,vL31,vL335,vL336,vL329,Z,Z,Z,vL337] (done))))))))))
+def s238g10L := childList s238 9 (s238S 499264719436226)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x30h : A c239 9 a239x30 := start c239 (jb 1 (jc a239x114h) (jx 8 (by decide +kernel)))
+theorem s238g10 : Safe s238 10 (s238S 499264719436226) := childSafe (show SafeList s238 9 s238g10L from (show SafeList s238 9 (s238g10L.drop 0) from (group [vL23,vL350,vL351,vL352] (group [vL353,Z,Z,vL354] (group [Z,vL355] (group [Z,Z] (done)))))))
+def s238g11L := childList s238 9 (s238S 499247539568066)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x29h : A c239 9 a239x29 := start c239 (jb 1 (jc a239x113h) (jx 4 (jx 3 (jx 6 (jx 4 (by decide +kernel))))))
+theorem s238g11 : Safe s238 10 (s238S 499247539568066) := childSafe (show SafeList s238 9 s238g11L from (show SafeList s238 9 (s238g11L.drop 0) from (group [vL356] (group [vL357,vL358,vL359,vL360] (group [vL361,vL362,vL363,vL364] (group [vL365] (group [Z,vL366,Z] (done))))))))
+def s238g12L := childList s238 9 (s238S 0x71840810053e02)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x28h : A c239 9 a239x28 := start c239 (jx 5 (jx 5 (by decide +kernel)))
+theorem s238g12 : Safe s238 10 (s238S 0x71840810053e02) := childSafe (show SafeList s238 9 s238g12L from (show SafeList s238 9 (s238g12L.drop 0) from (group [Z,Z,Z,vL353,Z,Z,Z] (group [Z,Z] (done)))))
+def s238g13L := childList s238 9 (s238S 0x71440810064203)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x27h : A c239 9 a239x27 := start c239 (jx 6 (jx 1 (jx 3 (by decide +kernel))))
+theorem s238g13 : Safe s238 10 (s238S 0x71440810064203) := childSafe (show SafeList s238 9 s238g13L from (show SafeList s238 9 (s238g13L.drop 0) from (group [Z,Z,vL362,Z,Z] (group [Z] (done)))))
+def s238g7L := childList s238 10 (s238S 0x718510c0810222)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x26h : A c239 9 a239x26 := start c239 (jx 3 (jx 2 (jx 4 (jb 1 (jc a239x112h) (jx 2 (jx 4 (jx 7 (by decide +kernel))))))))
+theorem s238g7 : Safe s238 11 (s238S 0x718510c0810222) := childSafe (show SafeList s238 10 s238g7L from (show SafeList s238 10 (s238g7L.drop 0) from (one s238g8 (group [vL338] (group [vL339] (group [vL340] (group [vL341] (group [vL342] (group [vL343] (group [vL344] (group [vL345] (group [vL346,vL347,vL348] (group [vL342] (group [vL349] (one s238g10 (one s238g11 (one s238g12 (one s238g13 (group [vL367,vL368,vL369,vL370,vL371] (group [vL372] (group [vL373] (group [Br [vL374,Z,Z],vL375,vL376] (group [vL377,vL378] (done))))))))))))))))))))))))
+def s238g15L := childList s238 9 (s238S 0x718510c0024604)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x25h : A c239 9 a239x25 := start c239 (jx 5 (jx 7 (by decide +kernel)))
+theorem s238g15 : Safe s238 10 (s238S 0x718510c0024604) := childSafe (show SafeList s238 9 s238g15L from (show SafeList s238 9 (s238g15L.drop 0) from (group [Z,Z,Z,Z,vL384,Z] (group [Z,vL385,Z] (group [Z,vL385,Z,Z] (group [Z,Z,vL385,vL386,Z,Z,Z,Z,Z] (group [Z,Z] (done))))))))
+def s238g16L := childList s238 9 (s238S 499247812197828)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x24h : A c239 9 a239x24 := start c239 (jx 4 (jb 1 (jc a239x110h) (jx 3 (jx 3 (jx 1 (jb 1 (jc a239x111h) (jx 3 (jx 6 (by decide +kernel)))))))))
+theorem s238g16 : Safe s238 10 (s238S 499247812197828) := childSafe (show SafeList s238 9 s238g16L from (show SafeList s238 9 (s238g16L.drop 0) from (group [vL396,vL397,vL398,vL399] (group [Z,vL400,vL401,vL402,vL403] (group [vL404] (group [Z,vL405,Z] (done)))))))
+def s238g14L := childList s238 10 (s238S 0x718510c0c20224)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x23h : A c239 9 a239x23 := start c239 (jx 7 (jx 6 (by decide +kernel)))
+theorem s238g14 : Safe s238 11 (s238S 0x718510c0c20224) := childSafe (show SafeList s238 10 s238g14L from (show SafeList s238 10 (s238g14L.drop 0) from (group [vL380] (group [vL381] (group [vL382] (group [vL383] (one s238g15 (group [vL387,vL388,vL389] (group [vL390] (group [vL391] (group [vL392] (group [vL393] (group [vL394] (group [vL395] (one s238g16 (group [vL406,vL394] (group [vL407,vL408,vL409,vL410,vL411] (group [vL412,vL413,vL414] (group [vL415,vL416,vL417] (group [vL418] (done)))))))))))))))))))))
+def s238g18L := childList s238 9 (s238S 499264992131525)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x22h : A c239 9 a239x22 := start c239 (jx 4 (jx 4 (jx 2 (jx 5 (by decide +kernel)))))
+theorem s238g18 : Safe s238 10 (s238S 499264992131525) := childSafe (show SafeList s238 9 s238g18L from (show SafeList s238 9 (s238g18L.drop 0) from (group [vL432,vL433,Z,vL434,Z,Z] (group [Z] (group [Z,Z,vL435] (group [vL436,vL437] (done)))))))
+def s238g19L := childList s238 9 (s238S 499247812263365)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x21h : A c239 9 a239x21 := start c239 (jx 1 (jx 2 (jx 1 (jb 1 (jc a239x109h) (jx 2 (jx 2 (jx 3 (jx 6 (by decide +kernel)))))))))
+theorem s238g19 : Safe s238 10 (s238S 499247812263365) := childSafe (show SafeList s238 9 s238g19L from (show SafeList s238 9 (s238g19L.drop 0) from (group [vL438,vL439,vL440,vL441] (group [Z,vL442,vL443,vL444,vL445] (group [Z,Z] (group [Z,Z,Z] (done)))))))
+def s238g20L := childList s238 9 (s238S 0x71840c20453e05)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x20h : A c239 9 a239x20 := start c239 (jx 2 (jx 2 (jb 1 (jc a239x108h) (jx 4 (by decide +kernel)))))
+theorem s238g20 : Safe s238 10 (s238S 0x71840c20453e05) := childSafe (show SafeList s238 9 s238g20L from (show SafeList s238 9 (s238g20L.drop 0) from (group [vL446,Z,Z,Z,Z,vL447,vL448,Z] (group [vL449,Z] (done)))))
+def s238g21L := childList s238 9 (s238S 0x71440c20464206)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x19h : A c239 9 a239x19 := start c239 (jx 8 (jx 1 (by decide +kernel)))
+theorem s238g21 : Safe s238 10 (s238S 0x71440c20464206) := childSafe (show SafeList s238 9 s238g21L from (show SafeList s238 9 (s238g21L.drop 0) from (group [Z,Z,vL450,Z,Z] (group [vL428,vL444,vL451,vL447,Br [vL327,Z,Z,Z,Z,vL452,Z,Z],Z,vL453] (group [vL428,vL454] (done))))))
+def s238g22L := childList s238 9 (s238S 427779556460997)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x18h : A c239 9 a239x18 := start c239 (jx 4 (jb 1 (jc a239x106h) (jx 2 (jx 1 (jx 3 (jb 1 (jc a239x107h) (jx 7 (by decide +kernel))))))))
+theorem s238g22 : Safe s238 10 (s238S 427779556460997) := childSafe (show SafeList s238 9 s238g22L from (show SafeList s238 9 (s238g22L.drop 0) from (group [vL455,vL456,Z,vL457] (group [vL458,Z,Br [vL327,Z,Z,Z,Z,vL452,Z,Z],Z,vL459] (group [vL460,vL461] (done))))))
+def s238g17L := childList s238 10 (s238S 0x718510c0c20625)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x17h : A c239 9 a239x17 := start c239 (jb 1 (jc a239x104h) (jx 2 (jb 1 (jc a239x105h) (jx 1 (jx 1 (jx 1 (jx 3 (jx 3 (jx 6 (by decide +kernel))))))))))
+theorem s238g17 : Safe s238 11 (s238S 0x718510c0c20625) := childSafe (show SafeList s238 10 s238g17L from (show SafeList s238 10 (s238g17L.drop 0) from (group [vL419] (group [vL420] (group [vL421] (group [vL422] (group [vL423,vL424,vL425] (group [vL426] (group [vL427] (group [vL428,vL428] (group [vL429] (group [vL430] (group [vL431] (one s238g18 (one s238g19 (one s238g20 (one s238g21 (one s238g22 (group [vL462,vL463,vL464,vL465] (group [vL466,vL467,vL468] (group [Br [vL428,vL469,Z,vL425],vL428,vL470,vL425,vL471,vL428] (done))))))))))))))))))))))
+def s238g24L := childList s238 9 (s238S 0x1c510c0c20462248)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x16h : A c239 9 a239x16 := start c239 (jx 7 (jx 4 (jx 3 (jx 4 (by decide +kernel)))))
+theorem s238g24 : Safe s238 10 (s238S 0x1c510c0c20462248) := childSafe (show SafeList s238 9 s238g24L from (show SafeList s238 9 (s238g24L.drop 0) from (group [vL474,Z,vL475,Z,Z,vL20,vL476,Z,Z,Z,Z,Z] (done))))
+def s238g26L := childList s238 8 (s238S 0x71443030894e07)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x15h : A c239 9 a239x15 := start c239 (jx 4 (jx 2 (jx 5 (jx 8 (by decide +kernel)))))
+theorem s238g26 : Safe s238 9 (s238S 0x71443030894e07) := childSafe (show SafeList s238 8 s238g26L from (show SafeList s238 8 (s238g26L.drop 0) from (group [vL480,vL481,Z,vL482,vL483,Z,Z,Z,vL484,vL485,vL486,vL487,Z,Z,Z,Z,Z,Z] (done))))
+def s238g27L := childList s238 8 (s238S 0x71443020095207)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x14h : A c239 9 a239x14 := start c239 (jb 1 (jc a239x103h) (jx 2 (jx 8 (by decide +kernel))))
+theorem s238g27 : Safe s238 9 (s238S 0x71443020095207) := childSafe (show SafeList s238 8 s238g27L from (show SafeList s238 8 (s238g27L.drop 0) from (group [vL490,Z,vL491,Z,Z,Z,vL492,vL493,Z,Z,Z,Z,Z,Z,Z,Z] (done))))
+def s238g28L := childList s238 8 (s238S 356448463312327)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x13h : A c239 9 a239x13 := start c239 (jx 8 (by decide +kernel))
+theorem s238g28 : Safe s238 9 (s238S 356448463312327) := childSafe (show SafeList s238 8 s238g28L from (show SafeList s238 8 (s238g28L.drop 0) from (group [vL491,Z,Z,Z] (group [Z,Z,Z,Z,Z,Z] (done)))))
+def s238g25L := childList s238 9 (s238S 0x71443030802607)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x12h : A c239 9 a239x12 := start c239 (jx 4 (jx 1 (jx 2 (jx 1 (jx 4 (jx 1 (jx 4 (by decide +kernel))))))))
+theorem s238g25 : Safe s238 10 (s238S 0x71443030802607) := childSafe (show SafeList s238 9 s238g25L from (show SafeList s238 9 (s238g25L.drop 0) from (one s238g26 (group [vL488,Z,vL489] (one s238g27 (group [Z,vL494,vL495] (group [vL496,vL497,Z] (one s238g28 (group [Br [Z,vL498,vL499,vL500,Z,vL501,Z,Z,vL499,Z],Z] (group [Z,vL502,vL503,Z,Z,vL504] (done)))))))))))
+def s238g29L := childList s238 9 (s238S 0x1c510c0c20062648)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x11h : A c239 9 a239x11 := start c239 (jx 4 (jx 3 (jx 4 (by decide +kernel))))
+theorem s238g29 : Safe s238 10 (s238S 0x1c510c0c20062648) := childSafe (show SafeList s238 9 s238g29L from (show SafeList s238 9 (s238g29L.drop 0) from (group [Z,vL505,Z,vL506,Z,vL20] (group [Z,vL507,vL508,Z,vL509,Z] (group [vL510,vL511,Z,Z,Z,Z,Z,Z] (done))))))
+def s238g31L := childList s238 8 (s238S 497186220156359)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x10h : A c239 9 a239x10 := start c239 (jx 4 (jx 3 (jx 2 (by decide +kernel))))
+theorem s238g31 : Safe s238 9 (s238S 497186220156359) := childSafe (show SafeList s238 8 s238g31L from (show SafeList s238 8 (s238g31L.drop 0) from (group [vL517,vL518,vL519,vL519,vL520,vL519,vL519] (group [Z] (group [Z,Z,Z,vL521,vL522] (done))))))
+def s238g30L := childList s238 9 (s238S 0x71843030402a07)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x9h : A c239 9 a239x9 := start c239 (jx 5 (jx 2 (jx 3 (jx 7 (by decide +kernel)))))
+theorem s238g30 : Safe s238 10 (s238S 0x71843030402a07) := childSafe (show SafeList s238 9 s238g30L from (show SafeList s238 9 (s238g30L.drop 0) from (group [Z,vL515,Z,vL516] (one s238g31 (group [vL516,Z] (group [vL523] (group [vL516,Z,Z,Z] (group [Z,vL516,vL516,vL524,Z] (done)))))))))
+def s238g32L := childList s238 9 (s238S 0x1c610c0c10022a47)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x8h : A c239 9 a239x8 := start c239 (jx 5 (jx 6 (by decide +kernel)))
+theorem s238g32 : Safe s238 10 (s238S 0x1c610c0c10022a47) := childSafe (show SafeList s238 9 s238g32L from (show SafeList s238 9 (s238g32L.drop 0) from (group [Z,vL525,Z,vL526] (group [Z] (group [vL527,Z,Z] (group [vL528,Z,Z,Z,Z,Z,Z] (done)))))))
+def s238g33L := childList s238 9 (s238S 0x1c610c0c10052a47)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x7h : A c239 9 a239x7 := start c239 (jx 3 (jx 4 (jx 2 (jx 2 (jx 3 (jx 2 (jx 5 (by decide +kernel))))))))
+theorem s238g33 : Safe s238 10 (s238S 0x1c610c0c10052a47) := childSafe (show SafeList s238 9 s238g33L from (show SafeList s238 9 (s238g33L.drop 0) from (group [vL22,Z,vL22] (group [Z] (group [vL22,vL529,Z,vL22,vL530,Z,Z,Z,vL22,Z] (done))))))
+def s238g34L := childList s238 9 (s238S 0x71443030401825a88)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x6h : A c239 10 a239x6 := start c239 (jb 1 (jc a239x84h) (jb 1 (jc a239x85h) (jb 1 (jc a239x86h) (jb 1 (jc a239x87h) (jx 1 (jb 1 (jc a239x88h) (jb 1 (jc a239x89h) (jx 1 (jx 1 (jx 1 (jb 1 (jc a239x90h) (jx 1 (jb 1 (jc a239x91h) (jb 1 (jc a239x92h) (jb 1 (jc a239x93h) (jx 2 (jb 1 (jc a239x94h) (jb 1 (jc a239x95h) (jb 1 (jc a239x96h) (jb 1 (jc a239x97h) (jb 1 (jc a239x98h) (jb 1 (jc a239x99h) (jx 1 (jb 1 (jc a239x100h) (jb 1 (jc a239x101h) (jx 2 (jb 1 (jc a239x102h) (jx 3 (jx 2 (by decide +kernel))))))))))))))))))))))))))))))
+theorem s238g34 : Safe s238 10 (s238S 0x71443030401825a88) := childSafe (show SafeList s238 9 s238g34L from (show SafeList s238 9 (s238g34L.drop 0) from (group [Z,Z,vL532,Z,Z,Z,Z,Z,Z] (done))))
+def s238g35L := childList s238 9 (s238S 0x71443020402e07)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x5h : A c239 10 a239x5 := start c239 (jb 1 (jc a239x69h) (jb 1 (jc a239x70h) (jb 1 (jc a239x71h) (jb 1 (jc a239x72h) (jx 1 (jb 1 (jc a239x73h) (jb 1 (jc a239x74h) (jb 1 (jc a239x75h) (jb 1 (jc a239x76h) (jb 1 (jc a239x77h) (jb 1 (jc a239x78h) (jx 1 (jb 1 (jc a239x79h) (jb 1 (jc a239x80h) (jb 1 (jc a239x81h) (jb 1 (jc a239x82h) (jb 1 (jc a239x83h) (jx 1 (jx 2 (by decide +kernel))))))))))))))))))))
+theorem s238g35 : Safe s238 10 (s238S 0x71443020402e07) := childSafe (show SafeList s238 9 s238g35L from (show SafeList s238 9 (s238g35L.drop 0) from (group [Z] (group [vL534,vL163,Z,Z,Z,vL535] (group [Z,vL536,Z,Z,Z] (group [Z,vL537,vL538,Z,Z,Z] (done)))))))
+def s238g36L := childList s238 9 (s238S 0x1c510c0810062e48)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x4h : A c239 10 a239x4 := start c239 (jb 1 (jc a239x54h) (jb 1 (jc a239x55h) (jb 1 (jc a239x56h) (jb 1 (jc a239x57h) (jx 1 (jb 1 (jc a239x58h) (jb 1 (jc a239x59h) (jb 1 (jc a239x60h) (jb 1 (jc a239x61h) (jb 1 (jc a239x62h) (jx 1 (jb 1 (jc a239x63h) (jb 1 (jc a239x64h) (jx 1 (jb 1 (jc a239x65h) (jx 1 (jb 1 (jc a239x66h) (jx 1 (jb 1 (jc a239x67h) (jb 1 (jc a239x68h) (jx 2 (jx 2 (jx 2 (by decide +kernel))))))))))))))))))))))))
+theorem s238g36 : Safe s238 10 (s238S 0x1c510c0810062e48) := childSafe (show SafeList s238 9 s238g36L from (show SafeList s238 9 (s238g36L.drop 0) from (group [vL539,vL540,Z,vL511,Z,Z,Z,vL541,vL20,Z,Z,Z,Z,Z,Z] (done))))
+def s238g37L := childList s238 9 (s238S 0x71850c20403a07)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x3h : A c239 10 a239x3 := start c239 (jb 1 (jc a239x48h) (jx 2 (jx 2 (jb 1 (jc a239x49h) (jb 1 (jc a239x50h) (jb 1 (jc a239x51h) (jx 1 (jb 1 (jc a239x52h) (jb 1 (jc a239x53h) (jx 4 (by decide +kernel)))))))))))
+theorem s238g37 : Safe s238 10 (s238S 0x71850c20403a07) := childSafe (show SafeList s238 9 s238g37L from (show SafeList s238 9 (s238g37L.drop 0) from (group [Z,vL543,Z,vL544,Z,Z,Z,Z,Z] (group [Z] (done)))))
+def s238g38L := childList s238 9 (s238S 0x71840c20403e07)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x2h : A c239 10 a239x2 := start c239 (jb 1 (jc a239x24h) (jb 1 (jc a239x25h) (jb 1 (jc a239x26h) (jb 1 (jc a239x27h) (jx 1 (jb 1 (jc a239x28h) (jb 1 (jc a239x29h) (jb 1 (jc a239x30h) (jb 1 (jc a239x31h) (jb 1 (jc a239x32h) (jb 1 (jc a239x33h) (jb 1 (jc a239x34h) (jx 1 (jb 1 (jc a239x35h) (jb 1 (jc a239x36h) (jb 1 (jc a239x37h) (jb 1 (jc a239x38h) (jb 1 (jc a239x39h) (jx 1 (jb 1 (jc a239x40h) (jb 1 (jc a239x41h) (jx 1 (jb 1 (jc a239x42h) (jb 1 (jc a239x43h) (jb 1 (jc a239x44h) (jx 1 (jb 1 (jc a239x45h) (jx 1 (jb 1 (jc a239x46h) (jx 1 (jb 1 (jc a239x47h) (jx 2 (by decide +kernel)))))))))))))))))))))))))))))))))
+theorem s238g38 : Safe s238 10 (s238S 0x71840c20403e07) := childSafe (show SafeList s238 9 s238g38L from (show SafeList s238 9 (s238g38L.drop 0) from (group [Z,vL545,vL546,Z,Z,vL547,Z,Z,vL548,Z] (group [Z] (done)))))
+def s238g23L := childList s238 10 (s238S 0x1c61443030810267)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x1h : A c239 10 a239x1 := start c239 (jb 1 (jc a239x7h) (jb 1 (jc a239x8h) (jb 1 (jc a239x9h) (jb 1 (jc a239x10h) (jb 1 (jc a239x11h) (jb 1 (jc a239x12h) (jb 1 (jc a239x13h) (jb 1 (jc a239x14h) (jx 1 (jb 1 (jc a239x15h) (jb 1 (jc a239x16h) (jb 1 (jc a239x17h) (jb 1 (jc a239x18h) (jb 1 (jc a239x19h) (jb 1 (jc a239x20h) (jx 1 (jb 1 (jc a239x21h) (jb 1 (jc a239x22h) (jb 1 (jc a239x23h) (jx 4 (jx 2 (by decide +kernel))))))))))))))))))))))
+theorem s238g23 : Safe s238 11 (s238S 0x1c61443030810267) := childSafe (show SafeList s238 10 s238g23L from (show SafeList s238 10 (s238g23L.drop 0) from (group [vL472,vL473] (group [Z] (one s238g24 (group [vL477,vL478,vL479] (one s238g25 (one s238g29 (group [vL512,vL513,vL287,vL514] (one s238g30 (one s238g32 (one s238g33 (group [vL531] (one s238g34 (group [vL533] (one s238g35 (one s238g36 (group [vL542] (one s238g37 (one s238g38 (group [Z,Z] (group [Z] (group [vL549] (group [Br [vL506,vL550,Z,Z,Z,vL551,vL552,vL553,vL20,vL511,Z,Z,Z,Z,Z,Z],vL554] (group [Z,Z] (group [Z] (group [Z] (group [Z,Z,Z] (done)))))))))))))))))))))))))))))
+def s238g0L : List St := [s238S 0x71851030810220,s238S 0x718510c0810222,s238S 0x718510c0c10227,s238S 0x718510c0c20224,s238S 0x718510c0c20625,s238S 0x1c61443030810267]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem a239x0h : A c239 11 a239x0 := start c239 (jb 1 (jc a239x1h) (jb 1 (jc a239x2h) (jb 1 (jc a239x3h) (jb 1 (jc a239x4h) (jb 1 (jc a239x5h) (jb 1 (jc a239x6h) (by decide +kernel)))))))
+theorem s238g0 : SafeList s238 11 s238g0L := (show SafeList s238 11 (s238g0L.drop 0) from (one s238g1 (one s238g7 (group [vL379] (one s238g14 (one s238g17 (one s238g23 (done))))))))
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem v239 : valid c239  := rootCached a239x0h
-theorem h239 : SubLB 67662512127 11 := bound v239 (lc h237 (lc h236 (lc h230 (lc h235 (lc h234 (lc h229 (lc h220 (lc h219 (lc h199 (lc h218 (lc h217 (lc h196 (lc h216 (lc h215 (lc h214 (lc h213 (lc h212 (lc h211 (lc h210 (lc h209 (lc h208 (lc h177 (lc h176 (lc h144 (lc h175 (lc h174 (lc h173 (lc h141 (lc h172 (lc h171 (lc h170 (lc h138 (lc h169 (lc h168 (lc h167 (lc h135 (lc h166 (lc h165 (lc h164 (lc h163 (lc h162 (lc h161 (lc h160 (lc h64 (lc h63 (lc h61 (lc h60 (lc h91 (lc h90 (lc h58 (lc h57 (lc h89 (lc h88 (lc h55 (lc h54 (lc h87 (lc h86 (lc h85 (lc h84 (lc h83 (lc h82 (lc h81 (lc h80 (lc h79 sbn))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+theorem h238 : SubLB 68702961663 11 := rootsBound s238g0 (lc h233 (lc h232 (lc h228 (lc h227 (lc h231 (lc h226 (lc h202 (lc h201 (lc h200 (lc h199 (lc h198 (lc h197 (lc h196 (lc h195 (lc h194 (lc h193 (lc h192 (lc h191 (lc h190 (lc h189 (lc h104 (lc h145 (lc h144 (lc h143 (lc h142 (lc h141 (lc h103 (lc h140 (lc h139 (lc h138 (lc h137 (lc h136 (lc h135 (lc h134 (lc h65 (lc h64 (lc h63 (lc h62 (lc h61 (lc h60 (lc h59 (lc h58 (lc h57 (lc h56 (lc h55 (lc h54 (lc h53 (lc h52 (lc h51 (lc h50 (lc h49 (lc h48 (lc h47 (lc h46 (lc h45 (lc h44 (lc h27 (lc h26 (lc h25 (lc h24 (lc h23 (lc h22 (lc h21 (lc h20 sbn))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 def c240 := cfg 68719476735 12 0x7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 2080 2080 [(67662512127,12),(68702961663,12)]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem v240 : valid c240 := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem h240 : SubLB 68719476735 12 := bound v240 (lc h239 (lc h238 sbn))
 
 end PEqualNP.Outside.V_meta_124979__k13_aux
