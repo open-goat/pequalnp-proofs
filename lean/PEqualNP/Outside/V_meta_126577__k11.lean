@@ -2076,9 +2076,6 @@ def dom_30 : Nat := 0x11000000110000
 def goal_30 : Nat := 0x10000000010000
 def roots_30 : List Nat := [0xf0f0f0f0f0f0f0f0, 0xffffffff00000000]
 namespace S_30
-set_option maxRecDepth 40000
-set_option maxHeartbeats 0
-
 def pairsG : List (Nat × Nat) := [(48, 52), (20, 52), (48, 16), (20, 16)]
 def r1sG : List Nat := [0x30, 0x14, 0x30, 0x14]
 def r2sG : List Nat := [0x34, 0x34, 0x10, 0x10]
@@ -2116,6 +2113,8 @@ def wireAt (i : Nat) := fld (WB (i / 16)) 53 (i % 16)
 def p1At (i : Nat) := fld (W1 (i / 16)) 4 (i % 16)
 def p2At (i : Nat) := fld (W2 (i / 16)) 4 (i % 16)
 def wireOK (i : Nat) := (p1At i == projBit r1sG (wireAt i)) && (p2At i == projBit r2sG (wireAt i))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked : ∀ i, 0 ≤ i → i < 4 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 4 0 = true)
 def wireS (i : Nat) := if i < 4 then wireAt i else 0
 def wireD (i : Nat) : Nat × Nat × Nat := if i < 4 then (wireAt i, p1At i, p2At i) else (0, 0, 0)
@@ -2134,9 +2133,13 @@ theorem SD_eq (s j : Nat) :
 def htAt (s i : Nat) := fld (HT s (i / 64)) 32 (i % 64)
 def idxH (s h : Nat) := bsr (htAt s) h 3 0 (NN s)
 def cutHitH (_ _ : Nat) (_ : List Nat) : Bool := false
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem cut_ok {u ys} (h : cutHitH u (hk 0 ys) ys = true) : ¬ RunD dom_30 goalM u ys := by
   contradiction
 def symsG : List (List (Nat × Nat)) := [[(0xf0f0f0f0, 28)]]
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem syms_ok : symsG.all (fun ms => ms.all moveOK256 &&
     (applyMoves ms dom_30 == dom_30) && (applyMoves ms goalM == goalM)) = true := by decide +kernel
 def ori (zs : List Nat) := pickMin 0 zs symsG zs (hk 0 zs)
@@ -2145,7 +2148,11 @@ theorem ori_ok {u ys} (h : RunD dom_30 goalM u ys) : RunD dom_30 goalM u (ori ys
 def Z (s : Nat) := bar dom_30 goalM pairsG r1sG r2sG mpG SD SS NN htAt idxH ori 0 pool6G cutHitH s
 private theorem z0 : ∀ i, 0 ≤ i → i < 0 → Z 0 i = true := by omega
 private theorem z1 : ∀ i, 0 ≤ i → i < 0 → Z 1 i = true := by omega
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z2 : ∀ i, 0 ≤ i → i < 3 → Z 2 i = true := span_ok (by decide +kernel : span (Z 2) 3 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z3 : ∀ i, 0 ≤ i → i < 3 → Z 3 i = true := span_ok (by decide +kernel : span (Z 3) 3 0 = true)
 theorem checked (s : Nat) (hs : s ≤ 3) : ∀ i < NN s, Z s i = true := by
   interval_cases s
@@ -2155,8 +2162,12 @@ theorem checked (s : Nat) (hs : s ≤ 3) : ∀ i < NN s, Z s i = true := by
   · exact fun i hi => z3 i (Nat.zero_le i) hi
 def RootG (s : Nat) := ((roots_30.map (· &&& dom_30)).sublists.all
   (rootCheck dom_30 goalM pairsG pool6G SS htAt idxH NN ori cutHitH 0 s))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem rootChecked : span RootG 4 0 = true := by decide +kernel
 
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem noCircuit : Lower dom_30 roots_30 goal_30 4 :=
   lower_dag (pairs := pairsG) (r1s := r1sG) (r2s := r2sG) (mp := mpG)
     (SD := SD) (S := SS) (N := NN) (htAt := htAt) (idxH := idxH)
@@ -2180,9 +2191,6 @@ def dom_70 : Nat := 0x500000005
 def goal_70 : Nat := 0x400000001
 def roots_70 : List Nat := [0xcccccccccccccccc, 0xffffffff00000000]
 namespace S_70
-set_option maxRecDepth 40000
-set_option maxHeartbeats 0
-
 def pairsG : List (Nat × Nat) := [(32, 34), (2, 34), (2, 0), (32, 0)]
 def r1sG : List Nat := [0x20, 0x2, 0x2, 0x20]
 def r2sG : List Nat := [0x22, 0x22, 0x0, 0x0]
@@ -2220,6 +2228,8 @@ def wireAt (i : Nat) := fld (WB (i / 16)) 35 (i % 16)
 def p1At (i : Nat) := fld (W1 (i / 16)) 4 (i % 16)
 def p2At (i : Nat) := fld (W2 (i / 16)) 4 (i % 16)
 def wireOK (i : Nat) := (p1At i == projBit r1sG (wireAt i)) && (p2At i == projBit r2sG (wireAt i))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked : ∀ i, 0 ≤ i → i < 4 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 4 0 = true)
 def wireS (i : Nat) := if i < 4 then wireAt i else 0
 def wireD (i : Nat) : Nat × Nat × Nat := if i < 4 then (wireAt i, p1At i, p2At i) else (0, 0, 0)
@@ -2238,9 +2248,13 @@ theorem SD_eq (s j : Nat) :
 def htAt (s i : Nat) := fld (HT s (i / 64)) 32 (i % 64)
 def idxH (s h : Nat) := bsr (htAt s) h 3 0 (NN s)
 def cutHitH (_ _ : Nat) (_ : List Nat) : Bool := false
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem cut_ok {u ys} (h : cutHitH u (hk 0 ys) ys = true) : ¬ RunD dom_70 goalM u ys := by
   contradiction
 def symsG : List (List (Nat × Nat)) := [[(0xcccccccc, 30)]]
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem syms_ok : symsG.all (fun ms => ms.all moveOK256 &&
     (applyMoves ms dom_70 == dom_70) && (applyMoves ms goalM == goalM)) = true := by decide +kernel
 def ori (zs : List Nat) := pickMin 0 zs symsG zs (hk 0 zs)
@@ -2249,7 +2263,11 @@ theorem ori_ok {u ys} (h : RunD dom_70 goalM u ys) : RunD dom_70 goalM u (ori ys
 def Z (s : Nat) := bar dom_70 goalM pairsG r1sG r2sG mpG SD SS NN htAt idxH ori 0 pool6G cutHitH s
 private theorem z0 : ∀ i, 0 ≤ i → i < 0 → Z 0 i = true := by omega
 private theorem z1 : ∀ i, 0 ≤ i → i < 0 → Z 1 i = true := by omega
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z2 : ∀ i, 0 ≤ i → i < 3 → Z 2 i = true := span_ok (by decide +kernel : span (Z 2) 3 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z3 : ∀ i, 0 ≤ i → i < 3 → Z 3 i = true := span_ok (by decide +kernel : span (Z 3) 3 0 = true)
 theorem checked (s : Nat) (hs : s ≤ 3) : ∀ i < NN s, Z s i = true := by
   interval_cases s
@@ -2259,8 +2277,12 @@ theorem checked (s : Nat) (hs : s ≤ 3) : ∀ i < NN s, Z s i = true := by
   · exact fun i hi => z3 i (Nat.zero_le i) hi
 def RootG (s : Nat) := ((roots_70.map (· &&& dom_70)).sublists.all
   (rootCheck dom_70 goalM pairsG pool6G SS htAt idxH NN ori cutHitH 0 s))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem rootChecked : span RootG 4 0 = true := by decide +kernel
 
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem noCircuit : Lower dom_70 roots_70 goal_70 4 :=
   lower_dag (pairs := pairsG) (r1s := r1sG) (r2s := r2sG) (mp := mpG)
     (SD := SD) (S := SS) (N := NN) (htAt := htAt) (idxH := idxH)
@@ -2276,9 +2298,6 @@ def dom_76 : Nat := 0x5000500050005
 def goal_76 : Nat := 0x4000400010001
 def roots_76 : List Nat := [0xcccccccccccccccc, 0xffff0000ffff0000, 0xffffffff00000000]
 namespace S_76
-set_option maxRecDepth 40000
-set_option maxHeartbeats 0
-
 def pairsG : List (Nat × Nat) := [(18, 50), (32, 34), (2, 34), (48, 50), (2, 0), (48, 16), (18, 16), (32, 0), (2, 50), (32, 50), (48, 34), (32, 16), (2, 16), (18, 34), (18, 0), (48, 0)]
 def r1sG : List Nat := [0x12, 0x20, 0x2, 0x30, 0x2, 0x30, 0x12, 0x20, 0x2, 0x20, 0x30, 0x20, 0x2, 0x12, 0x12, 0x30]
 def r2sG : List Nat := [0x32, 0x22, 0x22, 0x32, 0x0, 0x10, 0x10, 0x0, 0x32, 0x32, 0x22, 0x10, 0x10, 0x22, 0x0, 0x0]
@@ -2317,6 +2336,8 @@ def wireAt (i : Nat) := fld (WB (i / 16)) 51 (i % 16)
 def p1At (i : Nat) := fld (W1 (i / 16)) 16 (i % 16)
 def p2At (i : Nat) := fld (W2 (i / 16)) 16 (i % 16)
 def wireOK (i : Nat) := (p1At i == projBit r1sG (wireAt i)) && (p2At i == projBit r2sG (wireAt i))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked : ∀ i, 0 ≤ i → i < 4 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 4 0 = true)
 def wireS (i : Nat) := if i < 4 then wireAt i else 0
 def wireD (i : Nat) : Nat × Nat × Nat := if i < 4 then (wireAt i, p1At i, p2At i) else (0, 0, 0)
@@ -2357,6 +2378,8 @@ def cutHitH (s h : Nat) (ws : List Nat) : Bool :=
   let i := cidxH s h
   decide (i < CN s) && (chAt s i == h) &&
     checkCutByIdx s ws (cutHintAt (fld (CV s (i / 64)) 1 (i % 64)))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem cut_ok {u ys} (h : cutHitH u (hk 0 ys) ys = true) : ¬ RunD dom_76 goalM u ys := by
   simp only [cutHitH, Bool.and_eq_true] at h
   have hc := h.2
@@ -2365,6 +2388,8 @@ theorem cut_ok {u ys} (h : cutHitH u (hk 0 ys) ys = true) : ¬ RunD dom_76 goalM
   · exact checkCutEntry_sound (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel) low_70 _ hc
   · contradiction
 def symsG : List (List (Nat × Nat)) := [[(0xcccccccc, 30)]]
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem syms_ok : symsG.all (fun ms => ms.all moveOK256 &&
     (applyMoves ms dom_76 == dom_76) && (applyMoves ms goalM == goalM)) = true := by decide +kernel
 def ori (zs : List Nat) := pickMin 0 zs symsG zs (hk 0 zs)
@@ -2373,7 +2398,11 @@ theorem ori_ok {u ys} (h : RunD dom_76 goalM u ys) : RunD dom_76 goalM u (ori ys
 def Z (s : Nat) := bar dom_76 goalM pairsG r1sG r2sG mpG SD SS NN htAt idxH ori 0 pool6G cutHitH s
 private theorem z0 : ∀ i, 0 ≤ i → i < 0 → Z 0 i = true := by omega
 private theorem z1 : ∀ i, 0 ≤ i → i < 0 → Z 1 i = true := by omega
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z2 : ∀ i, 0 ≤ i → i < 1 → Z 2 i = true := span_ok (by decide +kernel : span (Z 2) 1 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z3 : ∀ i, 0 ≤ i → i < 2 → Z 3 i = true := span_ok (by decide +kernel : span (Z 3) 2 0 = true)
 theorem checked (s : Nat) (hs : s ≤ 3) : ∀ i < NN s, Z s i = true := by
   interval_cases s
@@ -2383,8 +2412,12 @@ theorem checked (s : Nat) (hs : s ≤ 3) : ∀ i < NN s, Z s i = true := by
   · exact fun i hi => z3 i (Nat.zero_le i) hi
 def RootG (s : Nat) := ((roots_76.map (· &&& dom_76)).sublists.all
   (rootCheck dom_76 goalM pairsG pool6G SS htAt idxH NN ori cutHitH 0 s))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem rootChecked : span RootG 4 0 = true := by decide +kernel
 
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem noCircuit : Lower dom_76 roots_76 goal_76 4 :=
   lower_dag (pairs := pairsG) (r1s := r1sG) (r2s := r2sG) (mp := mpG)
     (SD := SD) (S := SS) (N := NN) (htAt := htAt) (idxH := idxH)
@@ -2424,9 +2457,6 @@ def dom_125 : Nat := 0x55005500550055
 def goal_125 : Nat := 0x54004400010001
 def roots_125 : List Nat := [0xcccccccccccccccc, 0xf0f0f0f0f0f0f0f0, 0xffff0000ffff0000, 0xffffffff00000000]
 namespace S_125
-set_option maxRecDepth 40000
-set_option maxHeartbeats 0
-
 def pairsG : List (Nat × Nat) := [(18, 50), (36, 38), (48, 52), (32, 34), (2, 34), (22, 54), (36, 52), (6, 38), (48, 50), (20, 52), (2, 0), (48, 16), (4, 0), (18, 16), (32, 0), (20, 16), (4, 38), (2, 50), (18, 54), (2, 38), (36, 54), (20, 54), (32, 52), (32, 38), (6, 54), (32, 50), (48, 54), (4, 52), (6, 34), (22, 52), (48, 34), (32, 16), (22, 50), (2, 16), (18, 34), (36, 34), (22, 38), (4, 16), (18, 0), (22, 16), (36, 0), (20, 0), (6, 0), (48, 0), (2, 54), (4, 54), (32, 54), (20, 38), (6, 52), (20, 50), (18, 38), (36, 50), (6, 50), (48, 38), (18, 52), (4, 34), (6, 16), (22, 34), (36, 16), (22, 0), (4, 50), (2, 52), (20, 34)]
 def r1sG : List Nat := [0x12, 0x24, 0x30, 0x20, 0x2, 0x16, 0x24, 0x6, 0x30, 0x14, 0x2, 0x30, 0x4, 0x12, 0x20, 0x14, 0x4, 0x2, 0x12, 0x2, 0x24, 0x14, 0x20, 0x20, 0x6, 0x20, 0x30, 0x4, 0x6, 0x16, 0x30, 0x20, 0x16, 0x2, 0x12, 0x24, 0x16, 0x4, 0x12, 0x16, 0x24, 0x14, 0x6, 0x30, 0x2, 0x4, 0x20, 0x14, 0x6, 0x14, 0x12, 0x24, 0x6, 0x30, 0x12, 0x4, 0x6, 0x16, 0x24, 0x16, 0x4, 0x2, 0x14]
 def r2sG : List Nat := [0x32, 0x26, 0x34, 0x22, 0x22, 0x36, 0x34, 0x26, 0x32, 0x34, 0x0, 0x10, 0x0, 0x10, 0x0, 0x10, 0x26, 0x32, 0x36, 0x26, 0x36, 0x36, 0x34, 0x26, 0x36, 0x32, 0x36, 0x34, 0x22, 0x34, 0x22, 0x10, 0x32, 0x10, 0x22, 0x22, 0x26, 0x10, 0x0, 0x10, 0x0, 0x0, 0x0, 0x0, 0x36, 0x36, 0x36, 0x26, 0x34, 0x32, 0x26, 0x32, 0x32, 0x26, 0x34, 0x22, 0x10, 0x22, 0x10, 0x0, 0x32, 0x34, 0x22]
@@ -2477,6 +2507,8 @@ def wireAt (i : Nat) := fld (WB (i / 16)) 55 (i % 16)
 def p1At (i : Nat) := fld (W1 (i / 16)) 63 (i % 16)
 def p2At (i : Nat) := fld (W2 (i / 16)) 63 (i % 16)
 def wireOK (i : Nat) := (p1At i == projBit r1sG (wireAt i)) && (p2At i == projBit r2sG (wireAt i))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked : ∀ i, 0 ≤ i → i < 20 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 20 0 = true)
 def wireS (i : Nat) := if i < 20 then wireAt i else 0
 def wireD (i : Nat) : Nat × Nat × Nat := if i < 20 then (wireAt i, p1At i, p2At i) else (0, 0, 0)
@@ -2527,6 +2559,8 @@ def cutHitH (s h : Nat) (ws : List Nat) : Bool :=
   let i := cidxH s h
   decide (i < CN s) && (chAt s i == h) &&
     checkCutByIdx s ws (cutHintAt (fld (CV s (i / 64)) 5 (i % 64)))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem cut_ok {u ys} (h : cutHitH u (hk 0 ys) ys = true) : ¬ RunD dom_125 goalM u ys := by
   simp only [cutHitH, Bool.and_eq_true] at h
   have hc := h.2
@@ -2544,9 +2578,17 @@ def Z (s : Nat) := bar dom_125 goalM pairsG r1sG r2sG mpG SD SS NN htAt idxH ori
 private theorem z0 : ∀ i, 0 ≤ i → i < 0 → Z 0 i = true := by omega
 private theorem z1 : ∀ i, 0 ≤ i → i < 0 → Z 1 i = true := by omega
 private theorem z2 : ∀ i, 0 ≤ i → i < 0 → Z 2 i = true := by omega
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z3 : ∀ i, 0 ≤ i → i < 5 → Z 3 i = true := span_ok (by decide +kernel : span (Z 3) 5 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4 : ∀ i, 0 ≤ i → i < 11 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 11 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5 : ∀ i, 0 ≤ i → i < 13 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 13 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z6 : ∀ i, 0 ≤ i → i < 2 → Z 6 i = true := span_ok (by decide +kernel : span (Z 6) 2 0 = true)
 theorem checked (s : Nat) (hs : s ≤ 6) : ∀ i < NN s, Z s i = true := by
   interval_cases s
@@ -2559,8 +2601,12 @@ theorem checked (s : Nat) (hs : s ≤ 6) : ∀ i < NN s, Z s i = true := by
   · exact fun i hi => z6 i (Nat.zero_le i) hi
 def RootG (s : Nat) := ((roots_125.map (· &&& dom_125)).sublists.all
   (rootCheck dom_125 goalM pairsG pool6G SS htAt idxH NN ori cutHitH 0 s))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem rootChecked : span RootG 7 0 = true := by decide +kernel
 
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem noCircuit : Lower dom_125 roots_125 goal_125 7 :=
   lower_dag (pairs := pairsG) (r1s := r1sG) (r2s := r2sG) (mp := mpG)
     (SD := SD) (S := SS) (N := NN) (htAt := htAt) (idxH := idxH)
@@ -2584,9 +2630,6 @@ def dom_263 : Nat := 0x3300000033
 def goal_263 : Nat := 0x200000003
 def roots_263 : List Nat := [0xaaaaaaaaaaaaaaaa, 0xf0f0f0f0f0f0f0f0, 0xffffffff00000000]
 namespace S_263
-set_option maxRecDepth 40000
-set_option maxHeartbeats 0
-
 def pairsG : List (Nat × Nat) := [(32, 33), (37, 33), (4, 0), (5, 1), (32, 0), (36, 33), (4, 1), (5, 33), (32, 1), (37, 1), (36, 0), (5, 0), (4, 33), (36, 1), (37, 0)]
 def r1sG : List Nat := [0x20, 0x25, 0x4, 0x5, 0x20, 0x24, 0x4, 0x5, 0x20, 0x25, 0x24, 0x5, 0x4, 0x24, 0x25]
 def r2sG : List Nat := [0x21, 0x21, 0x0, 0x1, 0x0, 0x21, 0x1, 0x21, 0x1, 0x1, 0x0, 0x0, 0x21, 0x1, 0x0]
@@ -2620,6 +2663,8 @@ def wireAt (i : Nat) := fld (WB (i / 16)) 38 (i % 16)
 def p1At (i : Nat) := fld (W1 (i / 16)) 15 (i % 16)
 def p2At (i : Nat) := fld (W2 (i / 16)) 15 (i % 16)
 def wireOK (i : Nat) := (p1At i == projBit r1sG (wireAt i)) && (p2At i == projBit r2sG (wireAt i))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked : ∀ i, 0 ≤ i → i < 3 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 3 0 = true)
 def wireS (i : Nat) := if i < 3 then wireAt i else 0
 def wireD (i : Nat) : Nat × Nat × Nat := if i < 3 then (wireAt i, p1At i, p2At i) else (0, 0, 0)
@@ -2638,6 +2683,8 @@ theorem SD_eq (s j : Nat) :
 def htAt (s i : Nat) := fld (HT s (i / 64)) 32 (i % 64)
 def idxH (s h : Nat) := bsr (htAt s) h 2 0 (NN s)
 def cutHitH (_ _ : Nat) (_ : List Nat) : Bool := false
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem cut_ok {u ys} (h : cutHitH u (hk 0 ys) ys = true) : ¬ RunD dom_263 goalM u ys := by
   contradiction
 def ori (zs : List Nat) := zs
@@ -2646,6 +2693,8 @@ def Z (s : Nat) := bar dom_263 goalM pairsG r1sG r2sG mpG SD SS NN htAt idxH ori
 private theorem z0 : ∀ i, 0 ≤ i → i < 0 → Z 0 i = true := by omega
 private theorem z1 : ∀ i, 0 ≤ i → i < 0 → Z 1 i = true := by omega
 private theorem z2 : ∀ i, 0 ≤ i → i < 0 → Z 2 i = true := by omega
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z3 : ∀ i, 0 ≤ i → i < 1 → Z 3 i = true := span_ok (by decide +kernel : span (Z 3) 1 0 = true)
 theorem checked (s : Nat) (hs : s ≤ 3) : ∀ i < NN s, Z s i = true := by
   interval_cases s
@@ -2655,8 +2704,12 @@ theorem checked (s : Nat) (hs : s ≤ 3) : ∀ i < NN s, Z s i = true := by
   · exact fun i hi => z3 i (Nat.zero_le i) hi
 def RootG (s : Nat) := ((roots_263.map (· &&& dom_263)).sublists.all
   (rootCheck dom_263 goalM pairsG pool6G SS htAt idxH NN ori cutHitH 0 s))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem rootChecked : span RootG 4 0 = true := by decide +kernel
 
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem noCircuit : Lower dom_263 roots_263 goal_263 4 :=
   lower_dag (pairs := pairsG) (r1s := r1sG) (r2s := r2sG) (mp := mpG)
     (SD := SD) (S := SS) (N := NN) (htAt := htAt) (idxH := idxH)
@@ -2680,9 +2733,6 @@ def dom_275 : Nat := 0x33003300000000
 def goal_275 : Nat := 0x32000200000000
 def roots_275 : List Nat := [0xaaaaaaaaaaaaaaaa, 0xf0f0f0f0f0f0f0f0, 0xffff0000ffff0000]
 namespace S_275
-set_option maxRecDepth 40000
-set_option maxHeartbeats 0
-
 def pairsG : List (Nat × Nat) := [(48, 49), (48, 52), (37, 53), (32, 33), (36, 52), (37, 33), (32, 49), (48, 53), (32, 52), (36, 53), (36, 33), (48, 33), (37, 49), (37, 52), (32, 53), (36, 49)]
 def r1sG : List Nat := [0x30, 0x30, 0x25, 0x20, 0x24, 0x25, 0x20, 0x30, 0x20, 0x24, 0x24, 0x30, 0x25, 0x25, 0x20, 0x24]
 def r2sG : List Nat := [0x31, 0x34, 0x35, 0x21, 0x34, 0x21, 0x31, 0x35, 0x34, 0x35, 0x21, 0x21, 0x31, 0x34, 0x35, 0x31]
@@ -2716,6 +2766,8 @@ def wireAt (i : Nat) := fld (WB (i / 16)) 54 (i % 16)
 def p1At (i : Nat) := fld (W1 (i / 16)) 16 (i % 16)
 def p2At (i : Nat) := fld (W2 (i / 16)) 16 (i % 16)
 def wireOK (i : Nat) := (p1At i == projBit r1sG (wireAt i)) && (p2At i == projBit r2sG (wireAt i))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked : ∀ i, 0 ≤ i → i < 4 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 4 0 = true)
 def wireS (i : Nat) := if i < 4 then wireAt i else 0
 def wireD (i : Nat) : Nat × Nat × Nat := if i < 4 then (wireAt i, p1At i, p2At i) else (0, 0, 0)
@@ -2734,6 +2786,8 @@ theorem SD_eq (s j : Nat) :
 def htAt (s i : Nat) := fld (HT s (i / 64)) 32 (i % 64)
 def idxH (s h : Nat) := bsr (htAt s) h 3 0 (NN s)
 def cutHitH (_ _ : Nat) (_ : List Nat) : Bool := false
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem cut_ok {u ys} (h : cutHitH u (hk 0 ys) ys = true) : ¬ RunD dom_275 goalM u ys := by
   contradiction
 def ori (zs : List Nat) := zs
@@ -2742,6 +2796,8 @@ def Z (s : Nat) := bar dom_275 goalM pairsG r1sG r2sG mpG SD SS NN htAt idxH ori
 private theorem z0 : ∀ i, 0 ≤ i → i < 0 → Z 0 i = true := by omega
 private theorem z1 : ∀ i, 0 ≤ i → i < 0 → Z 1 i = true := by omega
 private theorem z2 : ∀ i, 0 ≤ i → i < 0 → Z 2 i = true := by omega
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z3 : ∀ i, 0 ≤ i → i < 2 → Z 3 i = true := span_ok (by decide +kernel : span (Z 3) 2 0 = true)
 theorem checked (s : Nat) (hs : s ≤ 3) : ∀ i < NN s, Z s i = true := by
   interval_cases s
@@ -2751,8 +2807,12 @@ theorem checked (s : Nat) (hs : s ≤ 3) : ∀ i < NN s, Z s i = true := by
   · exact fun i hi => z3 i (Nat.zero_le i) hi
 def RootG (s : Nat) := ((roots_275.map (· &&& dom_275)).sublists.all
   (rootCheck dom_275 goalM pairsG pool6G SS htAt idxH NN ori cutHitH 0 s))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem rootChecked : span RootG 4 0 = true := by decide +kernel
 
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem noCircuit : Lower dom_275 roots_275 goal_275 4 :=
   lower_dag (pairs := pairsG) (r1s := r1sG) (r2s := r2sG) (mp := mpG)
     (SD := SD) (S := SS) (N := NN) (htAt := htAt) (idxH := idxH)
@@ -2768,9 +2828,6 @@ def dom_276 : Nat := 0x33003300330033
 def goal_276 : Nat := 0x32000200230003
 def roots_276 : List Nat := [0xaaaaaaaaaaaaaaaa, 0xf0f0f0f0f0f0f0f0, 0xffff0000ffff0000, 0xffffffff00000000]
 namespace S_276
-set_option maxRecDepth 40000
-set_option maxHeartbeats 0
-
 def pairsG : List (Nat × Nat) := [(5, 21), (48, 49), (48, 52), (37, 53), (32, 33), (20, 21), (36, 52), (20, 52), (37, 33), (48, 16), (4, 0), (5, 1), (32, 0), (20, 16), (32, 49), (48, 53), (5, 53), (32, 52), (36, 53), (20, 53), (4, 21), (4, 52), (36, 33), (48, 17), (4, 1), (5, 17), (32, 16), (48, 33), (37, 49), (20, 17), (5, 33), (37, 21), (32, 1), (4, 16), (37, 52), (37, 1), (36, 0), (20, 0), (5, 0), (48, 0), (32, 53), (4, 53), (5, 52), (4, 33), (32, 17), (5, 49), (48, 21), (20, 49), (4, 17), (36, 49), (36, 21), (5, 16), (20, 1), (36, 1), (37, 17), (36, 16), (48, 1), (37, 0), (32, 21), (4, 49), (20, 33), (36, 17), (37, 16)]
 def r1sG : List Nat := [0x5, 0x30, 0x30, 0x25, 0x20, 0x14, 0x24, 0x14, 0x25, 0x30, 0x4, 0x5, 0x20, 0x14, 0x20, 0x30, 0x5, 0x20, 0x24, 0x14, 0x4, 0x4, 0x24, 0x30, 0x4, 0x5, 0x20, 0x30, 0x25, 0x14, 0x5, 0x25, 0x20, 0x4, 0x25, 0x25, 0x24, 0x14, 0x5, 0x30, 0x20, 0x4, 0x5, 0x4, 0x20, 0x5, 0x30, 0x14, 0x4, 0x24, 0x24, 0x5, 0x14, 0x24, 0x25, 0x24, 0x30, 0x25, 0x20, 0x4, 0x14, 0x24, 0x25]
 def r2sG : List Nat := [0x15, 0x31, 0x34, 0x35, 0x21, 0x15, 0x34, 0x34, 0x21, 0x10, 0x0, 0x1, 0x0, 0x10, 0x31, 0x35, 0x35, 0x34, 0x35, 0x35, 0x15, 0x34, 0x21, 0x11, 0x1, 0x11, 0x10, 0x21, 0x31, 0x11, 0x21, 0x15, 0x1, 0x10, 0x34, 0x1, 0x0, 0x0, 0x0, 0x0, 0x35, 0x35, 0x34, 0x21, 0x11, 0x31, 0x15, 0x31, 0x11, 0x31, 0x15, 0x10, 0x1, 0x1, 0x11, 0x10, 0x1, 0x0, 0x15, 0x31, 0x21, 0x11, 0x10]
@@ -2863,8 +2920,14 @@ def wireAt (i : Nat) := fld (WB (i / 16)) 54 (i % 16)
 def p1At (i : Nat) := fld (W1 (i / 16)) 63 (i % 16)
 def p2At (i : Nat) := fld (W2 (i / 16)) 63 (i % 16)
 def wireOK (i : Nat) := (p1At i == projBit r1sG (wireAt i)) && (p2At i == projBit r2sG (wireAt i))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked_0 : ∀ i, 0 ≤ i → i < 32 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 32 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked_32 : ∀ i, 32 ≤ i → i < 64 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 32 32 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked_64 : ∀ i, 64 ≤ i → i < 78 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 14 64 = true)
 private theorem wireChecked : ∀ i, 0 ≤ i → i < 78 → wireOK i = true := (range_split wireChecked_0 (range_split wireChecked_32 wireChecked_64))
 def wireS (i : Nat) := if i < 78 then wireAt i else 0
@@ -2924,6 +2987,8 @@ def cutHitH (s h : Nat) (ws : List Nat) : Bool :=
   let i := cidxH s h
   decide (i < CN s) && (chAt s i == h) &&
     checkCutByIdx s ws (cutHintAt (fld (CV s (i / 64)) 5 (i % 64)))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem cut_ok {u ys} (h : cutHitH u (hk 0 ys) ys = true) : ¬ RunD dom_276 goalM u ys := by
   simp only [cutHitH, Bool.and_eq_true] at h
   have hc := h.2
@@ -2941,28 +3006,68 @@ def Z (s : Nat) := bar dom_276 goalM pairsG r1sG r2sG mpG SD SS NN htAt idxH ori
 private theorem z0 : ∀ i, 0 ≤ i → i < 0 → Z 0 i = true := by omega
 private theorem z1 : ∀ i, 0 ≤ i → i < 0 → Z 1 i = true := by omega
 private theorem z2 : ∀ i, 0 ≤ i → i < 0 → Z 2 i = true := by omega
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z3 : ∀ i, 0 ≤ i → i < 4 → Z 3 i = true := span_ok (by decide +kernel : span (Z 3) 4 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4_0 : ∀ i, 0 ≤ i → i < 24 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 24 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4_24 : ∀ i, 24 ≤ i → i < 48 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 24 24 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4_48 : ∀ i, 48 ≤ i → i < 72 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 24 48 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4_72 : ∀ i, 72 ≤ i → i < 96 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 24 72 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4_96 : ∀ i, 96 ≤ i → i < 120 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 24 96 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4_120 : ∀ i, 120 ≤ i → i < 136 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 16 120 = true)
 private theorem z4 : ∀ i, 0 ≤ i → i < 136 → Z 4 i = true := (range_split (range_split z4_0 (range_split z4_24 z4_48)) (range_split z4_72 (range_split z4_96 z4_120)))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_0 : ∀ i, 0 ≤ i → i < 24 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_24 : ∀ i, 24 ≤ i → i < 48 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 24 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_48 : ∀ i, 48 ≤ i → i < 72 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 48 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_72 : ∀ i, 72 ≤ i → i < 96 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 72 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_96 : ∀ i, 96 ≤ i → i < 120 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 96 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_120 : ∀ i, 120 ≤ i → i < 144 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 120 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_144 : ∀ i, 144 ≤ i → i < 168 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 144 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_168 : ∀ i, 168 ≤ i → i < 192 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 168 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_192 : ∀ i, 192 ≤ i → i < 216 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 192 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_216 : ∀ i, 216 ≤ i → i < 235 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 19 216 = true)
 private theorem z5 : ∀ i, 0 ≤ i → i < 235 → Z 5 i = true := (range_split (range_split (range_split z5_0 z5_24) (range_split z5_48 (range_split z5_72 z5_96))) (range_split (range_split z5_120 z5_144) (range_split z5_168 (range_split z5_192 z5_216))))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z6_0 : ∀ i, 0 ≤ i → i < 24 → Z 6 i = true := span_ok (by decide +kernel : span (Z 6) 24 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z6_24 : ∀ i, 24 ≤ i → i < 34 → Z 6 i = true := span_ok (by decide +kernel : span (Z 6) 10 24 = true)
 private theorem z6 : ∀ i, 0 ≤ i → i < 34 → Z 6 i = true := (range_split z6_0 z6_24)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z7 : ∀ i, 0 ≤ i → i < 2 → Z 7 i = true := span_ok (by decide +kernel : span (Z 7) 2 0 = true)
 theorem checked (s : Nat) (hs : s ≤ 7) : ∀ i < NN s, Z s i = true := by
   interval_cases s
@@ -2976,8 +3081,12 @@ theorem checked (s : Nat) (hs : s ≤ 7) : ∀ i < NN s, Z s i = true := by
   · exact fun i hi => z7 i (Nat.zero_le i) hi
 def RootG (s : Nat) := ((roots_276.map (· &&& dom_276)).sublists.all
   (rootCheck dom_276 goalM pairsG pool6G SS htAt idxH NN ori cutHitH 0 s))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem rootChecked : span RootG 8 0 = true := by decide +kernel
 
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem noCircuit : Lower dom_276 roots_276 goal_276 8 :=
   lower_dag (pairs := pairsG) (r1s := r1sG) (r2s := r2sG) (mp := mpG)
     (SD := SD) (S := SS) (N := NN) (htAt := htAt) (idxH := idxH)
@@ -3025,9 +3134,6 @@ def dom_426 : Nat := 0xff
 def goal_426 : Nat := 0x8b
 def roots_426 : List Nat := [0xaaaaaaaaaaaaaaaa, 0xcccccccccccccccc, 0xf0f0f0f0f0f0f0f0]
 namespace S_426
-set_option maxRecDepth 40000
-set_option maxHeartbeats 0
-
 def pairsG : List (Nat × Nat) := [(5, 7), (6, 7), (2, 3), (2, 0), (4, 0), (5, 1), (2, 7), (4, 7), (2, 1), (6, 3), (5, 3), (4, 1), (5, 0), (6, 0), (4, 3), (6, 1)]
 def r1sG : List Nat := [0x5, 0x6, 0x2, 0x2, 0x4, 0x5, 0x2, 0x4, 0x2, 0x6, 0x5, 0x4, 0x5, 0x6, 0x4, 0x6]
 def r2sG : List Nat := [0x7, 0x7, 0x3, 0x0, 0x0, 0x1, 0x7, 0x7, 0x1, 0x3, 0x3, 0x1, 0x0, 0x0, 0x3, 0x1]
@@ -3061,6 +3167,8 @@ def wireAt (i : Nat) := fld (WB (i / 16)) 8 (i % 16)
 def p1At (i : Nat) := fld (W1 (i / 16)) 16 (i % 16)
 def p2At (i : Nat) := fld (W2 (i / 16)) 16 (i % 16)
 def wireOK (i : Nat) := (p1At i == projBit r1sG (wireAt i)) && (p2At i == projBit r2sG (wireAt i))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked : ∀ i, 0 ≤ i → i < 4 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 4 0 = true)
 def wireS (i : Nat) := if i < 4 then wireAt i else 0
 def wireD (i : Nat) : Nat × Nat × Nat := if i < 4 then (wireAt i, p1At i, p2At i) else (0, 0, 0)
@@ -3079,6 +3187,8 @@ theorem SD_eq (s j : Nat) :
 def htAt (s i : Nat) := fld (HT s (i / 64)) 32 (i % 64)
 def idxH (s h : Nat) := bsr (htAt s) h 3 0 (NN s)
 def cutHitH (_ _ : Nat) (_ : List Nat) : Bool := false
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem cut_ok {u ys} (h : cutHitH u (hk 0 ys) ys = true) : ¬ RunD dom_426 goalM u ys := by
   contradiction
 def ori (zs : List Nat) := zs
@@ -3087,6 +3197,8 @@ def Z (s : Nat) := bar dom_426 goalM pairsG r1sG r2sG mpG SD SS NN htAt idxH ori
 private theorem z0 : ∀ i, 0 ≤ i → i < 0 → Z 0 i = true := by omega
 private theorem z1 : ∀ i, 0 ≤ i → i < 0 → Z 1 i = true := by omega
 private theorem z2 : ∀ i, 0 ≤ i → i < 0 → Z 2 i = true := by omega
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z3 : ∀ i, 0 ≤ i → i < 2 → Z 3 i = true := span_ok (by decide +kernel : span (Z 3) 2 0 = true)
 theorem checked (s : Nat) (hs : s ≤ 3) : ∀ i < NN s, Z s i = true := by
   interval_cases s
@@ -3096,8 +3208,12 @@ theorem checked (s : Nat) (hs : s ≤ 3) : ∀ i < NN s, Z s i = true := by
   · exact fun i hi => z3 i (Nat.zero_le i) hi
 def RootG (s : Nat) := ((roots_426.map (· &&& dom_426)).sublists.all
   (rootCheck dom_426 goalM pairsG pool6G SS htAt idxH NN ori cutHitH 0 s))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem rootChecked : span RootG 4 0 = true := by decide +kernel
 
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem noCircuit : Lower dom_426 roots_426 goal_426 4 :=
   lower_dag (pairs := pairsG) (r1s := r1sG) (r2s := r2sG) (mp := mpG)
     (SD := SD) (S := SS) (N := NN) (htAt := htAt) (idxH := idxH)
@@ -3113,9 +3229,6 @@ def dom_429 : Nat := 0xff000000ff
 def goal_429 : Nat := 0xce0000008b
 def roots_429 : List Nat := [0xaaaaaaaaaaaaaaaa, 0xcccccccccccccccc, 0xf0f0f0f0f0f0f0f0, 0xffffffff00000000]
 namespace S_429
-set_option maxRecDepth 40000
-set_option maxHeartbeats 0
-
 def pairsG : List (Nat × Nat) := [(5, 7), (36, 38), (6, 7), (32, 34), (2, 3), (2, 34), (32, 33), (6, 38), (37, 39), (37, 33), (2, 0), (4, 0), (5, 1), (32, 0), (4, 38), (6, 39), (32, 35), (5, 39), (2, 38), (32, 38), (2, 7), (4, 7), (36, 39), (2, 35), (36, 33), (2, 1), (37, 38), (6, 3), (6, 34), (5, 3), (4, 1), (37, 35), (5, 33), (36, 34), (32, 1), (37, 7), (37, 1), (36, 0), (5, 0), (6, 0), (32, 39), (2, 39), (4, 39), (4, 33), (32, 3), (5, 35), (2, 33), (6, 35), (36, 35), (36, 7), (4, 3), (5, 38), (4, 34), (36, 1), (6, 1), (37, 3), (37, 34), (37, 0), (32, 7), (4, 35), (5, 34), (6, 33), (36, 3)]
 def r1sG : List Nat := [0x5, 0x24, 0x6, 0x20, 0x2, 0x2, 0x20, 0x6, 0x25, 0x25, 0x2, 0x4, 0x5, 0x20, 0x4, 0x6, 0x20, 0x5, 0x2, 0x20, 0x2, 0x4, 0x24, 0x2, 0x24, 0x2, 0x25, 0x6, 0x6, 0x5, 0x4, 0x25, 0x5, 0x24, 0x20, 0x25, 0x25, 0x24, 0x5, 0x6, 0x20, 0x2, 0x4, 0x4, 0x20, 0x5, 0x2, 0x6, 0x24, 0x24, 0x4, 0x5, 0x4, 0x24, 0x6, 0x25, 0x25, 0x25, 0x20, 0x4, 0x5, 0x6, 0x24]
 def r2sG : List Nat := [0x7, 0x26, 0x7, 0x22, 0x3, 0x22, 0x21, 0x26, 0x27, 0x21, 0x0, 0x0, 0x1, 0x0, 0x26, 0x27, 0x23, 0x27, 0x26, 0x26, 0x7, 0x7, 0x27, 0x23, 0x21, 0x1, 0x26, 0x3, 0x22, 0x3, 0x1, 0x23, 0x21, 0x22, 0x1, 0x7, 0x1, 0x0, 0x0, 0x0, 0x27, 0x27, 0x27, 0x21, 0x3, 0x23, 0x21, 0x23, 0x23, 0x7, 0x3, 0x26, 0x22, 0x1, 0x1, 0x3, 0x22, 0x0, 0x7, 0x23, 0x22, 0x21, 0x3]
@@ -3215,8 +3328,14 @@ def wireAt (i : Nat) := fld (WB (i / 16)) 40 (i % 16)
 def p1At (i : Nat) := fld (W1 (i / 16)) 63 (i % 16)
 def p2At (i : Nat) := fld (W2 (i / 16)) 63 (i % 16)
 def wireOK (i : Nat) := (p1At i == projBit r1sG (wireAt i)) && (p2At i == projBit r2sG (wireAt i))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked_0 : ∀ i, 0 ≤ i → i < 32 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 32 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked_32 : ∀ i, 32 ≤ i → i < 64 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 32 32 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked_64 : ∀ i, 64 ≤ i → i < 82 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 18 64 = true)
 private theorem wireChecked : ∀ i, 0 ≤ i → i < 82 → wireOK i = true := (range_split wireChecked_0 (range_split wireChecked_32 wireChecked_64))
 def wireS (i : Nat) := if i < 82 then wireAt i else 0
@@ -3278,6 +3397,8 @@ def cutHitH (s h : Nat) (ws : List Nat) : Bool :=
   let i := cidxH s h
   decide (i < CN s) && (chAt s i == h) &&
     checkCutByIdx s ws (cutHintAt (fld (CV s (i / 64)) 5 (i % 64)))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem cut_ok {u ys} (h : cutHitH u (hk 0 ys) ys = true) : ¬ RunD dom_429 goalM u ys := by
   simp only [cutHitH, Bool.and_eq_true] at h
   have hc := h.2
@@ -3294,29 +3415,71 @@ theorem ori_ok {u ys} (h : RunD dom_429 goalM u ys) : RunD dom_429 goalM u (ori 
 def Z (s : Nat) := bar dom_429 goalM pairsG r1sG r2sG mpG SD SS NN htAt idxH ori 0 pool6G cutHitH s
 private theorem z0 : ∀ i, 0 ≤ i → i < 0 → Z 0 i = true := by omega
 private theorem z1 : ∀ i, 0 ≤ i → i < 0 → Z 1 i = true := by omega
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z2 : ∀ i, 0 ≤ i → i < 1 → Z 2 i = true := span_ok (by decide +kernel : span (Z 2) 1 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z3 : ∀ i, 0 ≤ i → i < 7 → Z 3 i = true := span_ok (by decide +kernel : span (Z 3) 7 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4_0 : ∀ i, 0 ≤ i → i < 24 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 24 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4_24 : ∀ i, 24 ≤ i → i < 48 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 24 24 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4_48 : ∀ i, 48 ≤ i → i < 72 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 24 48 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4_72 : ∀ i, 72 ≤ i → i < 96 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 24 72 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4_96 : ∀ i, 96 ≤ i → i < 120 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 24 96 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4_120 : ∀ i, 120 ≤ i → i < 135 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 15 120 = true)
 private theorem z4 : ∀ i, 0 ≤ i → i < 135 → Z 4 i = true := (range_split (range_split z4_0 (range_split z4_24 z4_48)) (range_split z4_72 (range_split z4_96 z4_120)))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_0 : ∀ i, 0 ≤ i → i < 24 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_24 : ∀ i, 24 ≤ i → i < 48 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 24 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_48 : ∀ i, 48 ≤ i → i < 72 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 48 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_72 : ∀ i, 72 ≤ i → i < 96 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 72 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_96 : ∀ i, 96 ≤ i → i < 120 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 96 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_120 : ∀ i, 120 ≤ i → i < 144 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 120 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_144 : ∀ i, 144 ≤ i → i < 168 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 144 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_168 : ∀ i, 168 ≤ i → i < 192 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 168 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_192 : ∀ i, 192 ≤ i → i < 216 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 192 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_216 : ∀ i, 216 ≤ i → i < 228 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 12 216 = true)
 private theorem z5 : ∀ i, 0 ≤ i → i < 228 → Z 5 i = true := (range_split (range_split (range_split z5_0 z5_24) (range_split z5_48 (range_split z5_72 z5_96))) (range_split (range_split z5_120 z5_144) (range_split z5_168 (range_split z5_192 z5_216))))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z6_0 : ∀ i, 0 ≤ i → i < 24 → Z 6 i = true := span_ok (by decide +kernel : span (Z 6) 24 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z6_24 : ∀ i, 24 ≤ i → i < 34 → Z 6 i = true := span_ok (by decide +kernel : span (Z 6) 10 24 = true)
 private theorem z6 : ∀ i, 0 ≤ i → i < 34 → Z 6 i = true := (range_split z6_0 z6_24)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z7 : ∀ i, 0 ≤ i → i < 2 → Z 7 i = true := span_ok (by decide +kernel : span (Z 7) 2 0 = true)
 theorem checked (s : Nat) (hs : s ≤ 7) : ∀ i < NN s, Z s i = true := by
   interval_cases s
@@ -3330,8 +3493,12 @@ theorem checked (s : Nat) (hs : s ≤ 7) : ∀ i < NN s, Z s i = true := by
   · exact fun i hi => z7 i (Nat.zero_le i) hi
 def RootG (s : Nat) := ((roots_429.map (· &&& dom_429)).sublists.all
   (rootCheck dom_429 goalM pairsG pool6G SS htAt idxH NN ori cutHitH 0 s))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem rootChecked : span RootG 8 0 = true := by decide +kernel
 
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem noCircuit : Lower dom_429 roots_429 goal_429 8 :=
   lower_dag (pairs := pairsG) (r1s := r1sG) (r2s := r2sG) (mp := mpG)
     (SD := SD) (S := SS) (N := NN) (htAt := htAt) (idxH := idxH)
@@ -3371,9 +3538,6 @@ def dom_444 : Nat := 0xff00ff00ff00ff
 def goal_444 : Nat := 0xfe00ce00ab008b
 def roots_444 : List Nat := [0xaaaaaaaaaaaaaaaa, 0xcccccccccccccccc, 0xf0f0f0f0f0f0f0f0, 0xffff0000ffff0000, 0xffffffff00000000]
 namespace S_444
-set_option maxRecDepth 40000
-set_option maxHeartbeats 0
-
 def pairsG : List (Nat × Nat) := [(18, 50), (5, 7), (18, 19), (36, 38), (6, 7), (5, 21), (48, 49), (48, 52), (32, 34), (2, 3), (2, 34), (22, 54), (22, 23), (37, 53), (32, 33), (20, 21), (36, 52), (6, 38), (37, 39), (48, 50), (20, 52), (37, 33), (2, 0), (48, 16), (4, 0), (5, 1), (18, 16), (32, 0), (20, 16), (2, 19), (32, 49), (4, 38), (6, 39), (2, 50), (48, 53), (18, 54), (32, 35), (18, 23), (5, 39), (37, 55), (2, 38), (5, 53), (36, 54), (20, 54), (20, 23), (32, 52), (18, 51), (5, 23), (48, 51), (36, 53), (22, 55), (32, 38), (20, 53), (6, 23), (2, 7), (6, 54), (32, 50), (4, 21), (48, 54), (4, 52), (4, 7), (36, 39), (2, 35), (36, 33), (2, 1), (22, 21), (37, 38), (6, 3), (48, 17), (22, 7), (6, 34), (5, 3), (22, 52), (48, 34), (4, 1), (5, 17), (32, 16), (18, 3), (22, 50), (48, 33), (22, 19), (37, 49), (20, 17), (2, 16), (37, 35), (18, 34), (5, 33), (36, 34), (37, 21), (32, 1), (22, 38), (18, 17), (4, 16), (37, 52), (37, 7), (18, 0), (22, 16), (37, 1), (36, 0), (20, 0), (5, 0), (6, 0), (48, 0), (18, 55), (2, 23), (32, 53), (2, 54), (32, 39), (20, 55), (4, 23), (36, 55), (2, 51), (4, 54), (6, 55), (2, 39), (5, 55), (4, 53), (32, 51), (4, 39), (32, 54), (48, 55), (22, 39), (5, 52), (6, 21), (20, 38), (48, 35), (37, 51), (4, 33)]
 def r1sG : List Nat := [0x12, 0x5, 0x12, 0x24, 0x6, 0x5, 0x30, 0x30, 0x20, 0x2, 0x2, 0x16, 0x16, 0x25, 0x20, 0x14, 0x24, 0x6, 0x25, 0x30, 0x14, 0x25, 0x2, 0x30, 0x4, 0x5, 0x12, 0x20, 0x14, 0x2, 0x20, 0x4, 0x6, 0x2, 0x30, 0x12, 0x20, 0x12, 0x5, 0x25, 0x2, 0x5, 0x24, 0x14, 0x14, 0x20, 0x12, 0x5, 0x30, 0x24, 0x16, 0x20, 0x14, 0x6, 0x2, 0x6, 0x20, 0x4, 0x30, 0x4, 0x4, 0x24, 0x2, 0x24, 0x2, 0x16, 0x25, 0x6, 0x30, 0x16, 0x6, 0x5, 0x16, 0x30, 0x4, 0x5, 0x20, 0x12, 0x16, 0x30, 0x16, 0x25, 0x14, 0x2, 0x25, 0x12, 0x5, 0x24, 0x25, 0x20, 0x16, 0x12, 0x4, 0x25, 0x25, 0x12, 0x16, 0x25, 0x24, 0x14, 0x5, 0x6, 0x30, 0x12, 0x2, 0x20, 0x2, 0x20, 0x14, 0x4, 0x24, 0x2, 0x4, 0x6, 0x2, 0x5, 0x4, 0x20, 0x4, 0x20, 0x30, 0x16, 0x5, 0x6, 0x14, 0x30, 0x25, 0x4]
 def r2sG : List Nat := [0x32, 0x7, 0x13, 0x26, 0x7, 0x15, 0x31, 0x34, 0x22, 0x3, 0x22, 0x36, 0x17, 0x35, 0x21, 0x15, 0x34, 0x26, 0x27, 0x32, 0x34, 0x21, 0x0, 0x10, 0x0, 0x1, 0x10, 0x0, 0x10, 0x13, 0x31, 0x26, 0x27, 0x32, 0x35, 0x36, 0x23, 0x17, 0x27, 0x37, 0x26, 0x35, 0x36, 0x36, 0x17, 0x34, 0x33, 0x17, 0x33, 0x35, 0x37, 0x26, 0x35, 0x17, 0x7, 0x36, 0x32, 0x15, 0x36, 0x34, 0x7, 0x27, 0x23, 0x21, 0x1, 0x15, 0x26, 0x3, 0x11, 0x7, 0x22, 0x3, 0x34, 0x22, 0x1, 0x11, 0x10, 0x3, 0x32, 0x21, 0x13, 0x31, 0x11, 0x10, 0x23, 0x22, 0x21, 0x22, 0x15, 0x1, 0x26, 0x11, 0x10, 0x34, 0x7, 0x0, 0x10, 0x1, 0x0, 0x0, 0x0, 0x0, 0x0, 0x37, 0x17, 0x35, 0x36, 0x27, 0x37, 0x17, 0x37, 0x33, 0x36, 0x37, 0x27, 0x37, 0x35, 0x33, 0x27, 0x36, 0x37, 0x27, 0x34, 0x15, 0x26, 0x23, 0x33, 0x21]
@@ -3468,7 +3632,11 @@ def wireAt (i : Nat) := fld (WB (i / 16)) 56 (i % 16)
 def p1At (i : Nat) := fld (W1 (i / 16)) 128 (i % 16)
 def p2At (i : Nat) := fld (W2 (i / 16)) 128 (i % 16)
 def wireOK (i : Nat) := (p1At i == projBit r1sG (wireAt i)) && (p2At i == projBit r2sG (wireAt i))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked_0 : ∀ i, 0 ≤ i → i < 32 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 32 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem wireChecked_32 : ∀ i, 32 ≤ i → i < 59 → wireOK i = true := span_ok (by decide +kernel : span (wireOK) 27 32 = true)
 private theorem wireChecked : ∀ i, 0 ≤ i → i < 59 → wireOK i = true := (range_split wireChecked_0 wireChecked_32)
 def wireS (i : Nat) := if i < 59 then wireAt i else 0
@@ -3577,6 +3745,8 @@ def cutHitH (s h : Nat) (ws : List Nat) : Bool :=
   let i := cidxH s h
   decide (i < CN s) && (chAt s i == h) &&
     checkCutByIdx s ws (cutHintAt (fld (CV s (i / 64)) 8 (i % 64)))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem cut_ok {u ys} (h : cutHitH u (hk 0 ys) ys = true) : ¬ RunD dom_444 goalM u ys := by
   simp only [cutHitH, Bool.and_eq_true] at h
   have hc := h.2
@@ -3598,23 +3768,53 @@ private theorem z0 : ∀ i, 0 ≤ i → i < 0 → Z 0 i = true := by omega
 private theorem z1 : ∀ i, 0 ≤ i → i < 0 → Z 1 i = true := by omega
 private theorem z2 : ∀ i, 0 ≤ i → i < 0 → Z 2 i = true := by omega
 private theorem z3 : ∀ i, 0 ≤ i → i < 0 → Z 3 i = true := by omega
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z4 : ∀ i, 0 ≤ i → i < 9 → Z 4 i = true := span_ok (by decide +kernel : span (Z 4) 9 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_0 : ∀ i, 0 ≤ i → i < 24 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_24 : ∀ i, 24 ≤ i → i < 48 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 24 24 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z5_48 : ∀ i, 48 ≤ i → i < 61 → Z 5 i = true := span_ok (by decide +kernel : span (Z 5) 13 48 = true)
 private theorem z5 : ∀ i, 0 ≤ i → i < 61 → Z 5 i = true := (range_split z5_0 (range_split z5_24 z5_48))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z6_0 : ∀ i, 0 ≤ i → i < 24 → Z 6 i = true := span_ok (by decide +kernel : span (Z 6) 24 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z6_24 : ∀ i, 24 ≤ i → i < 48 → Z 6 i = true := span_ok (by decide +kernel : span (Z 6) 24 24 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z6_48 : ∀ i, 48 ≤ i → i < 72 → Z 6 i = true := span_ok (by decide +kernel : span (Z 6) 24 48 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z6_72 : ∀ i, 72 ≤ i → i < 96 → Z 6 i = true := span_ok (by decide +kernel : span (Z 6) 24 72 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z6_96 : ∀ i, 96 ≤ i → i < 120 → Z 6 i = true := span_ok (by decide +kernel : span (Z 6) 24 96 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z6_120 : ∀ i, 120 ≤ i → i < 137 → Z 6 i = true := span_ok (by decide +kernel : span (Z 6) 17 120 = true)
 private theorem z6 : ∀ i, 0 ≤ i → i < 137 → Z 6 i = true := (range_split (range_split z6_0 (range_split z6_24 z6_48)) (range_split z6_72 (range_split z6_96 z6_120)))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z7_0 : ∀ i, 0 ≤ i → i < 24 → Z 7 i = true := span_ok (by decide +kernel : span (Z 7) 24 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z7_24 : ∀ i, 24 ≤ i → i < 48 → Z 7 i = true := span_ok (by decide +kernel : span (Z 7) 24 24 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z7_48 : ∀ i, 48 ≤ i → i < 69 → Z 7 i = true := span_ok (by decide +kernel : span (Z 7) 21 48 = true)
 private theorem z7 : ∀ i, 0 ≤ i → i < 69 → Z 7 i = true := (range_split z7_0 (range_split z7_24 z7_48))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z8 : ∀ i, 0 ≤ i → i < 10 → Z 8 i = true := span_ok (by decide +kernel : span (Z 8) 10 0 = true)
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 private theorem z9 : ∀ i, 0 ≤ i → i < 1 → Z 9 i = true := span_ok (by decide +kernel : span (Z 9) 1 0 = true)
 theorem checked (s : Nat) (hs : s ≤ 9) : ∀ i < NN s, Z s i = true := by
   interval_cases s
@@ -3630,8 +3830,12 @@ theorem checked (s : Nat) (hs : s ≤ 9) : ∀ i < NN s, Z s i = true := by
   · exact fun i hi => z9 i (Nat.zero_le i) hi
 def RootG (s : Nat) := ((roots_444.map (· &&& dom_444)).sublists.all
   (rootCheck dom_444 goalM pairsG pool6G SS htAt idxH NN ori cutHitH 0 s))
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem rootChecked : span RootG 10 0 = true := by decide +kernel
 
+set_option maxRecDepth 40000 in
+set_option maxHeartbeats 0 in
 theorem noCircuit : Lower dom_444 roots_444 goal_444 10 :=
   lower_dag (pairs := pairsG) (r1s := r1sG) (r2s := r2sG) (mp := mpG)
     (SD := SD) (S := SS) (N := NN) (htAt := htAt) (idxH := idxH)
