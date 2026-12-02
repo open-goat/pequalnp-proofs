@@ -7,20 +7,40 @@ namespace PEqualNP.Outside.V_meta_123739__k12
 
 namespace SignedCore
 variable {R : ℕ → ℕ}
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def op (d : Bool) (a b : ℕ) : ℕ := bif d then a ||| b else a &&& b
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma op_comm (d : Bool) (a b : ℕ) : op d a b = op d b a := by
   cases d <;> simp [op, Nat.and_comm, Nat.or_comm]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma op_bit (d : Bool) (a b i : ℕ) : (op d a b).testBit i =
     bif d then a.testBit i || b.testBit i else a.testBit i && b.testBit i := by
   cases d <;> simp [op]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma op_self (d : Bool) (a : ℕ) : op d a a = a := by cases d <;> simp [op]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Al (R : ℕ → ℕ) (_ : Bool) (a b : ℕ) : Prop := R a = 0 ∨ R b = 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Al.symm {d : Bool} {a b : ℕ} (h : Al R d a b) : Al R d b a := Or.symm h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Z0 : ℕ → ℕ := fun _ => 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma al0 (d : Bool) (a b : ℕ) : Al Z0 d a b := Or.inl rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def gkey (ra rb : ℕ) (d : Bool) : ℕ :=
   bif Nat.ble ra rb then ra * 32 + rb * 2 + (bif d then 1 else 0)
   else rb * 32 + ra * 2 + (bif d then 1 else 0)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma gkey_comm (ra rb : ℕ) (d : Bool) : gkey ra rb d = gkey rb ra d := by
   unfold gkey
   cases h1 : Nat.ble ra rb <;> cases h2 : Nat.ble rb ra
@@ -31,6 +51,8 @@ lemma gkey_comm (ra rb : ℕ) (d : Bool) : gkey ra rb d = gkey rb ra d := by
   · simp
   · have : ra = rb := le_antisymm (Nat.le_of_ble_eq_true h1) (Nat.le_of_ble_eq_true h2)
     subst this; simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma gkey_inj {ra rb ra' rb' : ℕ} {d d' : Bool} (ha : ra ≤ 10) (hb : rb ≤ 10) (ha' : ra' ≤ 10) (hb' : rb' ≤ 10)
     (he : gkey ra rb d = gkey ra' rb' d') : d = d' ∧ ((ra = ra' ∧ rb = rb') ∨ (ra = rb' ∧ rb = ra')) := by
   unfold gkey at he
@@ -47,17 +69,23 @@ lemma gkey_inj {ra rb ra' rb' : ℕ} {d d' : Bool} (ha : ra ≤ 10) (hb : rb ≤
        have q2 : rb' < ra' := by by_contra hc; rw [Nat.ble_eq_true_of_le (by omega)] at h2; simp at h2
        refine ⟨rfl, Or.inl ⟨by omega, by omega⟩⟩)
     | omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 inductive LiveL (R : ℕ → ℕ) (lb : ℕ) (m T : ℕ) : ℕ → ℕ → Finset ℕ → Prop
   | stop : LiveL R lb m T 0 0 {T}
   | un {k t : ℕ} {a : ℕ} {U : Finset ℕ} : LiveL R lb m T k t (insert (a ^^^ m) U) →
       LiveL R lb m T (k + 1) (t + 1) (insert a U)
   | bi {k t : ℕ} {d : Bool} {a b : ℕ} {U : Finset ℕ} : a ≠ b → (R a = 0 ∨ R b = 0 ∨ lb ≤ gkey (R a) (R b) d) →
       LiveL R lb m T k t (insert (op d a b) U) → LiveL R lb m T (k + 1) t (insert a (insert b U))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 inductive Sol (R : ℕ → ℕ) (m T : ℕ) : ℕ → Set ℕ → Prop
   | done {q : ℕ} {S : Set ℕ} : T ∈ S → Sol R m T q S
   | un {q : ℕ} {S : Set ℕ} {a : ℕ} : a ∈ S → Sol R m T q (insert (a ^^^ m) S) → Sol R m T (q + 1) S
   | bi {q : ℕ} {S : Set ℕ} {d : Bool} {a b : ℕ} : a ∈ S → b ∈ S → Al R d a b →
       Sol R m T q (insert (op d a b) S) → Sol R m T (q + 1) S
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Sol.mono {m T q : ℕ} {S : Set ℕ} (h : Sol R m T q S) :
     ∀ {q' : ℕ} {S' : Set ℕ}, q ≤ q' → S ⊆ S' → Sol R m T q' S' := by
   induction h with
@@ -70,39 +98,55 @@ lemma Sol.mono {m T q : ℕ} {S : Set ℕ} (h : Sol R m T q S) :
     intro q' S' hq hs
     obtain ⟨r, rfl⟩ : ∃ r, q' = r + 1 := ⟨q' - 1, by omega⟩
     exact .bi (hs h1) (hs h2) ha (ih (by omega) (Set.insert_subset_insert hs))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Sol.rel {R' : ℕ → ℕ} {m T q : ℕ} {S : Set ℕ} (h : Sol R m T q S) (hR : ∀ d a b, Al R d a b → Al R' d a b) : Sol R' m T q S := by
   induction h with
   | done h => exact .done h
   | un h _ ih => exact .un h ih
   | bi h1 h2 ha _ ih => exact .bi h1 h2 (hR _ _ _ ha) ih
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Sol.to0 {m T q : ℕ} {S : Set ℕ} (h : Sol R m T q S) : Sol Z0 m T q S := h.rel fun d a b _ => al0 d a b
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 inductive Live (R : ℕ → ℕ) (m T : ℕ) : ℕ → ℕ → Finset ℕ → Prop
   | stop : Live R m T 0 0 {T}
   | un {k t : ℕ} {a : ℕ} {U : Finset ℕ} : Live R m T k t (insert (a ^^^ m) U) →
       Live R m T (k + 1) (t + 1) (insert a U)
   | bi {k t : ℕ} {d : Bool} {a b : ℕ} {U : Finset ℕ} : a ≠ b → Al R d a b → Live R m T k t (insert (op d a b) U) →
       Live R m T (k + 1) t (insert a (insert b U))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma LiveL.rel {R : ℕ → ℕ} {lb lb' m T k t : ℕ} {S : Finset ℕ} (h : LiveL R lb m T k t S) (hle : lb' ≤ lb) :
     LiveL R lb' m T k t S := by
   induction h with
   | stop => exact .stop
   | un _ ih => exact .un ih
   | bi hab hal _ ih => exact .bi hab (hal.imp id (Or.imp id fun hh => le_trans hle hh)) ih
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma LiveL.toZ0 {R : ℕ → ℕ} {lb m T k t : ℕ} {S : Finset ℕ} (h : LiveL R lb m T k t S) : Live Z0 m T k t S := by
   induction h with
   | stop => exact .stop
   | un _ ih => exact .un ih
   | bi hab _ _ ih => exact .bi hab (al0 _ _ _) ih
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma LiveL.ofZ0 {R : ℕ → ℕ} {m T k t : ℕ} {S : Finset ℕ} (h : Live Z0 m T k t S) : LiveL R 0 m T k t S := by
   induction h with
   | stop => exact .stop
   | un _ ih => exact .un ih
   | bi hab _ _ ih => exact .bi hab (Or.inr (Or.inr (Nat.zero_le _))) ih
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma LiveL.ofR {R : ℕ → ℕ} {lb m T k t : ℕ} {S : Finset ℕ} (h : Live R m T k t S) : LiveL R lb m T k t S := by
   induction h with
   | stop => exact .stop
   | un _ ih => exact .un ih
   | bi hab hal _ ih => exact .bi hab (hal.imp id Or.inl) ih
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Live.sol {m T k t : ℕ} {S : Finset ℕ} (h : Live R m T k t S) : Sol Z0 m T k (S : Set ℕ) := by
   induction h with
   | stop => exact .done (by simp)
@@ -112,6 +156,8 @@ lemma Live.sol {m T k t : ℕ} {S : Finset ℕ} (h : Live R m T k t S) : Sol Z0 
   | @bi k t d a b U _ _ _ ih =>
     refine .bi (d := d) (a := a) (b := b) (by simp) (by simp) (al0 _ _ _) (ih.mono le_rfl ?_)
     intro x hx; simp at hx ⊢; tauto
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Sol.live {m T q : ℕ} {S : Set ℕ} (h : Sol R m T q S) :
     ∃ k ≤ q, ∃ t, ∃ S0 : Finset ℕ, (S0 : Set ℕ) ⊆ S ∧ Live R m T k t S0 := by
   induction h with
@@ -140,28 +186,52 @@ lemma Sol.live {m T q : ℕ} {S : Set ℕ} (h : Sol R m T q S) :
       · exact hb
       · exact (hs h1).resolve_left h2
     · exact ⟨k, by omega, t, S1, fun x hx => (hs hx).resolve_left (fun e => hg (e ▸ hx)), hl⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def C (m : ℕ) (S : Set ℕ) : Set ℕ := S ∪ {0, m}
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma C_mono {m : ℕ} {S S' : Set ℕ} (h : S ⊆ S') : C m S ⊆ C m S' := Set.union_subset_union_left _ h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma sub_C (m : ℕ) (S : Set ℕ) : S ⊆ C m S := Set.subset_union_left
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Un (m a : ℕ) (S S' : Finset ℕ) : Prop := ∃ U, S = insert a U ∧ S' = insert (a ^^^ m) U
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Bi (R : ℕ → ℕ) (d : Bool) (a b : ℕ) (S S' : Finset ℕ) : Prop :=
   a ≠ b ∧ ∃ U, S = insert a (insert b U) ∧ S' = insert (op d a b) U ∧ Al R d a b
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Un.live {m T a k t : ℕ} {S S' : Finset ℕ} (h : Un m a S S') (hl : Live R m T k t S') :
     Live R m T (k + 1) (t + 1) S := by obtain ⟨U, rfl, rfl⟩ := h; exact .un hl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Bi.live {m T a b k t : ℕ} {d : Bool} {S S' : Finset ℕ} (h : Bi R d a b S S') (hl : Live R m T k t S') :
     Live R m T (k + 1) t S := by obtain ⟨hab, U, rfl, rfl, hal⟩ := h; exact .bi hab hal hl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Bi.symm {a b : ℕ} {d : Bool} {S S' : Finset ℕ} (h : Bi R d a b S S') : Bi R d b a S S' := by
   obtain ⟨hab, U, rfl, rfl, hal⟩ := h
   exact ⟨hab.symm, U, Finset.insert_comm _ _ _, by rw [op_comm], hal.symm⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Un.sub {m a : ℕ} {S S' : Finset ℕ} (h : Un m a S S') : a ∈ S ∧ S' ⊆ insert (a ^^^ m) S := by
   obtain ⟨U, rfl, rfl⟩ := h
   exact ⟨by simp, Finset.insert_subset_insert _ (Finset.subset_insert _ _)⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Bi.sub {a b : ℕ} {d : Bool} {S S' : Finset ℕ} (h : Bi R d a b S S') :
     a ∈ S ∧ b ∈ S ∧ S' ⊆ insert (op d a b) S := by
   obtain ⟨_, U, rfl, rfl, _⟩ := h
   refine ⟨by simp, by simp, Finset.insert_subset_insert _ ?_⟩
   intro x hx; simp [hx]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Min (R : ℕ → ℕ) (m T k t : ℕ) (S : Finset ℕ) : Prop := Live R m T k t S ∧ ∀ q < k, ¬ Sol Z0 m T q (C m S)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Un.sol {m T a q : ℕ} {S S' : Finset ℕ} (h : Un m a S S') (hs : Sol Z0 m T q (C m S')) :
     Sol Z0 m T (q + 1) (C m S) := by
   obtain ⟨ha, hsub⟩ := h.sub
@@ -173,6 +243,8 @@ lemma Un.sol {m T a q : ℕ} {S S' : Finset ℕ} (h : Un m a S S') (hs : Sol Z0 
     · exact Or.inl rfl
     · exact Or.inr (Or.inl h')
   · exact Or.inr (Or.inr hx)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Bi.sol {m T a b q : ℕ} {d : Bool} {S S' : Finset ℕ} (h : Bi R d a b S S') (hs : Sol Z0 m T q (C m S')) :
     Sol Z0 m T (q + 1) (C m S) := by
   obtain ⟨ha, hb, hsub⟩ := h.sub
@@ -184,12 +256,18 @@ lemma Bi.sol {m T a b q : ℕ} {d : Bool} {S S' : Finset ℕ} (h : Bi R d a b S 
     · exact Or.inl rfl
     · exact Or.inr (Or.inl h')
   · exact Or.inr (Or.inr hx)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Un.min {m T a k t : ℕ} {S S' : Finset ℕ} (h : Un m a S S') (hl : Live R m T k t S')
     (hm : ∀ q < k + 1, ¬ Sol Z0 m T q (C m S)) : Min R m T k t S' :=
   ⟨hl, fun q hq hs => hm (q + 1) (by omega) (h.sol hs)⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Bi.min {m T a b k t : ℕ} {d : Bool} {S S' : Finset ℕ} (h : Bi R d a b S S') (hl : Live R m T k t S')
     (hm : ∀ q < k + 1, ¬ Sol Z0 m T q (C m S)) : Min R m T k t S' :=
   ⟨hl, fun q hq hs => hm (q + 1) (by omega) (h.sol hs)⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Un.fresh {m T a k t : ℕ} {S S' : Finset ℕ} (h : Un m a S S') (hl : Live R m T k t S')
     (hm : ∀ q < k + 1, ¬ Sol Z0 m T q (C m S)) : a ^^^ m ∉ C m S := by
   intro hg
@@ -199,6 +277,8 @@ lemma Un.fresh {m T a k t : ℕ} {S S' : Finset ℕ} (h : Un m a S S') (hl : Liv
   rcases this with rfl | h'
   · exact hg
   · exact Or.inl h'
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Bi.fresh {m T a b k t : ℕ} {d : Bool} {S S' : Finset ℕ} (h : Bi R d a b S S') (hl : Live R m T k t S')
     (hm : ∀ q < k + 1, ¬ Sol Z0 m T q (C m S)) : op d a b ∉ C m S := by
   intro hg
@@ -208,6 +288,8 @@ lemma Bi.fresh {m T a b k t : ℕ} {d : Bool} {S S' : Finset ℕ} (h : Bi R d a 
   rcases this with rfl | h'
   · exact hg
   · exact Or.inl h'
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Min.size {m T : ℕ} : ∀ {k t : ℕ} {S : Finset ℕ}, Min R m T k t S → S.card + t ≤ k + 1 ∧ t ≤ k := by
   intro k t S ⟨hl, hm⟩
   induction hl with
@@ -225,24 +307,38 @@ lemma Min.size {m T : ℕ} : ∀ {k t : ℕ} {S : Finset ℕ}, Min R m T k t S �
     have h1 := Finset.card_insert_le a (insert b U)
     have h2 := Finset.card_insert_le b U
     rw [Finset.card_insert_of_notMem hf] at ih; omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def phi (a n : ℕ) (X : Finset ℕ) : Finset ℕ := insert a (X.erase n)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma phi_un {m a n c : ℕ} {X X' : Finset ℕ} (h : Un m c X X') (h1 : c ≠ n) (h2 : c ^^^ m ≠ n) :
     Un m c (phi a n X) (phi a n X') := by
   obtain ⟨U, rfl, rfl⟩ := h
   refine ⟨insert a (U.erase n), ?_, ?_⟩ <;> ext x <;> simp [phi] <;> grind
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma phi_bi {a n b c : ℕ} {d : Bool} {X X' : Finset ℕ} (h : Bi R d b c X X') (h1 : b ≠ n) (h2 : c ≠ n)
     (h3 : op d b c ≠ n) : Bi R d b c (phi a n X) (phi a n X') := by
   obtain ⟨hab, U, rfl, rfl, hal⟩ := h
   refine ⟨hab, insert a (U.erase n), ?_, ?_, hal⟩ <;> ext x <;> simp [phi] <;> grind
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma phi_back {m a : ℕ} {X : Finset ℕ} (h : a ^^^ m ∈ X) : Un m a (phi a (a ^^^ m) X) X :=
   ⟨X.erase (a ^^^ m), rfl, by rw [Finset.insert_erase h]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma phi_start {m a : ℕ} {S S' : Finset ℕ} (h : Un m a S S') (hn : a ^^^ m ∉ S) : phi a (a ^^^ m) S' = S := by
   obtain ⟨U, rfl, rfl⟩ := h
   simp at hn
   simp [phi, hn.2]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma un_keep {m c n : ℕ} {X X' : Finset ℕ} (h : Un m c X X') (hn : n ∈ X) (h1 : c ≠ n) : n ∈ X' := by
   obtain ⟨U, rfl, rfl⟩ := h
   simp at hn ⊢; exact Or.inr (hn.resolve_left (Ne.symm h1))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma bi_keep {b c n : ℕ} {d : Bool} {X X' : Finset ℕ} (h : Bi R d b c X X') (hn : n ∈ X) (h1 : b ≠ n)
     (h2 : c ≠ n) : n ∈ X' := by
   obtain ⟨_, U, rfl, rfl, _⟩ := h
@@ -250,6 +346,8 @@ lemma bi_keep {b c n : ℕ} {d : Bool} {X X' : Finset ℕ} (h : Bi R d b c X X')
   · exact absurd h.symm h1
   · exact absurd h.symm h2
   · exact Or.inr h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma first_move {m T : ℕ} : ∀ (k t : ℕ) (S : Finset ℕ), Min R m T k t S → 2 ≤ S.card →
     (∃ k0 d a b S1, k = k0 + 1 ∧ Bi R d a b S S1 ∧ Live R m T k0 t S1) ∨
     (∃ k0 t0 a d c S1 S2, k = k0 + 2 ∧ t = t0 + 1 ∧ Un m a S S1 ∧ Bi R d (a ^^^ m) c S1 S2 ∧ Live R m T k0 t0 S2) ∨
@@ -349,19 +447,33 @@ lemma first_move {m T : ℕ} : ∀ (k t : ℕ) (S : Finset ℕ), Min R m T k t S
         phi_un h2 n3 n4, phi_bi hb n2 n4 hg, ?_⟩)
       · rw [← hst]; exact phi_un h1 n1 n2
       · exact (phi_back (bi_keep hb hk3 n2 n4)).live hl2
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma and_op (d : Bool) (a b n : ℕ) : op d a b &&& n = op d (a &&& n) (b &&& n) := by
   apply Nat.eq_of_testBit_eq; intro i
   cases d <;> simp [op_bit] <;> grind
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma and_neg {m n : ℕ} (hn : n &&& m = n) (a : ℕ) : (a ^^^ m) &&& n = (a &&& n) ^^^ n := by
   apply Nat.eq_of_testBit_eq; intro i
   have := congrArg (fun x => x.testBit i) hn
   simp at this ⊢
   grind
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 abbrev Cst (n x : ℕ) : Prop := x &&& n = 0 ∨ x &&& n = n
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Im (n : ℕ) (S : Finset ℕ) : Set ℕ := (fun x => x &&& n) '' (S : Set ℕ)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Im_mem {n x : ℕ} {S : Finset ℕ} (h : x ∈ S) : x &&& n ∈ C n (Im n S) := Or.inl ⟨x, by simpa using h, rfl⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Cst_mem {n x : ℕ} {S : Set ℕ} (h : Cst n x) : x &&& n ∈ C n S := by
   rcases h with h | h <;> simp [C, h]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Cst_neg {m n a : ℕ} (hn : n &&& m = n) : Cst n (a ^^^ m) ↔ Cst n a := by
   unfold Cst; rw [and_neg hn]
   constructor
@@ -369,6 +481,8 @@ lemma Cst_neg {m n a : ℕ} (hn : n &&& m = n) : Cst n (a ^^^ m) ↔ Cst n a := 
     · right; have := congrArg (· ^^^ n) h; simpa using this
     · left; have := congrArg (· ^^^ n) h; simpa using this
   · rintro (h | h) <;> simp [h]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma op_cst {n a b : ℕ} (d : Bool) (ha : Cst n a) :
     op d a b &&& n = 0 ∨ op d a b &&& n = n ∨ op d a b &&& n = b &&& n := by
   rw [and_op]
@@ -377,11 +491,15 @@ lemma op_cst {n a b : ℕ} (d : Bool) (ha : Cst n a) :
   · right; right; simp [op]
   · right; right; apply Nat.eq_of_testBit_eq; intro i; simp [op]
   · right; left; apply Nat.eq_of_testBit_eq; intro i; simp [op]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma op_cst2 {n a b : ℕ} (d : Bool) (ha : Cst n a) (hb : Cst n b) : Cst n (op d a b) := by
   rcases op_cst (b := b) d ha with h | h | h
   · exact Or.inl h
   · exact Or.inr h
   · unfold Cst at hb ⊢; rw [h]; exact hb
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma op_cst_mem {n a b : ℕ} {S : Finset ℕ} (d : Bool) (h : Cst n a ∨ Cst n b) (ha : a ∈ S) (hb : b ∈ S) :
     op d a b &&& n ∈ C n (Im n S) := by
   rcases h with h | h
@@ -394,6 +512,8 @@ lemma op_cst_mem {n a b : ℕ} {S : Finset ℕ} (d : Bool) (h : Cst n a ∨ Cst 
     · simp [C]
     · simp [C]
     · exact Im_mem ha
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma C_Im_sub {n g : ℕ} {S S' : Finset ℕ} {Q : Set ℕ} (h : S' ⊆ insert g S) (hg : g &&& n ∈ Q)
     (hQ : C n (Im n S) ⊆ Q) : C n (Im n S') ⊆ Q := by
   rintro x (⟨y, hy, rfl⟩ | hx)
@@ -405,24 +525,34 @@ lemma C_Im_sub {n g : ℕ} {S S' : Finset ℕ} {Q : Set ℕ} (h : S' ⊆ insert 
 section proj
 variable {m T n : ℕ} (hn : n &&& m = n)
 include hn
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Un.im {a q : ℕ} {S S' : Finset ℕ} (h : Un m a S S') (hs : Sol Z0 n (T &&& n) q (C n (Im n S'))) :
     Sol Z0 n (T &&& n) (q + 1) (C n (Im n S)) := by
   obtain ⟨ha, hsub⟩ := h.sub
   refine .un (Im_mem ha) (hs.mono le_rfl (C_Im_sub hsub ?_ (Set.subset_insert _ _)))
   rw [and_neg hn]; exact Or.inl rfl
 omit hn in
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Bi.im {a b q : ℕ} {d : Bool} {S S' : Finset ℕ} (h : Bi R d a b S S') (hs : Sol Z0 n (T &&& n) q (C n (Im n S'))) :
     Sol Z0 n (T &&& n) (q + 1) (C n (Im n S)) := by
   obtain ⟨ha, hb, hsub⟩ := h.sub
   refine .bi (d := d) (Im_mem ha) (Im_mem hb) (al0 _ _ _) (hs.mono le_rfl (C_Im_sub hsub ?_ (Set.subset_insert _ _)))
   rw [and_op]; exact Or.inl rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Un.kill {a q : ℕ} {S S' : Finset ℕ} (h : Un m a S S') (hc : Cst n a) (hs : Sol Z0 n (T &&& n) q (C n (Im n S'))) :
     Sol Z0 n (T &&& n) q (C n (Im n S)) :=
   hs.mono le_rfl (C_Im_sub h.sub.2 (Cst_mem ((Cst_neg hn).2 hc)) subset_rfl)
 omit hn in
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Bi.kill {a b q : ℕ} {d : Bool} {S S' : Finset ℕ} (h : Bi R d a b S S') (hc : Cst n a ∨ Cst n b)
     (hs : Sol Z0 n (T &&& n) q (C n (Im n S'))) : Sol Z0 n (T &&& n) q (C n (Im n S)) :=
   hs.mono le_rfl (C_Im_sub h.sub.2.2 (op_cst_mem d hc h.sub.1 h.sub.2.1) subset_rfl)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Min.const (hT0 : T &&& n ≠ 0) (hT1 : T &&& n ≠ n) {k t : ℕ} {S : Finset ℕ} (h : Min R m T k t S) :
     ∃ q, q + (S.filter (Cst n)).card ≤ k ∧ Sol Z0 n (T &&& n) q (C n (Im n S)) := by
   obtain ⟨hl, hm⟩ := h
@@ -466,6 +596,8 @@ lemma Min.const (hT0 : T &&& n ≠ 0) (hT1 : T &&& n ≠ n) {k t : ℕ} {S : Fin
       · refine ⟨q + 1, ?_, hu.im hs⟩
         rw [ite_eq_right hcb]; omega
 end proj
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Min.proper {m T k t : ℕ} (hT : T &&& m = T) (hT0 : T ≠ 0) (hT1 : T ≠ m) {S : Finset ℕ} (hS : ∀ x ∈ S, x &&& m = x)
     (h : Min R m T k t S) : 0 ∉ S ∧ m ∉ S := by
   obtain ⟨q, hq, hs⟩ := h.const (n := m) (by simp) (by rwa [hT]) (by rwa [hT])
@@ -479,13 +611,19 @@ lemma Min.proper {m T k t : ℕ} (hT : T &&& m = T) (hT0 : T ≠ 0) (hT1 : T ≠
     have : 0 < (S.filter (Cst m)).card := Finset.card_pos.2 ⟨x, by simp [hx, hc]⟩
     exact h.2 q (by omega) hs
   exact ⟨fun h0 => key 0 h0 (Or.inl (by simp)), fun h1 => key m h1 (Or.inr (by simp))⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def sepb (N : ℕ) (d : Bool) (w i : ℕ) : Bool :=
   bif d then xor (w.testBit i) (w.testBit (N + i)) else w.testBit i && !w.testBit (N + i)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pos' (t : ℕ) : Bool := decide (0 < t)
 section cov
 variable {N m T i : ℕ} (m1 : m.testBit i = true) (m2 : m.testBit (N + i) = true)
   (t1 : T.testBit i = true) (t2 : T.testBit (N + i) = false)
 include t1 t2 m1 m2
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Live.cov {k t : ℕ} {S : Finset ℕ} (h : Live R m T k t S) : ∃ w ∈ S, sepb N (pos' t) w i = true := by
   induction h with
   | stop => exact ⟨T, by simp, by simp [sepb, pos', t1, t2]⟩
@@ -511,13 +649,21 @@ lemma Live.cov {k t : ℕ} {S : Finset ℕ} (h : Live R m T k t S) : ∃ w ∈ S
           cases b.testBit (N + i) <;> simp
     · exact ⟨w, by simp [hw], hs⟩
 end cov
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Uq (N : ℕ) (e : Bool) (S : Finset ℕ) (a i : ℕ) : Prop :=
   sepb N e a i = true ∧ ∀ c ∈ S, c ≠ a → sepb N e c i = false
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma sepb_weak {N w i : ℕ} (e : Bool) (h : sepb N e w i = true) : sepb N true w i = true := by
   revert h; cases e <;> simp [sepb] <;> cases w.testBit i <;> cases w.testBit (N + i) <;> simp
 section rect
 variable {N m T : ℕ}
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Lg (N m T i : ℕ) : Prop := m.testBit i = true ∧ m.testBit (N + i) = true ∧ T.testBit i = true ∧ T.testBit (N + i) = false
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma bi_uq {a b k t c i : ℕ} {d e : Bool} {U : Finset ℕ} (he : e = true ∨ e = pos' t) (hl : Live R m T k t (insert (op d a b) U))
     (ha : a ∉ U) (hb : b ∉ U) (hi : Lg N m T i)
     (hc : c ∈ insert a (insert b U)) (h : Uq N e (insert a (insert b U)) c i) :
@@ -550,6 +696,8 @@ lemma bi_uq {a b k t c i : ℕ} {d e : Bool} {U : Finset ℕ} (he : e = true ∨
       cases e <;> cases d <;> cases a.testBit i <;> cases a.testBit (N + i) <;> cases b.testBit i <;>
           cases b.testBit (N + i) <;> simp
     · exact h.2 x (by simp [hx]) hne
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma un_uq {a c i : ℕ} {U : Finset ℕ} (hi : Lg N m T i) (ha : a ∉ U)
     (hc : c ∈ insert a U) (h : Uq N true (insert a U) c i) :
     Uq N true (insert (a ^^^ m) U) (if c = a then a ^^^ m else c) i := by
@@ -565,11 +713,15 @@ lemma un_uq {a c i : ℕ} {U : Finset ℕ} (hi : Lg N m T i) (ha : a ∉ U)
     rcases hx with rfl | hx
     · rw [hn]; exact h.2 a (by simp) (Ne.symm hcc)
     · exact h.2 x (by simp [hx]) hne
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma phi_mem {x y g c : ℕ} {U : Finset ℕ} (hc : c ∈ insert x (insert y U)) :
     (if c = x ∨ c = y then g else c) ∈ insert g U := by
   split_ifs with h
   · simp
   · simp only [Finset.mem_insert] at hc ⊢; tauto
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma phi_ne {x y g a b : ℕ} {U : Finset ℕ} (hg : g ∉ U) (ha : a ∈ insert x (insert y U)) (hb : b ∈ insert x (insert y U))
     (hab : a ≠ b) (h : ¬ ((a = x ∨ a = y) ∧ (b = x ∨ b = y))) :
     (if a = x ∨ a = y then g else a) ≠ (if b = x ∨ b = y then g else b) := by
@@ -579,6 +731,8 @@ lemma phi_ne {x y g a b : ℕ} {U : Finset ℕ} (hg : g ∉ U) (ha : a ∈ inser
   · rintro rfl; tauto
   · rintro rfl; tauto
   · exact hab
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma bi_tight {a b k t : ℕ} {d : Bool} {U : Finset ℕ} (hab : a ≠ b) (hal : Al R d a b) (hl : Live R m T k t (insert (op d a b) U))
     (hm : ∀ q < k + 1, ¬ Sol Z0 m T q (C m ((insert a (insert b U) : Finset ℕ) : Set ℕ)))
     (hc : (insert a (insert b U)).card + t = k + 2) :
@@ -593,6 +747,8 @@ lemma bi_tight {a b k t : ℕ} {d : Bool} {U : Finset ℕ} (hab : a ≠ b) (hal 
   have ha : a ∉ insert b U := fun h => by rw [Finset.insert_eq_of_mem h] at hc; omega
   have hb : b ∉ U := fun h => by rw [Finset.insert_eq_of_mem h] at hc h1; omega
   exact ⟨fun h => ha (by simp [h]), hb, hf, by omega, hmin⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma un_tight {a k t : ℕ} {U : Finset ℕ} (hl : Live R m T k t (insert (a ^^^ m) U))
     (hm : ∀ q < k + 1, ¬ Sol Z0 m T q (C m ((insert a U : Finset ℕ) : Set ℕ)))
     (hc : (insert a U).card + (t + 1) = k + 2) :
@@ -605,6 +761,8 @@ lemma un_tight {a k t : ℕ} {U : Finset ℕ} (hl : Live R m T k t (insert (a ^^
   have h1 := Finset.card_insert_le a U
   have ha : a ∉ U := fun h => by rw [Finset.insert_eq_of_mem h] at hc; omega
   exact ⟨ha, hf, by omega, hmin⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rect0 {k : ℕ} {S : Finset ℕ} (hl : Live R m T k 0 S) (hm : ∀ q < k, ¬ Sol Z0 m T q (C m (S : Set ℕ)))
     (hc : S.card = k + 1) {i1 i2 j1 j2 : ℕ} (h1 : Lg N m T i1) (h2 : Lg N m T i2) (h3 : Lg N m T j1) (h4 : Lg N m T j2) :
     ∀ {a b : ℕ}, a ∈ S → b ∈ S → a ≠ b →
@@ -649,6 +807,8 @@ lemma rect0 {k : ℕ} {S : Finset ℕ} (hl : Live R m T k 0 S) (hm : ∀ q < k, 
         rcases hw with rfl | hw
         · simp only [op_bit, r2 x (by simp), r2 y (by simp)]
         · exact r2 w (by simp [hw])
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma polar {k t : ℕ} {S : Finset ℕ} (hl : Live R m T k t S) (hm : ∀ q < k, ¬ Sol Z0 m T q (C m (S : Set ℕ)))
     (hc : S.card + t = k + 1) {i j : ℕ} (h1 : Lg N m T i) (h2 : Lg N m T j) :
     ∀ {a : ℕ}, a ∈ S → Uq N true S a i → Uq N true S a j → a.testBit i = a.testBit j := by
@@ -680,6 +840,8 @@ lemma polar {k t : ℕ} {S : Finset ℕ} (hl : Live R m T k t S) (hm : ∀ q < k
       unfold sepb; simp only [op_bit]
       cases d <;> simp <;> grind
     · exact this
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rect1 {k t : ℕ} {S : Finset ℕ} (hl : Live R m T k t S) (hm : ∀ q < k, ¬ Sol Z0 m T q (C m (S : Set ℕ)))
     (hc : S.card + t = k + 1) {i1 i2 j1 j2 : ℕ} (h1 : Lg N m T i1) (h2 : Lg N m T i2) (h3 : Lg N m T j1) (h4 : Lg N m T j2) :
     ∀ {a b : ℕ}, a ∈ S → b ∈ S → a ≠ b →
@@ -750,12 +912,18 @@ lemma rect1 {k t : ℕ} {S : Finset ℕ} (hl : Live R m T k t S) (hm : ∀ q < k
 end rect
 section chrom
 variable {N m T : ℕ}
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Ht (N m T : ℕ) (e : Bool) (S : Finset ℕ) (a b : ℕ) : Prop := ∃ i1 i2 j1 j2, Lg N m T i1 ∧ Lg N m T i2 ∧ Lg N m T j1 ∧ Lg N m T j2 ∧
   (∀ w ∈ S, w.testBit i1 = w.testBit i2) ∧ (∀ w ∈ S, w.testBit (N + j1) = w.testBit (N + j2)) ∧
   Uq N e S a i1 ∧ Uq N e S b i2 ∧ Uq N e S a j1 ∧ Uq N e S b j2 ∧ a.testBit i1 = a.testBit j1 ∧ b.testBit i2 = b.testBit j2
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Ht.symm {e : Bool} {S : Finset ℕ} {a b : ℕ} (h : Ht N m T e S a b) : Ht N m T e S b a := by
   obtain ⟨i1, i2, j1, j2, l1, l2, l3, l4, r1, r2, u1, u2, u3, u4, p1, p2⟩ := h
   exact ⟨i2, i1, j2, j1, l2, l1, l4, l3, fun w hw => (r1 w hw).symm, fun w hw => (r2 w hw).symm, u2, u1, u4, u3, p2, p1⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma bi_uq2 {a b k t c i : ℕ} {d e : Bool} {U : Finset ℕ} (he : e = true ∨ e = pos' t) (hl : Live R m T k t (insert (op d a b) U))
     (hi : Lg N m T i) (hc : c ∈ insert a (insert b U)) (h1 : c = a → a ∉ U) (h2 : c = b → b ∉ U)
     (h : Uq N e (insert a (insert b U)) c i) :
@@ -789,11 +957,15 @@ lemma bi_uq2 {a b k t c i : ℕ} {d e : Bool} {U : Finset ℕ} (he : e = true �
       cases e <;> cases d <;> cases a.testBit i <;> cases a.testBit (N + i) <;> cases b.testBit i <;>
           cases b.testBit (N + i) <;> simp
     · exact h.2 x (by simp [hx]) hne
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pol_op {a b i : ℕ} {d e : Bool} (ha : sepb N e a i = true) (hb : sepb N e b i = false) (ho : sepb N e (op d a b) i = true) :
     (op d a b).testBit i = a.testBit i := by
   revert ha hb ho; unfold sepb; simp only [op_bit]
   cases e <;> cases d <;> cases a.testBit i <;> cases a.testBit (N + i) <;> cases b.testBit i <;>
     cases b.testBit (N + i) <;> simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pol_phi {a b c i : ℕ} {d e : Bool} {U : Finset ℕ} (hab : a ≠ b) (h : Uq N e (insert a (insert b U)) c i)
     (hu : Uq N e (insert (op d a b) U) (if c = a ∨ c = b then op d a b else c) i) :
     (if c = a ∨ c = b then op d a b else c).testBit i = c.testBit i := by
@@ -804,6 +976,8 @@ lemma pol_phi {a b c i : ℕ} {d e : Bool} {U : Finset ℕ} (hab : a ≠ b) (h :
     · rw [op_comm] at hu ⊢
       exact pol_op h.1 (h.2 a (by simp) hab) hu.1
   · rw [ite_eq_right hcc]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma ht_bi {a b k t c1 c2 : ℕ} {d e : Bool} {U : Finset ℕ} (hab : a ≠ b) (he : e = true ∨ e = pos' t) (hl : Live R m T k t (insert (op d a b) U))
     (hc1 : c1 ∈ insert a (insert b U)) (hc2 : c2 ∈ insert a (insert b U))
     (h1 : c1 = a → a ∉ U) (h1' : c1 = b → b ∉ U) (h2 : c2 = a → a ∉ U) (h2' : c2 = b → b ∉ U)
@@ -825,6 +999,8 @@ lemma ht_bi {a b k t c1 c2 : ℕ} {d e : Bool} {U : Finset ℕ} (hab : a ≠ b) 
     · exact r2 w (by simp [hw])
   · rw [pol_phi hab u1 v1, pol_phi hab u3 v3, p1]
   · rw [pol_phi hab u2 v2, pol_phi hab u4 v4, p2]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma ht_merge {a b k t : ℕ} {d e : Bool} {U : Finset ℕ} (hab : a ≠ b) (he : e = true ∨ e = pos' t) (hl : Live R m T k t (insert (op d a b) U))
     (ha : a ∉ U) (hb : b ∉ U) (h : Ht N m T e (insert a (insert b U)) a b) : False := by
   obtain ⟨i1, i2, j1, j2, l1, l2, l3, l4, r1, r2, u1, u2, u3, u4, p1, p2⟩ := h
@@ -840,6 +1016,8 @@ lemma ht_merge {a b k t : ℕ} {d e : Bool} {U : Finset ℕ} (hab : a ≠ b) (he
   revert e1 e2 e1b e2b n1 n2 n3 n4 s1 s2 s3 s4 v1 v2 v3 v4 p1 p2
   unfold sepb; simp only [op_bit]
   cases e <;> cases d <;> simp <;> grind
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma un_uq2 {a c i : ℕ} {U : Finset ℕ} (hi : Lg N m T i) (h1 : c = a → a ∉ U) (hc : c ∈ insert a U) (h : Uq N true (insert a U) c i) :
     Uq N true (insert (a ^^^ m) U) (if c = a then a ^^^ m else c) i := by
   by_cases hca : c = a
@@ -851,6 +1029,8 @@ lemma un_uq2 {a c i : ℕ} {U : Finset ℕ} (hi : Lg N m T i) (h1 : c = a → a 
     rcases hx with rfl | hx
     · rw [hn]; exact h.2 a (by simp) (Ne.symm hca)
     · exact h.2 x (by simp [hx]) hne
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma ht_un {a c1 c2 : ℕ} {U : Finset ℕ} (hc1 : c1 ∈ insert a U) (hc2 : c2 ∈ insert a U) (h1 : c1 = a → a ∉ U) (h2 : c2 = a → a ∉ U)
     (h : Ht N m T true (insert a U) c1 c2) :
     Ht N m T true (insert (a ^^^ m) U) (if c1 = a then a ^^^ m else c1) (if c2 = a then a ^^^ m else c2) := by
@@ -871,6 +1051,8 @@ lemma ht_un {a c1 c2 : ℕ} {U : Finset ℕ} (hc1 : c1 ∈ insert a U) (hc2 : c2
     rcases hw with rfl | hw
     · simp [r2 a (by simp), l3.2.1, l4.2.1]
     · exact r2 w (by simp [hw])
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma chrom {e : Bool} {k t : ℕ} {S : Finset ℕ} (hl : Live R m T k t S) (hm : ∀ q < k, ¬ Sol Z0 m T q (C m (S : Set ℕ)))
     (he : e = true ∨ t = 0) :
     ∃ (x : ℕ) (f : ℕ → ℕ), S.card + t + x = k + 1 ∧ (∀ a ∈ S, f a ≤ x) ∧ ∀ a ∈ S, ∀ b ∈ S, a ≠ b → Ht N m T e S a b → f a ≠ f b := by
@@ -1052,11 +1234,17 @@ lemma chrom {e : Bool} {k t : ℕ} {S : Finset ℕ} (hl : Live R m T k t S) (hm 
               (ht_bi hab he2 hl h1 h2 (fun _ => ha) (fun _ => hb) (fun _ => ha) (fun _ => hb) hh)
 end chrom
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Dom (T a b : ℕ) : Prop := ∀ i, (T.testBit i = true → a.testBit i = true → b.testBit i = true) ∧
     (T.testBit i = false → b.testBit i = true → a.testBit i = true)
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem Dom.refl (T a : ℕ) : Dom T a a := fun _ => ⟨fun _ h => h,fun _ h => h⟩
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem Dom.eq_target {T b : ℕ} (h : Dom T T b) : b = T := by
   apply Nat.eq_of_testBit_eq
   intro i
@@ -1067,6 +1255,8 @@ theorem Dom.eq_target {T b : ℕ} (h : Dom T T b) : b = T := by
     · exact Bool.noConfusion (ht.symm.trans (hn ht hb))
   · exact hp ht ht
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem Dom.op {T a b c e : ℕ} (ha : Dom T a c) (hb : Dom T b e) (d : Bool) :
     Dom T (op d a b) (op d c e) := by
   intro i
@@ -1076,6 +1266,8 @@ theorem Dom.op {T a b c e : ℕ} (ha : Dom T a c) (hb : Dom T b e) (d : Bool) :
   cases d <;> cases ht : T.testBit i <;> cases ea : a.testBit i <;>
     cases eb : b.testBit i <;> cases ec : c.testBit i <;> cases ee : e.testBit i <;> simp_all
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem Live.zero_dom {R : ℕ → ℕ} {m T k t : ℕ} {S : Finset ℕ} (live : Live R m T k t S) :
     t = 0 → ∀ S' : Set ℕ, (∀ a ∈ S, ∃ b ∈ S', Dom T a b) → Sol Z0 m T k S' := by
   induction live with
@@ -1097,6 +1289,8 @@ theorem Live.zero_dom {R : ℕ → ℕ} {m T k t : ℕ} {S : Finset ℕ} (live :
     · obtain ⟨y,hy,dom⟩ := cover x (by simp [hx])
       exact ⟨y,Or.inr hy,dom⟩
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem Bi.undominated_after_last_not {R : ℕ → ℕ} {m T a b k : ℕ} {d : Bool} {S S' : Finset ℕ}
     (step : Bi R d a b S S') (live : Live R m T k 0 S')
     (least : ∀ q < k+1, ¬ Sol Z0 m T q (C m S)) :
@@ -1109,6 +1303,8 @@ theorem Bi.undominated_after_last_not {R : ℕ → ℕ} {m T a b k : ℕ} {d : B
   · exact ⟨y,hy,hD⟩
   · exact ⟨x,Or.inl hx,Dom.refl T x⟩
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem Un.undominated_last_not {m T a k : ℕ} {R : ℕ → ℕ} {S S' : Finset ℕ}
     (step : Un m a S S') (live : Live R m T k 0 S')
     (least : ∀ q < k+1, ¬ Sol Z0 m T q (C m S)) :
@@ -1120,121 +1316,240 @@ theorem Un.undominated_last_not {m T a k : ℕ} {R : ℕ → ℕ} {S S' : Finset
   rcases Finset.mem_insert.mp (step.sub.2 hx) with rfl | hx
   · exact ⟨y,hy,hD⟩
   · exact ⟨x,Or.inl hx,Dom.refl T x⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 structure W where
   s : Nat
   a : Nat
   b : Nat
   c : Nat
   r : Nat
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 structure X where
   w : W
   s : Nat
   q : Nat
   u : Nat
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 structure Cm where
   a : List Nat
   b : List Nat
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def NN : Nat := 334
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def AA : Nat := 0x1ffdffdffdffdffdffdffdffdffdffdffdffdffdffdfffbfff7ffefffdfffbfff7ffefffdfffbfff7ffe
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def HX : Nat := 0x200040008001000200040008001000200040008000
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def HY : Nat := 0x200200200200200200200200200200200200200200000000000000000000000000000000000000000000
 noncomputable section core
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def st (n : Nat) (f : Nat → Bool) : Bool := Nat.rec (motive := fun _ => Bool) (f 0) (fun m _ => f m) (Nat.succ n)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def sp (d : Bool) (l s : Nat) : Nat :=
   Nat.land (Nat.xor s (Nat.land (Nat.shiftRight s NN) l)) (Bool.rec (motive := fun _ => Nat) (Nat.land s l) l d)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def cov (d : Bool) (l : Nat) (v : List W) : Nat :=
   List.rec (motive := fun _ => Nat) 0 (fun w _ ih => Nat.lor (sp d l w.s) ih) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def twice (d : Bool) (l : Nat) (v : List W) : Nat :=
   List.rec (motive := fun _ => Nat) 0 (fun w t ih => Nat.lor (Nat.land (sp d l w.s) (cov d l t)) ih) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def hit (f e : Nat) : Bool := (Bool.rec (motive := fun _ => Bool) ((Bool.rec (motive := fun _ => Bool) (true) (false) (Nat.beq (Nat.land (Nat.land f e) HY) 0))) (false) (Nat.beq (Nat.land (Nat.land f e) HX) 0))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def hits (f : Nat) (m : List Nat) : Bool := (List.rec (motive := fun _ => Bool) (false) (fun e _ ih => (Bool.rec (motive := fun _ => Bool) (ih) (true) (hit f e))) (m))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def flag (d : Bool) (l o : Nat) (w : W) : Nat := Nat.add (Nat.land (sp d l w.s) o) AA
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rect (d : Bool) (l o : Nat) (v : List W) : List Nat → Bool :=
   List.rec (motive := fun _ => List Nat → Bool) (fun _ => false)
     (fun w _ ih m => (Bool.rec (motive := fun _ => Bool) (ih (flag d l o w :: m)) (true) (hits (flag d l o w) m))) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def app (x y : List Nat) : List Nat := List.rec (motive := fun _ => List Nat) y (fun e _ ih => e :: ih) x
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def join (k : List Cm → Bool) (f : Nat) (cs : List Cm) : List Nat → List Nat → List Cm → Bool :=
   List.rec (motive := fun _ => List Nat → List Nat → List Cm → Bool) (fun S O R => k (⟨S, O⟩ :: R))
     (fun c _ ih S O R => Bool.rec (motive := fun _ => Bool)
       (Bool.rec (motive := fun _ => Bool) (ih S O (c :: R)) (ih (app c.a S) (app c.b O) R) (hits f c.b))
       (Bool.rec (motive := fun _ => Bool) (ih (app c.b S) (app c.a O) R) true (hits f c.b)) (hits f c.a)) cs
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def bip (l o : Nat) (v : List W) : List Cm → Bool :=
   List.rec (motive := fun _ => List Cm → Bool) (fun _ => false)
     (fun w _ ih cs => (fun f => join ih f cs [f] [] []) (flag false l o w)) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def anyE (m : List Nat) : Bool := List.rec (motive := fun _ => Bool) false (fun f t ih => Bool.rec (motive := fun _ => Bool) ih true (hits f t)) m
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rmF (f : Nat) (m : List Nat) : List Nat :=
   List.rec (motive := fun _ => List Nat) [] (fun e t ih => Bool.rec (motive := fun _ => List Nat) (e :: ih) t (hit f e)) m
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def star (m : List Nat) : Bool := List.rec (motive := fun _ => Bool) true (fun f t ih => Bool.rec (motive := fun _ => Bool) ih
   (Bool.rec (motive := fun _ => Bool) true (Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) true false (anyE (rmF f t))) false (hits f (rmF f t))) (anyE t)) (hits f t)) m
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def flk (l o : Nat) (v : List W) : (List Nat → Bool) → Bool :=
   List.rec (motive := fun _ => (List Nat → Bool) → Bool) (fun k => k []) (fun w _ ih k => (fun f => ih (fun r => k (f :: r))) (flag false l o w)) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def mkX (d : Bool) (l o : Nat) (v : List W) : List X :=
   List.rec (motive := fun _ => List X) [] (fun w _ ih => ⟨w, w.s, Nat.shiftRight w.s NN, Nat.land (sp d l w.s) o⟩ :: ih) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rm (x y : Nat) (v : List W) : (List W → Bool) → Bool :=
   List.rec (motive := fun _ => (List W → Bool) → Bool) (fun h => h []) (fun w _ ih h => Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) (ih (fun r => h (w :: r))) (ih h) (Nat.beq w.s y)) (ih h) (Nat.beq w.s x)) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def ins (o : W) (v : List W) : (List W → Bool) → Bool :=
   List.rec (motive := fun _ => (List W → Bool) → Bool) (fun h => h [o]) (fun w t ih h => Bool.rec (motive := fun _ => Bool) (ih (fun r => h (w :: r))) (Bool.rec (motive := fun _ => Bool) (h (o :: w :: t)) false (Nat.beq o.s w.s)) (Nat.ble w.s o.s)) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def child (f : Nat → List W → Bool) (g : Nat) (mk : (List W → Bool) → Bool) (z : Nat) : Bool :=
   Bool.rec (motive := fun _ => Bool) false (st z (fun z => mk (f z))) (Nat.beq (Nat.land z g) g)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def put (m s x y : Nat) (v : List W) (h : List W → Bool) : Bool :=
   (st (s) (fun s => (Bool.rec (motive := fun _ => Bool) ((Bool.rec (motive := fun _ => Bool) ((st (x) (fun x1 => (st (y) (fun y1 => (st (Nat.lor x y) (fun w => ins ⟨s, x1, y1, w, 0⟩ v h))))))) (false) (Nat.beq s m))) (false) (Nat.beq s 0))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def kids (c : ((List W → Bool) → Bool) → Nat → Bool) (e n z x y a c' : Nat) (oa oc : Bool) (mk : (List W → Bool) → Bool) : Bool :=
   (Bool.rec (motive := fun _ => Bool) ((Bool.rec (motive := fun _ => Bool) ((Bool.rec (motive := fun _ => Bool) (false) (c mk (Nat.sub (Nat.sub z x) y)) (Nat.ble (Nat.succ (Nat.succ n)) e))) (true) ((Bool.rec (motive := fun _ => Bool) (false) ((Bool.rec (motive := fun _ => Bool) ((Bool.rec (motive := fun _ => Bool) (false) (c (fun h => mk (fun r => rm a a r h)) (Nat.sub z y)) (oa))) (true) ((Bool.rec (motive := fun _ => Bool) (false) (c (fun h => mk (fun r => rm c' c' r h)) (Nat.sub z x)) (oc))))) (Nat.ble (Nat.succ n) e))))) (true) ((Bool.rec (motive := fun _ => Bool) (false) ((Bool.rec (motive := fun _ => Bool) (false) (c (fun h => mk (fun r => rm a c' r h)) z) (oc))) (oa))))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def oldMid (f : Nat → List W → Bool) (m g e n z : Nat) (v : List W) (a c : W) (da dc s x y : Nat) : Bool :=
   (Bool.rec (motive := fun _ => Bool) (false) ((st (Nat.sub (Nat.add z (Nat.land a.c c.c)) (Nat.lor x y)) (fun z => kids (child f g) e n z a.c c.c a.s c.s (Nat.beq da 0) (Nat.beq dc 0) (put m s x y v)))) (Nat.beq (Nat.land (Nat.sub (Nat.add z (Nat.land a.c c.c)) (Nat.lor x y)) g) g))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def dominatesB (T a b : ℕ) : Bool :=
   Nat.beq ((a ^^^ b) &&& (a ^^^ T)) (a ^^^ b)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def blocked (m a : ℕ) (v : List W) : Bool :=
   let T := AA &&& m
   dominatesB T a 0 || dominatesB T a m || v.any (fun w => dominatesB T a w.s)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma dominatesB_sound {T a b : ℕ} (h : dominatesB T a b = true) : Dom T a b := by
   intro i
   have hh := congrArg (fun n : ℕ => n.testBit i) (Nat.eq_of_beq_eq_true h)
   simp only [Nat.testBit_and,Nat.testBit_xor] at hh
   cases ht : T.testBit i <;> cases ha : a.testBit i <;> cases hb : b.testBit i <;> simp_all
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def mid (d : Bool) (f : Nat → List W → Bool) (m g e n z : Nat) (v : List W) (a c : W) (da dc s x y : Nat) : Bool :=
   bif (!d && blocked m s v) then false else oldMid f m g e n z v a c da dc s x y
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def f0 (h : W → W → Nat → Nat → Nat → Nat → Nat → Bool) (a c : W) (da dc s x y : Nat) : Bool :=
   (Bool.rec (motive := fun _ => Bool) (false) (h a c da dc s x y) (Nat.beq (Nat.lor da dc) 0))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def f1 (h : W → W → Nat → Nat → Nat → Nat → Nat → Bool) (a c : W) (da dc s x y : Nat) : Bool :=
-  (Bool.rec (motive := fun _ => Bool) (false) (h a c da dc s x y) (Nat.beq (Nat.mul da dc) 0))
+  (Bool.rec (motive := fun _ => Bool) (false) (h a c da dc s x y) (Nat.beq da 0 || Nat.beq dc 0))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def f2 (h : W → W → Nat → Nat → Nat → Nat → Nat → Bool) (a c : W) (da dc s x y : Nat) : Bool := h a c da dc s x y
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pair (h : W → W → Nat → Nat → Nat → Nat → Nat → Bool) (a c : X) : Bool :=
   X.rec (motive := fun _ => Bool) (fun a s q u => X.rec (motive := fun _ => Bool) (fun c s' q' u' => (Bool.rec (motive := fun _ => Bool) (h a c (Nat.land u q') (Nat.land u' q) (Nat.lor s s') (Nat.land a.a c.a) (Nat.lor a.b c.b)) (true) (h a c (Nat.xor (Nat.land u s') u) (Nat.xor (Nat.land u' s) u') (Nat.land s s') (Nat.lor a.a c.a) (Nat.land a.b c.b)))) c) a
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def scan (p : X → Bool) (xs : List X) : Bool := (List.rec (motive := fun _ => Bool) (false) (fun c _ jh => (Bool.rec (motive := fun _ => Bool) (jh) (true) (p c))) (xs))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pairs (h : X → X → Bool) (xs : List X) : Bool :=
   (List.rec (motive := fun _ => Bool) (false) (fun a r ih => (Bool.rec (motive := fun _ => Bool) (ih) (true) (scan (h a) r))) (xs))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pairsP (q : Nat) (h : X → X → Bool) (xs : List X) : Bool :=
   scan (fun a => (Bool.rec (motive := fun _ => Bool) (false) (scan (fun c => (Bool.rec (motive := fun _ => Bool) (h a c) (false) (Nat.beq c.s q))) xs) (Nat.beq a.s q))) xs
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pairsQ (q q' : Nat) (h : X → X → Bool) (xs : List X) : Bool :=
   scan (fun a => (Bool.rec (motive := fun _ => Bool) (false) (scan (fun c => (Bool.rec (motive := fun _ => Bool) (false) (h a c) (Nat.beq c.s q'))) xs) (Nat.beq a.s q))) xs
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def fr (xs : List X) : List X := List.rec (motive := fun _ => List X) [] (fun a _ ih => Bool.rec (motive := fun _ => List X) ih (a :: ih) (Nat.beq a.w.r 0)) xs
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def fs (xs : List X) : List X := List.rec (motive := fun _ => List X) [] (fun a _ ih => Bool.rec (motive := fun _ => List X) (a :: ih) ih (Nat.beq a.w.r 0)) xs
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pairsN (h : X → X → Bool) (xs : List X) : Bool :=
   Bool.rec (motive := fun _ => Bool) (scan (fun a => scan (h a) (fs xs)) (fr xs)) true (pairs h (fr xs))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pairsS (h : X → X → Bool) (xs : List X) : Bool := pairs h (fs xs)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def nots (f : Nat → Nat → List W → Bool) (m g e n z q : Nat) (v r : List W) : Bool :=
   (List.rec (motive := fun _ => Bool) (false) (fun a _ ih => (Bool.rec (motive := fun _ => Bool) (ih) (true) ((Bool.rec (motive := fun _ => Bool) ((st (Nat.xor a.s m) (fun s => (st (Nat.sub z a.c) (fun z => ins ⟨s, a.b, a.a, a.c, 0⟩ v (fun v => (Bool.rec (motive := fun _ => Bool) ((Bool.rec (motive := fun _ => Bool) (false) (child (f s) g (fun h => h v) (Nat.sub z a.c)) (Nat.ble (Nat.succ n) e))) (true) ((Bool.rec (motive := fun _ => Bool) (false) (child (f s) g (rm a.s a.s v) z) (Nat.ble n e)))))))))) (false) (Nat.beq (Nat.succ a.s) q))))) (r))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pos (t : Nat) : Bool := Nat.rec (motive := fun _ => Bool) false (fun _ _ => true) t
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def wst (d : Bool) (l : Nat) (v : List W) : Nat := Nat.xor l (twice d l v)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def node (f : Nat → List W → Bool) (d : Bool) (l m g e n z : Nat) (v : List W) (go : (X → X → Bool) → List X → Bool) : Bool :=
   (fun h => (fun xs => Bool.rec (motive := fun _ => Bool) (go (pair (f0 h)) xs)
     (Bool.rec (motive := fun _ => Bool) (go (pair (f1 h)) xs) (go (pair (f2 h)) xs) (Nat.ble (Nat.succ n) e)) (Nat.ble n e))
     (mkX d l (wst d l v) v))
   (mid d f m g e (Nat.pred n) z v)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def prd (t : Nat) (h : Nat → Bool) : Bool := Nat.rec (motive := fun _ => Bool) false (fun s _ => h s) t
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def cv (d : Bool) (l : Nat) (v : List W) (b : Bool) : Bool :=
   Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false b (Nat.beq (cov d l v) l)) b d
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def mixedSign (d : Bool) (l o : Nat) (ws : List W) : Bool :=
+  d && ws.any (fun w =>
+    let u := sp d l w.s &&& o
+    let p := u &&& w.s
+    !Nat.beq p 0 && !Nat.beq p u)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rawTst (d : Bool) (l e : Nat) (v : List W) (F : Nat → Bool) : Bool :=
   (fun n => Bool.rec (motive := fun _ => Bool)
     (Bool.rec (motive := fun _ => Bool) (F 0) (Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) (F 1) (F 0) (flk l (wst d l v) v star)) false (bip l (wst d l v) v []))
       (Nat.beq (Nat.succ n) e))
-    (Bool.rec (motive := fun _ => Bool) (F 0) false (rect d l (wst d l v) v [])) (Nat.beq n e)) v.length
+    (Bool.rec (motive := fun _ => Bool) (F 0) false (mixedSign d l (wst d l v) v || rect d l (wst d l v) v [])) (Nat.beq n e)) v.length
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def feasible (d : Bool) (l e : Nat) (v : List W) : Bool :=
   Nat.ble v.length e && Nat.beq (cov d l v) l
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def tst (d : Bool) (l e : Nat) (v : List W) (F : Nat → Bool) : Bool :=
   Bool.rec false (rawTst d l e v F) (feasible d l e v)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def mv (F : Nat → Nat → Nat → List W → Bool) (l m g k t z : Nat) (v : List W) (y : Nat) : Bool :=
   (fun n => Bool.rec (motive := fun _ => Bool) (prd t (fun s => nots (fun q z v => cv (pos s) l v (tst (pos s) l (Nat.sub k s) v (fun y =>
       Bool.rec (motive := fun _ => Bool) (prd s (fun s => nots (fun q' z v => cv (pos s) l v (tst (pos s) l (Nat.sub (Nat.sub k 1) s) v (fun y =>
@@ -1243,9 +1558,13 @@ def mv (F : Nat → Nat → Nat → List W → Bool) (l m g k t z : Nat) (v : Li
         (node (F (Nat.sub k 2) s) (pos s) l m g (Nat.sub (Nat.sub (Nat.sub k 1) s) y) v.length z v (pairsP q)))))
       m g (Nat.sub (Nat.sub k s) y) n z 0 v v)) true
     (node (F (Nat.sub k 1) t) (pos t) l m g (Nat.sub (Nat.sub k t) y) n z v pairsN)) v.length
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def look (l m g : Nat) (fuel : Nat) : Nat → Nat → Nat → List W → Bool :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat → List W → Bool) (fun k t _ v => feasible (pos t) l (k + 1 - t) v)
     (fun _ ih k t z v => Bool.rec (motive := fun _ => Bool) (tst (pos t) l (Nat.sub (Nat.succ k) t) v (fun y => mv ih l m g k t z v y)) (feasible (pos t) l (k + 1 - t) v) (Nat.ble v.length 1)) fuel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pairO (lb : Nat) (h : Nat → W → W → Nat → Nat → Nat → Nat → Nat → Bool) (a c : X) : Bool :=
   X.rec (motive := fun _ => Bool) (fun a s q u => X.rec (motive := fun _ => Bool) (fun c s' q' u' =>
     Bool.rec (motive := fun _ => Bool)
@@ -1256,32 +1575,54 @@ def pairO (lb : Nat) (h : Nat → W → W → Nat → Nat → Nat → Nat → Na
       (Bool.rec (motive := fun _ => Bool) false
         (h (Nat.succ (gkey a.r c.r false)) a c (Nat.xor (Nat.land u s') u) (Nat.xor (Nat.land u' s) u') (Nat.land s s') (Nat.lor a.a c.a) (Nat.land a.b c.b))
         (Nat.ble lb (gkey a.r c.r false)))) c) a
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def nodeO (lb : Nat) (f : Nat → Nat → List W → Bool) (d : Bool) (l m g e n z : Nat) (v : List W) (go : (X → X → Bool) → List X → Bool) : Bool :=
   (fun h => (fun xs => Bool.rec (motive := fun _ => Bool) (go (pairO lb (fun nl => f0 (h nl))) xs)
     (Bool.rec (motive := fun _ => Bool) (go (pairO lb (fun nl => f1 (h nl))) xs) (go (pairO lb (fun nl => f2 (h nl))) xs) (Nat.ble (Nat.succ n) e)) (Nat.ble n e))
     (mkX d l (wst d l v) v))
   (fun nl => mid d (f nl) m g e (Nat.pred n) z v)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def look1 (l m g K : Nat) (fuel : Nat) : Nat → Nat → Nat → Nat → List W → Bool :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat → Nat → List W → Bool) (fun k t _ _ v => feasible (pos t) l (k + 1 - t) v)
     (fun _ ih k t lb z v => Bool.rec (motive := fun _ => Bool) (tst (pos t) l (Nat.sub (Nat.succ k) t) v (fun y =>
       Bool.rec (motive := fun _ => Bool) (mv (look l m g K) l m g k t z v y) true
         (nodeO lb (ih (Nat.sub k 1) t) (pos t) l m g (Nat.sub (Nat.sub k t) y) v.length z v pairsS))) (feasible (pos t) l (k + 1 - t) v) (Nat.ble v.length 1)) fuel
 end core
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma bR (c e t : Bool) : (Bool.rec (motive := fun _ => Bool) e t c : Bool) = bif c then t else e := by cases c <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma st_eq (n : ℕ) (f : ℕ → Bool) : st n f = f n := by cases n <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma nl (a b : ℕ) : Nat.land a b = a &&& b := rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma no (a b : ℕ) : Nat.lor a b = a ||| b := rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma nx (a b : ℕ) : Nat.xor a b = a ^^^ b := rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma nsr (a b : ℕ) : Nat.shiftRight a b = a >>> b := rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma sp_bit (d : Bool) (l s i : ℕ) : (sp d l s).testBit i = (l.testBit i && sepb NN d s i) := by
   cases d <;> simp [sp, sepb, nl, nx, nsr, Nat.testBit_shiftRight] <;>
     cases l.testBit i <;> cases s.testBit i <;> cases s.testBit (NN + i) <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma cov_bit (d : Bool) (l i : ℕ) (v : List W) : (cov d l v).testBit i = true ↔ ∃ w ∈ v, (sp d l w.s).testBit i = true := by
   induction v with
   | nil => simp [cov]
   | cons w v ih =>
     change (Nat.lor (sp d l w.s) (cov d l v)).testBit i = true ↔ _
     simp [no, ih]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma twice_bit (d : Bool) (l i : ℕ) (v : List W) (h : (twice d l v).testBit i = false) :
     v.Pairwise (fun w w' => ¬ ((sp d l w.s).testBit i = true ∧ (sp d l w'.s).testBit i = true)) := by
   induction v with
@@ -1292,13 +1633,23 @@ lemma twice_bit (d : Bool) (l i : ℕ) (v : List W) (h : (twice d l v).testBit i
     refine List.pairwise_cons.2 ⟨fun w' hw' ⟨h1, h2⟩ => ?_, ih h.2⟩
     have := (cov_bit d l i v).2 ⟨w', hw', h2⟩
     simp [h1, this] at h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Rep (v : List W) (S : Finset ℕ) : Prop := (v.map W.s).Nodup ∧ (v.map W.s).toFinset = S
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Rep.mem {v : List W} {S : Finset ℕ} (h : Rep v S) {x : ℕ} : x ∈ S ↔ ∃ w ∈ v, w.s = x := by
   rw [← h.2]; simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Rep.inj {v : List W} {S : Finset ℕ} (h : Rep v S) {w w' : W} (hw : w ∈ v) (hw' : w' ∈ v) (e : w.s = w'.s) : w = w' :=
   List.inj_on_of_nodup_map h.1 hw hw' e
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Rep.card {v : List W} {S : Finset ℕ} (h : Rep v S) : S.card = v.length := by
   rw [← h.2, List.toFinset_card_of_nodup h.1, List.length_map]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma uq_of {d : Bool} {l i : ℕ} {v : List W} {S : Finset ℕ} (h : Rep v S) {w : W} (hw : w ∈ v)
     (hu : (Nat.land (sp d l w.s) (wst d l v)).testBit i = true) : l.testBit i = true ∧ Uq NN d S w.s i := by
   simp only [nl, wst, nx, Nat.testBit_and, Nat.testBit_xor, Bool.and_eq_true, sp_bit] at hu
@@ -1312,8 +1663,14 @@ lemma uq_of {d : Bool} {l i : ℕ} {v : List W} {S : Finset ℕ} (h : Rep v S) {
   have := hp.forall hw hw' (fun e => hne (by rw [e]))
   simp only [sp_bit, hl, hs, Bool.true_and, true_and] at this
   simpa using this
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def segsX : List (ℕ × ℕ) := [(0, 15), (15, 30), (30, 45), (45, 60), (60, 75), (75, 90), (90, 105), (105, 120), (120, 135), (135, 150), (150, 165)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def segsY : List (ℕ × ℕ) := [(165, 177), (177, 189), (189, 201), (201, 213), (213, 225), (225, 237), (237, 249), (249, 261), (261, 273), (273, 285), (285, 297), (297, 309), (309, 321), (321, 333)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def segOk (s : ℕ × ℕ) : Bool := decide (s.1 < s.2) && decide (AA % 2 ^ s.2 + 2 ^ (s.1 + 1) = 2 ^ s.2 + AA % 2 ^ s.1) &&
   !AA.testBit s.1 && !AA.testBit s.2
 set_option maxRecDepth 100000 in
@@ -1322,6 +1679,8 @@ lemma segX_ok : segsX.all segOk = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma segY_ok : segsY.all segOk = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def bitsOf (L : List (ℕ × ℕ)) : ℕ := L.foldr (fun s x => 2 ^ s.2 ||| x) 0
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -1329,6 +1688,8 @@ lemma HX_eq : HX = bitsOf segsX := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma HY_eq : HY = bitsOf segsY := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma bitsOf_bit {L : List (ℕ × ℕ)} {h : ℕ} (hh : (bitsOf L).testBit h = true) : ∃ s ∈ L, s.2 = h := by
   induction L with
   | nil => simp [bitsOf] at hh
@@ -1338,6 +1699,8 @@ lemma bitsOf_bit {L : List (ℕ × ℕ)} {h : ℕ} (hh : (bitsOf L).testBit h = 
     rcases hh with hh | hh
     · exact ⟨s, by simp, by simpa using hh⟩
     · obtain ⟨s', hs', e⟩ := ih hh; exact ⟨s', by simp [hs'], e⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma carry {u A p h : ℕ} (hp : p < h) (hA : A % 2 ^ h + 2 ^ (p + 1) = 2 ^ h + A % 2 ^ p) (hAh : A.testBit h = false)
     (huh : u.testBit h = false) (hup : u.testBit p = false) (hs : (u + A).testBit h = true) :
     ∃ i, p < i ∧ i < h ∧ u.testBit i = true := by
@@ -1367,9 +1730,15 @@ lemma carry {u A p h : ℕ} (hp : p < h) (hA : A % 2 ^ h + 2 ^ (p + 1) = 2 ^ h +
   rw [e2] at hs
   simp [Nat.testBit_zero] at hs b1 b2
   omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Same (L : List (ℕ × ℕ)) (i j : ℕ) : Prop := ∃ s ∈ L, s.1 < i ∧ i < s.2 ∧ s.1 < j ∧ j < s.2
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Good (l s : ℕ) : Prop := (∀ i j, Same segsX i j → l.testBit i = true → l.testBit j = true → s.testBit i = s.testBit j) ∧
   (∀ i j, Same segsY i j → l.testBit i = true → l.testBit j = true → s.testBit (NN + i) = s.testBit (NN + j))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma flag_seg {L : List (ℕ × ℕ)} (hL : L.all segOk = true) {u : ℕ} (hu : ∀ i, u.testBit i = true → AA.testBit i = true)
     {s : ℕ × ℕ} (hs : s ∈ L) (hb : (u + AA).testBit s.2 = true) : ∃ i, s.1 < i ∧ i < s.2 ∧ u.testBit i = true := by
   have h := List.all_eq_true.1 hL s hs
@@ -1377,6 +1746,8 @@ lemma flag_seg {L : List (ℕ × ℕ)} (hL : L.all segOk = true) {u : ℕ} (hu :
   refine carry h.1.1.1 h.1.1.2 h.2 ?_ ?_ hb
   · by_contra hc; have := hu _ (by simpa using hc); rw [h.2] at this; simp at this
   · by_contra hc; have := hu _ (by simpa using hc); rw [h.1.2] at this; simp at this
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma hit_spec {f e : ℕ} (h : hit f e = true) :
     (∃ s ∈ segsX, f.testBit s.2 = true ∧ e.testBit s.2 = true) ∧ (∃ s ∈ segsY, f.testBit s.2 = true ∧ e.testBit s.2 = true) := by
   have aux : ∀ H, Nat.beq (Nat.land (Nat.land f e) H) 0 = false → ∃ i, f.testBit i = true ∧ e.testBit i = true ∧ H.testBit i = true := by
@@ -1397,12 +1768,16 @@ lemma hit_spec {f e : ℕ} (h : hit f e = true) :
       obtain ⟨s, hs, rfl⟩ := bitsOf_bit a3
       obtain ⟨s', hs', rfl⟩ := bitsOf_bit b3
       exact ⟨⟨s, hs, a1, a2⟩, ⟨s', hs', b1, b2⟩⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma hits_false {f : ℕ} {m : List ℕ} (h : ∀ e ∈ m, hit f e = false) : hits f m = false := by
   induction m with
   | nil => rfl
   | cons e m ih =>
     change (Bool.rec (motive := fun _ => Bool) (hits f m) true (hit f e) : Bool) = false
     rw [bR, h e (by simp), ih (fun x hx => h x (by simp [hx]))]; rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rect_false {d : Bool} {l o : ℕ} {v : List W} : ∀ {m : List ℕ}, v.Pairwise (fun a b => hit (flag d l o b) (flag d l o a) = false) →
     (∀ w ∈ v, ∀ e ∈ m, hit (flag d l o w) e = false) → rect d l o v m = false := by
   induction v with
@@ -1417,14 +1792,22 @@ lemma rect_false {d : Bool} {l o : ℕ} {v : List W} : ∀ {m : List ℕ}, v.Pai
     rcases he with rfl | he
     · exact hp.1 w' hw'
     · exact hm w' (by simp [hw']) e he
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Live.pos {m T k t : ℕ} {S : Finset ℕ} (h : Live R m T k t S) : 0 < S.card := by
   cases h with
   | stop => simp
   | un => exact Finset.card_pos.2 (Finset.insert_nonempty _ _)
   | bi => exact Finset.card_pos.2 (Finset.insert_nonempty _ _)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pk (n : ℕ) (f : ℕ → ℕ) : ℕ := ∑ j ∈ Finset.range n, f j * 2 ^ (5 * j)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pk_succ (n : ℕ) (f : ℕ → ℕ) : pk (n + 1) f = 2 ^ (5 * n) * f n + pk n f := by
   rw [pk, Finset.sum_range_succ, ← pk]; ring
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pk_lt {n : ℕ} {f : ℕ → ℕ} (h : ∀ j < n, f j < 32) : pk n f < 2 ^ (5 * n) := by
   induction n with
   | zero => simp [pk]
@@ -1434,14 +1817,22 @@ lemma pk_lt {n : ℕ} {f : ℕ → ℕ} (h : ∀ j < n, f j < 32) : pk n f < 2 ^
     rw [pk_succ, show 5 * (n + 1) = 5 * n + 5 by ring, pow_add]
     have : 2 ^ (5 * n) * f n ≤ 2 ^ (5 * n) * 31 := Nat.mul_le_mul_left _ (by omega)
     omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pk_add (n : ℕ) (f g : ℕ → ℕ) : pk n f + pk n g = pk n (fun j => f j + g j) := by
   simp [pk, ← Finset.sum_add_distrib, add_mul]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pk_congr {n : ℕ} {f g : ℕ → ℕ} (h : ∀ j < n, f j = g j) : pk n f = pk n g :=
   Finset.sum_congr rfl fun j hj => by rw [h j (by simpa using hj)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pk_sub {n : ℕ} {f g : ℕ → ℕ} (h : ∀ j < n, g j ≤ f j) : pk n f - pk n g = pk n (fun j => f j - g j) := by
   have : pk n (fun j => f j - g j) + pk n g = pk n f := by
     rw [pk_add]; exact pk_congr fun j hj => Nat.sub_add_cancel (h j hj)
   omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pk_guard {n : ℕ} {f : ℕ → ℕ} (h : ∀ j < n, 16 ≤ f j ∧ f j < 32) :
     pk n f &&& pk n (fun _ => 16) = pk n (fun _ => 16) := by
   induction n with
@@ -1460,7 +1851,11 @@ lemma pk_guard {n : ℕ} {f : ℕ → ℕ} (h : ∀ j < n, 16 ≤ f j ∧ f j < 
     split_ifs with hi
     · rw [← Nat.testBit_and, ih]
     · rw [← Nat.testBit_and, h3]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def isPk (n x : ℕ) : Prop := ∀ i, x.testBit i = true → i % 5 = 0 ∧ i / 5 < n
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pk_of {n : ℕ} : ∀ {x : ℕ}, isPk n x → x = pk n (fun j => (x.testBit (5 * j)).toNat) := by
   induction n with
   | zero =>
@@ -1493,32 +1888,58 @@ lemma pk_of {n : ℕ} : ∀ {x : ℕ}, isPk n x → x = pk n (fun j => (x.testBi
       refine pk_congr fun j hj => ?_
       rw [Nat.testBit_mod_two_pow]; simp [show 5 * j < 5 * n by omega]
     rw [e2]; exact (Nat.div_add_mod x _).symm
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma isPk_and {n x y : ℕ} (hx : isPk n x) : isPk n (x &&& y) := fun i hi => hx i (by simp at hi; exact hi.1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma isPk_or {n x y : ℕ} (hx : isPk n x) (hy : isPk n y) : isPk n (x ||| y) := fun i hi => by
   simp at hi; exact hi.elim (hx i) (hy i)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def fl (w : W) (j : ℕ) : ℕ := (w.c.testBit (5 * j)).toNat
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma fl_le (w : W) (j : ℕ) : fl w j ≤ 1 := by unfold fl; cases w.c.testBit (5 * j) <;> simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def cnt (v : List W) (j : ℕ) : ℕ := (v.map (fun w => fl w j)).sum
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma cnt_cons (w : W) (v : List W) (j : ℕ) : cnt (w :: v) j = fl w j + cnt v j := by simp [cnt]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma cnt_perm {v v' : List W} (h : v.Perm v') (j : ℕ) : cnt v j = cnt v' j := (h.map _).sum_eq
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 structure WOk (P : List ℕ) (w : W) : Prop where
   pa : isPk P.length w.a
   pb : isPk P.length w.b
   ec : w.c = w.a ||| w.b
   ca : ∀ j < P.length, w.a.testBit (5 * j) = true → w.s &&& P.getD j 0 = 0
   cb : ∀ j < P.length, w.b.testBit (5 * j) = true → w.s &&& P.getD j 0 = P.getD j 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma WOk.pc {P : List ℕ} {w : W} (h : WOk P w) : isPk P.length w.c := by rw [h.ec]; exact isPk_or h.pa h.pb
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma WOk.cst {P : List ℕ} {w : W} (h : WOk P w) {j : ℕ} (hj : j < P.length) (hf : w.c.testBit (5 * j) = true) :
     Cst (P.getD j 0) w.s := by
   rw [h.ec, Nat.testBit_or, Bool.or_eq_true] at hf
   exact hf.elim (fun h1 => Or.inl (h.ca j hj h1)) (fun h1 => Or.inr (h.cb j hj h1))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Cl (P : List ℕ) (T k : ℕ) (b : ℕ → ℕ) (S : Finset ℕ) : Prop := ∀ j < P.length, ∀ q, q + b j < k →
   ¬ Sol Z0 (P.getD j 0) (T &&& P.getD j 0) q (C (P.getD j 0) (Im (P.getD j 0) S))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 structure StOk (P : List ℕ) (T l k z : ℕ) (v : List W) (S : Finset ℕ) : Prop where
   rep : Rep v S
   wok : ∀ w ∈ v, WOk P w
   good : ∀ w ∈ v, Good l w.s
   bud : ∃ b : ℕ → ℕ, (∀ j < P.length, b j ≤ 15) ∧ Cl P T k b S ∧ z = pk P.length (fun j => 16 + b j - cnt v j)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 structure Ctx (P : List ℕ) (l m g T : ℕ) : Prop where
   target : T = AA &&& m
   lg : ∀ i, l.testBit i = true → Lg NN m T i ∧ AA.testBit i = true
@@ -1527,6 +1948,8 @@ structure Ctx (P : List ℕ) (l m g T : ℕ) : Prop where
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma cnt_le {k k' t : ℕ} {v : List W} {S : Finset ℕ} {b : ℕ → ℕ} (hr : Rep v S) (hw : ∀ w ∈ v, WOk P w)
     (hc : Cl P T k b S) (hm : Min R m T k' t S) (hk : k' ≤ k) : ∀ j < P.length, cnt v j ≤ b j := by
   intro j hj
@@ -1549,6 +1972,8 @@ lemma cnt_le {k k' t : ℕ} {v : List W} {S : Finset ℕ} {b : ℕ → ℕ} (hr 
     rw [Finset.mem_filter]
     exact ⟨hr.mem.2 ⟨w, h1, rfl⟩, (hw w h1).cst hj h2⟩
   omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma guard_ok {k k' t z : ℕ} {v : List W} {S : Finset ℕ} (hr : StOk P T l k z v S) (hm : Min R m T k' t S) (hk : k' ≤ k) :
     Nat.beq (Nat.land z g) g = true := by
   obtain ⟨b, hb, hc, hz⟩ := hr.bud
@@ -1556,12 +1981,16 @@ lemma guard_ok {k k' t z : ℕ} {v : List W} {S : Finset ℕ} (hr : StOk P T l k
   rw [nl, hz, X.hg, pk_guard]; · simp
   intro j hj
   have := hb j hj; have := hle j hj; omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma child_sound {f : ℕ → List W → Bool} {z t k k' : ℕ} {r : List W} {S : Finset ℕ}
     {mk : (List W → Bool) → Bool} (hmk : ∀ h, mk h = h r)
     (hr : StOk P T l k z r S) (hm : Min R m T k' t S) (hk : k' ≤ k) (h : child f g mk z = false) : f z r = false := by
   simp only [child, bR, st_eq, guard_ok X hr hm hk, cond_true, hmk] at h
   exact h
 end sound
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rm_eq (x y : ℕ) (v : List W) : ∀ h, rm x y v h = h (v.filter (fun w => !(Nat.beq w.s x || Nat.beq w.s y))) := by
   induction v with
   | nil => intro h; rfl
@@ -1571,6 +2000,8 @@ lemma rm_eq (x y : ℕ) (v : List W) : ∀ h, rm x y v h = h (v.filter (fun w =>
       (rm x y v h) (Nat.beq w.s y)) (rm x y v h) (Nat.beq w.s x) : Bool) = _
     rw [bR, bR, ih, ih, List.filter_cons]
     cases Nat.beq w.s x <;> cases Nat.beq w.s y <;> simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma ins_spec (o : W) (v : List W) (hv : ∀ w ∈ v, w.s ≠ o.s) : ∃ r : List W, r.Perm (o :: v) ∧ ∀ h, ins o v h = h r := by
   induction v with
   | nil => exact ⟨[o], List.Perm.refl _, fun h => rfl⟩
@@ -1589,6 +2020,8 @@ lemma ins_spec (o : W) (v : List W) (hv : ∀ w ∈ v, w.s ≠ o.s) : ∃ r : Li
     | false =>
       refine ⟨w :: r, (List.Perm.cons w hp).trans (List.Perm.swap _ _ _), fun h => ?_⟩
       rw [e, hb, hr]; rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma filter_perm {v : List W} (hv : (v.map W.s).Nodup) {a : W} (ha : a ∈ v) :
     (a :: v.filter (fun w => !Nat.beq w.s a.s)).Perm v := by
   induction v with
@@ -1606,16 +2039,24 @@ lemma filter_perm {v : List W} (hv : (v.map W.s).Nodup) {a : W} (ha : a ∈ v) :
     · rw [List.filter_cons, hne w.s a.s (fun e => hv.1 a ha e.symm)]
       simp only [Bool.not_false, if_true]
       exact (List.Perm.swap _ _ _).trans ((ih hv.2 ha).cons w)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma filter2 {v : List W} {x y : ℕ} : v.filter (fun w => !(Nat.beq w.s x || Nat.beq w.s y)) =
     (v.filter (fun w => !Nat.beq w.s x)).filter (fun w => !Nat.beq w.s y) := by
   rw [List.filter_filter]; congr 1; funext w; cases Nat.beq w.s x <;> cases Nat.beq w.s y <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma filter1 {v : List W} {x : ℕ} : v.filter (fun w => !(Nat.beq w.s x || Nat.beq w.s x)) = v.filter (fun w => !Nat.beq w.s x) := by
   congr 1; funext w; cases Nat.beq w.s x <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 inductive Shape (o a c : W) (v : List W) : Bool → Bool → List W → Prop
   | ff {r} : (a :: c :: r).Perm (o :: v) → Shape o a c v false false r
   | tf {r} : (c :: r).Perm (o :: v) → Shape o a c v true false r
   | ft {r} : (a :: r).Perm (o :: v) → Shape o a c v false true r
   | tt {r} : r.Perm (o :: v) → Shape o a c v true true r
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Shape.cnt {o a c : W} {v r : List W} {ka kc : Bool} (h : Shape o a c v ka kc r) (j : ℕ) :
     cnt r j + (bif ka then 0 else fl a j) + (bif kc then 0 else fl c j) = fl o j + cnt v j := by
   cases h with
@@ -1623,6 +2064,8 @@ lemma Shape.cnt {o a c : W} {v r : List W} {ka kc : Bool} (h : Shape o a c v ka 
   | tf h => have := cnt_perm h j; simp only [cnt_cons] at this; simp; omega
   | ft h => have := cnt_perm h j; simp only [cnt_cons] at this; simp; omega
   | tt h => have := cnt_perm h j; simp only [cnt_cons] at this; simp; omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Shape.mem {o a c : W} {v r : List W} {ka kc : Bool} (h : Shape o a c v ka kc r) {w : W} (hw : w ∈ r) : w = o ∨ w ∈ v := by
   have : w ∈ o :: v := by
     cases h with
@@ -1631,6 +2074,8 @@ lemma Shape.mem {o a c : W} {v r : List W} {ka kc : Bool} (h : Shape o a c v ka 
     | ft h => exact h.subset (by simp [hw])
     | tt h => exact h.subset (by simp [hw])
   simpa using this
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Shape.len {o a c : W} {v r : List W} {ka kc : Bool} (h : Shape o a c v ka kc r) :
     r.length + (bif ka then 0 else 1) + (bif kc then 0 else 1) = v.length + 1 := by
   cases h with
@@ -1638,6 +2083,8 @@ lemma Shape.len {o a c : W} {v r : List W} {ka kc : Bool} (h : Shape o a c v ka 
   | tf h => have := h.length_eq; simp at this ⊢; omega
   | ft h => have := h.length_eq; simp at this ⊢; omega
   | tt h => have := h.length_eq; simp at this ⊢; omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Shape.rep {o a c : W} {v r : List W} {ka kc : Bool} (h : Shape o a c v ka kc r) {S S' : Finset ℕ} (hr : Rep v S)
     (ha : a ∈ v) (hc : c ∈ v) (hac : a.s ≠ c.s) (ho : o.s ∉ S)
     (hS : ∀ x, x ∈ S' ↔ x = o.s ∨ (x ∈ S ∧ (x = a.s → ka = true) ∧ (x = c.s → kc = true))) : Rep r S' := by
@@ -1713,6 +2160,8 @@ lemma Shape.rep {o a c : W} {v r : List W} {ka kc : Bool} (h : Shape o a c v ka 
     have hx := (h.map W.s).mem_iff (a := x)
     rw [hm] at hx
     rw [List.mem_toFinset, hS, hx]; simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma shape_all {o a c : W} {v r : List W} (ho : ∀ w ∈ v, w.s ≠ o.s) (hp : r.Perm (o :: v)) (hv : (v.map W.s).Nodup)
     (ha : a ∈ v) (hc : c ∈ v) (hac : a.s ≠ c.s) :
     Shape o a c v false false (r.filter (fun w => !(Nat.beq w.s a.s || Nat.beq w.s c.s))) ∧
@@ -1733,6 +2182,8 @@ lemma shape_all {o a c : W} {v r : List W} (ho : ∀ w ∈ v, w.s ≠ o.s) (hp :
     exact ((filter_perm (hnd.sublist (List.filter_sublist.map _)) h2).cons a).trans (h1.trans hp)
   · rw [filter1]; exact (filter_perm hnd hcr).trans hp
   · rw [filter1]; exact (filter_perm hnd har).trans hp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma cnt_two {v : List W} {a c : W} (ha : a ∈ v) (hc : c ∈ v) (hv : (v.map W.s).Nodup) (hac : a.s ≠ c.s) (j : ℕ) :
     fl a j + fl c j ≤ cnt v j := by
   have h1 := cnt_perm (filter_perm hv ha) j
@@ -1741,12 +2192,20 @@ lemma cnt_two {v : List W} {a c : W} (ha : a ∈ v) (hc : c ∈ v) (hv : (v.map 
     rw [Bool.eq_false_iff.2 fun h => hac (Nat.eq_of_beq_eq_true h).symm]; rfl
   have h3 := cnt_perm (filter_perm (hv.sublist (List.filter_sublist.map _)) h2) j
   simp only [cnt_cons] at h1 h3; omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma cnt_one {v : List W} {a : W} (ha : a ∈ v) (hv : (v.map W.s).Nodup) (j : ℕ) : fl a j ≤ cnt v j := by
   have h1 := cnt_perm (filter_perm hv ha) j
   simp only [cnt_cons] at h1; omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def opW (d : Bool) (a c : W) : W := bif d then ⟨a.s ||| c.s, a.a &&& c.a, a.b ||| c.b, (a.a &&& c.a) ||| (a.b ||| c.b), 0⟩
   else ⟨a.s &&& c.s, a.a ||| c.a, a.b &&& c.b, (a.a ||| c.a) ||| (a.b &&& c.b), 0⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma opW_s (d : Bool) (a c : W) : (opW d a c).s = op d a.s c.s := by cases d <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma opW_ok {P : List ℕ} {a c : W} (d : Bool) (ha : WOk P a) (hc : WOk P c) : WOk P (opW d a c) := by
   cases d
   · refine ⟨isPk_or ha.pa hc.pa, isPk_and ha.pb, rfl, fun j hj h => ?_, fun j hj h => ?_⟩
@@ -1769,18 +2228,26 @@ lemma opW_ok {P : List ℕ} {a c : W} (d : Bool) (ha : WOk P a) (hc : WOk P c) :
       rcases h with h | h
       · rw [ha.cb j hj h]; apply Nat.eq_of_testBit_eq; intro i; simp [op]
       · rw [hc.cb j hj h]; apply Nat.eq_of_testBit_eq; intro i; simp [op]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma op_good {l x y : ℕ} (d : Bool) (hx : Good l x) (hy : Good l y) : Good l (op d x y) := by
   refine ⟨fun i j h h1 h2 => ?_, fun i j h h1 h2 => ?_⟩
   · rw [op_bit, op_bit, hx.1 i j h h1 h2, hy.1 i j h h1 h2]
   · rw [op_bit, op_bit, hx.2 i j h h1 h2, hy.2 i j h h1 h2]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma fl_and {P : List ℕ} {a c : W} (ha : WOk P a) : a.c &&& c.c = pk P.length (fun j => fl a j * fl c j) := by
   rw [pk_of (isPk_and (y := c.c) ha.pc)]
   refine pk_congr fun j _ => ?_
   rw [Nat.testBit_and]; unfold fl; cases a.c.testBit (5 * j) <;> cases c.c.testBit (5 * j) <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma fl_pk {P : List ℕ} {a : W} (ha : WOk P a) : a.c = pk P.length (fl a) := pk_of ha.pc
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma bi_st {k k' t z : ℕ} {v r : List W} {S S' : Finset ℕ} {d' : Bool} {a c : W} {ka kc : Bool}
     (hs : StOk P T l (k + 1) z v S) (hm : Min R m T (k' + 1) t S) (hk : k' ≤ k) (hb : Bi R d' a.s c.s S S')
     (hl : Live R m T k' t S') (ha : a ∈ v) (hc : c ∈ v) (hka : ka = decide (a.s ∈ S')) (hkc : kc = decide (c.s ∈ S'))
@@ -1866,6 +2333,8 @@ lemma bi_st {k k' t z : ℕ} {v r : List W} {S S' : Finset ℕ} {d' : Bool} {a c
     · intro j hj; have := num j hj; have := le1 j; omega
   · rw [e1, nl, X.hg, pk_guard]; · simp
     intro j hj; have := num j hj; omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma drop_ok {k' t : ℕ} {v : List W} {S S' : Finset ℕ} {d' : Bool} {a c : W} {i : ℕ} (hr : Rep v S)
     (hb : Bi R d' a.s c.s S S') (hl : Live R m T k' t S')
     (ha : a ∈ v) (hk : a.s ∉ S')
@@ -1888,17 +2357,27 @@ lemma drop_ok {k' t : ℕ} {v : List W} {S S' : Finset ℕ} {d' : Bool} {a c : W
   cases pos' t <;> cases d' <;> cases a.s.testBit i <;> cases a.s.testBit (NN + i) <;> cases c.s.testBit i <;>
     cases c.s.testBit (NN + i) <;> simp
 end sound
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def mkx (d : Bool) (l o : ℕ) (w : W) : X := ⟨w, w.s, Nat.shiftRight w.s NN, Nat.land (sp d l w.s) o⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma mkX_eq (d : Bool) (l o : ℕ) (v : List W) : mkX d l o v = v.map (mkx d l o) := by
   induction v with
   | nil => rfl
   | cons w v ih => change _ :: mkX d l o v = _; rw [ih]; rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def modeF (n e : ℕ) : (W → W → ℕ → ℕ → ℕ → ℕ → ℕ → Bool) → W → W → ℕ → ℕ → ℕ → ℕ → ℕ → Bool :=
   bif Nat.ble n e then (bif Nat.ble (Nat.succ n) e then f2 else f1) else f0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma node_eq (f : ℕ → List W → Bool) (d : Bool) (l m g e n z : ℕ) (v : List W) (go : (X → X → Bool) → List X → Bool) :
     node f d l m g e n z v go = go (pair (modeF n e (mid d f m g e (Nat.pred n) z v))) (v.map (mkx d l (wst d l v))) := by
   rw [← mkX_eq]; unfold node modeF
   cases Nat.ble n e <;> cases Nat.ble (Nat.succ n) e <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma modeF_false {n e : ℕ} {h : W → W → ℕ → ℕ → ℕ → ℕ → ℕ → Bool} {a c : W} {da dc : ℕ} {s x y : ℕ}
     (hf : modeF n e h a c da dc s x y = false) (h0 : ¬ n ≤ e → da = 0 ∧ dc = 0) (h1 : ¬ n + 1 ≤ e → da = 0 ∨ dc = 0) :
     h a c da dc s x y = false := by
@@ -1911,15 +2390,18 @@ lemma modeF_false {n e : ℕ} {h : W → W → ℕ → ℕ → ℕ → ℕ → �
     cases b2 : Nat.ble (Nat.succ n) e with
     | false =>
       have := h1 (fun h => by rw [Nat.ble_eq_true_of_le h] at b2; simp at b2)
-      have h3 : Nat.beq (Nat.mul da dc) 0 = true := by
-        change Nat.beq (da * dc) 0 = true
+      have h3 : (Nat.beq da 0 || Nat.beq dc 0) = true := by
         rcases this with h | h <;> simp [h]
       rw [b1, b2] at hf
       simp only [Bool.cond_true, Bool.cond_false, f1, h3] at hf
       exact hf
     | true => rw [b1, b2] at hf; exact hf
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def dfc (d d' : Bool) (l o : ℕ) (a c : W) : ℕ := bif d' then Nat.land (Nat.land (sp d l a.s) o) (Nat.shiftRight c.s NN)
   else Nat.xor (Nat.land (Nat.land (sp d l a.s) o) c.s) (Nat.land (sp d l a.s) o)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pair_false {h : W → W → ℕ → ℕ → ℕ → ℕ → ℕ → Bool} {d : Bool} {l o : ℕ} {a c : W}
     (hp : pair h (mkx d l o a) (mkx d l o c) = false) (d' : Bool) :
     h a c (dfc d d' l o a c) (dfc d d' l o c a) (opW d' a c).s (opW d' a c).a (opW d' a c).b = false := by
@@ -1929,10 +2411,14 @@ lemma pair_false {h : W → W → ℕ → ℕ → ℕ → ℕ → ℕ → Bool} 
   · cases d'
     · rw [Bool.not_eq_true] at h1; exact h1
     · exact hp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma nodeO_eq (lb : ℕ) (f : ℕ → ℕ → List W → Bool) (d : Bool) (l m g e n z : ℕ) (v : List W) (go : (X → X → Bool) → List X → Bool) :
     nodeO lb f d l m g e n z v go = go (pairO lb (fun nl => modeF n e (mid d (f nl) m g e (Nat.pred n) z v))) (v.map (mkx d l (wst d l v))) := by
   rw [← mkX_eq]; unfold nodeO modeF
   cases Nat.ble n e <;> cases Nat.ble (Nat.succ n) e <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pairO_false {lb : ℕ} {h : ℕ → W → W → ℕ → ℕ → ℕ → ℕ → ℕ → Bool} {d : Bool} {l o : ℕ} {a c : W}
     (hp : pairO lb h (mkx d l o a) (mkx d l o c) = false) (d' : Bool) (hlb : lb ≤ gkey a.r c.r d') :
     h (gkey a.r c.r d' + 1) a c (dfc d d' l o a c) (dfc d d' l o c a) (opW d' a c).s (opW d' a c).a (opW d' a c).b = false := by
@@ -1944,12 +2430,16 @@ lemma pairO_false {lb : ℕ} {h : ℕ → W → W → ℕ → ℕ → ℕ → �
   cases d'
   · rw [hb, Bool.cond_true] at h1; exact h1
   · rw [hb, Bool.cond_true] at hp; exact hp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma put_eq {m : ℕ} {o : W} {v : List W} (ho : Nat.lor o.a o.b = o.c) (hr : o.r = 0) (h0 : o.s ≠ 0) (h1 : o.s ≠ m) (h : List W → Bool) :
     put m o.s o.a o.b v h = ins o v h := by
   have hb0 : Nat.beq o.s 0 = false := Bool.eq_false_iff.2 fun h => h0 (Nat.eq_of_beq_eq_true h)
   have hb1 : Nat.beq o.s m = false := Bool.eq_false_iff.2 fun h => h1 (Nat.eq_of_beq_eq_true h)
   simp only [put, st_eq, hb0, hb1, ho]
   rw [← hr]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma mid_false {orientation : Bool} {f : ℕ → List W → Bool} {m g e n z : ℕ} {v : List W} {a c : W} {da dc : ℕ} {d' : Bool}
     (pass : (!orientation && blocked m (opW d' a c).s v) = false)
     (h : mid orientation f m g e n z v a c da dc (opW d' a c).s (opW d' a c).a (opW d' a c).b = false)
@@ -1961,6 +2451,8 @@ lemma mid_false {orientation : Bool} {f : ℕ → List W → Bool} {m g e n z : 
   have hg' : Nat.beq (Nat.land (Nat.sub (Nat.add z (Nat.land a.c c.c)) (opW d' a c).c) g) g = true := hg
   rw [hg'] at h
   exact h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma kids_false {ch : ((List W → Bool) → Bool) → ℕ → Bool} {e n z x y a c : ℕ} {oa oc : Bool} {mk : (List W → Bool) → Bool}
     (h : kids ch e n z x y a c oa oc mk = false) :
     (oa = true → oc = true → ch (fun h => mk (fun r => rm a c r h)) z = false) ∧
@@ -1985,16 +2477,56 @@ lemma kids_false {ch : ((List W → Bool) → Bool) → ℕ → Bool} {e n z x y
     revert h; simp only [Bool.cond_true]
     change _ → ch mk (Nat.sub (Nat.sub z x) y) = false
     cases ch mk (Nat.sub (Nat.sub z x) y) <;> simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Live.rel {R' : ℕ → ℕ} {m T k t : ℕ} {S : Finset ℕ} (h : Live R m T k t S) (hR : ∀ d a b, Al R d a b → Al R' d a b) : Live R' m T k t S := by
   induction h with
   | stop => exact .stop
   | un _ ih => exact .un ih
   | bi hab hal _ ih => exact .bi hab (hR _ _ _ hal) ih
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Bi.rel {R' : ℕ → ℕ} {a b : ℕ} {d : Bool} {S S' : Finset ℕ} (h : Bi R d a b S S') (hR : ∀ d a b, Al R d a b → Al R' d a b) : Bi R' d a b S S' := by
   obtain ⟨hab, U, e1, e2, hal⟩ := h; exact ⟨hab, U, e1, e2, hR _ _ _ hal⟩
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
+omit X in
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem mixedSign_ok {P : List Nat} {l m g T t k k' z : Nat} {v : List W} {S : Finset Nat}
+    {rank : Nat → Nat} (X : Ctx P l m g T) (hr : StOk P T l k z v S)
+    (hm : Min rank m T k' t S) (hk : k' ≤ k) (ht : v.length + t = k + 1) :
+    mixedSign (pos' t) l (wst (pos' t) l v) v = false := by
+  cases hd : pos' t with
+  | false => simp [mixedSign]
+  | true =>
+    by_contra bad
+    rw [Bool.not_eq_false] at bad
+    simp only [mixedSign, Bool.true_and, List.any_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at bad
+    obtain ⟨w,hw,hasUp,hasDown⟩ := bad
+    let u := sp true l w.s &&& wst true l v
+    change Nat.beq (u &&& w.s) 0 = false at hasUp
+    change Nat.beq (u &&& w.s) u = false at hasDown
+    have pos : u &&& w.s ≠ 0 := fun h => by simp [h] at hasUp
+    have neg : u &&& w.s ≠ u := fun h => by simp [h] at hasDown
+    obtain ⟨i, hi⟩ := Nat.exists_testBit_of_ne_zero pos
+    obtain ⟨j, hj⟩ := Nat.exists_testBit_ne_of_ne neg
+    rw [Nat.testBit_and,Bool.and_eq_true] at hi
+    rw [Nat.testBit_and] at hj
+    have ju : u.testBit j = true := by cases e : u.testBit j <;> simp_all
+    have js : w.s.testBit j = false := by cases e : w.s.testBit j <;> simp_all
+    have wu := uq_of hr.rep hw hi.1
+    have wv := uq_of hr.rep hw ju
+    have card := hm.size
+    have hc := hr.rep.card
+    have equal := polar hm.1 hm.2 (by omega) (X.lg i wu.1).1 (X.lg j wv.1).1
+      (hr.rep.mem.mpr ⟨w,hw,rfl⟩) wu.2 wv.2
+    rw [hi.2,js] at equal
+    contradiction
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rect_ok {t k k' z : ℕ} {r : List W} {S : Finset ℕ} (hr : StOk P T l k z r S) (hm : Min R m T k' t S) (hk : k' ≤ k)
     (hn : r.length + t = k + 1) : rect (pos' t) l (wst (pos' t) l r) r [] = false := by
   cases hrect : rect (pos' t) l (wst (pos' t) l r) r [] with
@@ -2041,6 +2573,8 @@ lemma rect_ok {t k k' z : ℕ} {r : List W} {S : Finset ℕ} (hr : StOk P T l k 
           exact rect1 hm.1 hm.2 htight (X.lg _ l1).1 (X.lg _ l2).1 (X.lg _ l3).1 (X.lg _ l4).1
             ma mb hab g1 g2 u1 u2 u3 u4
       · simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma hit_ht {k z : ℕ} {r : List W} {S : Finset ℕ} {d : Bool} (hr : StOk P T l k z r S) {a b : W} (ha : a ∈ r) (hb : b ∈ r)
     (h : hit (flag false l (wst d l r) a) (flag false l (wst d l r) b) = true) : Ht NN m T d S a.s b.s := by
   obtain ⟨⟨s, hs1, x1, x2⟩, ⟨s', hs2, y1, y2⟩⟩ := hit_spec h
@@ -2076,18 +2610,26 @@ lemma hit_ht {k z : ℕ} {r : List W} {S : Finset ℕ} {d : Bool} (hr : StOk P T
   · intro w hw; obtain ⟨w', hw', rfl⟩ := hr.rep.mem.1 hw
     exact (hr.good w' hw').2 _ _ ⟨s', hs2, c1, c2, d1, d2⟩ l3 l4
 end sound
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma hits_true {f : ℕ} {m : List ℕ} (h : hits f m = true) : ∃ e ∈ m, hit f e = true := by
   by_contra hc
   push Not at hc
   rw [hits_false fun e he => by simpa using hc e he] at h; simp at h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma app_mem {x y : List ℕ} {e : ℕ} : e ∈ app x y ↔ e ∈ x ∨ e ∈ y := by
   induction x with
   | nil => simp [app]
   | cons a x ih =>
     change e ∈ a :: app x y ↔ _
     simp only [List.mem_cons, ih, or_assoc]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def CmOk (F : W → ℕ) (r : List W) (col : ℕ → ℕ) (c : Cm) : Prop := ∃ κ ≤ 1, (∀ e ∈ c.a, ∃ w ∈ r, F w = e ∧ col w.s = κ) ∧
   ∀ e ∈ c.b, ∃ w ∈ r, F w = e ∧ col w.s = 1 - κ
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma join_false {F : W → ℕ} {r : List W} {col : ℕ → ℕ} {k : List Cm → Bool} {w : W} (hw1 : col w.s ≤ 1)
     (hh : ∀ w' ∈ r, hit (F w) (F w') = true → col w.s ≠ col w'.s)
     (hk : ∀ cs, (∀ c ∈ cs, CmOk F (w :: r) col c) → k cs = false) : ∀ (cs : List Cm) (S O : List ℕ) (Q : List Cm),
@@ -2168,6 +2710,8 @@ lemma join_false {F : W → ℕ} {r : List W} {col : ℕ → ℕ} {k : List Cm �
         rcases hc' with rfl | hc'
         · exact ⟨κ, hκ, up ha, up hb⟩
         · exact hQ c' hc'
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma bip_aux {l o : ℕ} {col : ℕ → ℕ} : ∀ (v r : List W) (cs : List Cm), (∀ w ∈ v, col w.s ≤ 1) → (∀ c ∈ cs, CmOk (flag false l o) r col c) →
     (∀ w ∈ v, ∀ w' ∈ r, hit (flag false l o w) (flag false l o w') = true → col w.s ≠ col w'.s) →
     v.Pairwise (fun a b => hit (flag false l o b) (flag false l o a) = true → col b.s ≠ col a.s) → bip l o v cs = false := by
@@ -2189,6 +2733,8 @@ lemma bip_aux {l o : ℕ} {col : ℕ → ℕ} : ∀ (v r : List W) (cs : List Cm
     · intro e he
       simp only [List.mem_singleton] at he
       exact ⟨w, by simp, he.symm, rfl⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma anyE_false : ∀ {m : List ℕ}, m.Pairwise (fun p q => hit p q = false) → anyE m = false := by
   intro m
   induction m with
@@ -2198,6 +2744,8 @@ lemma anyE_false : ∀ {m : List ℕ}, m.Pairwise (fun p q => hit p q = false) �
     rw [List.pairwise_cons] at h
     change (Bool.rec (motive := fun _ => Bool) (anyE t) true (hits f t) : Bool) = false
     rw [bR, hits_false h.1, ih h.2]; rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rmF_eq (F : W → ℕ) (f : ℕ) (t : List W) : rmF f (t.map F) = (t.eraseP (fun q => hit f (F q))).map F := by
   induction t with
   | nil => rfl
@@ -2207,6 +2755,8 @@ lemma rmF_eq (F : W → ℕ) (f : ℕ) (t : List W) : rmF f (t.map F) = (t.erase
     cases h : hit f (F x)
     · simp [ih]
     · simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma eraseP_not {α : Type} {p : α → Bool} {a : α} : ∀ {t : List α}, t.Nodup → a ∈ t → p a = true → (∀ x ∈ t, p x = true → x = a) → a ∉ t.eraseP p := by
   intro t
   induction t with
@@ -2223,6 +2773,8 @@ lemma eraseP_not {α : Type} {p : α → Bool} {a : α} : ∀ {t : List α}, t.N
     · have := hx x (by simp) h
       subst this
       simpa using hn.1
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma star_false {F : W → ℕ} {a : W} : ∀ {v : List W}, v.Nodup → star (v.map F) = false →
     ∃ p q : W, [p, q].Sublist v ∧ hit (F p) (F q) = true ∧ p ≠ a ∧ q ≠ a := by
   intro v hn hst
@@ -2283,6 +2835,8 @@ lemma star_false {F : W → ℕ} {a : W} : ∀ {v : List W}, v.Nodup → star (v
           rw [this]
           cases anyE (t.map F) <;> rfl
   rw [key] at hst; simp at hst
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma flk_eq (l o : ℕ) (v : List W) : ∀ k, flk l o v k = k (v.map (flag false l o)) := by
   induction v with
   | nil => intro k; rfl
@@ -2290,13 +2844,19 @@ lemma flk_eq (l o : ℕ) (v : List W) : ∀ k, flk l o v k = k (v.map (flag fals
     intro k
     change flk l o v (fun r => k (flag false l o w :: r)) = _
     rw [ih]; rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def NK (R : ℕ → ℕ) (m T k' t : ℕ) (S : Finset ℕ) : Prop :=
   (∀ d a b S1 k0, k' = k0 + 1 → Bi R d a b S S1 → Live R m T k0 t S1 → S1.card < S.card) ∧
   ∀ a S1 k0 t0, k' = k0 + 1 → t = t0 + 1 → Un m a S S1 → Live R m T k0 t0 S1 → S1.card ≤ S.card
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Rep.nodup {v : List W} {S : Finset ℕ} (h : Rep v S) : v.Nodup := List.Nodup.of_map _ h.1
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma nk_ok {k k' t z : ℕ} {v : List W} {S : Finset ℕ} (hs : StOk P T l k z v S) (hm : Min R m T k' t S)
     (hx : k' ≤ S.card + t) (hst : flk l (wst (pos' t) l v) v star = false) : NK R m T k' t S := by
   rw [flk_eq] at hst
@@ -2384,6 +2944,8 @@ lemma nk_ok {k k' t z : ℕ} {v : List W} {S : Finset ℕ} (hs : StOk P T l k z 
     have k1 := h3 _ m1 _ m2 hpq this
     have c1 := h2 _ m1; have c2 := h2 _ m2
     omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma feasible_of_live {k k' t z : ℕ} {v : List W} {S : Finset ℕ}
     (hs : StOk P T l k z v S) (hm : Min R m T k' t S) (hk : k' ≤ k) :
     feasible (pos' t) l (k + 1 - t) v = true := by
@@ -2406,11 +2968,13 @@ lemma feasible_of_live {k k' t z : ℕ} {v : List W} {S : Finset ℕ}
   have hcard := hs.rep.card
   have hle : v.length ≤ k + 1 - t := by omega
   simp only [feasible, Nat.ble_eq_true_of_le hle, hcov, Bool.and_self]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma tst_sound {k k' t z : ℕ} {v : List W} {S : Finset ℕ} (hs : StOk P T l k z v S) (hm : Min R m T k' t S) (hk : k' ≤ k) :
     ∃ y, (∀ F : ℕ → Bool, tst (pos' t) l (k + 1 - t) v F = F y) ∧ (y = 0 ∨ (y = 1 ∧ v.length + t = k ∧ NK R m T k' t S)) := by
   have hsz := hm.size
   have hcard := hs.rep.card
-  have e : ∀ F : ℕ → Bool, tst (pos' t) l (k + 1 - t) v F = bif Nat.beq v.length (k + 1 - t) then (bif rect (pos' t) l (wst (pos' t) l v) v [] then false else F 0) else
+  have e : ∀ F : ℕ → Bool, tst (pos' t) l (k + 1 - t) v F = bif Nat.beq v.length (k + 1 - t) then (bif mixedSign (pos' t) l (wst (pos' t) l v) v || rect (pos' t) l (wst (pos' t) l v) v [] then false else F 0) else
       (bif Nat.beq (v.length + 1) (k + 1 - t) then (bif bip l (wst (pos' t) l v) v [] then false else
         (bif flk l (wst (pos' t) l v) v star then F 0 else F 1)) else F 0) := by
     intro F
@@ -2418,13 +2982,14 @@ lemma tst_sound {k k' t z : ℕ} {v : List W} {S : Finset ℕ} (hs : StOk P T l 
     change (Bool.rec (motive := fun _ => Bool)
       (Bool.rec (motive := fun _ => Bool) (F 0) (Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) (F 1) (F 0) (flk l (wst (pos' t) l v) v star)) false
         (bip l (wst (pos' t) l v) v [])) (Nat.beq (v.length + 1) (k + 1 - t)))
-      (Bool.rec (motive := fun _ => Bool) (F 0) false (rect (pos' t) l (wst (pos' t) l v) v [])) (Nat.beq v.length (k + 1 - t)) : Bool) = _
+      (Bool.rec (motive := fun _ => Bool) (F 0) false (mixedSign (pos' t) l (wst (pos' t) l v) v || rect (pos' t) l (wst (pos' t) l v) v [])) (Nat.beq v.length (k + 1 - t)) : Bool) = _
     rw [bR, bR, bR, bR, bR]
   cases h1 : Nat.beq v.length (k + 1 - t) with
   | true =>
     have h1' := Nat.eq_of_beq_eq_true h1
     have hr := rect_ok X hs hm hk (by omega)
-    exact ⟨0, fun F => by rw [e, h1, hr]; rfl, Or.inl rfl⟩
+    have hpol := mixedSign_ok X hs hm hk (by omega)
+    exact ⟨0, fun F => by rw [e, h1, hpol, hr]; rfl, Or.inl rfl⟩
   | false =>
     cases h2 : Nat.beq (v.length + 1) (k + 1 - t) with
     | false => exact ⟨0, fun F => by rw [e, h1, h2]; rfl, Or.inl rfl⟩
@@ -2444,6 +3009,8 @@ lemma tst_sound {k k' t z : ℕ} {v : List W} {S : Finset ℕ} (hs : StOk P T l 
       cases h3 : flk l (wst (pos' t) l v) v star with
       | true => exact ⟨0, fun F => by rw [e, h1, h2, hbip, h3]; rfl, Or.inl rfl⟩
       | false => exact ⟨1, fun F => by rw [e, h1, h2, hbip, h3]; rfl, Or.inr ⟨rfl, by omega, nk_ok X hs hm (by omega) h3⟩⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma cv_ok {t k k' z : ℕ} {v : List W} {S : Finset ℕ} {b : Bool} (hs : StOk P T l k z v S) (hl : Live R m T k' t S)
     (h : cv (pos' t) l v b = false) : b = false := by
   have hcov : Nat.beq (cov (pos' t) l v) l = true := by
@@ -2466,6 +3033,8 @@ end sound
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma gate_sound_core {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {a c : W} {d' : Bool}
     (hs : StOk P T l (k + 1) z v S) (hm : Min R m T (k' + 1) t S) (hk : k' ≤ k) (hd : d = pos' t) (hn : n = v.length)
     (hSe : S'.card ≤ e) (hb : Bi R d' a.s c.s S S') (hl : Live R m T k' t S') (ha : a ∈ v) (hc : c ∈ v)
@@ -2559,10 +3128,14 @@ lemma gate_sound_core {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : �
     have hmid := mid_false pass (modeF_false hp (fun h => ⟨fa q1, fc q2⟩) (fun h => Or.inl (fa q1))) hguard
     exact fin (fun h => by rw [hput, rm_eq]) (by simpa using c3) c4 ((kids_false hmid).1 (b0 (fa q1)) (b0 (fc q2)))
 end sound
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def notW (m : ℕ) (a : W) : W := ⟨a.s ^^^ m, a.b, a.a, a.c, 0⟩
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma un_st {k k' t z : ℕ} {v r : List W} {S S' : Finset ℕ} {a : W} {ka : Bool}
     (hs : StOk P T l (k + 1) z v S) (hm : Min R m T (k' + 1) (t + 1) S) (hk : k' ≤ k) (hb : Un m a.s S S')
     (hl : Live R m T k' t S') (ha : a ∈ v) (hka : ka = decide (a.s ∈ S'))
@@ -2680,6 +3253,8 @@ lemma un_st {k k' t z : ℕ} {v r : List W} {S S' : Finset ℕ} {a : W} {ka : Bo
     · intro j hj; have := hle j hj; have := le1 j; have := fl_le a j; omega
     · intro j hj; have := hle j hj; have := fl_le a j; omega
 end sound
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma nots_false {f : ℕ → ℕ → List W → Bool} {m g e n z q : ℕ} {v r : List W} (h : nots f m g e n z q v r = false)
     {a : W} (ha : a ∈ r) (hq : a.s + 1 ≠ q) : ins (notW m a) v (fun v =>
       (bif (bif Nat.ble n e then child (f (a.s ^^^ m)) g (rm a.s a.s v) (z - a.c) else false) then true else
@@ -2713,6 +3288,8 @@ lemma nots_false {f : ℕ → ℕ → List W → Bool} {m g e n z q : ℕ} {v r 
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma nots_sound {f : ℕ → ℕ → List W → Bool} {e n z q t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {a : W}
     (hs : StOk P T l (k + 1) z v S) (hm : Min R m T (k' + 1) (t + 1) S) (hk : k' ≤ k) (hn : n = v.length)
     (hSe : S'.card ≤ e) (hb : Un m a.s S S') (hl : Live R m T k' t S') (ha : a ∈ v) (hq : a.s + 1 ≠ q) {rr : List W} (har' : a ∈ rr)
@@ -2757,6 +3334,8 @@ lemma nots_sound {f : ℕ → ℕ → List W → Bool} {e n z q t k k' : ℕ} {v
       cases child (f (a.s ^^^ m)) g (rm a.s a.s r0) (z - a.c) <;> simp
     exact ⟨_, _, child_sound X (rm_eq _ _ _) hst hmin hk h, hst, fun w hw => hmem w (List.mem_of_mem_filter hw)⟩
 end sound
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma scan_false {p : X → Bool} {xs : List X} (h : scan p xs = false) : ∀ c ∈ xs, p c = false := by
   induction xs with
   | nil => simp
@@ -2769,6 +3348,8 @@ lemma scan_false {p : X → Bool} {xs : List X} (h : scan p xs = false) : ∀ c 
     · revert h; cases p c <;> simp
     · refine ih ?_ c hc
       revert h; cases scan p r <;> simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pairs_false {h : X → X → Bool} {xs : List X} (hp : pairs h xs = false) : xs.Pairwise (fun a c => h a c = false) := by
   induction xs with
   | nil => simp
@@ -2779,7 +3360,11 @@ lemma pairs_false {h : X → X → Bool} {xs : List X} (hp : pairs h xs = false)
     constructor
     · apply scan_false; revert hp; cases scan (h a) r <;> simp
     · apply ih; revert hp; cases pairs h r <;> simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma beq_f {x y : ℕ} (h : x ≠ y) : Nat.beq x y = false := Bool.eq_false_iff.2 fun h' => h (Nat.eq_of_beq_eq_true h')
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pairsP_false {h : X → X → Bool} {xs : List X} {q : ℕ} {a c : X} (hp : pairsP q h xs = false) (ha : a ∈ xs) (hq : a.s = q)
     (hc : c ∈ xs) (hcq : c.s ≠ q) : h a c = false := by
   have h1 := scan_false hp a ha
@@ -2788,6 +3373,8 @@ lemma pairsP_false {h : X → X → Bool} {xs : List X} {q : ℕ} {a c : X} (hp 
   have h2 := scan_false h1 c hc
   beta_reduce at h2
   rwa [beq_f hcq, Bool.cond_false] at h2
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pairsQ_false {h : X → X → Bool} {xs : List X} {q q' : ℕ} {a c : X} (hp : pairsQ q q' h xs = false) (ha : a ∈ xs) (hq : a.s = q)
     (hc : c ∈ xs) (hcq : c.s = q') : h a c = false := by
   have h1 := scan_false hp a ha
@@ -2796,7 +3383,11 @@ lemma pairsQ_false {h : X → X → Bool} {xs : List X} {q q' : ℕ} {a c : X} (
   have h2 := scan_false h1 c hc
   beta_reduce at h2
   rwa [hcq, Nat.beq_refl, Bool.cond_true] at h2
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pos_eq (t : ℕ) : pos t = pos' t := by cases t <;> simp [pos, pos']
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma fr_mem {xs : List X} {a : X} (ha : a ∈ xs) (h : a.w.r = 0) : a ∈ fr xs := by
   induction xs with
   | nil => simp at ha
@@ -2808,6 +3399,8 @@ lemma fr_mem {xs : List X} {a : X} (ha : a ∈ xs) (h : a.w.r = 0) : a ∈ fr xs
     · cases Nat.beq x.w.r 0
       · exact ih ha
       · exact List.mem_cons_of_mem _ (ih ha)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma fs_mem {xs : List X} {a : X} (ha : a ∈ xs) (h : a.w.r ≠ 0) : a ∈ fs xs := by
   induction xs with
   | nil => simp at ha
@@ -2819,11 +3412,15 @@ lemma fs_mem {xs : List X} {a : X} (ha : a ∈ xs) (h : a.w.r ≠ 0) : a ∈ fs 
     · cases Nat.beq x.w.r 0
       · exact List.mem_cons_of_mem _ (ih ha)
       · exact ih ha
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pairs_any {h : X → X → Bool} {xs : List X} (hp : pairs h xs = false) {a c : X} (ha : a ∈ xs) (hc : c ∈ xs) (hne : a ≠ c) :
     h a c = false ∨ h c a = false := by
   have hpw := pairs_false hp
   have : Std.Symm (fun a c : SignedCore.X => h a c = false ∨ h c a = false) := ⟨fun a b h => h.symm⟩
   exact (hpw.imp (S := fun a c => h a c = false ∨ h c a = false) fun h => Or.inl h).forall ha hc hne
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pairsN_false {h : X → X → Bool} {xs : List X} (hp : pairsN h xs = false) {a c : X} (ha : a ∈ xs) (hc : c ∈ xs) (hne : a ≠ c)
     (hr : a.w.r = 0 ∨ c.w.r = 0) : h a c = false ∨ h c a = false := by
   simp only [pairsN, bR] at hp
@@ -2837,9 +3434,17 @@ lemma pairsN_false {h : X → X → Bool} {xs : List X} (hp : pairsN h xs = fals
       · exact Or.inl (scan_false (scan_false hp a (fr_mem ha hra)) c (fs_mem hc hrc))
     · have hrc := hr.resolve_left hra
       exact Or.inr (scan_false (scan_false hp c (fr_mem hc hrc)) a (fs_mem ha hra))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Cod (R : ℕ → ℕ) (v : List W) : Prop := ∀ w ∈ v, w.r = 0 ∨ w.r = R w.s
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def RR (R : ℕ → ℕ) : Prop := ∀ d a b, R a ≠ 0 → R b ≠ 0 → ¬ Al R d a b
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma opW_r (d : Bool) (a c : W) : (opW d a c).r = 0 := by cases d <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma mv_false (F : ℕ → ℕ → ℕ → List W → Bool) (l m g k t z : ℕ) (v : List W) (y : ℕ) (h : mv F l m g k t z v y = false) :
     node (F (k - 1) t) (pos' t) l m g (k - t - y) v.length z v pairsN = false ∧
     ∀ s, t = s + 1 → nots (fun q z v => cv (pos' s) l v (tst (pos' s) l (k - s) v (fun y =>
@@ -2861,12 +3466,16 @@ lemma mv_false (F : ℕ → ℕ → ℕ → List W → Bool) (l m g k t z : ℕ)
     refine ⟨rfl, ?_⟩
     rintro s rfl
     exact h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma NK.sizeB {m T k k' t : ℕ} {S S1 : Finset ℕ} {d : Bool} {a b n y : ℕ} (hn : S.card = n) (hm : Min R m T (k' + 1) t S) (hk : k' + 1 ≤ k)
     (hb : Bi R d a b S S1) (hl : Live R m T k' t S1) (hy : y = 0 ∨ (y = 1 ∧ n + t = k ∧ NK R m T (k' + 1) t S)) : S1.card ≤ k - t - y := by
   have hs := (hb.min hl hm.2).size.1
   rcases hy with rfl | ⟨rfl, h1, h2⟩
   · omega
   · have := h2.1 d a b S1 k' rfl hb hl; omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma NK.sizeU {m T k k' t : ℕ} {S S1 : Finset ℕ} {a n y : ℕ} (hn : S.card = n) (hm : Min R m T (k' + 1) (t + 1) S) (hk : k' + 1 ≤ k)
     (hb : Un m a S S1) (hl : Live R m T k' t S1) (hy : y = 0 ∨ (y = 1 ∧ n + (t + 1) = k ∧ NK R m T (k' + 1) (t + 1) S)) : S1.card ≤ k - t - y := by
   have hs := (hb.min hl hm.2).size.1
@@ -2876,6 +3485,8 @@ lemma NK.sizeU {m T k k' t : ℕ} {S S1 : Finset ℕ} {a n y : ℕ} (hn : S.card
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma node_bi {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {x y : ℕ} {d' : Bool}
     {go : (SignedCore.X → SignedCore.X → Bool) → List SignedCore.X → Bool}
     (hs : StOk P T l (k + 1) z v S) (hm : Min R m T (k' + 1) t S) (hk : k' ≤ k) (hd : d = pos' t) (hn : n = v.length)
@@ -2891,6 +3502,8 @@ lemma node_bi {f : ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v :
     exact ⟨z', r, h1, h2, fun w hw => (h3 w hw).imp (fun e => ⟨by rw [e, opW_s], by rw [e, opW_r]⟩) id⟩
   · obtain ⟨z', r, h1, h2, h3⟩ := gate_sound_core X hs hm hk hd hn hSe hb.symm hl hc ha (pair_false h d')
     exact ⟨z', r, h1, h2, fun w hw => (h3 w hw).imp (fun e => ⟨by rw [e, opW_s, op_comm], by rw [e, opW_r]⟩) id⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma nodeO_bi {lb : ℕ} {f : ℕ → ℕ → List W → Bool} {d : Bool} {e n z t k k' : ℕ} {v : List W} {S S' : Finset ℕ} {x y : ℕ} {d' : Bool}
     {go : (SignedCore.X → SignedCore.X → Bool) → List SignedCore.X → Bool}
     (hs : StOk P T l (k + 1) z v S) (hm : Min R m T (k' + 1) t S) (hk : k' ≤ k) (hd : d = pos' t) (hn : n = v.length)
@@ -2911,6 +3524,8 @@ lemma nodeO_bi {lb : ℕ} {f : ℕ → ℕ → List W → Bool} {d : Bool} {e n 
     obtain ⟨z', r, h1, h2, h3⟩ := gate_sound_core X hs hm hk hd hn hSe hb.symm hl hc ha (pairO_false h d' hlb2)
     rw [gkey_comm] at h1
     exact ⟨a, c, ha, hc, rfl, rfl, z', r, h1, h2, fun w hw => (h3 w hw).imp (fun e => ⟨by rw [e, opW_s, op_comm], by rw [e, opW_r]⟩) id⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma mv_sound (hR : RR R) {F : ℕ → ℕ → ℕ → List W → Bool}
     (hF : ∀ (k t z : ℕ) (v : List W) (S : Finset ℕ), F k t z v = false → StOk P T l k z v S → Cod R v → ∀ k' ≤ k, ¬ Min R m T k' t S)
     {k t z y : ℕ} {v : List W} {S : Finset ℕ} (hs : StOk P T l k z v S) (hcod : Cod R v) (hlen : 2 ≤ v.length)
@@ -2989,6 +3604,8 @@ lemma mv_sound (hR : RR R) {F : ℕ → ℕ → ℕ → List W → Bool}
       subst hxs
       exact Or.inl (pairsQ_false hp (List.mem_map_of_mem ha) hax (List.mem_map_of_mem hc) hcy)) hf3
     exact hF _ _ _ _ _ hf hst (codB (codU (codU hcod hmem1) hmem2) hmem) k0 (by simpa using hk) (hb.min hl hm2.2)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem look_sound (hR : RR R) : ∀ (fuel k t z : ℕ) (v : List W) (S : Finset ℕ), look l m g fuel k t z v = false → StOk P T l k z v S → Cod R v →
     ∀ k' ≤ k, ¬ Min R m T k' t S := by
   intro fuel
@@ -3014,7 +3631,11 @@ theorem look_sound (hR : RR R) : ∀ (fuel k t z : ℕ) (v : List W) (S : Finset
       beta_reduce at hy
       exact mv_sound X hR ih hs hcod hlen hy k' hk hm hyk
 end sound
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Live.W {m T k t : ℕ} {S : Finset ℕ} {Q : Set ℕ} (hl : Live R m T k t S) (hQ : (S : Set ℕ) ⊆ Q) : Sol Z0 m T k Q := hl.sol.mono le_rfl hQ
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma front_ord {R : ℕ → ℕ} (hRle : ∀ x, R x ≤ 10) (hRinj : ∀ x y, R x ≠ 0 → R x = R y → x = y)
     {m T lb k t : ℕ} {S : Finset ℕ} (hl : LiveL R lb m T k t S)
     (hm : ∀ q < k, ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) :
@@ -3174,13 +3795,19 @@ lemma front_ord {R : ℕ → ℕ} (hRle : ∀ x, R x ≤ 10) (hRinj : ∀ x y, R
       · have har : R a = 0 ∨ R b = 0 := by
           by_contra hc; push Not at hc; exact hW hc
         exact Or.inr (swap_xy (har.imp id Or.inl))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Min.Z {m T k t : ℕ} {S : Finset ℕ} (h : Min R m T k t S) : Min Z0 m T k t S := ⟨h.1.rel fun d a b _ => al0 d a b, h.2⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma NK.toR {m T k t : ℕ} {S : Finset ℕ} (h : NK Z0 m T k t S) : NK R m T k t S :=
   ⟨fun d a b S1 k0 e hb hl => h.1 d a b S1 k0 e (hb.rel fun d a b _ => al0 d a b) (hl.rel fun d a b _ => al0 d a b),
     fun a S1 k0 t0 e e' hu hl => h.2 a S1 k0 t0 e e' hu (hl.rel fun d a b _ => al0 d a b)⟩
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma one_sound (hR : RR R) (hRle : ∀ x, R x ≤ 10) (hRinj : ∀ x y, R x ≠ 0 → R x = R y → x = y)
     {K lb : ℕ} {f : ℕ → ℕ → ℕ → ℕ → List W → Bool}
     (hF : ∀ (k t lb' z : ℕ) (v : List W) (S : Finset ℕ), f k t lb' z v = false → StOk P T l k z v S → (∀ w ∈ v, w.r = R w.s) →
@@ -3238,9 +3865,13 @@ lemma one_sound (hR : RR R) (hRle : ∀ x, R x ≤ 10) (hRinj : ∀ x y, R x ≠
         · exact Or.inl rfl
         · exact Or.inr (Or.inl (Or.inr hx'))
       · exact Or.inr (Or.inr hx)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma or_false' {a b : Bool} (h : (Bool.rec (motive := fun _ => Bool) b true a : Bool) = false) : a = false ∧ b = false := by
   clear X
   cases a <;> simp_all
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem look1_sound (hR : RR R) (hRle : ∀ x, R x ≤ 10) (hRinj : ∀ x y, R x ≠ 0 → R x = R y → x = y) {K : ℕ} :
     ∀ (fuel k t lb z : ℕ) (v : List W) (S : Finset ℕ),
     look1 l m g K fuel k t lb z v = false → StOk P T l k z v S → (∀ w ∈ v, w.r = R w.s) →
@@ -3273,24 +3904,52 @@ theorem look1_sound (hR : RR R) (hRle : ∀ x, R x ≤ 10) (hRinj : ∀ x y, R x
       refine one_sound X hR hRle hRinj ih hs hcod hlen hk hl hmW hyk hy2 fun a ha c hc hne har hcr => ⟨pairsS, hy1, fun h hp => ?_⟩
       exact pairs_any hp (fs_mem (List.mem_map_of_mem ha) har) (fs_mem (List.mem_map_of_mem hc) hcr) (fun e => hne (congrArg SignedCore.X.s e))
 end sound
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def allRaw : List ℕ := [0x7ff7ff7ff000e001c0038007000e001c0038007000e001c003800c00c00c00c00c00c00c00c00c00c00c00c00c00c0000000000000000000000000000000003fff7ffe, 0x7ff7ff7ff000000000007000e001c0038007000e001c0038007000e001c003003003003003003003003003003003003003003000000000000000000000000000fffdfff80000000, 0x7ff7ff0000000000000000000180030006000c00180030006000c00180030006001c01c01c01c01c01c01c01c01c01c01c01c01c01c0000000000000001fffbfff7ffe000000000000000, 0x7ff7ff7ff7ff0000000000000000000000001e003c007800f001e003c007800f001e003c00780020020020020020020020020020020020020020020000000000000fffc00000000000000000000000000, 0x7ff7ff0000000000000000000000000000000000006000c00180030006000c00180030006000c0018001c01c01c01c01c01c01c01c01c01c01c01c01c01c01fffbfff7ffe000000000000000000000000000000, 0x7ff0000000000007ff00000000002100420084010802100420084010802100420084044444444444444444444444444444444444444444400000007ffe000000000007ffe000000000007ffe, 0x7ff0000000000000000000000007ff0402080410082010402080410082010402080410088908908908908908908908908908908908908908900003fff000000000003fff00000001fff80000000, 0x7ff0007ff00000000000000000000000000000028005000a00140028005000a00140028005000a000128128128128128128128128128128128128128128000000000000001fff80000000fffc0003fff0000, 0x7ff0007ff0000007ff00000a40148029005200a40148029005200a401480291201201201201201201201201201201201201201201fff80000000fffc00000000000000000000000000, 0x7ff0007ff0000000007ff0007ff0000007ff0000005148a29145228a45148a29145228a45148a291452000000000000000000000000000000000000000000000000000000000000000000000000000000000000]
 end SignedCore
 
 namespace Eight
 open SignedCore
 variable {R : ℕ → ℕ}
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rawP : List Nat := [0x7ff7ff7ff000e001c0038007000e001c0038007000e001c003800c00c00c00c00c00c00c00c00c00c00c00c00c00c0000000000000000000000000000000003fff7ffe, 0x7ff7ff7ff000000000007000e001c0038007000e001c0038007000e001c003003003003003003003003003003003003003003000000000000000000000000000fffdfff80000000, 0, 0x7ff7ff7ff7ff0000000000000000000000001e003c007800f001e003c007800f001e003c00780020020020020020020020020020020020020020020000000000000fffc00000000000000000000000000, 0x7ff7ff0000000000000000000000000000000000006000c00180030006000c00180030006000c0018001c01c01c01c01c01c01c01c01c01c01c01c01c01c01fffbfff7ffe000000000000000000000000000000, 0x7ff0000000000007ff00000000002100420084010802100420084010802100420084044444444444444444444444444444444444444444400000007ffe000000000007ffe000000000007ffe, 0x7ff0000000000000000000000007ff0402080410082010402080410082010402080410088908908908908908908908908908908908908908900003fff000000000003fff00000001fff80000000, 0x7ff0007ff00000000000000000000000000000028005000a00140028005000a00140028005000a000128128128128128128128128128128128128128128000000000000001fff80000000fffc0003fff0000, 0x7ff0007ff0000007ff00000a40148029005200a40148029005200a401480291201201201201201201201201201201201201201201fff80000000fffc00000000000000000000000000, 0]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def xw (e : ℕ × ℕ) : ℕ := rawP.getD e.1 0 ||| rawP.getD e.2 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rawL (E : List (ℕ × ℕ)) : List ℕ := rawP ++ E.map xw
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def six : List (ℕ × ℕ) := []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rawG : List ℕ := rawL six
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def FPM : ℕ := 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def FULL : ℕ := 2 ^ NN - 1
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def TG : ℕ := AA
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def kz (Z : ℕ) : ℕ := (List.range 10).foldr (fun i x => bif Nat.testBit Z i then Nat.lor x (Nat.land (Nat.lor (allRaw.getD i 0) (Nat.shiftRight (allRaw.getD i 0) NN)) FULL) else x) 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def lz (Z : ℕ) : ℕ := Nat.land AA (Nat.xor (kz Z) FULL)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def fz (Z : ℕ) : ℕ := Nat.land FPM (Nat.xor (kz Z) FULL)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def mz (Z : ℕ) : ℕ := Nat.lor (Nat.lor (lz Z) (fz Z)) (Nat.shiftLeft (lz Z) NN)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def tz (Z : ℕ) : ℕ := Nat.land TG (mz Z)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -3301,6 +3960,8 @@ lemma TG_lt : TG < 2 ^ NN := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma AA_lt : AA < 2 ^ NN := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma lz_lg (Z i : ℕ) (h : (lz Z).testBit i = true) : Lg NN (mz Z) (tz Z) i ∧ AA.testBit i = true := by
   have hA : AA.testBit i = true := by
     simp only [lz, nl, Nat.testBit_and, Bool.and_eq_true] at h; exact h.1
@@ -3317,11 +3978,15 @@ lemma lz_lg (Z i : ℕ) (h : (lz Z).testBit i = true) : Lg NN (mz Z) (tz Z) i �
   · simp only [tz, nl, Nat.testBit_and, hT, m1]; rfl
   · simp only [tz, nl, Nat.testBit_and]
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le TG_lt (Nat.pow_le_pow_right (by omega) (by omega)))]; rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def segGood (w o : ℕ) (s : ℕ × ℕ) : Bool :=
   Nat.beq ((w >>> (o + s.1 + 1)) % 2 ^ (s.2 - s.1 - 1)) 0 || Nat.beq ((w >>> (o + s.1 + 1)) % 2 ^ (s.2 - s.1 - 1)) (2 ^ (s.2 - s.1 - 1) - 1)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma raw_good : rawG.all (fun w => segsX.all (segGood w 0) && segsY.all (segGood w NN)) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma segGood_eq {w o : ℕ} {s : ℕ × ℕ} (h : segGood w o s = true) {i j : ℕ} (h1 : s.1 < i) (h2 : i < s.2) (h3 : s.1 < j) (h4 : j < s.2) :
     w.testBit (o + i) = w.testBit (o + j) := by
   have key : ∀ i, s.1 < i → i < s.2 → w.testBit (o + i) = ((w >>> (o + s.1 + 1)) % 2 ^ (s.2 - s.1 - 1)).testBit (i - s.1 - 1) := by
@@ -3334,6 +3999,8 @@ lemma segGood_eq {w o : ℕ} {s : ℕ × ℕ} (h : segGood w o s = true) {i j : 
   · simp
   · rw [Nat.testBit_two_pow_sub_one, Nat.testBit_two_pow_sub_one]
     simp [show i - s.1 - 1 < s.2 - s.1 - 1 by omega, show j - s.1 - 1 < s.2 - s.1 - 1 by omega]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma wire_good {w : ℕ} (hw : w ∈ rawG) (Z : ℕ) : Good (lz Z) (w &&& mz Z) := by
   have h := List.all_eq_true.1 raw_good w hw
   simp only [Bool.and_eq_true, List.all_eq_true] at h
@@ -3344,10 +4011,16 @@ lemma wire_good {w : ℕ} (hw : w ∈ rawG) (Z : ℕ) : Good (lz Z) (w &&& mz Z)
   · have := segGood_eq (h.2 s hs) a1 a2 a3 a4
     rw [Nat.testBit_and, Nat.testBit_and, this, (lz_lg Z i h1).1.2.1, (lz_lg Z j h2).1.2.1]
 noncomputable section
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pL (L : List ℕ) : ℕ := List.rec (motive := fun _ => ℕ) 0 (fun d _ ih => Nat.add (Nat.shiftLeft ih 5) d) L
 end
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pL_cons (d : ℕ) (L : List ℕ) : pL (d :: L) = 2 ^ 5 * pL L + d := by
   change (pL L <<< 5) + d = _; rw [Nat.shiftLeft_eq]; ring
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pL_pk (L : List ℕ) : pL L = pk L.length (fun j => L.getD j 0) := by
   induction L with
   | nil => simp [pL, pk]
@@ -3357,6 +4030,8 @@ lemma pL_pk (L : List ℕ) : pL L = pk L.length (fun j => L.getD j 0) := by
     congr 1
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [show 5 * (j + 1) = 5 * j + 5 by ring, pow_add]; ring
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pL_bit {L : List ℕ} (h : ∀ d ∈ L, d ≤ 1) : ∀ i, (pL L).testBit i = true ↔ (i % 5 = 0 ∧ i / 5 < L.length ∧ L.getD (i / 5) 0 = 1) := by
   induction L with
   | nil => intro i; simp [pL]
@@ -3380,12 +4055,20 @@ lemma pL_bit {L : List ℕ} (h : ∀ d ∈ L, d ≤ 1) : ∀ i, (pL L).testBit i
       constructor
       · rintro ⟨a, b, c⟩; exact ⟨by omega, by omega, c⟩
       · rintro ⟨a, b, c⟩; exact ⟨by omega, by omega, c⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pL_isPk {L : List ℕ} (h : ∀ d ∈ L, d ≤ 1) : isPk L.length (pL L) := fun i hi => by
   have := (pL_bit h i).1 hi; exact ⟨this.1, this.2.1⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rIdxAux (P : List ℕ) (m s k : ℕ) : ℕ := match P with
   | [] => 0
   | w :: ws => bif Nat.beq (Nat.land w m) s then k else rIdxAux ws m s (k + 1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rIdx (m s : ℕ) : ℕ := rIdxAux rawP m s 1
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdxAux_bound (P : List ℕ) (m s k : ℕ) : rIdxAux P m s k = 0 ∨ (k ≤ rIdxAux P m s k ∧ rIdxAux P m s k < k + P.length) := by
   induction P generalizing k with
   | nil => simp [rIdxAux]
@@ -3397,6 +4080,8 @@ lemma rIdxAux_bound (P : List ℕ) (m s k : ℕ) : rIdxAux P m s k = 0 ∨ (k �
       · exact Or.inl h
       · exact Or.inr ⟨by omega, by omega⟩
     · simp only [Bool.cond_true, List.length_cons]; exact Or.inr ⟨le_rfl, by omega⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdxAux_inj (P : List ℕ) (m : ℕ) : ∀ {s s' k : ℕ}, 1 ≤ k → rIdxAux P m s k ≠ 0 → rIdxAux P m s k = rIdxAux P m s' k → s = s' := by
   induction P with
   | nil => intro s s' k _ h1; simp [rIdxAux] at h1
@@ -3412,6 +4097,8 @@ lemma rIdxAux_inj (P : List ℕ) (m : ℕ) : ∀ {s s' k : ℕ}, 1 ≤ k → rId
       · rw [he] at h1; exact absurd h0 h1
       · omega
     · exact (Nat.eq_of_beq_eq_true c1).symm.trans (Nat.eq_of_beq_eq_true c2)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdxAux_pos (P : List ℕ) (m s : ℕ) : ∀ {k : ℕ}, 1 ≤ k → (∃ w ∈ P, w &&& m = s) → rIdxAux P m s k ≠ 0 := by
   induction P with
   | nil => rintro k _ ⟨w, hw, _⟩; simp at hw
@@ -3426,6 +4113,8 @@ lemma rIdxAux_pos (P : List ℕ) (m s : ℕ) : ∀ {k : ℕ}, 1 ≤ k → (∃ w
       · rw [nl, he, Nat.beq_refl] at c1; simp at c1
       · exact hw'
     · simp only [Bool.cond_true]; omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdxAux_mem (P : List ℕ) (m s : ℕ) : ∀ {k : ℕ}, rIdxAux P m s k ≠ 0 → ∃ w ∈ P, w &&& m = s := by
   induction P with
   | nil => intro k h; simp [rIdxAux] at h
@@ -3435,20 +4124,34 @@ lemma rIdxAux_mem (P : List ℕ) (m s : ℕ) : ∀ {k : ℕ}, rIdxAux P m s k �
     cases c1 : Nat.beq (Nat.land w m) s <;> simp only [c1, Bool.cond_true, Bool.cond_false] at h
     · obtain ⟨w', hw', he⟩ := ih h; exact ⟨w', by simp [hw'], he⟩
     · exact ⟨w, by simp, Nat.eq_of_beq_eq_true c1⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdx_le (m s : ℕ) : rIdx m s ≤ 10 := by
   rcases rIdxAux_bound rawP m s 1 with h | ⟨_, h⟩
   · change rIdx m s = 0 at h; omega
   · have hlen : rawP.length = 10 := rfl
     change rIdx m s < 1 + rawP.length at h; omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdx_inj (m x y : ℕ) (hx : rIdx m x ≠ 0) (he : rIdx m x = rIdx m y) : x = y :=
   rIdxAux_inj rawP m (by omega) hx he
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdx_iff (m s : ℕ) : rIdx m s ≠ 0 ↔ ∃ w ∈ rawP, w &&& m = s :=
   ⟨rIdxAux_mem rawP m s, rIdxAux_pos rawP m s (by omega)⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdx_R (m : ℕ) : RR (rIdx m) := by
   intro d a b ha hb h; rcases h with h | h; exact ha h; exact hb h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def bit01 (b : Bool) : ℕ := bif b then 1 else 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def mkW (P : List ℕ) (m s : ℕ) : W := ⟨s, pL (P.map fun n => bit01 (Nat.beq (Nat.land s n) 0)), pL (P.map fun n => bit01 (Nat.beq (Nat.land s n) n)),
   Nat.lor (pL (P.map fun n => bit01 (Nat.beq (Nat.land s n) 0))) (pL (P.map fun n => bit01 (Nat.beq (Nat.land s n) n))), rIdx m s⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma mkW_ok (P : List ℕ) (m s : ℕ) : WOk P (mkW P m s) := by
   have h01 : ∀ f : ℕ → Bool, ∀ d ∈ P.map (fun n => bit01 (f n)), d ≤ 1 := by
     intro f d hd; simp only [List.mem_map] at hd
@@ -3466,32 +4169,56 @@ lemma mkW_ok (P : List ℕ) (m s : ℕ) : WOk P (mkW P m s) := by
   · exact Nat.eq_of_beq_eq_true (bt (fun n => Nat.beq (Nat.land s n) 0) j hj h)
   · exact Nat.eq_of_beq_eq_true (bt (fun n => Nat.beq (Nat.land s n) n) j hj h)
 noncomputable section
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def addS (o : W) (v : List W) : List W := List.rec (motive := fun _ => List W) [o]
   (fun w t ih => Bool.rec (motive := fun _ => List W) (w :: ih) (Bool.rec (motive := fun _ => List W) (o :: w :: t) (w :: t) (Nat.beq o.s w.s)) (Nat.ble w.s o.s)) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def avl (P : List ℕ) (m : ℕ) (L : List ℕ) : List W := List.rec (motive := fun _ => List W) []
   (fun w _ ih => Bool.rec (motive := fun _ => List W) (Bool.rec (motive := fun _ => List W) (addS (mkW P m (Nat.land w m)) ih) ih (Nat.beq (Nat.land w m) m)) ih (Nat.beq (Nat.land w m) 0)) L
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def frc (v : List W) : (List W → Bool) → Bool := List.rec (motive := fun _ => (List W → Bool) → Bool) (fun h => h [])
   (fun w _ ih h => st w.s fun s => st w.a fun a => st w.b fun b => st w.c fun c => ih fun r => h (⟨s, a, b, c, w.r⟩ :: r)) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def anySub (d : Bool) (l : ℕ) (v : List W) : ℕ → (List W → Bool) → Bool := List.rec (motive := fun _ => ℕ → (List W → Bool) → Bool) (fun c h => Bool.rec false (h []) (Nat.beq c l))
   (fun w t ih c h => Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (ih c h) (Nat.beq (Nat.lor c (cov d l t)) l)) true
     (st (Nat.lor c (sp d l w.s)) fun c => ih c fun r => h (w :: r))) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def sumc (v : List W) : ℕ := List.rec (motive := fun _ => ℕ) 0 (fun w _ ih => Nat.add w.c ih) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def MM : ℕ := 214
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def hb (H x : ℕ) : Bool := Nat.beq (Nat.land (Nat.shiftRight H (Nat.mod x MM)) 1) 1
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pairsC (H : ℕ) (h : X → X → Bool) (xs : List X) : Bool :=
   List.rec (motive := fun _ => Bool) false (fun a r ih => Bool.rec (motive := fun _ => Bool) ih true
     (scan (fun x => Bool.rec (motive := fun _ => Bool) false (h a x) (hb H (Nat.add a.s x.s))) r)) xs
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def topC (l m g K H ph k t z : ℕ) (v : List W) : Bool :=
   Bool.rec (motive := fun _ => Bool) (tst (pos t) l (Nat.sub (Nat.succ k) t) v (fun y =>
     Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (mv (look l m g K) l m g k t z v y) (Nat.beq ph 1)) true
       (nodeO 0 (look1 l m g K K (Nat.sub k 1) t) (pos t) l m g (Nat.sub (Nat.sub k t) y) v.length z v (fun h xs => pairsC H h (fs xs))))) (feasible (pos t) l (k + 1 - t) v) (Nat.ble v.length 1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def hasP (p : ℕ) (v : List W) : Bool := Bool.rec (motive := fun _ => Bool)
   (List.rec (motive := fun _ => Bool) false (fun w _ ih => Bool.rec (motive := fun _ => Bool) ih true (Nat.beq w.s p)) v) true (Nat.beq p 0)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def startv (l m g B K t p H ph : ℕ) (v : List W) : Bool :=
   Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false
     (child (fun z r => topC l m g K H ph K t z r) g (fun h => h v) (Nat.sub B (sumc v)))
     (Nat.ble v.length (Nat.sub (Nat.succ K) t))) (hasP p v)
 end
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma frc_eq (v : List W) : ∀ h, frc v h = h v := by
   induction v with
   | nil => intro h; rfl
@@ -3499,6 +4226,8 @@ lemma frc_eq (v : List W) : ∀ h, frc v h = h v := by
     intro h
     change st w.s (fun s => st w.a fun a => st w.b fun b => st w.c fun c => frc v fun r => h (⟨s, a, b, c, w.r⟩ :: r)) = _
     simp only [st_eq]; rw [ih]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma anySub_false {d : Bool} {l : ℕ} {v : List W} : ∀ {c : ℕ} {h : List W → Bool}, (∀ i, c.testBit i = true → l.testBit i = true) → anySub d l v c h = false →
     ∀ r, r.Sublist v → (∀ i, l.testBit i = true → c.testBit i = true ∨ (cov d l r).testBit i = true) → h r = false := by
   induction v with
@@ -3568,10 +4297,16 @@ lemma anySub_false {d : Bool} {l : ℕ} {v : List W} : ∀ {c : ℕ} {h : List W
             rcases h with h | h
             · exact Or.inl (Or.inr h)
             · exact Or.inr h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma addS_cons (o w : W) (t : List W) : addS o (w :: t) = bif Nat.ble w.s o.s then (bif Nat.beq o.s w.s then w :: t else o :: w :: t) else w :: addS o t := by
   change Bool.rec (motive := fun _ => List W) (w :: addS o t) (Bool.rec (motive := fun _ => List W) (o :: w :: t) (w :: t) (Nat.beq o.s w.s)) (Nat.ble w.s o.s) = _
   cases Nat.ble w.s o.s <;> cases Nat.beq o.s w.s <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Srt (v : List W) : Prop := v.Pairwise (fun a b => b.s < a.s)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma addS_spec {o : W} {v : List W} (hv : Srt v) : Srt (addS o v) ∧ (∀ w ∈ addS o v, w = o ∨ w ∈ v) ∧
     (∃ w ∈ addS o v, w.s = o.s) ∧ ∀ w ∈ v, w ∈ addS o v := by
   induction v with
@@ -3608,6 +4343,8 @@ lemma addS_spec {o : W} {v : List W} (hv : Srt v) : Srt (addS o v) ∧ (∀ w �
         rcases hw with rfl | hw
         · simp
         · exact Or.inr (i4 w hw)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma avl_spec (P : List ℕ) (m : ℕ) (L : List ℕ) : Srt (avl P m L) ∧ (∀ w ∈ avl P m L, ∃ x ∈ L, w = mkW P m (x &&& m)) ∧
     ∀ x ∈ L, x &&& m ≠ 0 → x &&& m ≠ m → ∃ w ∈ avl P m L, w.s = x &&& m := by
   induction L with
@@ -3645,6 +4382,8 @@ lemma avl_spec (P : List ℕ) (m : ℕ) (L : List ℕ) : Srt (avl P m L) ∧ (�
           rcases hx with rfl | hx
           · exact j3
           · obtain ⟨w, hw, e⟩ := i3 x hx h2 h3; exact ⟨w, j4 w hw, e⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pairsC_false {H : ℕ} {h : X → X → Bool} {xs : List X} (hp : pairsC H h xs = false) :
     xs.Pairwise (fun a b => hb H (a.s + b.s) = true → h a b = false) := by
   induction xs with
@@ -3665,7 +4404,56 @@ lemma pairsC_false {H : ℕ} {h : X → X → Bool} {xs : List X} (hp : pairsC H
       have h3 : hb H (Nat.add a.s b.s) = true := hi
       rwa [h3, Bool.cond_true] at h2
     · apply ih; revert hp; cases pairsC H h r <;> simp
-def mFull (M : List (ℕ × ℕ)) : Bool := (List.range MM).all (fun r => M.any (fun p => hb p.1 r)) && M.any (fun p => Nat.beq p.2 1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def mFullSlow (M : List (ℕ × ℕ)) : Bool := (List.range MM).all (fun r => M.any (fun p => hb p.1 r)) && M.any (fun p => Nat.beq p.2 1)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def mergeResidues (M : List (Nat × Nat)) : Nat := M.foldr (fun p s => p.1 ||| s) 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def coveredResidues (M : List (Nat × Nat)) : Bool :=
+  Nat.beq (mergeResidues M &&& (2 ^ MM - 1)) (2 ^ MM - 1) && M.any (fun p => Nat.beq p.2 1)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem hb_of_lt (H r : Nat) (hr : r < MM) : hb H r = H.testBit r := by
+  change Nat.beq ((H >>> (r % MM)) &&& 1) 1 = H.testBit r
+  rw [Nat.mod_eq_of_lt hr]
+  rw [Nat.and_comm, Nat.one_and_eq_mod_two, ← Nat.decide_shiftRight_mod_two_eq_one]
+  rfl
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem merge_bit (M : List (Nat × Nat)) (r : Nat) :
+    (mergeResidues M).testBit r = M.any (fun p => p.1.testBit r) := by
+  induction M with
+  | nil => simp [mergeResidues]
+  | cons p ps ih =>
+    change (p.1 ||| mergeResidues ps).testBit r = _
+    rw [Nat.testBit_or,ih,List.any_cons]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem covered_has_all {M : List (Nat × Nat)} (h : coveredResidues M = true) :
+    mFullSlow M = true := by
+  obtain ⟨h1,h2⟩ := Bool.and_eq_true_iff.mp h
+  apply Bool.and_eq_true_iff.mpr
+  refine ⟨List.all_eq_true.mpr ?_, h2⟩
+  intro r hr
+  have lt := List.mem_range.mp hr
+  have bit := congrArg (fun v : Nat => v.testBit r) (Nat.eq_of_beq_eq_true h1)
+  simp only [Nat.testBit_and,Nat.testBit_two_pow_sub_one,decide_eq_true lt,Bool.and_true] at bit
+  rw [merge_bit] at bit
+  obtain ⟨p,hp,hit⟩ := List.any_eq_true.mp bit
+  exact List.any_eq_true.mpr ⟨p,hp,by rw [hb_of_lt _ _ lt]; exact hit⟩
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+abbrev mFull := coveredResidues
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma hb_mod (H x : ℕ) : hb H x = hb H (x % MM) := by
   unfold hb
   change Nat.beq ((H >>> (x % MM)) &&& 1) 1 = Nat.beq ((H >>> (x % MM % MM)) &&& 1) 1
@@ -3673,10 +4461,13 @@ lemma hb_mod (H x : ℕ) : hb H x = hb H (x % MM) := by
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma topC_sound (hR : RR R) (hRle : ∀ x, R x ≤ 10) (hRinj : ∀ x y, R x ≠ 0 → R x = R y → x = y) {K k t z : ℕ} {v : List W} {S : Finset ℕ} {M : List (ℕ × ℕ)}
     (hM : mFull M = true) (h : ∀ p ∈ M, topC l m g K p.1 p.2 k t z v = false) (hs : StOk P T l k z v S) (hcod : ∀ w ∈ v, w.r = R w.s)
     {k' : ℕ} (hk : k' ≤ k) (hl : Live Z0 m T k' t S) (hmW : ∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) : False := by
-  simp only [mFull, Bool.and_eq_true, List.all_eq_true, List.mem_range, List.any_eq_true] at hM
+  have hM := covered_has_all hM
+  simp only [mFullSlow, Bool.and_eq_true, List.all_eq_true, List.mem_range, List.any_eq_true] at hM
   obtain ⟨hM1, p0, hp0, hp1⟩ := hM
   have un : ∀ p ∈ M, 2 ≤ v.length ∧ tst (pos' t) l (k + 1 - t) v (fun y =>
       Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (mv (look l m g K) l m g k t z v y) (Nat.beq p.2 1)) true
@@ -3710,23 +4501,41 @@ lemma topC_sound (hR : RR R) (hRle : ∀ x, R x ≤ 10) (hRinj : ∀ x y, R x �
     exact (hpw.imp (S := fun a b => hb p.1 (a.s + b.s) = true → (h a b = false ∨ h b a = false)) fun h e => Or.inl (h e)).forall
       (fs_mem (List.mem_map_of_mem ha) har) (fs_mem (List.mem_map_of_mem hc) hcr) (fun e => hne (congrArg SignedCore.X.s e)) hpb
 end sound
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def WZ (E : List (ℕ × ℕ)) (Z : ℕ) : Set ℕ := {x | ∃ w ∈ rawL E, x = w &&& mz Z}
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Imp (E : List (ℕ × ℕ)) (Z L : ℕ) : Prop := ∀ q < L, ¬ Sol Z0 (mz Z) (tz Z) q (C (mz Z) (WZ E Z))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def PZ (Q : List (ℕ × ℕ)) : List ℕ := Q.map (fun e => mz e.1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pOk (Z : ℕ) (Q : List (ℕ × ℕ)) : Bool := !Nat.beq (tz Z) 0 && !Nat.beq (tz Z) (mz Z) && Q.all (fun e => Nat.beq (Nat.land (mz e.1) (mz Z)) (mz e.1) &&
   !Nat.beq (tz e.1) 0 && !Nat.beq (tz e.1) (mz e.1))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pwr (E : List (ℕ × ℕ)) (Z : ℕ) : ℕ := (E.map fun e => Nat.land (xw e) (mz Z)).headD 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 noncomputable def chk (E Q : List (ℕ × ℕ)) (Z K t H ph : ℕ) : Bool :=
   (fun l => (fun m => (fun P => (fun g => (fun B => (fun p =>
     frc (avl P m (rawL E)) (fun v => st l fun l => st m fun m => st g fun g => st B fun B => st p fun p =>
       anySub (pos t) l v 0 (fun r => startv l m g B K t p H ph r)))
     (pwr E Z)) (pL (Q.map fun e => 16 + (K - e.2)))) (pL (Q.map fun _ => 16))) (PZ Q)) (mz Z)) (lz Z)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma tz_sub {Z Z' : ℕ} (h : mz Z' &&& mz Z = mz Z') : tz Z &&& mz Z' = tz Z' := by
   simp only [tz, nl, Nat.and_assoc]; rw [Nat.and_comm (mz Z), h]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Im_WZ {E : List (ℕ × ℕ)} {Z Z' : ℕ} (h : mz Z' &&& mz Z = mz Z') {S : Finset ℕ} (hS : (S : Set ℕ) ⊆ WZ E Z) : Im (mz Z') S ⊆ WZ E Z' := by
   rintro x ⟨y, hy, rfl⟩
   obtain ⟨w, hw, rfl⟩ := hS hy
   exact ⟨w, hw, by simp only [Nat.and_assoc]; rw [Nat.and_comm (mz Z), h]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma sumc_eq {P : List ℕ} {v : List W} (hw : ∀ w ∈ v, WOk P w) : sumc v = pk P.length (cnt v) := by
   induction v with
   | nil => simp [sumc, pk, cnt]
@@ -3734,15 +4543,21 @@ lemma sumc_eq {P : List ℕ} {v : List W} (hw : ∀ w ∈ v, WOk P w) : sumc v =
     change w.c + sumc v = _
     rw [ih fun x hx => hw x (by simp [hx]), fl_pk (hw w (by simp)), pk_add]
     exact pk_congr fun j _ => by rw [cnt_cons]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pk16 (Q : List (ℕ × ℕ)) (K : ℕ) : pL (Q.map fun e => 16 + (K - e.2)) = pk (PZ Q).length (fun j => 16 + (K - (Q.getD j (0, K)).2)) := by
   rw [pL_pk, PZ, List.length_map, List.length_map]
   refine pk_congr fun j hj => ?_
   simp only [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hj]; rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdx_WZ (Z : ℕ) : {x | rIdx (mz Z) x ≠ 0} = WZ [] Z := by
   ext x; simp only [Set.mem_setOf_eq, rIdx_iff, WZ, rawL, List.map_nil, List.append_nil]
   constructor
   · rintro ⟨w, hw, rfl⟩; exact ⟨w, hw, rfl⟩
   · rintro ⟨w, hw, rfl⟩; exact ⟨w, hw, rfl⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma hasP_ok {p : ℕ} {v : List W} (h : p = 0 ∨ ∃ w ∈ v, w.s = p) : hasP p v = true := by
   unfold hasP
   rw [bR]
@@ -3759,11 +4574,15 @@ lemma hasP_ok {p : ℕ} {v : List W} (h : p = 0 ∨ ∃ w ∈ v, w.s = p) : hasP
         · rw [Nat.beq_refl]; rfl
         · rw [ih hw]; cases Nat.beq x.s w.s <;> rfl
     rw [this]; cases Nat.beq w.s 0 <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rawL_sub {E : List (ℕ × ℕ)} (hE : ∀ e ∈ E, e ∈ six) {w : ℕ} (hw : w ∈ rawL E) : w ∈ rawG := by
   simp only [rawG, rawL, List.mem_append, List.mem_map] at hw ⊢
   rcases hw with h | ⟨e, he, rfl⟩
   · exact Or.inl h
   · exact Or.inr ⟨e, hE e he, rfl⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem imp_of {E Q : List (ℕ × ℕ)} {Z L : ℕ} (hE : E = [] ∨ ∃ e ∈ six, E = [e] ∧ Imp [] Z L) (hp : pOk Z Q = true) (hL : L ≤ 16) (hI : ∀ e ∈ Q, Imp E e.1 e.2)
     (hb : (∃ e ∈ Q, L ≤ e.2) ∨ ∀ t < L, ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk E Q Z (L - 1) t p.1 p.2 = false) : Imp E Z L := by
   intro q hq hsol
@@ -3906,24 +4725,48 @@ theorem imp_of {E Q : List (ℕ × ℕ)} {Z L : ℕ} (hE : E = [] ∨ ∃ e ∈ 
   · exact Or.inl hx
   · exact Or.inl (hSW hx)
   · exact Or.inr hx
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def FF : ℕ := 2 ^ MM - 1
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma ffull : mFull [(FF, 1)] = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 noncomputable def okT (E Q : List (ℕ × ℕ)) (Z L : ℕ) (ts : List ℕ) : Bool := ts.all (fun t => !chk E Q Z (L - 1) t FF 1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 noncomputable def okE (E Q : List (ℕ × ℕ)) (e : ℕ × ℕ) : Bool := pOk e.1 Q && Nat.ble e.2 16 && (Q.any (fun x => Nat.ble e.2 x.2) || okT E Q e.1 e.2 (List.range e.2))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma imp_okE {E Q : List (ℕ × ℕ)} {e : ℕ × ℕ} (hE : E = [] ∨ ∃ e' ∈ six, E = [e'] ∧ Imp [] e.1 e.2) (h : okE E Q e = true) (hI : ∀ e' ∈ Q, Imp E e'.1 e'.2) : Imp E e.1 e.2 := by
   simp only [okE, okT, Bool.and_eq_true, Bool.or_eq_true, List.any_eq_true, List.all_eq_true, List.mem_range, Bool.not_eq_true'] at h
   refine imp_of hE h.1.1 (Nat.le_of_ble_eq_true h.1.2) hI (h.2.imp (fun ⟨x, hx, hx2⟩ => ⟨x, hx, Nat.le_of_ble_eq_true hx2⟩) fun h t ht =>
     ⟨[(FF, 1)], ffull, fun p hp => ?_⟩)
   simp only [List.mem_singleton] at hp; subst hp; exact h t ht
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pr (T : List (ℕ × ℕ)) (Z : ℕ) : List (ℕ × ℕ) := T.filter (fun e => Nat.beq (Nat.land Z e.1) Z && !Nat.beq Z e.1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma okAll {T U : List (ℕ × ℕ)} (h : U.all (fun e => okE [] (pr T e.1) e) = true)
     (hT : ∀ e ∈ T, Imp [] e.1 e.2) : ∀ e ∈ U, Imp [] e.1 e.2 := fun e he => imp_okE
   (Or.inl rfl) (List.all_eq_true.1 h e he) (fun e' h' => hT e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma apI {A B : List (ℕ × ℕ)} (ha : ∀ e ∈ A, Imp [] e.1 e.2) (hb : ∀ e ∈ B, Imp [] e.1 e.2) : ∀ e ∈ A ++ B, Imp [] e.1 e.2 := fun e he =>
   (List.mem_append.1 he).elim (ha e) (hb e)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 noncomputable def okS (T : List (ℕ × ℕ)) (Z K : ℕ) (p : ℕ × ℕ × ℕ) : Bool := !chk [] (pr T Z) Z K p.1 p.2.1 p.2.2
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def selT (M : List (ℕ × ℕ × ℕ)) (t : ℕ) : List (ℕ × ℕ) := (M.filter (fun p => Nat.beq p.1 t)).map Prod.snd
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def okP (T : List (ℕ × ℕ)) (Z L : ℕ) (M : List (ℕ × ℕ × ℕ)) : Bool := pOk Z (pr T Z) && Nat.ble L 16 && (List.range L).all (fun t => mFull (selT M t))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma imp_run {T : List (ℕ × ℕ)} {Z L : ℕ} (M : List (ℕ × ℕ × ℕ)) (hT : ∀ e ∈ T, Imp [] e.1 e.2) (hp : okP T Z L M = true) (h : M.all (okS T Z (L - 1)) = true) : Imp [] Z L := by
   simp only [okP, Bool.and_eq_true, List.all_eq_true, List.mem_range] at hp
   refine imp_of (Or.inl rfl) hp.1.1 (Nat.le_of_ble_eq_true hp.1.2) (fun e he => hT e (List.mem_of_mem_filter he)) (Or.inr fun t ht => ⟨selT M t, hp.2 t ht, fun p hq => ?_⟩)
@@ -3933,8 +4776,12 @@ lemma imp_run {T : List (ℕ × ℕ)} {Z L : ℕ} (M : List (ℕ × ℕ × ℕ))
   have h2 : q.1 = t := Nat.eq_of_beq_eq_true hq2
   simp only [okS, Bool.not_eq_true'] at h1
   rw [← h2]; exact h1
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma appS {T : List (ℕ × ℕ)} {Z K : ℕ} {A B : List (ℕ × ℕ × ℕ)} (ha : A.all (okS T Z K) = true) (hb : B.all (okS T Z K) = true) : (A ++ B).all (okS T Z K) = true := by
   rw [List.all_append, ha, hb]; rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma one1 {Z L : ℕ} (h : Imp [] Z L) : ∀ e ∈ [(Z, L)], Imp [] e.1 e.2 := fun e he => by
   simp only [List.mem_singleton] at he; subst he; exact h
 end Eight
@@ -3942,18 +4789,44 @@ end Eight
 namespace Nine
 open SignedCore
 variable {R : ℕ → ℕ}
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rawP : List Nat := [0x7ff7ff7ff000e001c0038007000e001c0038007000e001c003800c00c00c00c00c00c00c00c00c00c00c00c00c00c0000000000000000000000000000000003fff7ffe, 0x7ff7ff7ff000000000007000e001c0038007000e001c0038007000e001c003003003003003003003003003003003003003003000000000000000000000000000fffdfff80000000, 0x7ff7ff0000000000000000000180030006000c00180030006000c00180030006001c01c01c01c01c01c01c01c01c01c01c01c01c01c0000000000000001fffbfff7ffe000000000000000, 0x7ff7ff7ff7ff0000000000000000000000001e003c007800f001e003c007800f001e003c00780020020020020020020020020020020020020020020000000000000fffc00000000000000000000000000, 0x7ff7ff0000000000000000000000000000000000006000c00180030006000c00180030006000c0018001c01c01c01c01c01c01c01c01c01c01c01c01c01c01fffbfff7ffe000000000000000000000000000000, 0x7ff0000000000007ff00000000002100420084010802100420084010802100420084044444444444444444444444444444444444444444400000007ffe000000000007ffe000000000007ffe, 0x7ff0000000000000000000000007ff0402080410082010402080410082010402080410088908908908908908908908908908908908908908900003fff000000000003fff00000001fff80000000, 0x7ff0007ff00000000000000000000000000000028005000a00140028005000a00140028005000a000128128128128128128128128128128128128128128000000000000001fff80000000fffc0003fff0000, 0x7ff0007ff0000007ff00000a40148029005200a40148029005200a401480291201201201201201201201201201201201201201201fff80000000fffc00000000000000000000000000, 0]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def xw (e : ℕ × ℕ) : ℕ := rawP.getD e.1 0 ||| rawP.getD e.2 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rawL (E : List (ℕ × ℕ)) : List ℕ := rawP ++ E.map xw
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def six : List (ℕ × ℕ) := []
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rawG : List ℕ := rawL six
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def FPM : ℕ := 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def FULL : ℕ := 2 ^ NN - 1
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def TG : ℕ := AA
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def kz (Z : ℕ) : ℕ := (List.range 10).foldr (fun i x => bif Nat.testBit Z i then Nat.lor x (Nat.land (Nat.lor (allRaw.getD i 0) (Nat.shiftRight (allRaw.getD i 0) NN)) FULL) else x) 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def lz (Z : ℕ) : ℕ := Nat.land AA (Nat.xor (kz Z) FULL)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def fz (Z : ℕ) : ℕ := Nat.land FPM (Nat.xor (kz Z) FULL)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def mz (Z : ℕ) : ℕ := Nat.lor (Nat.lor (lz Z) (fz Z)) (Nat.shiftLeft (lz Z) NN)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def tz (Z : ℕ) : ℕ := Nat.land TG (mz Z)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -3964,6 +4837,8 @@ lemma TG_lt : TG < 2 ^ NN := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma AA_lt : AA < 2 ^ NN := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma lz_lg (Z i : ℕ) (h : (lz Z).testBit i = true) : Lg NN (mz Z) (tz Z) i ∧ AA.testBit i = true := by
   have hA : AA.testBit i = true := by
     simp only [lz, nl, Nat.testBit_and, Bool.and_eq_true] at h; exact h.1
@@ -3980,11 +4855,15 @@ lemma lz_lg (Z i : ℕ) (h : (lz Z).testBit i = true) : Lg NN (mz Z) (tz Z) i �
   · simp only [tz, nl, Nat.testBit_and, hT, m1]; rfl
   · simp only [tz, nl, Nat.testBit_and]
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le TG_lt (Nat.pow_le_pow_right (by omega) (by omega)))]; rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def segGood (w o : ℕ) (s : ℕ × ℕ) : Bool :=
   Nat.beq ((w >>> (o + s.1 + 1)) % 2 ^ (s.2 - s.1 - 1)) 0 || Nat.beq ((w >>> (o + s.1 + 1)) % 2 ^ (s.2 - s.1 - 1)) (2 ^ (s.2 - s.1 - 1) - 1)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma raw_good : rawG.all (fun w => segsX.all (segGood w 0) && segsY.all (segGood w NN)) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma segGood_eq {w o : ℕ} {s : ℕ × ℕ} (h : segGood w o s = true) {i j : ℕ} (h1 : s.1 < i) (h2 : i < s.2) (h3 : s.1 < j) (h4 : j < s.2) :
     w.testBit (o + i) = w.testBit (o + j) := by
   have key : ∀ i, s.1 < i → i < s.2 → w.testBit (o + i) = ((w >>> (o + s.1 + 1)) % 2 ^ (s.2 - s.1 - 1)).testBit (i - s.1 - 1) := by
@@ -3997,6 +4876,8 @@ lemma segGood_eq {w o : ℕ} {s : ℕ × ℕ} (h : segGood w o s = true) {i j : 
   · simp
   · rw [Nat.testBit_two_pow_sub_one, Nat.testBit_two_pow_sub_one]
     simp [show i - s.1 - 1 < s.2 - s.1 - 1 by omega, show j - s.1 - 1 < s.2 - s.1 - 1 by omega]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma wire_good {w : ℕ} (hw : w ∈ rawG) (Z : ℕ) : Good (lz Z) (w &&& mz Z) := by
   have h := List.all_eq_true.1 raw_good w hw
   simp only [Bool.and_eq_true, List.all_eq_true] at h
@@ -4007,10 +4888,16 @@ lemma wire_good {w : ℕ} (hw : w ∈ rawG) (Z : ℕ) : Good (lz Z) (w &&& mz Z)
   · have := segGood_eq (h.2 s hs) a1 a2 a3 a4
     rw [Nat.testBit_and, Nat.testBit_and, this, (lz_lg Z i h1).1.2.1, (lz_lg Z j h2).1.2.1]
 noncomputable section
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pL (L : List ℕ) : ℕ := List.rec (motive := fun _ => ℕ) 0 (fun d _ ih => Nat.add (Nat.shiftLeft ih 5) d) L
 end
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pL_cons (d : ℕ) (L : List ℕ) : pL (d :: L) = 2 ^ 5 * pL L + d := by
   change (pL L <<< 5) + d = _; rw [Nat.shiftLeft_eq]; ring
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pL_pk (L : List ℕ) : pL L = pk L.length (fun j => L.getD j 0) := by
   induction L with
   | nil => simp [pL, pk]
@@ -4020,6 +4907,8 @@ lemma pL_pk (L : List ℕ) : pL L = pk L.length (fun j => L.getD j 0) := by
     congr 1
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [show 5 * (j + 1) = 5 * j + 5 by ring, pow_add]; ring
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pL_bit {L : List ℕ} (h : ∀ d ∈ L, d ≤ 1) : ∀ i, (pL L).testBit i = true ↔ (i % 5 = 0 ∧ i / 5 < L.length ∧ L.getD (i / 5) 0 = 1) := by
   induction L with
   | nil => intro i; simp [pL]
@@ -4043,12 +4932,20 @@ lemma pL_bit {L : List ℕ} (h : ∀ d ∈ L, d ≤ 1) : ∀ i, (pL L).testBit i
       constructor
       · rintro ⟨a, b, c⟩; exact ⟨by omega, by omega, c⟩
       · rintro ⟨a, b, c⟩; exact ⟨by omega, by omega, c⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pL_isPk {L : List ℕ} (h : ∀ d ∈ L, d ≤ 1) : isPk L.length (pL L) := fun i hi => by
   have := (pL_bit h i).1 hi; exact ⟨this.1, this.2.1⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rIdxAux (P : List ℕ) (m s k : ℕ) : ℕ := match P with
   | [] => 0
   | w :: ws => bif Nat.beq (Nat.land w m) s then k else rIdxAux ws m s (k + 1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def rIdx (m s : ℕ) : ℕ := rIdxAux rawP m s 1
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdxAux_bound (P : List ℕ) (m s k : ℕ) : rIdxAux P m s k = 0 ∨ (k ≤ rIdxAux P m s k ∧ rIdxAux P m s k < k + P.length) := by
   induction P generalizing k with
   | nil => simp [rIdxAux]
@@ -4060,6 +4957,8 @@ lemma rIdxAux_bound (P : List ℕ) (m s k : ℕ) : rIdxAux P m s k = 0 ∨ (k �
       · exact Or.inl h
       · exact Or.inr ⟨by omega, by omega⟩
     · simp only [Bool.cond_true, List.length_cons]; exact Or.inr ⟨le_rfl, by omega⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdxAux_inj (P : List ℕ) (m : ℕ) : ∀ {s s' k : ℕ}, 1 ≤ k → rIdxAux P m s k ≠ 0 → rIdxAux P m s k = rIdxAux P m s' k → s = s' := by
   induction P with
   | nil => intro s s' k _ h1; simp [rIdxAux] at h1
@@ -4075,6 +4974,8 @@ lemma rIdxAux_inj (P : List ℕ) (m : ℕ) : ∀ {s s' k : ℕ}, 1 ≤ k → rId
       · rw [he] at h1; exact absurd h0 h1
       · omega
     · exact (Nat.eq_of_beq_eq_true c1).symm.trans (Nat.eq_of_beq_eq_true c2)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdxAux_pos (P : List ℕ) (m s : ℕ) : ∀ {k : ℕ}, 1 ≤ k → (∃ w ∈ P, w &&& m = s) → rIdxAux P m s k ≠ 0 := by
   induction P with
   | nil => rintro k _ ⟨w, hw, _⟩; simp at hw
@@ -4089,6 +4990,8 @@ lemma rIdxAux_pos (P : List ℕ) (m s : ℕ) : ∀ {k : ℕ}, 1 ≤ k → (∃ w
       · rw [nl, he, Nat.beq_refl] at c1; simp at c1
       · exact hw'
     · simp only [Bool.cond_true]; omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdxAux_mem (P : List ℕ) (m s : ℕ) : ∀ {k : ℕ}, rIdxAux P m s k ≠ 0 → ∃ w ∈ P, w &&& m = s := by
   induction P with
   | nil => intro k h; simp [rIdxAux] at h
@@ -4098,20 +5001,34 @@ lemma rIdxAux_mem (P : List ℕ) (m s : ℕ) : ∀ {k : ℕ}, rIdxAux P m s k �
     cases c1 : Nat.beq (Nat.land w m) s <;> simp only [c1, Bool.cond_true, Bool.cond_false] at h
     · obtain ⟨w', hw', he⟩ := ih h; exact ⟨w', by simp [hw'], he⟩
     · exact ⟨w, by simp, Nat.eq_of_beq_eq_true c1⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdx_le (m s : ℕ) : rIdx m s ≤ 10 := by
   rcases rIdxAux_bound rawP m s 1 with h | ⟨_, h⟩
   · change rIdx m s = 0 at h; omega
   · have hlen : rawP.length = 10 := rfl
     change rIdx m s < 1 + rawP.length at h; omega
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdx_inj (m x y : ℕ) (hx : rIdx m x ≠ 0) (he : rIdx m x = rIdx m y) : x = y :=
   rIdxAux_inj rawP m (by omega) hx he
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdx_iff (m s : ℕ) : rIdx m s ≠ 0 ↔ ∃ w ∈ rawP, w &&& m = s :=
   ⟨rIdxAux_mem rawP m s, rIdxAux_pos rawP m s (by omega)⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdx_R (m : ℕ) : RR (rIdx m) := by
   intro d a b ha hb h; rcases h with h | h; exact ha h; exact hb h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def bit01 (b : Bool) : ℕ := bif b then 1 else 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def mkW (P : List ℕ) (m s : ℕ) : W := ⟨s, pL (P.map fun n => bit01 (Nat.beq (Nat.land s n) 0)), pL (P.map fun n => bit01 (Nat.beq (Nat.land s n) n)),
   Nat.lor (pL (P.map fun n => bit01 (Nat.beq (Nat.land s n) 0))) (pL (P.map fun n => bit01 (Nat.beq (Nat.land s n) n))), rIdx m s⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma mkW_ok (P : List ℕ) (m s : ℕ) : WOk P (mkW P m s) := by
   have h01 : ∀ f : ℕ → Bool, ∀ d ∈ P.map (fun n => bit01 (f n)), d ≤ 1 := by
     intro f d hd; simp only [List.mem_map] at hd
@@ -4129,32 +5046,56 @@ lemma mkW_ok (P : List ℕ) (m s : ℕ) : WOk P (mkW P m s) := by
   · exact Nat.eq_of_beq_eq_true (bt (fun n => Nat.beq (Nat.land s n) 0) j hj h)
   · exact Nat.eq_of_beq_eq_true (bt (fun n => Nat.beq (Nat.land s n) n) j hj h)
 noncomputable section
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def addS (o : W) (v : List W) : List W := List.rec (motive := fun _ => List W) [o]
   (fun w t ih => Bool.rec (motive := fun _ => List W) (w :: ih) (Bool.rec (motive := fun _ => List W) (o :: w :: t) (w :: t) (Nat.beq o.s w.s)) (Nat.ble w.s o.s)) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def avl (P : List ℕ) (m : ℕ) (L : List ℕ) : List W := List.rec (motive := fun _ => List W) []
   (fun w _ ih => Bool.rec (motive := fun _ => List W) (Bool.rec (motive := fun _ => List W) (addS (mkW P m (Nat.land w m)) ih) ih (Nat.beq (Nat.land w m) m)) ih (Nat.beq (Nat.land w m) 0)) L
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def frc (v : List W) : (List W → Bool) → Bool := List.rec (motive := fun _ => (List W → Bool) → Bool) (fun h => h [])
   (fun w _ ih h => st w.s fun s => st w.a fun a => st w.b fun b => st w.c fun c => ih fun r => h (⟨s, a, b, c, w.r⟩ :: r)) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def anySub (d : Bool) (l : ℕ) (v : List W) : ℕ → (List W → Bool) → Bool := List.rec (motive := fun _ => ℕ → (List W → Bool) → Bool) (fun c h => Bool.rec false (h []) (Nat.beq c l))
   (fun w t ih c h => Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (ih c h) (Nat.beq (Nat.lor c (cov d l t)) l)) true
     (st (Nat.lor c (sp d l w.s)) fun c => ih c fun r => h (w :: r))) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def sumc (v : List W) : ℕ := List.rec (motive := fun _ => ℕ) 0 (fun w _ ih => Nat.add w.c ih) v
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def MM : ℕ := 214
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def hb (H x : ℕ) : Bool := Nat.beq (Nat.land (Nat.shiftRight H (Nat.mod x MM)) 1) 1
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pairsC (H : ℕ) (h : X → X → Bool) (xs : List X) : Bool :=
   List.rec (motive := fun _ => Bool) false (fun a r ih => Bool.rec (motive := fun _ => Bool) ih true
     (scan (fun x => Bool.rec (motive := fun _ => Bool) false (h a x) (hb H (Nat.add a.s x.s))) r)) xs
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def topC (l m g K H ph k t z : ℕ) (v : List W) : Bool :=
   Bool.rec (motive := fun _ => Bool) (tst (pos t) l (Nat.sub (Nat.succ k) t) v (fun y =>
     Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (mv (look l m g K) l m g k t z v y) (Nat.beq ph 1)) true
       (nodeO 0 (look1 l m g K K (Nat.sub k 1) t) (pos t) l m g (Nat.sub (Nat.sub k t) y) v.length z v (fun h xs => pairsC H h (fs xs))))) (feasible (pos t) l (k + 1 - t) v) (Nat.ble v.length 1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def hasP (p : ℕ) (v : List W) : Bool := Bool.rec (motive := fun _ => Bool)
   (List.rec (motive := fun _ => Bool) false (fun w _ ih => Bool.rec (motive := fun _ => Bool) ih true (Nat.beq w.s p)) v) true (Nat.beq p 0)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def startv (l m g B K t p H ph : ℕ) (v : List W) : Bool :=
   Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false
     (child (fun z r => topC l m g K H ph K t z r) g (fun h => h v) (Nat.sub B (sumc v)))
     (Nat.ble v.length (Nat.sub (Nat.succ K) t))) (hasP p v)
 end
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma frc_eq (v : List W) : ∀ h, frc v h = h v := by
   induction v with
   | nil => intro h; rfl
@@ -4162,6 +5103,8 @@ lemma frc_eq (v : List W) : ∀ h, frc v h = h v := by
     intro h
     change st w.s (fun s => st w.a fun a => st w.b fun b => st w.c fun c => frc v fun r => h (⟨s, a, b, c, w.r⟩ :: r)) = _
     simp only [st_eq]; rw [ih]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma anySub_false {d : Bool} {l : ℕ} {v : List W} : ∀ {c : ℕ} {h : List W → Bool}, (∀ i, c.testBit i = true → l.testBit i = true) → anySub d l v c h = false →
     ∀ r, r.Sublist v → (∀ i, l.testBit i = true → c.testBit i = true ∨ (cov d l r).testBit i = true) → h r = false := by
   induction v with
@@ -4231,10 +5174,16 @@ lemma anySub_false {d : Bool} {l : ℕ} {v : List W} : ∀ {c : ℕ} {h : List W
             rcases h with h | h
             · exact Or.inl (Or.inr h)
             · exact Or.inr h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma addS_cons (o w : W) (t : List W) : addS o (w :: t) = bif Nat.ble w.s o.s then (bif Nat.beq o.s w.s then w :: t else o :: w :: t) else w :: addS o t := by
   change Bool.rec (motive := fun _ => List W) (w :: addS o t) (Bool.rec (motive := fun _ => List W) (o :: w :: t) (w :: t) (Nat.beq o.s w.s)) (Nat.ble w.s o.s) = _
   cases Nat.ble w.s o.s <;> cases Nat.beq o.s w.s <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Srt (v : List W) : Prop := v.Pairwise (fun a b => b.s < a.s)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma addS_spec {o : W} {v : List W} (hv : Srt v) : Srt (addS o v) ∧ (∀ w ∈ addS o v, w = o ∨ w ∈ v) ∧
     (∃ w ∈ addS o v, w.s = o.s) ∧ ∀ w ∈ v, w ∈ addS o v := by
   induction v with
@@ -4271,6 +5220,8 @@ lemma addS_spec {o : W} {v : List W} (hv : Srt v) : Srt (addS o v) ∧ (∀ w �
         rcases hw with rfl | hw
         · simp
         · exact Or.inr (i4 w hw)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma avl_spec (P : List ℕ) (m : ℕ) (L : List ℕ) : Srt (avl P m L) ∧ (∀ w ∈ avl P m L, ∃ x ∈ L, w = mkW P m (x &&& m)) ∧
     ∀ x ∈ L, x &&& m ≠ 0 → x &&& m ≠ m → ∃ w ∈ avl P m L, w.s = x &&& m := by
   induction L with
@@ -4308,6 +5259,8 @@ lemma avl_spec (P : List ℕ) (m : ℕ) (L : List ℕ) : Srt (avl P m L) ∧ (�
           rcases hx with rfl | hx
           · exact j3
           · obtain ⟨w, hw, e⟩ := i3 x hx h2 h3; exact ⟨w, j4 w hw, e⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pairsC_false {H : ℕ} {h : X → X → Bool} {xs : List X} (hp : pairsC H h xs = false) :
     xs.Pairwise (fun a b => hb H (a.s + b.s) = true → h a b = false) := by
   induction xs with
@@ -4328,7 +5281,56 @@ lemma pairsC_false {H : ℕ} {h : X → X → Bool} {xs : List X} (hp : pairsC H
       have h3 : hb H (Nat.add a.s b.s) = true := hi
       rwa [h3, Bool.cond_true] at h2
     · apply ih; revert hp; cases pairsC H h r <;> simp
-def mFull (M : List (ℕ × ℕ)) : Bool := (List.range MM).all (fun r => M.any (fun p => hb p.1 r)) && M.any (fun p => Nat.beq p.2 1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def mFullSlow (M : List (ℕ × ℕ)) : Bool := (List.range MM).all (fun r => M.any (fun p => hb p.1 r)) && M.any (fun p => Nat.beq p.2 1)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def mergeResidues (M : List (Nat × Nat)) : Nat := M.foldr (fun p s => p.1 ||| s) 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def coveredResidues (M : List (Nat × Nat)) : Bool :=
+  Nat.beq (mergeResidues M &&& (2 ^ MM - 1)) (2 ^ MM - 1) && M.any (fun p => Nat.beq p.2 1)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem hb_of_lt (H r : Nat) (hr : r < MM) : hb H r = H.testBit r := by
+  change Nat.beq ((H >>> (r % MM)) &&& 1) 1 = H.testBit r
+  rw [Nat.mod_eq_of_lt hr]
+  rw [Nat.and_comm, Nat.one_and_eq_mod_two, ← Nat.decide_shiftRight_mod_two_eq_one]
+  rfl
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem merge_bit (M : List (Nat × Nat)) (r : Nat) :
+    (mergeResidues M).testBit r = M.any (fun p => p.1.testBit r) := by
+  induction M with
+  | nil => simp [mergeResidues]
+  | cons p ps ih =>
+    change (p.1 ||| mergeResidues ps).testBit r = _
+    rw [Nat.testBit_or,ih,List.any_cons]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem covered_has_all {M : List (Nat × Nat)} (h : coveredResidues M = true) :
+    mFullSlow M = true := by
+  obtain ⟨h1,h2⟩ := Bool.and_eq_true_iff.mp h
+  apply Bool.and_eq_true_iff.mpr
+  refine ⟨List.all_eq_true.mpr ?_, h2⟩
+  intro r hr
+  have lt := List.mem_range.mp hr
+  have bit := congrArg (fun v : Nat => v.testBit r) (Nat.eq_of_beq_eq_true h1)
+  simp only [Nat.testBit_and,Nat.testBit_two_pow_sub_one,decide_eq_true lt,Bool.and_true] at bit
+  rw [merge_bit] at bit
+  obtain ⟨p,hp,hit⟩ := List.any_eq_true.mp bit
+  exact List.any_eq_true.mpr ⟨p,hp,by rw [hb_of_lt _ _ lt]; exact hit⟩
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+abbrev mFull := coveredResidues
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma hb_mod (H x : ℕ) : hb H x = hb H (x % MM) := by
   unfold hb
   change Nat.beq ((H >>> (x % MM)) &&& 1) 1 = Nat.beq ((H >>> (x % MM % MM)) &&& 1) 1
@@ -4336,10 +5338,13 @@ lemma hb_mod (H x : ℕ) : hb H x = hb H (x % MM) := by
 section sound
 variable {P : List ℕ} {l m g T : ℕ} (X : Ctx P l m g T)
 include X
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma topC_sound (hR : RR R) (hRle : ∀ x, R x ≤ 10) (hRinj : ∀ x y, R x ≠ 0 → R x = R y → x = y) {K k t z : ℕ} {v : List W} {S : Finset ℕ} {M : List (ℕ × ℕ)}
     (hM : mFull M = true) (h : ∀ p ∈ M, topC l m g K p.1 p.2 k t z v = false) (hs : StOk P T l k z v S) (hcod : ∀ w ∈ v, w.r = R w.s)
     {k' : ℕ} (hk : k' ≤ k) (hl : Live Z0 m T k' t S) (hmW : ∀ q < k', ¬ Sol Z0 m T q (C m ({x | R x ≠ 0} ∪ (S : Set ℕ)))) : False := by
-  simp only [mFull, Bool.and_eq_true, List.all_eq_true, List.mem_range, List.any_eq_true] at hM
+  have hM := covered_has_all hM
+  simp only [mFullSlow, Bool.and_eq_true, List.all_eq_true, List.mem_range, List.any_eq_true] at hM
   obtain ⟨hM1, p0, hp0, hp1⟩ := hM
   have un : ∀ p ∈ M, 2 ≤ v.length ∧ tst (pos' t) l (k + 1 - t) v (fun y =>
       Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (mv (look l m g K) l m g k t z v y) (Nat.beq p.2 1)) true
@@ -4373,23 +5378,41 @@ lemma topC_sound (hR : RR R) (hRle : ∀ x, R x ≤ 10) (hRinj : ∀ x y, R x �
     exact (hpw.imp (S := fun a b => hb p.1 (a.s + b.s) = true → (h a b = false ∨ h b a = false)) fun h e => Or.inl (h e)).forall
       (fs_mem (List.mem_map_of_mem ha) har) (fs_mem (List.mem_map_of_mem hc) hcr) (fun e => hne (congrArg SignedCore.X.s e)) hpb
 end sound
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def WZ (E : List (ℕ × ℕ)) (Z : ℕ) : Set ℕ := {x | ∃ w ∈ rawL E, x = w &&& mz Z}
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def Imp (E : List (ℕ × ℕ)) (Z L : ℕ) : Prop := ∀ q < L, ¬ Sol Z0 (mz Z) (tz Z) q (C (mz Z) (WZ E Z))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def PZ (Q : List (ℕ × ℕ)) : List ℕ := Q.map (fun e => mz e.1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pOk (Z : ℕ) (Q : List (ℕ × ℕ)) : Bool := !Nat.beq (tz Z) 0 && !Nat.beq (tz Z) (mz Z) && Q.all (fun e => Nat.beq (Nat.land (mz e.1) (mz Z)) (mz e.1) &&
   !Nat.beq (tz e.1) 0 && !Nat.beq (tz e.1) (mz e.1))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pwr (E : List (ℕ × ℕ)) (Z : ℕ) : ℕ := (E.map fun e => Nat.land (xw e) (mz Z)).headD 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 noncomputable def chk (E Q : List (ℕ × ℕ)) (Z K t H ph : ℕ) : Bool :=
   (fun l => (fun m => (fun P => (fun g => (fun B => (fun p =>
     frc (avl P m (rawL E)) (fun v => st l fun l => st m fun m => st g fun g => st B fun B => st p fun p =>
       anySub (pos t) l v 0 (fun r => startv l m g B K t p H ph r)))
     (pwr E Z)) (pL (Q.map fun e => 16 + (K - e.2)))) (pL (Q.map fun _ => 16))) (PZ Q)) (mz Z)) (lz Z)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma tz_sub {Z Z' : ℕ} (h : mz Z' &&& mz Z = mz Z') : tz Z &&& mz Z' = tz Z' := by
   simp only [tz, nl, Nat.and_assoc]; rw [Nat.and_comm (mz Z), h]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma Im_WZ {E : List (ℕ × ℕ)} {Z Z' : ℕ} (h : mz Z' &&& mz Z = mz Z') {S : Finset ℕ} (hS : (S : Set ℕ) ⊆ WZ E Z) : Im (mz Z') S ⊆ WZ E Z' := by
   rintro x ⟨y, hy, rfl⟩
   obtain ⟨w, hw, rfl⟩ := hS hy
   exact ⟨w, hw, by simp only [Nat.and_assoc]; rw [Nat.and_comm (mz Z), h]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma sumc_eq {P : List ℕ} {v : List W} (hw : ∀ w ∈ v, WOk P w) : sumc v = pk P.length (cnt v) := by
   induction v with
   | nil => simp [sumc, pk, cnt]
@@ -4397,15 +5420,21 @@ lemma sumc_eq {P : List ℕ} {v : List W} (hw : ∀ w ∈ v, WOk P w) : sumc v =
     change w.c + sumc v = _
     rw [ih fun x hx => hw x (by simp [hx]), fl_pk (hw w (by simp)), pk_add]
     exact pk_congr fun j _ => by rw [cnt_cons]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma pk16 (Q : List (ℕ × ℕ)) (K : ℕ) : pL (Q.map fun e => 16 + (K - e.2)) = pk (PZ Q).length (fun j => 16 + (K - (Q.getD j (0, K)).2)) := by
   rw [pL_pk, PZ, List.length_map, List.length_map]
   refine pk_congr fun j hj => ?_
   simp only [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hj]; rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rIdx_WZ (Z : ℕ) : {x | rIdx (mz Z) x ≠ 0} = WZ [] Z := by
   ext x; simp only [Set.mem_setOf_eq, rIdx_iff, WZ, rawL, List.map_nil, List.append_nil]
   constructor
   · rintro ⟨w, hw, rfl⟩; exact ⟨w, hw, rfl⟩
   · rintro ⟨w, hw, rfl⟩; exact ⟨w, hw, rfl⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma hasP_ok {p : ℕ} {v : List W} (h : p = 0 ∨ ∃ w ∈ v, w.s = p) : hasP p v = true := by
   unfold hasP
   rw [bR]
@@ -4422,11 +5451,15 @@ lemma hasP_ok {p : ℕ} {v : List W} (h : p = 0 ∨ ∃ w ∈ v, w.s = p) : hasP
         · rw [Nat.beq_refl]; rfl
         · rw [ih hw]; cases Nat.beq x.s w.s <;> rfl
     rw [this]; cases Nat.beq w.s 0 <;> rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma rawL_sub {E : List (ℕ × ℕ)} (hE : ∀ e ∈ E, e ∈ six) {w : ℕ} (hw : w ∈ rawL E) : w ∈ rawG := by
   simp only [rawG, rawL, List.mem_append, List.mem_map] at hw ⊢
   rcases hw with h | ⟨e, he, rfl⟩
   · exact Or.inl h
   · exact Or.inr ⟨e, hE e he, rfl⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem imp_of {E Q : List (ℕ × ℕ)} {Z L : ℕ} (hE : E = [] ∨ ∃ e ∈ six, E = [e] ∧ Imp [] Z L) (hp : pOk Z Q = true) (hL : L ≤ 16) (hI : ∀ e ∈ Q, Imp E e.1 e.2)
     (hb : (∃ e ∈ Q, L ≤ e.2) ∨ ∀ t < L, ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk E Q Z (L - 1) t p.1 p.2 = false) : Imp E Z L := by
   intro q hq hsol
@@ -4569,24 +5602,48 @@ theorem imp_of {E Q : List (ℕ × ℕ)} {Z L : ℕ} (hE : E = [] ∨ ∃ e ∈ 
   · exact Or.inl hx
   · exact Or.inl (hSW hx)
   · exact Or.inr hx
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def FF : ℕ := 2 ^ MM - 1
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma ffull : mFull [(FF, 1)] = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 noncomputable def okT (E Q : List (ℕ × ℕ)) (Z L : ℕ) (ts : List ℕ) : Bool := ts.all (fun t => !chk E Q Z (L - 1) t FF 1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 noncomputable def okE (E Q : List (ℕ × ℕ)) (e : ℕ × ℕ) : Bool := pOk e.1 Q && Nat.ble e.2 16 && (Q.any (fun x => Nat.ble e.2 x.2) || okT E Q e.1 e.2 (List.range e.2))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma imp_okE {E Q : List (ℕ × ℕ)} {e : ℕ × ℕ} (hE : E = [] ∨ ∃ e' ∈ six, E = [e'] ∧ Imp [] e.1 e.2) (h : okE E Q e = true) (hI : ∀ e' ∈ Q, Imp E e'.1 e'.2) : Imp E e.1 e.2 := by
   simp only [okE, okT, Bool.and_eq_true, Bool.or_eq_true, List.any_eq_true, List.all_eq_true, List.mem_range, Bool.not_eq_true'] at h
   refine imp_of hE h.1.1 (Nat.le_of_ble_eq_true h.1.2) hI (h.2.imp (fun ⟨x, hx, hx2⟩ => ⟨x, hx, Nat.le_of_ble_eq_true hx2⟩) fun h t ht =>
     ⟨[(FF, 1)], ffull, fun p hp => ?_⟩)
   simp only [List.mem_singleton] at hp; subst hp; exact h t ht
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def pr (T : List (ℕ × ℕ)) (Z : ℕ) : List (ℕ × ℕ) := T.filter (fun e => Nat.beq (Nat.land Z e.1) Z && !Nat.beq Z e.1)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma okAll {T U : List (ℕ × ℕ)} (h : U.all (fun e => okE [] (pr T e.1) e) = true)
     (hT : ∀ e ∈ T, Imp [] e.1 e.2) : ∀ e ∈ U, Imp [] e.1 e.2 := fun e he => imp_okE
   (Or.inl rfl) (List.all_eq_true.1 h e he) (fun e' h' => hT e' (List.mem_of_mem_filter h'))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma apI {A B : List (ℕ × ℕ)} (ha : ∀ e ∈ A, Imp [] e.1 e.2) (hb : ∀ e ∈ B, Imp [] e.1 e.2) : ∀ e ∈ A ++ B, Imp [] e.1 e.2 := fun e he =>
   (List.mem_append.1 he).elim (ha e) (hb e)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 noncomputable def okS (T : List (ℕ × ℕ)) (Z K : ℕ) (p : ℕ × ℕ × ℕ) : Bool := !chk [] (pr T Z) Z K p.1 p.2.1 p.2.2
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def selT (M : List (ℕ × ℕ × ℕ)) (t : ℕ) : List (ℕ × ℕ) := (M.filter (fun p => Nat.beq p.1 t)).map Prod.snd
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def okP (T : List (ℕ × ℕ)) (Z L : ℕ) (M : List (ℕ × ℕ × ℕ)) : Bool := pOk Z (pr T Z) && Nat.ble L 16 && (List.range L).all (fun t => mFull (selT M t))
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma imp_run {T : List (ℕ × ℕ)} {Z L : ℕ} (M : List (ℕ × ℕ × ℕ)) (hT : ∀ e ∈ T, Imp [] e.1 e.2) (hp : okP T Z L M = true) (h : M.all (okS T Z (L - 1)) = true) : Imp [] Z L := by
   simp only [okP, Bool.and_eq_true, List.all_eq_true, List.mem_range] at hp
   refine imp_of (Or.inl rfl) hp.1.1 (Nat.le_of_ble_eq_true hp.1.2) (fun e he => hT e (List.mem_of_mem_filter he)) (Or.inr fun t ht => ⟨selT M t, hp.2 t ht, fun p hq => ?_⟩)
@@ -4596,8 +5653,12 @@ lemma imp_run {T : List (ℕ × ℕ)} {Z L : ℕ} (M : List (ℕ × ℕ × ℕ))
   have h2 : q.1 = t := Nat.eq_of_beq_eq_true hq2
   simp only [okS, Bool.not_eq_true'] at h1
   rw [← h2]; exact h1
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma appS {T : List (ℕ × ℕ)} {Z K : ℕ} {A B : List (ℕ × ℕ × ℕ)} (ha : A.all (okS T Z K) = true) (hb : B.all (okS T Z K) = true) : (A ++ B).all (okS T Z K) = true := by
   rw [List.all_append, ha, hb]; rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma one1 {Z L : ℕ} (h : Imp [] Z L) : ∀ e ∈ [(Z, L)], Imp [] e.1 e.2 := fun e he => by
   simp only [List.mem_singleton] at he; subst he; exact h
 end Nine
@@ -4606,6 +5667,8 @@ namespace SignedCore.CircuitSem
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 section circuit
 variable (m : ℕ)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def gv (w : List ℕ) (g : Gate) : ℕ := match g.op, g.inputs with
   | .and, [] => m
   | .and, [i] => w.getD i 0
@@ -4616,12 +5679,18 @@ def gv (w : List ℕ) (g : Gate) : ℕ := match g.op, g.inputs with
   | .not, [] => m
   | .not, i :: _ => w.getD i 0 ^^^ m
   | _, _ => 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def ex (gs : List Gate) (w : List ℕ) : List ℕ := gs.foldl (fun w g => w ++ [gv m w g]) w
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma getD_mem {S : Set ℕ} {w : List ℕ} (hw : ∀ x ∈ w, x ∈ S) (h0 : 0 ∈ S) (i : ℕ) : w.getD i 0 ∈ S := by
   rw [List.getD_eq_getElem?_getD]
   by_cases h : i < w.length
   · rw [List.getElem?_eq_getElem h]; exact hw _ (List.getElem_mem h)
   · rw [List.getElem?_eq_none (by omega)]; exact h0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma ex_sol {T : ℕ} (gs : List Gate) : ∀ (w : List ℕ) (S : Set ℕ), (∀ x ∈ w, x ∈ S) → 0 ∈ S → m ∈ S →
     (∀ g ∈ gs, g.op ∈ ({GateOp.and, GateOp.or, GateOp.not} : Set GateOp) ∧ g.inputs.length ≤ 2) →
     (∃ i, (ex m gs w).getD i 0 = T) → Sol Z0 m T gs.length S := by
@@ -4659,6 +5728,8 @@ lemma ex_sol {T : ℕ} (gs : List Gate) : ∀ (w : List ℕ) (S : Set ℕ), (∀
     · match l with
       | [] => exact stay hm
       | i :: _ => exact .un (rd i) go
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma gv_sub {w : List ℕ} (hw : ∀ x ∈ w, x &&& m = x) (g : Gate) : gv m w g &&& m = gv m w g := by
   have rd : ∀ i, w.getD i 0 &&& m = w.getD i 0 := fun i => getD_mem (S := {x | x &&& m = x}) hw (by simp) i
   unfold gv
@@ -4672,6 +5743,8 @@ lemma gv_sub {w : List ℕ} (hw : ∀ x ∈ w, x &&& m = x) (g : Gate) : gv m w 
   · simp
   · rw [and_neg (Nat.and_self m), rd]
   · simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma ex_sub {gs : List Gate} : ∀ {w : List ℕ}, (∀ x ∈ w, x &&& m = x) → ∀ x ∈ ex m gs w, x &&& m = x := by
   induction gs with
   | nil => intro w hw; exact hw
@@ -4682,9 +5755,13 @@ lemma ex_sub {gs : List Gate} : ∀ {w : List ℕ}, (∀ x ∈ w, x &&& m = x) �
     rcases hx with hx | rfl
     · exact hw x hx
     · exact gv_sub m hw g
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma getD_map (w : List ℕ) (b i : ℕ) : (w.map (fun x => x.testBit b)).getD i false = (w.getD i 0).testBit b := by
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
   cases w[i]? <;> simp
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma gv_bit {b : ℕ} (hb : m.testBit b = true) (w : List ℕ) (g : Gate)
     (hg : g.op ∈ ({GateOp.and, GateOp.or, GateOp.not} : Set GateOp) ∧ g.inputs.length ≤ 2) :
     (gv m w g).testBit b = g.op.eval (g.inputs.map fun i => (w.map (fun x => x.testBit b)).getD i false) := by
@@ -4709,6 +5786,8 @@ lemma gv_bit {b : ℕ} (hb : m.testBit b = true) (w : List ℕ) (g : Gate)
     | [], _ => simp [gv, e3, hb]
     | [i], _ => simp [gv, e3, hb]
     | [i, j], _ => simp [gv, e3, hb]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma ex_bit {b : ℕ} (hb : m.testBit b = true) (gs : List Gate) : ∀ (w : List ℕ),
     (∀ g ∈ gs, g.op ∈ ({GateOp.and, GateOp.or, GateOp.not} : Set GateOp) ∧ g.inputs.length ≤ 2) →
     (ex m gs w).map (fun x => x.testBit b) =
@@ -4726,6 +5805,8 @@ end SignedCore.CircuitSem
 
 namespace SignedCore
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem tight_supply {m n T L : Nat} {S P V : Set Nat} (hn : n &&& m = n)
     (h0 : T &&& n ≠ 0) (h1 : T &&& n ≠ n)
     (images : ∀ x ∈ C m S, x &&& n ∈ C n P)
@@ -4763,6 +5844,124 @@ theorem tight_supply {m n T L : Nat} {S P V : Set Nat} (hn : n &&& m = n)
 
 end SignedCore
 
+namespace SignedCore
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def sampleBits (slots : List Nat) (v : Nat) : Nat :=
+  slots.foldr (fun i rest => Nat.bit (v.testBit i) rest) 0
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem sample_zero (slots : List Nat) : sampleBits slots 0 = 0 := by
+  induction slots with
+  | nil => simp [sampleBits]
+  | cons i is ih => change Nat.bit ((0 : Nat).testBit i) (sampleBits is 0) = 0; simp [ih]
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem sample_xor (slots : List Nat) (a b : Nat) :
+    sampleBits slots (a ^^^ b) = sampleBits slots a ^^^ sampleBits slots b := by
+  induction slots with
+  | nil => simp [sampleBits]
+  | cons i is ih => simpa [sampleBits, Nat.testBit_xor] using congrArg (Nat.bit (a.testBit i ^^ b.testBit i)) ih
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem sample_gate (slots : List Nat) (d : Bool) (a b : Nat) :
+    sampleBits slots (op d a b) = op d (sampleBits slots a) (sampleBits slots b) := by
+  induction slots with
+  | nil => cases d <;> simp [sampleBits, op]
+  | cons i is ih =>
+    cases d
+    · simpa [op, sampleBits] using congrArg (Nat.bit (a.testBit i && b.testBit i)) ih
+    · simpa [op, sampleBits] using congrArg (Nat.bit (a.testBit i || b.testBit i)) ih
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem sample_program (slots : List Nat) {m T q : Nat} {S : Set Nat} (run : Sol Z0 m T q S) :
+    ∀ {S' : Set Nat}, (∀ x ∈ S, sampleBits slots x ∈ S') →
+      Sol Z0 (sampleBits slots m) (sampleBits slots T) q S' := by
+  induction run with
+  | done h => intro S' incl; exact .done (incl _ h)
+  | @un q S a ha _ ih =>
+    intro S' h
+    refine .un (h _ ha) (ih ?_)
+    intro x hx
+    rcases hx with rfl | hx
+    · exact Set.mem_insert_iff.mpr (Or.inl (sample_xor ..))
+    · exact Set.mem_insert_of_mem _ (h _ hx)
+  | @bi q S d a b ha hb _ _ ih =>
+    intro S' h
+    refine .bi (h _ ha) (h _ hb) (al0 d _ _) (ih ?_)
+    intro x hx
+    rcases hx with rfl | hx
+    · exact Set.mem_insert_iff.mpr (Or.inl (sample_gate ..))
+    · exact Set.mem_insert_of_mem _ (h _ hx)
+end SignedCore
+
+namespace Nine
+open SignedCore
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def rawList (z : Nat) := (rawL []).map (fun s => s &&& mz z)
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem bySampling (a b k : Nat) (slots : List Nat)
+    (hm : sampleBits slots (mz a) = mz b) (ht : sampleBits slots (tz a) = tz b)
+    (hs : (rawList a).all (fun x => (rawList b).contains (sampleBits slots x)) = true)
+    (old : Imp [] b k) : Imp [] a k := by
+  intro q hq run
+  apply old q hq
+  rw [← hm, ← ht]
+  apply sample_program slots run
+  intro x hx
+  rcases hx with hx | hx
+  · obtain ⟨w, hw, rfl⟩ := hx
+    have mem : w &&& mz a ∈ rawList a := List.mem_map_of_mem hw
+    have dest := List.all_eq_true.mp hs _ mem
+    obtain ⟨v, hv, hv'⟩ := List.mem_map.mp (List.contains_iff_mem.mp dest)
+    exact Or.inl ⟨v,hv,hv'.symm⟩
+  · rcases hx with rfl | hx
+    · exact Or.inr (Or.inl (sample_zero slots))
+    · have h := Set.mem_singleton_iff.mp hx
+      exact Or.inr (Or.inr (Set.mem_singleton_iff.mpr (by rw [h, hm])))
+end Nine
+namespace Nine
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def indices (n code : Nat) : List Nat :=
+  Nat.rec (motive := fun _ => Nat → List Nat) (fun _ => []) (fun _ ih c => c % 1024 :: ih (c / 1024)) n code
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def image514 : List Nat := indices 655 0x28ea3a8ea3a8ea3a8ea3a8ea729ca729ca729ca729ca729ca729ca729ca72769da769da769da769da76a729ca725e97a5e97a5e97a5e97a5ea729ca726a9aa6a9aa6a9aa6a9aa6aa729ca729ca729ca729ca729ca729ca729ca724691a4691a4691a4691a46a729ca729ca729ca729ca729ca729ca729ca720a82a0a82a0a82a0a82a0aa729ca71fe7f9fe7f9fe7f9fe7f9fea729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca3a9c9da5e9aa9c91a9c829fea729ca729ca728ea727697a6aa7246a720a7fa9ca729ca729ca3a9c9da5e9aa9c91a9c829fea729ca729ca728ea727697a6aa7246a720a7fa9ca729ca729ca3a9c9da5e9aa9c91a9c829fea729ca729ca728ea727697a6aa7246a720a7fa9ca729ca729ca3a9c9da5e9aa9c91a9c829fea729ca729ca728ea727697a6aa7246a720a7fa9ca729ca729ca3a9c9da5e9aa9c91a9c829fea729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca71404f93f4f53c4e93b4dd36a729ca729ca729ca729ca729ca729ca729ca71404f93f4f53c4e93b4dd36a729ca71404f93f4f53c4e93b4dd36a729ca71404f93f4f53c4e93b4dd36a729ca729ca729ca729ca729ca729ca729ca71404f93f4f53c4e93b4dd36a729ca729ca729ca729ca729ca729ca729ca71404f93f4f53c4e93b4dd36a729ca71404f93f4f53c4e93b4dd36a729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729c5029c501405029c5029c50140a729ca729ca713ea713e4f93ea713ea713e4fa9ca729ca729c4fe9c4fd3f4fe9c4fe9c4fd3fa729ca729ca713da713d4f53da713da713d4f69ca729ca729c4f29c4f13c4f29c4f29c4f13ca729ca729ca713aa713a4e93aa713aa713a4ea9ca729ca729c4ee9c4ed3b4ee9c4ee9c4ed3ba729ca729ca7137a71374dd37a7137a71374de9ca729ca729c4da9c4d9364da9c4da9c4d936a729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729c
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem image514_bound {k : Nat} (prior : Imp [] 513 k) : Imp [] 514 k := by
+  exact bySampling 514 513 k image514 (by decide +kernel) (by decide +kernel) (by decide +kernel) prior
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def image2 : List Nat := indices 667 0x29aa6a9aa6a9aa6a9aa6a9aa729ca728ea3a8ea3a8ea3a8ea3a8ea729ca7282a0a82a0a82a0a82a0a82a729ca72769da769da769da769da76a729ca725e97a5e97a5e97a5e97a5ea729ca726a9aa6a9aa6a9aa6a9aa6aa729ca725294a5294a5294a5294a52a729ca724691a4691a4691a4691a46a729ca721685a1685a1685a1685a16a729ca720a82a0a82a0a82a0a82a0aa729ca71fe7f9fe7f9fe7f9fe7f9fea729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729aa3a829da5e9aa5291a16829fea729ca729ca6a8ea0a7697a6a94a4685a0a7fa9ca729ca729aa3a829da5e9aa5291a16829fea729ca729ca6a8ea0a7697a6a94a4685a0a7fa9ca729ca729aa3a829da5e9aa5291a16829fea729ca729ca6a8ea0a7697a6a94a4685a0a7fa9ca729ca729aa3a829da5e9aa5291a16829fea729ca729ca6a8ea0a7697a6a94a4685a0a7fa9ca729ca729aa3a829da5e9aa5291a16829fea729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca714c5294b525485194750d42a729ca714c5294b525485194750d42a729ca714c5294b525485194750d42a729ca714c5294b525485194750d42a729ca714c5294b525485194750d42a729ca714c5294b525485194750d42a729ca714c5294b525485194750d42a729ca714c5294b525485194750d42a729ca714c5294b525485194750d42a729ca714c5294b525485194750d42a729ca714c5294b525485194750d42a729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca714c5314c5314c5314c5314c5314ca729ca729c5294a5294a5294a5294a5294a52a9ca729ca714b52d4b52d4b52d4b52d4b52d4ba729ca729c52549525495254952549525495269ca729ca71485214852148521485214852148a729ca729c519465194651946519465194651a9ca729ca714751d4751d4751d4751d4751d47a729ca729c50d4350d4350d4350d4350d4350e9ca729ca71425094250942509425094250942a729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729c
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem image2_bound {k : Nat} (prior : Imp [] 1 k) : Imp [] 2 k := by
+  exact bySampling 2 1 k image2 (by decide +kernel) (by decide +kernel) (by decide +kernel) prior
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def image64 : List Nat := indices 667 0x29aa6a9ca6a9aa6a9ca6a9aa6a9ca728ea3a9ca3a8ea3a9ca3a8ea3a9ca7282a0a9ca0a82a0a9ca0a82a0a9ca72769da9c9da769da9c9da769da9ca725e97a9c97a5e97a9c97a5e97a9ca729ca729ca729ca729ca729ca729ca725294a9c94a5294a9c94a5294a9ca724691a9c91a4691a9c91a4691a9ca721685a9c85a1685a9c85a1685a9ca720a82a9c82a0a82a9c82a0a82a9ca729ca729ca729ca729ca729ca729ca723a8ea9c8ea3a8ea9c8ea3a8ea9ca722e8ba9c8ba2e8ba9c8ba2e8ba9ca722288a9c88a2288a9c88a2288a9ca729aa3a829da5ea725291a1682a9c8ea2e88a9ca6a8ea0a7697a9c94a4685a0aa723a8ba22a729ca729ca729ca729ca729ca729ca729ca729ca6a8ea0a7697a9c94a4685a0aa723a8ba22a729aa3a829da5ea725291a1682a9c8ea2e88a9ca6a8ea0a7697a9c94a4685a0aa723a8ba22a729ca729ca729ca729ca729ca729ca729ca729ca6a8ea0a7697a9c94a4685a0aa723a8ba22a729aa3a829da5ea725291a1682a9c8ea2e88a9ca6a8ea0a7697a9c94a4685a0aa723a8ba22a729ca729ca729ca729ca729ca729ca729ca729ca714c52a9c5254851a9c50d425169ca714c52a9c5254851a9c50d425169ca714c52a9c5254851a9c50d425169ca714c52a9c5254851a9c50d425169ca714c52a9c5254851a9c50d425169ca729ca729ca729ca729ca729ca729ca714c52a9c5254851a9c50d425169ca714c52a9c5254851a9c50d425169ca714c52a9c5254851a9c50d425169ca714c52a9c5254851a9c50d425169ca729ca729ca729ca729ca729ca729ca714c52a9c5254851a9c50d425169ca714c52a9c5254851a9c50d425169ca714c52a9c5254851a9c50d425169ca714c5314c5314ca714c5314c5329c5314c5329c5294a5294a52a9c5294a5294aa714a5294aa729ca729ca729ca729ca729ca729ca729ca729c52549525495269c5254952549a714952549a71485214852148a7148521485229c521485229c519465194651a9c5194651946a714651946a729ca729ca729ca729ca729ca729ca729ca729c50d4350d4350e9c50d4350d43a714350d43a71425094250942a71425094250a9c5094250a9c51545515455169c5154551545a714551545a729ca729ca729ca729ca729ca729ca729ca729c
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem image64_bound {k : Nat} (prior : Imp [] 32 k) : Imp [] 64 k := by
+  exact bySampling 64 32 k image64 (by decide +kernel) (by decide +kernel) (by decide +kernel) prior
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def image518 : List Nat := indices 655 0x28ea3a8ea3a9ca729ca3a8ea729ca729ca729ca729ca729ca729ca729ca72769da769da9ca729c9da76a729ca725e97a5e97a9ca729c97a5ea729ca726a9aa6a9aa9ca729c9aa6aa729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca720a82a0a82a9ca729c82a0aa729ca71fe7f9fe7fa9ca729c7f9fea729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca3a9c9da5e9aa9ca729c829fea729ca729ca728ea727697a6aa729ca720a7fa9ca729ca729ca3a9c9da5e9aa9ca729c829fea729ca729ca728ea727697a6aa729ca720a7fa9ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca728ea727697a6aa729ca720a7fa9ca729ca729ca3a9c9da5e9aa9ca729c829fea729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca71404f93f4f69ca729c4dd36a729ca729ca729ca729ca729ca729ca729ca71404f93f4f69ca729c4dd36a729ca71404f93f4f69ca729c4dd36a729ca71404f93f4f69ca729c4dd36a729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca71404f93f4f69ca729c4dd36a729ca71404f93f4f69ca729c4dd36a729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729c5029c501405029ca729c50140a729ca729ca713ea713e4f93ea729ca713e4fa9ca729ca729c4fe9c4fd3f4fe9ca729c4fd3fa729ca729ca713da713d4f53da729ca713d4f69ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca7137a71374dd37a729ca71374de9ca729ca729c4da9c4d9364da9ca729c4d936a729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729ca729c
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem image518_bound {k : Nat} (prior : Imp [] 517 k) : Imp [] 518 k := by
+  exact bySampling 518 517 k image518 (by decide +kernel) (by decide +kernel) (by decide +kernel) prior
+end Nine
+
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -4782,9 +5981,7 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem known518 : Imp [] 518 7 := by
-  apply imp_okE (E := []) (e := (518,7)) (Q := []) (Or.inl rfl) (by decide +kernel)
-  simp
+theorem known518 : Imp [] 518 7 := image518_bound known517
 end Nine
 
 namespace Nine
@@ -4830,127 +6027,127 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T8P0 : okS [] 513 8 (8,FF,1) = true := by decide +kernel
+def okR513N9T8P0 : okS [] 513 8 (8,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T7P0 : okS [] 513 8 (7,FF,1) = true := by decide +kernel
+def okR513N9T7P0 : okS [] 513 8 (7,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T6P0 : okS [] 513 8 (6,FF,1) = true := by decide +kernel
+def okR513N9T6P0 : okS [] 513 8 (6,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T5P0 : okS [] 513 8 (5,FF,1) = true := by decide +kernel
+def okR513N9T5P0 : okS [] 513 8 (5,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T4P0 : okS [] 513 8 (4,FF,1) = true := by decide +kernel
+def okR513N9T4P0 : okS [] 513 8 (4,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T0P0 : okS [] 513 8 (0,FF,1) = true := by decide +kernel
+def okR513N9T0P0 : okS [] 513 8 (0,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T1P1 : okS [] 513 8 (1,0x3fabfffffeffbbffffeeffffffffeefffffbbfffbfffbbffffffff,0) = true := by decide +kernel
+def okR513N9T1P1 : okS [] 513 8 (1,0x3fabfffffeffbbffffeeffffffffeefffffbbfffbfffbbffffffff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T1P2 : okS [] 513 8 (1,0x400000000040000000000000010000000400000000400000000,0) = true := by decide +kernel
+def okR513N9T1P2 : okS [] 513 8 (1,0x400000000040000000000000010000000400000000400000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T1P3 : okS [] 513 8 (1,0x1000000000400000010000000000000004000000004000000000,0) = true := by decide +kernel
+def okR513N9T1P3 : okS [] 513 8 (1,0x1000000000400000010000000000000004000000004000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T1P4 : okS [] 513 8 (1,0x4000000100000000100000000001000000000040000000000000,0) = true := by decide +kernel
+def okR513N9T1P4 : okS [] 513 8 (1,0x4000000100000000100000000001000000000040000000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T1P10 : okS [] 513 8 (1,0x0,1) = true := by decide +kernel
+def okR513N9T1P10 : okS [] 513 8 (1,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T2P1 : okS [] 513 8 (2,0x3fabfffffeffbbffffeeffffffffeefffffbbfffbfffbbffffffff,0) = true := by decide +kernel
+def okR513N9T2P1 : okS [] 513 8 (2,0x3fabfffffeffbbffffeeffffffffeefffffbbfffbfffbbffffffff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T2P2 : okS [] 513 8 (2,0x400000000040000000000000010000000400000000400000000,0) = true := by decide +kernel
+def okR513N9T2P2 : okS [] 513 8 (2,0x400000000040000000000000010000000400000000400000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T2P3 : okS [] 513 8 (2,0x1000000000400000010000000000000004000000004000000000,0) = true := by decide +kernel
+def okR513N9T2P3 : okS [] 513 8 (2,0x1000000000400000010000000000000004000000004000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T2P4 : okS [] 513 8 (2,0x4000000100000000100000000001000000000040000000000000,0) = true := by decide +kernel
+def okR513N9T2P4 : okS [] 513 8 (2,0x4000000100000000100000000001000000000040000000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T2P10 : okS [] 513 8 (2,0x0,1) = true := by decide +kernel
+def okR513N9T2P10 : okS [] 513 8 (2,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T3P1 : okS [] 513 8 (3,0x3fabfffffeffbbffffeeffffffffeefffffbbfffbfffbbffffffff,0) = true := by decide +kernel
+def okR513N9T3P1 : okS [] 513 8 (3,0x3fabfffffeffbbffffeeffffffffeefffffbbfffbfffbbffffffff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T3P2 : okS [] 513 8 (3,0x400000000040000000000000010000000400000000400000000,0) = true := by decide +kernel
+def okR513N9T3P2 : okS [] 513 8 (3,0x400000000040000000000000010000000400000000400000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T3P3 : okS [] 513 8 (3,0x1000000000400000010000000000000004000000004000000000,0) = true := by decide +kernel
+def okR513N9T3P3 : okS [] 513 8 (3,0x1000000000400000010000000000000004000000004000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T3P4 : okS [] 513 8 (3,0x4000000100000000100000000001000000000040000000000000,0) = true := by decide +kernel
+def okR513N9T3P4 : okS [] 513 8 (3,0x4000000100000000100000000001000000000040000000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR513N9T3P10 : okS [] 513 8 (3,0x0,1) = true := by decide +kernel
+def okR513N9T3P10 : okS [] 513 8 (3,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
@@ -4978,275 +6175,133 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T8P0 : okS [] 514 8 (8,FF,1) = true := by decide +kernel
+theorem certR514N9 (prior : ∀ e ∈ ([] : List (Nat × Nat)), Imp [] e.1 e.2) : Imp [] 514 9 := image514_bound (certR513N9 (by simp))
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T7P0 : okS [] 514 8 (7,FF,1) = true := by decide +kernel
+def okR520N9T8P0 : okS [] 520 8 (8,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T6P0 : okS [] 514 8 (6,FF,1) = true := by decide +kernel
+def okR520N9T7P0 : okS [] 520 8 (7,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T5P0 : okS [] 514 8 (5,FF,1) = true := by decide +kernel
+def okR520N9T6P0 : okS [] 520 8 (6,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T4P0 : okS [] 514 8 (4,FF,1) = true := by decide +kernel
+def okR520N9T5P0 : okS [] 520 8 (5,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T0P0 : okS [] 514 8 (0,FF,1) = true := by decide +kernel
+def okR520N9T4P0 : okS [] 520 8 (4,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T1P1 : okS [] 514 8 (1,0x3ffefbfebffffefeefaeffffffffeffffbffbeffeeffffbfbfefff,0) = true := by decide +kernel
+def okR520N9T0P0 : okS [] 520 8 (0,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T1P2 : okS [] 514 8 (1,0x100004000000010010000000000000000400001000000001000,0) = true := by decide +kernel
+def okR520N9T1P1 : okS [] 520 8 (1,0x3fffeffbfffefffeffffffffeffbfffeeffeffbafffeffeeffffff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T1P3 : okS [] 514 8 (1,0x10000000100100000000000000400000010000000400000,0) = true := by decide +kernel
+def okR520N9T1P2 : okS [] 520 8 (1,0x1000000000000000400000001000100000001000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T1P4 : okS [] 514 8 (1,0x4000000010000400000000010000000010000000040000000,0) = true := by decide +kernel
+def okR520N9T1P3 : okS [] 520 8 (1,0x40000000000000000100000001000000400000010000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T1P10 : okS [] 514 8 (1,0x0,1) = true := by decide +kernel
+def okR520N9T1P4 : okS [] 520 8 (1,0x10000000000100000000000000010000004000010000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T2P1 : okS [] 514 8 (2,0x3ffefbfebffffefeefaeffffffffeffffbffbeffeeffffbfbfefff,0) = true := by decide +kernel
+def okR520N9T1P10 : okS [] 520 8 (1,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T2P2 : okS [] 514 8 (2,0x100004000000010010000000000000000400001000000001000,0) = true := by decide +kernel
+def okR520N9T2P1 : okS [] 520 8 (2,0x3fffeffbfffefffeffffffffeffbfffeeffeffbafffeffeeffffff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T2P3 : okS [] 514 8 (2,0x10000000100100000000000000400000010000000400000,0) = true := by decide +kernel
+def okR520N9T2P2 : okS [] 520 8 (2,0x1000000000000000400000001000100000001000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T2P4 : okS [] 514 8 (2,0x4000000010000400000000010000000010000000040000000,0) = true := by decide +kernel
+def okR520N9T2P3 : okS [] 520 8 (2,0x40000000000000000100000001000000400000010000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T2P10 : okS [] 514 8 (2,0x0,1) = true := by decide +kernel
+def okR520N9T2P4 : okS [] 520 8 (2,0x10000000000100000000000000010000004000010000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T3P1 : okS [] 514 8 (3,0x3ffefbfebffffefeefaeffffffffeffffbffbeffeeffffbfbfefff,0) = true := by decide +kernel
+def okR520N9T2P10 : okS [] 520 8 (2,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T3P2 : okS [] 514 8 (3,0x100004000000010010000000000000000400001000000001000,0) = true := by decide +kernel
+def okR520N9T3P1 : okS [] 520 8 (3,0x3fffeffbfffefffeffffffffeffbfffeeffeffbafffeffeeffffff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T3P3 : okS [] 514 8 (3,0x10000000100100000000000000400000010000000400000,0) = true := by decide +kernel
+def okR520N9T3P2 : okS [] 520 8 (3,0x1000000000000000400000001000100000001000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T3P4 : okS [] 514 8 (3,0x4000000010000400000000010000000010000000040000000,0) = true := by decide +kernel
+def okR520N9T3P3 : okS [] 520 8 (3,0x40000000000000000100000001000000400000010000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR514N9T3P10 : okS [] 514 8 (3,0x0,1) = true := by decide +kernel
+def okR520N9T3P4 : okS [] 520 8 (3,0x10000000000100000000000000010000004000010000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-def csR514N9G0 : List (Nat × Nat × Nat) := [(8,FF,1), (7,FF,1), (6,FF,1), (5,FF,1), (4,FF,1), (0,FF,1), (1,0x3ffefbfebffffefeefaeffffffffeffffbffbeffeeffffbfbfefff,0), (1,0x100004000000010010000000000000000400001000000001000,0), (1,0x10000000100100000000000000400000010000000400000,0), (1,0x4000000010000400000000010000000010000000040000000,0), (1,0x0,1), (2,0x3ffefbfebffffefeefaeffffffffeffffbffbeffeeffffbfbfefff,0)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem provedcsR514N9G0 : csR514N9G0.all (okS [] 514 8) = true := by
-  simp only [csR514N9G0,List.all_cons,List.all_nil,Bool.and_self,Bool.and_true,okR514N9T8P0, okR514N9T7P0, okR514N9T6P0, okR514N9T5P0, okR514N9T4P0, okR514N9T0P0, okR514N9T1P1, okR514N9T1P2, okR514N9T1P3, okR514N9T1P4, okR514N9T1P10, okR514N9T2P1]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-def csR514N9G1 : List (Nat × Nat × Nat) := [(2,0x100004000000010010000000000000000400001000000001000,0), (2,0x10000000100100000000000000400000010000000400000,0), (2,0x4000000010000400000000010000000010000000040000000,0), (2,0x0,1), (3,0x3ffefbfebffffefeefaeffffffffeffffbffbeffeeffffbfbfefff,0), (3,0x100004000000010010000000000000000400001000000001000,0), (3,0x10000000100100000000000000400000010000000400000,0), (3,0x4000000010000400000000010000000010000000040000000,0), (3,0x0,1)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem provedcsR514N9G1 : csR514N9G1.all (okS [] 514 8) = true := by
-  simp only [csR514N9G1,List.all_cons,List.all_nil,Bool.and_self,Bool.and_true,okR514N9T2P2, okR514N9T2P3, okR514N9T2P4, okR514N9T2P10, okR514N9T3P1, okR514N9T3P2, okR514N9T3P3, okR514N9T3P4, okR514N9T3P10]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem certR514N9 (prior : ∀ e ∈ ([] : List (Nat × Nat)), Imp [] e.1 e.2) : Imp [] 514 9 := by
-  apply imp_run (T := []) (csR514N9G0 ++ csR514N9G1) prior (by decide +kernel)
-  exact appS provedcsR514N9G0 (provedcsR514N9G1)
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T8P0 : okS [] 520 8 (8,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T7P0 : okS [] 520 8 (7,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T6P0 : okS [] 520 8 (6,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T5P0 : okS [] 520 8 (5,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T4P0 : okS [] 520 8 (4,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T0P0 : okS [] 520 8 (0,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T1P1 : okS [] 520 8 (1,0x3fffeffbfffefffeffffffffeffbfffeeffeffbafffeffeeffffff,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T1P2 : okS [] 520 8 (1,0x1000000000000000400000001000100000001000000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T1P3 : okS [] 520 8 (1,0x40000000000000000100000001000000400000010000000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T1P4 : okS [] 520 8 (1,0x10000000000100000000000000010000004000010000000000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T1P10 : okS [] 520 8 (1,0x0,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T2P1 : okS [] 520 8 (2,0x3fffeffbfffefffeffffffffeffbfffeeffeffbafffeffeeffffff,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T2P2 : okS [] 520 8 (2,0x1000000000000000400000001000100000001000000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T2P3 : okS [] 520 8 (2,0x40000000000000000100000001000000400000010000000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T2P4 : okS [] 520 8 (2,0x10000000000100000000000000010000004000010000000000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T2P10 : okS [] 520 8 (2,0x0,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T3P1 : okS [] 520 8 (3,0x3fffeffbfffefffeffffffffeffbfffeeffeffbafffeffeeffffff,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T3P2 : okS [] 520 8 (3,0x1000000000000000400000001000100000001000000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T3P3 : okS [] 520 8 (3,0x40000000000000000100000001000000400000010000000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T3P4 : okS [] 520 8 (3,0x10000000000100000000000000010000004000010000000000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR520N9T3P10 : okS [] 520 8 (3,0x0,1) = true := by decide +kernel
+def okR520N9T3P10 : okS [] 520 8 (3,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
@@ -5274,283 +6329,283 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T9P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (9,FF,1) = true := by decide +kernel
+def okR516D10T9P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (9,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T8P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (8,FF,1) = true := by decide +kernel
+def okR516D10T8P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (8,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T7P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (7,FF,1) = true := by decide +kernel
+def okR516D10T7P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (7,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T6P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (6,FF,1) = true := by decide +kernel
+def okR516D10T6P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (6,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T5P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (5,FF,1) = true := by decide +kernel
+def okR516D10T5P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (5,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T4P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (4,FF,1) = true := by decide +kernel
+def okR516D10T4P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (4,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T0P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (0,FF,1) = true := by decide +kernel
+def okR516D10T0P0 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (0,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P11 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,0x3fbfbbbeffeebffefaeeeffeeeffffebffffbfffffbfbbbfeeffaf,0) = true := by decide +kernel
+def okR516D10T1P11 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,0x3fbfbbbeffeebffefaeeeffeeeffffebffffbfffffbfbbbfeeffaf,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P24 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,0x10,0) = true := by decide +kernel
+def okR516D10T1P24 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,0x10,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P50 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^30),0) = true := by decide +kernel
+def okR516D10T1P50 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^30),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P90 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^70),0) = true := by decide +kernel
+def okR516D10T1P90 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^70),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P136 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^116),0) = true := by decide +kernel
+def okR516D10T1P136 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^116),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P160 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^140),0) = true := by decide +kernel
+def okR516D10T1P160 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^140),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P186 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^166),0) = true := by decide +kernel
+def okR516D10T1P186 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^166),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P210 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^190),0) = true := by decide +kernel
+def okR516D10T1P210 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^190),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P26 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,0x40,0) = true := by decide +kernel
+def okR516D10T1P26 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,0x40,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P54 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^34),0) = true := by decide +kernel
+def okR516D10T1P54 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^34),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P110 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^90),0) = true := by decide +kernel
+def okR516D10T1P110 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^90),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P140 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^120),0) = true := by decide +kernel
+def okR516D10T1P140 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^120),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P164 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^144),0) = true := by decide +kernel
+def okR516D10T1P164 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^144),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P188 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^168),0) = true := by decide +kernel
+def okR516D10T1P188 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^168),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P214 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^194),0) = true := by decide +kernel
+def okR516D10T1P214 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^194),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P36 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^16),0) = true := by decide +kernel
+def okR516D10T1P36 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^16),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P58 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^38),0) = true := by decide +kernel
+def okR516D10T1P58 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^38),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P112 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^92),0) = true := by decide +kernel
+def okR516D10T1P112 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^92),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P152 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^132),0) = true := by decide +kernel
+def okR516D10T1P152 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^132),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P166 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^146),0) = true := by decide +kernel
+def okR516D10T1P166 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^146),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P192 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^172),0) = true := by decide +kernel
+def okR516D10T1P192 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^172),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P218 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^198),0) = true := by decide +kernel
+def okR516D10T1P218 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^198),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P40 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^20),0) = true := by decide +kernel
+def okR516D10T1P40 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^20),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P66 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^46),0) = true := by decide +kernel
+def okR516D10T1P66 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^46),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P132 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^112),0) = true := by decide +kernel
+def okR516D10T1P132 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^112),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P156 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^136),0) = true := by decide +kernel
+def okR516D10T1P156 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^136),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P172 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^152),0) = true := by decide +kernel
+def okR516D10T1P172 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^152),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P204 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^184),0) = true := by decide +kernel
+def okR516D10T1P204 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^184),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P226 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^206),0) = true := by decide +kernel
+def okR516D10T1P226 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,(2^206),0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T1P10 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,0x0,1) = true := by decide +kernel
+def okR516D10T1P10 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (1,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T2P1 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (2,0x3fbfbbfeffeefffefafeeffefeffffebffffffffffbfbbffeeffbf,0) = true := by decide +kernel
+def okR516D10T2P1 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (2,0x3fbfbbfeffeefffefafeeffefeffffebffffffffffbfbbffeeffbf,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T2P2 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (2,0x4000001000001000001000000040000000000000400000040,0) = true := by decide +kernel
+def okR516D10T2P2 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (2,0x4000001000001000001000000040000000000000400000040,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T2P3 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (2,0x40000010000004001000000000100000000000004000010000,0) = true := by decide +kernel
+def okR516D10T2P3 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (2,0x40000010000004001000000000100000000000004000010000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T2P4 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (2,0x4000010000000100010000010000000000000000400000100000,0) = true := by decide +kernel
+def okR516D10T2P4 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (2,0x4000010000000100010000010000000000000000400000100000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T2P10 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (2,0x0,1) = true := by decide +kernel
+def okR516D10T2P10 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (2,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T3P1 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (3,0x3fbfbbfeffeefffefafeeffefeffffebffffffffffbfbbffeeffbf,0) = true := by decide +kernel
+def okR516D10T3P1 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (3,0x3fbfbbfeffeefffefafeeffefeffffebffffffffffbfbbffeeffbf,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T3P2 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (3,0x4000001000001000001000000040000000000000400000040,0) = true := by decide +kernel
+def okR516D10T3P2 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (3,0x4000001000001000001000000040000000000000400000040,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T3P3 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (3,0x40000010000004001000000000100000000000004000010000,0) = true := by decide +kernel
+def okR516D10T3P3 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (3,0x40000010000004001000000000100000000000004000010000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T3P4 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (3,0x4000010000000100010000010000000000000000400000100000,0) = true := by decide +kernel
+def okR516D10T3P4 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (3,0x4000010000000100010000010000000000000000400000100000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR516D10T3P10 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (3,0x0,1) = true := by decide +kernel
+def okR516D10T3P10 : okS [(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] 516 9 (3,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
@@ -5591,34 +6646,34 @@ theorem pivotChecked : pivotCases.all (okS [(532,7),(517,7),(518,7),(524,7),(772
   simp only [pivotCases,List.all_append,provedcsR516D10G0, provedcsR516D10G1, provedcsR516D10G2, provedcsR516D10G3,Bool.and_self]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem pivotCover0 : mFull (selT pivotCases 0) = true := by decide +kernel
+def pivotCover0 : mFull (selT pivotCases 0) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem pivotCover1 : mFull (selT pivotCases 1) = true := by decide +kernel
+def pivotCover1 : mFull (selT pivotCases 1) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem pivotCover2 : mFull (selT pivotCases 2) = true := by decide +kernel
+def pivotCover2 : mFull (selT pivotCases 2) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem pivotCover3 : mFull (selT pivotCases 3) = true := by decide +kernel
+def pivotCover3 : mFull (selT pivotCases 3) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem pivotCover4 : mFull (selT pivotCases 4) = true := by decide +kernel
+def pivotCover4 : mFull (selT pivotCases 4) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem pivotCover5 : mFull (selT pivotCases 5) = true := by decide +kernel
+def pivotCover5 : mFull (selT pivotCases 5) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem pivotCover6 : mFull (selT pivotCases 6) = true := by decide +kernel
+def pivotCover6 : mFull (selT pivotCases 6) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem pivotCover7 : mFull (selT pivotCases 7) = true := by decide +kernel
+def pivotCover7 : mFull (selT pivotCases 7) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem pivotCover8 : mFull (selT pivotCases 8) = true := by decide +kernel
+def pivotCover8 : mFull (selT pivotCases 8) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem pivotCover9 : mFull (selT pivotCases 9) = true := by decide +kernel
+def pivotCover9 : mFull (selT pivotCases 9) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem certR516D10 (prior : ∀ e ∈ ([(532, 7), (517, 7), (518, 7), (524, 7), (772, 7), (644, 6), (580, 8), (548, 8)] : List (Nat × Nat)), Imp [] e.1 e.2) : Imp [] 516 10 := by
@@ -5632,6 +6687,8 @@ end Nine
 namespace Face.Standalone
 open SignedCore
 open PEqualNP.Outside.V_meta_123739__k12
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem nine516 : Nine.Imp [] 516 10 := by
   apply Nine.certR516D10
   intro e he
@@ -5645,6 +6702,8 @@ theorem nine516 : Nine.Imp [] 516 10 := by
   · exact Nine.known644
   · exact Nine.known580
   · exact Nine.known548
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem reduceNine {z L : Nat} (p : Nine.Imp [] z L) : Eight.Imp [] z L := by
   intro q hq hs
   apply p q hq
@@ -5653,12 +6712,26 @@ theorem reduceNine {z L : Nat} (p : Nine.Imp [] z L) : Eight.Imp [] z L := by
   · have incl : ∀ w ∈ Eight.rawL [], w ∈ Nine.rawL [] := by decide +kernel
     exact Or.inl ⟨w,incl w hw,rfl⟩
   · exact Or.inr h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem cutNine513 : Nine.Imp [] 513 9 := Nine.certR513N9 (by simp)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem cutEight513 : Eight.Imp [] 513 9 := reduceNine cutNine513
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem cutNine514 : Nine.Imp [] 514 9 := Nine.certR514N9 (by simp)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem cutEight514 : Eight.Imp [] 514 9 := reduceNine cutNine514
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem cutNine520 : Nine.Imp [] 520 9 := Nine.certR520N9 (by simp)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem cutEight520 : Eight.Imp [] 520 9 := reduceNine cutNine520
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem cutEight516 : Eight.Imp [] 516 10 := reduceNine nine516
 end Face.Standalone
 
@@ -5702,9 +6775,17 @@ namespace Original
 open SignedCore SignedCore.CircuitSem
 open Nine
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def stock (z : Nat) : Set Nat := {x | ∃ w ∈ allRaw, x = w &&& mz z}
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def inputs : List ℕ := allRaw.map (· &&& mz 0)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def question (i j : Fin 5) : List Bool := PEqualNP.Represents.oneEach i j
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def answer (i : Fin 5) (j : Fin 5) : Bool := (11803845 : ℕ).testBit (5 * i.val + j.val)
 
 set_option maxRecDepth 100000 in
@@ -5713,6 +6794,8 @@ lemma rows : ∀ k : Fin 668, (mz 0).testBit k.val = true →
     ∃ (i : Fin 5) (j : Fin 5), inputs.map (fun x => x.testBit k.val) = question i j ∧
       answer i j = (tz 0).testBit k.val := by decide +kernel
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 lemma onRows (D : Circuit) (fan : FanInTwo D)
     (right : ∀ (i : Fin 5) (j : Fin 5), D.eval (question i j) = answer i j) :
     Sol Z0 (mz 0) (tz 0) D.size (C (mz 0) (stock 0)) := by
@@ -5790,7 +6873,11 @@ end Original
 
 namespace Eight
 open SignedCore
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 def faceCuts : List (Nat × Nat) := [(516, 10), (513, 9), (514, 9), (520, 9)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem properCuts : ∀ e ∈ faceCuts, Imp [] e.1 e.2 := by
   intro e he
   simp only [faceCuts,List.mem_cons,List.not_mem_nil,or_false] at he
@@ -5804,76 +6891,78 @@ end Eight
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase0 : okS faceCuts 512 10 (0, FF, 1) = true := by decide +kernel
+def proofThinCase0 : okS faceCuts 512 10 (0, FF, 1) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase1 : okS faceCuts 512 10 (1, 0x3faffbaffbfebefbffbffbeffbffffbffbbfaefefbefbffbfbffef, 0) = true := by decide +kernel
+def proofThinCase1 : okS faceCuts 512 10 (1, 0x3faffbaffbfebefbffbffbeffbffffbffbbfaefefbefbffbfbffef, 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase2 : okS faceCuts 512 10 (1, 0x10, 0) = true := by decide +kernel
+def proofThinCase2 : okS faceCuts 512 10 (1, 0x10, 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase3 : okS faceCuts 512 10 (1, (2^18), 0) = true := by decide +kernel
+def proofThinCase3 : okS faceCuts 512 10 (1, (2^18), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase4 : okS faceCuts 512 10 (1, (2^26), 0) = true := by decide +kernel
+def proofThinCase4 : okS faceCuts 512 10 (1, (2^26), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase5 : okS faceCuts 512 10 (1, (2^38), 0) = true := by decide +kernel
+def proofThinCase5 : okS faceCuts 512 10 (1, (2^38), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase6 : okS faceCuts 512 10 (1, (2^44), 0) = true := by decide +kernel
+def proofThinCase6 : okS faceCuts 512 10 (1, (2^44), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase7 : okS faceCuts 512 10 (1, (2^50), 0) = true := by decide +kernel
+def proofThinCase7 : okS faceCuts 512 10 (1, (2^50), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase8 : okS faceCuts 512 10 (1, (2^56), 0) = true := by decide +kernel
+def proofThinCase8 : okS faceCuts 512 10 (1, (2^56), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase9 : okS faceCuts 512 10 (1, (2^64), 0) = true := by decide +kernel
+def proofThinCase9 : okS faceCuts 512 10 (1, (2^64), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase10 : okS faceCuts 512 10 (1, (2^68), 0) = true := by decide +kernel
+def proofThinCase10 : okS faceCuts 512 10 (1, (2^68), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase11 : okS faceCuts 512 10 (1, (2^70), 0) = true := by decide +kernel
+def proofThinCase11 : okS faceCuts 512 10 (1, (2^70), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofThinGroup0 : ([(0, FF, 1), (1, 0x3faffbaffbfebefbffbffbeffbffffbffbbfaefefbefbffbfbffef, 0), (1, 0x10, 0), (1, (2^18), 0), (1, (2^26), 0), (1, (2^38), 0), (1, (2^44), 0), (1, (2^50), 0), (1, (2^56), 0), (1, (2^64), 0), (1, (2^68), 0), (1, (2^70), 0)] : List (Nat × Nat × Nat)).all (okS faceCuts 512 10) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofThinCase0, proofThinCase1, proofThinCase2, proofThinCase3, proofThinCase4, proofThinCase5, proofThinCase6, proofThinCase7, proofThinCase8, proofThinCase9, proofThinCase10, proofThinCase11]
 end Eight
@@ -5881,76 +6970,78 @@ end Eight
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase12 : okS faceCuts 512 10 (1, (2^78), 0) = true := by decide +kernel
+def proofThinCase12 : okS faceCuts 512 10 (1, (2^78), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase13 : okS faceCuts 512 10 (1, (2^82), 0) = true := by decide +kernel
+def proofThinCase13 : okS faceCuts 512 10 (1, (2^82), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase14 : okS faceCuts 512 10 (1, (2^94), 0) = true := by decide +kernel
+def proofThinCase14 : okS faceCuts 512 10 (1, (2^94), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase15 : okS faceCuts 512 10 (1, (2^114), 0) = true := by decide +kernel
+def proofThinCase15 : okS faceCuts 512 10 (1, (2^114), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase16 : okS faceCuts 512 10 (1, (2^124), 0) = true := by decide +kernel
+def proofThinCase16 : okS faceCuts 512 10 (1, (2^124), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase17 : okS faceCuts 512 10 (1, (2^130), 0) = true := by decide +kernel
+def proofThinCase17 : okS faceCuts 512 10 (1, (2^130), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase18 : okS faceCuts 512 10 (1, (2^142), 0) = true := by decide +kernel
+def proofThinCase18 : okS faceCuts 512 10 (1, (2^142), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase19 : okS faceCuts 512 10 (1, (2^154), 0) = true := by decide +kernel
+def proofThinCase19 : okS faceCuts 512 10 (1, (2^154), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase20 : okS faceCuts 512 10 (1, (2^160), 0) = true := by decide +kernel
+def proofThinCase20 : okS faceCuts 512 10 (1, (2^160), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase21 : okS faceCuts 512 10 (1, (2^166), 0) = true := by decide +kernel
+def proofThinCase21 : okS faceCuts 512 10 (1, (2^166), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase22 : okS faceCuts 512 10 (1, (2^168), 0) = true := by decide +kernel
+def proofThinCase22 : okS faceCuts 512 10 (1, (2^168), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase23 : okS faceCuts 512 10 (1, (2^178), 0) = true := by decide +kernel
+def proofThinCase23 : okS faceCuts 512 10 (1, (2^178), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofThinGroup1 : ([(1, (2^78), 0), (1, (2^82), 0), (1, (2^94), 0), (1, (2^114), 0), (1, (2^124), 0), (1, (2^130), 0), (1, (2^142), 0), (1, (2^154), 0), (1, (2^160), 0), (1, (2^166), 0), (1, (2^168), 0), (1, (2^178), 0)] : List (Nat × Nat × Nat)).all (okS faceCuts 512 10) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofThinCase12, proofThinCase13, proofThinCase14, proofThinCase15, proofThinCase16, proofThinCase17, proofThinCase18, proofThinCase19, proofThinCase20, proofThinCase21, proofThinCase22, proofThinCase23]
 end Eight
@@ -5958,76 +7049,78 @@ end Eight
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase24 : okS faceCuts 512 10 (1, (2^188), 0) = true := by decide +kernel
+def proofThinCase24 : okS faceCuts 512 10 (1, (2^188), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase25 : okS faceCuts 512 10 (1, (2^190), 0) = true := by decide +kernel
+def proofThinCase25 : okS faceCuts 512 10 (1, (2^190), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase26 : okS faceCuts 512 10 (1, (2^194), 0) = true := by decide +kernel
+def proofThinCase26 : okS faceCuts 512 10 (1, (2^194), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase27 : okS faceCuts 512 10 (1, (2^204), 0) = true := by decide +kernel
+def proofThinCase27 : okS faceCuts 512 10 (1, (2^204), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase28 : okS faceCuts 512 10 (1, (2^206), 0) = true := by decide +kernel
+def proofThinCase28 : okS faceCuts 512 10 (1, (2^206), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase29 : okS faceCuts 512 10 (1, 0x0, 1) = true := by decide +kernel
+def proofThinCase29 : okS faceCuts 512 10 (1, 0x0, 1) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase30 : okS faceCuts 512 10 (2, 0x3faffbaffbfebefbffbffbeffbffffbffbbfaefefbefbffbfbffef, 0) = true := by decide +kernel
+def proofThinCase30 : okS faceCuts 512 10 (2, 0x3faffbaffbfebefbffbffbeffbffffbffbbfaefefbefbffbfbffef, 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase31 : okS faceCuts 512 10 (2, 0x10, 0) = true := by decide +kernel
+def proofThinCase31 : okS faceCuts 512 10 (2, 0x10, 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase32 : okS faceCuts 512 10 (2, (2^18), 0) = true := by decide +kernel
+def proofThinCase32 : okS faceCuts 512 10 (2, (2^18), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase33 : okS faceCuts 512 10 (2, (2^26), 0) = true := by decide +kernel
+def proofThinCase33 : okS faceCuts 512 10 (2, (2^26), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase34 : okS faceCuts 512 10 (2, (2^38), 0) = true := by decide +kernel
+def proofThinCase34 : okS faceCuts 512 10 (2, (2^38), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase35 : okS faceCuts 512 10 (2, (2^44), 0) = true := by decide +kernel
+def proofThinCase35 : okS faceCuts 512 10 (2, (2^44), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofThinGroup2 : ([(1, (2^188), 0), (1, (2^190), 0), (1, (2^194), 0), (1, (2^204), 0), (1, (2^206), 0), (1, 0x0, 1), (2, 0x3faffbaffbfebefbffbffbeffbffffbffbbfaefefbefbffbfbffef, 0), (2, 0x10, 0), (2, (2^18), 0), (2, (2^26), 0), (2, (2^38), 0), (2, (2^44), 0)] : List (Nat × Nat × Nat)).all (okS faceCuts 512 10) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofThinCase24, proofThinCase25, proofThinCase26, proofThinCase27, proofThinCase28, proofThinCase29, proofThinCase30, proofThinCase31, proofThinCase32, proofThinCase33, proofThinCase34, proofThinCase35]
 end Eight
@@ -6035,76 +7128,78 @@ end Eight
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase36 : okS faceCuts 512 10 (2, (2^50), 0) = true := by decide +kernel
+def proofThinCase36 : okS faceCuts 512 10 (2, (2^50), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase37 : okS faceCuts 512 10 (2, (2^56), 0) = true := by decide +kernel
+def proofThinCase37 : okS faceCuts 512 10 (2, (2^56), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase38 : okS faceCuts 512 10 (2, (2^64), 0) = true := by decide +kernel
+def proofThinCase38 : okS faceCuts 512 10 (2, (2^64), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase39 : okS faceCuts 512 10 (2, (2^68), 0) = true := by decide +kernel
+def proofThinCase39 : okS faceCuts 512 10 (2, (2^68), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase40 : okS faceCuts 512 10 (2, (2^70), 0) = true := by decide +kernel
+def proofThinCase40 : okS faceCuts 512 10 (2, (2^70), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase41 : okS faceCuts 512 10 (2, (2^78), 0) = true := by decide +kernel
+def proofThinCase41 : okS faceCuts 512 10 (2, (2^78), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase42 : okS faceCuts 512 10 (2, (2^82), 0) = true := by decide +kernel
+def proofThinCase42 : okS faceCuts 512 10 (2, (2^82), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase43 : okS faceCuts 512 10 (2, (2^94), 0) = true := by decide +kernel
+def proofThinCase43 : okS faceCuts 512 10 (2, (2^94), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase44 : okS faceCuts 512 10 (2, (2^114), 0) = true := by decide +kernel
+def proofThinCase44 : okS faceCuts 512 10 (2, (2^114), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase45 : okS faceCuts 512 10 (2, (2^124), 0) = true := by decide +kernel
+def proofThinCase45 : okS faceCuts 512 10 (2, (2^124), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase46 : okS faceCuts 512 10 (2, (2^130), 0) = true := by decide +kernel
+def proofThinCase46 : okS faceCuts 512 10 (2, (2^130), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase47 : okS faceCuts 512 10 (2, (2^142), 0) = true := by decide +kernel
+def proofThinCase47 : okS faceCuts 512 10 (2, (2^142), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofThinGroup3 : ([(2, (2^50), 0), (2, (2^56), 0), (2, (2^64), 0), (2, (2^68), 0), (2, (2^70), 0), (2, (2^78), 0), (2, (2^82), 0), (2, (2^94), 0), (2, (2^114), 0), (2, (2^124), 0), (2, (2^130), 0), (2, (2^142), 0)] : List (Nat × Nat × Nat)).all (okS faceCuts 512 10) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofThinCase36, proofThinCase37, proofThinCase38, proofThinCase39, proofThinCase40, proofThinCase41, proofThinCase42, proofThinCase43, proofThinCase44, proofThinCase45, proofThinCase46, proofThinCase47]
 end Eight
@@ -6112,76 +7207,78 @@ end Eight
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase48 : okS faceCuts 512 10 (2, (2^154), 0) = true := by decide +kernel
+def proofThinCase48 : okS faceCuts 512 10 (2, (2^154), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase49 : okS faceCuts 512 10 (2, (2^160), 0) = true := by decide +kernel
+def proofThinCase49 : okS faceCuts 512 10 (2, (2^160), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase50 : okS faceCuts 512 10 (2, (2^166), 0) = true := by decide +kernel
+def proofThinCase50 : okS faceCuts 512 10 (2, (2^166), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase51 : okS faceCuts 512 10 (2, (2^168), 0) = true := by decide +kernel
+def proofThinCase51 : okS faceCuts 512 10 (2, (2^168), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase52 : okS faceCuts 512 10 (2, (2^178), 0) = true := by decide +kernel
+def proofThinCase52 : okS faceCuts 512 10 (2, (2^178), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase53 : okS faceCuts 512 10 (2, (2^188), 0) = true := by decide +kernel
+def proofThinCase53 : okS faceCuts 512 10 (2, (2^188), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase54 : okS faceCuts 512 10 (2, (2^190), 0) = true := by decide +kernel
+def proofThinCase54 : okS faceCuts 512 10 (2, (2^190), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase55 : okS faceCuts 512 10 (2, (2^194), 0) = true := by decide +kernel
+def proofThinCase55 : okS faceCuts 512 10 (2, (2^194), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase56 : okS faceCuts 512 10 (2, (2^204), 0) = true := by decide +kernel
+def proofThinCase56 : okS faceCuts 512 10 (2, (2^204), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase57 : okS faceCuts 512 10 (2, (2^206), 0) = true := by decide +kernel
+def proofThinCase57 : okS faceCuts 512 10 (2, (2^206), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase58 : okS faceCuts 512 10 (2, 0x0, 1) = true := by decide +kernel
+def proofThinCase58 : okS faceCuts 512 10 (2, 0x0, 1) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase59 : okS faceCuts 512 10 (3, 0x3faffbaffbfebefbffbffbeffbffffbffbbfaefefbefbffbfbffef, 0) = true := by decide +kernel
+def proofThinCase59 : okS faceCuts 512 10 (3, 0x3faffbaffbfebefbffbffbeffbffffbffbbfaefefbefbffbfbffef, 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofThinGroup4 : ([(2, (2^154), 0), (2, (2^160), 0), (2, (2^166), 0), (2, (2^168), 0), (2, (2^178), 0), (2, (2^188), 0), (2, (2^190), 0), (2, (2^194), 0), (2, (2^204), 0), (2, (2^206), 0), (2, 0x0, 1), (3, 0x3faffbaffbfebefbffbffbeffbffffbffbbfaefefbefbffbfbffef, 0)] : List (Nat × Nat × Nat)).all (okS faceCuts 512 10) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofThinCase48, proofThinCase49, proofThinCase50, proofThinCase51, proofThinCase52, proofThinCase53, proofThinCase54, proofThinCase55, proofThinCase56, proofThinCase57, proofThinCase58, proofThinCase59]
 end Eight
@@ -6189,76 +7286,78 @@ end Eight
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase60 : okS faceCuts 512 10 (3, 0x10, 0) = true := by decide +kernel
+def proofThinCase60 : okS faceCuts 512 10 (3, 0x10, 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase61 : okS faceCuts 512 10 (3, (2^18), 0) = true := by decide +kernel
+def proofThinCase61 : okS faceCuts 512 10 (3, (2^18), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase62 : okS faceCuts 512 10 (3, (2^26), 0) = true := by decide +kernel
+def proofThinCase62 : okS faceCuts 512 10 (3, (2^26), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase63 : okS faceCuts 512 10 (3, (2^38), 0) = true := by decide +kernel
+def proofThinCase63 : okS faceCuts 512 10 (3, (2^38), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase64 : okS faceCuts 512 10 (3, (2^44), 0) = true := by decide +kernel
+def proofThinCase64 : okS faceCuts 512 10 (3, (2^44), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase65 : okS faceCuts 512 10 (3, (2^50), 0) = true := by decide +kernel
+def proofThinCase65 : okS faceCuts 512 10 (3, (2^50), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase66 : okS faceCuts 512 10 (3, (2^56), 0) = true := by decide +kernel
+def proofThinCase66 : okS faceCuts 512 10 (3, (2^56), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase67 : okS faceCuts 512 10 (3, (2^64), 0) = true := by decide +kernel
+def proofThinCase67 : okS faceCuts 512 10 (3, (2^64), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase68 : okS faceCuts 512 10 (3, (2^68), 0) = true := by decide +kernel
+def proofThinCase68 : okS faceCuts 512 10 (3, (2^68), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase69 : okS faceCuts 512 10 (3, (2^70), 0) = true := by decide +kernel
+def proofThinCase69 : okS faceCuts 512 10 (3, (2^70), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase70 : okS faceCuts 512 10 (3, (2^78), 0) = true := by decide +kernel
+def proofThinCase70 : okS faceCuts 512 10 (3, (2^78), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase71 : okS faceCuts 512 10 (3, (2^82), 0) = true := by decide +kernel
+def proofThinCase71 : okS faceCuts 512 10 (3, (2^82), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofThinGroup5 : ([(3, 0x10, 0), (3, (2^18), 0), (3, (2^26), 0), (3, (2^38), 0), (3, (2^44), 0), (3, (2^50), 0), (3, (2^56), 0), (3, (2^64), 0), (3, (2^68), 0), (3, (2^70), 0), (3, (2^78), 0), (3, (2^82), 0)] : List (Nat × Nat × Nat)).all (okS faceCuts 512 10) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofThinCase60, proofThinCase61, proofThinCase62, proofThinCase63, proofThinCase64, proofThinCase65, proofThinCase66, proofThinCase67, proofThinCase68, proofThinCase69, proofThinCase70, proofThinCase71]
 end Eight
@@ -6266,76 +7365,78 @@ end Eight
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase72 : okS faceCuts 512 10 (3, (2^94), 0) = true := by decide +kernel
+def proofThinCase72 : okS faceCuts 512 10 (3, (2^94), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase73 : okS faceCuts 512 10 (3, (2^114), 0) = true := by decide +kernel
+def proofThinCase73 : okS faceCuts 512 10 (3, (2^114), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase74 : okS faceCuts 512 10 (3, (2^124), 0) = true := by decide +kernel
+def proofThinCase74 : okS faceCuts 512 10 (3, (2^124), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase75 : okS faceCuts 512 10 (3, (2^130), 0) = true := by decide +kernel
+def proofThinCase75 : okS faceCuts 512 10 (3, (2^130), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase76 : okS faceCuts 512 10 (3, (2^142), 0) = true := by decide +kernel
+def proofThinCase76 : okS faceCuts 512 10 (3, (2^142), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase77 : okS faceCuts 512 10 (3, (2^154), 0) = true := by decide +kernel
+def proofThinCase77 : okS faceCuts 512 10 (3, (2^154), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase78 : okS faceCuts 512 10 (3, (2^160), 0) = true := by decide +kernel
+def proofThinCase78 : okS faceCuts 512 10 (3, (2^160), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase79 : okS faceCuts 512 10 (3, (2^166), 0) = true := by decide +kernel
+def proofThinCase79 : okS faceCuts 512 10 (3, (2^166), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase80 : okS faceCuts 512 10 (3, (2^168), 0) = true := by decide +kernel
+def proofThinCase80 : okS faceCuts 512 10 (3, (2^168), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase81 : okS faceCuts 512 10 (3, (2^178), 0) = true := by decide +kernel
+def proofThinCase81 : okS faceCuts 512 10 (3, (2^178), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase82 : okS faceCuts 512 10 (3, (2^188), 0) = true := by decide +kernel
+def proofThinCase82 : okS faceCuts 512 10 (3, (2^188), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase83 : okS faceCuts 512 10 (3, (2^190), 0) = true := by decide +kernel
+def proofThinCase83 : okS faceCuts 512 10 (3, (2^190), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofThinGroup6 : ([(3, (2^94), 0), (3, (2^114), 0), (3, (2^124), 0), (3, (2^130), 0), (3, (2^142), 0), (3, (2^154), 0), (3, (2^160), 0), (3, (2^166), 0), (3, (2^168), 0), (3, (2^178), 0), (3, (2^188), 0), (3, (2^190), 0)] : List (Nat × Nat × Nat)).all (okS faceCuts 512 10) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofThinCase72, proofThinCase73, proofThinCase74, proofThinCase75, proofThinCase76, proofThinCase77, proofThinCase78, proofThinCase79, proofThinCase80, proofThinCase81, proofThinCase82, proofThinCase83]
 end Eight
@@ -6343,70 +7444,72 @@ end Eight
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase84 : okS faceCuts 512 10 (3, (2^194), 0) = true := by decide +kernel
+def proofThinCase84 : okS faceCuts 512 10 (3, (2^194), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase85 : okS faceCuts 512 10 (3, (2^204), 0) = true := by decide +kernel
+def proofThinCase85 : okS faceCuts 512 10 (3, (2^204), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase86 : okS faceCuts 512 10 (3, (2^206), 0) = true := by decide +kernel
+def proofThinCase86 : okS faceCuts 512 10 (3, (2^206), 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase87 : okS faceCuts 512 10 (3, 0x0, 1) = true := by decide +kernel
+def proofThinCase87 : okS faceCuts 512 10 (3, 0x0, 1) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase88 : okS faceCuts 512 10 (4, FF, 1) = true := by decide +kernel
+def proofThinCase88 : okS faceCuts 512 10 (4, FF, 1) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase89 : okS faceCuts 512 10 (5, FF, 1) = true := by decide +kernel
+def proofThinCase89 : okS faceCuts 512 10 (5, FF, 1) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase90 : okS faceCuts 512 10 (6, FF, 1) = true := by decide +kernel
+def proofThinCase90 : okS faceCuts 512 10 (6, FF, 1) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase91 : okS faceCuts 512 10 (7, FF, 1) = true := by decide +kernel
+def proofThinCase91 : okS faceCuts 512 10 (7, FF, 1) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase92 : okS faceCuts 512 10 (8, FF, 1) = true := by decide +kernel
+def proofThinCase92 : okS faceCuts 512 10 (8, FF, 1) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase93 : okS faceCuts 512 10 (9, FF, 1) = true := by decide +kernel
+def proofThinCase93 : okS faceCuts 512 10 (9, FF, 1) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofThinCase94 : okS faceCuts 512 10 (10, FF, 1) = true := by decide +kernel
+def proofThinCase94 : okS faceCuts 512 10 (10, FF, 1) = true := by decide +kernel
 end Eight
 
 namespace Eight
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofThinGroup7 : ([(3, (2^194), 0), (3, (2^204), 0), (3, (2^206), 0), (3, 0x0, 1), (4, FF, 1), (5, FF, 1), (6, FF, 1), (7, FF, 1), (8, FF, 1), (9, FF, 1), (10, FF, 1)] : List (Nat × Nat × Nat)).all (okS faceCuts 512 10) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofThinCase84, proofThinCase85, proofThinCase86, proofThinCase87, proofThinCase88, proofThinCase89, proofThinCase90, proofThinCase91, proofThinCase92, proofThinCase93, proofThinCase94]
 end Eight
@@ -6473,67 +7576,67 @@ end Eight
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultThinCover0 : mFull (selT thinBatches 0) = true := by decide +kernel
+def resultThinCover0 : mFull (selT thinBatches 0) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultThinCover1 : mFull (selT thinBatches 1) = true := by decide +kernel
+def resultThinCover1 : mFull (selT thinBatches 1) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultThinCover2 : mFull (selT thinBatches 2) = true := by decide +kernel
+def resultThinCover2 : mFull (selT thinBatches 2) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultThinCover3 : mFull (selT thinBatches 3) = true := by decide +kernel
+def resultThinCover3 : mFull (selT thinBatches 3) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultThinCover4 : mFull (selT thinBatches 4) = true := by decide +kernel
+def resultThinCover4 : mFull (selT thinBatches 4) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultThinCover5 : mFull (selT thinBatches 5) = true := by decide +kernel
+def resultThinCover5 : mFull (selT thinBatches 5) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultThinCover6 : mFull (selT thinBatches 6) = true := by decide +kernel
+def resultThinCover6 : mFull (selT thinBatches 6) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultThinCover7 : mFull (selT thinBatches 7) = true := by decide +kernel
+def resultThinCover7 : mFull (selT thinBatches 7) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultThinCover8 : mFull (selT thinBatches 8) = true := by decide +kernel
+def resultThinCover8 : mFull (selT thinBatches 8) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultThinCover9 : mFull (selT thinBatches 9) = true := by decide +kernel
+def resultThinCover9 : mFull (selT thinBatches 9) = true := by decide +kernel
 end Eight
 
 namespace Eight
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultThinCover10 : mFull (selT thinBatches 10) = true := by decide +kernel
+def resultThinCover10 : mFull (selT thinBatches 10) = true := by decide +kernel
 end Eight
 
 namespace Eight
@@ -6578,9 +7681,7 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem lastCut64 : Imp [] 64 9 := by
-  apply imp_okE (E := []) (e := (64,9)) (Q := []) (Or.inl rfl) (by decide +kernel)
-  simp
+theorem lastCut64 : Imp [] 64 9 := image64_bound lastCut32
 end Nine
 
 namespace Nine
@@ -6594,133 +7695,133 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T9P0 : okS [(513, 9)] 1 9 (9,FF,1) = true := by decide +kernel
+def okR1N10T9P0 : okS [(513, 9)] 1 9 (9,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T8P0 : okS [(513, 9)] 1 9 (8,FF,1) = true := by decide +kernel
+def okR1N10T8P0 : okS [(513, 9)] 1 9 (8,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T7P0 : okS [(513, 9)] 1 9 (7,FF,1) = true := by decide +kernel
+def okR1N10T7P0 : okS [(513, 9)] 1 9 (7,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T6P0 : okS [(513, 9)] 1 9 (6,FF,1) = true := by decide +kernel
+def okR1N10T6P0 : okS [(513, 9)] 1 9 (6,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T5P0 : okS [(513, 9)] 1 9 (5,FF,1) = true := by decide +kernel
+def okR1N10T5P0 : okS [(513, 9)] 1 9 (5,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T4P0 : okS [(513, 9)] 1 9 (4,FF,1) = true := by decide +kernel
+def okR1N10T4P0 : okS [(513, 9)] 1 9 (4,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T0P0 : okS [(513, 9)] 1 9 (0,FF,1) = true := by decide +kernel
+def okR1N10T0P0 : okS [(513, 9)] 1 9 (0,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T1P1 : okS [(513, 9)] 1 9 (1,0x3befbbffffeefffffefbfefefbfeffbbfefffeffbefffefbefffff,0) = true := by decide +kernel
+def okR1N10T1P1 : okS [(513, 9)] 1 9 (1,0x3befbbffffeefffffefbfefefbfeffbbfefffeffbefffefbefffff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T1P2 : okS [(513, 9)] 1 9 (1,0x40000001000000000100000100000100000001000000100000,0) = true := by decide +kernel
+def okR1N10T1P2 : okS [(513, 9)] 1 9 (1,0x40000001000000000100000100000100000001000000100000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T1P3 : okS [(513, 9)] 1 9 (1,0x1000000010000000040000040000040000000040000004000000,0) = true := by decide +kernel
+def okR1N10T1P3 : okS [(513, 9)] 1 9 (1,0x1000000010000000040000040000040000000040000004000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T1P4 : okS [(513, 9)] 1 9 (1,0x40004000000000001000001000000400000010000000100000000,0) = true := by decide +kernel
+def okR1N10T1P4 : okS [(513, 9)] 1 9 (1,0x40004000000000001000001000000400000010000000100000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T1P10 : okS [(513, 9)] 1 9 (1,0x0,1) = true := by decide +kernel
+def okR1N10T1P10 : okS [(513, 9)] 1 9 (1,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T2P1 : okS [(513, 9)] 1 9 (2,0x3befbbffffeefffffefbfefefbfeffbbfefffeffbefffefbefffff,0) = true := by decide +kernel
+def okR1N10T2P1 : okS [(513, 9)] 1 9 (2,0x3befbbffffeefffffefbfefefbfeffbbfefffeffbefffefbefffff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T2P2 : okS [(513, 9)] 1 9 (2,0x40000001000000000100000100000100000001000000100000,0) = true := by decide +kernel
+def okR1N10T2P2 : okS [(513, 9)] 1 9 (2,0x40000001000000000100000100000100000001000000100000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T2P3 : okS [(513, 9)] 1 9 (2,0x1000000010000000040000040000040000000040000004000000,0) = true := by decide +kernel
+def okR1N10T2P3 : okS [(513, 9)] 1 9 (2,0x1000000010000000040000040000040000000040000004000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T2P4 : okS [(513, 9)] 1 9 (2,0x40004000000000001000001000000400000010000000100000000,0) = true := by decide +kernel
+def okR1N10T2P4 : okS [(513, 9)] 1 9 (2,0x40004000000000001000001000000400000010000000100000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T2P10 : okS [(513, 9)] 1 9 (2,0x0,1) = true := by decide +kernel
+def okR1N10T2P10 : okS [(513, 9)] 1 9 (2,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T3P1 : okS [(513, 9)] 1 9 (3,0x3befbbffffeefffffefbfefefbfeffbbfefffeffbefffefbefffff,0) = true := by decide +kernel
+def okR1N10T3P1 : okS [(513, 9)] 1 9 (3,0x3befbbffffeefffffefbfefefbfeffbbfefffeffbefffefbefffff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T3P2 : okS [(513, 9)] 1 9 (3,0x40000001000000000100000100000100000001000000100000,0) = true := by decide +kernel
+def okR1N10T3P2 : okS [(513, 9)] 1 9 (3,0x40000001000000000100000100000100000001000000100000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T3P3 : okS [(513, 9)] 1 9 (3,0x1000000010000000040000040000040000000040000004000000,0) = true := by decide +kernel
+def okR1N10T3P3 : okS [(513, 9)] 1 9 (3,0x1000000010000000040000040000040000000040000004000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T3P4 : okS [(513, 9)] 1 9 (3,0x40004000000000001000001000000400000010000000100000000,0) = true := by decide +kernel
+def okR1N10T3P4 : okS [(513, 9)] 1 9 (3,0x40004000000000001000001000000400000010000000100000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR1N10T3P10 : okS [(513, 9)] 1 9 (3,0x0,1) = true := by decide +kernel
+def okR1N10T3P10 : okS [(513, 9)] 1 9 (3,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
@@ -6748,287 +7849,139 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T9P0 : okS [(514, 9)] 2 9 (9,FF,1) = true := by decide +kernel
+theorem certR2N10 (prior : ∀ e ∈ ([(514, 9)] : List (Nat × Nat)), Imp [] e.1 e.2) : Imp [] 2 10 := image2_bound (certR1N10 (one1 Face.Standalone.cutNine513))
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T8P0 : okS [(514, 9)] 2 9 (8,FF,1) = true := by decide +kernel
+def okR8N10T9P0 : okS [(520, 9)] 8 9 (9,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T7P0 : okS [(514, 9)] 2 9 (7,FF,1) = true := by decide +kernel
+def okR8N10T8P0 : okS [(520, 9)] 8 9 (8,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T6P0 : okS [(514, 9)] 2 9 (6,FF,1) = true := by decide +kernel
+def okR8N10T7P0 : okS [(520, 9)] 8 9 (7,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T5P0 : okS [(514, 9)] 2 9 (5,FF,1) = true := by decide +kernel
+def okR8N10T6P0 : okS [(520, 9)] 8 9 (6,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T4P0 : okS [(514, 9)] 2 9 (4,FF,1) = true := by decide +kernel
+def okR8N10T5P0 : okS [(520, 9)] 8 9 (5,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T0P0 : okS [(514, 9)] 2 9 (0,FF,1) = true := by decide +kernel
+def okR8N10T4P0 : okS [(520, 9)] 8 9 (4,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T1P1 : okS [(514, 9)] 2 9 (1,0x3fffffbebbfffeebeaffffffeffffffffffbbfbfffeefebffffbff,0) = true := by decide +kernel
+def okR8N10T0P0 : okS [(520, 9)] 8 9 (0,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T1P2 : okS [(514, 9)] 2 9 (1,0x400400000401000000000000000000400000010000000400,0) = true := by decide +kernel
+def okR8N10T1P1 : okS [(520, 9)] 8 9 (1,0x3feffffbffbffffefeeffffbffbefeeffeffffbffbeffeffefbfff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T1P3 : okS [(514, 9)] 2 9 (1,0x4000001004000000000000000004000000100040000000,0) = true := by decide +kernel
+def okR8N10T1P2 : okS [(520, 9)] 8 9 (1,0x40000000100000000100000100000000100000004000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T1P4 : okS [(514, 9)] 2 9 (1,0x10000010010000000100000000000004000000100000000,0) = true := by decide +kernel
+def okR8N10T1P3 : okS [(520, 9)] 8 9 (1,0x40000000001000000004000100000000004000000100000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T1P10 : okS [(514, 9)] 2 9 (1,0x0,1) = true := by decide +kernel
+def okR8N10T1P4 : okS [(520, 9)] 8 9 (1,0x1000000000000100000004000001000000004000000100000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T2P1 : okS [(514, 9)] 2 9 (2,0x3fffffbebbfffeebeaffffffeffffffffffbbfbfffeefebffffbff,0) = true := by decide +kernel
+def okR8N10T1P10 : okS [(520, 9)] 8 9 (1,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T2P2 : okS [(514, 9)] 2 9 (2,0x400400000401000000000000000000400000010000000400,0) = true := by decide +kernel
+def okR8N10T2P1 : okS [(520, 9)] 8 9 (2,0x3feffffbffbffffefeeffffbffbefeeffeffffbffbeffeffefbfff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T2P3 : okS [(514, 9)] 2 9 (2,0x4000001004000000000000000004000000100040000000,0) = true := by decide +kernel
+def okR8N10T2P2 : okS [(520, 9)] 8 9 (2,0x40000000100000000100000100000000100000004000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T2P4 : okS [(514, 9)] 2 9 (2,0x10000010010000000100000000000004000000100000000,0) = true := by decide +kernel
+def okR8N10T2P3 : okS [(520, 9)] 8 9 (2,0x40000000001000000004000100000000004000000100000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T2P10 : okS [(514, 9)] 2 9 (2,0x0,1) = true := by decide +kernel
+def okR8N10T2P4 : okS [(520, 9)] 8 9 (2,0x1000000000000100000004000001000000004000000100000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T3P1 : okS [(514, 9)] 2 9 (3,0x3fffffbebbfffeebeaffffffeffffffffffbbfbfffeefebffffbff,0) = true := by decide +kernel
+def okR8N10T2P10 : okS [(520, 9)] 8 9 (2,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T3P2 : okS [(514, 9)] 2 9 (3,0x400400000401000000000000000000400000010000000400,0) = true := by decide +kernel
+def okR8N10T3P1 : okS [(520, 9)] 8 9 (3,0x3feffffbffbffffefeeffffbffbefeeffeffffbffbeffeffefbfff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T3P3 : okS [(514, 9)] 2 9 (3,0x4000001004000000000000000004000000100040000000,0) = true := by decide +kernel
+def okR8N10T3P2 : okS [(520, 9)] 8 9 (3,0x40000000100000000100000100000000100000004000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T3P4 : okS [(514, 9)] 2 9 (3,0x10000010010000000100000000000004000000100000000,0) = true := by decide +kernel
+def okR8N10T3P3 : okS [(520, 9)] 8 9 (3,0x40000000001000000004000100000000004000000100000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR2N10T3P10 : okS [(514, 9)] 2 9 (3,0x0,1) = true := by decide +kernel
+def okR8N10T3P4 : okS [(520, 9)] 8 9 (3,0x1000000000000100000004000001000000004000000100000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-def csR2N10G0 : List (Nat × Nat × Nat) := [(9,FF,1), (8,FF,1), (7,FF,1), (6,FF,1), (5,FF,1), (4,FF,1), (0,FF,1), (1,0x3fffffbebbfffeebeaffffffeffffffffffbbfbfffeefebffffbff,0), (1,0x400400000401000000000000000000400000010000000400,0), (1,0x4000001004000000000000000004000000100040000000,0), (1,0x10000010010000000100000000000004000000100000000,0), (1,0x0,1)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem provedcsR2N10G0 : csR2N10G0.all (okS [(514, 9)] 2 9) = true := by
-  simp only [csR2N10G0,List.all_cons,List.all_nil,Bool.and_self,Bool.and_true,okR2N10T9P0, okR2N10T8P0, okR2N10T7P0, okR2N10T6P0, okR2N10T5P0, okR2N10T4P0, okR2N10T0P0, okR2N10T1P1, okR2N10T1P2, okR2N10T1P3, okR2N10T1P4, okR2N10T1P10]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-def csR2N10G1 : List (Nat × Nat × Nat) := [(2,0x3fffffbebbfffeebeaffffffeffffffffffbbfbfffeefebffffbff,0), (2,0x400400000401000000000000000000400000010000000400,0), (2,0x4000001004000000000000000004000000100040000000,0), (2,0x10000010010000000100000000000004000000100000000,0), (2,0x0,1), (3,0x3fffffbebbfffeebeaffffffeffffffffffbbfbfffeefebffffbff,0), (3,0x400400000401000000000000000000400000010000000400,0), (3,0x4000001004000000000000000004000000100040000000,0), (3,0x10000010010000000100000000000004000000100000000,0), (3,0x0,1)]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem provedcsR2N10G1 : csR2N10G1.all (okS [(514, 9)] 2 9) = true := by
-  simp only [csR2N10G1,List.all_cons,List.all_nil,Bool.and_self,Bool.and_true,okR2N10T2P1, okR2N10T2P2, okR2N10T2P3, okR2N10T2P4, okR2N10T2P10, okR2N10T3P1, okR2N10T3P2, okR2N10T3P3, okR2N10T3P4, okR2N10T3P10]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem certR2N10 (prior : ∀ e ∈ ([(514, 9)] : List (Nat × Nat)), Imp [] e.1 e.2) : Imp [] 2 10 := by
-  apply imp_run (T := [(514, 9)]) (csR2N10G0 ++ csR2N10G1) prior (by decide +kernel)
-  exact appS provedcsR2N10G0 (provedcsR2N10G1)
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T9P0 : okS [(520, 9)] 8 9 (9,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T8P0 : okS [(520, 9)] 8 9 (8,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T7P0 : okS [(520, 9)] 8 9 (7,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T6P0 : okS [(520, 9)] 8 9 (6,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T5P0 : okS [(520, 9)] 8 9 (5,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T4P0 : okS [(520, 9)] 8 9 (4,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T0P0 : okS [(520, 9)] 8 9 (0,FF,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T1P1 : okS [(520, 9)] 8 9 (1,0x3feffffbffbffffefeeffffbffbefeeffeffffbffbeffeffefbfff,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T1P2 : okS [(520, 9)] 8 9 (1,0x40000000100000000100000100000000100000004000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T1P3 : okS [(520, 9)] 8 9 (1,0x40000000001000000004000100000000004000000100000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T1P4 : okS [(520, 9)] 8 9 (1,0x1000000000000100000004000001000000004000000100000000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T1P10 : okS [(520, 9)] 8 9 (1,0x0,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T2P1 : okS [(520, 9)] 8 9 (2,0x3feffffbffbffffefeeffffbffbefeeffeffffbffbeffeffefbfff,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T2P2 : okS [(520, 9)] 8 9 (2,0x40000000100000000100000100000000100000004000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T2P3 : okS [(520, 9)] 8 9 (2,0x40000000001000000004000100000000004000000100000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T2P4 : okS [(520, 9)] 8 9 (2,0x1000000000000100000004000001000000004000000100000000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T2P10 : okS [(520, 9)] 8 9 (2,0x0,1) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T3P1 : okS [(520, 9)] 8 9 (3,0x3feffffbffbffffefeeffffbffbefeeffeffffbffbeffeffefbfff,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T3P2 : okS [(520, 9)] 8 9 (3,0x40000000100000000100000100000000100000004000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T3P3 : okS [(520, 9)] 8 9 (3,0x40000000001000000004000100000000004000000100000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T3P4 : okS [(520, 9)] 8 9 (3,0x1000000000000100000004000001000000004000000100000000,0) = true := by decide +kernel
-end Nine
-
-namespace Nine
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem okR8N10T3P10 : okS [(520, 9)] 8 9 (3,0x0,1) = true := by decide +kernel
+def okR8N10T3P10 : okS [(520, 9)] 8 9 (3,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
@@ -7056,133 +8009,133 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T9P0 : okS [] 256 9 (9,FF,1) = true := by decide +kernel
+def okR256N10T9P0 : okS [] 256 9 (9,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T8P0 : okS [] 256 9 (8,FF,1) = true := by decide +kernel
+def okR256N10T8P0 : okS [] 256 9 (8,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T7P0 : okS [] 256 9 (7,FF,1) = true := by decide +kernel
+def okR256N10T7P0 : okS [] 256 9 (7,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T6P0 : okS [] 256 9 (6,FF,1) = true := by decide +kernel
+def okR256N10T6P0 : okS [] 256 9 (6,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T5P0 : okS [] 256 9 (5,FF,1) = true := by decide +kernel
+def okR256N10T5P0 : okS [] 256 9 (5,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T4P0 : okS [] 256 9 (4,FF,1) = true := by decide +kernel
+def okR256N10T4P0 : okS [] 256 9 (4,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T0P0 : okS [] 256 9 (0,FF,1) = true := by decide +kernel
+def okR256N10T0P0 : okS [] 256 9 (0,FF,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T1P1 : okS [] 256 9 (1,0x3fffbffefffffeeebffffffbbeffffffefffffffffbffffffbffff,0) = true := by decide +kernel
+def okR256N10T1P1 : okS [] 256 9 (1,0x3fffbffefffffeeebffffffbbeffffffefffffffffbffffffbffff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T1P2 : okS [] 256 9 (1,0x10040000000010000000000000000000000040000,0) = true := by decide +kernel
+def okR256N10T1P2 : okS [] 256 9 (1,0x10040000000010000000000000000000000040000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T1P3 : okS [] 256 9 (1,0x10000000100000000400000000000000000400000000000,0) = true := by decide +kernel
+def okR256N10T1P3 : okS [] 256 9 (1,0x10000000100000000400000000000000000400000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T1P4 : okS [] 256 9 (1,0x40000000001000000004000000001000000000000000000000,0) = true := by decide +kernel
+def okR256N10T1P4 : okS [] 256 9 (1,0x40000000001000000004000000001000000000000000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T1P10 : okS [] 256 9 (1,0x0,1) = true := by decide +kernel
+def okR256N10T1P10 : okS [] 256 9 (1,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T2P1 : okS [] 256 9 (2,0x3fffbffefffffeeebffffffbbeffffffefffffffffbffffffbffff,0) = true := by decide +kernel
+def okR256N10T2P1 : okS [] 256 9 (2,0x3fffbffefffffeeebffffffbbeffffffefffffffffbffffffbffff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T2P2 : okS [] 256 9 (2,0x10040000000010000000000000000000000040000,0) = true := by decide +kernel
+def okR256N10T2P2 : okS [] 256 9 (2,0x10040000000010000000000000000000000040000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T2P3 : okS [] 256 9 (2,0x10000000100000000400000000000000000400000000000,0) = true := by decide +kernel
+def okR256N10T2P3 : okS [] 256 9 (2,0x10000000100000000400000000000000000400000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T2P4 : okS [] 256 9 (2,0x40000000001000000004000000001000000000000000000000,0) = true := by decide +kernel
+def okR256N10T2P4 : okS [] 256 9 (2,0x40000000001000000004000000001000000000000000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T2P10 : okS [] 256 9 (2,0x0,1) = true := by decide +kernel
+def okR256N10T2P10 : okS [] 256 9 (2,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T3P1 : okS [] 256 9 (3,0x3fffbffefffffeeebffffffbbeffffffefffffffffbffffffbffff,0) = true := by decide +kernel
+def okR256N10T3P1 : okS [] 256 9 (3,0x3fffbffefffffeeebffffffbbeffffffefffffffffbffffffbffff,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T3P2 : okS [] 256 9 (3,0x10040000000010000000000000000000000040000,0) = true := by decide +kernel
+def okR256N10T3P2 : okS [] 256 9 (3,0x10040000000010000000000000000000000040000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T3P3 : okS [] 256 9 (3,0x10000000100000000400000000000000000400000000000,0) = true := by decide +kernel
+def okR256N10T3P3 : okS [] 256 9 (3,0x10000000100000000400000000000000000400000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T3P4 : okS [] 256 9 (3,0x40000000001000000004000000001000000000000000000000,0) = true := by decide +kernel
+def okR256N10T3P4 : okS [] 256 9 (3,0x40000000001000000004000000001000000000000000000000,0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem okR256N10T3P10 : okS [] 256 9 (3,0x0,1) = true := by decide +kernel
+def okR256N10T3P10 : okS [] 256 9 (3,0x0,1) = true := by decide +kernel
 end Nine
 
 namespace Nine
@@ -7208,82 +8161,86 @@ theorem certR256N10 (prior : ∀ e ∈ ([] : List (Nat × Nat)), Imp [] e.1 e.2)
 end Nine
 
 namespace Nine
-def finalCuts : List (Nat × Nat) := [(512, 11), (1, 10), (2, 10), (4, 10), (8, 10), (256, 10), (16, 9), (32, 9), (64, 9), (128, 9), (516, 10)]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+def finalCuts : List (Nat × Nat) := [(512, 11), (1, 10), (2, 10), (4, 10), (8, 10), (256, 10), (16, 9), (32, 9), (64, 9), (128, 9), (516, 10), (513, 9), (514, 9), (520, 9)]
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase0 : okS finalCuts 0 11 (0, FF, 1) = true := by decide +kernel
+def proofFullCase0 : okS finalCuts 0 11 (0, FF, 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase1 : okS finalCuts 0 11 (1, 0x3fbfeffeffffbbefbfeffebbfeffefeffbffbbfffffbfeffbffbff, 0) = true := by decide +kernel
+def proofFullCase1 : okS finalCuts 0 11 (1, 0x3fbfeffeffffbbefbfeffebbfeffefeffbffbbfffffbfeffbffbff, 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase2 : okS finalCuts 0 11 (1, 0x400, 0) = true := by decide +kernel
+def proofFullCase2 : okS finalCuts 0 11 (1, 0x400, 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase3 : okS finalCuts 0 11 (1, (2^22), 0) = true := by decide +kernel
+def proofFullCase3 : okS finalCuts 0 11 (1, (2^22), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase4 : okS finalCuts 0 11 (1, (2^32), 0) = true := by decide +kernel
+def proofFullCase4 : okS finalCuts 0 11 (1, (2^32), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase5 : okS finalCuts 0 11 (1, (2^42), 0) = true := by decide +kernel
+def proofFullCase5 : okS finalCuts 0 11 (1, (2^42), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase6 : okS finalCuts 0 11 (1, (2^66), 0) = true := by decide +kernel
+def proofFullCase6 : okS finalCuts 0 11 (1, (2^66), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase7 : okS finalCuts 0 11 (1, (2^70), 0) = true := by decide +kernel
+def proofFullCase7 : okS finalCuts 0 11 (1, (2^70), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase8 : okS finalCuts 0 11 (1, (2^82), 0) = true := by decide +kernel
+def proofFullCase8 : okS finalCuts 0 11 (1, (2^82), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase9 : okS finalCuts 0 11 (1, (2^92), 0) = true := by decide +kernel
+def proofFullCase9 : okS finalCuts 0 11 (1, (2^92), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase10 : okS finalCuts 0 11 (1, (2^100), 0) = true := by decide +kernel
+def proofFullCase10 : okS finalCuts 0 11 (1, (2^100), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase11 : okS finalCuts 0 11 (1, (2^112), 0) = true := by decide +kernel
+def proofFullCase11 : okS finalCuts 0 11 (1, (2^112), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofFullGroup0 : ([(0, FF, 1), (1, 0x3fbfeffeffffbbefbfeffebbfeffefeffbffbbfffffbfeffbffbff, 0), (1, 0x400, 0), (1, (2^22), 0), (1, (2^32), 0), (1, (2^42), 0), (1, (2^66), 0), (1, (2^70), 0), (1, (2^82), 0), (1, (2^92), 0), (1, (2^100), 0), (1, (2^112), 0)] : List (Nat × Nat × Nat)).all (okS finalCuts 0 11) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofFullCase0, proofFullCase1, proofFullCase2, proofFullCase3, proofFullCase4, proofFullCase5, proofFullCase6, proofFullCase7, proofFullCase8, proofFullCase9, proofFullCase10, proofFullCase11]
 end Nine
@@ -7291,76 +8248,78 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase12 : okS finalCuts 0 11 (1, (2^122), 0) = true := by decide +kernel
+def proofFullCase12 : okS finalCuts 0 11 (1, (2^122), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase13 : okS finalCuts 0 11 (1, (2^126), 0) = true := by decide +kernel
+def proofFullCase13 : okS finalCuts 0 11 (1, (2^126), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase14 : okS finalCuts 0 11 (1, (2^128), 0) = true := by decide +kernel
+def proofFullCase14 : okS finalCuts 0 11 (1, (2^128), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase15 : okS finalCuts 0 11 (1, (2^140), 0) = true := by decide +kernel
+def proofFullCase15 : okS finalCuts 0 11 (1, (2^140), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase16 : okS finalCuts 0 11 (1, (2^150), 0) = true := by decide +kernel
+def proofFullCase16 : okS finalCuts 0 11 (1, (2^150), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase17 : okS finalCuts 0 11 (1, (2^156), 0) = true := by decide +kernel
+def proofFullCase17 : okS finalCuts 0 11 (1, (2^156), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase18 : okS finalCuts 0 11 (1, (2^162), 0) = true := by decide +kernel
+def proofFullCase18 : okS finalCuts 0 11 (1, (2^162), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase19 : okS finalCuts 0 11 (1, (2^166), 0) = true := by decide +kernel
+def proofFullCase19 : okS finalCuts 0 11 (1, (2^166), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase20 : okS finalCuts 0 11 (1, (2^184), 0) = true := by decide +kernel
+def proofFullCase20 : okS finalCuts 0 11 (1, (2^184), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase21 : okS finalCuts 0 11 (1, (2^196), 0) = true := by decide +kernel
+def proofFullCase21 : okS finalCuts 0 11 (1, (2^196), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase22 : okS finalCuts 0 11 (1, (2^206), 0) = true := by decide +kernel
+def proofFullCase22 : okS finalCuts 0 11 (1, (2^206), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase23 : okS finalCuts 0 11 (1, 0x0, 1) = true := by decide +kernel
+def proofFullCase23 : okS finalCuts 0 11 (1, 0x0, 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofFullGroup1 : ([(1, (2^122), 0), (1, (2^126), 0), (1, (2^128), 0), (1, (2^140), 0), (1, (2^150), 0), (1, (2^156), 0), (1, (2^162), 0), (1, (2^166), 0), (1, (2^184), 0), (1, (2^196), 0), (1, (2^206), 0), (1, 0x0, 1)] : List (Nat × Nat × Nat)).all (okS finalCuts 0 11) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofFullCase12, proofFullCase13, proofFullCase14, proofFullCase15, proofFullCase16, proofFullCase17, proofFullCase18, proofFullCase19, proofFullCase20, proofFullCase21, proofFullCase22, proofFullCase23]
 end Nine
@@ -7368,76 +8327,78 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase24 : okS finalCuts 0 11 (2, 0x3fbfeffeffffbbefbfeffebbfeffefeffbffbbfffffbfeffbffbff, 0) = true := by decide +kernel
+def proofFullCase24 : okS finalCuts 0 11 (2, 0x3fbfeffeffffbbefbfeffebbfeffefeffbffbbfffffbfeffbffbff, 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase25 : okS finalCuts 0 11 (2, 0x400, 0) = true := by decide +kernel
+def proofFullCase25 : okS finalCuts 0 11 (2, 0x400, 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase26 : okS finalCuts 0 11 (2, (2^22), 0) = true := by decide +kernel
+def proofFullCase26 : okS finalCuts 0 11 (2, (2^22), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase27 : okS finalCuts 0 11 (2, (2^32), 0) = true := by decide +kernel
+def proofFullCase27 : okS finalCuts 0 11 (2, (2^32), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase28 : okS finalCuts 0 11 (2, (2^42), 0) = true := by decide +kernel
+def proofFullCase28 : okS finalCuts 0 11 (2, (2^42), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase29 : okS finalCuts 0 11 (2, (2^66), 0) = true := by decide +kernel
+def proofFullCase29 : okS finalCuts 0 11 (2, (2^66), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase30 : okS finalCuts 0 11 (2, (2^70), 0) = true := by decide +kernel
+def proofFullCase30 : okS finalCuts 0 11 (2, (2^70), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase31 : okS finalCuts 0 11 (2, (2^82), 0) = true := by decide +kernel
+def proofFullCase31 : okS finalCuts 0 11 (2, (2^82), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase32 : okS finalCuts 0 11 (2, (2^92), 0) = true := by decide +kernel
+def proofFullCase32 : okS finalCuts 0 11 (2, (2^92), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase33 : okS finalCuts 0 11 (2, (2^100), 0) = true := by decide +kernel
+def proofFullCase33 : okS finalCuts 0 11 (2, (2^100), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase34 : okS finalCuts 0 11 (2, (2^112), 0) = true := by decide +kernel
+def proofFullCase34 : okS finalCuts 0 11 (2, (2^112), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase35 : okS finalCuts 0 11 (2, (2^122), 0) = true := by decide +kernel
+def proofFullCase35 : okS finalCuts 0 11 (2, (2^122), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofFullGroup2 : ([(2, 0x3fbfeffeffffbbefbfeffebbfeffefeffbffbbfffffbfeffbffbff, 0), (2, 0x400, 0), (2, (2^22), 0), (2, (2^32), 0), (2, (2^42), 0), (2, (2^66), 0), (2, (2^70), 0), (2, (2^82), 0), (2, (2^92), 0), (2, (2^100), 0), (2, (2^112), 0), (2, (2^122), 0)] : List (Nat × Nat × Nat)).all (okS finalCuts 0 11) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofFullCase24, proofFullCase25, proofFullCase26, proofFullCase27, proofFullCase28, proofFullCase29, proofFullCase30, proofFullCase31, proofFullCase32, proofFullCase33, proofFullCase34, proofFullCase35]
 end Nine
@@ -7445,76 +8406,78 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase36 : okS finalCuts 0 11 (2, (2^126), 0) = true := by decide +kernel
+def proofFullCase36 : okS finalCuts 0 11 (2, (2^126), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase37 : okS finalCuts 0 11 (2, (2^128), 0) = true := by decide +kernel
+def proofFullCase37 : okS finalCuts 0 11 (2, (2^128), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase38 : okS finalCuts 0 11 (2, (2^140), 0) = true := by decide +kernel
+def proofFullCase38 : okS finalCuts 0 11 (2, (2^140), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase39 : okS finalCuts 0 11 (2, (2^150), 0) = true := by decide +kernel
+def proofFullCase39 : okS finalCuts 0 11 (2, (2^150), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase40 : okS finalCuts 0 11 (2, (2^156), 0) = true := by decide +kernel
+def proofFullCase40 : okS finalCuts 0 11 (2, (2^156), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase41 : okS finalCuts 0 11 (2, (2^162), 0) = true := by decide +kernel
+def proofFullCase41 : okS finalCuts 0 11 (2, (2^162), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase42 : okS finalCuts 0 11 (2, (2^166), 0) = true := by decide +kernel
+def proofFullCase42 : okS finalCuts 0 11 (2, (2^166), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase43 : okS finalCuts 0 11 (2, (2^184), 0) = true := by decide +kernel
+def proofFullCase43 : okS finalCuts 0 11 (2, (2^184), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase44 : okS finalCuts 0 11 (2, (2^196), 0) = true := by decide +kernel
+def proofFullCase44 : okS finalCuts 0 11 (2, (2^196), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase45 : okS finalCuts 0 11 (2, (2^206), 0) = true := by decide +kernel
+def proofFullCase45 : okS finalCuts 0 11 (2, (2^206), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase46 : okS finalCuts 0 11 (2, 0x0, 1) = true := by decide +kernel
+def proofFullCase46 : okS finalCuts 0 11 (2, 0x0, 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase47 : okS finalCuts 0 11 (3, 0x3fbfeffeffffbbefbfeffebbfeffefeffbffbbfffffbfeffbffbff, 0) = true := by decide +kernel
+def proofFullCase47 : okS finalCuts 0 11 (3, 0x3fbfeffeffffbbefbfeffebbfeffefeffbffbbfffffbfeffbffbff, 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofFullGroup3 : ([(2, (2^126), 0), (2, (2^128), 0), (2, (2^140), 0), (2, (2^150), 0), (2, (2^156), 0), (2, (2^162), 0), (2, (2^166), 0), (2, (2^184), 0), (2, (2^196), 0), (2, (2^206), 0), (2, 0x0, 1), (3, 0x3fbfeffeffffbbefbfeffebbfeffefeffbffbbfffffbfeffbffbff, 0)] : List (Nat × Nat × Nat)).all (okS finalCuts 0 11) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofFullCase36, proofFullCase37, proofFullCase38, proofFullCase39, proofFullCase40, proofFullCase41, proofFullCase42, proofFullCase43, proofFullCase44, proofFullCase45, proofFullCase46, proofFullCase47]
 end Nine
@@ -7522,76 +8485,78 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase48 : okS finalCuts 0 11 (3, 0x400, 0) = true := by decide +kernel
+def proofFullCase48 : okS finalCuts 0 11 (3, 0x400, 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase49 : okS finalCuts 0 11 (3, (2^22), 0) = true := by decide +kernel
+def proofFullCase49 : okS finalCuts 0 11 (3, (2^22), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase50 : okS finalCuts 0 11 (3, (2^32), 0) = true := by decide +kernel
+def proofFullCase50 : okS finalCuts 0 11 (3, (2^32), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase51 : okS finalCuts 0 11 (3, (2^42), 0) = true := by decide +kernel
+def proofFullCase51 : okS finalCuts 0 11 (3, (2^42), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase52 : okS finalCuts 0 11 (3, (2^66), 0) = true := by decide +kernel
+def proofFullCase52 : okS finalCuts 0 11 (3, (2^66), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase53 : okS finalCuts 0 11 (3, (2^70), 0) = true := by decide +kernel
+def proofFullCase53 : okS finalCuts 0 11 (3, (2^70), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase54 : okS finalCuts 0 11 (3, (2^82), 0) = true := by decide +kernel
+def proofFullCase54 : okS finalCuts 0 11 (3, (2^82), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase55 : okS finalCuts 0 11 (3, (2^92), 0) = true := by decide +kernel
+def proofFullCase55 : okS finalCuts 0 11 (3, (2^92), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase56 : okS finalCuts 0 11 (3, (2^100), 0) = true := by decide +kernel
+def proofFullCase56 : okS finalCuts 0 11 (3, (2^100), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase57 : okS finalCuts 0 11 (3, (2^112), 0) = true := by decide +kernel
+def proofFullCase57 : okS finalCuts 0 11 (3, (2^112), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase58 : okS finalCuts 0 11 (3, (2^122), 0) = true := by decide +kernel
+def proofFullCase58 : okS finalCuts 0 11 (3, (2^122), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase59 : okS finalCuts 0 11 (3, (2^126), 0) = true := by decide +kernel
+def proofFullCase59 : okS finalCuts 0 11 (3, (2^126), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofFullGroup4 : ([(3, 0x400, 0), (3, (2^22), 0), (3, (2^32), 0), (3, (2^42), 0), (3, (2^66), 0), (3, (2^70), 0), (3, (2^82), 0), (3, (2^92), 0), (3, (2^100), 0), (3, (2^112), 0), (3, (2^122), 0), (3, (2^126), 0)] : List (Nat × Nat × Nat)).all (okS finalCuts 0 11) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofFullCase48, proofFullCase49, proofFullCase50, proofFullCase51, proofFullCase52, proofFullCase53, proofFullCase54, proofFullCase55, proofFullCase56, proofFullCase57, proofFullCase58, proofFullCase59]
 end Nine
@@ -7599,76 +8564,78 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase60 : okS finalCuts 0 11 (3, (2^128), 0) = true := by decide +kernel
+def proofFullCase60 : okS finalCuts 0 11 (3, (2^128), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase61 : okS finalCuts 0 11 (3, (2^140), 0) = true := by decide +kernel
+def proofFullCase61 : okS finalCuts 0 11 (3, (2^140), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase62 : okS finalCuts 0 11 (3, (2^150), 0) = true := by decide +kernel
+def proofFullCase62 : okS finalCuts 0 11 (3, (2^150), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase63 : okS finalCuts 0 11 (3, (2^156), 0) = true := by decide +kernel
+def proofFullCase63 : okS finalCuts 0 11 (3, (2^156), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase64 : okS finalCuts 0 11 (3, (2^162), 0) = true := by decide +kernel
+def proofFullCase64 : okS finalCuts 0 11 (3, (2^162), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase65 : okS finalCuts 0 11 (3, (2^166), 0) = true := by decide +kernel
+def proofFullCase65 : okS finalCuts 0 11 (3, (2^166), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase66 : okS finalCuts 0 11 (3, (2^184), 0) = true := by decide +kernel
+def proofFullCase66 : okS finalCuts 0 11 (3, (2^184), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase67 : okS finalCuts 0 11 (3, (2^196), 0) = true := by decide +kernel
+def proofFullCase67 : okS finalCuts 0 11 (3, (2^196), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase68 : okS finalCuts 0 11 (3, (2^206), 0) = true := by decide +kernel
+def proofFullCase68 : okS finalCuts 0 11 (3, (2^206), 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase69 : okS finalCuts 0 11 (3, 0x0, 1) = true := by decide +kernel
+def proofFullCase69 : okS finalCuts 0 11 (3, 0x0, 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase70 : okS finalCuts 0 11 (4, FF, 1) = true := by decide +kernel
+def proofFullCase70 : okS finalCuts 0 11 (4, FF, 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase71 : okS finalCuts 0 11 (5, FF, 1) = true := by decide +kernel
+def proofFullCase71 : okS finalCuts 0 11 (5, FF, 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofFullGroup5 : ([(3, (2^128), 0), (3, (2^140), 0), (3, (2^150), 0), (3, (2^156), 0), (3, (2^162), 0), (3, (2^166), 0), (3, (2^184), 0), (3, (2^196), 0), (3, (2^206), 0), (3, 0x0, 1), (4, FF, 1), (5, FF, 1)] : List (Nat × Nat × Nat)).all (okS finalCuts 0 11) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofFullCase60, proofFullCase61, proofFullCase62, proofFullCase63, proofFullCase64, proofFullCase65, proofFullCase66, proofFullCase67, proofFullCase68, proofFullCase69, proofFullCase70, proofFullCase71]
 end Nine
@@ -7676,40 +8643,42 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase72 : okS finalCuts 0 11 (6, FF, 1) = true := by decide +kernel
+def proofFullCase72 : okS finalCuts 0 11 (6, FF, 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase73 : okS finalCuts 0 11 (7, FF, 1) = true := by decide +kernel
+def proofFullCase73 : okS finalCuts 0 11 (7, FF, 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase74 : okS finalCuts 0 11 (8, FF, 1) = true := by decide +kernel
+def proofFullCase74 : okS finalCuts 0 11 (8, FF, 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase75 : okS finalCuts 0 11 (9, FF, 1) = true := by decide +kernel
+def proofFullCase75 : okS finalCuts 0 11 (9, FF, 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase76 : okS finalCuts 0 11 (10, FF, 1) = true := by decide +kernel
+def proofFullCase76 : okS finalCuts 0 11 (10, FF, 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem proofFullCase77 : okS finalCuts 0 11 (11, FF, 1) = true := by decide +kernel
+def proofFullCase77 : okS finalCuts 0 11 (11, FF, 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem proofFullGroup6 : ([(6, FF, 1), (7, FF, 1), (8, FF, 1), (9, FF, 1), (10, FF, 1), (11, FF, 1)] : List (Nat × Nat × Nat)).all (okS finalCuts 0 11) = true := by
   simp only [List.all_cons,List.all_nil,Bool.and_true,Bool.and_self,proofFullCase72, proofFullCase73, proofFullCase74, proofFullCase75, proofFullCase76, proofFullCase77]
 end Nine
@@ -7770,73 +8739,73 @@ end Nine
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultFullCover0 : mFull (selT fullBatches 0) = true := by decide +kernel
+def resultFullCover0 : mFull (selT fullBatches 0) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultFullCover1 : mFull (selT fullBatches 1) = true := by decide +kernel
+def resultFullCover1 : mFull (selT fullBatches 1) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultFullCover2 : mFull (selT fullBatches 2) = true := by decide +kernel
+def resultFullCover2 : mFull (selT fullBatches 2) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultFullCover3 : mFull (selT fullBatches 3) = true := by decide +kernel
+def resultFullCover3 : mFull (selT fullBatches 3) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultFullCover4 : mFull (selT fullBatches 4) = true := by decide +kernel
+def resultFullCover4 : mFull (selT fullBatches 4) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultFullCover5 : mFull (selT fullBatches 5) = true := by decide +kernel
+def resultFullCover5 : mFull (selT fullBatches 5) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultFullCover6 : mFull (selT fullBatches 6) = true := by decide +kernel
+def resultFullCover6 : mFull (selT fullBatches 6) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultFullCover7 : mFull (selT fullBatches 7) = true := by decide +kernel
+def resultFullCover7 : mFull (selT fullBatches 7) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultFullCover8 : mFull (selT fullBatches 8) = true := by decide +kernel
+def resultFullCover8 : mFull (selT fullBatches 8) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultFullCover9 : mFull (selT fullBatches 9) = true := by decide +kernel
+def resultFullCover9 : mFull (selT fullBatches 9) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultFullCover10 : mFull (selT fullBatches 10) = true := by decide +kernel
+def resultFullCover10 : mFull (selT fullBatches 10) = true := by decide +kernel
 end Nine
 
 namespace Nine
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem resultFullCover11 : mFull (selT fullBatches 11) = true := by decide +kernel
+def resultFullCover11 : mFull (selT fullBatches 11) = true := by decide +kernel
 end Nine
 
 namespace Nine
@@ -7852,10 +8821,12 @@ theorem certifiedFull (properCuts : ∀ e ∈ finalCuts, Imp [] e.1 e.2) : Imp [
 end Nine
 
 namespace Nine
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem establishedCuts : ∀ e ∈ finalCuts, Imp [] e.1 e.2 := by
   intro e he
   simp only [finalCuts,List.mem_cons,List.not_mem_nil,or_false] at he
-  rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact Face.wider_face Eight.certifiedFace
   · exact certR1N10 (one1 (certR513N9 (by simp)))
   · exact certR2N10 (one1 (certR514N9 (by simp)))
@@ -7867,11 +8838,20 @@ theorem establishedCuts : ∀ e ∈ finalCuts, Imp [] e.1 e.2 := by
   · exact lastCut64
   · exact lastCut128
   · exact Face.Standalone.nine516
+  · exact Face.Standalone.cutNine513
+  · exact Face.Standalone.cutNine514
+  · exact Face.Standalone.cutNine520
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem fullBound : Imp [] 0 12 := certifiedFull establishedCuts
 end Nine
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem Original.lower12 {D : PEqualNP.CircuitLowerBounds.Circuit} (hf : PEqualNP.MetaComplexity.FanInTwo D) (hc : PEqualNP.Represents.Represents Original.answer D) : 12 ≤ D.size :=
   Original.floor12 Eight.certifiedFace Nine.fullBound D hf hc
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem Upper.witness12 : ∃ C : PEqualNP.CircuitLowerBounds.Circuit,
   PEqualNP.MetaComplexity.FanInTwo C ∧
   PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C ∧
@@ -7887,6 +8867,8 @@ theorem Upper.witness12 : ∃ C : PEqualNP.CircuitLowerBounds.Circuit,
 
 end PEqualNP.Outside.V_meta_123739__k12
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem PEqualNP.Outside.V_meta_123739__k12 : ((∃ C : PEqualNP.CircuitLowerBounds.Circuit,
   PEqualNP.MetaComplexity.FanInTwo C ∧
   PEqualNP.MetaComplexity.NestedCover.ReadsBack 10 C ∧
