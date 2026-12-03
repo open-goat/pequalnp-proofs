@@ -5023,13 +5023,91 @@ end Bridge
 lemma aN {α : Type} {P : α → Prop} : ∀ x ∈ ([] : List α), P x := fun _ h => nomatch h
 lemma aC {α : Type} {P : α → Prop} {a : α} {l : List α} (ha : P a) (hl : ∀ x ∈ l, P x) : ∀ x ∈ a :: l, P x :=
   fun _ h => (List.mem_cons.mp h).elim (fun e => e ▸ ha) (hl _)
+
+def foldOrFull (M : List (ℕ × ℕ × ℕ)) : ℕ :=
+  M.foldl (fun acc p => if Nat.beq p.2.1 FF && Nat.beq p.2.2 1 then acc ||| p.1 else acc) 0
+
+def foldOrH2 (k1 : ℕ) (M : List (ℕ × ℕ × ℕ)) : ℕ :=
+  M.foldl (fun acc p => if hb p.1 k1 then acc ||| p.2.1 else acc) 0
+
+def mFullFast (M : List (ℕ × ℕ × ℕ)) : Bool :=
+  let full := foldOrFull M
+  allKeys.all fun k1 =>
+    hb full k1 ||
+    (M.any (fun p => hb p.1 k1 && Nat.beq p.2.2 1) &&
+     let h2 := foldOrH2 k1 M
+     allKeys.all fun k2 => Nat.ble k2 k1 || hb h2 k2)
+
+lemma hb_eq_tb (x k : ℕ) : hb x k = x.testBit k := by
+  change ((x >>> k &&& 1) == 1) = x.testBit k
+  rw [Nat.testBit, Nat.and_comm 1 (x >>> k), Nat.and_one_is_mod]
+  have hlt : (x >>> k) % 2 < 2 := Nat.mod_lt _ (by omega)
+  rcases (by omega : (x >>> k) % 2 = 0 ∨ (x >>> k) % 2 = 1) with h0 | h1
+  · simp [h0]
+  · simp [h1]
+
+lemma foldl_or_full_mem (M : List (ℕ × ℕ × ℕ)) (acc k1 : ℕ)
+    (h : hb (M.foldl (fun a p => if Nat.beq p.2.1 FF && Nat.beq p.2.2 1 then a ||| p.1 else a) acc) k1 = true) :
+    hb acc k1 = true ∨ ∃ p ∈ M, hb p.1 k1 = true ∧ Nat.beq p.2.1 FF = true ∧ Nat.beq p.2.2 1 = true := by
+  induction M generalizing acc with
+  | nil => exact Or.inl h
+  | cons p tl ih =>
+    simp only [List.foldl_cons] at h
+    rcases ih _ h with hacc | ⟨q, hq, h1, h2, h3⟩
+    · split_ifs at hacc with hc
+      · simp only [Bool.and_eq_true] at hc
+        rw [hb_eq_tb, Nat.testBit_or, Bool.or_eq_true, ← hb_eq_tb, ← hb_eq_tb] at hacc
+        rcases hacc with ha | hp
+        · exact Or.inl ha
+        · exact Or.inr ⟨p, List.mem_cons_self, hp, hc.1, hc.2⟩
+      · exact Or.inl hacc
+    · exact Or.inr ⟨q, List.mem_cons_of_mem _ hq, h1, h2, h3⟩
+
+lemma foldl_or_h2_mem (k1 : ℕ) (M : List (ℕ × ℕ × ℕ)) (acc k2 : ℕ)
+    (h : hb (M.foldl (fun a p => if hb p.1 k1 then a ||| p.2.1 else a) acc) k2 = true) :
+    hb acc k2 = true ∨ ∃ p ∈ M, hb p.1 k1 = true ∧ hb p.2.1 k2 = true := by
+  induction M generalizing acc with
+  | nil => exact Or.inl h
+  | cons p tl ih =>
+    simp only [List.foldl_cons] at h
+    rcases ih _ h with hacc | ⟨q, hq, h1, h2⟩
+    · split_ifs at hacc with hc
+      · rw [hb_eq_tb, Nat.testBit_or, Bool.or_eq_true, ← hb_eq_tb, ← hb_eq_tb] at hacc
+        rcases hacc with ha | hp
+        · exact Or.inl ha
+        · exact Or.inr ⟨p, List.mem_cons_self, hc, hp⟩
+      · exact Or.inl hacc
+    · exact Or.inr ⟨q, List.mem_cons_of_mem _ hq, h1, h2⟩
+
+lemma mFull_of_fast (M : List (ℕ × ℕ × ℕ)) (hf : mFullFast M = true) : mFull M = true := by
+  simp only [mFullFast, mFull, List.all_eq_true, Bool.or_eq_true, Bool.and_eq_true, List.any_eq_true] at hf ⊢
+  intro k1 hk1
+  rcases hf k1 hk1 with hfull | ⟨hph, hk2s⟩
+  · rcases foldl_or_full_mem M 0 k1 hfull with h0 | ⟨p, hp, h1, h2, h3⟩
+    · rw [hb_eq_tb] at h0; simp at h0
+    · exact Or.inl ⟨p, hp, ⟨h1, h2⟩, h3⟩
+  · refine Or.inr ⟨hph, fun k2 hk2 => ?_⟩
+    rcases hk2s k2 hk2 with hble | hh2
+    · exact Or.inl hble
+    · rcases foldl_or_h2_mem k1 M 0 k2 hh2 with h0 | ⟨p, hp, h1, h2⟩
+      · rw [hb_eq_tb] at h0; simp at h0
+      · exact Or.inr ⟨p, hp, h1, h2⟩
+
 lemma pOne (Q : List (ℕ × ℕ)) {mz K : ℕ} (h : mz < 2 ^ NCELLS ∧ K ≤ 31 ∧ ∀ e ∈ Q, e.1 &&& mz = e.1)
     (hQ : ∀ e ∈ Q, Imp e.1 e.2) (hc : chk Q mz K FF FF 1 = false) : Imp mz (K + 1) :=
   imp_of_chk (M := [(FF, FF, 1)]) h.1 h.2.1 h.2.2 hQ (by decide) (fun _ hm => (List.mem_singleton.mp hm) ▸ hc)
-lemma pChk (Q : List (ℕ × ℕ)) (M : List (ℕ × ℕ × ℕ)) {mz K : ℕ}
-    (h : mz < 2 ^ NCELLS ∧ K ≤ 31 ∧ (∀ e ∈ Q, e.1 &&& mz = e.1) ∧ mFull M = true)
-    (hQ : ∀ e ∈ Q, Imp e.1 e.2) (hc : ∀ p ∈ M, chk Q mz K p.1 p.2.1 p.2.2 = false) : Imp mz (K + 1) :=
-  imp_of_chk (Q := Q) (M := M) h.1 h.2.1 h.2.2.1 hQ h.2.2.2 hc
+lemma cN {Q : List (ℕ × ℕ)} {mz K : ℕ} :
+    ∀ p ∈ ([] : List (ℕ × ℕ × ℕ)), chk Q mz K p.1 p.2.1 p.2.2 = false := aN
+lemma cC {Q : List (ℕ × ℕ)} {mz K h1 h2 ph2 : ℕ} {M : List (ℕ × ℕ × ℕ)}
+    (ha : chk Q mz K h1 h2 ph2 = false)
+    (hl : ∀ p ∈ M, chk Q mz K p.1 p.2.1 p.2.2 = false) :
+    ∀ p ∈ (h1, h2, ph2) :: M, chk Q mz K p.1 p.2.1 p.2.2 = false := aC ha hl
+lemma pChk (Q : List (ℕ × ℕ)) {mz K : ℕ} {M : List (ℕ × ℕ × ℕ)}
+    (hQ : ∀ e ∈ Q, Imp e.1 e.2)
+    (hc : ∀ p ∈ M, chk Q mz K p.1 p.2.1 p.2.2 = false)
+    (h : mz < 2 ^ NCELLS ∧ K ≤ 31 ∧ (∀ e ∈ Q, e.1 &&& mz = e.1) ∧ mFullFast M = true) :
+    Imp mz (K + 1) :=
+  imp_of_chk (Q := Q) (M := M) h.1 h.2.1 h.2.2.1 hQ (mFull_of_fast M h.2.2.2) hc
 
 lemma p0 : Imp 0x1d75d000 7 := pOne [] (by decide) aN (by decide +kernel)
 lemma p1 : Imp 0x3df7d000 8 := pOne [(0x1d75d000,7)] (by decide) (aC p0 aN) (by decide +kernel)
@@ -5072,19 +5150,8 @@ lemma p36 : Imp 0x75d01d 8 := pOne [(0x34d00d,7)] (by decide) (aC p35 aN) (by de
 lemma p37 : Imp 0x1c71c01c 6 := pOne [(0x1c70001c,5)] (by decide) (aC p31 aN) (by decide +kernel)
 set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
 lemma p38 : Imp 0x1d75d01d 10 := pOne [(0x1d75d000,7),(0x1d74001d,6),(0x1d01d01d,8),(0x75d01d,8),(0x1c71c01c,6),(0x15555015,7)] (by decide) (aC p0 (aC p32 (aC p34 (aC p36 (aC p37 (aC p27 aN)))))) (by decide +kernel)
-def q39 : List (ℕ × ℕ) := [(0x3df7d000,8),(0x3df4003d,8),(0x3d03d03d,9),(0xf7d03d,9),(0x3cf3c03c,8),(0x39e79039,9),(0x35d75035,9),(0x2db6d02d,9),(0x1d75d01d,10)]
-set_option maxHeartbeats 0 in
-lemma c39_0 : chk q39 0x3df7d03d 11 0x1fffff000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c39_1 : chk q39 0x3df7d03d 11 0x10003ffffc00200000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c39_2 : chk q39 0x3df7d03d 11 0xf00003fffc0003fffe00000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c39_3 : chk q39 0x3df7d03d 11 0x30000003fc000003ff000003ffc00003ff00000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c39_4 : chk q39 0x3df7d03d 11 0x300000003c0000003c00000000000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p39 : Imp 0x3df7d03d 12 := pChk q39 [(0x1fffff000000000,FF,1),(0x10003ffffc00200000000000000,FF,1),(0xf00003fffc0003fffe00000000000000000000000000,FF,1),(0x30000003fc000003ff000003ffc00003ff00000000000000000000000000000000000000000000,FF,1),(0x300000003c0000003c00000000000000000000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p1 (aC p4 (aC p7 (aC p10 (aC p11 (aC p12 (aC p28 (aC p30 (aC p38 aN))))))))) (aC c39_0 (aC c39_1 (aC c39_2 (aC c39_3 (aC c39_4 aN)))))
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p39 : Imp 0x3df7d03d 12 := pOne [(0x3df7d000,8),(0x3df4003d,8),(0x3d03d03d,9),(0xf7d03d,9),(0x3cf3c03c,8),(0x39e79039,9),(0x35d75035,9),(0x2db6d02d,9),(0x1d75d01d,10)] (by decide) (aC p1 (aC p4 (aC p7 (aC p10 (aC p11 (aC p12 (aC p28 (aC p30 (aC p38 aN))))))))) (by decide +kernel)
 lemma p40 : Imp 0x3df7df7d 13 := pOne [(0x3df7d03d,12)] (by decide) (aC p39 aN) (by decide +kernel)
 lemma p41 : Imp 0xf7df7d03d 13 := pOne [(0x3df7d03d,12)] (by decide) (aC p39 aN) (by decide +kernel)
 lemma p42 : Imp 0xb6d02d000 7 := pOne [] (by decide) aN (by decide +kernel)
@@ -5280,493 +5347,54 @@ lemma p214 : Imp 0x29a69029 8 := pOne [(0x29029029,7)] (by decide) (aC p5 aN) (b
 lemma p215 : Imp 0xd34d00d00 8 := pOne [(0xd34d00000,7)] (by decide) (aC p73 aN) (by decide +kernel)
 lemma p216 : Imp 0xb6d02d 8 := pOne [(0xa69029,7)] (by decide) (aC p8 aN) (by decide +kernel)
 lemma p217 : Imp 0x19019659 8 := pOne [(0x19019019,7)] (by decide) (aC p33 aN) (by decide +kernel)
-def q218 : List (ℕ × ℕ) := [(0x3df7df7d,13),(0xf7df7d03d,13),(0x3df7d03d,12),(0xf7d03df7d,12),(0xf40f7df7d,12),(0xd75d75d75,12),(0xf7df7df40,12),(0x75d75d75d,12),(0x35d75d75,11),(0x39e79e79,11),(0x1d75d75d,11),(0xf4003df7d,11),(0x3d03df7d,11),(0xf40f7d03d,11),(0x74075d75d,11),(0xf7df7d,11),(0xf7d03d03d,11),(0x75d01d75d,11),(0x3df7df40,11),(0xf7df7d000,11),(0xb6db6d02d,11),(0x75d75d01d,11),(0xd75d75035,11),(0x74001d75d,10),(0x75d01d01d,10),(0x1d75d01d,10),(0xe79e79,10),(0xb6d02d02d,10),(0x75d75d,10),(0x3cf3cf3c,10),(0xd40d75d75,10),(0xf3cf3c03c,10),(0xd75035d75,10),(0xf3cf00f3c,10),(0xd75d75d40,10),(0x3df40f7d,10),(0xf7df4003d,10),(0xd75d40d75,10),(0x3cf00f3c,9),(0xb40b6d02d,9),(0xd40035d75,9),(0x74075d01d,9),(0x35d40d75,9),(0xd40d75035,9),(0x39039e79,9),(0x35035d75,9),(0x1d01d75d,9),(0x3d03d03d,9),(0xf3cf0003c,9),(0xd75d40035,9),(0x35d75d40,9),(0xd34d34d00,9),(0xf7d03d,9),(0x3df7d,9),(0xf4003d03d,9),(0x39e79039,9),(0x35d75035,9),(0x2db6d02d,9),(0xd75d75000,9),(0xb4002d02d,8),(0x74001d01d,8),(0x34d34d00,8),(0x1d75d,8),(0x29a69029,8),(0xd34d00d00,8),(0x1d01d01d,8),(0xe79039,8),(0xb6d02d,8),(0xd34d34000,8),(0x2d02d02d,8),(0x39039039,8),(0x19019659,8),(0x39e79,8)]
+def q218 : List (ℕ × ℕ) := [(0x3df7df7d,13),(0xf7df7d03d,13),(0x3df7d03d,12),(0xf7d03df7d,12),(0xf40f7df7d,12),(0xd75d75d75,12),(0xf7df7df40,12),(0x75d75d75d,12),(0x35d75d75,11),(0x39e79e79,11),(0x1d75d75d,11),(0xf4003df7d,11),(0x3d03df7d,11),(0xf40f7d03d,11),(0x74075d75d,11),(0xf7df7d,11),(0xf7d03d03d,11),(0x75d01d75d,11),(0x3df7df40,11),(0xf7df7d000,11),(0xb6db6d02d,11),(0x75d75d01d,11),(0xd75d75035,11),(0x74001d75d,10),(0x75d01d01d,10),(0x1d75d01d,10),(0xe79e79,10),(0xb6d02d02d,10),(0x75d75d,10),(0x3cf3cf3c,10),(0xd40d75d75,10),(0xf3cf3c03c,10),(0xd75035d75,10),(0xf3cf00f3c,10),(0xd75d75d40,10),(0x3df40f7d,10),(0xf7df4003d,10),(0xd75d40d75,10),(0x3cf00f3c,9),(0xb40b6d02d,9),(0xd40035d75,9),(0x74075d01d,9),(0x35d40d75,9),(0xd40d75035,9),(0x39039e79,9),(0x35035d75,9),(0x1d01d75d,9),(0x3d03d03d,9),(0xf3cf0003c,9),(0xd75d40035,9),(0x35d75d40,9),(0xd34d34d00,9),(0xf7d03d,9),(0x3df7d,9),(0xf4003d03d,9),(0x39e79039,9),(0x35d75035,9),(0x2db6d02d,9),(0xd75d75000,9),(0xb4002d02d,8),(0x74001d01d,8),(0x34d34d00,8),(0x1d75d,8),(0x29a69029,8),(0xd34d00d00,8),(0x1d01d01d,8),(0xe79039,8),(0xb6d02d,8),(0xd34d34000,8),(0x2d02d02d,8),(0x39039039,8),(0x19019659,8),(0x39e79,8),(0x75d01d,8)]
+abbrev f218 := chk q218 0xf7df7df7d 14
 set_option maxHeartbeats 0 in
-lemma c218_0 : chk q218 0xf7df7df7d 14 0x7000000000 FF 1 = false := by decide +kernel
+lemma c218_0 : f218 0x7f000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_1 : chk q218 0xf7df7df7d 14 0x8000000000 0x0 1 = false := by decide +kernel
+lemma c218_1 : f218 0x7f80000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_2 : chk q218 0xf7df7df7d 14 0x8000000000 0x3ff0000000000 0 = false := by decide +kernel
+lemma c218_2 : f218 (1<<<51) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_3 : chk q218 0xf7df7df7d 14 0x8000000000 0x7c000000000000 0 = false := by decide +kernel
+lemma c218_3 : f218 0x70000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_4 : chk q218 0xf7df7df7d 14 0x8000000000 0x400380000000000000 0 = false := by decide +kernel
+lemma c218_4 : f218 (1<<<55) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_5 : chk q218 0xf7df7df7d 14 0x8000000000 0xff800000000000000000 0 = false := by decide +kernel
+lemma c218_5 : f218 (1<<<56) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_6 : chk q218 0xf7df7df7d 14 0x8000000000 0x1ff00000000000000000000 0 = false := by decide +kernel
+lemma c218_6 : f218 (1<<<57) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_7 : chk q218 0xf7df7df7d 14 0x8000000000 0xff00020000000000000000000000 0 = false := by decide +kernel
+lemma c218_7 : f218 0x7c00000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_8 : chk q218 0xf7df7df7d 14 0x8000000000 0x3ff0000000000000000000000000000 0 = false := by decide +kernel
+lemma c218_8 : f218 0x78000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_9 : chk q218 0xf7df7df7d 14 0x8000000000 0xffc0000000000000000000000000000000000 0 = false := by decide +kernel
+lemma c218_9 : f218 0x780000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_10 : chk q218 0xf7df7df7d 14 0x8000000000 0xf00003f0000000000000000000000000000000000000 0 = false := by decide +kernel
+lemma c218_10 : f218 (1<<<83) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_11 : chk q218 0xf7df7df7d 14 0x8000000000 0x3ff00000000000000000000000000000000000000000000 0 = false := by decide +kernel
+lemma c218_11 : f218 0x3000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_12 : chk q218 0xf7df7df7d 14 0x8000000000 0xffc000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
+lemma c218_12 : f218 0x1c000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_13 : chk q218 0xf7df7df7d 14 0x8000000000 0xff000003000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
+lemma c218_13 : f218 0x100020000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_14 : chk q218 0xf7df7df7d 14 0x8000000000 0x3fc00000300000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
+lemma c218_14 : f218 0x600000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_15 : chk q218 0xf7df7df7d 14 0x8000000000 0x3c0000003f00000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
+lemma c218_15 : f218 0x7800000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_16 : chk q218 0xf7df7df7d 14 0x8000000000 0x30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
+lemma c218_16 : f218 0xff8000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_17 : chk q218 0xf7df7df7d 14 0x70000000000 FF 1 = false := by decide +kernel
+lemma c218_17 : f218 0x1ffc0003000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_18 : chk q218 0xf7df7df7d 14 0x780000000000 FF 1 = false := by decide +kernel
+lemma c218_18 : f218 0x700003e0000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_19 : chk q218 0xf7df7df7d 14 0x7800000000000 FF 1 = false := by decide +kernel
+lemma c218_19 : f218 0x1c00003ff80000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_20 : chk q218 0xf7df7df7d 14 0x8000000000000 0x0 1 = false := by decide +kernel
+lemma c218_20 : f218 0x7c000003ff000003fe0000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c218_21 : chk q218 0xf7df7df7d 14 0x8000000000000 0x70000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_22 : chk q218 0xf7df7df7d 14 0x8000000000000 0x80000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_23 : chk q218 0xf7df7df7d 14 0x8000000000000 0x100000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_24 : chk q218 0xf7df7df7d 14 0x8000000000000 0x200000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_25 : chk q218 0xf7df7df7d 14 0x8000000000000 0xc00000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_26 : chk q218 0xf7df7df7d 14 0x8000000000000 0x3f000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_27 : chk q218 0xf7df7df7d 14 0x8000000000000 0x7c0000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_28 : chk q218 0xf7df7df7d 14 0x8000000000000 0x1800000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_29 : chk q218 0xf7df7df7d 14 0x8000000000000 0x1e000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_30 : chk q218 0xf7df7df7d 14 0x8000000000000 0x20000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_31 : chk q218 0xf7df7df7d 14 0x8000000000000 0x700000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_32 : chk q218 0xf7df7df7d 14 0x8000000000000 0x1800000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_33 : chk q218 0xf7df7df7d 14 0x8000000000000 0x6000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_34 : chk q218 0xf7df7df7d 14 0x8000000000000 0x18000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_35 : chk q218 0xf7df7df7d 14 0x8000000000000 0x1fe0000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_36 : chk q218 0xf7df7df7d 14 0x8000000000000 0x7c0002000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_37 : chk q218 0xf7df7df7d 14 0x8000000000000 0x3800000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_38 : chk q218 0xf7df7df7d 14 0x8000000000000 0x1c000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_39 : chk q218 0xf7df7df7d 14 0x8000000000000 0x20000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_40 : chk q218 0xf7df7df7d 14 0x8000000000000 0x700003c0000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_41 : chk q218 0xf7df7df7d 14 0x8000000000000 0x1f80000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_42 : chk q218 0xf7df7df7d 14 0x8000000000000 0x400003e000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_43 : chk q218 0xf7df7df7d 14 0x8000000000000 0x1f8000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_44 : chk q218 0xf7df7df7d 14 0x8000000000000 0x3000003e00000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_45 : chk q218 0xf7df7df7d 14 0x8000000000000 0x4000003fc000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_46 : chk q218 0xf7df7df7d 14 0x8000000000000 0x70000003f800000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_47 : chk q218 0xf7df7df7d 14 0x8000000000000 0x300000003c0000003800000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_48 : chk q218 0xf7df7df7d 14 0x70000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_49 : chk q218 0xf7df7df7d 14 0x80000000000000 0x0 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_50 : chk q218 0xf7df7df7d 14 0x80000000000000 0x100000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_51 : chk q218 0xf7df7df7d 14 0x80000000000000 0x200000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_52 : chk q218 0xf7df7df7d 14 0x80000000000000 0xc00000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_53 : chk q218 0xf7df7df7d 14 0x80000000000000 0x3f000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_54 : chk q218 0xf7df7df7d 14 0x80000000000000 0x40000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_55 : chk q218 0xf7df7df7d 14 0x80000000000000 0x80000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_56 : chk q218 0xf7df7df7d 14 0x80000000000000 0xf00000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_57 : chk q218 0xf7df7df7d 14 0x80000000000000 0x1000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_58 : chk q218 0xf7df7df7d 14 0x80000000000000 0x2000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_59 : chk q218 0xf7df7df7d 14 0x80000000000000 0x10003c000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_60 : chk q218 0xf7df7df7d 14 0x80000000000000 0x600000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_61 : chk q218 0xf7df7df7d 14 0x80000000000000 0x3800000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_62 : chk q218 0xf7df7df7d 14 0x80000000000000 0xc000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_63 : chk q218 0xf7df7df7d 14 0x80000000000000 0x1ff0000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_64 : chk q218 0xf7df7df7d 14 0x80000000000000 0xfc0002000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_65 : chk q218 0xf7df7df7d 14 0x80000000000000 0x7f000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_66 : chk q218 0xf7df7df7d 14 0x80000000000000 0x70000380000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_67 : chk q218 0xf7df7df7d 14 0x80000000000000 0x780000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_68 : chk q218 0xf7df7df7d 14 0x80000000000000 0x1800000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_69 : chk q218 0xf7df7df7d 14 0x80000000000000 0x1e000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_70 : chk q218 0xf7df7df7d 14 0x80000000000000 0x3fc000020000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_71 : chk q218 0xf7df7df7d 14 0x80000000000000 0xf000003c00000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_72 : chk q218 0xf7df7df7d 14 0x80000000000000 0x1c000003f0000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_73 : chk q218 0xf7df7df7d 14 0x80000000000000 0x1f0000003e000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_74 : chk q218 0xf7df7df7d 14 0x80000000000000 0x300000003c0000002000000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_75 : chk q218 0xf7df7df7d 14 0x100000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_76 : chk q218 0xf7df7df7d 14 0x200000000000000 0x0 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_77 : chk q218 0xf7df7df7d 14 0x200000000000000 0x400000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_78 : chk q218 0xf7df7df7d 14 0x200000000000000 0x800000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_79 : chk q218 0xf7df7df7d 14 0x200000000000000 0xf000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_80 : chk q218 0xf7df7df7d 14 0x200000000000000 0x3f0000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_81 : chk q218 0xf7df7df7d 14 0x200000000000000 0x400000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_82 : chk q218 0xf7df7df7d 14 0x200000000000000 0x800000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_83 : chk q218 0xf7df7df7d 14 0x200000000000000 0x3000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_84 : chk q218 0xf7df7df7d 14 0x200000000000000 0x10003c000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_85 : chk q218 0xf7df7df7d 14 0x200000000000000 0x200000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_86 : chk q218 0xf7df7df7d 14 0x200000000000000 0x400000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_87 : chk q218 0xf7df7df7d 14 0x200000000000000 0x800000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_88 : chk q218 0xf7df7df7d 14 0x200000000000000 0x7000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_89 : chk q218 0xf7df7df7d 14 0x200000000000000 0x8000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_90 : chk q218 0xf7df7df7d 14 0x200000000000000 0x7f0000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_91 : chk q218 0xf7df7df7d 14 0x200000000000000 0x3c0003800000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_92 : chk q218 0xf7df7df7d 14 0x200000000000000 0x400000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_93 : chk q218 0xf7df7df7d 14 0x200000000000000 0x800000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_94 : chk q218 0xf7df7df7d 14 0x200000000000000 0x1f000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_95 : chk q218 0xf7df7df7d 14 0x200000000000000 0x20000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_96 : chk q218 0xf7df7df7d 14 0x200000000000000 0x700003c0000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_97 : chk q218 0xf7df7df7d 14 0x200000000000000 0x780000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_98 : chk q218 0xf7df7df7d 14 0x200000000000000 0x1800000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_99 : chk q218 0xf7df7df7d 14 0x200000000000000 0x1e000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_100 : chk q218 0xf7df7df7d 14 0x200000000000000 0x3fc000020000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_101 : chk q218 0xf7df7df7d 14 0x200000000000000 0x7000003c00000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_102 : chk q218 0xf7df7df7d 14 0x200000000000000 0xc000003f8000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_103 : chk q218 0xf7df7df7d 14 0x200000000000000 0xf0000003f000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_104 : chk q218 0xf7df7df7d 14 0x200000000000000 0x300000003c0000003000000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_105 : chk q218 0xf7df7df7d 14 0x400000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_106 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x0 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_107 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x3ff000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_108 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x10003fc00000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_109 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x600000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_110 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x7800000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_111 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x3f8000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_112 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x3c0003c00000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_113 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x1fc00000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_114 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x300003e0000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_115 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x3fc0000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_116 : chk q218 0xf7df7df7d 14 0x800000000000000000 0xfc00003c000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_117 : chk q218 0xf7df7df7d 14 0x800000000000000000 0xf000003f00000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_118 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x3c000003f0000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_119 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x3f0000003c000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_120 : chk q218 0xf7df7df7d 14 0x800000000000000000 0x300000003c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_121 : chk q218 0xf7df7df7d 14 0x7000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_122 : chk q218 0xf7df7df7d 14 0x8000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_123 : chk q218 0xf7df7df7d 14 0x70000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_124 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x0 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_125 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x3ff00000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_126 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x1f00000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_127 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x1fe000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_128 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x1c0003e00000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_129 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x1fe00000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_130 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x300003e0000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_131 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x1fc0000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_132 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x1c00003e000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_133 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x3fe0000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_134 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x3ff000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_135 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x30000003fc00000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_136 : chk q218 0xf7df7df7d 14 0x80000000000000000000 0x300000003c0000003c00000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_137 : chk q218 0xf7df7df7d 14 0x700000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_138 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x0 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_139 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x10003f000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_140 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x600000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_141 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x7800000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_142 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x1f8000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_143 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x1c0003e00000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_144 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0xfe00000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_145 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0xf0000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_146 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x3f0000300000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_147 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x1fc00000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_148 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x7fc000020000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_149 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x1f000003800000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_150 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x7c000003e0000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_151 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x40000003f00000038000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_152 : chk q218 0xf7df7df7d 14 0x800000000000000000000 0x30000000380000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_153 : chk q218 0xf7df7df7d 14 0x1000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_154 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x0 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_155 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x30003c000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_156 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x7c00000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_157 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x3f8000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_158 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x7c0003c00000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_159 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x3f800000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_160 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x700003c0000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_161 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x1f80000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_162 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x3c00003e000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_163 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x1000003fc0000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_164 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x4000003fe000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_165 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x70000003f800000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_166 : chk q218 0xf7df7df7d 14 0x2000000000000000000000 0x300000003c0000003800000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_167 : chk q218 0xf7df7df7d 14 0x1c000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_168 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0x0 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_169 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0xf00000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_170 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0x7f000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_171 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0xc0003f80000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_172 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0x1ff00000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_173 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0xe0000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_174 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0x7f0000300000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_175 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0x400003f800000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_176 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0xff8000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_177 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0xff000003000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_178 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0x3fc00000300000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_179 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0x3c0000003f00000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_180 : chk q218 0xf7df7df7d 14 0x20000000000000000000000 0x30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_181 : chk q218 0xf7df7df7d 14 0x100000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_182 : chk q218 0xf7df7df7d 14 0x200000000000000000000000000 0x0 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_183 : chk q218 0xf7df7df7d 14 0x200000000000000000000000000 0x7c00000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_184 : chk q218 0xf7df7df7d 14 0x200000000000000000000000000 0x3f8000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_185 : chk q218 0xf7df7df7d 14 0x200000000000000000000000000 0x7c0003c00000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_186 : chk q218 0xf7df7df7d 14 0x200000000000000000000000000 0xff800000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_187 : chk q218 0xf7df7df7d 14 0x200000000000000000000000000 0x7f0000300000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_188 : chk q218 0xf7df7df7d 14 0x200000000000000000000000000 0x400003f800000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_189 : chk q218 0xf7df7df7d 14 0x200000000000000000000000000 0x1ff8000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_190 : chk q218 0xf7df7df7d 14 0x200000000000000000000000000 0x1ff000002000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_191 : chk q218 0xf7df7df7d 14 0x200000000000000000000000000 0x10000003fc00000200000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_192 : chk q218 0xf7df7df7d 14 0x200000000000000000000000000 0x100000003c0000003e00000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_193 : chk q218 0xf7df7df7d 14 0x200000000000000000000000000 0x20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_194 : chk q218 0xf7df7df7d 14 0x400000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_195 : chk q218 0xf7df7df7d 14 0x800000000000000000000000000 0x0 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_196 : chk q218 0xf7df7df7d 14 0x800000000000000000000000000 0x1f000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_197 : chk q218 0xf7df7df7d 14 0x800000000000000000000000000 0x3fe0000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_198 : chk q218 0xf7df7df7d 14 0x800000000000000000000000000 0x3fc0000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_199 : chk q218 0xf7df7df7d 14 0x800000000000000000000000000 0x1fc000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_200 : chk q218 0xf7df7df7d 14 0x800000000000000000000000000 0x1ff0000200000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_201 : chk q218 0xf7df7df7d 14 0x800000000000000000000000000 0x7c00003e000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_202 : chk q218 0xf7df7df7d 14 0x800000000000000000000000000 0x7000003f80000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_203 : chk q218 0xf7df7df7d 14 0x800000000000000000000000000 0x1c000003f8000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_204 : chk q218 0xf7df7df7d 14 0x800000000000000000000000000 0x1f0000003e000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_205 : chk q218 0xf7df7df7d 14 0x800000000000000000000000000 0x300000003c0000002000000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_206 : chk q218 0xf7df7df7d 14 0x7000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_207 : chk q218 0xf7df7df7d 14 0x8000000000000000000000000000 0x0 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_208 : chk q218 0xf7df7df7d 14 0x8000000000000000000000000000 0xff0000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_209 : chk q218 0xf7df7df7d 14 0x8000000000000000000000000000 0xfc0003000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_210 : chk q218 0xf7df7df7d 14 0x8000000000000000000000000000 0x7f000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_211 : chk q218 0xf7df7df7d 14 0x8000000000000000000000000000 0x3f0000380000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_212 : chk q218 0xf7df7df7d 14 0x8000000000000000000000000000 0x3fc00000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_213 : chk q218 0xf7df7df7d 14 0x8000000000000000000000000000 0x7fc000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_214 : chk q218 0xf7df7df7d 14 0x8000000000000000000000000000 0x3f000003800000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_215 : chk q218 0xf7df7df7d 14 0x8000000000000000000000000000 0xfc000003c0000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_216 : chk q218 0xf7df7df7d 14 0x8000000000000000000000000000 0xc0000003f00000030000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_217 : chk q218 0xf7df7df7d 14 0x8000000000000000000000000000 0x30000000300000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_218 : chk q218 0xf7df7df7d 14 0x3f0000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_219 : chk q218 0xf7df7df7d 14 0xc0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_220 : chk q218 0xf7df7df7d 14 0x700000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_221 : chk q218 0xf7df7df7d 14 0x1800000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_222 : chk q218 0xf7df7df7d 14 0x1e000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_223 : chk q218 0xf7df7df7d 14 0x20000000000000000000000000000000000000 0x0 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_224 : chk q218 0xf7df7df7d 14 0x20000000000000000000000000000000000000 0x700003c0000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_225 : chk q218 0xf7df7df7d 14 0x20000000000000000000000000000000000000 0x1f80000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_226 : chk q218 0xf7df7df7d 14 0x20000000000000000000000000000000000000 0x1c00003e000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_227 : chk q218 0xf7df7df7d 14 0x20000000000000000000000000000000000000 0x1fe0000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_228 : chk q218 0xf7df7df7d 14 0x20000000000000000000000000000000000000 0xff000002000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_229 : chk q218 0xf7df7df7d 14 0x20000000000000000000000000000000000000 0x3fc00000300000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_230 : chk q218 0xf7df7df7d 14 0x20000000000000000000000000000000000000 0x3c0000003f00000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_231 : chk q218 0xf7df7df7d 14 0x20000000000000000000000000000000000000 0x30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_232 : chk q218 0xf7df7df7d 14 0x40000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_233 : chk q218 0xf7df7df7d 14 0x80000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_234 : chk q218 0xf7df7df7d 14 0x1f0000300000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_235 : chk q218 0xf7df7df7d 14 0x1e00000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_236 : chk q218 0xf7df7df7d 14 0x3e000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_237 : chk q218 0xf7df7df7d 14 0x3fc000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_238 : chk q218 0xf7df7df7d 14 0xf000003c00000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_239 : chk q218 0xf7df7df7d 14 0x1c000003f0000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_240 : chk q218 0xf7df7df7d 14 0x1f0000003e000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-lemma c218_241 : chk q218 0xf7df7df7d 14 0x300000003c0000002000000000000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p218 : Imp 0xf7df7df7d 15 := pChk q218 [(0x7000000000,FF,1),(0x8000000000,0x0,1),(0x8000000000,0x3ff0000000000,0),(0x8000000000,0x7c000000000000,0),(0x8000000000,0x400380000000000000,0),(0x8000000000,0xff800000000000000000,0),(0x8000000000,0x1ff00000000000000000000,0),(0x8000000000,0xff00020000000000000000000000,0),(0x8000000000,0x3ff0000000000000000000000000000,0),(0x8000000000,0xffc0000000000000000000000000000000000,0),(0x8000000000,0xf00003f0000000000000000000000000000000000000,0),(0x8000000000,0x3ff00000000000000000000000000000000000000000000,0),(0x8000000000,0xffc000000000000000000000000000000000000000000000000000,0),(0x8000000000,0xff000003000000000000000000000000000000000000000000000000000000,0),(0x8000000000,0x3fc00000300000000000000000000000000000000000000000000000000000000000000,0),(0x8000000000,0x3c0000003f00000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x8000000000,0x30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x70000000000,FF,1),(0x780000000000,FF,1),(0x7800000000000,FF,1),(0x8000000000000,0x0,1),(0x8000000000000,0x70000000000000,0),(0x8000000000000,0x80000000000000,0),(0x8000000000000,0x100000000000000,0),(0x8000000000000,0x200000000000000,0),(0x8000000000000,0xc00000000000000000,0),(0x8000000000000,0x3f000000000000000000,0),(0x8000000000000,0x7c0000000000000000000,0),(0x8000000000000,0x1800000000000000000000,0),(0x8000000000000,0x1e000000000000000000000,0),(0x8000000000000,0x20000000000000000000000,0),(0x8000000000000,0x700000000000000000000000000,0),(0x8000000000000,0x1800000000000000000000000000,0),(0x8000000000000,0x6000000000000000000000000000,0),(0x8000000000000,0x18000000000000000000000000000,0),(0x8000000000000,0x1fe0000000000000000000000000000,0),(0x8000000000000,0x7c0002000000000000000000000000000000,0),(0x8000000000000,0x3800000000000000000000000000000000000,0),(0x8000000000000,0x1c000000000000000000000000000000000000,0),(0x8000000000000,0x20000000000000000000000000000000000000,0),(0x8000000000000,0x700003c0000000000000000000000000000000000000,0),(0x8000000000000,0x1f80000000000000000000000000000000000000000000,0),(0x8000000000000,0x400003e000000000000000000000000000000000000000000000,0),(0x8000000000000,0x1f8000000000000000000000000000000000000000000000000000,0),(0x8000000000000,0x3000003e00000000000000000000000000000000000000000000000000000,0),(0x8000000000000,0x4000003fc000000000000000000000000000000000000000000000000000000000000,0),(0x8000000000000,0x70000003f800000000000000000000000000000000000000000000000000000000000000000000,0),(0x8000000000000,0x300000003c0000003800000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x70000000000000,FF,1),(0x80000000000000,0x0,1),(0x80000000000000,0x100000000000000,0),(0x80000000000000,0x200000000000000,0),(0x80000000000000,0xc00000000000000000,0),(0x80000000000000,0x3f000000000000000000,0),(0x80000000000000,0x40000000000000000000,0),(0x80000000000000,0x80000000000000000000,0),(0x80000000000000,0xf00000000000000000000,0),(0x80000000000000,0x1000000000000000000000,0),(0x80000000000000,0x2000000000000000000000,0),(0x80000000000000,0x10003c000000000000000000000,0),(0x80000000000000,0x600000000000000000000000000,0),(0x80000000000000,0x3800000000000000000000000000,0),(0x80000000000000,0xc000000000000000000000000000,0),(0x80000000000000,0x1ff0000000000000000000000000000,0),(0x80000000000000,0xfc0002000000000000000000000000000000,0),(0x80000000000000,0x7f000000000000000000000000000000000000,0),(0x80000000000000,0x70000380000000000000000000000000000000000000,0),(0x80000000000000,0x780000000000000000000000000000000000000000000,0),(0x80000000000000,0x1800000000000000000000000000000000000000000000,0),(0x80000000000000,0x1e000000000000000000000000000000000000000000000,0),(0x80000000000000,0x3fc000020000000000000000000000000000000000000000000000,0),(0x80000000000000,0xf000003c00000000000000000000000000000000000000000000000000000,0),(0x80000000000000,0x1c000003f0000000000000000000000000000000000000000000000000000000000000,0),(0x80000000000000,0x1f0000003e000000000000000000000000000000000000000000000000000000000000000000000,0),(0x80000000000000,0x300000003c0000002000000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x100000000000000,FF,1),(0x200000000000000,0x0,1),(0x200000000000000,0x400000000000000000,0),(0x200000000000000,0x800000000000000000,0),(0x200000000000000,0xf000000000000000000,0),(0x200000000000000,0x3f0000000000000000000,0),(0x200000000000000,0x400000000000000000000,0),(0x200000000000000,0x800000000000000000000,0),(0x200000000000000,0x3000000000000000000000,0),(0x200000000000000,0x10003c000000000000000000000,0),(0x200000000000000,0x200000000000000000000000000,0),(0x200000000000000,0x400000000000000000000000000,0),(0x200000000000000,0x800000000000000000000000000,0),(0x200000000000000,0x7000000000000000000000000000,0),(0x200000000000000,0x8000000000000000000000000000,0),(0x200000000000000,0x7f0000000000000000000000000000,0),(0x200000000000000,0x3c0003800000000000000000000000000000,0),(0x200000000000000,0x400000000000000000000000000000000000,0),(0x200000000000000,0x800000000000000000000000000000000000,0),(0x200000000000000,0x1f000000000000000000000000000000000000,0),(0x200000000000000,0x20000000000000000000000000000000000000,0),(0x200000000000000,0x700003c0000000000000000000000000000000000000,0),(0x200000000000000,0x780000000000000000000000000000000000000000000,0),(0x200000000000000,0x1800000000000000000000000000000000000000000000,0),(0x200000000000000,0x1e000000000000000000000000000000000000000000000,0),(0x200000000000000,0x3fc000020000000000000000000000000000000000000000000000,0),(0x200000000000000,0x7000003c00000000000000000000000000000000000000000000000000000,0),(0x200000000000000,0xc000003f8000000000000000000000000000000000000000000000000000000000000,0),(0x200000000000000,0xf0000003f000000000000000000000000000000000000000000000000000000000000000000000,0),(0x200000000000000,0x300000003c0000003000000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x400000000000000000,FF,1),(0x800000000000000000,0x0,1),(0x800000000000000000,0x3ff000000000000000000,0),(0x800000000000000000,0x10003fc00000000000000000000,0),(0x800000000000000000,0x600000000000000000000000000,0),(0x800000000000000000,0x7800000000000000000000000000,0),(0x800000000000000000,0x3f8000000000000000000000000000,0),(0x800000000000000000,0x3c0003c00000000000000000000000000000,0),(0x800000000000000000,0x1fc00000000000000000000000000000000000,0),(0x800000000000000000,0x300003e0000000000000000000000000000000000000,0),(0x800000000000000000,0x3fc0000000000000000000000000000000000000000000,0),(0x800000000000000000,0xfc00003c000000000000000000000000000000000000000000000,0),(0x800000000000000000,0xf000003f00000000000000000000000000000000000000000000000000000,0),(0x800000000000000000,0x3c000003f0000000000000000000000000000000000000000000000000000000000000,0),(0x800000000000000000,0x3f0000003c000000000000000000000000000000000000000000000000000000000000000000000,0),(0x800000000000000000,0x300000003c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x7000000000000000000,FF,1),(0x8000000000000000000,FF,1),(0x70000000000000000000,FF,1),(0x80000000000000000000,0x0,1),(0x80000000000000000000,0x3ff00000000000000000000,0),(0x80000000000000000000,0x1f00000000000000000000000000,0),(0x80000000000000000000,0x1fe000000000000000000000000000,0),(0x80000000000000000000,0x1c0003e00000000000000000000000000000,0),(0x80000000000000000000,0x1fe00000000000000000000000000000000000,0),(0x80000000000000000000,0x300003e0000000000000000000000000000000000000,0),(0x80000000000000000000,0x1fc0000000000000000000000000000000000000000000,0),(0x80000000000000000000,0x1c00003e000000000000000000000000000000000000000000000,0),(0x80000000000000000000,0x3fe0000000000000000000000000000000000000000000000000000,0),(0x80000000000000000000,0x3ff000000000000000000000000000000000000000000000000000000000000,0),(0x80000000000000000000,0x30000003fc00000000000000000000000000000000000000000000000000000000000000000000,0),(0x80000000000000000000,0x300000003c0000003c00000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x700000000000000000000,FF,1),(0x800000000000000000000,0x0,1),(0x800000000000000000000,0x10003f000000000000000000000,0),(0x800000000000000000000,0x600000000000000000000000000,0),(0x800000000000000000000,0x7800000000000000000000000000,0),(0x800000000000000000000,0x1f8000000000000000000000000000,0),(0x800000000000000000000,0x1c0003e00000000000000000000000000000,0),(0x800000000000000000000,0xfe00000000000000000000000000000000000,0),(0x800000000000000000000,0xf0000000000000000000000000000000000000,0),(0x800000000000000000000,0x3f0000300000000000000000000000000000000000000,0),(0x800000000000000000000,0x1fc00000000000000000000000000000000000000000000,0),(0x800000000000000000000,0x7fc000020000000000000000000000000000000000000000000000,0),(0x800000000000000000000,0x1f000003800000000000000000000000000000000000000000000000000000,0),(0x800000000000000000000,0x7c000003e0000000000000000000000000000000000000000000000000000000000000,0),(0x800000000000000000000,0x40000003f00000038000000000000000000000000000000000000000000000000000000000000000000000,0),(0x800000000000000000000,0x30000000380000000000000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x1000000000000000000000,FF,1),(0x2000000000000000000000,0x0,1),(0x2000000000000000000000,0x30003c000000000000000000000,0),(0x2000000000000000000000,0x7c00000000000000000000000000,0),(0x2000000000000000000000,0x3f8000000000000000000000000000,0),(0x2000000000000000000000,0x7c0003c00000000000000000000000000000,0),(0x2000000000000000000000,0x3f800000000000000000000000000000000000,0),(0x2000000000000000000000,0x700003c0000000000000000000000000000000000000,0),(0x2000000000000000000000,0x1f80000000000000000000000000000000000000000000,0),(0x2000000000000000000000,0x3c00003e000000000000000000000000000000000000000000000,0),(0x2000000000000000000000,0x1000003fc0000000000000000000000000000000000000000000000000000,0),(0x2000000000000000000000,0x4000003fe000000000000000000000000000000000000000000000000000000000000,0),(0x2000000000000000000000,0x70000003f800000000000000000000000000000000000000000000000000000000000000000000,0),(0x2000000000000000000000,0x300000003c0000003800000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x1c000000000000000000000,FF,1),(0x20000000000000000000000,0x0,1),(0x20000000000000000000000,0xf00000000000000000000000000,0),(0x20000000000000000000000,0x7f000000000000000000000000000,0),(0x20000000000000000000000,0xc0003f80000000000000000000000000000,0),(0x20000000000000000000000,0x1ff00000000000000000000000000000000000,0),(0x20000000000000000000000,0xe0000000000000000000000000000000000000,0),(0x20000000000000000000000,0x7f0000300000000000000000000000000000000000000,0),(0x20000000000000000000000,0x400003f800000000000000000000000000000000000000000000,0),(0x20000000000000000000000,0xff8000000000000000000000000000000000000000000000000000,0),(0x20000000000000000000000,0xff000003000000000000000000000000000000000000000000000000000000,0),(0x20000000000000000000000,0x3fc00000300000000000000000000000000000000000000000000000000000000000000,0),(0x20000000000000000000000,0x3c0000003f00000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x20000000000000000000000,0x30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x100000000000000000000000000,FF,1),(0x200000000000000000000000000,0x0,1),(0x200000000000000000000000000,0x7c00000000000000000000000000,0),(0x200000000000000000000000000,0x3f8000000000000000000000000000,0),(0x200000000000000000000000000,0x7c0003c00000000000000000000000000000,0),(0x200000000000000000000000000,0xff800000000000000000000000000000000000,0),(0x200000000000000000000000000,0x7f0000300000000000000000000000000000000000000,0),(0x200000000000000000000000000,0x400003f800000000000000000000000000000000000000000000,0),(0x200000000000000000000000000,0x1ff8000000000000000000000000000000000000000000000000000,0),(0x200000000000000000000000000,0x1ff000002000000000000000000000000000000000000000000000000000000,0),(0x200000000000000000000000000,0x10000003fc00000200000000000000000000000000000000000000000000000000000000000000,0),(0x200000000000000000000000000,0x100000003c0000003e00000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x200000000000000000000000000,0x20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x400000000000000000000000000,FF,1),(0x800000000000000000000000000,0x0,1),(0x800000000000000000000000000,0x1f000000000000000000000000000,0),(0x800000000000000000000000000,0x3fe0000000000000000000000000000,0),(0x800000000000000000000000000,0x3fc0000000000000000000000000000000000,0),(0x800000000000000000000000000,0x1fc000000000000000000000000000000000000,0),(0x800000000000000000000000000,0x1ff0000200000000000000000000000000000000000000,0),(0x800000000000000000000000000,0x7c00003e000000000000000000000000000000000000000000000,0),(0x800000000000000000000000000,0x7000003f80000000000000000000000000000000000000000000000000000,0),(0x800000000000000000000000000,0x1c000003f8000000000000000000000000000000000000000000000000000000000000,0),(0x800000000000000000000000000,0x1f0000003e000000000000000000000000000000000000000000000000000000000000000000000,0),(0x800000000000000000000000000,0x300000003c0000002000000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x7000000000000000000000000000,FF,1),(0x8000000000000000000000000000,0x0,1),(0x8000000000000000000000000000,0xff0000000000000000000000000000,0),(0x8000000000000000000000000000,0xfc0003000000000000000000000000000000,0),(0x8000000000000000000000000000,0x7f000000000000000000000000000000000000,0),(0x8000000000000000000000000000,0x3f0000380000000000000000000000000000000000000,0),(0x8000000000000000000000000000,0x3fc00000000000000000000000000000000000000000000,0),(0x8000000000000000000000000000,0x7fc000000000000000000000000000000000000000000000000000,0),(0x8000000000000000000000000000,0x3f000003800000000000000000000000000000000000000000000000000000,0),(0x8000000000000000000000000000,0xfc000003c0000000000000000000000000000000000000000000000000000000000000,0),(0x8000000000000000000000000000,0xc0000003f00000030000000000000000000000000000000000000000000000000000000000000000000000,0),(0x8000000000000000000000000000,0x30000000300000000000000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x3f0000000000000000000000000000,FF,1),(0xc0003c00000000000000000000000000000,FF,1),(0x700000000000000000000000000000000000,FF,1),(0x1800000000000000000000000000000000000,FF,1),(0x1e000000000000000000000000000000000000,FF,1),(0x20000000000000000000000000000000000000,0x0,1),(0x20000000000000000000000000000000000000,0x700003c0000000000000000000000000000000000000,0),(0x20000000000000000000000000000000000000,0x1f80000000000000000000000000000000000000000000,0),(0x20000000000000000000000000000000000000,0x1c00003e000000000000000000000000000000000000000000000,0),(0x20000000000000000000000000000000000000,0x1fe0000000000000000000000000000000000000000000000000000,0),(0x20000000000000000000000000000000000000,0xff000002000000000000000000000000000000000000000000000000000000,0),(0x20000000000000000000000000000000000000,0x3fc00000300000000000000000000000000000000000000000000000000000000000000,0),(0x20000000000000000000000000000000000000,0x3c0000003f00000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x20000000000000000000000000000000000000,0x30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,0),(0x40000000000000000000000000000000000000,FF,1),(0x80000000000000000000000000000000000000,FF,1),(0x1f0000300000000000000000000000000000000000000,FF,1),(0x1e00000000000000000000000000000000000000000000,FF,1),(0x3e000000000000000000000000000000000000000000000,FF,1),(0x3fc000000000000000000000000000000000000000000000000000,FF,1),(0xf000003c00000000000000000000000000000000000000000000000000000,FF,1),(0x1c000003f0000000000000000000000000000000000000000000000000000000000000,FF,1),(0x1f0000003e000000000000000000000000000000000000000000000000000000000000000000000,FF,1),(0x300000003c0000002000000000000000000000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p40 (aC p41 (aC p39 (aC p52 (aC p70 (aC p93 (aC p107 (aC p113 (aC p143 (aC p152 (aC p153 (aC p161 (aC p168 (aC p69 (aC p169 (aC p170 (aC p51 (aC p171 (aC p184 (aC p106 (aC p185 (aC p112 (aC p92 (aC p160 (aC p111 (aC p38 (aC p151 (aC p50 (aC p192 (aC p197 (aC p198 (aC p204 (aC p207 (aC p208 (aC p209 (aC p210 (aC p211 (aC p212 (aC p196 (aC p66 (aC p206 (aC p68 (aC p131 (aC p65 (aC p166 (aC p139 (aC p167 (aC p7 (aC p203 (aC p87 (aC p125 (aC p213 (aC p10 (aC p165 (aC p56 (aC p12 (aC p28 (aC p30 (aC p81 (aC p46 (aC p67 (aC p119 (aC p157 (aC p214 (aC p215 (aC p34 (aC p9 (aC p216 (aC p74 (aC p29 (aC p6 (aC p217 (aC p148 aN))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c218_0 (aC c218_1 (aC c218_2 (aC c218_3 (aC c218_4 (aC c218_5 (aC c218_6 (aC c218_7 (aC c218_8 (aC c218_9 (aC c218_10 (aC c218_11 (aC c218_12 (aC c218_13 (aC c218_14 (aC c218_15 (aC c218_16 (aC c218_17 (aC c218_18 (aC c218_19 (aC c218_20 (aC c218_21 (aC c218_22 (aC c218_23 (aC c218_24 (aC c218_25 (aC c218_26 (aC c218_27 (aC c218_28 (aC c218_29 (aC c218_30 (aC c218_31 (aC c218_32 (aC c218_33 (aC c218_34 (aC c218_35 (aC c218_36 (aC c218_37 (aC c218_38 (aC c218_39 (aC c218_40 (aC c218_41 (aC c218_42 (aC c218_43 (aC c218_44 (aC c218_45 (aC c218_46 (aC c218_47 (aC c218_48 (aC c218_49 (aC c218_50 (aC c218_51 (aC c218_52 (aC c218_53 (aC c218_54 (aC c218_55 (aC c218_56 (aC c218_57 (aC c218_58 (aC c218_59 (aC c218_60 (aC c218_61 (aC c218_62 (aC c218_63 (aC c218_64 (aC c218_65 (aC c218_66 (aC c218_67 (aC c218_68 (aC c218_69 (aC c218_70 (aC c218_71 (aC c218_72 (aC c218_73 (aC c218_74 (aC c218_75 (aC c218_76 (aC c218_77 (aC c218_78 (aC c218_79 (aC c218_80 (aC c218_81 (aC c218_82 (aC c218_83 (aC c218_84 (aC c218_85 (aC c218_86 (aC c218_87 (aC c218_88 (aC c218_89 (aC c218_90 (aC c218_91 (aC c218_92 (aC c218_93 (aC c218_94 (aC c218_95 (aC c218_96 (aC c218_97 (aC c218_98 (aC c218_99 (aC c218_100 (aC c218_101 (aC c218_102 (aC c218_103 (aC c218_104 (aC c218_105 (aC c218_106 (aC c218_107 (aC c218_108 (aC c218_109 (aC c218_110 (aC c218_111 (aC c218_112 (aC c218_113 (aC c218_114 (aC c218_115 (aC c218_116 (aC c218_117 (aC c218_118 (aC c218_119 (aC c218_120 (aC c218_121 (aC c218_122 (aC c218_123 (aC c218_124 (aC c218_125 (aC c218_126 (aC c218_127 (aC c218_128 (aC c218_129 (aC c218_130 (aC c218_131 (aC c218_132 (aC c218_133 (aC c218_134 (aC c218_135 (aC c218_136 (aC c218_137 (aC c218_138 (aC c218_139 (aC c218_140 (aC c218_141 (aC c218_142 (aC c218_143 (aC c218_144 (aC c218_145 (aC c218_146 (aC c218_147 (aC c218_148 (aC c218_149 (aC c218_150 (aC c218_151 (aC c218_152 (aC c218_153 (aC c218_154 (aC c218_155 (aC c218_156 (aC c218_157 (aC c218_158 (aC c218_159 (aC c218_160 (aC c218_161 (aC c218_162 (aC c218_163 (aC c218_164 (aC c218_165 (aC c218_166 (aC c218_167 (aC c218_168 (aC c218_169 (aC c218_170 (aC c218_171 (aC c218_172 (aC c218_173 (aC c218_174 (aC c218_175 (aC c218_176 (aC c218_177 (aC c218_178 (aC c218_179 (aC c218_180 (aC c218_181 (aC c218_182 (aC c218_183 (aC c218_184 (aC c218_185 (aC c218_186 (aC c218_187 (aC c218_188 (aC c218_189 (aC c218_190 (aC c218_191 (aC c218_192 (aC c218_193 (aC c218_194 (aC c218_195 (aC c218_196 (aC c218_197 (aC c218_198 (aC c218_199 (aC c218_200 (aC c218_201 (aC c218_202 (aC c218_203 (aC c218_204 (aC c218_205 (aC c218_206 (aC c218_207 (aC c218_208 (aC c218_209 (aC c218_210 (aC c218_211 (aC c218_212 (aC c218_213 (aC c218_214 (aC c218_215 (aC c218_216 (aC c218_217 (aC c218_218 (aC c218_219 (aC c218_220 (aC c218_221 (aC c218_222 (aC c218_223 (aC c218_224 (aC c218_225 (aC c218_226 (aC c218_227 (aC c218_228 (aC c218_229 (aC c218_230 (aC c218_231 (aC c218_232 (aC c218_233 (aC c218_234 (aC c218_235 (aC c218_236 (aC c218_237 (aC c218_238 (aC c218_239 (aC c218_240 (aC c218_241 aN))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+lemma c218_21 : f218 0x300000003c0000003f00000038000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p218 : Imp 0xf7df7df7d 15 := pChk q218 (aC p40 (aC p41 (aC p39 (aC p52 (aC p70 (aC p93 (aC p107 (aC p113 (aC p143 (aC p152 (aC p153 (aC p161 (aC p168 (aC p69 (aC p169 (aC p170 (aC p51 (aC p171 (aC p184 (aC p106 (aC p185 (aC p112 (aC p92 (aC p160 (aC p111 (aC p38 (aC p151 (aC p50 (aC p192 (aC p197 (aC p198 (aC p204 (aC p207 (aC p208 (aC p209 (aC p210 (aC p211 (aC p212 (aC p196 (aC p66 (aC p206 (aC p68 (aC p131 (aC p65 (aC p166 (aC p139 (aC p167 (aC p7 (aC p203 (aC p87 (aC p125 (aC p213 (aC p10 (aC p165 (aC p56 (aC p12 (aC p28 (aC p30 (aC p81 (aC p46 (aC p67 (aC p119 (aC p157 (aC p214 (aC p215 (aC p34 (aC p9 (aC p216 (aC p74 (aC p29 (aC p6 (aC p217 (aC p148 (aC p36 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c218_0 (cC c218_1 (cC c218_2 (cC c218_3 (cC c218_4 (cC c218_5 (cC c218_6 (cC c218_7 (cC c218_8 (cC c218_9 (cC c218_10 (cC c218_11 (cC c218_12 (cC c218_13 (cC c218_14 (cC c218_15 (cC c218_16 (cC c218_17 (cC c218_18 (cC c218_19 (cC c218_20 (cC c218_21 cN)))))))))))))))))))))) (by decide +kernel)
 lemma p219 : Imp 0xfffffffff 16 := pOne [(0xf7df7df7d,15)] (by decide) (aC p218 aN) (by decide +kernel)
 lemma p_full : Imp 0xfffffffff 16 := p219
 
@@ -5778,22 +5406,22 @@ theorem no_smaller : ¬ (∃ C : PEqualNP.CircuitLowerBounds.Circuit,
 
 open PEqualNP.CircuitLowerBounds in
 def witness : Circuit :=
-  ⟨[⟨GateOp.or, [8, 2]⟩,
-    ⟨GateOp.or, [9, 6]⟩,
+  ⟨[⟨GateOp.or, [8, 4]⟩,
     ⟨GateOp.or, [10, 3]⟩,
+    ⟨GateOp.or, [13, 7]⟩,
+    ⟨GateOp.or, [14, 11]⟩,
+    ⟨GateOp.or, [15, 5]⟩,
+    ⟨GateOp.or, [9, 6]⟩,
     ⟨GateOp.or, [1, 11]⟩,
-    ⟨GateOp.or, [9, 8]⟩,
-    ⟨GateOp.or, [11, 5]⟩,
-    ⟨GateOp.and, [0, 13]⟩,
-    ⟨GateOp.and, [2, 16]⟩,
-    ⟨GateOp.or, [12, 4]⟩,
-    ⟨GateOp.or, [17, 7]⟩,
-    ⟨GateOp.or, [21, 14]⟩,
-    ⟨GateOp.and, [15, 14]⟩,
-    ⟨GateOp.or, [19, 23]⟩,
-    ⟨GateOp.and, [22, 20]⟩,
-    ⟨GateOp.or, [24, 25]⟩,
-    ⟨GateOp.or, [18, 26]⟩], 27⟩
+    ⟨GateOp.or, [16, 9]⟩,
+    ⟨GateOp.and, [16, 12]⟩,
+    ⟨GateOp.or, [2, 20]⟩,
+    ⟨GateOp.and, [0, 17]⟩,
+    ⟨GateOp.or, [19, 12]⟩,
+    ⟨GateOp.and, [21, 23]⟩,
+    ⟨GateOp.and, [13, 18]⟩,
+    ⟨GateOp.or, [25, 22]⟩,
+    ⟨GateOp.or, [24, 26]⟩], 27⟩
 
 theorem upper : ∃ C : PEqualNP.CircuitLowerBounds.Circuit,
     PEqualNP.MetaComplexity.Monotone2 C ∧
