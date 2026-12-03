@@ -4354,7 +4354,7 @@ private noncomputable def entryFromEnds (left : Fin 6 → α) (right : Fin 4 →
 noncomputable def matchingFromEnds (left : Fin 6 → α) (right : Fin 4 → α) : Matching :=
   (List.finRange 6).filterMap (entryFromEnds left right)
 
-private theorem mate_sound {left : Fin 6 → α} {right : Fin 6 → α} {r c}
+private theorem mate_sound {left : Fin 6 → α} {right : Fin 4 → α} {r c}
     (h : mateInEnds left right r = some c) : left r = right c := by
   unfold mateInEnds at h
   split_ifs at h with has
@@ -4362,7 +4362,7 @@ private theorem mate_sound {left : Fin 6 → α} {right : Fin 6 → α} {r c}
     rw [←eq]
     exact Classical.choose_spec has
 
-private theorem mate_complete {left : Fin 6 → α} {right : Fin 6 → α} {r c}
+private theorem mate_complete {left : Fin 6 → α} {right : Fin 4 → α} {r c}
     (inj : Function.Injective right) (eq : left r = right c) :
     mateInEnds left right r = some c := by
   have has : ∃ c', left r = right c' := ⟨c,eq⟩
@@ -4370,7 +4370,7 @@ private theorem mate_complete {left : Fin 6 → α} {right : Fin 6 → α} {r c}
   rw [dif_pos has]
   exact congrArg some (inj ((Classical.choose_spec has).symm.trans eq))
 
-private theorem entry_sound {left : Fin 6 → α} {right : Fin 6 → α} {r p}
+private theorem entry_sound {left : Fin 6 → α} {right : Fin 4 → α} {r p}
     (h : entryFromEnds left right r = some p) :
     ∃ c : Fin 4, p = (r.val,c.val) ∧ left r = right c := by
   cases eq : mateInEnds left right r with
@@ -4379,7 +4379,7 @@ private theorem entry_sound {left : Fin 6 → α} {right : Fin 6 → α} {r p}
     have pe : (r.val,c.val) = p := by simpa [entryFromEnds, eq] using h
     exact ⟨c,pe.symm,mate_sound eq⟩
 
-theorem matching_mem_iff {left : Fin 6 → α} {right : Fin 6 → α} (inj : Function.Injective right)
+theorem matching_mem_iff {left : Fin 6 → α} {right : Fin 4 → α} (inj : Function.Injective right)
     (r : Fin 6) (c : Fin 4) : (r.val,c.val) ∈ matchingFromEnds left right ↔ left r = right c := by
   constructor
   · intro h
@@ -4393,7 +4393,7 @@ theorem matching_mem_iff {left : Fin 6 → α} {right : Fin 6 → α} (inj : Fun
     refine ⟨r, by simp, ?_⟩
     simp [entryFromEnds, mate_complete inj h]
 
-theorem matching_ready {left : Fin 6 → α} {right : Fin 6 → α}
+theorem matching_ready {left : Fin 6 → α} {right : Fin 4 → α}
     (rowInj : Function.Injective left)
     (zero : ∀ r c, left r = right c → bitEdge r.val c.val = false)
     (cross : ∀ r r' c c', left r = right c → left r' = right c' →
@@ -5600,32 +5600,27 @@ private theorem read_append (w : List Bool) (b : Bool) (i : Nat) :
     · have h3 : [b].length ≤ i - w.length := by simp; omega
       simp [h1, h2, List.getElem?_eq_none h3]
 
-private theorem foldr_and_mono : ∀ {xs ys : List Bool},
-    xs.length = ys.length →
-    (∀ i, xs.getD i false = true → ys.getD i false = true) →
-    xs.foldr (· && ·) true = true → ys.foldr (· && ·) true = true
-  | [], [], _, _, h => h
-  | a :: xs, b :: ys, hlen, hle, h => by
-    simp only [List.foldr_cons, Bool.and_eq_true] at h ⊢
-    refine ⟨hle 0 h.1, foldr_and_mono (by simpa using hlen) (fun i hi => hle (i + 1) hi) h.2⟩
-
-private theorem foldr_or_mono : ∀ {xs ys : List Bool},
-    xs.length = ys.length →
-    (∀ i, xs.getD i false = true → ys.getD i false = true) →
-    xs.foldr (· || ·) false = true → ys.foldr (· || ·) false = true
-  | [], [], _, _, h => h
-  | a :: xs, b :: ys, hlen, hle, h => by
-    simp only [List.foldr_cons, Bool.or_eq_true] at h ⊢
-    exact h.elim (fun ha => Or.inl (hle 0 ha))
-      (fun hxs => Or.inr (foldr_or_mono (by simpa using hlen) (fun i hi => hle (i + 1) hi) hxs))
-
 private theorem gateOp_mono {op : GateOp} (hop : op = .and ∨ op = .or)
-    {xs ys : List Bool} (hlen : xs.length = ys.length)
+    {xs ys : List Bool} (hlen : xs.length = ys.length) (h2 : xs.length ≤ 2)
     (hle : ∀ i, xs.getD i false = true → ys.getD i false = true) :
     op.eval xs = true → op.eval ys = true := by
-  rcases hop with rfl | rfl
-  · exact foldr_and_mono hlen hle
-  · exact foldr_or_mono hlen hle
+  rcases xs with _ | ⟨a, _ | ⟨b, _ | ⟨c, xs⟩⟩⟩
+  · rcases ys with _ | _
+    · intro h; exact h
+    · simp at hlen
+  · rcases ys with _ | ⟨a', _ | _⟩
+    · simp at hlen
+    · have h0 : a = true → a' = true := hle 0
+      rcases hop with rfl | rfl <;> cases a <;> cases a' <;> simp [GateOp.eval] at h0 ⊢
+    · simp at hlen
+  · rcases ys with _ | ⟨a', _ | ⟨b', _ | _⟩⟩
+    · simp at hlen
+    · simp at hlen
+    · have h0 : a = true → a' = true := hle 0
+      have h1 : b = true → b' = true := hle 1
+      rcases hop with rfl | rfl <;> cases a <;> cases a' <;> cases b <;> cases b' <;> simp [GateOp.eval] at h0 h1 ⊢
+    · simp at hlen
+  · simp at h2
 
 private theorem map_getD_le {l : List Nat} {x y : List Bool}
     (hle : ∀ i, x.getD i false = true → y.getD i false = true) (i : Nat) :
@@ -5638,7 +5633,7 @@ private theorem map_getD_le {l : List Nat} {x y : List Bool}
   · rw [List.getD_eq_default _ _ (by simpa using Nat.le_of_not_lt hi)]
     intro h; contradiction
 
-private theorem run_mono (gs : List Gate) (hops : ∀ g ∈ gs, g.op = .and ∨ g.op = .or)
+private theorem run_mono (gs : List Gate) (hmono : ∀ g ∈ gs, (g.op = .and ∨ g.op = .or) ∧ g.inputs.length ≤ 2)
     (x y : List Bool) (hlen : x.length = y.length)
     (hle : ∀ i, x.getD i false = true → y.getD i false = true) :
     ∀ i, (run gs x).getD i false = true → (run gs y).getD i false = true := by
@@ -5647,10 +5642,11 @@ private theorem run_mono (gs : List Gate) (hops : ∀ g ∈ gs, g.op = .and ∨ 
   | cons g gs ih =>
     let a := g.op.eval (g.inputs.map fun j => x.getD j false)
     let b := g.op.eval (g.inputs.map fun j => y.getD j false)
+    have hg := hmono g List.mem_cons_self
     have hab : a = true → b = true :=
-      gateOp_mono (hops g List.mem_cons_self) (by simp) (map_getD_le hle)
+      gateOp_mono hg.1 (by simp) (by simp; exact hg.2) (map_getD_le hle)
     change ∀ i, (run gs (x ++ [a])).getD i false = true → (run gs (y ++ [b])).getD i false = true
-    apply ih (fun g' hg => hops g' (List.mem_cons_of_mem _ hg)) _ _ (by simp [hlen])
+    apply ih (fun g' hg' => hmono g' (List.mem_cons_of_mem _ hg')) _ _ (by simp [hlen])
     intro i hi
     rw [read_append] at hi ⊢
     rw [← hlen]
@@ -5668,11 +5664,11 @@ private theorem eval_mono {C : Circuit} (mono : Monotone2 C)
     {x y : List Bool} (hlen : x.length = y.length)
     (hle : ∀ i, x.getD i false = true → y.getD i false = true) :
     C.eval x = true → C.eval y = true := by
-  have hops : ∀ g ∈ C.gates, g.op = .and ∨ g.op = .or := by
+  have hmono : ∀ g ∈ C.gates, (g.op = .and ∨ g.op = .or) ∧ g.inputs.length ≤ 2 := by
     intro g hg
-    have h := (mono g hg).1
-    simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using h
-  exact run_mono C.gates hops x y hlen hle C.output
+    have h := mono g hg
+    exact ⟨by simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using h.1, h.2⟩
+  exact run_mono C.gates hmono x y hlen hle C.output
 
 private theorem run_ignores_local (gs : List Gate) (w : Nat)
     (no : ∀ g ∈ gs, w ∉ g.inputs) (x y : List Bool)
