@@ -1,0 +1,7 @@
+import PEqualNP.Defs
+
+-- Kernel decision method as in b8282726ff658c64acb10eb52296200ea3737504,
+-- lean/PEqualNP/Outside/L_lib_8139.lean; here the two closed counts form a conjunction.
+theorem PEqualNP.Outside.L_lib_8339 :
+  let ways := fun (flip : Bool) (_ : Unit) => ((List.range 729).filter (fun k => (((k / 3) % 3) != (0 + 2) % 3) && (((k / 27) % 3) != (0 + 0) % 3) && (((k / 81) % 3) != (0 + 0) % 3) && (((k / 3) % 3) != (((k / 1) % 3) + 2) % 3) && (((k / 9) % 3) != (((k / 1) % 3) + 2) % 3) && (((k / 81) % 3) != (((k / 1) % 3) + (if flip then 2 else 1)) % 3) && (((k / 243) % 3) != (((k / 1) % 3) + 2) % 3) && (((k / 9) % 3) != (((k / 3) % 3) + 2) % 3) && (((k / 27) % 3) != (((k / 3) % 3) + 0) % 3) && (((k / 243) % 3) != (((k / 27) % 3) + 2) % 3) && (((k / 243) % 3) != (((k / 81) % 3) + 0) % 3))).length; ways false () = 11 ∧ ways true () = 6 := by
+  decide +kernel
