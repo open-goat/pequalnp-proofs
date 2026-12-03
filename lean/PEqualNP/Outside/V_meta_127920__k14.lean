@@ -912,7 +912,7 @@ theorem isStrictAsc_cons_of_lt_all {a : Nat} {l : List Nat}
     simp [isStrictAsc, hblt, hl]
 def maskWords : List Nat → Nat → List Nat
   | [], _ => []
-  | w :: ws, m => if m == 0 then [] else if (m &&& 1) == 1 then w :: maskWords ws (m >>> 1) else maskWords ws (m >>> 1)
+  | w :: ws, m => match Nat.beq m 0 with | true => [] | false => match Nat.beq (Nat.land m 1) 1 with | true => w :: maskWords ws (Nat.shiftRight m 1) | false => maskWords ws (Nat.shiftRight m 1)
 theorem maskWords_sub {ws : List Nat} {m : Nat} : ∀ x ∈ maskWords ws m, x ∈ ws := by
   induction ws generalizing m with
   | nil => intro x hx; cases hx
@@ -1010,6 +1010,124 @@ private theorem accepted {d z} {l : List Nat} (nc : Nonconstant d z) (new : z �
   have h : z ∉ l := by simpa using new
   simp [allowed,h,nc.1,nc.2]
 def keepFlags := [false,true]
+def insertWordF (w : Nat) : List Nat → List Nat
+  | [] => [w]
+  | h :: t => match Nat.ble w h with | true => w :: h :: t | false => h :: insertWordF w t
+theorem insertWordF_eq (w : Nat) (l : List Nat) : insertWordF w l = insertWord w l := by
+  induction l with
+  | nil => rfl
+  | cons h t ih =>
+    simp only [insertWordF, insertWord]
+    cases hb : Nat.ble w h with
+    | true =>
+      have hle : w ≤ h := Nat.le_of_ble_eq_true hb
+      simp [hle]
+    | false =>
+      have hnle : ¬(w ≤ h) := fun hle => by have := Nat.ble_eq_true_of_le hle; simp [hb] at this
+      simp [hnle, ih]
+def childFilter (a b : Nat) (ka kb : Bool) : List Nat → List Nat
+  | [] => []
+  | v :: vs =>
+    match (ka || !Nat.beq v a) && (kb || !Nat.beq v b) with
+    | true => v :: childFilter a b ka kb vs
+    | false => childFilter a b ka kb vs
+theorem childFilter_eq (a b : Nat) (ka kb : Bool) (l : List Nat) :
+    childFilter a b ka kb l = l.filter (fun v => ((v != a) || ka) && ((v != b) || kb)) := by
+  induction l with
+  | nil => rfl
+  | cons v vs ih =>
+    have h1 : (ka || !Nat.beq v a) = ((v != a) || ka) := by
+      have : (v != a) = !Nat.beq v a := rfl
+      rw [this, Bool.or_comm]
+    have h2 : (kb || !Nat.beq v b) = ((v != b) || kb) := by
+      have : (v != b) = !Nat.beq v b := rfl
+      rw [this, Bool.or_comm]
+    simp only [childFilter, List.filter_cons, h1, h2]
+    cases ((v != a) || ka) && ((v != b) || kb) <;> simp [ih]
+def childF (l : List Nat) (w a b : Nat) (ka kb : Bool) : List Nat :=
+  insertWordF w (childFilter a b ka kb l)
+theorem childF_eq (l : List Nat) (w a b : Nat) (ka kb : Bool) :
+    childF l w a b ka kb = child l w a b ka kb := by
+  simp [childF, child, insertWordF_eq, childFilter_eq]
+def containsNat (z : Nat) : List Nat → Bool
+  | [] => false
+  | v :: vs => match Nat.beq z v with | true => true | false => containsNat z vs
+theorem containsNat_eq (z : Nat) (l : List Nat) : containsNat z l = l.contains z := by
+  induction l with
+  | nil => rfl
+  | cons v vs ih =>
+    have hbeq : (z == v) = Nat.beq z v := rfl
+    simp only [containsNat, List.contains_cons, hbeq]
+    cases Nat.beq z v <;> simp [ih]
+def allowedF (d : Nat) (l : List Nat) (z : Nat) : Bool :=
+  match Nat.beq z 0 with
+  | true => false
+  | false => match Nat.beq z d with
+    | true => false
+    | false => !containsNat z l
+theorem allowedF_eq (d : Nat) (l : List Nat) (z : Nat) : allowedF d l z = allowed d l z := by
+  have h0 : (z != 0) = !Nat.beq z 0 := rfl
+  have hd : (z != d) = !Nat.beq z d := rfl
+  simp only [allowedF, allowed, h0, hd, containsNat_eq]
+  cases Nat.beq z 0 <;> cases Nat.beq z d <;> rfl
+private theorem mem_insertWord {z x : Nat} {l : List Nat} (h : x ∈ insertWord z l) : x = z ∨ x ∈ l := by
+  induction l with
+  | nil => simp [insertWord] at h; exact Or.inl h
+  | cons a t ih =>
+    simp only [insertWord] at h
+    split at h
+    · cases List.mem_cons.mp h with
+      | inl e => exact Or.inl e
+      | inr m => exact Or.inr m
+    · cases List.mem_cons.mp h with
+      | inl e => exact Or.inr (e ▸ List.mem_cons_self ..)
+      | inr m =>
+        cases ih m with
+        | inl e => exact Or.inl e
+        | inr mt => exact Or.inr (List.mem_cons_of_mem _ mt)
+theorem insertWord_strictAsc {z : Nat} {l : List Nat} (hl : isStrictAsc l = true) (hni : z ∉ l) :
+    isStrictAsc (insertWord z l) = true := by
+  induction l with
+  | nil => rfl
+  | cons a t ih =>
+    simp only [insertWord]
+    split
+    · rename_i hle
+      have hne : z ≠ a := fun e => hni (e ▸ List.mem_cons_self ..)
+      have hlt : z < a := Nat.lt_of_le_of_ne hle hne
+      apply isStrictAsc_cons_of_lt_all _ hl
+      intro x hx
+      cases List.mem_cons.mp hx with
+      | inl e => subst e; exact hlt
+      | inr m => exact Nat.lt_trans hlt (isStrictAsc_lt_all hl x m)
+    · rename_i hnle
+      have hlt : a < z := Nat.lt_of_not_le hnle
+      have ht_ni : z ∉ t := fun m => hni (List.mem_cons_of_mem _ m)
+      apply isStrictAsc_cons_of_lt_all _ (ih (isStrictAsc_tail hl) ht_ni)
+      intro x hx
+      cases mem_insertWord hx with
+      | inl e => subst e; exact hlt
+      | inr m => exact isStrictAsc_lt_all hl x m
+theorem filter_strictAsc (p : Nat → Bool) {l : List Nat} (hl : isStrictAsc l = true) :
+    isStrictAsc (l.filter p) = true := by
+  induction l with
+  | nil => rfl
+  | cons a t ih =>
+    simp only [List.filter_cons]
+    split
+    · apply isStrictAsc_cons_of_lt_all _ (ih (isStrictAsc_tail hl))
+      intro x hx
+      exact isStrictAsc_lt_all hl x (List.mem_filter.mp hx).1
+    · exact ih (isStrictAsc_tail hl)
+theorem child_strictAsc {ws : List Nat} {z a b : Nat} {ka kb : Bool}
+    (hl : isStrictAsc ws = true) (hz : z ∉ ws) : isStrictAsc (child ws z a b ka kb) = true :=
+  insertWord_strictAsc (filter_strictAsc _ hl) (fun hm => hz (List.mem_filter.mp hm).1)
+theorem allowed_not_mem {d z : Nat} {l : List Nat} (h : allowed d l z = true) : z ∉ l := by
+  simp only [allowed, Bool.and_eq_true, Bool.not_eq_true'] at h
+  intro hm
+  have hc : l.contains z = true := List.contains_iff_mem.mpr hm
+  rw [hc] at h
+  cases h.2
 private theorem keepMem (b : Bool) : b ∈ keepFlags := by cases b <;> decide
 def unaryChildren (d : Nat) (l : List Nat) : List (List Nat) :=
   l.flatMap fun a =>
@@ -1187,6 +1305,24 @@ theorem inversion_bound {d out k r : Nat} {s : Finset Nat} {xs : List Nat} (rank
       omega
 end MorningSuffix
 namespace MorningSuffix
+def bitAt (w r : Nat) : Bool := Nat.beq (Nat.land (Nat.shiftRight w r) 1) 1
+theorem bitAt_eq (w r : Nat) : bitAt w r = w.testBit r := by
+  simp [bitAt, Nat.testBit]; rfl
+def successiveDropsF (out r : Nat) : List Nat → Nat
+  | [] => 0
+  | q :: rest => Nat.add (match bitAt out r && !bitAt out q with | true => 1 | false => 0) (successiveDropsF out q rest)
+theorem successiveDropsF_eq (out r : Nat) (xs : List Nat) : successiveDropsF out r xs = successiveDrops out r xs := by
+  induction xs generalizing r with
+  | nil => rfl
+  | cons q rest ih =>
+    simp only [successiveDropsF, successiveDrops, bitAt_eq, ih]
+    cases out.testBit r && !out.testBit q <;> rfl
+def rowLeBF : List Nat → Nat → Nat → Bool
+  | [], _, _ => true
+  | w :: ws, r, q => (!bitAt w r || bitAt w q) && rowLeBF ws r q
+def chainBF (d : Nat) (ws : List Nat) (r : Nat) : List Nat → Bool
+  | [] => bitAt d r
+  | q :: xs => bitAt d r && rowLeBF ws r q && chainBF d ws q xs
 def rowLeB : List Nat → Nat → Nat → Bool
   | [], _, _ => true
   | w :: ws, r, q => (!w.testBit r || w.testBit q) && rowLeB ws r q
@@ -1211,6 +1347,14 @@ theorem rowLeB_sound {ws : List Nat} {r q : Nat} (ok : rowLeB ws r q = true) :
     RowLe ws.toFinset r q := by
   intro w hw hr
   exact rowLeB_mem ok w (List.mem_toFinset.mp hw) hr
+theorem rowLeBF_eq (ws : List Nat) (r q : Nat) : rowLeBF ws r q = rowLeB ws r q := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih => simp only [rowLeBF, rowLeB, bitAt_eq, ih]
+theorem chainBF_eq (d : Nat) (ws : List Nat) (r : Nat) (xs : List Nat) : chainBF d ws r xs = chainB d ws r xs := by
+  induction xs generalizing r with
+  | nil => simp only [chainBF, chainB, bitAt_eq]
+  | cons q xs ih => simp only [chainBF, chainB, bitAt_eq, rowLeBF_eq, ih]
 theorem chainB_sound {d : Nat} {ws : List Nat} {r : Nat} {xs : List Nat} (ok : chainB d ws r xs = true) :
     orderedChain d ws.toFinset r xs := by
   induction xs generalizing r with
@@ -1286,7 +1430,7 @@ theorem tileMul (s : Nat) (f : Nat→Nat) (n w : Nat) :
     simp only [tile,Nat.add_mul,Nat.mul_assoc]
     rw [ih]
 def grid (s : Nat) := tile s (fun _ => 1) 64
-def clip (w : Nat) := w &&& full
+def clip (w : Nat) := Nat.land w full
 def rowGrid : Nat :=
   let a := 1 ||| (1 <<< 66)
   let b := a ||| (a <<< 132)
@@ -1303,9 +1447,9 @@ def diagonalGrid : Nat :=
   e ||| (e <<< 2080)
 theorem rowGrid_eq : rowGrid = grid 66 := by decide +kernel
 theorem diagonalGrid_eq : diagonalGrid = grid 65 := by decide +kernel
-def rows (w : Nat) := rowGrid * clip w
-def diagonal (w : Nat) := (diagonalGrid * clip w) &&& rowGrid
-def cols (w : Nat) := diagonal w * full
+def rows (w : Nat) := Nat.mul rowGrid (Nat.land w full)
+def diagonal (w : Nat) := Nat.land (Nat.mul diagonalGrid (Nat.land w full)) rowGrid
+def cols (w : Nat) := Nat.mul (diagonal w) full
 private theorem clipBound (w : Nat) : clip w < 2^64 := Nat.and_lt_two_pow w (by decide)
 private theorem clipBit (w r : Nat) (hr : r<64) : (clip w).testBit r = w.testBit r := by
   have f : full.testBit r = true := by rw [show full=2^64-1 by decide,Nat.testBit_two_pow_sub_one];simp [hr]
@@ -2047,6 +2191,292 @@ theorem binateCliqueM_sound {s : State} {mask : Nat} (pass : binateCliqueM s.wor
   rintro ⟨b,u,fit,_,run⟩
   obtain ⟨m,c,small,apart,pos,total⟩ := run.binRun.markedColor
   exact binateCliqueM_false fit small apart pos total pass
+def variesF (scope w : Nat) : Bool :=
+  let yes := Nat.land scope w
+  match Nat.beq yes 0 with
+  | true => false
+  | false => match Nat.beq yes scope with | true => false | false => true
+private theorem variesF_eq (scope w : Nat) : variesF scope w = varies scope w := by
+  have h0 : (Nat.land scope w != 0) = !Nat.beq (Nat.land scope w) 0 := rfl
+  have hs : (Nat.land scope w != scope) = !Nat.beq (Nat.land scope w) scope := rfl
+  simp only [variesF, varies]
+  change (match Nat.beq (Nat.land scope w) 0 with | true => false | false => match Nat.beq (Nat.land scope w) scope with | true => false | false => true) = ((Nat.land scope w != 0) && (Nat.land scope w != scope))
+  rw [h0, hs]
+  cases Nat.beq (Nat.land scope w) 0 <;> cases Nat.beq (Nat.land scope w) scope <;> rfl
+def sensorEdgeF (a b : Nat × Nat) : Bool :=
+  let shared := Nat.land a.2 b.2
+  variesF shared a.1 || variesF shared b.1
+private theorem sensorEdgeF_eq (a b : Nat × Nat) : sensorEdgeF a b = sensorEdge a b := by
+  simp only [sensorEdgeF, sensorEdge, variesF_eq]; rfl
+def polarityPartF (m : Nat) (pos : Bool) : Nat :=
+  match pos with | true => Nat.land m target | false => Nat.xor m (Nat.land m target)
+private theorem polarityPartF_eq (m : Nat) (pos : Bool) : polarityPartF m pos = polarityPart m pos := by
+  cases pos <;> rfl
+def bothSignsF (w m : Nat) : Bool :=
+  variesF (polarityPartF m true) w || variesF (polarityPartF m false) w
+private theorem bothSignsF_eq (w m : Nat) : bothSignsF w m = bothSigns w m := by
+  simp only [bothSignsF, bothSigns, variesF_eq, polarityPartF_eq]
+def allEdgeF (a : Nat × Nat) : List (Nat × Nat) → Bool
+  | [] => true
+  | b :: bs => sensorEdgeF a b && allEdgeF a bs
+private theorem allEdgeF_eq (a : Nat × Nat) (bs : List (Nat × Nat)) : allEdgeF a bs = allEdge a bs := by
+  induction bs with
+  | nil => rfl
+  | cons b bs ih => simp only [allEdgeF, allEdge, sensorEdgeF_eq, ih]
+def allPairsF : List (Nat × Nat) → Bool
+  | [] => true
+  | a :: rest => allEdgeF a rest && allPairsF rest
+private theorem allPairsF_eq (xs : List (Nat × Nat)) : allPairsF xs = allPairs xs := by
+  induction xs with
+  | nil => rfl
+  | cons a rest ih => simp only [allPairsF, allPairs, allEdgeF_eq, ih]
+def allBinatePairsF : List (Nat × Nat) → Bool
+  | [] => true
+  | a :: rest => bothSignsF a.1 a.2 && allEdgeF a rest && allBinatePairsF rest
+private theorem allBinatePairsF_eq (xs : List (Nat × Nat)) : allBinatePairsF xs = allBinatePairs xs := by
+  induction xs with
+  | nil => rfl
+  | cons a rest ih => simp only [allBinatePairsF, allBinatePairs, bothSignsF_eq, allEdgeF_eq, ih]
+def collapse66 (x : Nat) : Nat :=
+  let a := Nat.lor x (Nat.shiftRight x 66)
+  let b := Nat.lor a (Nat.shiftRight a 132)
+  let c := Nat.lor b (Nat.shiftRight b 264)
+  let d := Nat.lor c (Nat.shiftRight c 528)
+  let e := Nat.lor d (Nat.shiftRight d 1056)
+  Nat.lor e (Nat.shiftRight e 2112)
+private theorem collapse66_eq (x : Nat) : collapse66 x = collapse 66 6 x := rfl
+private theorem lor_comm (a b : Nat) : a ||| b = b ||| a :=
+  Nat.eq_of_testBit_eq fun i => by simp [Nat.testBit_or, Bool.or_comm]
+private theorem lor_assoc (a b c : Nat) : (a ||| b) ||| c = a ||| (b ||| c) :=
+  Nat.eq_of_testBit_eq fun i => by simp [Nat.testBit_or, Bool.or_assoc]
+private theorem lor_left_comm (a b c : Nat) : a ||| (b ||| c) = b ||| (a ||| c) := by
+  rw [← lor_assoc, lor_comm a b, lor_assoc]
+def orAll : List (Nat × Nat) → Nat
+  | [] => 0
+  | p :: ps => p.2 ||| orAll ps
+private theorem except_eq_orAll {i : Nat} {ds : List (Nat × Nat)} (h : ∀ p ∈ ds, p.1 ≠ i) :
+    except i ds = orAll ds := by
+  induction ds with
+  | nil => rfl
+  | cons p ps ih =>
+    have hne : (p.1 == i) = false := beq_false_of_ne (h p (List.mem_cons_self ..))
+    simp only [except, orAll, hne, Bool.false_eq_true, ite_false]
+    rw [ih (fun q hq => h q (List.mem_cons_of_mem _ hq))]
+def DifValid (ds : List (Nat × Nat)) : Prop := ∀ p ∈ ds, p.2 = rows p.1 ^^^ cols p.1
+theorem difTable_valid (ws : List Nat) : DifValid (difTable ws) := by
+  induction ws with
+  | nil => intro p hp; cases hp
+  | cons w ws ih =>
+    intro p hp
+    cases List.mem_cons.mp hp with
+    | inl e => subst e; rfl
+    | inr m => exact ih p m
+def skipLt (w : Nat) : List (Nat × Nat) → List (Nat × Nat)
+  | [] => []
+  | p :: ps => match Nat.blt p.1 w with | true => skipLt w ps | false => p :: ps
+private theorem skipLt_valid (w : Nat) {ps : List (Nat × Nat)} (h : DifValid ps) : DifValid (skipLt w ps) := by
+  induction ps with
+  | nil => exact h
+  | cons p ps ih =>
+    simp only [skipLt]
+    split
+    · exact ih (fun q hq => h q (List.mem_cons_of_mem _ hq))
+    · exact h
+def mergeSplitMask : List (Nat × Nat) → List Nat → Nat → Nat × List (Nat × Nat)
+  | _, [], _ => (0, [])
+  | pds, w :: ws, m =>
+    match skipLt w pds with
+    | (pw, pd) :: ps =>
+      match Nat.beq pw w with
+      | true =>
+        let r := mergeSplitMask ps ws (Nat.shiftRight m 1)
+        match Nat.beq (Nat.land m 1) 1 with | true => (r.1, (w, pd) :: r.2) | false => (Nat.lor r.1 pd, r.2)
+      | false =>
+        let d := Nat.xor (rows w) (cols w)
+        let r := mergeSplitMask ((pw, pd) :: ps) ws (Nat.shiftRight m 1)
+        match Nat.beq (Nat.land m 1) 1 with | true => (r.1, (w, d) :: r.2) | false => (Nat.lor r.1 d, r.2)
+    | [] =>
+      let d := Nat.xor (rows w) (cols w)
+      let r := mergeSplitMask [] ws (Nat.shiftRight m 1)
+      match Nat.beq (Nat.land m 1) 1 with | true => (r.1, (w, d) :: r.2) | false => (Nat.lor r.1 d, r.2)
+private theorem mergeSplitMask_step {pds : List (Nat × Nat)} (hp : DifValid pds) (w : Nat) (ws : List Nat) (m : Nat) :
+    ∃ pds', DifValid pds' ∧
+      mergeSplitMask pds (w :: ws) m =
+        let r := mergeSplitMask pds' ws (Nat.shiftRight m 1)
+        let d := rows w ^^^ cols w
+        match Nat.beq (Nat.land m 1) 1 with | true => (r.1, (w, d) :: r.2) | false => (Nat.lor r.1 d, r.2) := by
+  have hsv := skipLt_valid w hp
+  cases hsk : skipLt w pds with
+  | nil => exact ⟨[], (fun _ h => nomatch h), by simp [mergeSplitMask, hsk]⟩
+  | cons p ps =>
+    rcases p with ⟨pw, pd⟩
+    cases heq : Nat.beq pw w with
+    | true =>
+      have hpw : pw = w := Nat.eq_of_beq_eq_true heq
+      have hpd : pd = rows w ^^^ cols w := by
+        rw [← hpw]; exact hsv (pw, pd) (hsk ▸ List.mem_cons_self ..)
+      exact ⟨ps, (fun q hq => hsv q (hsk ▸ List.mem_cons_of_mem _ hq)), by simp [mergeSplitMask, hsk, heq, hpd]⟩
+    | false =>
+      exact ⟨(pw, pd) :: ps, (hsk ▸ hsv), by simp [mergeSplitMask, hsk, heq]⟩
+private theorem maskWords_zero (ws : List Nat) : maskWords ws 0 = [] := by
+  cases ws <;> rfl
+private theorem mergeSplitMask_spec {ws : List Nat} (hnd : ws.Nodup) :
+    ∀ {pds : List (Nat × Nat)} (_hp : DifValid pds) (m : Nat),
+      let r := mergeSplitMask pds ws m
+      r.2.map Prod.fst = maskWords ws m ∧
+      r.1 ||| orAll r.2 = orAll (difTable ws) ∧
+      ∀ i ∈ maskWords ws m, r.1 ||| except i r.2 = except i (difTable ws) := by
+  induction ws with
+  | nil =>
+    intro pds _ m
+    exact ⟨rfl, by simp [mergeSplitMask, orAll, difTable], fun _ hi => nomatch hi⟩
+  | cons w ws ih =>
+    intro pds hp m
+    obtain ⟨hw_ni, hnd_ws⟩ := List.nodup_cons.mp hnd
+    obtain ⟨pds', hp', hstep⟩ := mergeSplitMask_step hp w ws m
+    obtain ⟨ih_map, ih_or, ih_ex⟩ := ih hnd_ws hp' (Nat.shiftRight m 1)
+    let r' := mergeSplitMask pds' ws (Nat.shiftRight m 1)
+    let d := rows w ^^^ cols w
+    rw [hstep]
+    change
+      let r := match Nat.beq (Nat.land m 1) 1 with | true => (r'.1, (w, d) :: r'.2) | false => (Nat.lor r'.1 d, r'.2)
+      r.2.map Prod.fst = maskWords (w :: ws) m ∧
+      r.1 ||| orAll r.2 = orAll (difTable (w :: ws)) ∧
+      ∀ i ∈ maskWords (w :: ws) m, r.1 ||| except i r.2 = except i (difTable (w :: ws))
+    cases hbit : Nat.beq (Nat.land m 1) 1 with
+    | true =>
+      have hm0 : Nat.beq m 0 = false := by
+        cases hm : Nat.beq m 0 with
+        | false => rfl
+        | true => have h0 : m = 0 := Nat.eq_of_beq_eq_true hm; subst h0; simp at hbit
+      simp only [maskWords, hm0, hbit, List.map_cons, orAll, difTable]
+      refine ⟨congrArg (w :: ·) ih_map, ?_, ?_⟩
+      · rw [lor_left_comm, ih_or]
+      · intro i hi
+        cases List.mem_cons.mp hi with
+        | inl ei =>
+          subst i
+          simp only [except, beq_self_eq_true, ite_true]
+          have hni_r : ∀ p ∈ r'.2, p.1 ≠ w := fun p hp' hpw =>
+            hw_ni (maskWords_sub w (ih_map ▸ List.mem_map.mpr ⟨p, hp', hpw⟩))
+          have hni_d : ∀ p ∈ difTable ws, p.1 ≠ w := fun p hp' hpw => by
+            rw [difTable_eq] at hp'
+            obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hp'
+            exact hw_ni (hpw ▸ hu)
+          rw [except_eq_orAll hni_r, except_eq_orAll hni_d, ih_or]
+        | inr mi =>
+          have hne : w ≠ i := fun h => hw_ni (h ▸ maskWords_sub i mi)
+          have hbf : (w == i) = false := beq_false_of_ne hne
+          simp only [except, hbf, Bool.false_eq_true, ite_false]
+          rw [lor_left_comm, ih_ex i mi]
+    | false =>
+      simp only [difTable, orAll]
+      have hmw : maskWords (w :: ws) m = maskWords ws (Nat.shiftRight m 1) := by
+        simp only [maskWords]
+        cases hm0 : Nat.beq m 0 with
+        | true =>
+          have h0 : m = 0 := Nat.eq_of_beq_eq_true hm0
+          subst h0
+          exact (maskWords_zero ws).symm
+        | false => simp only [hbit]
+      rw [hmw]
+      refine ⟨ih_map, ?_, ?_⟩
+      · change (r'.1 ||| d) ||| orAll r'.2 = d ||| orAll (difTable ws)
+        rw [lor_comm r'.1 d, lor_assoc, ih_or]
+      · intro i mi
+        have hne : w ≠ i := fun h => hw_ni (h ▸ maskWords_sub i mi)
+        have hbf : (w == i) = false := beq_false_of_ne hne
+        simp only [except, hbf, Bool.false_eq_true, ite_false]
+        change (r'.1 ||| d) ||| except i r'.2 = d ||| except i (difTable ws)
+        rw [lor_comm r'.1 d, lor_assoc, ih_ex i mi]
+def sensFrom (pt out : Nat) : List (Nat × Nat) → Nat × List (Nat × Nat)
+  | [] => (0, [])
+  | (w, d) :: rest =>
+    let (suf, acc) := sensFrom pt (Nat.lor out d) rest
+    let ex := Nat.lor out suf
+    (Nat.lor d suf, (w, Nat.land (collapse66 (Nat.xor pt (Nat.land pt ex))) full) :: acc)
+private theorem sensFrom_spec {ins ds : List (Nat × Nat)} (hnd : (ins.map Prod.fst).Nodup) :
+    ∀ {out : Nat} (_h : ∀ p ∈ ins, out ||| except p.1 ins = except p.1 ds),
+      (sensFrom pairTargets out ins).1 = orAll ins ∧
+      (sensFrom pairTargets out ins).2 = sensList ds (ins.map Prod.fst) := by
+  induction ins with
+  | nil => intro out _; exact ⟨rfl, rfl⟩
+  | cons p rest ih =>
+    rcases p with ⟨w, d⟩
+    intro out h
+    obtain ⟨hw_ni, hnd_r⟩ := List.nodup_cons.mp hnd
+    have hrest : ∀ q ∈ rest, (out ||| d) ||| except q.1 rest = except q.1 ds := by
+      intro q hq
+      have hne : w ≠ q.1 := fun heq => hw_ni (heq ▸ List.mem_map.mpr ⟨q, hq, rfl⟩)
+      have hbf : (w == q.1) = false := beq_false_of_ne hne
+      have h1 := h q (List.mem_cons_of_mem _ hq)
+      simp only [except, hbf, Bool.false_eq_true, ite_false] at h1
+      rw [lor_assoc, h1]
+    obtain ⟨ih1, ih2⟩ := ih hnd_r hrest
+    have hni_r : ∀ q ∈ rest, q.1 ≠ w := fun q hq heq => hw_ni (List.mem_map.mpr ⟨q, hq, heq⟩)
+    have hex_w : out ||| orAll rest = except w ds := by
+      have h0 := h (w, d) (List.mem_cons_self ..)
+      simp only [except, beq_self_eq_true, ite_true] at h0
+      rw [← except_eq_orAll hni_r, h0]
+    simp only [sensFrom, orAll, sensList, List.map_cons]
+    change (d ||| (sensFrom pairTargets (out ||| d) rest).1 = d ||| orAll rest) ∧
+      ((w, collapse66 (pairTargets ^^^ (pairTargets &&& (out ||| (sensFrom pairTargets (out ||| d) rest).1))) &&& full) :: (sensFrom pairTargets (out ||| d) rest).2 = (w, sensitive ds w) :: sensList ds (rest.map Prod.fst))
+    rw [ih1, ih2, hex_w, collapse66_eq]
+    exact ⟨rfl, rfl⟩
+def matrixCliqueF (pt : Nat) (pds : List (Nat × Nat)) (ws : List Nat) (mask budget : Nat) : Bool :=
+  let (out, ins) := mergeSplitMask pds ws mask
+  Nat.blt (Nat.add budget 2) (Nat.add ws.length ins.length) && allPairsF (sensFrom pt out ins).2
+def binateCliqueF (pt : Nat) (pds : List (Nat × Nat)) (ws : List Nat) (mask budget : Nat) : Bool :=
+  let (out, ins) := mergeSplitMask pds ws mask
+  match ins with
+  | [] => false
+  | _ :: _ => Nat.blt (Nat.add budget 1) (Nat.add ws.length ins.length) && allBinatePairsF (sensFrom pt out ins).2
+private theorem matrixCliqueF_eq {pds : List (Nat × Nat)} (hp : DifValid pds) {ws : List Nat} (hnd : isStrictAsc ws = true) (mask budget : Nat) :
+    matrixCliqueF pairTargets pds ws mask budget = matrixCliqueM ws mask budget := by
+  have nd := isStrictAsc_nodup hnd
+  obtain ⟨hmap, _, hex⟩ := mergeSplitMask_spec nd hp mask
+  have hnd_ins : ((mergeSplitMask pds ws mask).2.map Prod.fst).Nodup := by
+    rw [hmap]; exact isStrictAsc_nodup (maskWords_strictAsc hnd)
+  have hall : ∀ p ∈ (mergeSplitMask pds ws mask).2,
+      (mergeSplitMask pds ws mask).1 ||| except p.1 (mergeSplitMask pds ws mask).2 = except p.1 (difTable ws) := by
+    intro p hp'
+    exact hex p.1 (hmap ▸ List.mem_map.mpr ⟨p, hp', rfl⟩)
+  obtain ⟨_, hsens⟩ := sensFrom_spec hnd_ins hall
+  have hlen : (mergeSplitMask pds ws mask).2.length = (maskWords ws mask).length := by
+    rw [← hmap, List.length_map]
+  simp only [matrixCliqueF, matrixCliqueM, hnd, Bool.true_and, allPairsF_eq, hlen, hsens, hmap]
+  rfl
+private theorem binateCliqueF_eq {pds : List (Nat × Nat)} (hp : DifValid pds) {ws : List Nat} (hnd : isStrictAsc ws = true) (mask budget : Nat) :
+    binateCliqueF pairTargets pds ws mask budget = binateCliqueM ws mask budget := by
+  have nd := isStrictAsc_nodup hnd
+  obtain ⟨hmap, _, hex⟩ := mergeSplitMask_spec nd hp mask
+  have hnd_ins : ((mergeSplitMask pds ws mask).2.map Prod.fst).Nodup := by
+    rw [hmap]; exact isStrictAsc_nodup (maskWords_strictAsc hnd)
+  have hall : ∀ p ∈ (mergeSplitMask pds ws mask).2,
+      (mergeSplitMask pds ws mask).1 ||| except p.1 (mergeSplitMask pds ws mask).2 = except p.1 (difTable ws) := by
+    intro p hp'
+    exact hex p.1 (hmap ▸ List.mem_map.mpr ⟨p, hp', rfl⟩)
+  obtain ⟨_, hsens⟩ := sensFrom_spec hnd_ins hall
+  have hlen : (mergeSplitMask pds ws mask).2.length = (maskWords ws mask).length := by
+    rw [← hmap, List.length_map]
+  simp only [binateCliqueF, binateCliqueM, hnd, Bool.and_true, allBinatePairsF_eq]
+  cases hins : (mergeSplitMask pds ws mask).2 with
+  | nil =>
+    have hmw : maskWords ws mask = [] := by rw [← hmap, hins]; rfl
+    simp [hmw]
+  | cons a rest =>
+    have hmw : maskWords ws mask = a.1 :: rest.map Prod.fst := by rw [← hmap, hins]; rfl
+    have hlen' : (a :: rest).length = (a.1 :: rest.map Prod.fst).length := by simp
+    rw [hins] at hsens
+    simp only [hmw, List.isEmpty_cons, Bool.not_false, Bool.true_and]
+    rw [hsens, hlen']
+    rfl
+theorem matrixCliqueF_sound {pds : List (Nat × Nat)} {s : State} {mask : Nat}
+    (hp : DifValid pds) (hnd : isStrictAsc s.words = true) (pass : matrixCliqueF pairTargets pds s.words mask s.bin = true) : ¬Possible full target s :=
+  matrixCliqueM_sound (matrixCliqueF_eq hp hnd mask s.bin ▸ pass)
+theorem binateCliqueF_sound {pds : List (Nat × Nat)} {s : State} {mask : Nat}
+    (hp : DifValid pds) (hnd : isStrictAsc s.words = true) (pass : binateCliqueF pairTargets pds s.words mask s.bin = true) : ¬Possible full target s :=
+  binateCliqueM_sound (binateCliqueF_eq hp hnd mask s.bin ▸ pass)
 end MorningSuffix.Matrix
 namespace MorningSuffix
 open SixInputPrefix PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
@@ -2272,41 +2702,333 @@ theorem complete {s : State} (pos : Possible full target s) :
   rcases completeStep pos with done|⟨t,h,p⟩
   · exact Or.inl done
   · exact Or.inr ⟨t,retain h p,p⟩
+def gateOutF (d : Nat) (conj : Bool) (a b : Nat) : Nat :=
+  match conj with | true => Nat.land (Nat.land a b) d | false => Nat.land (Nat.lor a b) d
+theorem gateOutF_eq (d : Nat) (conj : Bool) (a b : Nat) : gateOutF d conj a b = gateOut d conj a b := by
+  cases conj <;> rfl
+def inverterF (d a : Nat) : Nat := Nat.xor d (Nat.land d a)
+theorem inverterF_eq (d a : Nat) : inverterF d a = inverter d a := rfl
+def failureMaskF (mono : Bool) (pos neg : Nat) : Nat :=
+  match mono with | true => Nat.xor pos (Nat.land pos neg) | false => Nat.xor pos neg
+theorem failureMaskF_eq (mono : Bool) (pos neg : Nat) : failureMaskF mono pos neg = failureMask mono pos neg := by
+  cases mono <;> rfl
+def maskF (mode : Bool) (w : Nat) : Nat := failureMaskF mode (Matrix.rows w) (Matrix.cols w)
+theorem maskF_eq (mode : Bool) (w : Nat) : maskF mode w = mask mode w := failureMaskF_eq mode _ _
+def bankF (mode : Bool) : List Nat → List (Nat × Nat)
+  | [] => []
+  | w :: ws => (w, maskF mode w) :: bankF mode ws
+theorem bankF_eq (mode : Bool) (ws : List Nat) : bankF mode ws = bank mode ws := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih => simp [bankF, bank, maskF_eq, ih]
+def restCombine (a b : Nat) : List (Nat × Nat) → Nat × Nat
+  | [] => (0, 0)
+  | p :: ps =>
+    match Nat.beq p.1 a with
+    | true => restCombine a b ps
+    | false => match Nat.beq p.1 b with
+      | true => restCombine a b ps
+      | false =>
+        let (cnt, msk) := restCombine a b ps
+        (Nat.add cnt 1, Nat.lor p.2 msk)
+theorem restCombine_eq (a b : Nat) (ds : List (Nat × Nat)) :
+    restCombine a b ds = ((rest ds a b).length, combine (rest ds a b)) := by
+  induction ds with
+  | nil => rfl
+  | cons p ps ih =>
+    have ha : (p.1 != a) = !Nat.beq p.1 a := rfl
+    have hb : (p.1 != b) = !Nat.beq p.1 b := rfl
+    simp only [rest] at ih
+    simp only [restCombine, rest, List.filter_cons, ha, hb]
+    cases Nat.beq p.1 a with
+    | true => simpa using ih
+    | false =>
+      cases Nat.beq p.1 b with
+      | true => simpa using ih
+      | false =>
+        simp only [Bool.not_false, Bool.and_self, ite_true, List.length_cons, combine, List.foldr_cons]
+        rw [ih]
+        rfl
+def reserveF (pred : Bool) (x : Nat) := match pred with | true => x | false => 0
+theorem reserveF_eq (pred : Bool) (x : Nat) : reserveF pred x = reserve pred x := by cases pred <;> rfl
+def countF (n : Nat) (a b : Nat) (ka kb : Bool) :=
+  Nat.add (Nat.add (Nat.add n 1) (ka && (!Nat.beq a b || kb)).toNat) (kb && !Nat.beq a b).toNat
+theorem countF_eq (n a b : Nat) (ka kb : Bool) : countF n a b ka kb = count n a b ka kb := rfl
+def flagsMaskF (base zmask amask bmask : Nat) (ka kb : Bool) :=
+  Nat.lor (Nat.lor (Nat.lor base zmask) (reserveF ka amask)) (reserveF kb bmask)
+theorem flagsMaskF_eq (base zmask amask bmask : Nat) (ka kb : Bool) :
+    flagsMaskF base zmask amask bmask ka kb = flagsMask base zmask amask bmask ka kb := by
+  simp only [flagsMaskF, flagsMask, reserveF_eq]; rfl
+def bothFlagsF : List (Bool × Bool) := [(false,false),(false,true),(true,false),(true,true)]
+def oneFlagsF : List (Bool × Bool) := [(false,false),(true,true)]
+theorem bothFlagsF_eq : bothFlagsF = bothFlags := rfl
+theorem oneFlagsF_eq : oneFlagsF = oneFlags := rfl
+def flagsAuxF (st : Nat) (ws : List Nat) (bin inv tlen base zm : Nat) (a b : Nat × Nat) (z : Nat) (nd : Bool) : List (Bool × Bool) → List State
+  | [] => []
+  | k :: ks =>
+    match nd && Nat.blt (Nat.add bin 1) (countF tlen a.1 b.1 k.1 k.2) with
+    | true => flagsAuxF st ws bin inv tlen base zm a b z nd ks
+    | false =>
+      match Nat.beq (Nat.land st (flagsMaskF base zm a.2 b.2 k.1 k.2)) st with
+      | false => flagsAuxF st ws bin inv tlen base zm a b z nd ks
+      | true => ⟨childF ws z a.1 b.1 k.1 k.2, bin, inv⟩ :: flagsAuxF st ws bin inv tlen base zm a b z nd ks
+theorem flagsAuxF_eq (ws : List Nat) (bin inv : Nat) (ds : List (Nat × Nat)) (a b : Nat × Nat) (z : Nat) (pairs : List (Bool × Bool)) :
+    flagsAuxF Matrix.sparseTarget ws bin inv (rest ds a.1 b.1).length (combine (rest ds a.1 b.1)) (mask (inv == 0) z) a b z (isStrictAsc ws) pairs =
+    flags ws bin inv ds a b z pairs := by
+  induction pairs with
+  | nil => rfl
+  | cons k ks ih =>
+    simp only [flagsAuxF, flags, List.filterMap_cons, countF_eq, flagsMaskF_eq, childF_eq] at ih ⊢
+    cases h1 : (isStrictAsc ws && Nat.blt (bin + 1) (count (rest ds a.1 b.1).length a.1 b.1 k.1 k.2)) with
+    | true => simpa [h1] using ih
+    | false =>
+      have hne : ((Matrix.sparseTarget &&& flagsMask (combine (rest ds a.1 b.1)) (mask (inv == 0) z) a.2 b.2 k.1 k.2) != Matrix.sparseTarget) =
+          !Nat.beq (Nat.land Matrix.sparseTarget (flagsMask (combine (rest ds a.1 b.1)) (mask (inv == 0) z) a.2 b.2 k.1 k.2)) Matrix.sparseTarget := rfl
+      cases h2 : Nat.beq (Nat.land Matrix.sparseTarget (flagsMask (combine (rest ds a.1 b.1)) (mask (inv == 0) z) a.2 b.2 k.1 k.2)) Matrix.sparseTarget with
+      | false =>
+        simp only [h2, hne, Bool.not_false, ite_true]
+        exact ih
+      | true =>
+        simp only [h2, hne, Bool.not_true]
+        exact congrArg _ ih
+def flagsF (st : Nat) (ws : List Nat) (bin inv : Nat) (ds : List (Nat × Nat)) (a b : Nat × Nat) (z : Nat)
+    (nd : Bool) (pairs : List (Bool × Bool)) : List State :=
+  let (tlen, base) := restCombine a.1 b.1 ds
+  let zm := maskF (Nat.beq inv 0) z
+  flagsAuxF st ws bin inv tlen base zm a b z nd pairs
+theorem flagsF_eq (ws : List Nat) (bin inv : Nat) (ds : List (Nat × Nat)) (a b : Nat × Nat) (z : Nat) (pairs : List (Bool × Bool)) :
+    flagsF Matrix.sparseTarget ws bin inv ds a b z (isStrictAsc ws) pairs = flags ws bin inv ds a b z pairs := by
+  simp only [flagsF, restCombine_eq, maskF_eq]
+  exact flagsAuxF_eq ws bin inv ds a b z pairs
+private theorem flagsAuxF_strictAsc {st : Nat} {ws : List Nat} {bin inv tlen base zm : Nat} {a b : Nat × Nat} {z : Nat} {nd : Bool} {pairs : List (Bool × Bool)}
+    (hord : isStrictAsc ws = true) (hz : z ∉ ws) : ∀ t ∈ flagsAuxF st ws bin inv tlen base zm a b z nd pairs, isStrictAsc t.words = true := by
+  induction pairs with
+  | nil => intro t ht; cases ht
+  | cons k ks ih =>
+    intro t ht
+    simp only [flagsAuxF] at ht
+    split at ht
+    · exact ih t ht
+    · split at ht
+      · exact ih t ht
+      · cases List.mem_cons.mp ht with
+        | inl e => subst e; simpa [childF_eq] using child_strictAsc hord hz
+        | inr m => exact ih t m
+def unaryLoop (st : Nat) (ws : List Nat) (bin u : Nat) (nd : Bool) (ds : List (Nat × Nat)) : List (Nat × Nat) → List State
+  | [] => []
+  | a :: rest =>
+    let z := inverterF full a.1
+    let cur := match allowedF full ws z with | true => flagsF st ws bin u ds a a z nd oneFlagsF | false => []
+    cur ++ unaryLoop st ws bin u nd ds rest
+theorem unaryLoop_eq (ws : List Nat) (bin u : Nat) (ds : List (Nat × Nat)) (xs : List (Nat × Nat)) :
+    unaryLoop Matrix.sparseTarget ws bin u (isStrictAsc ws) ds xs =
+    xs.flatMap (fun a => let z := inverter full a.1; if allowed full ws z then flags ws bin u ds a a z oneFlags else []) := by
+  induction xs with
+  | nil => rfl
+  | cons a rest ih =>
+    show (match allowedF full ws (inverterF full a.1) with
+      | true => flagsF Matrix.sparseTarget ws bin u ds a a (inverterF full a.1) (isStrictAsc ws) oneFlagsF
+      | false => []) ++ unaryLoop Matrix.sparseTarget ws bin u (isStrictAsc ws) ds rest =
+      (if allowed full ws (inverter full a.1) then flags ws bin u ds a a (inverter full a.1) oneFlags else []) ++
+      rest.flatMap (fun a => let z := inverter full a.1; if allowed full ws z then flags ws bin u ds a a z oneFlags else [])
+    rw [inverterF_eq, allowedF_eq, oneFlagsF_eq, flagsF_eq, ih]
+    cases allowed full ws (inverter full a.1) <;> rfl
+private theorem unaryLoop_strictAsc {st : Nat} {ws : List Nat} {bin u : Nat} {nd : Bool} {ds xs : List (Nat × Nat)}
+    (hord : isStrictAsc ws = true) : ∀ t ∈ unaryLoop st ws bin u nd ds xs, isStrictAsc t.words = true := by
+  induction xs with
+  | nil => intro t ht; cases ht
+  | cons a rest ih =>
+    intro t ht
+    simp only [unaryLoop, List.mem_append] at ht
+    cases ht with
+    | inl h1 =>
+      cases hal : allowedF full ws (inverterF full a.1) with
+      | false => simp [hal] at h1
+      | true =>
+        simp only [hal] at h1
+        rw [allowedF_eq] at hal
+        exact flagsAuxF_strictAsc hord (allowed_not_mem hal) t h1
+    | inr h2 => exact ih t h2
+def binInner (st : Nat) (ws : List Nat) (b1 inv : Nat) (nd : Bool) (ds : List (Nat × Nat)) (a : Nat × Nat) : List (Nat × Nat) → List State
+  | [] => []
+  | b :: rest =>
+    match Nat.blt b.1 a.1 with
+    | false => binInner st ws b1 inv nd ds a rest
+    | true =>
+      let z0 := gateOutF full false a.1 b.1
+      let c0 := match allowedF full ws z0 with | true => flagsF st ws b1 inv ds a b z0 nd bothFlagsF | false => []
+      let z1 := gateOutF full true a.1 b.1
+      let c1 := match allowedF full ws z1 with | true => flagsF st ws b1 inv ds a b z1 nd bothFlagsF | false => []
+      c0 ++ c1 ++ binInner st ws b1 inv nd ds a rest
+theorem binInner_eq (ws : List Nat) (b1 inv : Nat) (ds : List (Nat × Nat)) (a : Nat × Nat) (xs : List (Nat × Nat)) :
+    binInner Matrix.sparseTarget ws b1 inv (isStrictAsc ws) ds a xs =
+    xs.flatMap (fun b => if b.1 < a.1 then keepFlags.flatMap (fun op => let z := gateOut full op a.1 b.1; if allowed full ws z then flags ws b1 inv ds a b z bothFlags else []) else []) := by
+  induction xs with
+  | nil => rfl
+  | cons b rest ih =>
+    simp only [binInner, List.flatMap_cons, ih]
+    cases hlt : Nat.blt b.1 a.1 with
+    | false =>
+      have hnlt : ¬(b.1 < a.1) := fun h => Bool.noConfusion (hlt.symm.trans (Nat.ble_eq_true_of_le h))
+      simp [hnlt]
+    | true =>
+      have hlt' : b.1 < a.1 := blt_lt hlt
+      dsimp only
+      simp only [hlt', ite_true, keepFlags, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+        gateOutF_eq, allowedF_eq, bothFlagsF_eq, flagsF_eq]
+      cases allowed full ws (gateOut full false a.1 b.1) <;> cases allowed full ws (gateOut full true a.1 b.1) <;> simp [List.append_assoc]
+private theorem binInner_strictAsc {st : Nat} {ws : List Nat} {b1 inv : Nat} {nd : Bool} {ds xs : List (Nat × Nat)} {a : Nat × Nat}
+    (hord : isStrictAsc ws = true) : ∀ t ∈ binInner st ws b1 inv nd ds a xs, isStrictAsc t.words = true := by
+  induction xs with
+  | nil => intro t ht; cases ht
+  | cons b rest ih =>
+    intro t ht
+    simp only [binInner] at ht
+    cases hlt : Nat.blt b.1 a.1 with
+    | false => simp only [hlt] at ht; exact ih t ht
+    | true =>
+      simp only [hlt, List.mem_append] at ht
+      rcases ht with (h0 | h1) | h2
+      · cases hal : allowedF full ws (gateOutF full false a.1 b.1) with
+        | false => simp [hal] at h0
+        | true =>
+          simp only [hal] at h0
+          rw [allowedF_eq] at hal
+          exact flagsAuxF_strictAsc hord (allowed_not_mem hal) t h0
+      · cases hal : allowedF full ws (gateOutF full true a.1 b.1) with
+        | false => simp [hal] at h1
+        | true =>
+          simp only [hal] at h1
+          rw [allowedF_eq] at hal
+          exact flagsAuxF_strictAsc hord (allowed_not_mem hal) t h1
+      · exact ih t h2
+def binOuter (st : Nat) (ws : List Nat) (b1 inv : Nat) (nd : Bool) (ds : List (Nat × Nat)) : List (Nat × Nat) → List State
+  | [] => []
+  | a :: rest => binInner st ws b1 inv nd ds a ds ++ binOuter st ws b1 inv nd ds rest
+theorem binOuter_eq (ws : List Nat) (b1 inv : Nat) (ds : List (Nat × Nat)) (xs : List (Nat × Nat)) :
+    binOuter Matrix.sparseTarget ws b1 inv (isStrictAsc ws) ds xs =
+    xs.flatMap (fun a => ds.flatMap (fun b => if b.1 < a.1 then keepFlags.flatMap (fun op => let z := gateOut full op a.1 b.1; if allowed full ws z then flags ws b1 inv ds a b z bothFlags else []) else [])) := by
+  induction xs with
+  | nil => rfl
+  | cons a rest ih => simp only [binOuter, List.flatMap_cons, binInner_eq, ih]
+private theorem binOuter_strictAsc {st : Nat} {ws : List Nat} {b1 inv : Nat} {nd : Bool} {ds xs : List (Nat × Nat)}
+    (hord : isStrictAsc ws = true) : ∀ t ∈ binOuter st ws b1 inv nd ds xs, isStrictAsc t.words = true := by
+  induction xs with
+  | nil => intro t ht; cases ht
+  | cons a rest ih =>
+    intro t ht
+    simp only [binOuter, List.mem_append] at ht
+    cases ht with
+    | inl h1 => exact binInner_strictAsc hord t h1
+    | inr h2 => exact ih t h2
+def childrenF (s : State) : List State :=
+  let st := Matrix.sparseTarget
+  let nd := isStrictAsc s.words
+  (match s.inv with
+   | 0 => []
+   | u+1 =>
+     let ds := bankF (Nat.beq u 0) s.words
+     unaryLoop st s.words s.bin u nd ds ds) ++
+  (match s.bin with
+   | 0 => []
+   | b1+1 =>
+     let ds := bankF (Nat.beq s.inv 0) s.words
+     binOuter st s.words b1 s.inv nd ds ds)
+theorem childrenF_eq (s : State) : childrenF s = children s := by
+  simp only [childrenF, children]
+  congr 1
+  · cases hs : s.inv with
+    | zero => rfl
+    | succ u =>
+      simp only [Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel, bankF_eq]
+      exact unaryLoop_eq s.words s.bin u (bank (u == 0) s.words) (bank (u == 0) s.words)
+  · cases hs : s.bin with
+    | zero => rfl
+    | succ b1 =>
+      simp only [Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel, bankF_eq]
+      exact binOuter_eq s.words b1 s.inv (bank (s.inv == 0) s.words) (bank (s.inv == 0) s.words)
+theorem completeF {s : State} (pos : Possible full target s) :
+    doneAt target s = true ∨ ∃ t ∈ childrenF s, Possible full target t := by
+  rw [childrenF_eq]
+  exact complete pos
+theorem childrenF_strictAsc {s : State} (hord : isStrictAsc s.words = true) :
+    ∀ t ∈ childrenF s, isStrictAsc t.words = true := by
+  intro t ht
+  simp only [childrenF, List.mem_append] at ht
+  cases ht with
+  | inl h1 =>
+    cases hs : s.inv with
+    | zero => simp [hs] at h1
+    | succ u => simp only [hs] at h1; exact unaryLoop_strictAsc hord t h1
+  | inr h2 =>
+    cases hs : s.bin with
+    | zero => simp [hs] at h2
+    | succ b1 => simp only [hs] at h2; exact binOuter_strictAsc hord t h2
 end MorningSuffix.Fused
 namespace SixInputCompact
 open SixInputPrefix MorningSuffix Petersen1887.LiveSensitivity
-def p : List Nat → Nat := List.foldl (fun acc w => (acc <<< 64) ||| w) 0
+def pAux (acc : Nat) : List Nat → Nat
+  | [] => acc
+  | w :: ws => pAux (Nat.lor (Nat.shiftLeft acc 64) w) ws
+def p (ws : List Nat) : Nat := pAux 0 ws
+inductive T8 where
+  | z
+  | l (v : Nat)
+  | n (a0 a1 a2 a3 a4 a5 a6 a7 : T8)
+def T8.get : T8 → Nat → Nat
+  | T8.z, _ => 0
+  | T8.l v, _ => v
+  | T8.n a0 a1 a2 a3 a4 a5 a6 a7, i =>
+    let j := Nat.shiftRight i 3
+    match Nat.beq (Nat.land i 4) 0 with
+    | true =>
+      match Nat.beq (Nat.land i 2) 0 with
+      | true => match Nat.beq (Nat.land i 1) 0 with | true => T8.get a0 j | false => T8.get a1 j
+      | false => match Nat.beq (Nat.land i 1) 0 with | true => T8.get a2 j | false => T8.get a3 j
+    | false =>
+      match Nat.beq (Nat.land i 2) 0 with
+      | true => match Nat.beq (Nat.land i 1) 0 with | true => T8.get a4 j | false => T8.get a5 j
+      | false => match Nat.beq (Nat.land i 1) 0 with | true => T8.get a6 j | false => T8.get a7 j
+abbrev Z := T8.z
+abbrev L := T8.l
+abbrev N := T8.n
 structure Codebook where
   lengths : List Nat
-  symbols : Array Nat
+  symbols : T8
 def extractRows : Nat → Nat → List Nat
   | 0, _ => []
-  | k+1, v => (v &&& 63) :: extractRows k (v >>> 6)
-def packedHint (s : State) (code : Nat) : Bool :=
-  let tag := code &&& 3
-  if tag == 1 then
-    Matrix.matrixCliqueM s.words (code >>> 2) s.bin
-  else if tag == 3 then
-    Matrix.binateCliqueM s.words (code >>> 2) s.bin
-  else
-    let rs := extractRows (2*(2^s.inv)) (code >>> 2)
-    chainB full s.words (rs.headD 0) rs.tail && Nat.ble (2^s.inv) (successiveDrops target (rs.headD 0) rs.tail)
-theorem packedHint_sound {s : State} {code : Nat} (pass : packedHint s code = true) : ¬Possible full target s := by
+  | k+1, v => Nat.land v 63 :: extractRows k (Nat.shiftRight v 6)
+def packedHint (pt : Nat) (pds : List (Nat × Nat)) (s : State) (code : Nat) : Bool :=
+  let tag := Nat.land code 3
+  match Nat.beq tag 1 with
+  | true => Matrix.matrixCliqueF pt pds s.words (Nat.shiftRight code 2) s.bin
+  | false =>
+    match Nat.beq tag 3 with
+    | true => Matrix.binateCliqueF pt pds s.words (Nat.shiftRight code 2) s.bin
+    | false =>
+      let p2 := Nat.shiftLeft 1 s.inv
+      let rs := extractRows (Nat.add p2 p2) (Nat.shiftRight code 2)
+      chainBF full s.words (rs.headD 0) rs.tail && Nat.ble p2 (successiveDropsF target (rs.headD 0) rs.tail)
+theorem packedHint_sound {pds : List (Nat × Nat)} {s : State} {code : Nat} (hv : Matrix.DifValid pds) (hnd : isStrictAsc s.words = true) (pass : packedHint Matrix.pairTargets pds s code = true) : ¬Possible full target s := by
   unfold packedHint at pass
   dsimp only at pass
   split at pass
-  · exact Matrix.matrixCliqueM_sound pass
+  · exact Matrix.matrixCliqueF_sound hv hnd pass
   · split at pass
-    · exact Matrix.binateCliqueM_sound pass
+    · exact Matrix.binateCliqueF_sound hv hnd pass
     · rintro ⟨b,u,_,ufit,run⟩
       obtain ⟨chain,high⟩ := Bool.and_eq_true_iff.mp pass
+      rw [chainBF_eq] at chain
+      rw [successiveDropsF_eq] at high
+      have hp2 : Nat.shiftLeft 1 s.inv = 2^s.inv := by simp [Nat.shiftLeft_eq]
+      rw [hp2] at high
       have lo := ble_le high
       have hi := checked_chain_bound run chain
       have le : 2^u ≤ 2^s.inv := Nat.pow_le_pow_right (by decide) ufit
       omega
 def eqListNat : List Nat → List Nat → Bool
   | [], [] => true
-  | a :: as, b :: bs => a == b && eqListNat as bs
+  | a :: as, b :: bs => Nat.beq a b && eqListNat as bs
   | _, _ => false
 theorem eqListNat_eq {xs ys : List Nat} (h : eqListNat xs ys = true) : xs = ys := by
   induction xs generalizing ys with
@@ -2315,64 +3037,87 @@ theorem eqListNat_eq {xs ys : List Nat} (h : eqListNat xs ys = true) : xs = ys :
     cases ys with
     | nil => simp [eqListNat] at h
     | cons b bs =>
-      simp only [eqListNat, Bool.and_eq_true, beq_iff_eq] at h
-      rw [h.1, ih h.2]
+      simp only [eqListNat, Bool.and_eq_true] at h
+      rw [Nat.eq_of_beq_eq_true h.1, ih h.2]
 def eqOptState (o : Option State) (t : State) : Bool :=
   match o with
   | none => false
-  | some s => s.bin == t.bin && s.inv == t.inv && eqListNat s.words t.words
+  | some s => Nat.beq s.bin t.bin && Nat.beq s.inv t.inv && eqListNat s.words t.words
 theorem eqOptState_eq {o : Option State} {t : State} (h : eqOptState o t = true) : o = some t := by
   cases o with
   | none => simp [eqOptState] at h
   | some s =>
-    simp only [eqOptState, Bool.and_eq_true, beq_iff_eq] at h
+    simp only [eqOptState, Bool.and_eq_true] at h
+    have hb := Nat.eq_of_beq_eq_true h.1.1
+    have hu := Nat.eq_of_beq_eq_true h.1.2
     have hw := eqListNat_eq h.2
     cases s; cases t; simp_all
-def edgesAux (syms : Array Nat) (next : Nat → Option State) (split ebits emask : Nat) : List State → Nat → Option Nat
+def edgesAux (pt : Nat) (pds : List (Nat × Nat)) (syms : T8) (next : Nat → Option State) (split ebits emask : Nat) : List State → Nat → Option Nat
   | [], s => some s
   | t :: ts, s =>
-    if (s &&& 1) == 0 then
-      if packedHint t (syms.getD ((s >>> 1) &&& 3) 0) then edgesAux syms next split ebits emask ts (s >>> 3) else none
-    else if (s &&& 2) == 0 then
-      if packedHint t (syms.getD (4 + ((s >>> 2) &&& 15)) 0) then edgesAux syms next split ebits emask ts (s >>> 6) else none
-    else if (s &&& 4) == 0 then
-      if packedHint t (syms.getD (20 + ((s >>> 3) &&& 63)) 0) then edgesAux syms next split ebits emask ts (s >>> 9) else none
-    else
-      let r := s >>> 3
-      let code := r &&& emask
-      let tail := r >>> ebits
-      if Nat.blt code split then
-        if eqOptState (next code) t then edgesAux syms next split ebits emask ts tail else none
-      else if packedHint t (syms.getD (84 + (code - split)) 0) then edgesAux syms next split ebits emask ts tail else none
-theorem edgesAux_sound {syms next split ebits emask ts s rest} (later : ∀ i t, next i = some t → ¬Possible full target t)
-    (ok : edgesAux syms next split ebits emask ts s = some rest) : ∀ t ∈ ts, ¬Possible full target t := by
+    match Nat.beq (Nat.land s 1) 0 with
+    | true =>
+      match packedHint pt pds t (T8.get syms (Nat.land (Nat.shiftRight s 1) 3)) with
+      | true => edgesAux pt pds syms next split ebits emask ts (Nat.shiftRight s 3)
+      | false => none
+    | false =>
+      match Nat.beq (Nat.land s 2) 0 with
+      | true =>
+        match packedHint pt pds t (T8.get syms (Nat.add 4 (Nat.land (Nat.shiftRight s 2) 15))) with
+        | true => edgesAux pt pds syms next split ebits emask ts (Nat.shiftRight s 6)
+        | false => none
+      | false =>
+        match Nat.beq (Nat.land s 4) 0 with
+        | true =>
+          match packedHint pt pds t (T8.get syms (Nat.add 20 (Nat.land (Nat.shiftRight s 3) 63))) with
+          | true => edgesAux pt pds syms next split ebits emask ts (Nat.shiftRight s 9)
+          | false => none
+        | false =>
+          let r := Nat.shiftRight s 3
+          let code := Nat.land r emask
+          let tail := Nat.shiftRight r ebits
+          match Nat.blt code split with
+          | true =>
+            match eqOptState (next code) t with
+            | true => edgesAux pt pds syms next split ebits emask ts tail
+            | false => none
+          | false =>
+            match packedHint pt pds t (T8.get syms (Nat.add 84 (Nat.sub code split))) with
+            | true => edgesAux pt pds syms next split ebits emask ts tail
+            | false => none
+theorem edgesAux_sound {pds syms next split ebits emask ts s rest}
+    (hv : Matrix.DifValid pds) (hord : ∀ t ∈ ts, isStrictAsc t.words = true)
+    (later : ∀ i t, next i = some t → ¬Possible full target t)
+    (ok : edgesAux Matrix.pairTargets pds syms next split ebits emask ts s = some rest) : ∀ t ∈ ts, ¬Possible full target t := by
   induction ts generalizing s with
   | nil => simp
   | cons t ts ih =>
+    have ht_ord : isStrictAsc t.words = true := hord t (List.mem_cons_self ..)
+    have hts_ord : ∀ z ∈ ts, isStrictAsc z.words = true := fun z hz => hord z (List.mem_cons_of_mem _ hz)
     simp only [edgesAux] at ok
     split at ok
     · split at ok
       · rename_i hcut
         intro z hz
         cases List.mem_cons.mp hz with
-        | inl h => subst h; exact packedHint_sound hcut
-        | inr tail => exact ih ok _ tail
+        | inl h => subst h; exact packedHint_sound hv ht_ord hcut
+        | inr tail => exact ih hts_ord ok _ tail
       · cases ok
     · split at ok
       · split at ok
         · rename_i hcut
           intro z hz
           cases List.mem_cons.mp hz with
-          | inl h => subst h; exact packedHint_sound hcut
-          | inr tail => exact ih ok _ tail
+          | inl h => subst h; exact packedHint_sound hv ht_ord hcut
+          | inr tail => exact ih hts_ord ok _ tail
         · cases ok
       · split at ok
         · split at ok
           · rename_i hcut
             intro z hz
             cases List.mem_cons.mp hz with
-            | inl h => subst h; exact packedHint_sound hcut
-            | inr tail => exact ih ok _ tail
+            | inl h => subst h; exact packedHint_sound hv ht_ord hcut
+            | inr tail => exact ih hts_ord ok _ tail
           · cases ok
         · split at ok
           · split at ok
@@ -2380,30 +3125,33 @@ theorem edgesAux_sound {syms next split ebits emask ts s rest} (later : ∀ i t,
               intro z hz
               cases List.mem_cons.mp hz with
               | inl h => subst h; exact later _ _ (eqOptState_eq hfound)
-              | inr tail => exact ih ok _ tail
+              | inr tail => exact ih hts_ord ok _ tail
             · cases ok
           · split at ok
             · rename_i hcut
               intro z hz
               cases List.mem_cons.mp hz with
-              | inl h => subst h; exact packedHint_sound hcut
-              | inr tail => exact ih ok _ tail
+              | inl h => subst h; exact packedHint_sound hv ht_ord hcut
+              | inr tail => exact ih hts_ord ok _ tail
             · cases ok
-theorem rowOK_sound {syms next split ebits emask s code rest} (past : ∀ i t, next i = some t → ¬Possible full target t) (hnd : doneAt target s = false) (ok : edgesAux syms next split ebits emask (Fused.children s) code = some rest) : ¬Possible full target s := by
+theorem rowOK_sound {pds syms next split ebits emask s code rest} (hv : Matrix.DifValid pds) (hnd_s : isStrictAsc s.words = true) (past : ∀ i t, next i = some t → ¬Possible full target t) (hnd : doneAt target s = false) (ok : edgesAux Matrix.pairTargets pds syms next split ebits emask (Fused.childrenF s) code = some rest) : ¬Possible full target s := by
   intro run
-  rcases Fused.complete run with terminal | ⟨t,mem,r⟩
+  rcases Fused.completeF run with terminal | ⟨t,mem,r⟩
   · rw [terminal] at hnd; cases hnd
-  · exact edgesAux_sound past ok t mem r
+  · exact edgesAux_sound hv (Fused.childrenF_strictAsc hnd_s) past ok t mem r
 end SixInputCompact
 namespace SixInputCompact
 open SixInputPrefix
-def extras (dictionary : Array Nat) : Nat → Nat → List Nat
+def extras (dictionary : T8) : Nat → Nat → List Nat
   | 0, _ => []
-  | k+1, v => if v == 0 then [] else dictionary.getD ((v &&& 511) - 1) 0 :: extras dictionary k (v >>> 9)
-def decodeState (dict : Array Nat) (total code : Nat) : State :=
-  let u := code &&& 7
-  let xs := maskWords roots ((code >>> 3) &&& 63) ++ extras dict 5 (code >>> 9)
-  ⟨xs.foldr insertWord [],total-u,u⟩
+  | k+1, v => match Nat.beq v 0 with | true => [] | false => T8.get dictionary (Nat.sub (Nat.land v 511) 1) :: extras dictionary k (Nat.shiftRight v 9)
+def insertAll : List Nat → List Nat → List Nat
+  | [], acc => acc
+  | w :: ws, acc => insertWordF w (insertAll ws acc)
+def decodeState (dict : T8) (total code : Nat) : State :=
+  let u := Nat.land code 7
+  let xs := maskWords roots (Nat.land (Nat.shiftRight code 3) 63) ++ extras dict 5 (Nat.shiftRight code 9)
+  ⟨insertAll xs [],Nat.sub total u,u⟩
 def SafeN (bank : Nat → Option State) (first len : Nat) :=
   ∀ i, first ≤ i → i < first+len → ∀ t, bank i = some t → ¬Possible full target t
 theorem A {bank start a b} (x : SafeN bank start a) (y : SafeN bank (start+a) b) : SafeN bank start (a+b) := by
@@ -2415,26 +3163,31 @@ theorem noNext (_i : Nat) (_t : State) (h : (none : Option State) = some _t) : �
 end SixInputCompact
 namespace SixInputCompact
 open SixInputPrefix MorningSuffix
-def fieldsAt (pages : Array Nat) (width i : Nat) :=
-  let word := pages.getD (i >>> 4) 0
-  (word >>> (width * (i &&& 15))) &&& ((1 <<< width) - 1)
-def pageBank (dict : Array Nat) (total n width : Nat) (pages : Array Nat) (i : Nat) : Option State :=
-  if Nat.blt i n then some (decodeState dict total (fieldsAt pages width i)) else none
-def chunkAux (syms : Array Nat) (bank next : Nat → Option State) (split ebits emask : Nat) : Nat → Nat → Nat → Bool
+def fieldsAt (pages : T8) (width i : Nat) :=
+  let word := T8.get pages (Nat.shiftRight i 4)
+  Nat.land (Nat.shiftRight word (Nat.mul width (Nat.land i 15))) (Nat.sub (Nat.shiftLeft 1 width) 1)
+def pageBank (dict : T8) (total n width : Nat) (pages : T8) (i : Nat) : Option State :=
+  match Nat.blt i n with | true => some (decodeState dict total (fieldsAt pages width i)) | false => none
+def chunkAux (pt : Nat) (syms : T8) (bank next : Nat → Option State) (split ebits emask : Nat) : Nat → Nat → Nat → Bool
   | _, 0, _ => true
   | start, len+1, code =>
     match bank start with
     | none => false
     | some s =>
-      if doneAt target s then false
-      else match edgesAux syms next split ebits emask (Fused.children s) code with
-      | none => false
-      | some rest => chunkAux syms bank next split ebits emask (start+1) len rest
+      match doneAt target s with
+      | true => false
+      | false =>
+        match isStrictAsc s.words with
+        | false => false
+        | true =>
+          match edgesAux pt (Matrix.difTable s.words) syms next split ebits emask (Fused.childrenF s) code with
+          | none => false
+          | some rest => chunkAux pt syms bank next split ebits emask (start+1) len rest
 def chunk (book : Codebook) (bank next : Nat → Option State) (split ebits : Nat) (start len code : Nat) : Bool :=
-  chunkAux book.symbols bank next split ebits ((1 <<< ebits) - 1) start len code
+  chunkAux Matrix.pairTargets book.symbols bank next split ebits (Nat.sub (Nat.shiftLeft 1 ebits) 1) start len code
 theorem chunkAuxSafe {syms bank next split ebits emask len start code}
     (later : ∀ i t, next i = some t → ¬Possible full target t)
-    (pass : chunkAux syms bank next split ebits emask start len code = true) : SafeN bank start len := by
+    (pass : chunkAux Matrix.pairTargets syms bank next split ebits emask start len code = true) : SafeN bank start len := by
   induction len generalizing start code with
   | zero => intro i lo hi; omega
   | succ n ih =>
@@ -2447,18 +3200,24 @@ theorem chunkAuxSafe {syms bank next split ebits emask len start code}
       cases hnd : doneAt target t with
       | true => simp [hnd] at pass
       | false =>
-        simp only [hnd, Bool.false_eq_true, ite_false] at pass
-        cases he : edgesAux syms next split ebits emask (Fused.children t) code with
-        | none => simp [he] at pass
-        | some rest =>
-          rw [he] at pass
+        rw [hnd] at pass
+        dsimp only at pass
+        cases hord : isStrictAsc t.words with
+        | false => simp [hord] at pass
+        | true =>
+          rw [hord] at pass
           dsimp only at pass
-          intro i lo hi z get
-          by_cases eq : i=start
-          · subst i
-            rw [e] at get
-            exact Option.some.inj get ▸ rowOK_sound later hnd he
-          · exact ih pass _ (by omega) (by omega) _ get
+          cases he : edgesAux Matrix.pairTargets (Matrix.difTable t.words) syms next split ebits emask (Fused.childrenF t) code with
+          | none => simp [he] at pass
+          | some rest =>
+            rw [he] at pass
+            dsimp only at pass
+            intro i lo hi z get
+            by_cases eq : i=start
+            · subst i
+              rw [e] at get
+              exact Option.some.inj get ▸ rowOK_sound (Matrix.difTable_valid t.words) hord later hnd he
+            · exact ih pass _ (by omega) (by omega) _ get
 theorem chunkSafe {book bank next split ebits len start code}
     (later : ∀ i t, next i = some t → ¬Possible full target t)
     (pass : chunk book bank next split ebits start len code = true) : SafeN bank start len :=
@@ -2466,31 +3225,32 @@ theorem chunkSafe {book bank next split ebits len start code}
 theorem pageAfter {dict total n width pages} (safe : SafeN (pageBank dict total n width pages) 0 n) :
     ∀ i t, pageBank dict total n width pages i = some t → ¬Possible full target t := by
   intro i t get
-  by_cases h : Nat.blt i n = true
-  · have hlt := blt_lt h
+  cases h : Nat.blt i n with
+  | true =>
+    have hlt := blt_lt h
     exact safe i (by omega) (by omega) _ get
-  · simp [pageBank,h] at get
+  | false => simp [pageBank,h] at get
 end SixInputCompact
 end Core
 
 open Core Core.SixInputPrefix Core.SixInputCompact
 namespace ExactFront
-def B : Codebook := ⟨[], #[0x7,0xb,0xf,0x1b,0x13,0x17,0x23,0x2b,0x33,0x27,0x43,0x47,0x1f,0x53,0x2c30400,0x87,0x83,0x4b,0x3b,0x107,0x63,0x8b,0x4f,0x10b,0x103,0x113,0x93,0x2f,0xa3,0x5b,0x9b,0x57,0x8f,0x37,0x123,0x921840,0xab,0x223,0xc3,0x97,0xa7,0x304920,0xa20904,0x207,0x1c3,0x127,0x73,0x12ca280,0x213,0x143,0xb3,0x243,0x183,0x133,0x153,0x11b,0x147,0x29a2c30,0x12b,0x163,0x67,0xc7,0x20b,0x383,0x2c30200,0x203,0x2fae280,0x14b,0x283,0x6b,0xe3,0x5f,0x10f,0x2a3,0x253,0xd3,0x22c9240,0x303,0x1820904,0x2f2c200,0x117,0x1a3,0x1e3,0xbb,0xf3,0x2d34920,0x187,0x263,0x2c3,0x14d2480,0x9f,0xcb,0x638a20,0x1241820,0xe7,0x1c7,0x2dae280,0x193,0x504920,0x19e6980,0x3f,0x430a20,0xb7,0x173,0x24b,0x1d3,0x247,0x1cb,0x24d1440,0x233,0xaf,0x18b,0x483,0x77,0x2c30920,0x2d34504,0x293,0x503,0x403,0x2eae280,0x9218c0,0x19e69a0,0x2430400,0x287,0xa30200,0x14412c8,0x2c30a20,0x430920,0x7b,0x22b,0x323,0x1a6d344,0x13b,0x157,0x423,0x12414d0,0x15b,0xa21840,0x50432c,0x16b,0xdb,0x200430,0xa30400,0x343,0x14c2480,0x2aa2c30,0xeb,0x1b3,0x227,0x241820,0x13ce384,0x18412c8,0x2aa2984,0x920a38,0x1441820,0xfb,0x1a7,0x307,0x23869a0,0x167,0x432ca0,0x2c30900,0x2e38a20,0x21b,0x3c3,0x413,0x32c920,0x920a30,0x2fae9a0,0x12f,0x313,0x29a1800,0xcf,0x28b,0x443,0xa2c304,0x196da38,0x2c2c200,0x197,0x22824d0,0x23cd344,0x24822c8,0x137,0x1ab,0x12c2280,0x6f,0x393,0x603,0x29aee38,0x2cae280,0x2fae2c0,0xd7,0x182092c,0x24c9240,0x2c30504,0x14f,0x3a3,0x1a2c304,0x24c1440,0x2d2c200,0x2e38200,0x404920,0x534920,0x19c6980,0x2c30404,0x2ca2984,0x1e7,0x221840,0x922c30,0x29822c8,0x29a2e38,0x2aaed34,0x2c30440,0x2d34900,0xd,0x4d,0xf7,0x273,0x363,0x431820,0x12c8200,0x14ca280,0x2c30304,0x2c30a2c,0x2dae2c0,0x2dae9a0,0x2e2c200,0x2e38a2c,0x1f3,0x217,0x2d3,0x2e3,0x230a20,0xa20930,0xa20934,0x12c2480,0x19e6984,0x1a72c30,0x23c9240,0x2471440,0x29e1840,0xef,0x19b,0x2b3,0x30b,0x220904,0x238a20,0x40432c,0x14c2280,0x14d2400,0x19e2980,0x2430200,0x26c9240,0x2c30a00,0x2c71440,0x2dac900,0x2dae200,0x2e3862c,0x61,0x18f,0x353,0x304430,0x305820,0x62c200,0x921830,0x921870,0xa21804,0xa2c344,0x12414c0,0x13ce400,0x14c6480,0x15c6584,0x16c2280,0x16c8200,0x192ca38,0x19c2980,0x1a6d944,0x1ac2280,0x1ae2c30,0x2282430,0x22c8200,0x24c1240,0x24d0400,0x25d1440,0x29a1840,0x29e5944,0x2c2c920,0x2c31440,0x2c31800,0x2d34304,0x2d34500,0x2e38a00,0x2eae384,0x2fac900,0x2fae384,0x31,0xbf,0x131,0x1bb,0x1eb,0x333,0x2414d0,0x2ca280,0x32ca00,0x32ca20,0x32d820,0x438a20,0x4412c8,0x4d2480,0x630a20,0x634920,0x922e38,0x92ca30,0x92ca38,0xa22d34,0x1204920,0x12404d0,0x1242400,0x14402c8,0x15c2480,0x15d2480,0x1820a2c,0x1872c30,0x18e2ca0,0x1a71240,0x1a71800,0x1aca280,0x22c1240,0x232c920,0x24c5440,0x25869a0,0x26c1240,0x2982430,0x2a30200,0x2c30220,0x2c31240,0x2c31820,0x2d2c900,0x2eae9a0,0x2f2c2c0,0x2fae480,0x2fae980]⟩
-def E : Array Nat := #[0xf0f0f0f0f0f0f0f,0xfcfcfcfcfcfcfcfc,0x303030303030303,0xffff000000000000,0xaa00aa00aa00aa00,0xfafafafafafafafa,0xfffff0f0fffff0f0,0xfffff0f0f0f0f0f0,0xfffff0f000000000,0xff000000ff000000,0xffffffffffff0000,0xfa00fa00fa00fa00,0x3333333333333333,0xffffccccffffcccc,0xffffffff,0xf0f0f0f000000000,0xfaf0faf0faf0faf0,0xfc00fc00fc00fc00,0xff00ff00ff00ff,0xf0f0f0f0f0f,0xf0fffffffff,0xc0c0c0c0c0c0c0c,0xf000f000f000f000,0xff00f000ff00f000,0xfffffffff0f0f0f0,0xf0f00000f0f,0xfcfcfcfc00000000,0xffffff00ff00ff00,0xffff0000ffff,0x8888888888888888,0xffffffffff00ff00,0x5ff05ff05ff05ff,0xff00ff0000000000,0xffffaaaaffffaaaa,0xffffffff0f0f0f0f,0xffccffccffccffcc,0x50f050f050f050f,0xf0f0f0fffffffff,0xfffffcfcfcfcfcfc,0xcc00cc00cc00cc00,0x3ff03ff03ff03ff,0xffffcccccccccccc,0xa0a0a0a0a0a0a0a,0xff00aa00ff00aa00,0xf8f8f8f8f8f8f8f8,0xfff0fff0fff0fff,0xffff0000ff000000,0x300030003000300,0x5555555555555555,0xf3f3f3f3f3f3f3f3,0xfff0fff0fff0fff0,0xcccccccc00000000,0xffff0000ffffffff,0xffff030303030303,0xff0fff00ff0fff,0xff00cc00ff00cc00,0xf0f0f0f0,0xf000f00ff00ff00,0xffffaaaaaaaaaaaa,0xfffffafafafafafa,0xfffffff0ff00ff00,0xaaaaaaaa00000000,0xcccc0000cccc0000,0xf000f000f000f00,0x3030303ffffffff,0xfffff0f0ffff0000,0x30303030303,0xf00ff00ff00,0xf800f800f800f800,0xfefcfefcfefcfefc,0xffccccccffcccccc,0xffcceeccffcceecc,0xfffffcfccccccccc,0xfffffcfcfffffcfc,0x707070707070707,0x8800880088008800,0xaa00aa0000000000,0xeecceecceecceecc,0xf0fff0fff0fff0ff,0xfff0f0f0fff0f0f0,0xffffaa00ffffaa00,0xffffffffcccccccc,0xffff,0xccffccffccffccff,0xfffcfffcfffcfffc,0xc0cfcfcfcfc,0xffff00000000,0x3300330033003300,0xf3f3f3f303030303,0xfcccfcccfcccfccc,0xfcfc0000fcfc0000,0xfffffcfc00000000,0xf0f0f0f00000000,0xa8a8a8a8a8a8a8a8,0xaaa0aaa0aaa0aaa0,0xaaaaaa00aaaaaa00,0xfcfcf0f0fcfcf0f0,0xfcfcfcfccccccccc,0xffff0303ffff0303,0xffffff0000000000,0xffffff00ffffff00,0xffff0000,0xffffffffffff,0xfcfffcfffcfffcff,0xff00fc00ff00fc00,0xffffcccc00000000,0x7ff07ff07ff07ff,0xffff000003030000,0xfffff3f303030303,0xffffffff0000ffff,0xa0afafafafa,0xc0c0c0c0c0c,0xf0f0f000f0f0f,0x103010301030103,0x333033303330333,0xc0c0c0cfcfcfcfc,0xf0f00000f0f0000,0xa800a800a800a800,0xaaaa0000aaaa0000,0xc8c0c8c0c8c0c8c0,0xfcfcfcfcf0f0f0f0,0xffff0000f0f00000,0xffff0f0fffff0f0f,0xffffffff03030303,0xffffffffff000000,0xa0a0a0a0a0a,0xf0f0000ffff,0xffffff00ffffff,0x303000003030000,0x3030f0f03030f0f,0xa0a0a0afafafafa,0xc0c0c0c0c0c0c0c0,0xc8c8c8c8c8c8c8c8,0xf300f300f300f300,0xfafaf0f0fafaf0f0,0xfafafafa00000000,0xfcfcfcfcfc00fc00,0xff00ff00ff000000,0xffffaa00aa00aa00,0xffffff00ffff0000,0x30333333333,0x303ffffffff,0x333300003333,0x303030333333333,0x3333000033330000,0x55ff55ff55ff55ff,0xf8f0f8f0f8f0f8f0,0xfaf0faf0f0f0f0f0,0xfafaf0f0f0f0f0f0,0xfafafafaf0f0f0f0,0xfcf0fcf0fcf0fcf0,0xfcfcccccfcfccccc,0xff03ff03ff03ff03,0xffff0f0f0f0f0f0f,0xfffff000f000f000,0xfffff000fffff000,0xfffff0f0ff00f000,0xfffff0f0fff0f0f0,0xfffffaf0faf0faf0,0xfffffffffcfcfcfc,0xf0f0f0f,0x30300000303,0xff03ff00ff03ff,0x202020202020202,0x303030300000000,0x30303030f0f0f0f,0xa000a000a000a00,0xc800c800c800c800,0xccccffffccccffff,0xf0f0f0f0fffff0f0,0xf0f0f0f0ffffffff,0xf3f0f3f0f3f0f3f0,0xfa00fa0000000000,0xfaf0faf000000000,0xfafafafaaaaaaaaa,0xfcfc000000000000,0xfcfcfcfc0c0c0c0c,0xfcfcfcfcfcfc0000,0xfeccfeccfeccfecc,0xff030303ff030303,0xfff0fff0ff00ff00,0xfffc0000fffc0000,0xffff0f0fffffffff,0xfffffcfcffff0000,0x50f050f050f,0xa0aaaaaaaaa,0xf0f000f0f0f,0xf0f00ff0fff,0xfff0fff0fff,0xaaaaaaaaaaaa,0xfcfcfcfcfcfc,0x303030303ff03ff,0x30f030f030f030f,0x505050505050505,0x5050f0f05050f0f,0x5050f0f0f0f0f0f,0x50f050f0f0f0f0f,0x70f070f070f070f,0xc0c0c0ccccccccc,0xf0f0f0f00000f0f,0xaaaa000000000000,0xababaaaaababaaaa,0xf0f00000f0f00000,0xf0f0f0f0f0f00000,0xf0f0fafafafafafa,0xfa00fa00f000f000,0xfaaafaaafaaafaaa,0xfafafafafa00fa00,0xfc00cc00fc00cc00,0xfcccfcccf000f000,0xff00f000f000f000,0xff00fa00fa00fa00,0xffcc0000ffcc0000,0xffccaa88ffccaa88,0xfff0fcf0fff0fcf0,0xfff0fff0f0f0f0f0,0xfffcf0f0fffcf0f0,0xffff0000cccc0000,0xffffc0c0ffffc0c0,0xffffcc00ffffcc00,0xffffccccff00cc00,0xffffccccffcccccc,0xfffff0f0ccccc0c0,0xfffff0f0fcfcf0f0,0xfffffa00fa00fa00,0xffffffff00000f0f,0xffffffff0f0f0000,0xfffffffff000f000,0xfffff0f0,0x3030000ffff,0x5ff05ff05ff,0xc0ccccccccc,0xf0f03030f0f,0xf0f33333f3f,0xfff00000fff,0x30f0f00030f0f,0xf030f000f030f,0xff05ff05ff05ff,0xff0fff0fff0fff,0xff33ff00ff33ff,0x133013301330133,0x200020002000200,0x30303030303ffff,0x33303330fff0fff,0x40c040c040c040c,0x4cc04cc04cc04cc,0x50f050f00000000,0x50f050fffffffff,0x5ff05ff00000000,0x5ff05ff0fff0fff,0x5ff05ffffffffff,0xa0a0a0aaaaaaaaa,0xf0f000000000000,0xf0f0c0c0c0c0c0c,0xf0f0f0f0f0fffff,0xab00aa00ab00aa00,0xab03aa00ab03aa00,0xab03ab03ab03ab03,0xcdcfcdcfcdcfcdcf,0xcdffcdffcdffcdff,0xf0f0fcfcfcfcfcfc,0xf3f3f0f0f3f3f0f0,0xf3f3f3f300000000,0xf3f3f3f333333333,0xf3fff3fff3fff3ff,0xfa00aa00fa00aa00,0xfaf0aa00faf0aa00,0xfafaaaaafafaaaaa,0xff000300ff000300,0xff00c000ff00c000,0xff00ff00f000f000,0xff00ff0fff00ff0f,0xff030000ff030000,0xff0f0f0fff0f0f0f,0xffff0000fffff0f0,0xffff030300000000,0xffff0303ffffffff,0xffff050f050f050f,0xffff05ff05ff05ff,0xffff0f0f00000f0f,0xffff555555555555,0xffffaaaaababaaaa,0xffffccccfcfccccc,0xfffff0f0f3f3f0f0,0xfffffcfc0c0c0c0c,0xffffffff03030000,0xfffffffff0f00000,0xfffffffffffff0f0]
-def p10u3d0 := pageBank E 13 1 9 #[0x1fb]
-def p10u3d1 := pageBank E 12 22 15 #[p [0x3bf62fcc2fd8,0x5eb1be67fe8f7d3b,0xfa76f49fe93dd03f,0xa07b46fe8df563f2],p [0x4fd97f,0xb43f6cfecafd8ffb]]
-def p10u3d2 := pageBank E 11 155 26 #[p [0xd48fa81,0x41be20d2c7a8181b,0xe200197a8341fe90,0xd00fa41063f20b18,0xfc84063f21918fc8,0x2863f20718fc8386,0x3f20218fc80863e2],p [0x1006fe82,0x81bfa0e06fa80123,0xfa0506fc800b1fa0,0x206fa8181bf20d07,0xfe43403f90406fa8,0x2c1bea1006fa8641,0xbea0a06fa81c1bea],p [0x107fe40,0x43bf90109fe41003,0xda0b00f6804bbda2,0x300f682803da0e00,0xf681403d20120768,0x42dca0107f64000,0x3f90406fe82c1bfa],p [0x4f09ee95,0x27ba0400fe82c03,0xfa1000f686403da0,0x2efe80047fa0a00,0xfe81c03da0500fc8,0x81fa0200f68080,0x3ca0600f48002dea],p [0xe09fe81,0x427b20209fe80827,0xea0609fc8009ffa0,0x2a7e81027ba0b09,0xee84027ba1909ee8,0x1c27ba0e09ee8082,0x7ba0209ea81827b2],p [0x70ede83,0x83b7a050efc8083b,0xea0054fe8403b7a1,0x90ede874af7a6e0e,0xde8143b72020ede8,0x83b6a060edcaa43,0xb7a0a09ee81c27fa],p [0x707be83,0x81efa0f333e8d41e,0xfa0507bc8081efa0,0x207ba8181ef20f1c,0xbeaac1efa040ede8,0x2c3b7a190efe800a,0xffa00377e8283b7a],p [0x67cc0,0x185f20407be82c1e,0xfa1007be8641efa0,0x707fe8381ffa0033,0x7e8006bfa0207fe8,0x81fea0607fc8007,0x3fa0055fe8281efa],p [0xe025ec0,0x71fb0047fe80023,0xf300497c80025fb0,0x202fcc0007fa0401,0x7ac2c05eb020dfac,0x2805eb02097ac080,0xbe30201fa80007ea],p [0x11fb0,0x476c00cffa0029,0xfe8004dfa0050fe8,0x101fa07025ec640,0xfdb000c7ec0035fa]]
-def p10u3d3 := pageBank E 10 279 34 #[p [0xd01fa,0x4000007e9000818f,0xc8002063d200008c,0xfc83810637232071,0x8f48006063f21c04,0x18dc800e063f2001,0x218fc8200863e216,0x218f88106c63e21,0x40218f88104863e2],p [0xb197a,0x8002865ea003202f,0x8820341ee90e0d07,0xfa400d41be90c0d0,0x7f8400c81fe9000d,0x1cfa4203403e9160,0xd00fa4008c1be914,0xd00fa46a4403e90,0xa0d00f84696003e9],p [0x40d00f2,0x4303403d1000001f,0xe400201bea000806,0xf280034a7e9000d1,0x37a4003543e90e04,0x6da8c81c1bca001,0x806fa8003435e900,0x1106f8800301be20,0xc0d2c788001065ea],p [0xc06fc,0x80018b1f2080d07b,0xe470341fe9003506,0xfe410341fe90c0d0,0x7fc4003473f9080d,0xfe4583403f9200,0xd00f64008c1bf914,0xd00fe4024403f90,0xa0d00fc4016003f9],p [0xb00fe,0x4004003d9000a00f,0xe4001c03d9000500,0xfc4000803d900020,0xf24001803d1000d,0x29fe400344df91c0,0x406da800e01bea00,0x1106fc800481bea0,0x40506f880008b1ea],p [0xab00f6,0x5181002da00011cf,0x647010035a003800,0xf68013c03d908010,0xb72858042dca1401,0xb72828042dc2080,0x107b6470041fd900,0x3500f6408581fc90,0x2600f64001003f9],p [0x1607fa,0x400004df900012bf,0xe401b803f90e010e,0xd6428043bf104010,0xef2402a403f90000,0xd7e4380427d9004,0x9ee4100427d904,0x109f24300427d10,0x5400fe40004a7d9],p [0x22072,0x8100407c9000c00f,0x4800102dea000b0b,0x7a800282dea00050,0xb78820041ef93201,0x7b6401741ef90e0,0x107f640004cdf900,0x3500fe410041fd90,0x40107f2430041fd1],p [0x23023e,0x8000501f90e0400d,0x68008c0fda001800,0xf68004403d200920,0xfc4004803da0405,0xf48000881da080,0x200f28580803ca04,0x1b00f28500803ca0,0x41200f28101403c2],p [0x1c0409ce,0x8000c27b9080209e,0xa8580827aa041b09,0xeab400827aa04030,0x9ea4000c27a9044f,0x9e68113c278a006,0x809ee8115027aa0c,0x5409ec8002003da0,0x133fe40004a7f9],p [0x41209ea,0x8101427a20068017,0xa8100c27e9000309,0xfa4003027b200c20,0x9fc400089fda0002,0x27f280000d1fa000,0x22a7a80018a9f200,0x809ee80020279a0,0xe0409ce8c81c279a],p [0x120ede,0x810143b72041b0ed,0xa81074af6adc020e,0xda810483b6a04050,0xed8800303b720018,0x9ee8004c35f9003,0x809ee8004427b200,0x1209ee8101427b20,0x309fe4500827aa],p [0x661cbe,0x800203b7a00080ed,0x68c81c3b5a00072b,0xde800603b7a000e2,0xbde800e03b7a0802,0xeda858083b6a000,0x22bfa801b805ea14,0x20eda810143be20,0x30efa400443b72],p [0x1a07be,0x400e01efa008f07b,0xe402a81efa0e3507,0x9e870d41e7a00110,0x7bc800481efa0405,0x7bc850081eea040,0xf333a9a8081eea04,0x1207ba810141ee20,0xc07bc8383c72da],p [0x1c04079e,0x8023c1ff90000557,0xe8001c6b7a000e1a,0xde8000c1ff908020,0x7ba858081eea041b,0x7ba80008cdea003,0x5017a8100c1fe900,0x307fa4001072fa0,0x71cf6800601efa],p [0x1b01fa,0x8004807ea040501f,0x88000861ea000401,0xfa8002c07ea000a0,0x1fa8001407e20003,0x187a8000807e9000,0x107c800201efa00,0x807b6838101e7a3,0x20707b6800681ff9],p [0x40d5e,0x8006435da000e33d,0xe80001e1fa000447,0xde800004bf200001,0x4fe8000925f20005,0x1fc8000061fa000,0x233fa80008a7ea00,0x220fa8000901ea0,0x214fa8000925e2],p [0x29fa000,0x80a768000029da00,0x5f7c8001ccf7a0,0x750f6800006ffa]]
-def p10u3d4 := pageBank E 9 136 40 #[p [0xc8a7e9702034,0x1e690038d41b6900,0x20c81ee90000d465,0xe900203472e90038,0x3473c900403403c9,0x118101ae9002834,0x7e100016007e900,0x1007e900002c07,0xe900002807e90000,0x1407e100000c61e9],p [0x3453e9000034,0x41f1e020341e6900,0x70d41b6900203472,0xf90118101af90088,0x3403d100903403c9,0x20283403c1001160,0x3c900603403d100,0x316003d100001407,0xf100003429e90040,0x3429c90000346fe9],p [0x4008581ec901a804,0x2dc900002003d900,0x3810035900006003,0xd900004403d10000,0x4803d900101403d1,0x200803c9005808,0x3c900106c03c900,0x500803c900104803,0xc900101403c10000,0x3003d10000344bf1],p [0xd42de9000001,0x91f9003804af5900,0x1004afc903700803,0xc92028043bc10011,0x27990011002789,0x3400803c9001150,0x3c900315003d100,0x200472d90001a003,0xd9000858a7c9e020,0x41e590070d40359],p [0x100483c9001005,0x1c900100453c900,0x900407c920280407,0xc100110007c90010,0x461c9000058a7e9,0x40041ed9702004,0x1e590002a803d900,0x38d403594010041e,0xc9001004cdc901a8,0x803c90020581ee9],p [0xd80c27a903400c,0x27a900200c27a900,0x580c27a901480c27,0xa902780c27992278,0xc278902780c2789,0xc027b902a00c,0x27a90000057df100,0x29f9003804cf,0x590000004bf10010,0x4cfc9001004a7c9],p [0x280c27b1000000,0x53f900900c27a920,0x280c27a10001a007,0xe900000853e90050,0xc27a900280c27a1,0x18c027a90000a4,0x7e900000041f100,0x13c07d900113c07,0xc900013c07c90001,0x5007e90010c027a9],p [0x101407e1000050,0x1ef90040501ed900,0xc8681ed900000883,0xe900200c1ee90000,0xccde90000d407e9,0x10407e9000068,0x73d90003201ef900,0xd03c72d900000caf,0xe90001b807e90028,0xc3be10000006ff9],p [0x2029d9000001,0x7fea0000006dea00,0xccfe900000ca7,0xe900000d01e90000,0x6c07e900004807e9]]
-def p10u3d5 := pageBank E 8 3 24 #[p [0xd8,0x27a9057fc9006de9]]
-def p11u2d0 := pageBank E 13 1 9 #[0x1fa]
-def p11u2d1 := pageBank E 12 30 17 #[p [0xefd,0x3bfe88bf42ffa33f,0xd147e893f40bfa05,0xf9427e80bf405ea0,0x6fd037c87bf403f9],p [0x13f417fa21f,0xd0ffe843f433fa34,0xfd297e8fbf415fa6,0x5fd65fe81ff47ffa]]
-def p11u2d2 := pageBank E 11 272 27 #[p [0x14007f22400f,0xe40a01fc81403f10,0x903f20200fe4040,0x1f480803d9010079,0x20600fc40c01ec81,0x803d10f007f2010b,0x7e40216f480457f1],p [0x29007f23e00f,0xe4025dfc88c03f90,0x5007f26500fe40e0,0x1fc81c03d91f807f,0x20e00fe4ee01fc88,0x803f9009d7f2003d,0xfe42e01ec8cc03f9],p [0x1087bf4100f7,0xe8141efd0883df20,0x287be4020f7a80c1,0xef90005bfa02007f,0x20b00fe44201fc87,0xc03f908007f21000,0xf643201fc8d003f9],p [0x30d3e452037,0xc81406f901c0df20,0x30ffe40e037c80c0,0xcf900019f21981be,0x406147c84806f901,0x90bf20101be40203,0x788081efd02c3dfa],p [0x1017d40202f,0x88045ef500807e90,0xfd2061f7c8000,0xcfd0900dfa03017e,0x404037c81606f908,0x40df20f81be40644,0x7c80c10f90640df2],p [0x106fd4a0017,0xa80410f506405ea0,0x10fbd40a017a8ca0,0x2f5008b7ea2500bd,0x407017a80477f508,0x805ea0104bd45501,0x7a80417e50cc05ea],p [0x104bf400097,0xe8aa02fd0082fda1,0x980bf402147a8480,0x2fd09005ea01017f,0x40202fc80403fc80,0x7f90200bd40b01,0x7a84202f507c05ea],p [0x580bf421017,0xe83e02fd00837fa0,0x6ff400507e8041,0xfd00869ea2900bd,0x40a017e8ca02fd00,0xb7fa0012bf40701,0x7e8043ff503805ea],p [0x3817e43f02f,0xc81c05f91440bf20,0xb817e42802fc8220,0x5f900023f202933e,0x44e02fc80884fd02,0xd09fa05213f4006d,0xfe90805f901005fa],p [0x5817f41002f,0xe83205fd0f80bf20,0x137f42202fc8001,0x1fd0100bf205817e,0x41f02ec82005f906,0x40bf21a017e40526,0xfc81405f932c0bf2],p [0xbbf20719f,0xe81c33fd000bff20,0x20a3f40b147e8202,0x8fd02851fa00373f,0x417147e80097fd00,0x1abfa03893f40e12,0x7e84424fd0100bfa],p [0x702bf4193bf,0xe800c9fd0010ffa1,0x1012f419117e8002,0xcfd0102ffa0585ff,0x400727e82e34fd02,0x82ffa00273f4002d,0x7e8005af50019ff2],p [0x382bf4070d7,0xe4001afc800c3fa0,0x71abf400357e81c0,0x4fd038097a0583bf,0x40e10fe83e0efd03,0x821fa0c83bf45207,0x7a81c38fd00071fa],p [0x433e40704f,0xe80009fd01c12fa0,0x25f407027e80e0,0x4bd02c0ffa03887f,0x41f03fe80e10fd06,0x40ffa0c81fb45203,0xfe80e18fd00031fa],p [0x5867f4003cf,0xe800dafd0012dfa0,0x202af4003efe8320,0xafd14015fa00143f,0x447057e80047fd00,0xc8fa00183e4008f,0xfe80098fd00131ea],p [0x363f40017f,0xe8002fbd01020fa0,0x10bf4b5086e8c41,0xfd18821ea57843e,0x410137e40026fc86,0x4f5fa001ebf5200c,0xfe8010ffd06409fa],p [0xe01374000e6,0xe81004fd02009da0,0x23f40004768540,0x4fd0a809ea000abd,0x43b027c8008afd00,0x199fa05812f40b02,0x3e808217d00119fa]]
-def p11u2d3 := pageBank E 10 762 35 #[p [0xa0085bd20e0,0x10b724140216f083,0x42dc1020085b92,0x200f2410022bf,0x88580457f110008a,0xfa2002315fc42802,0x2bf88380457d1000,0xa9fe2040115f440,0x8022be08001803d1],p [0x50f007e2041,0xe00f24183c01e880,0xb403d9040085bf2,0x16010b7e4400216e,0xc8008c2df90a0085,0xbf20a010b7c41802,0x16e88000803d9040,0x85bd216010b7a44,0x216e48008c2de9],p [0x2303007a2140,0x600f44187e01e887,0x1803d10606007a2,0xc00f44185001e,0x89201803d1060090,0x3a20c8500f44103c,0x1fc8587803f9210,0xf007f2201e00f642,0x83c01fc9107803f1],p [0x6007e2660,0x600f44080c01e881,0x1803c1061f007a2,0xc00f64900c01e,0xc8301403d1040300,0x7a2160600f44840c,0x1e88f81803d1064,0x4007a20c3400f454,0x80c01e883004bbd1],p [0x4a0100792047,0x700f24880401e481,0x4ebc9020900792,0xaa0200f24080a01e,0x48101403c1020090,0x392045e00f24100c,0x1f88581803f1060,0x8007a2320600f442,0x80c01f88381803d1],p [0x240100792040,0x500f64080a01e881,0x481d9040100792,0x160200f24840401e,0x48f80803c9020d80,0x793400200f24087c,0x1e481004bbc9230,0x100792140200f259,0x40401e48116c03c9],p [0x1f01007b2041,0xb00f64003601ec81,0xd003c9520100792,0x460200f64280401e,0xcb280803d9002500,0x7b2043f00f243804,0x1e48104803d9000,0x9007b2aa0200f640,0x85001e49200803d9],p [0x9007f2660,0x200f64080a01f882,0x803e90b01007d2,0x41b00fa4082001e,0x48c80803c90a0100,0x7d20e0200f240824,0x1f49980803c9020,0x2807c2080200f642,0xc0401ec9080803d9],p [0x5009d7e2007,0xb02fc45c0a01e894,0x1403f10008807e2,0x220500f44002201e,0x88293003f14e0280,0x7e20e01207641004,0x1fc8580803f9000,0xd807f2041000f642,0x80401fc8380803d9],p [0x3e02807e2004,0xd00fe4880a01f880,0x4403d90402807e2,0x160500fc47c0a01d,0x88801403d1340280,0x7e20a4d00fc4280a,0x1f88381403f1070,0x2807a27e0500fc43,0x80a01f8a881403f1],p [0x67807a20e3,0x300f6400be01f882,0xa003f90b14007f2,0x202800f64285001f,0xc8b8a003d9004b80,0x7b200d500fe41c48,0x1ec8709003f9221,0x2007f2080500fe42,0xc0a01fc8801403d9],p [0x2202006f2002,0xc00fe4100275bc80,0x5fbf90071807f2,0x700f6400f604f,0xc8002cf7f9003d82,0xbf2081700f642c2e,0x1ec8b8d003d90a0,0xb807b2009c00f640,0xb401ec8016803c9],p [0x1f03807b2a40,0x700f641c025dec91,0x81c03d9070c007b2,0x1800f641c1401e,0xc8018403d9003500,0x7f21c0400de47c1c,0x1fc8704003d9520,0x7007d2003800fe40,0x19201fc8021c03d9],p [0x32005f2006,0xfc4001201fc80,0x2402f90702006f2,0xe1000f64640e01e,0xc8006003f9070480,0x7b2000900f641c12,0x16c8002402d9070,0x2007b20e0400d642,0xc0e01ec8388403d9],p [0x6208007935e1,0xf4400f401fc80,0x1e403d9006d007f2,0x9600f6440025d6,0xc8004003d9230200,0x5f2080a00de400fa,0x1fca802803d9002,0x8007b28e0a00fe40,0x8e01fc8044815f9],p [0x15007d2760,0x400fc4013404fc80,0x22803f90066007b2,0x160400be41042017,0xc8023003f9001780,0x7f2002f00de41020,0x17c8010803f9040,0x8005b2004200f66d,0x42001ccb104003d9],p [0x20b7f4000,0xb16fe800422dfd00,0xb421da00050b7f4,0x2216fc8000045f,0xd000b40bf2000012,0xff2380400ee40038,0x1dc8401003d9000,0x4007f2000800f64a,0x80801fc9501003e9],p [0x20d81bc4040,0x608708280406f103,0x8080dc2020901bc4,0x206788080c03f,0x8001807e1000f09,0xbf244040f5c80058,0x1ef9000443df2210,0x107bd404050f7880,0x3c03f4800303df2],p [0x83e2000,0x8fc8001828f912,0x1819b2001203364,0xc42fc8100406f,0x9058080df2000d81,0xbe40406087482804,0x6f9000480df2000,0x1033e4000601fc41,0x406f1058080de2],p [0x3501be41c0,0x4035c8007006f900,0x22019f20003083e2,0x4067c800160cf,0x90007c19b200062b,0x7e4000c1a7c8000e,0xcf9000307ff2000,0x7033e4000c547c80,0x1660cf90003041f1],p [0xe01b64000,0x8037c8001006e900,0xa80de2001781ae4,0x687c8100c107,0x9001080df2000309,0xbe20009037c80012,0x679038100d72190,0x381ba40018037c80,0xc1af8801840dd2],p [0x380fd2007,0x701fa4004403f480,0xd03e9003180fd2,0x1701f24006603f,0x48001407e9000280,0xfc20003187a40132,0x3f4800c807e9000,0x1a93d2000c1f7c80,0x20fc8009019ba],p [0x20280fc2040,0x3187a6640403f480,0x17807e9021900f92,0x401fa4001603f,0x48008407e9000f80,0xfd2001001fa40032,0x3f4800f807e9000,0x1a97d2007c01fa40,0x1403f48019407e9],p [0x5000fd2041,0x1fa5f00403f485,0x807e9650100fd2,0x5b01fa4009403f,0x48380807e9003180,0xbd2041201fa40024,0x3f4aa80807e9002,0xa80fd2041701f24c,0xc0403f48101407e9],p [0x4a01017c40e0,0x202f89440405f101,0x480be2020b81784,0x4053b789180405f,0x10000823e2210117,0xbd404052f7881004,0x3f48580807e9210,0x100fd23e0201fa40,0x83603f48006c07e9],p [0x10bb92000,0x22ff88cc0412d502,0x80bea0b01017d4,0x41b02fa8087c05f,0x1000089bea220101,0x7c4080202f882c04,0x5f10f8080ba2020,0xd817c4040526f882,0x80405f10116c0be2],p [0x190380b94001,0x8017a800041af480,0x90fca220200ad4,0x2c017a81c0412f,0x50104853e900010a,0x7d200b6015a95404,0x12d5020082fca0b0,0x105f94041b0bf282,0x80417e5010482fca],p [0x2100bd4000,0x2137a4101402b500,0x1f405ea0032009d4,0x2307880004b0f,0x505008b76a002e00,0xbd4005c013a92808,0x2b5001a405ea000,0x128bd20009017a80,0x12027503810056a],p [0x3b0200bc4008,0xa017a80004b2f505,0x810056a0b02009d4,0x821013a8011802f,0x5000bc05ea001780,0xad4000244fa81004,0x1b751080836ea005,0xc00bd4041b20fa40,0x441f48200820ea],p [0x1980ff2002,0x801fa4004803fc80,0x9007e9000280ff2,0x501fc4000630f,0xc8026407f9000100,0xfd23804016a80038,0x2d50009c09ea000,0x9fd41004017280,0x1002f50002005ca],p [0x20280fe2000,0x401fe4001603fc80,0x8407f9000f80ff2,0x1001fe4006803f,0x48014807e9003e00,0xff2000a01fe400ca,0x3fc8001c07f9001,0xf80fd2000e01fa40,0x63fc8005c07d9],p [0x240104b543e0,0x202ec8086805f101,0xfc0be20e01017c4,0x1202fc8082e05e,0x9010a00be2002301,0x7e4000208fc8080a,0x4cf1011380be2000,0xd80ff2001201fe40,0xaa03fc9200807e9],p [0x4809f40e0,0x4015e8003002fd00,0x835f9003500bd4,0x1c04015a8007002f,0x50000853f9002d04,0xbd40002097a80024,0x29fc8000053f9000,0x10bbb200022ffc80,0x82e28e50009025ba],p [0x43bf4001,0xc016e8005e02bd00,0x113fa0001107f2,0x20dfa8000041f,0xc8200820fa002100,0xbf40002137e400c8,0x27d00008c1f2002,0x5012f4000034fe80,0xa2fc8002405fa],p [0x8abbe4001,0x11a7c8000e11f900,0x447ff20007047e4,0x67c8002228f,0x900044f1f2002304,0x7e4001112fc40000,0x25f88004499f2004,0x9817e40011277c80,0x9c4cf10036c097a],p [0x30817e41c0,0x402dc87c1c05d900,0xe00bf25102016e4,0x3e5102ec8282e05d,0x9001680be200028b,0xbe2009702fc87c22,0x5d9000449bf2000,0x2897e2000408fc80,0x1611f90007c23b2],p [0x15017c4000,0x45fc8000a26f880,0x1e40bf2004a017e4,0x5002fc8008e05f,0x9002600be2000042,0xfe4000902bc81c08,0x5b90f81c0bb2190,0x3817a4001802fc80,0x3005d90001435f1],p [0x6e012f4000,0x1c7e800502efc80,0x25fa0000307f2,0x6cfe800481af,0xc80001adfa000289,0xbf2009602fc80000,0x94fd110100b72000,0x88fbe4000012fe40,0x1005f9000200bd2],p [0x34bf4005,0xbf68008e17fd00,0x270097a0000063f4,0x75fe4000073f,0xc80168e7e900001c,0xfd20004177e40016,0x2efc800d05df9000,0x50bbf2000919be80,0x661afc800a04df9],p [0xe02040f4000,0xe137e4000838bd00,0x6471fa000035ff4,0x4afe8000095e,0xd000650fda000030,0xff20004165e80032,0x2cfd0000091fa000,0x405fb400004dfe80,0x16e47d001e42fda],p [0xc86bf2005,0x20d7e401c41afc80,0x38834f9000506bf2,0x1100d7e4000082f,0xc80038097a000e03,0xb74380e024e8201c,0x4ad070a8096a0e1,0xd812e41c04109e80,0xddfd000385f7a],p [0x1903812b4000,0x6ffe80012187d00,0x1c6ff90002062f4,0x181bfe4000037f,0xc8002435f9000486,0x9f232070d7640030,0x1afc8001035f9000,0x586bf200210d7e40,0x3e1afc8004035f9],p [0x1c03812740e0,0x8025681c5404b503,0x8ec09720702084f4,0x76c76800009df,0xd0001c5f7a070204,0xf40007137e40000,0x8fd0001cf57a000,0xc823b40007047680,0x8ed0c81cf55a],p [0x3857f2000,0xafe4f40e095d03,0x82012da4903825d4,0xe090abe4000e157,0xc800f412ba000402,0x5f4000804b680092,0x975000242af9000,0x55f2001c03ee80,0xe2af503824087a],p [0x46fd4000,0x537e40000e0fd00,0x19dfa003e865f4,0xa38fe4000850b,0xd00064a1da00001c,0x7f2000423de80000,0xd1fd00261a3ea000,0x42be40007025e80,0x7a07dd001240fea],p [0x6208243d2001,0x487a4016a26dc80,0x4075b9003109bf2,0x62137a4015e26f,0x8800104cf9001317,0x5f200005bfe4004c,0x3adc8000075b9001,0x30e7b2002663fe40,0x4cc7f480099f9f1],p [0x1382394003,0xc04748001014ec80,0x7055aa00040abd4,0x81572800383bd,0x90002077f200040e,0xfa400007ffe40000,0x9efd002785f7a006,0xf0bef40008083e80,0x7ffc8004121f9],p [0x3808d,0xd0001029f9270401,0x394001c046682008,0x14ec8009c11ea001,0xe023e400080a7e40,0x14fc80021a7da]]
-def p11u2d4 := pageBank E 9 850 43 #[p [0x18008afa20,0x1100f44200802,0x2be88b0100457d10,0x23010afa2280401,0x15f440048022be88,0x10054fd1080200,0x8af822c040115f04,0x106c022be0801180,0x857c11402008af82,0x8240115f0400080,0x2a7e0800003003d1],p [0x16020085b920,0x36010b724008c04,0x16e48a010042dc90,0x120085b92080a01,0xb70400100401e48,0x580803c900020d,0x8079200140200f24,0x82401e4800101,0x403c10008008afa2,0x460415bc438100,0x22ba8801181c57d1],p [0x80085b921,0x20010b324010802,0x16e480588042dc90,0x2302059d2001201,0xb72400240216648,0x7020042d49002303,0x85b920030010b724,0x440216e0840300,0x42dc116060085b82,0x280c010b70400300,0x216e084010042dc9],p [0x110f007a28,0x4041e00f2410143c,0x1e0800607803d10,0x416807b200162d,0xf6400845a01ec8,0x50b403d9002216,0x807a200004500f64,0xb40a01e8801181,0x2cf900110085ba2,0x18010b74400002,0x401ec800101403d1],p [0x8806007a20,0x80c00f44002c18,0x1e8800f83003910,0xc56807a2001834,0xf4400307e01e88,0x703003d1000c54,0x7a201660c00f44,0x305001e8a40303,0x39100240600722,0x188500f4510103,0xc01b8801607803f1],p [0x80203007822,0xc040600f04106c0c,0x1e08a0101803c10,0x412030078200040c,0xf0400307c01e88,0x120300399001c03,0x72200540600f04,0xbc0c01a8800034,0x3d1460403005a2,0xd40600f4470100,0xc01a8801c01803d1],p [0x42022f007920,0x80a5e00f0400200c,0x1e8840304002d10,0x4203007a2001206,0xf4400240c01688,0x7020180351001803,0x7a2000e0c00f44,0x20080c01e88b0101,0x803d1001b03007a2,0x28040600f4400480,0xc01e8800103003d1],p [0x226807928,0x8040500f0420080a,0x1e08b0101403c13,0xe020280702083605,0xf0410149a01e08,0xa0101403c1045b02,0x8078328040500f06,0x88080a01e0820280,0x4ebc104120280782,0x80a7600f0630080,0xa01e082090048189],p [0x258007922,0x8045b00d24017004,0x1e4802e00802c99,0x404010069200d202,0xf2510100401a48,0x1600803c9080200,0x9d69201c60200f24,0x2d80401a4d50104,0x8038908020280792,0x2c040500f24106c0,0xa01e4821f01403c1],p [0x8a01007920,0x4b200f24208404,0x164804600803c90,0x2f0100792005e02,0xd2400091201e48,0x40106c02c942020d,0x8059201700200f24,0x96201e4a30200,0x802c9080a0100692,0xfa0200f2401900,0x40164800118003c1],p [0x3e0202807220,0x8680500f0410fc0a,0x1e08e0101403c10,0x1202807a2085005,0xf0401180a01e88,0x20293003c1044e02,0x8078200240120664,0xe0100401c4800e00,0x8038900270200792,0x2700f25d8100,0x401e0804d01005c9],p [0xe0202807820,0x41100f04007004,0x1cc801780803590,0x44807b28c0802,0xb64019004016c8,0x118003d1004a02,0x6b200006900f64,0x1a80401e48e0200,0x8034900380100792,0xb41200f2400902,0x401cca4010480389],p [0x901007b20,0x120200b64381004,0x1ac800c00803d90,0x22f807a2000411,0xf4400200401e48,0x40104002c9004201,0x79200120200f24,0x24040164870200,0x8034900180100792,0x1c041200f240008b,0xe01e0b3010480389],p [0x1f08807220,0x22ae00f44004468,0x1e880088fc03d10,0xe08807a2002228,0xf440044f001e88,0x2304403d1001126,0x7a201260500f44,0x449c01e8802713,0x3e1000900901b2,0x30012066420082,0x16c802100803d9],p [0x3e0702807220,0x300500f4400600a,0x1c8803081403d11,0xc0402806e27c1c05,0xec688100a01b89,0xf2881403b1141702,0x8072200b40500f04,0x25c0a01e8800384,0x403d13e110280722,0x224d00f4400102,0x201e8800584403d1],p [0x6b007f20,0x12c0500f44000128,0x1eca20201403710,0x111f007a2001005,0xf4400a80a01f08,0x22c03f1007902,0x807a201280500f44,0x1400a01e8802381,0x403f1000902805e2,0x300500ec400240,0xa016887020140351],p [0x1c0408004b20,0x83800de40001ae,0x1ec800025403d90,0x416006f2000048,0xfe400001001ec8,0x38100359000004,0x1efb200009b00f64,0x1a401ec802385,0xc03d9009c02006b2,0x1800f6400246,0x6016c800036403d9],p [0x715007921,0xc120400964e01c08,0x18c871501003490,0xe3b02006a2000e9a,0x2564381042012c8,0x27403d9000717,0x806b20000df00f64,0x8c12016ca30381,0x25900090c005b2,0x81800d640001b,0xa01fc80070bc0379],p [0x67007b20,0x460800b640010a0,0x1ac800211c03790,0x3d0480572001009,0xb6401241201748,0x702040025900073d,0x6b2007a0700e64,0x1240e01e4bd0382,0x4029992070480592,0x7a0900a6401241,0x20164800e01c0399],p [0x512ff20,0x2225fc400000a,0x4bf8800e02003990,0x270400792007808,0xf4400705401d48,0x40a803c9001c1d,0x8076200103b00f44,0x109aec800027,0x803d9009e17806b2,0x1bc2f00de400202,0x16c800038003d9],p [0x2407bc40,0x1e12fc400843c,0x3f4800287807e10,0xf083e200002d,0x137640088082db90,0xb05bf2000002,0x117f400000b22fe8,0x4445f9000000,0xd7f900000212ff2,0xb25fe400004,0x24bfc800004097d9],p [0x1b0300fc20,0x80c1001f0450080c,0x3f0870101807c10,0x120300fc200040c,0x1f8400100c03f08,0x581807e1000608,0xf8200140601f84,0x1c0c03e0800300,0xd03e100000600fc2,0xc031878400186,0x403e080020b03d72],p [0x80101b840,0x40620f8420080c,0x106100210080dc20,0x20309b82001202,0x370800240406610,0x7020080d42001801,0x1b840004060d704,0x38082406e1000101,0x853e100070103384,0x21078420080,0xc03f08b0101807e1],p [0x82083e20,0x12fc4000050,0x20f8801201841b10,0x240608362000024,0x106c400010a20f88,0x1883f1000203,0x9ba200000614fc4,0x420f8800201,0x807f1000b0300fe2,0xc1001f4400280,0xc03f8800003007f1],p [0x30833a40,0x1c04065c8000018,0xf1f8800f83041b10,0x56883e20000a8,0x107c400016620f88,0x1041f1000005,0x883e200001f106c4,0x6820f8800008,0x1f3f1000003883e2,0x3f107c400001,0xc20f88000081edf1],p [0x3d04819640,0x100903348012412,0x67100048182af10,0x3055e2000006,0x1bfc400640c1ae88,0x1905d1000044,0x83e200000070fc8,0x100ce900000a,0x819e20000063efe2,0x9063c800003,0xcd9000003035f1],p [0xa1900fd20,0x8601fa400c80a,0x3f0801080d49e90,0x501a93c200003e,0x107c400004820dc8,0x1829f1002704,0x1b840010060a744,0xc14e8800001,0x8fff1000403099e2,0x61d6c400000,0x83f880000182bf1],p [0x501a07c20,0xc60501f84005c0a,0x3e0800004407e10,0x501bcbc2020405,0x1f84001c0630f48,0xb80c61c9000501,0x8c3c20000ac01fa4,0x22203f4804c80,0xc61a900041900fd2,0x163201fa400020,0xe03f4801904007c9],p [0x1701a07920,0x5f01f84000006,0x30f4800201407e90,0xb0280fd2007c05,0x1f8400009a03f48,0x1101407e1000402,0x80fc200160501f84,0x7c0a03d0800293,0x407e1000501a97c2,0x140501f84001c0,0xa03f0802881407e1],p [0xc00fd20,0x8701f24008808,0x3b480000b007e90,0x401a06d200011e,0x1fa400020c03f48,0x32807e100008a,0xfd200007c31fa4,0x21a03f4803182,0x8076900040b80f92,0x161701f24005c0,0x6a5e4800505c07c9],p [0x40800dd20,0x4201fa40000b2,0x3f48000000b3e90,0x3600fd200006c,0x1da401f00803748,0x2028076900003e,0x80fd20000b401fa4,0xc80374800018,0x7e100000480fd2,0x901ba4001c0,0x803b4800c81c07c9],p [0x4320280f820,0x380401ea4000038,0x3d4800401007c90,0x400fd2000008,0x1f2400ec0803f08,0xd809e900001b,0xfd20000001b7a4,0x11403f4800581,0x6e900041080dd2,0x8c01fa400005,0xe03f480000bc0769],p [0x4a0280fc20,0xc60202f8400480a,0x3f0820b81407c10,0x53b00fc2008c05,0x1f8400082203f08,0x900c61a9000256,0xf9200001201fa4,0x84bc03f4800297,0x807e1001b1900f92,0xf8021972400486,0x403e4800121807c9],p [0x90100fd20,0x120201ba4381004,0x3b4800c00807e90,0x630500ad2000e12,0x1fa401542403d48,0x2d80769001b0b,0x80f9200241701f24,0x8be03f0801984,0x807a9001b0280fd2,0x7c040501e84006c0,0xa03f0802d81407e1],p [0x210d80dd20,0xb801fa4200820,0x374802100807e90,0x1167d200d802,0x1da400003603f48,0x2d005e9006401,0xdd200046001f84,0x16003f4800516,0xc076900002e00fd2,0x5c01ba401280,0x803b480001a407e9],p [0x901015c40,0x300202e8800080a,0x1af0d1020080b620,0x2028a7c2280417,0x2e0800080a2ee08,0x118ede2000202,0x9cbc200000212f84,0x700403d480000d,0x805e900005900fd2,0x5e0201da400011,0x203f4800206c06e9],p [0x20b8a7920,0x80217724002c04,0x2ee4800106c5dc90,0xa010bb92000412,0x1772400cc0429d48,0x101483e9440401,0x16c400002702f88,0x200405e1000022,0xc05e2000202907c2,0xb80202b8801a40,0x405d1000101545e1],p [0x3d04809540,0x2704ba8002012,0x26500048082ae90,0x1055d2000002,0x1bfa40064041ae48,0x987c9000416,0xad40004120d7a4,0x1c0429f480010a,0x461a90002848a792,0xaa0214ea400013,0x602e5000105c83c9],p [0x13cfd20,0x2607a4000004,0xe6f4800200882e90,0x2101105d2000115,0x17a40000047ff48,0x20084ce9000001,0xeb520000023a7a4,0x74f4800000,0x91de9005c01239d2,0x2473a400000,0x4a3f480000082be9],p [0x170280fa20,0x500501f84000022,0x3f8800293007e10,0x4e0280fc2000405,0x1f8400003827d50,0x1087e9000000,0x10fd200380801628,0x100414e4800000,0x829e9003c0400b84,0x10020a72400000,0x414e4800e0ec05a2],p [0x3200df20,0x6001fc4000012,0x3fc800002406f90,0x70200ef2000018,0x1fe40000d403f48,0x7010076900001c,0xfd2000063055e4,0xbe03f8800b8a,0x7c9001f0280f62,0x680501f8400fc0,0xa03f0800701407e1],p [0x120a7720,0x480214ea400000a,0x29f880010145dd10,0x29cbe2000002,0x12fc400008c4cf10,0x1204807a900000e,0xf720000001b7e4,0x5e03bc800204,0x6f900002100ff2,0x2cfe40000d,0x803bc800000169f9],p [0x303f20,0x220fa4000004,0x7ffc80020084cf90,0x10eb72000000,0x3a7e4000000a3fc8,0x82bf9000901,0x55f20000020abe4,0x437fc800004,0x8e7e900002d0a7d2,0x29186e400000,0x429f480010a05dc9],p [0x23097e20,0x412fc4000016,0x25f8800007c4bb10,0x1a097e2000025,0x7bfc400000e25f88,0xfc4bf1000007,0x97e200002812fc4,0x4af5f8800040,0xc4bf1000026097e2,0x5637c400009,0xc25f8800024c9de2],p [0x26897e20,0x4ffc8000010,0x11e900000a823e20,0x8be3e2000009,0x8bc800003011d90,0x4435f1000030,0x847a4001c0408dc8,0x20f8800011,0x8f1e20000089cbe2,0x3e1112ec400015,0xc25f880001e04bf1],p [0x2b17e20,0x538fc400000a,0x157880002740bb20,0x28dfe2000818,0x2cc800600a37d88,0x146fb1001f02,0x86b62000005417c4,0x1402e05c9002385,0xc0bb20000029cfc2,0x1405176c400000,0xac1f8800f8144bb1],p [0xdff20,0x73187a4000010,0x2eec80001e45dd90,0x280bbb2000047,0x177e4000066157c8,0x53f9000000,0x3b3f200000062fe4,0x7c25f8800001,0x429f100270401784,0x9f0474800200,0xa14e880000154df1],p [0x4904869d20,0x1c0d6e4000010,0x1aec80000a835e90,0x463f2001c04,0x131e400001c3adc8,0x1dbf9000000,0x313f200009562764,0x848bd000005,0xc29d90000002f7f2,0x175376400000,0xf4fc800005ce3d9],p [0x702054f20,0xe040a564000000,0xbcfc80038104c790,0x38eb72000000,0xa7e400000e14ec8,0x2029d9000000,0x3abf20000180abe4,0x12377c800001,0x6f7900001e86b72,0x490d7a400f41,0x21a5c800402434d9],p [0x4851f20,0x4e0804b2800f010,0x969000402428d90,0x4851b2000009,0x46ba400007a155c8,0x202af9000004,0x55b20000490aba4,0x12445c800005,0x488b900000a8e5f2,0x151cb6400002,0xae874800005574f1],p [0x3a7f20,0x7d7e4000008,0x71bc800001d1be90,0x391372000e09,0xa364001c128d748,0x1e81c2ab9000704,0x55b20092070aba4,0x1c12b73c800382,0x488b900000ab95f2,0xeb70a9e4001c2,0xa445c800385472d9],p [0x13853920,0x78080a744000078,0x14e88004050e1c90,0x80a1fba200002a,0xa7a400205414e48,0xec29f100081d,0x853a20000005dfe4,0x5ebbbc800004,0x28f9000084243d2,0x621d6e40000c,0x43ad4800001074b9],p [0x1c13823140,0x4e040a724007010,0x14cc800002087e90,0x13853d200003c,0xa7c4000046147c8,0x50e1e900000a,0x1fbe200000877f64,0x1043e4800002,0x1a9d200271e02384,0x46080a3640001a,0x614ec801382029c9],p [0x3,0x814dc800401087c9]]
-def p11u2d5 := pageBank E 8 244 52 #[p [0xc0300391000,0x38403d1000015,0x3003c1000e02030,0x351000416078037,0x100002407803e100,0x22020b4035100001,0x60b403d100000211,0x403d900000591403,0xd900001111403d10,0x3d048042c890000,0x8e82402c90023020,0x82cc90023020085,0x6d100230200856c1],p [0x18010140381000,0x2313003c100000e,0x9c0389001c1d808,0x3810004012c402c,0x9000416008034944,0x401014034100001,0x381403c100004580,0x803c1005c0101402,0xc10069010140381a,0x2040101403410000,0x231d803c1003d048,0x1802910049048180,0x2c100000483002d1],p [0xb097f1000,0x4805fcc9000002,0x120037900004e814,0x39100040c014031,0x100470b814039100,0x484402d100000,0xc044039100000027,0xc03d100001504403,0xc1000e0204403510,0x231e003c10000,0x4993803c1003d048,0x802890000138240,0x2c900090101402c1],p [0x7020180741000,0xc01807c1000003,0x83007c100070300c,0x61c10000032b007c,0x10000060c807c100,0x321807c100000,0x21203d620000020b,0x5b720000001205b,0xe20000110108b720,0xb08bb20000,0x10d7f90000000,0x2cd7f9000000088d,0x7f10000110109771],p [0x8020304006c1004,0x20101807c1000001,0x18b3c1000901018,0x7c100090101806c,0x10e0401018074100,0x180101807c100070,0x901807c100070103,0x7c100000401807,0xc10000000d80de10,0x40304006c10000,0x2101807c10000031,0x6407c10000048180,0x7c100000481806c1],p [0x101829c1000,0x1018ffc1000401,0x184cc1000001018,0x7581000001018e9c,0x100000000907c100,0x10182bc100001,0x38240cc200090101,0x82ac10000010182a,0xc10000010186fc10,0x20901835c10007,0x101853c100000c0,0x819820000010303,0x5c100000380841c1],p [0x305488b1000,0x54def1000000,0x1cff1000000030,0x29d10000000302af,0x10000000306fb100,0x3105d100000,0x2041d10000000a,0x841e10000000022f,0xf100000002440f10,0x6041b10000,0x18441d10000070,0x1041710000010187,0x59100000000907d1],p [0x170280c6181000,0x4301407a1000008,0x8c807c1000004018,0x87c100001381829c,0x1000003050e1c100,0x201874b100000,0x1106f100000000,0xdff100000481828,0xd10000048191ae10,0x1e8182ab10000,0x40182ad10000248,0x182ae10000048188,0x8b1000000024def1],p [0x1c6d69000,0x20b00769000002,0x3280761000000400,0x7e10000000006de,0x900000026c07c900,0xd82fc900220,0x2014076100000401,0x407c100000022c07,0xe10000000d80be10,0x481406e10000,0xc01407a10051020,0x1407610000004040,0x7e1000a0b8140781],p [0xe0200789000,0x1e02007c100000e,0xec07a1000000070,0x6da90000000206dc,0x90000000ec6de100,0xd842e900000,0x216406e900008e1b,0x74900008d1b007,0x610000000d8d9690,0xd815690000,0x1e82406a90000040,0x2406c90000368240,0x6e90000001b412e9],p [0x54ace9000,0x105574e1000000,0x97bc9000000014,0x87e100000101429c,0x10000010151ce100,0x101547a100000,0x10142ae100000101,0x46fa1000a010145d,0x810000001d8e5e10,0x2008b2e90000,0x1286d690000368,0x2404e900002e0140,0x6e100003481407a1],p [0x7087a9000,0xe008298900001e,0x829c1000001050,0xfdc100000200874a,0x9000002008e8e900,0x2486e900000,0x480828c900001e80,0x82aa900000009c2a,0xe90000040082ac90,0x480888a90000,0x4808ace90000000,0x24ace90000010548,0x8a9000001054ace9],p [0x1e0e5e1000,0x204bd1000000,0xa84be1000000002,0x2df10000000244af,0x10000001844bd100,0x70104b7100000,0x1398de100000200,0x874b900000480888,0xb9000000024acf90,0x105488b90000,0x54acf90000001,0x30e5e10000001b41,0x2f90000000386d69],p [0x38108839000,0x38107439000007,0x107439000004014,0x87c100000002173d,0x100001381429c100,0x27c29d100000,0x1579b100000201,0x46f3100000b814e3,0x910000280145d910,0x238145db10000,0x173f10000000,0x4429d10000000442,0xaf100000004505d1],p [0x138f029c1000,0x35029d1000011,0x820e0c900001e050,0xe1c1000011820fcd,0x1000013850fdc100,0x402486c900001,0x38f012c200001382,0x428c900001e02428,0xd1000004850e0c90,0x138202ac90000,0x1e0202ad10000004,0x4c2a790000004142,0xae90000003342af1],p [0xe020878900000e0,0x9c2989000000021d,0xdd100001e02087c1]]
-def p11u2d6 := pageBank E 7 38 43 #[p [0x8062c80d83b,0x4120601b0401b412,0x660800c03007810,0xc4300f02000848,0x16d8800105845990,0x11010d771000016,0x1af6200082c25dc4,0x904bf0842407,0x80361082c16806a2,0x902d00f0510108,0xa01a880161140391],p [0x11bf820,0x120621b04009c0c,0x1560890101888811,0x2020315982001206,0x2b3040024046f608,0x203054888104060a,0x95982000c152b304,0x82a6f60800103,0x6f8100180108302,0x1004062cb0768240,0x4066098010300781],p [0xf012436080138f,0x2ac100026685582,0x1004061d20420080,0xc7460800200906c1]]
-def p11u2d7 := pageBank E 6 4 39 #[p [0x4161a,0xe620084825d86120,0x5a01a0c161140311]]
+def B : Codebook := ⟨[], (N (N (N (L 0x7) (L 0x2c30200) (L 0x7b) (L 0x182092c) (L 0x2dae200) (L 0x15d2480) Z Z) (N (L 0x33) (L 0x10f) (L 0x15b) (L 0x2e38200) (L 0x921830) (L 0x232c920) Z Z) (N (L 0x83) (L 0x117) (L 0x14c2480) (L 0x922c30) (L 0x16c2280) (L 0x2c31820) Z Z) (N (L 0x103) (L 0x2c3) (L 0x2aa2984) (L 0xf7) (L 0x22c8200) Z Z Z) (N (L 0x8f) (L 0x2dae280) (L 0x432ca0) (L 0x2dae2c0) (L 0x2c31800) Z Z Z) (N (L 0xa7) (L 0x24b) (L 0x2fae9a0) (L 0x230a20) (L 0xbf) Z Z Z) (N (L 0x213) (L 0x483) (L 0x196da38) (L 0x29e1840) (L 0x32ca20) Z Z Z) (N (L 0x147) (L 0x9218c0) (L 0x12c2280) (L 0x14c2280) (L 0x92ca30) Z Z Z)) (N (N (L 0xb) (L 0x203) (L 0x22b) (L 0x24c9240) (L 0x2e3862c) (L 0x1820a2c) Z Z) (N (L 0x27) (L 0x2a3) (L 0xa21840) (L 0x404920) (L 0x921870) (L 0x24c5440) Z Z) (N (L 0x4b) (L 0x1a3) (L 0x2aa2c30) (L 0x29822c8) (L 0x16c8200) (L 0x2d2c900) Z Z) (N (L 0x113) (L 0x14d2480) (L 0x920a38) (L 0x273) (L 0x24c1240) Z Z Z) (N (L 0x37) (L 0x193) (L 0x2c30900) (L 0x2dae9a0) (L 0x2d34304) Z Z Z) (N (L 0x304920) (L 0x1d3) (L 0x12f) (L 0xa20930) (L 0x131) Z Z Z) (N (L 0x143) (L 0x77) (L 0x2c2c200) (L 0xef) (L 0x32d820) Z Z Z) (N (L 0x29a2c30) (L 0x19e69a0) (L 0x6f) (L 0x14d2400) (L 0x92ca38) Z Z Z)) (N (N (L 0xf) (L 0x2fae280) (L 0x323) (L 0x2c30504) (L 0x61) (L 0x1872c30) Z Z) (N (L 0x43) (L 0x253) (L 0x50432c) (L 0x534920) (L 0xa21804) (L 0x25869a0) Z Z) (N (L 0x3b) (L 0x1e3) (L 0xeb) (L 0x29a2e38) (L 0x192ca38) (L 0x2eae9a0) Z Z) (N (L 0x93) (L 0x9f) (L 0x1441820) (L 0x363) (L 0x24d0400) Z Z Z) (N (L 0x123) (L 0x504920) (L 0x2e38a20) (L 0x2e2c200) (L 0x2d34500) Z Z Z) (N (L 0xa20904) (L 0x247) (L 0x313) (L 0xa20934) (L 0x1bb) Z Z Z) (N (L 0xb3) (L 0x2c30920) (L 0x197) (L 0x19b) (L 0x438a20) Z Z Z) (N (L 0x12b) (L 0x2430400) (L 0x393) (L 0x19e2980) (L 0xa22d34) Z Z Z)) (N (N (L 0x1b) (L 0x14b) (L 0x1a6d344) (L 0x14f) (L 0x18f) (L 0x18e2ca0) Z Z) (N (L 0x47) (L 0xd3) (L 0x16b) (L 0x19c6980) (L 0xa2c344) (L 0x26c1240) Z Z) (N (L 0x107) (L 0xbb) (L 0x1b3) (L 0x2aaed34) (L 0x19c2980) (L 0x2f2c2c0) Z Z) (N (L 0x2f) (L 0xcb) (L 0xfb) (L 0x431820) (L 0x25d1440) Z Z Z) (N (L 0x921840) (L 0x19e6980) (L 0x21b) (L 0x2e38a2c) (L 0x2e38a00) Z Z Z) (N (L 0x207) (L 0x1cb) (L 0x29a1800) (L 0x12c2480) (L 0x1eb) Z Z Z) (N (L 0x243) (L 0x2d34504) (L 0x22824d0) (L 0x2b3) (L 0x4412c8) Z Z Z) (N (L 0x163) (L 0x287) (L 0x603) (L 0x2430200) (L 0x1204920) Z Z Z)) (N (N (L 0x13) (L 0x283) (L 0x13b) (L 0x3a3) (L 0x353) (L 0x1a71240) Z Z) (N (L 0x1f) (L 0x22c9240) (L 0xdb) (L 0x2c30404) (L 0x12414c0) (L 0x2982430) Z Z) (N (L 0x63) (L 0xf3) (L 0x227) (L 0x2c30440) (L 0x1a6d944) (L 0x2fae480) Z Z) (N (L 0xa3) (L 0x638a20) (L 0x1a7) (L 0x12c8200) (L 0x29a1840) Z Z Z) (N (L 0xab) (L 0x3f) (L 0x3c3) (L 0x1f3) (L 0x2eae384) Z Z Z) (N (L 0x1c3) (L 0x24d1440) (L 0xcf) (L 0x19e6984) (L 0x333) Z Z Z) (N (L 0x183) (L 0x293) (L 0x23cd344) (L 0x30b) (L 0x4d2480) Z Z Z) (N (L 0x67) (L 0xa30200) (L 0x29aee38) (L 0x26c9240) (L 0x12404d0) Z Z Z)) (N (N (L 0x17) (L 0x6b) (L 0x157) (L 0x1a2c304) (L 0x304430) (L 0x1a71800) Z Z) (N (L 0x53) (L 0x303) (L 0x200430) (L 0x2ca2984) (L 0x13ce400) (L 0x2a30200) Z Z) (N (L 0x8b) (L 0x2d34920) (L 0x241820) (L 0x2d34900) (L 0x1ac2280) (L 0x2fae980) Z Z) (N (L 0x5b) (L 0x1241820) (L 0x307) (L 0x14ca280) (L 0x29e5944) Z Z Z) (N (L 0x223) (L 0x430a20) (L 0x413) (L 0x217) (L 0x2fac900) Z Z Z) (N (L 0x127) (L 0x233) (L 0x28b) (L 0x1a72c30) (L 0x2414d0) Z Z Z) (N (L 0x133) (L 0x503) (L 0x24822c8) (L 0x220904) (L 0x630a20) Z Z Z) (N (L 0xc7) (L 0x14412c8) (L 0x2cae280) (L 0x2c30a00) (L 0x1242400) Z Z Z)) (N (N (L 0x23) (L 0xe3) (L 0x423) (L 0x24c1440) (L 0x305820) (L 0x1aca280) Z Z) (N (L 0x2c30400) (L 0x1820904) (L 0xa30400) (L 0x1e7) (L 0x14c6480) (L 0x2c30220) Z Z) (N (L 0x4f) (L 0x187) (L 0x13ce384) (L 0xd) (L 0x1ae2c30) Z Z Z) (N (L 0x9b) (L 0xe7) (L 0x23869a0) (L 0x2c30304) (L 0x2c2c920) Z Z Z) (N (L 0xc3) (L 0xb7) (L 0x32c920) (L 0x2d3) (L 0x2fae384) Z Z Z) (N (L 0x73) (L 0xaf) (L 0x443) (L 0x23c9240) (L 0x2ca280) Z Z Z) (N (L 0x153) (L 0x403) (L 0x137) (L 0x238a20) (L 0x634920) Z Z Z) (N (L 0x20b) (L 0x2c30a20) (L 0x2fae2c0) (L 0x2c71440) (L 0x14402c8) Z Z Z)) (N (N (L 0x2b) (L 0x5f) (L 0x12414d0) (L 0x2d2c200) (L 0x62c200) (L 0x22c1240) Z Z) (N (L 0x87) (L 0x2f2c200) (L 0x343) (L 0x221840) (L 0x15c6584) (L 0x2c31240) Z Z) (N (L 0x10b) (L 0x263) (L 0x18412c8) (L 0x4d) (L 0x2282430) Z Z Z) (N (L 0x57) (L 0x1c7) (L 0x167) (L 0x2c30a2c) (L 0x2c31440) Z Z Z) (N (L 0x97) (L 0x173) (L 0x920a30) (L 0x2e3) (L 0x31) Z Z Z) (N (L 0x12ca280) (L 0x18b) (L 0xa2c304) (L 0x2471440) (L 0x32ca00) Z Z Z) (N (L 0x11b) (L 0x2eae280) (L 0x1ab) (L 0x40432c) (L 0x922e38) Z Z Z) (N (L 0x383) (L 0x430920) (L 0xd7) (L 0x2dac900) (L 0x15c2480) Z Z Z)))⟩
+def E : T8 := (N (N (N (L 0xf0f0f0f0f0f0f0f) (L 0x3030303ffffffff) (L 0x303000003030000) (L 0x30f030f030f030f) (L 0xab03aa00ab03aa00) Z Z Z) (N (L 0xfffff0f000000000) (L 0xfffffcfccccccccc) (L 0xfcfcfcfcfc00fc00) (L 0xaaaa000000000000) (L 0xf3fff3fff3fff3ff) Z Z Z) (N (L 0xfaf0faf0faf0faf0) (L 0xffffaa00ffffaa00) (L 0x3333000033330000) (L 0xfc00cc00fc00cc00) (L 0xff030000ff030000) Z Z Z) (N (L 0xfffffffff0f0f0f0) (L 0xf3f3f3f303030303) (L 0xff03ff03ff03ff03) (L 0xfffcf0f0fffcf0f0) (L 0xffff555555555555) Z Z Z) (N (L 0xff00ff0000000000) (L 0xfcfcf0f0fcfcf0f0) (L 0xf0f0f0f) (L 0xfffffa00fa00fa00) Z Z Z Z) (N (L 0x3ff03ff03ff03ff) (L 0xff00fc00ff00fc00) (L 0xccccffffccccffff) (L 0xf0f03030f0f) Z Z Z Z) (N (L 0x5555555555555555) (L 0xf0f0f000f0f0f) (L 0xfcfcfcfc0c0c0c0c) (L 0x133013301330133) Z Z Z Z) (N (L 0xf0f0f0f0) (L 0xfcfcfcfcf0f0f0f0) (L 0x50f050f050f) (L 0x5ff05ff00000000) Z Z Z Z)) (N (N (L 0xfcfcfcfcfcfcfcfc) (L 0xfffff0f0ffff0000) (L 0x3030f0f03030f0f) (L 0x505050505050505) (L 0xab03ab03ab03ab03) Z Z Z) (N (L 0xff000000ff000000) (L 0xfffffcfcfffffcfc) (L 0xff00ff00ff000000) (L 0xababaaaaababaaaa) (L 0xfa00aa00fa00aa00) Z Z Z) (N (L 0xfc00fc00fc00fc00) (L 0xffffffffcccccccc) (L 0x55ff55ff55ff55ff) (L 0xfcccfcccf000f000) (L 0xff0f0f0fff0f0f0f) Z Z Z) (N (L 0xf0f00000f0f) (L 0xfcccfcccfcccfccc) (L 0xffff0f0f0f0f0f0f) (L 0xffff0000cccc0000) (L 0xffffaaaaababaaaa) Z Z Z) (N (L 0xffffaaaaffffaaaa) (L 0xfcfcfcfccccccccc) (L 0x30300000303) (L 0xffffffff00000f0f) Z Z Z Z) (N (L 0xffffcccccccccccc) (L 0xffffcccc00000000) (L 0xf0f0f0f0fffff0f0) (L 0xf0f33333f3f) Z Z Z Z) (N (L 0xf3f3f3f3f3f3f3f3) (L 0x103010301030103) (L 0xfcfcfcfcfcfc0000) (L 0x200020002000200) Z Z Z Z) (N (L 0xf000f00ff00ff00) (L 0xffff0000f0f00000) (L 0xa0aaaaaaaaa) (L 0x5ff05ff0fff0fff) Z Z Z Z)) (N (N (L 0x303030303030303) (L 0x30303030303) (L 0xa0a0a0afafafafa) (L 0x5050f0f05050f0f) (L 0xcdcfcdcfcdcfcdcf) Z Z Z) (N (L 0xffffffffffff0000) (L 0x707070707070707) (L 0xffffaa00aa00aa00) (L 0xf0f00000f0f00000) (L 0xfaf0aa00faf0aa00) Z Z Z) (N (L 0xff00ff00ff00ff) (L 0xffff) (L 0xf8f0f8f0f8f0f8f0) (L 0xff00f000f000f000) (L 0xffff0000fffff0f0) Z Z Z) (N (L 0xfcfcfcfc00000000) (L 0xfcfc0000fcfc0000) (L 0xfffff000f000f000) (L 0xffffc0c0ffffc0c0) (L 0xffffccccfcfccccc) Z Z Z) (N (L 0xffffffff0f0f0f0f) (L 0xffff0303ffff0303) (L 0xff03ff00ff03ff) (L 0xffffffff0f0f0000) Z Z Z Z) (N (L 0xa0a0a0a0a0a0a0a) (L 0x7ff07ff07ff07ff) (L 0xf0f0f0f0ffffffff) (L 0xfff00000fff) Z Z Z Z) (N (L 0xfff0fff0fff0fff0) (L 0x333033303330333) (L 0xfeccfeccfeccfecc) (L 0x30303030303ffff) Z Z Z Z) (N (L 0xffffaaaaaaaaaaaa) (L 0xffff0f0fffff0f0f) (L 0xf0f000f0f0f) (L 0x5ff05ffffffffff) Z Z Z Z)) (N (N (L 0xffff000000000000) (L 0xf00ff00ff00) (L 0xc0c0c0c0c0c0c0c0) (L 0x5050f0f0f0f0f0f) (L 0xcdffcdffcdffcdff) Z Z Z) (N (L 0xfa00fa00fa00fa00) (L 0x8800880088008800) (L 0xffffff00ffff0000) (L 0xf0f0f0f0f0f00000) (L 0xfafaaaaafafaaaaa) Z Z Z) (N (L 0xf0f0f0f0f0f) (L 0xccffccffccffccff) (L 0xfaf0faf0f0f0f0f0) (L 0xff00fa00fa00fa00) (L 0xffff030300000000) Z Z Z) (N (L 0xffffff00ff00ff00) (L 0xfffffcfc00000000) (L 0xfffff000fffff000) (L 0xffffcc00ffffcc00) (L 0xfffff0f0f3f3f0f0) Z Z Z) (N (L 0xffccffccffccffcc) (L 0xffffff0000000000) (L 0x202020202020202) (L 0xfffffffff000f000) Z Z Z Z) (N (L 0xff00aa00ff00aa00) (L 0xffff000003030000) (L 0xf3f0f3f0f3f0f3f0) (L 0x30f0f00030f0f) Z Z Z Z) (N (L 0xcccccccc00000000) (L 0xc0c0c0cfcfcfcfc) (L 0xff030303ff030303) (L 0x33303330fff0fff) Z Z Z Z) (N (L 0xfffffafafafafafa) (L 0xffffffff03030303) (L 0xf0f00ff0fff) (L 0xa0a0a0aaaaaaaaa) Z Z Z Z)) (N (N (L 0xaa00aa00aa00aa00) (L 0xf800f800f800f800) (L 0xc8c8c8c8c8c8c8c8) (L 0x50f050f0f0f0f0f) (L 0xf0f0fcfcfcfcfcfc) Z Z Z) (N (L 0x3333333333333333) (L 0xaa00aa0000000000) (L 0x30333333333) (L 0xf0f0fafafafafafa) (L 0xff000300ff000300) Z Z Z) (N (L 0xf0fffffffff) (L 0xfffcfffcfffcfffc) (L 0xfafaf0f0f0f0f0f0) (L 0xffcc0000ffcc0000) (L 0xffff0303ffffffff) Z Z Z) (N (L 0xffff0000ffff) (L 0xf0f0f0f00000000) (L 0xfffff0f0ff00f000) (L 0xffffccccff00cc00) (L 0xfffffcfc0c0c0c0c) Z Z Z) (N (L 0x50f050f050f050f) (L 0xffffff00ffffff00) (L 0x303030300000000) (L 0xfffff0f0) Z Z Z Z) (N (L 0xf8f8f8f8f8f8f8f8) (L 0xfffff3f303030303) (L 0xfa00fa0000000000) (L 0xf030f000f030f) Z Z Z Z) (N (L 0xffff0000ffffffff) (L 0xf0f00000f0f0000) (L 0xfff0fff0ff00ff00) (L 0x40c040c040c040c) Z Z Z Z) (N (L 0xfffffff0ff00ff00) (L 0xffffffffff000000) (L 0xfff0fff0fff) (L 0xf0f000000000000) Z Z Z Z)) (N (N (L 0xfafafafafafafafa) (L 0xfefcfefcfefcfefc) (L 0xf300f300f300f300) (L 0x70f070f070f070f) (L 0xf3f3f0f0f3f3f0f0) Z Z Z) (N (L 0xffffccccffffcccc) (L 0xeecceecceecceecc) (L 0x303ffffffff) (L 0xfa00fa00f000f000) (L 0xff00c000ff00c000) Z Z Z) (N (L 0xc0c0c0c0c0c0c0c) (L 0xc0cfcfcfcfc) (L 0xfafafafaf0f0f0f0) (L 0xffccaa88ffccaa88) (L 0xffff050f050f050f) Z Z Z) (N (L 0x8888888888888888) (L 0xa8a8a8a8a8a8a8a8) (L 0xfffff0f0fff0f0f0) (L 0xffffccccffcccccc) (L 0xffffffff03030000) Z Z Z) (N (L 0xf0f0f0fffffffff) (L 0xffff0000) (L 0x30303030f0f0f0f) (L 0x3030000ffff) Z Z Z Z) (N (L 0xfff0fff0fff0fff) (L 0xffffffff0000ffff) (L 0xfaf0faf000000000) (L 0xff05ff05ff05ff) Z Z Z Z) (N (L 0xffff030303030303) (L 0xa800a800a800a800) (L 0xfffc0000fffc0000) (L 0x4cc04cc04cc04cc) Z Z Z Z) (N (L 0xaaaaaaaa00000000) (L 0xa0a0a0a0a0a) (L 0xaaaaaaaaaaaa) (L 0xf0f0c0c0c0c0c0c) Z Z Z Z)) (N (N (L 0xfffff0f0fffff0f0) (L 0xffccccccffcccccc) (L 0xfafaf0f0fafaf0f0) (L 0xc0c0c0ccccccccc) (L 0xf3f3f3f300000000) Z Z Z) (N (L 0xffffffff) (L 0xf0fff0fff0fff0ff) (L 0x333300003333) (L 0xfaaafaaafaaafaaa) (L 0xff00ff00f000f000) Z Z Z) (N (L 0xf000f000f000f000) (L 0xffff00000000) (L 0xfcf0fcf0fcf0fcf0) (L 0xfff0fcf0fff0fcf0) (L 0xffff05ff05ff05ff) Z Z Z) (N (L 0xffffffffff00ff00) (L 0xaaa0aaa0aaa0aaa0) (L 0xfffffaf0faf0faf0) (L 0xfffff0f0ccccc0c0) (L 0xfffffffff0f00000) Z Z Z) (N (L 0xfffffcfcfcfcfcfc) (L 0xffffffffffff) (L 0xa000a000a000a00) (L 0x5ff05ff05ff) Z Z Z Z) (N (L 0xffff0000ff000000) (L 0xa0afafafafa) (L 0xfafafafaaaaaaaaa) (L 0xff0fff0fff0fff) Z Z Z Z) (N (L 0xff0fff00ff0fff) (L 0xaaaa0000aaaa0000) (L 0xffff0f0fffffffff) (L 0x50f050f00000000) Z Z Z Z) (N (L 0xcccc0000cccc0000) (L 0xf0f0000ffff) (L 0xfcfcfcfcfcfc) (L 0xf0f0f0f0f0fffff) Z Z Z Z)) (N (N (L 0xfffff0f0f0f0f0f0) (L 0xffcceeccffcceecc) (L 0xfafafafa00000000) (L 0xf0f0f0f00000f0f) (L 0xf3f3f3f333333333) Z Z Z) (N (L 0xf0f0f0f000000000) (L 0xfff0f0f0fff0f0f0) (L 0x303030333333333) (L 0xfafafafafa00fa00) (L 0xff00ff0fff00ff0f) Z Z Z) (N (L 0xff00f000ff00f000) (L 0x3300330033003300) (L 0xfcfcccccfcfccccc) (L 0xfff0fff0f0f0f0f0) (L 0xffff0f0f00000f0f) Z Z Z) (N (L 0x5ff05ff05ff05ff) (L 0xaaaaaa00aaaaaa00) (L 0xfffffffffcfcfcfc) (L 0xfffff0f0fcfcf0f0) (L 0xfffffffffffff0f0) Z Z Z) (N (L 0xcc00cc00cc00cc00) (L 0xfcfffcfffcfffcff) (L 0xc800c800c800c800) (L 0xc0ccccccccc) Z Z Z Z) (N (L 0x300030003000300) (L 0xc0c0c0c0c0c) (L 0xfcfc000000000000) (L 0xff33ff00ff33ff) Z Z Z Z) (N (L 0xff00cc00ff00cc00) (L 0xc8c0c8c0c8c0c8c0) (L 0xfffffcfcffff0000) (L 0x50f050fffffffff) Z Z Z Z) (N (L 0xf000f000f000f00) (L 0xffffff00ffffff) (L 0x303030303ff03ff) (L 0xab00aa00ab00aa00) Z Z Z Z)))
+def p10u3d0 := pageBank E 13 1 9 (L 0x1fb)
+def p10u3d1 := pageBank E 12 22 15 (N (L (p [0x3bf62fcc2fd8,0x5eb1be67fe8f7d3b,0xfa76f49fe93dd03f,0xa07b46fe8df563f2])) (L (p [0x4fd97f,0xb43f6cfecafd8ffb])) Z Z Z Z Z Z)
+def p10u3d2 := pageBank E 11 155 26 (N (N (L (p [0xd48fa81,0x41be20d2c7a8181b,0xe200197a8341fe90,0xd00fa41063f20b18,0xfc84063f21918fc8,0x2863f20718fc8386,0x3f20218fc80863e2])) (L (p [0xe025ec0,0x71fb0047fe80023,0xf300497c80025fb0,0x202fcc0007fa0401,0x7ac2c05eb020dfac,0x2805eb02097ac080,0xbe30201fa80007ea])) Z Z Z Z Z Z) (N (L (p [0x1006fe82,0x81bfa0e06fa80123,0xfa0506fc800b1fa0,0x206fa8181bf20d07,0xfe43403f90406fa8,0x2c1bea1006fa8641,0xbea0a06fa81c1bea])) (L (p [0x11fb0,0x476c00cffa0029,0xfe8004dfa0050fe8,0x101fa07025ec640,0xfdb000c7ec0035fa])) Z Z Z Z Z Z) (L (p [0x107fe40,0x43bf90109fe41003,0xda0b00f6804bbda2,0x300f682803da0e00,0xf681403d20120768,0x42dca0107f64000,0x3f90406fe82c1bfa])) (L (p [0x4f09ee95,0x27ba0400fe82c03,0xfa1000f686403da0,0x2efe80047fa0a00,0xfe81c03da0500fc8,0x81fa0200f68080,0x3ca0600f48002dea])) (L (p [0xe09fe81,0x427b20209fe80827,0xea0609fc8009ffa0,0x2a7e81027ba0b09,0xee84027ba1909ee8,0x1c27ba0e09ee8082,0x7ba0209ea81827b2])) (L (p [0x70ede83,0x83b7a050efc8083b,0xea0054fe8403b7a1,0x90ede874af7a6e0e,0xde8143b72020ede8,0x83b6a060edcaa43,0xb7a0a09ee81c27fa])) (L (p [0x707be83,0x81efa0f333e8d41e,0xfa0507bc8081efa0,0x207ba8181ef20f1c,0xbeaac1efa040ede8,0x2c3b7a190efe800a,0xffa00377e8283b7a])) (L (p [0x67cc0,0x185f20407be82c1e,0xfa1007be8641efa0,0x707fe8381ffa0033,0x7e8006bfa0207fe8,0x81fea0607fc8007,0x3fa0055fe8281efa])))
+def p10u3d3 := pageBank E 10 279 34 (N (N (L (p [0xd01fa,0x4000007e9000818f,0xc8002063d200008c,0xfc83810637232071,0x8f48006063f21c04,0x18dc800e063f2001,0x218fc8200863e216,0x218f88106c63e21,0x40218f88104863e2])) (L (p [0x23023e,0x8000501f90e0400d,0x68008c0fda001800,0xf68004403d200920,0xfc4004803da0405,0xf48000881da080,0x200f28580803ca04,0x1b00f28500803ca0,0x41200f28101403c2])) (L (p [0x40d5e,0x8006435da000e33d,0xe80001e1fa000447,0xde800004bf200001,0x4fe8000925f20005,0x1fc8000061fa000,0x233fa80008a7ea00,0x220fa8000901ea0,0x214fa8000925e2])) Z Z Z Z Z) (N (L (p [0xb197a,0x8002865ea003202f,0x8820341ee90e0d07,0xfa400d41be90c0d0,0x7f8400c81fe9000d,0x1cfa4203403e9160,0xd00fa4008c1be914,0xd00fa46a4403e90,0xa0d00f84696003e9])) (L (p [0x1c0409ce,0x8000c27b9080209e,0xa8580827aa041b09,0xeab400827aa04030,0x9ea4000c27a9044f,0x9e68113c278a006,0x809ee8115027aa0c,0x5409ec8002003da0,0x133fe40004a7f9])) (L (p [0x29fa000,0x80a768000029da00,0x5f7c8001ccf7a0,0x750f6800006ffa])) Z Z Z Z Z) (N (L (p [0x40d00f2,0x4303403d1000001f,0xe400201bea000806,0xf280034a7e9000d1,0x37a4003543e90e04,0x6da8c81c1bca001,0x806fa8003435e900,0x1106f8800301be20,0xc0d2c788001065ea])) (L (p [0x41209ea,0x8101427a20068017,0xa8100c27e9000309,0xfa4003027b200c20,0x9fc400089fda0002,0x27f280000d1fa000,0x22a7a80018a9f200,0x809ee80020279a0,0xe0409ce8c81c279a])) Z Z Z Z Z Z) (N (L (p [0xc06fc,0x80018b1f2080d07b,0xe470341fe9003506,0xfe410341fe90c0d0,0x7fc4003473f9080d,0xfe4583403f9200,0xd00f64008c1bf914,0xd00fe4024403f90,0xa0d00fc4016003f9])) (L (p [0x120ede,0x810143b72041b0ed,0xa81074af6adc020e,0xda810483b6a04050,0xed8800303b720018,0x9ee8004c35f9003,0x809ee8004427b200,0x1209ee8101427b20,0x309fe4500827aa])) Z Z Z Z Z Z) (N (L (p [0xb00fe,0x4004003d9000a00f,0xe4001c03d9000500,0xfc4000803d900020,0xf24001803d1000d,0x29fe400344df91c0,0x406da800e01bea00,0x1106fc800481bea0,0x40506f880008b1ea])) (L (p [0x661cbe,0x800203b7a00080ed,0x68c81c3b5a00072b,0xde800603b7a000e2,0xbde800e03b7a0802,0xeda858083b6a000,0x22bfa801b805ea14,0x20eda810143be20,0x30efa400443b72])) Z Z Z Z Z Z) (N (L (p [0xab00f6,0x5181002da00011cf,0x647010035a003800,0xf68013c03d908010,0xb72858042dca1401,0xb72828042dc2080,0x107b6470041fd900,0x3500f6408581fc90,0x2600f64001003f9])) (L (p [0x1a07be,0x400e01efa008f07b,0xe402a81efa0e3507,0x9e870d41e7a00110,0x7bc800481efa0405,0x7bc850081eea040,0xf333a9a8081eea04,0x1207ba810141ee20,0xc07bc8383c72da])) Z Z Z Z Z Z) (N (L (p [0x1607fa,0x400004df900012bf,0xe401b803f90e010e,0xd6428043bf104010,0xef2402a403f90000,0xd7e4380427d9004,0x9ee4100427d904,0x109f24300427d10,0x5400fe40004a7d9])) (L (p [0x1c04079e,0x8023c1ff90000557,0xe8001c6b7a000e1a,0xde8000c1ff908020,0x7ba858081eea041b,0x7ba80008cdea003,0x5017a8100c1fe900,0x307fa4001072fa0,0x71cf6800601efa])) Z Z Z Z Z Z) (N (L (p [0x22072,0x8100407c9000c00f,0x4800102dea000b0b,0x7a800282dea00050,0xb78820041ef93201,0x7b6401741ef90e0,0x107f640004cdf900,0x3500fe410041fd90,0x40107f2430041fd1])) (L (p [0x1b01fa,0x8004807ea040501f,0x88000861ea000401,0xfa8002c07ea000a0,0x1fa8001407e20003,0x187a8000807e9000,0x107c800201efa00,0x807b6838101e7a3,0x20707b6800681ff9])) Z Z Z Z Z Z))
+def p10u3d4 := pageBank E 9 136 40 (N (N (L (p [0xc8a7e9702034,0x1e690038d41b6900,0x20c81ee90000d465,0xe900203472e90038,0x3473c900403403c9,0x118101ae9002834,0x7e100016007e900,0x1007e900002c07,0xe900002807e90000,0x1407e100000c61e9])) (L (p [0x2029d9000001,0x7fea0000006dea00,0xccfe900000ca7,0xe900000d01e90000,0x6c07e900004807e9])) Z Z Z Z Z Z) (L (p [0x3453e9000034,0x41f1e020341e6900,0x70d41b6900203472,0xf90118101af90088,0x3403d100903403c9,0x20283403c1001160,0x3c900603403d100,0x316003d100001407,0xf100003429e90040,0x3429c90000346fe9])) (L (p [0x4008581ec901a804,0x2dc900002003d900,0x3810035900006003,0xd900004403d10000,0x4803d900101403d1,0x200803c9005808,0x3c900106c03c900,0x500803c900104803,0xc900101403c10000,0x3003d10000344bf1])) (L (p [0xd42de9000001,0x91f9003804af5900,0x1004afc903700803,0xc92028043bc10011,0x27990011002789,0x3400803c9001150,0x3c900315003d100,0x200472d90001a003,0xd9000858a7c9e020,0x41e590070d40359])) (L (p [0x100483c9001005,0x1c900100453c900,0x900407c920280407,0xc100110007c90010,0x461c9000058a7e9,0x40041ed9702004,0x1e590002a803d900,0x38d403594010041e,0xc9001004cdc901a8,0x803c90020581ee9])) (L (p [0xd80c27a903400c,0x27a900200c27a900,0x580c27a901480c27,0xa902780c27992278,0xc278902780c2789,0xc027b902a00c,0x27a90000057df100,0x29f9003804cf,0x590000004bf10010,0x4cfc9001004a7c9])) (L (p [0x280c27b1000000,0x53f900900c27a920,0x280c27a10001a007,0xe900000853e90050,0xc27a900280c27a1,0x18c027a90000a4,0x7e900000041f100,0x13c07d900113c07,0xc900013c07c90001,0x5007e90010c027a9])) (L (p [0x101407e1000050,0x1ef90040501ed900,0xc8681ed900000883,0xe900200c1ee90000,0xccde90000d407e9,0x10407e9000068,0x73d90003201ef900,0xd03c72d900000caf,0xe90001b807e90028,0xc3be10000006ff9])))
+def p10u3d5 := pageBank E 8 3 24 (L (p [0xd8,0x27a9057fc9006de9]))
+def p11u2d0 := pageBank E 13 1 9 (L 0x1fa)
+def p11u2d1 := pageBank E 12 30 17 (N (L (p [0xefd,0x3bfe88bf42ffa33f,0xd147e893f40bfa05,0xf9427e80bf405ea0,0x6fd037c87bf403f9])) (L (p [0x13f417fa21f,0xd0ffe843f433fa34,0xfd297e8fbf415fa6,0x5fd65fe81ff47ffa])) Z Z Z Z Z Z)
+def p11u2d2 := pageBank E 11 272 27 (N (N (L (p [0x14007f22400f,0xe40a01fc81403f10,0x903f20200fe4040,0x1f480803d9010079,0x20600fc40c01ec81,0x803d10f007f2010b,0x7e40216f480457f1])) (L (p [0x3817e43f02f,0xc81c05f91440bf20,0xb817e42802fc8220,0x5f900023f202933e,0x44e02fc80884fd02,0xd09fa05213f4006d,0xfe90805f901005fa])) (L (p [0xe01374000e6,0xe81004fd02009da0,0x23f40004768540,0x4fd0a809ea000abd,0x43b027c8008afd00,0x199fa05812f40b02,0x3e808217d00119fa])) Z Z Z Z Z) (N (L (p [0x29007f23e00f,0xe4025dfc88c03f90,0x5007f26500fe40e0,0x1fc81c03d91f807f,0x20e00fe4ee01fc88,0x803f9009d7f2003d,0xfe42e01ec8cc03f9])) (L (p [0x5817f41002f,0xe83205fd0f80bf20,0x137f42202fc8001,0x1fd0100bf205817e,0x41f02ec82005f906,0x40bf21a017e40526,0xfc81405f932c0bf2])) Z Z Z Z Z Z) (N (L (p [0x1087bf4100f7,0xe8141efd0883df20,0x287be4020f7a80c1,0xef90005bfa02007f,0x20b00fe44201fc87,0xc03f908007f21000,0xf643201fc8d003f9])) (L (p [0xbbf20719f,0xe81c33fd000bff20,0x20a3f40b147e8202,0x8fd02851fa00373f,0x417147e80097fd00,0x1abfa03893f40e12,0x7e84424fd0100bfa])) Z Z Z Z Z Z) (N (L (p [0x30d3e452037,0xc81406f901c0df20,0x30ffe40e037c80c0,0xcf900019f21981be,0x406147c84806f901,0x90bf20101be40203,0x788081efd02c3dfa])) (L (p [0x702bf4193bf,0xe800c9fd0010ffa1,0x1012f419117e8002,0xcfd0102ffa0585ff,0x400727e82e34fd02,0x82ffa00273f4002d,0x7e8005af50019ff2])) Z Z Z Z Z Z) (N (L (p [0x1017d40202f,0x88045ef500807e90,0xfd2061f7c8000,0xcfd0900dfa03017e,0x404037c81606f908,0x40df20f81be40644,0x7c80c10f90640df2])) (L (p [0x382bf4070d7,0xe4001afc800c3fa0,0x71abf400357e81c0,0x4fd038097a0583bf,0x40e10fe83e0efd03,0x821fa0c83bf45207,0x7a81c38fd00071fa])) Z Z Z Z Z Z) (N (L (p [0x106fd4a0017,0xa80410f506405ea0,0x10fbd40a017a8ca0,0x2f5008b7ea2500bd,0x407017a80477f508,0x805ea0104bd45501,0x7a80417e50cc05ea])) (L (p [0x433e40704f,0xe80009fd01c12fa0,0x25f407027e80e0,0x4bd02c0ffa03887f,0x41f03fe80e10fd06,0x40ffa0c81fb45203,0xfe80e18fd00031fa])) Z Z Z Z Z Z) (N (L (p [0x104bf400097,0xe8aa02fd0082fda1,0x980bf402147a8480,0x2fd09005ea01017f,0x40202fc80403fc80,0x7f90200bd40b01,0x7a84202f507c05ea])) (L (p [0x5867f4003cf,0xe800dafd0012dfa0,0x202af4003efe8320,0xafd14015fa00143f,0x447057e80047fd00,0xc8fa00183e4008f,0xfe80098fd00131ea])) Z Z Z Z Z Z) (N (L (p [0x580bf421017,0xe83e02fd00837fa0,0x6ff400507e8041,0xfd00869ea2900bd,0x40a017e8ca02fd00,0xb7fa0012bf40701,0x7e8043ff503805ea])) (L (p [0x363f40017f,0xe8002fbd01020fa0,0x10bf4b5086e8c41,0xfd18821ea57843e,0x410137e40026fc86,0x4f5fa001ebf5200c,0xfe8010ffd06409fa])) Z Z Z Z Z Z))
+def p11u2d3 := pageBank E 10 762 35 (N (N (L (p [0xa0085bd20e0,0x10b724140216f083,0x42dc1020085b92,0x200f2410022bf,0x88580457f110008a,0xfa2002315fc42802,0x2bf88380457d1000,0xa9fe2040115f440,0x8022be08001803d1])) (L (p [0x5009d7e2007,0xb02fc45c0a01e894,0x1403f10008807e2,0x220500f44002201e,0x88293003f14e0280,0x7e20e01207641004,0x1fc8580803f9000,0xd807f2041000f642,0x80401fc8380803d9])) (L (p [0x20b7f4000,0xb16fe800422dfd00,0xb421da00050b7f4,0x2216fc8000045f,0xd000b40bf2000012,0xff2380400ee40038,0x1dc8401003d9000,0x4007f2000800f64a,0x80801fc9501003e9])) (L (p [0x4a01017c40e0,0x202f89440405f101,0x480be2020b81784,0x4053b789180405f,0x10000823e2210117,0xbd404052f7881004,0x3f48580807e9210,0x100fd23e0201fa40,0x83603f48006c07e9])) (L (p [0x4809f40e0,0x4015e8003002fd00,0x835f9003500bd4,0x1c04015a8007002f,0x50000853f9002d04,0xbd40002097a80024,0x29fc8000053f9000,0x10bbb200022ffc80,0x82e28e50009025ba])) (L (p [0xc86bf2005,0x20d7e401c41afc80,0x38834f9000506bf2,0x1100d7e4000082f,0xc80038097a000e03,0xb74380e024e8201c,0x4ad070a8096a0e1,0xd812e41c04109e80,0xddfd000385f7a])) Z Z) (N (L (p [0x50f007e2041,0xe00f24183c01e880,0xb403d9040085bf2,0x16010b7e4400216e,0xc8008c2df90a0085,0xbf20a010b7c41802,0x16e88000803d9040,0x85bd216010b7a44,0x216e48008c2de9])) (L (p [0x3e02807e2004,0xd00fe4880a01f880,0x4403d90402807e2,0x160500fc47c0a01d,0x88801403d1340280,0x7e20a4d00fc4280a,0x1f88381403f1070,0x2807a27e0500fc43,0x80a01f8a881403f1])) (L (p [0x20d81bc4040,0x608708280406f103,0x8080dc2020901bc4,0x206788080c03f,0x8001807e1000f09,0xbf244040f5c80058,0x1ef9000443df2210,0x107bd404050f7880,0x3c03f4800303df2])) (L (p [0x10bb92000,0x22ff88cc0412d502,0x80bea0b01017d4,0x41b02fa8087c05f,0x1000089bea220101,0x7c4080202f882c04,0x5f10f8080ba2020,0xd817c4040526f882,0x80405f10116c0be2])) (L (p [0x43bf4001,0xc016e8005e02bd00,0x113fa0001107f2,0x20dfa8000041f,0xc8200820fa002100,0xbf40002137e400c8,0x27d00008c1f2002,0x5012f4000034fe80,0xa2fc8002405fa])) (L (p [0x1903812b4000,0x6ffe80012187d00,0x1c6ff90002062f4,0x181bfe4000037f,0xc8002435f9000486,0x9f232070d7640030,0x1afc8001035f9000,0x586bf200210d7e40,0x3e1afc8004035f9])) Z Z) (N (L (p [0x2303007a2140,0x600f44187e01e887,0x1803d10606007a2,0xc00f44185001e,0x89201803d1060090,0x3a20c8500f44103c,0x1fc8587803f9210,0xf007f2201e00f642,0x83c01fc9107803f1])) (L (p [0x67807a20e3,0x300f6400be01f882,0xa003f90b14007f2,0x202800f64285001f,0xc8b8a003d9004b80,0x7b200d500fe41c48,0x1ec8709003f9221,0x2007f2080500fe42,0xc0a01fc8801403d9])) (L (p [0x83e2000,0x8fc8001828f912,0x1819b2001203364,0xc42fc8100406f,0x9058080df2000d81,0xbe40406087482804,0x6f9000480df2000,0x1033e4000601fc41,0x406f1058080de2])) (L (p [0x190380b94001,0x8017a800041af480,0x90fca220200ad4,0x2c017a81c0412f,0x50104853e900010a,0x7d200b6015a95404,0x12d5020082fca0b0,0x105f94041b0bf282,0x80417e5010482fca])) (L (p [0x8abbe4001,0x11a7c8000e11f900,0x447ff20007047e4,0x67c8002228f,0x900044f1f2002304,0x7e4001112fc40000,0x25f88004499f2004,0x9817e40011277c80,0x9c4cf10036c097a])) (L (p [0x1c03812740e0,0x8025681c5404b503,0x8ec09720702084f4,0x76c76800009df,0xd0001c5f7a070204,0xf40007137e40000,0x8fd0001cf57a000,0xc823b40007047680,0x8ed0c81cf55a])) Z Z) (N (L (p [0x6007e2660,0x600f44080c01e881,0x1803c1061f007a2,0xc00f64900c01e,0xc8301403d1040300,0x7a2160600f44840c,0x1e88f81803d1064,0x4007a20c3400f454,0x80c01e883004bbd1])) (L (p [0x2202006f2002,0xc00fe4100275bc80,0x5fbf90071807f2,0x700f6400f604f,0xc8002cf7f9003d82,0xbf2081700f642c2e,0x1ec8b8d003d90a0,0xb807b2009c00f640,0xb401ec8016803c9])) (L (p [0x3501be41c0,0x4035c8007006f900,0x22019f20003083e2,0x4067c800160cf,0x90007c19b200062b,0x7e4000c1a7c8000e,0xcf9000307ff2000,0x7033e4000c547c80,0x1660cf90003041f1])) (L (p [0x2100bd4000,0x2137a4101402b500,0x1f405ea0032009d4,0x2307880004b0f,0x505008b76a002e00,0xbd4005c013a92808,0x2b5001a405ea000,0x128bd20009017a80,0x12027503810056a])) (L (p [0x30817e41c0,0x402dc87c1c05d900,0xe00bf25102016e4,0x3e5102ec8282e05d,0x9001680be200028b,0xbe2009702fc87c22,0x5d9000449bf2000,0x2897e2000408fc80,0x1611f90007c23b2])) (L (p [0x3857f2000,0xafe4f40e095d03,0x82012da4903825d4,0xe090abe4000e157,0xc800f412ba000402,0x5f4000804b680092,0x975000242af9000,0x55f2001c03ee80,0xe2af503824087a])) Z Z) (N (L (p [0x4a0100792047,0x700f24880401e481,0x4ebc9020900792,0xaa0200f24080a01e,0x48101403c1020090,0x392045e00f24100c,0x1f88581803f1060,0x8007a2320600f442,0x80c01f88381803d1])) (L (p [0x1f03807b2a40,0x700f641c025dec91,0x81c03d9070c007b2,0x1800f641c1401e,0xc8018403d9003500,0x7f21c0400de47c1c,0x1fc8704003d9520,0x7007d2003800fe40,0x19201fc8021c03d9])) (L (p [0xe01b64000,0x8037c8001006e900,0xa80de2001781ae4,0x687c8100c107,0x9001080df2000309,0xbe20009037c80012,0x679038100d72190,0x381ba40018037c80,0xc1af8801840dd2])) (L (p [0x3b0200bc4008,0xa017a80004b2f505,0x810056a0b02009d4,0x821013a8011802f,0x5000bc05ea001780,0xad4000244fa81004,0x1b751080836ea005,0xc00bd4041b20fa40,0x441f48200820ea])) (L (p [0x15017c4000,0x45fc8000a26f880,0x1e40bf2004a017e4,0x5002fc8008e05f,0x9002600be2000042,0xfe4000902bc81c08,0x5b90f81c0bb2190,0x3817a4001802fc80,0x3005d90001435f1])) (L (p [0x46fd4000,0x537e40000e0fd00,0x19dfa003e865f4,0xa38fe4000850b,0xd00064a1da00001c,0x7f2000423de80000,0xd1fd00261a3ea000,0x42be40007025e80,0x7a07dd001240fea])) Z Z) (N (L (p [0x240100792040,0x500f64080a01e881,0x481d9040100792,0x160200f24840401e,0x48f80803c9020d80,0x793400200f24087c,0x1e481004bbc9230,0x100792140200f259,0x40401e48116c03c9])) (L (p [0x32005f2006,0xfc4001201fc80,0x2402f90702006f2,0xe1000f64640e01e,0xc8006003f9070480,0x7b2000900f641c12,0x16c8002402d9070,0x2007b20e0400d642,0xc0e01ec8388403d9])) (L (p [0x380fd2007,0x701fa4004403f480,0xd03e9003180fd2,0x1701f24006603f,0x48001407e9000280,0xfc20003187a40132,0x3f4800c807e9000,0x1a93d2000c1f7c80,0x20fc8009019ba])) (L (p [0x1980ff2002,0x801fa4004803fc80,0x9007e9000280ff2,0x501fc4000630f,0xc8026407f9000100,0xfd23804016a80038,0x2d50009c09ea000,0x9fd41004017280,0x1002f50002005ca])) (L (p [0x6e012f4000,0x1c7e800502efc80,0x25fa0000307f2,0x6cfe800481af,0xc80001adfa000289,0xbf2009602fc80000,0x94fd110100b72000,0x88fbe4000012fe40,0x1005f9000200bd2])) (L (p [0x6208243d2001,0x487a4016a26dc80,0x4075b9003109bf2,0x62137a4015e26f,0x8800104cf9001317,0x5f200005bfe4004c,0x3adc8000075b9001,0x30e7b2002663fe40,0x4cc7f480099f9f1])) Z Z) (N (L (p [0x1f01007b2041,0xb00f64003601ec81,0xd003c9520100792,0x460200f64280401e,0xcb280803d9002500,0x7b2043f00f243804,0x1e48104803d9000,0x9007b2aa0200f640,0x85001e49200803d9])) (L (p [0x6208007935e1,0xf4400f401fc80,0x1e403d9006d007f2,0x9600f6440025d6,0xc8004003d9230200,0x5f2080a00de400fa,0x1fca802803d9002,0x8007b28e0a00fe40,0x8e01fc8044815f9])) (L (p [0x20280fc2040,0x3187a6640403f480,0x17807e9021900f92,0x401fa4001603f,0x48008407e9000f80,0xfd2001001fa40032,0x3f4800f807e9000,0x1a97d2007c01fa40,0x1403f48019407e9])) (L (p [0x20280fe2000,0x401fe4001603fc80,0x8407f9000f80ff2,0x1001fe4006803f,0x48014807e9003e00,0xff2000a01fe400ca,0x3fc8001c07f9001,0xf80fd2000e01fa40,0x63fc8005c07d9])) (L (p [0x34bf4005,0xbf68008e17fd00,0x270097a0000063f4,0x75fe4000073f,0xc80168e7e900001c,0xfd20004177e40016,0x2efc800d05df9000,0x50bbf2000919be80,0x661afc800a04df9])) (L (p [0x1382394003,0xc04748001014ec80,0x7055aa00040abd4,0x81572800383bd,0x90002077f200040e,0xfa400007ffe40000,0x9efd002785f7a006,0xf0bef40008083e80,0x7ffc8004121f9])) Z Z) (N (L (p [0x9007f2660,0x200f64080a01f882,0x803e90b01007d2,0x41b00fa4082001e,0x48c80803c90a0100,0x7d20e0200f240824,0x1f49980803c9020,0x2807c2080200f642,0xc0401ec9080803d9])) (L (p [0x15007d2760,0x400fc4013404fc80,0x22803f90066007b2,0x160400be41042017,0xc8023003f9001780,0x7f2002f00de41020,0x17c8010803f9040,0x8005b2004200f66d,0x42001ccb104003d9])) (L (p [0x5000fd2041,0x1fa5f00403f485,0x807e9650100fd2,0x5b01fa4009403f,0x48380807e9003180,0xbd2041201fa40024,0x3f4aa80807e9002,0xa80fd2041701f24c,0xc0403f48101407e9])) (L (p [0x240104b543e0,0x202ec8086805f101,0xfc0be20e01017c4,0x1202fc8082e05e,0x9010a00be2002301,0x7e4000208fc8080a,0x4cf1011380be2000,0xd80ff2001201fe40,0xaa03fc9200807e9])) (L (p [0xe02040f4000,0xe137e4000838bd00,0x6471fa000035ff4,0x4afe8000095e,0xd000650fda000030,0xff20004165e80032,0x2cfd0000091fa000,0x405fb400004dfe80,0x16e47d001e42fda])) (L (p [0x3808d,0xd0001029f9270401,0x394001c046682008,0x14ec8009c11ea001,0xe023e400080a7e40,0x14fc80021a7da])) Z Z))
+def p11u2d4 := pageBank E 9 850 43 (N (N (L (p [0x18008afa20,0x1100f44200802,0x2be88b0100457d10,0x23010afa2280401,0x15f440048022be88,0x10054fd1080200,0x8af822c040115f04,0x106c022be0801180,0x857c11402008af82,0x8240115f0400080,0x2a7e0800003003d1])) (L (p [0x258007922,0x8045b00d24017004,0x1e4802e00802c99,0x404010069200d202,0xf2510100401a48,0x1600803c9080200,0x9d69201c60200f24,0x2d80401a4d50104,0x8038908020280792,0x2c040500f24106c0,0xa01e4821f01403c1])) (L (p [0x1c0408004b20,0x83800de40001ae,0x1ec800025403d90,0x416006f2000048,0xfe400001001ec8,0x38100359000004,0x1efb200009b00f64,0x1a401ec802385,0xc03d9009c02006b2,0x1800f6400246,0x6016c800036403d9])) (L (p [0x30833a40,0x1c04065c8000018,0xf1f8800f83041b10,0x56883e20000a8,0x107c400016620f88,0x1041f1000005,0x883e200001f106c4,0x6820f8800008,0x1f3f1000003883e2,0x3f107c400001,0xc20f88000081edf1])) (L (p [0x4a0280fc20,0xc60202f8400480a,0x3f0820b81407c10,0x53b00fc2008c05,0x1f8400082203f08,0x900c61a9000256,0xf9200001201fa4,0x84bc03f4800297,0x807e1001b1900f92,0xf8021972400486,0x403e4800121807c9])) (L (p [0x3200df20,0x6001fc4000012,0x3fc800002406f90,0x70200ef2000018,0x1fe40000d403f48,0x7010076900001c,0xfd2000063055e4,0xbe03f8800b8a,0x7c9001f0280f62,0x680501f8400fc0,0xa03f0800701407e1])) (L (p [0x702054f20,0xe040a564000000,0xbcfc80038104c790,0x38eb72000000,0xa7e400000e14ec8,0x2029d9000000,0x3abf20000180abe4,0x12377c800001,0x6f7900001e86b72,0x490d7a400f41,0x21a5c800402434d9])) Z) (N (L (p [0x16020085b920,0x36010b724008c04,0x16e48a010042dc90,0x120085b92080a01,0xb70400100401e48,0x580803c900020d,0x8079200140200f24,0x82401e4800101,0x403c10008008afa2,0x460415bc438100,0x22ba8801181c57d1])) (L (p [0x8a01007920,0x4b200f24208404,0x164804600803c90,0x2f0100792005e02,0xd2400091201e48,0x40106c02c942020d,0x8059201700200f24,0x96201e4a30200,0x802c9080a0100692,0xfa0200f2401900,0x40164800118003c1])) (L (p [0x715007921,0xc120400964e01c08,0x18c871501003490,0xe3b02006a2000e9a,0x2564381042012c8,0x27403d9000717,0x806b20000df00f64,0x8c12016ca30381,0x25900090c005b2,0x81800d640001b,0xa01fc80070bc0379])) (L (p [0x3d04819640,0x100903348012412,0x67100048182af10,0x3055e2000006,0x1bfc400640c1ae88,0x1905d1000044,0x83e200000070fc8,0x100ce900000a,0x819e20000063efe2,0x9063c800003,0xcd9000003035f1])) (L (p [0x90100fd20,0x120201ba4381004,0x3b4800c00807e90,0x630500ad2000e12,0x1fa401542403d48,0x2d80769001b0b,0x80f9200241701f24,0x8be03f0801984,0x807a9001b0280fd2,0x7c040501e84006c0,0xa03f0802d81407e1])) (L (p [0x120a7720,0x480214ea400000a,0x29f880010145dd10,0x29cbe2000002,0x12fc400008c4cf10,0x1204807a900000e,0xf720000001b7e4,0x5e03bc800204,0x6f900002100ff2,0x2cfe40000d,0x803bc800000169f9])) (L (p [0x4851f20,0x4e0804b2800f010,0x969000402428d90,0x4851b2000009,0x46ba400007a155c8,0x202af9000004,0x55b20000490aba4,0x12445c800005,0x488b900000a8e5f2,0x151cb6400002,0xae874800005574f1])) Z) (N (L (p [0x80085b921,0x20010b324010802,0x16e480588042dc90,0x2302059d2001201,0xb72400240216648,0x7020042d49002303,0x85b920030010b724,0x440216e0840300,0x42dc116060085b82,0x280c010b70400300,0x216e084010042dc9])) (L (p [0x3e0202807220,0x8680500f0410fc0a,0x1e08e0101403c10,0x1202807a2085005,0xf0401180a01e88,0x20293003c1044e02,0x8078200240120664,0xe0100401c4800e00,0x8038900270200792,0x2700f25d8100,0x401e0804d01005c9])) (L (p [0x67007b20,0x460800b640010a0,0x1ac800211c03790,0x3d0480572001009,0xb6401241201748,0x702040025900073d,0x6b2007a0700e64,0x1240e01e4bd0382,0x4029992070480592,0x7a0900a6401241,0x20164800e01c0399])) (L (p [0xa1900fd20,0x8601fa400c80a,0x3f0801080d49e90,0x501a93c200003e,0x107c400004820dc8,0x1829f1002704,0x1b840010060a744,0xc14e8800001,0x8fff1000403099e2,0x61d6c400000,0x83f880000182bf1])) (L (p [0x210d80dd20,0xb801fa4200820,0x374802100807e90,0x1167d200d802,0x1da400003603f48,0x2d005e9006401,0xdd200046001f84,0x16003f4800516,0xc076900002e00fd2,0x5c01ba401280,0x803b480001a407e9])) (L (p [0x303f20,0x220fa4000004,0x7ffc80020084cf90,0x10eb72000000,0x3a7e4000000a3fc8,0x82bf9000901,0x55f20000020abe4,0x437fc800004,0x8e7e900002d0a7d2,0x29186e400000,0x429f480010a05dc9])) (L (p [0x3a7f20,0x7d7e4000008,0x71bc800001d1be90,0x391372000e09,0xa364001c128d748,0x1e81c2ab9000704,0x55b20092070aba4,0x1c12b73c800382,0x488b900000ab95f2,0xeb70a9e4001c2,0xa445c800385472d9])) Z) (N (L (p [0x110f007a28,0x4041e00f2410143c,0x1e0800607803d10,0x416807b200162d,0xf6400845a01ec8,0x50b403d9002216,0x807a200004500f64,0xb40a01e8801181,0x2cf900110085ba2,0x18010b74400002,0x401ec800101403d1])) (L (p [0xe0202807820,0x41100f04007004,0x1cc801780803590,0x44807b28c0802,0xb64019004016c8,0x118003d1004a02,0x6b200006900f64,0x1a80401e48e0200,0x8034900380100792,0xb41200f2400902,0x401cca4010480389])) (L (p [0x512ff20,0x2225fc400000a,0x4bf8800e02003990,0x270400792007808,0xf4400705401d48,0x40a803c9001c1d,0x8076200103b00f44,0x109aec800027,0x803d9009e17806b2,0x1bc2f00de400202,0x16c800038003d9])) (L (p [0x501a07c20,0xc60501f84005c0a,0x3e0800004407e10,0x501bcbc2020405,0x1f84001c0630f48,0xb80c61c9000501,0x8c3c20000ac01fa4,0x22203f4804c80,0xc61a900041900fd2,0x163201fa400020,0xe03f4801904007c9])) (L (p [0x901015c40,0x300202e8800080a,0x1af0d1020080b620,0x2028a7c2280417,0x2e0800080a2ee08,0x118ede2000202,0x9cbc200000212f84,0x700403d480000d,0x805e900005900fd2,0x5e0201da400011,0x203f4800206c06e9])) (L (p [0x23097e20,0x412fc4000016,0x25f8800007c4bb10,0x1a097e2000025,0x7bfc400000e25f88,0xfc4bf1000007,0x97e200002812fc4,0x4af5f8800040,0xc4bf1000026097e2,0x5637c400009,0xc25f8800024c9de2])) (L (p [0x13853920,0x78080a744000078,0x14e88004050e1c90,0x80a1fba200002a,0xa7a400205414e48,0xec29f100081d,0x853a20000005dfe4,0x5ebbbc800004,0x28f9000084243d2,0x621d6e40000c,0x43ad4800001074b9])) Z) (N (L (p [0x8806007a20,0x80c00f44002c18,0x1e8800f83003910,0xc56807a2001834,0xf4400307e01e88,0x703003d1000c54,0x7a201660c00f44,0x305001e8a40303,0x39100240600722,0x188500f4510103,0xc01b8801607803f1])) (L (p [0x901007b20,0x120200b64381004,0x1ac800c00803d90,0x22f807a2000411,0xf4400200401e48,0x40104002c9004201,0x79200120200f24,0x24040164870200,0x8034900180100792,0x1c041200f240008b,0xe01e0b3010480389])) (L (p [0x2407bc40,0x1e12fc400843c,0x3f4800287807e10,0xf083e200002d,0x137640088082db90,0xb05bf2000002,0x117f400000b22fe8,0x4445f9000000,0xd7f900000212ff2,0xb25fe400004,0x24bfc800004097d9])) (L (p [0x1701a07920,0x5f01f84000006,0x30f4800201407e90,0xb0280fd2007c05,0x1f8400009a03f48,0x1101407e1000402,0x80fc200160501f84,0x7c0a03d0800293,0x407e1000501a97c2,0x140501f84001c0,0xa03f0802881407e1])) (L (p [0x20b8a7920,0x80217724002c04,0x2ee4800106c5dc90,0xa010bb92000412,0x1772400cc0429d48,0x101483e9440401,0x16c400002702f88,0x200405e1000022,0xc05e2000202907c2,0xb80202b8801a40,0x405d1000101545e1])) (L (p [0x26897e20,0x4ffc8000010,0x11e900000a823e20,0x8be3e2000009,0x8bc800003011d90,0x4435f1000030,0x847a4001c0408dc8,0x20f8800011,0x8f1e20000089cbe2,0x3e1112ec400015,0xc25f880001e04bf1])) (L (p [0x1c13823140,0x4e040a724007010,0x14cc800002087e90,0x13853d200003c,0xa7c4000046147c8,0x50e1e900000a,0x1fbe200000877f64,0x1043e4800002,0x1a9d200271e02384,0x46080a3640001a,0x614ec801382029c9])) Z) (N (L (p [0x80203007822,0xc040600f04106c0c,0x1e08a0101803c10,0x412030078200040c,0xf0400307c01e88,0x120300399001c03,0x72200540600f04,0xbc0c01a8800034,0x3d1460403005a2,0xd40600f4470100,0xc01a8801c01803d1])) (L (p [0x1f08807220,0x22ae00f44004468,0x1e880088fc03d10,0xe08807a2002228,0xf440044f001e88,0x2304403d1001126,0x7a201260500f44,0x449c01e8802713,0x3e1000900901b2,0x30012066420082,0x16c802100803d9])) (L (p [0x1b0300fc20,0x80c1001f0450080c,0x3f0870101807c10,0x120300fc200040c,0x1f8400100c03f08,0x581807e1000608,0xf8200140601f84,0x1c0c03e0800300,0xd03e100000600fc2,0xc031878400186,0x403e080020b03d72])) (L (p [0xc00fd20,0x8701f24008808,0x3b480000b007e90,0x401a06d200011e,0x1fa400020c03f48,0x32807e100008a,0xfd200007c31fa4,0x21a03f4803182,0x8076900040b80f92,0x161701f24005c0,0x6a5e4800505c07c9])) (L (p [0x3d04809540,0x2704ba8002012,0x26500048082ae90,0x1055d2000002,0x1bfa40064041ae48,0x987c9000416,0xad40004120d7a4,0x1c0429f480010a,0x461a90002848a792,0xaa0214ea400013,0x602e5000105c83c9])) (L (p [0x2b17e20,0x538fc400000a,0x157880002740bb20,0x28dfe2000818,0x2cc800600a37d88,0x146fb1001f02,0x86b62000005417c4,0x1402e05c9002385,0xc0bb20000029cfc2,0x1405176c400000,0xac1f8800f8144bb1])) (L (p [0x3,0x814dc800401087c9])) Z) (N (L (p [0x42022f007920,0x80a5e00f0400200c,0x1e8840304002d10,0x4203007a2001206,0xf4400240c01688,0x7020180351001803,0x7a2000e0c00f44,0x20080c01e88b0101,0x803d1001b03007a2,0x28040600f4400480,0xc01e8800103003d1])) (L (p [0x3e0702807220,0x300500f4400600a,0x1c8803081403d11,0xc0402806e27c1c05,0xec688100a01b89,0xf2881403b1141702,0x8072200b40500f04,0x25c0a01e8800384,0x403d13e110280722,0x224d00f4400102,0x201e8800584403d1])) (L (p [0x80101b840,0x40620f8420080c,0x106100210080dc20,0x20309b82001202,0x370800240406610,0x7020080d42001801,0x1b840004060d704,0x38082406e1000101,0x853e100070103384,0x21078420080,0xc03f08b0101807e1])) (L (p [0x40800dd20,0x4201fa40000b2,0x3f48000000b3e90,0x3600fd200006c,0x1da401f00803748,0x2028076900003e,0x80fd20000b401fa4,0xc80374800018,0x7e100000480fd2,0x901ba4001c0,0x803b4800c81c07c9])) (L (p [0x13cfd20,0x2607a4000004,0xe6f4800200882e90,0x2101105d2000115,0x17a40000047ff48,0x20084ce9000001,0xeb520000023a7a4,0x74f4800000,0x91de9005c01239d2,0x2473a400000,0x4a3f480000082be9])) (L (p [0xdff20,0x73187a4000010,0x2eec80001e45dd90,0x280bbb2000047,0x177e4000066157c8,0x53f9000000,0x3b3f200000062fe4,0x7c25f8800001,0x429f100270401784,0x9f0474800200,0xa14e880000154df1])) Z Z) (N (L (p [0x226807928,0x8040500f0420080a,0x1e08b0101403c13,0xe020280702083605,0xf0410149a01e08,0xa0101403c1045b02,0x8078328040500f06,0x88080a01e0820280,0x4ebc104120280782,0x80a7600f0630080,0xa01e082090048189])) (L (p [0x6b007f20,0x12c0500f44000128,0x1eca20201403710,0x111f007a2001005,0xf4400a80a01f08,0x22c03f1007902,0x807a201280500f44,0x1400a01e8802381,0x403f1000902805e2,0x300500ec400240,0xa016887020140351])) (L (p [0x82083e20,0x12fc4000050,0x20f8801201841b10,0x240608362000024,0x106c400010a20f88,0x1883f1000203,0x9ba200000614fc4,0x420f8800201,0x807f1000b0300fe2,0xc1001f4400280,0xc03f8800003007f1])) (L (p [0x4320280f820,0x380401ea4000038,0x3d4800401007c90,0x400fd2000008,0x1f2400ec0803f08,0xd809e900001b,0xfd20000001b7a4,0x11403f4800581,0x6e900041080dd2,0x8c01fa400005,0xe03f480000bc0769])) (L (p [0x170280fa20,0x500501f84000022,0x3f8800293007e10,0x4e0280fc2000405,0x1f8400003827d50,0x1087e9000000,0x10fd200380801628,0x100414e4800000,0x829e9003c0400b84,0x10020a72400000,0x414e4800e0ec05a2])) (L (p [0x4904869d20,0x1c0d6e4000010,0x1aec80000a835e90,0x463f2001c04,0x131e400001c3adc8,0x1dbf9000000,0x313f200009562764,0x848bd000005,0xc29d90000002f7f2,0x175376400000,0xf4fc800005ce3d9])) Z Z))
+def p11u2d5 := pageBank E 8 244 52 (N (N (L (p [0xc0300391000,0x38403d1000015,0x3003c1000e02030,0x351000416078037,0x100002407803e100,0x22020b4035100001,0x60b403d100000211,0x403d900000591403,0xd900001111403d10,0x3d048042c890000,0x8e82402c90023020,0x82cc90023020085,0x6d100230200856c1])) (L (p [0x1c6d69000,0x20b00769000002,0x3280761000000400,0x7e10000000006de,0x900000026c07c900,0xd82fc900220,0x2014076100000401,0x407c100000022c07,0xe10000000d80be10,0x481406e10000,0xc01407a10051020,0x1407610000004040,0x7e1000a0b8140781])) Z Z Z Z Z Z) (N (L (p [0x18010140381000,0x2313003c100000e,0x9c0389001c1d808,0x3810004012c402c,0x9000416008034944,0x401014034100001,0x381403c100004580,0x803c1005c0101402,0xc10069010140381a,0x2040101403410000,0x231d803c1003d048,0x1802910049048180,0x2c100000483002d1])) (L (p [0xe0200789000,0x1e02007c100000e,0xec07a1000000070,0x6da90000000206dc,0x90000000ec6de100,0xd842e900000,0x216406e900008e1b,0x74900008d1b007,0x610000000d8d9690,0xd815690000,0x1e82406a90000040,0x2406c90000368240,0x6e90000001b412e9])) Z Z Z Z Z Z) (N (L (p [0xb097f1000,0x4805fcc9000002,0x120037900004e814,0x39100040c014031,0x100470b814039100,0x484402d100000,0xc044039100000027,0xc03d100001504403,0xc1000e0204403510,0x231e003c10000,0x4993803c1003d048,0x802890000138240,0x2c900090101402c1])) (L (p [0x54ace9000,0x105574e1000000,0x97bc9000000014,0x87e100000101429c,0x10000010151ce100,0x101547a100000,0x10142ae100000101,0x46fa1000a010145d,0x810000001d8e5e10,0x2008b2e90000,0x1286d690000368,0x2404e900002e0140,0x6e100003481407a1])) Z Z Z Z Z Z) (N (L (p [0x7020180741000,0xc01807c1000003,0x83007c100070300c,0x61c10000032b007c,0x10000060c807c100,0x321807c100000,0x21203d620000020b,0x5b720000001205b,0xe20000110108b720,0xb08bb20000,0x10d7f90000000,0x2cd7f9000000088d,0x7f10000110109771])) (L (p [0x7087a9000,0xe008298900001e,0x829c1000001050,0xfdc100000200874a,0x9000002008e8e900,0x2486e900000,0x480828c900001e80,0x82aa900000009c2a,0xe90000040082ac90,0x480888a90000,0x4808ace90000000,0x24ace90000010548,0x8a9000001054ace9])) Z Z Z Z Z Z) (N (L (p [0x8020304006c1004,0x20101807c1000001,0x18b3c1000901018,0x7c100090101806c,0x10e0401018074100,0x180101807c100070,0x901807c100070103,0x7c100000401807,0xc10000000d80de10,0x40304006c10000,0x2101807c10000031,0x6407c10000048180,0x7c100000481806c1])) (L (p [0x1e0e5e1000,0x204bd1000000,0xa84be1000000002,0x2df10000000244af,0x10000001844bd100,0x70104b7100000,0x1398de100000200,0x874b900000480888,0xb9000000024acf90,0x105488b90000,0x54acf90000001,0x30e5e10000001b41,0x2f90000000386d69])) Z Z Z Z Z Z) (N (L (p [0x101829c1000,0x1018ffc1000401,0x184cc1000001018,0x7581000001018e9c,0x100000000907c100,0x10182bc100001,0x38240cc200090101,0x82ac10000010182a,0xc10000010186fc10,0x20901835c10007,0x101853c100000c0,0x819820000010303,0x5c100000380841c1])) (L (p [0x38108839000,0x38107439000007,0x107439000004014,0x87c100000002173d,0x100001381429c100,0x27c29d100000,0x1579b100000201,0x46f3100000b814e3,0x910000280145d910,0x238145db10000,0x173f10000000,0x4429d10000000442,0xaf100000004505d1])) Z Z Z Z Z Z) (N (L (p [0x305488b1000,0x54def1000000,0x1cff1000000030,0x29d10000000302af,0x10000000306fb100,0x3105d100000,0x2041d10000000a,0x841e10000000022f,0xf100000002440f10,0x6041b10000,0x18441d10000070,0x1041710000010187,0x59100000000907d1])) (L (p [0x138f029c1000,0x35029d1000011,0x820e0c900001e050,0xe1c1000011820fcd,0x1000013850fdc100,0x402486c900001,0x38f012c200001382,0x428c900001e02428,0xd1000004850e0c90,0x138202ac90000,0x1e0202ad10000004,0x4c2a790000004142,0xae90000003342af1])) Z Z Z Z Z Z) (N (L (p [0x170280c6181000,0x4301407a1000008,0x8c807c1000004018,0x87c100001381829c,0x1000003050e1c100,0x201874b100000,0x1106f100000000,0xdff100000481828,0xd10000048191ae10,0x1e8182ab10000,0x40182ad10000248,0x182ae10000048188,0x8b1000000024def1])) (L (p [0xe020878900000e0,0x9c2989000000021d,0xdd100001e02087c1])) Z Z Z Z Z Z))
+def p11u2d6 := pageBank E 7 38 43 (N (L (p [0x8062c80d83b,0x4120601b0401b412,0x660800c03007810,0xc4300f02000848,0x16d8800105845990,0x11010d771000016,0x1af6200082c25dc4,0x904bf0842407,0x80361082c16806a2,0x902d00f0510108,0xa01a880161140391])) (L (p [0x11bf820,0x120621b04009c0c,0x1560890101888811,0x2020315982001206,0x2b3040024046f608,0x203054888104060a,0x95982000c152b304,0x82a6f60800103,0x6f8100180108302,0x1004062cb0768240,0x4066098010300781])) (L (p [0xf012436080138f,0x2ac100026685582,0x1004061d20420080,0xc7460800200906c1])) Z Z Z Z Z)
+def p11u2d7 := pageBank E 6 4 39 (L (p [0x4161a,0xe620084825d86120,0x5a01a0c161140311]))
 namespace Cp10u3d5
 def R := chunk B p10u3d5 (fun _ => none) 0 9
 abbrev Q i w := R i 8 (p w) = true
