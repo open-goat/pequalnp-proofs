@@ -5023,13 +5023,91 @@ end Bridge
 lemma aN {α : Type} {P : α → Prop} : ∀ x ∈ ([] : List α), P x := fun _ h => nomatch h
 lemma aC {α : Type} {P : α → Prop} {a : α} {l : List α} (ha : P a) (hl : ∀ x ∈ l, P x) : ∀ x ∈ a :: l, P x :=
   fun _ h => (List.mem_cons.mp h).elim (fun e => e ▸ ha) (hl _)
+
+def foldOrFull (M : List (ℕ × ℕ × ℕ)) : ℕ :=
+  M.foldl (fun acc p => if Nat.beq p.2.1 FF && Nat.beq p.2.2 1 then acc ||| p.1 else acc) 0
+
+def foldOrH2 (k1 : ℕ) (M : List (ℕ × ℕ × ℕ)) : ℕ :=
+  M.foldl (fun acc p => if hb p.1 k1 then acc ||| p.2.1 else acc) 0
+
+def mFullFast (M : List (ℕ × ℕ × ℕ)) : Bool :=
+  let full := foldOrFull M
+  allKeys.all fun k1 =>
+    hb full k1 ||
+    (M.any (fun p => hb p.1 k1 && Nat.beq p.2.2 1) &&
+     let h2 := foldOrH2 k1 M
+     allKeys.all fun k2 => Nat.ble k2 k1 || hb h2 k2)
+
+lemma hb_eq_tb (x k : ℕ) : hb x k = x.testBit k := by
+  change ((x >>> k &&& 1) == 1) = x.testBit k
+  rw [Nat.testBit, Nat.and_comm 1 (x >>> k), Nat.and_one_is_mod]
+  have hlt : (x >>> k) % 2 < 2 := Nat.mod_lt _ (by omega)
+  rcases (by omega : (x >>> k) % 2 = 0 ∨ (x >>> k) % 2 = 1) with h0 | h1
+  · simp [h0]
+  · simp [h1]
+
+lemma foldl_or_full_mem (M : List (ℕ × ℕ × ℕ)) (acc k1 : ℕ)
+    (h : hb (M.foldl (fun a p => if Nat.beq p.2.1 FF && Nat.beq p.2.2 1 then a ||| p.1 else a) acc) k1 = true) :
+    hb acc k1 = true ∨ ∃ p ∈ M, hb p.1 k1 = true ∧ Nat.beq p.2.1 FF = true ∧ Nat.beq p.2.2 1 = true := by
+  induction M generalizing acc with
+  | nil => exact Or.inl h
+  | cons p tl ih =>
+    simp only [List.foldl_cons] at h
+    rcases ih _ h with hacc | ⟨q, hq, h1, h2, h3⟩
+    · split_ifs at hacc with hc
+      · simp only [Bool.and_eq_true] at hc
+        rw [hb_eq_tb, Nat.testBit_or, Bool.or_eq_true, ← hb_eq_tb, ← hb_eq_tb] at hacc
+        rcases hacc with ha | hp
+        · exact Or.inl ha
+        · exact Or.inr ⟨p, List.mem_cons_self, hp, hc.1, hc.2⟩
+      · exact Or.inl hacc
+    · exact Or.inr ⟨q, List.mem_cons_of_mem _ hq, h1, h2, h3⟩
+
+lemma foldl_or_h2_mem (k1 : ℕ) (M : List (ℕ × ℕ × ℕ)) (acc k2 : ℕ)
+    (h : hb (M.foldl (fun a p => if hb p.1 k1 then a ||| p.2.1 else a) acc) k2 = true) :
+    hb acc k2 = true ∨ ∃ p ∈ M, hb p.1 k1 = true ∧ hb p.2.1 k2 = true := by
+  induction M generalizing acc with
+  | nil => exact Or.inl h
+  | cons p tl ih =>
+    simp only [List.foldl_cons] at h
+    rcases ih _ h with hacc | ⟨q, hq, h1, h2⟩
+    · split_ifs at hacc with hc
+      · rw [hb_eq_tb, Nat.testBit_or, Bool.or_eq_true, ← hb_eq_tb, ← hb_eq_tb] at hacc
+        rcases hacc with ha | hp
+        · exact Or.inl ha
+        · exact Or.inr ⟨p, List.mem_cons_self, hc, hp⟩
+      · exact Or.inl hacc
+    · exact Or.inr ⟨q, List.mem_cons_of_mem _ hq, h1, h2⟩
+
+lemma mFull_of_fast (M : List (ℕ × ℕ × ℕ)) (hf : mFullFast M = true) : mFull M = true := by
+  simp only [mFullFast, mFull, List.all_eq_true, Bool.or_eq_true, Bool.and_eq_true, List.any_eq_true] at hf ⊢
+  intro k1 hk1
+  rcases hf k1 hk1 with hfull | ⟨hph, hk2s⟩
+  · rcases foldl_or_full_mem M 0 k1 hfull with h0 | ⟨p, hp, h1, h2, h3⟩
+    · rw [hb_eq_tb] at h0; simp at h0
+    · exact Or.inl ⟨p, hp, ⟨h1, h2⟩, h3⟩
+  · refine Or.inr ⟨hph, fun k2 hk2 => ?_⟩
+    rcases hk2s k2 hk2 with hble | hh2
+    · exact Or.inl hble
+    · rcases foldl_or_h2_mem k1 M 0 k2 hh2 with h0 | ⟨p, hp, h1, h2⟩
+      · rw [hb_eq_tb] at h0; simp at h0
+      · exact Or.inr ⟨p, hp, h1, h2⟩
+
 lemma pOne (Q : List (ℕ × ℕ)) {mz K : ℕ} (h : mz < 2 ^ NCELLS ∧ K ≤ 31 ∧ ∀ e ∈ Q, e.1 &&& mz = e.1)
     (hQ : ∀ e ∈ Q, Imp e.1 e.2) (hc : chk Q mz K FF FF 1 = false) : Imp mz (K + 1) :=
   imp_of_chk (M := [(FF, FF, 1)]) h.1 h.2.1 h.2.2 hQ (by decide) (fun _ hm => (List.mem_singleton.mp hm) ▸ hc)
-lemma pChk (Q : List (ℕ × ℕ)) (M : List (ℕ × ℕ × ℕ)) {mz K : ℕ}
-    (h : mz < 2 ^ NCELLS ∧ K ≤ 31 ∧ (∀ e ∈ Q, e.1 &&& mz = e.1) ∧ mFull M = true)
-    (hQ : ∀ e ∈ Q, Imp e.1 e.2) (hc : ∀ p ∈ M, chk Q mz K p.1 p.2.1 p.2.2 = false) : Imp mz (K + 1) :=
-  imp_of_chk (Q := Q) (M := M) h.1 h.2.1 h.2.2.1 hQ h.2.2.2 hc
+lemma cN {Q : List (ℕ × ℕ)} {mz K : ℕ} :
+    ∀ p ∈ ([] : List (ℕ × ℕ × ℕ)), chk Q mz K p.1 p.2.1 p.2.2 = false := aN
+lemma cC {Q : List (ℕ × ℕ)} {mz K h1 h2 ph2 : ℕ} {M : List (ℕ × ℕ × ℕ)}
+    (ha : chk Q mz K h1 h2 ph2 = false)
+    (hl : ∀ p ∈ M, chk Q mz K p.1 p.2.1 p.2.2 = false) :
+    ∀ p ∈ (h1, h2, ph2) :: M, chk Q mz K p.1 p.2.1 p.2.2 = false := aC ha hl
+lemma pChk (Q : List (ℕ × ℕ)) {mz K : ℕ} {M : List (ℕ × ℕ × ℕ)}
+    (hQ : ∀ e ∈ Q, Imp e.1 e.2)
+    (hc : ∀ p ∈ M, chk Q mz K p.1 p.2.1 p.2.2 = false)
+    (h : mz < 2 ^ NCELLS ∧ K ≤ 31 ∧ (∀ e ∈ Q, e.1 &&& mz = e.1) ∧ mFullFast M = true) :
+    Imp mz (K + 1) :=
+  imp_of_chk (Q := Q) (M := M) h.1 h.2.1 h.2.2.1 hQ (mFull_of_fast M h.2.2.2) hc
 
 lemma p0 : Imp 0xe00e38000 7 := pOne [] (by decide) aN (by decide +kernel)
 lemma p1 : Imp 0xf00f3c000 8 := pOne [(0xe00e38000,7)] (by decide) (aC p0 aN) (by decide +kernel)
@@ -5214,66 +5292,67 @@ lemma p159 : Imp 0xf40f40f7d 11 := pOne [(0xf00f00f3c,10)] (by decide) (aC p158 
 set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
 lemma p160 : Imp 0xb40b40b6d 10 := pOne [(0xb40b4002d,6),(0xb40b6d,7),(0xb00b00b2c,7),(0xa40a40a69,8),(0x940940965,6),(0x34034034d,8)] (by decide) (aC p17 (aC p148 (aC p157 (aC p72 (aC p145 (aC p118 aN)))))) (by decide +kernel)
 def q161 : List (ℕ × ℕ) := [(0xf40f7d03d,13),(0xe40e79e79,12),(0xf40f7df40,12),(0xf00f3cf3c,12),(0x74075d75d,12),(0xf4003df7d,12),(0xb40b6db6d,12),(0xb40b6d02d,11),(0xf00f3c03c,11),(0xd40d75d75,11),(0xf7df7d,11),(0xf40f40f7d,11),(0xb6db6d,10),(0xe40e79039,10),(0x74075d01d,10),(0xd40d40d75,10),(0xf00f00f3c,10),(0x74075d740,10),(0xe40e40e79,10),(0xb40b40b6d,10),(0xe40e79e40,10),(0xf00f3cf00,10),(0x74074075d,10),(0x74001d75d,10),(0xf0003cf3c,10),(0xe40039e79,10),(0xb4002db6d,9),(0xf4003d03d,9),(0xe79e79,9),(0x75d75d,9),(0xf40f7d000,9),(0xf7df40,9),(0xe00e38e38,9),(0xf7d03d,9),(0xc40c71c71,9),(0xa40a69a69,9),(0x34034d34d,9),(0x70071c71c,9),(0xb40b6db40,9),(0x540555555,9),(0x3df7d,9),(0x640659659,9),(0x70001c71c,8),(0xf0003c03c,8),(0x34000d34d,8),(0x640019659,8),(0xe40039039,8),(0xa40029a69,8),(0x540540555,8),(0x2db6d,8),(0xb6db40,8),(0x39e79,8),(0x75d01d,8),(0xb4002d02d,8),(0x74001d01d,8),(0xe40000e79,8),(0xb6d02d,8),(0xe79039,8),(0xf3c03c,8),(0xa69a69,8),(0x34d34d,8),(0x75d740,8),(0x540555540,8),(0xc40031c71,8),(0x70071c01c,8),(0xb40b6d000,8),(0xa40a69029,8),(0xb00b2c02c,8),(0x74075d000,8),(0xe00e38038,8),(0x34034d340,8),(0x640659019,8),(0xe40e79000,8),(0xf00f3c000,8),(0x640659640,8),(0xc40c40c71,8),(0xa40a40a69,8),(0x640640659,8),(0x34034034d,8),(0x740740740,8)]
+abbrev f161 := chk q161 0xf40f7df7d 14
 set_option maxHeartbeats 0 in
-lemma c161_0 : chk q161 0xf40f7df7d 14 0x7000000000 FF 1 = false := by decide +kernel
+lemma c161_0 : f161 0x7000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_1 : chk q161 0xf40f7df7d 14 0x8000000000 FF 1 = false := by decide +kernel
+lemma c161_1 : f161 (1<<<39) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_2 : chk q161 0xf40f7df7d 14 0x10000000000 FF 1 = false := by decide +kernel
+lemma c161_2 : f161 (1<<<40) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_3 : chk q161 0xf40f7df7d 14 0x20000000000 FF 1 = false := by decide +kernel
+lemma c161_3 : f161 (1<<<41) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_4 : chk q161 0xf40f7df7d 14 0x1c0000000000 FF 1 = false := by decide +kernel
+lemma c161_4 : f161 0x1c0000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_5 : chk q161 0xf40f7df7d 14 0x200000000000 FF 1 = false := by decide +kernel
+lemma c161_5 : f161 (1<<<45) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_6 : chk q161 0xf40f7df7d 14 0x400000000000 FF 1 = false := by decide +kernel
+lemma c161_6 : f161 (1<<<46) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_7 : chk q161 0xf40f7df7d 14 0x800000000000 FF 1 = false := by decide +kernel
+lemma c161_7 : f161 (1<<<47) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_8 : chk q161 0xf40f7df7d 14 0x7000000000000 FF 1 = false := by decide +kernel
+lemma c161_8 : f161 0x7000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_9 : chk q161 0xf40f7df7d 14 0x8000000000000 FF 1 = false := by decide +kernel
+lemma c161_9 : f161 (1<<<51) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_10 : chk q161 0xf40f7df7d 14 0x70000000000000 FF 1 = false := by decide +kernel
+lemma c161_10 : f161 0x70000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_11 : chk q161 0xf40f7df7d 14 0x180000000000000 FF 1 = false := by decide +kernel
+lemma c161_11 : f161 0x180000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_12 : chk q161 0xf40f7df7d 14 0x400200000000000000 FF 1 = false := by decide +kernel
+lemma c161_12 : f161 0x400200000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_13 : chk q161 0xf40f7df7d 14 0x800000000000000000 FF 1 = false := by decide +kernel
+lemma c161_13 : f161 (1<<<71) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_14 : chk q161 0xf40f7df7d 14 0x7ff000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_14 : f161 0x7ff000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_15 : chk q161 0xf40f7df7d 14 0x800000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_15 : f161 (1<<<83) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_16 : chk q161 0xf40f7df7d 14 0x1000000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_16 : f161 (1<<<84) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_17 : chk q161 0xf40f7df7d 14 0x2000000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_17 : f161 (1<<<85) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_18 : chk q161 0xf40f7df7d 14 0x1c000000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_18 : f161 0x1c000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_19 : chk q161 0xf40f7df7d 14 0x20000000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_19 : f161 (1<<<89) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_20 : chk q161 0xf40f7df7d 14 0x7f00000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_20 : f161 0x7f00000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_21 : chk q161 0xf40f7df7d 14 0x1f8000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_21 : f161 0x1f8000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_22 : chk q161 0xf40f7df7d 14 0x200000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_22 : f161 (1<<<117) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_23 : chk q161 0xf40f7df7d 14 0x7c0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_23 : f161 0x7c0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_24 : chk q161 0xf40f7df7d 14 0x800000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_24 : f161 (1<<<143) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_25 : chk q161 0xf40f7df7d 14 0xf00003ff000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_25 : f161 0xf00003ff000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_26 : chk q161 0xf40f7df7d 14 0x7fc00003ff00000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_26 : f161 0x7fc00003ff00000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_27 : chk q161 0xf40f7df7d 14 0x1ff000003800000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c161_27 : f161 0x1ff000003800000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c161_28 : chk q161 0xf40f7df7d 14 0x300000003c0000003f0000003fc00000200000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p161 : Imp 0xf40f7df7d 15 := pChk q161 [(0x7000000000,FF,1),(0x8000000000,FF,1),(0x10000000000,FF,1),(0x20000000000,FF,1),(0x1c0000000000,FF,1),(0x200000000000,FF,1),(0x400000000000,FF,1),(0x800000000000,FF,1),(0x7000000000000,FF,1),(0x8000000000000,FF,1),(0x70000000000000,FF,1),(0x180000000000000,FF,1),(0x400200000000000000,FF,1),(0x800000000000000000,FF,1),(0x7ff000000000000000000,FF,1),(0x800000000000000000000,FF,1),(0x1000000000000000000000,FF,1),(0x2000000000000000000000,FF,1),(0x1c000000000000000000000,FF,1),(0x20000000000000000000000,FF,1),(0x7f00000000000000000000000000,FF,1),(0x1f8000000000000000000000000000,FF,1),(0x200000000000000000000000000000,FF,1),(0x7c0003c00000000000000000000000000000,FF,1),(0x800000000000000000000000000000000000,FF,1),(0xf00003ff000000000000000000000000000000000000,FF,1),(0x7fc00003ff00000000000000000000000000000000000000000000,FF,1),(0x1ff000003800000000000000000000000000000000000000000000000000000,FF,1),(0x300000003c0000003f0000003fc00000200000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p53 (aC p88 (aC p110 (aC p111 (aC p131 (aC p140 (aC p141 (aC p25 (aC p14 (aC p147 (aC p154 (aC p159 (aC p153 (aC p36 (aC p44 (aC p146 (aC p158 (aC p109 (aC p75 (aC p160 (aC p63 (aC p101 (aC p119 (aC p126 (aC p138 (aC p82 (aC p139 (aC p45 (aC p83 (aC p127 (aC p47 (aC p93 (aC p84 (aC p46 (aC p85 (aC p86 (aC p130 (aC p128 (aC p102 (aC p129 (aC p132 (aC p87 (aC p122 (aC p5 (aC p125 (aC p81 (aC p30 (aC p80 (aC p116 (aC p149 (aC p92 (aC p77 (aC p42 (aC p18 (aC p40 (aC p65 (aC p19 (aC p32 (aC p7 (aC p150 (aC p152 (aC p105 (aC p107 (aC p79 (aC p13 (aC p15 (aC p21 (aC p11 (aC p37 (aC p8 (aC p108 (aC p35 (aC p26 (aC p1 (aC p62 (aC p70 (aC p72 (aC p74 (aC p118 (aC p103 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c161_0 (aC c161_1 (aC c161_2 (aC c161_3 (aC c161_4 (aC c161_5 (aC c161_6 (aC c161_7 (aC c161_8 (aC c161_9 (aC c161_10 (aC c161_11 (aC c161_12 (aC c161_13 (aC c161_14 (aC c161_15 (aC c161_16 (aC c161_17 (aC c161_18 (aC c161_19 (aC c161_20 (aC c161_21 (aC c161_22 (aC c161_23 (aC c161_24 (aC c161_25 (aC c161_26 (aC c161_27 (aC c161_28 aN)))))))))))))))))))))))))))))
+lemma c161_28 : f161 0x300000003c0000003f0000003fc00000200000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p161 : Imp 0xf40f7df7d 15 := pChk q161 (aC p53 (aC p88 (aC p110 (aC p111 (aC p131 (aC p140 (aC p141 (aC p25 (aC p14 (aC p147 (aC p154 (aC p159 (aC p153 (aC p36 (aC p44 (aC p146 (aC p158 (aC p109 (aC p75 (aC p160 (aC p63 (aC p101 (aC p119 (aC p126 (aC p138 (aC p82 (aC p139 (aC p45 (aC p83 (aC p127 (aC p47 (aC p93 (aC p84 (aC p46 (aC p85 (aC p86 (aC p130 (aC p128 (aC p102 (aC p129 (aC p132 (aC p87 (aC p122 (aC p5 (aC p125 (aC p81 (aC p30 (aC p80 (aC p116 (aC p149 (aC p92 (aC p77 (aC p42 (aC p18 (aC p40 (aC p65 (aC p19 (aC p32 (aC p7 (aC p150 (aC p152 (aC p105 (aC p107 (aC p79 (aC p13 (aC p15 (aC p21 (aC p11 (aC p37 (aC p8 (aC p108 (aC p35 (aC p26 (aC p1 (aC p62 (aC p70 (aC p72 (aC p74 (aC p118 (aC p103 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c161_0 (cC c161_1 (cC c161_2 (cC c161_3 (cC c161_4 (cC c161_5 (cC c161_6 (cC c161_7 (cC c161_8 (cC c161_9 (cC c161_10 (cC c161_11 (cC c161_12 (cC c161_13 (cC c161_14 (cC c161_15 (cC c161_16 (cC c161_17 (cC c161_18 (cC c161_19 (cC c161_20 (cC c161_21 (cC c161_22 (cC c161_23 (cC c161_24 (cC c161_25 (cC c161_26 (cC c161_27 (cC c161_28 cN))))))))))))))))))))))))))))) (by decide +kernel)
 lemma p162 : Imp 0xf7df7df7d 16 := pOne [(0xf40f7df7d,15)] (by decide) (aC p161 aN) (by decide +kernel)
 lemma p163 : Imp 0x3c03cf000 8 := pOne [(0x34034d000,7)] (by decide) (aC p23 aN) (by decide +kernel)
 lemma p164 : Imp 0x1c01c0007 5 := pOne [] (by decide) aN (by decide +kernel)
@@ -5313,14 +5392,15 @@ lemma p194 : Imp 0xbc0bc002f 8 := pOne [(0xb80b8002e,7)] (by decide) (aC p186 aN
 lemma p195 : Imp 0x9c09c0027 7 := pOne [(0x980980026,6)] (by decide) (aC p185 aN) (by decide +kernel)
 lemma p196 : Imp 0x9c09e7027 8 := pOne [(0x9c09c0027,7)] (by decide) (aC p195 aN) (by decide +kernel)
 def q197 : List (ℕ × ℕ) := [(0xb40b6d02d,11),(0x3c03cf00f,11),(0xac0aeb02b,10),(0xb80bae02e,10),(0xbc002f02f,9),(0xbef02f,9),(0xbc0bef000,9),(0x3cf00f,8),(0xb8002e02e,8),(0xb00b2c02c,8),(0xbae02e,8),(0xb6d02d,8),(0xb4002d02d,8),(0xaeb02b,8),(0x3c03cf000,8),(0x3c000f00f,8),(0xac0aeb000,8),(0xac002b02b,8),(0xb40b6d000,8),(0xb80bae000,8),(0xa80aaa02a,8),(0x2c02cb00b,8),(0x34034d00d,8),(0x38038e00e,8),(0xa40a69029,8),(0x2cb00b,7),(0xa40029029,7),(0x38000e00e,7),(0x34000d00d,7),(0xb2c02c,7),(0xaaa02a,7),(0xa69029,7),(0x34d00d,7),(0xa8002a02a,7),(0xb0002c02c,7),(0x34034d000,7),(0xa40a69000,7),(0xb00b2c000,7),(0xbc0bc002f,8),(0x9c09e7027,8),(0x9c09c0027,7),(0xac0ac002b,7),(0xb80b8002e,7),(0x8c08e3023,7),(0x9809a6026,7),(0x8c08c0023,6),(0x980980026,6)]
+abbrev f197 := chk q197 0xbc0bef02f 12
 set_option maxHeartbeats 0 in
-lemma c197_0 : chk q197 0xbc0bef02f 12 0xffc003fffff000000000 FF 1 = false := by decide +kernel
+lemma c197_0 : f197 0xffc003fffff000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c197_1 : chk q197 0xbc0bef02f 12 0x1fc000003ff000003ffc00003fff00003fffc0003ffff0003ff00000000000000000000 FF 1 = false := by decide +kernel
+lemma c197_1 : f197 0x1fc000003ff000003ffc00003fff00003fffc0003ffff0003ff00000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c197_2 : chk q197 0xbc0bef02f 12 0x300000003c0000003f00000020000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p197 : Imp 0xbc0bef02f 13 := pChk q197 [(0xffc003fffff000000000,FF,1),(0x1fc000003ff000003ffc00003fff00003fffc0003ffff0003ff00000000000000000000,FF,1),(0x300000003c0000003f00000020000000000000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p25 (aC p173 (aC p183 (aC p190 (aC p191 (aC p192 (aC p193 (aC p168 (aC p187 (aC p11 (aC p188 (aC p19 (aC p18 (aC p180 (aC p163 (aC p167 (aC p174 (aC p178 (aC p15 (aC p184 (aC p181 (aC p171 (aC p24 (aC p169 (aC p21 (aC p170 (aC p29 (aC p166 (aC p49 (aC p6 (aC p179 (aC p31 (aC p41 (aC p177 (aC p4 (aC p23 (aC p20 (aC p10 (aC p194 (aC p196 (aC p195 (aC p176 (aC p186 (aC p182 (aC p189 (aC p175 (aC p185 aN))))))))))))))))))))))))))))))))))))))))))))))) (aC c197_0 (aC c197_1 (aC c197_2 aN)))
+lemma c197_2 : f197 0x300000003c0000003f00000020000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p197 : Imp 0xbc0bef02f 13 := pChk q197 (aC p25 (aC p173 (aC p183 (aC p190 (aC p191 (aC p192 (aC p193 (aC p168 (aC p187 (aC p11 (aC p188 (aC p19 (aC p18 (aC p180 (aC p163 (aC p167 (aC p174 (aC p178 (aC p15 (aC p184 (aC p181 (aC p171 (aC p24 (aC p169 (aC p21 (aC p170 (aC p29 (aC p166 (aC p49 (aC p6 (aC p179 (aC p31 (aC p41 (aC p177 (aC p4 (aC p23 (aC p20 (aC p10 (aC p194 (aC p196 (aC p195 (aC p176 (aC p186 (aC p182 (aC p189 (aC p175 (aC p185 aN))))))))))))))))))))))))))))))))))))))))))))))) (cC c197_0 (cC c197_1 (cC c197_2 cN))) (by decide +kernel)
 lemma p198 : Imp 0xb6db6d02d 12 := pOne [(0xb40b6d02d,11)] (by decide) (aC p25 aN) (by decide +kernel)
 lemma p199 : Imp 0xa69029000 7 := pOne [] (by decide) aN (by decide +kernel)
 lemma p200 : Imp 0xb6d02d000 8 := pOne [(0xa69029000,7)] (by decide) (aC p199 aN) (by decide +kernel)
@@ -5446,70 +5526,71 @@ lemma p304 : Imp 0x3cf3c000f 10 := pOne [(0x3cf3c0000,6),(0x3cf00000f,7),(0x3c03
 set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
 lemma p305 : Imp 0xb6db4002d 10 := pOne [(0xb6db40000,7),(0xb40b4002d,6),(0xb2cb0002c,8),(0xa69a40029,8),(0x965940025,6),(0x34d34000d,7)] (by decide) (aC p296 (aC p17 (aC p264 (aC p280 (aC p292 (aC p303 aN)))))) (by decide +kernel)
 def q306 : List (ℕ × ℕ) := [(0xbc0bef02f,13),(0xb6db6d02d,12),(0xbef02f02f,12),(0x2fbef02f,12),(0x3cf3cf00f,12),(0xbaebae02e,12),(0xaebaeb02b,12),(0xb40b6d02d,11),(0x3c03cf00f,11),(0x9e79e7027,11),(0xbefbef000,11),(0xbefbc002f,11),(0x9e79c0027,10),(0xac0aeb02b,10),(0x3cf3c000f,10),(0xbae02e02e,10),(0xaeb02b02b,10),(0xf3cf00f,10),(0x3cf00f00f,10),(0x2baeb02b,10),(0x2ebae02e,10),(0xb80bae02e,10),(0xb6db6d000,10),(0xaebac002b,10),(0xb6db4002d,10),(0xbaeb8002e,10),(0xbaebae000,9),(0x9a69a6026,9),(0xbef02f000,9),(0xa69a69029,9),(0xaaaaaa02a,9),(0xaebaeb000,9),(0x2db6d02d,9),(0x2fbef000,9),(0xb2cb2c02c,9),(0xb6d02d02d,9),(0x2cb2cb00b,9),(0xbc002f02f,9),(0xbc0bef000,9),(0x38e38e00e,9),(0xbef02f,9),(0x8e38e3023,9),(0xac002b02b,8),(0x3c000f00f,8),(0x2aaaa02a,8),(0xb4002d02d,8),(0xb8002e02e,8),(0x3c03cf000,8),(0xac0aeb000,8),(0x2cb2c02c,8),(0x29a69029,8),(0x269a6026,8),(0x3cf00f,8),(0xb2cb00b,8),(0xaeb02b,8),(0x2ebae000,8),(0xa80aaa02a,8),(0x2db6d000,8),(0x2eb8002e,8),(0xb6d02d,8),(0xbae02e,8),(0xb40b6d000,8),(0xb2cb2c000,8),(0xa69a69000,8),(0xb2cb0002c,8),(0xaaaa8002a,8),(0xa69a40029,8),(0x9a6980026,8),(0x8e38c0023,8),(0xb2c02c02c,8),(0xaaa02a02a,8),(0xa69029029,8),(0x8e3023023,8),(0x38e00e00e,8),(0xb6d02d000,8),(0xaeb02b000,8),(0xaeb00002b,8),(0xb00b2c02c,8),(0xa40a69029,8),(0xb80bae000,8)]
+abbrev f306 := chk q306 0xbefbef02f 14
 set_option maxHeartbeats 0 in
-lemma c306_0 : chk q306 0xbefbef02f 14 0x7000000000 FF 1 = false := by decide +kernel
+lemma c306_0 : f306 0x7000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_1 : chk q306 0xbefbef02f 14 0x8000000000 FF 1 = false := by decide +kernel
+lemma c306_1 : f306 (1<<<39) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_2 : chk q306 0xbefbef02f 14 0x10000000000 FF 1 = false := by decide +kernel
+lemma c306_2 : f306 (1<<<40) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_3 : chk q306 0xbefbef02f 14 0x20000000000 FF 1 = false := by decide +kernel
+lemma c306_3 : f306 (1<<<41) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_4 : chk q306 0xbefbef02f 14 0x1c0000000000 FF 1 = false := by decide +kernel
+lemma c306_4 : f306 0x1c0000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_5 : chk q306 0xbefbef02f 14 0x200000000000 FF 1 = false := by decide +kernel
+lemma c306_5 : f306 (1<<<45) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_6 : chk q306 0xbefbef02f 14 0x400000000000 FF 1 = false := by decide +kernel
+lemma c306_6 : f306 (1<<<46) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_7 : chk q306 0xbefbef02f 14 0x800000000000 FF 1 = false := by decide +kernel
+lemma c306_7 : f306 (1<<<47) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_8 : chk q306 0xbefbef02f 14 0x1000000000000 FF 1 = false := by decide +kernel
+lemma c306_8 : f306 (1<<<48) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_9 : chk q306 0xbefbef02f 14 0x2000000000000 FF 1 = false := by decide +kernel
+lemma c306_9 : f306 (1<<<49) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_10 : chk q306 0xbefbef02f 14 0x4000000000000 FF 1 = false := by decide +kernel
+lemma c306_10 : f306 (1<<<50) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_11 : chk q306 0xbefbef02f 14 0x8000000000000 FF 1 = false := by decide +kernel
+lemma c306_11 : f306 (1<<<51) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_12 : chk q306 0xbefbef02f 14 0x1f0000000000000 FF 1 = false := by decide +kernel
+lemma c306_12 : f306 0x1f0000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_13 : chk q306 0xbefbef02f 14 0x10003ffffc00200000000000000 FF 1 = false := by decide +kernel
+lemma c306_13 : f306 0x10003ffffc00200000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_14 : chk q306 0xbefbef02f 14 0x600000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_14 : f306 0x600000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_15 : chk q306 0xbefbef02f 14 0x800000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_15 : f306 (1<<<107) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_16 : chk q306 0xbefbef02f 14 0x7000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_16 : f306 0x7000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_17 : chk q306 0xbefbef02f 14 0x18000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_17 : f306 0x18000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_18 : chk q306 0xbefbef02f 14 0x60000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_18 : f306 0x60000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_19 : chk q306 0xbefbef02f 14 0x180000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_19 : f306 0x180000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_20 : chk q306 0xbefbef02f 14 0x200000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_20 : f306 (1<<<117) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_21 : chk q306 0xbefbef02f 14 0x7c0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_21 : f306 0x7c0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_22 : chk q306 0xbefbef02f 14 0x800000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_22 : f306 (1<<<143) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_23 : chk q306 0xbefbef02f 14 0x1ff000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_23 : f306 0x1ff000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_24 : chk q306 0xbefbef02f 14 0x200000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_24 : f306 (1<<<153) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_25 : chk q306 0xbefbef02f 14 0x7f0000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_25 : f306 0x7f0000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_26 : chk q306 0xbefbef02f 14 0x1800000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_26 : f306 0x1800000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_27 : chk q306 0xbefbef02f 14 0x2000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_27 : f306 (1<<<181) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_28 : chk q306 0xbefbef02f 14 0x1ffc00003c000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_28 : f306 0x1ffc00003c000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_29 : chk q306 0xbefbef02f 14 0x7c000003ff000002000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c306_29 : f306 0x7c000003ff000002000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c306_30 : chk q306 0xbefbef02f 14 0x300000003c0000003f00000038000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p306 : Imp 0xbefbef02f 15 := pChk q306 [(0x7000000000,FF,1),(0x8000000000,FF,1),(0x10000000000,FF,1),(0x20000000000,FF,1),(0x1c0000000000,FF,1),(0x200000000000,FF,1),(0x400000000000,FF,1),(0x800000000000,FF,1),(0x1000000000000,FF,1),(0x2000000000000,FF,1),(0x4000000000000,FF,1),(0x8000000000000,FF,1),(0x1f0000000000000,FF,1),(0x10003ffffc00200000000000000,FF,1),(0x600000000000000000000000000,FF,1),(0x800000000000000000000000000,FF,1),(0x7000000000000000000000000000,FF,1),(0x18000000000000000000000000000,FF,1),(0x60000000000000000000000000000,FF,1),(0x180000000000000000000000000000,FF,1),(0x200000000000000000000000000000,FF,1),(0x7c0003c00000000000000000000000000000,FF,1),(0x800000000000000000000000000000000000,FF,1),(0x1ff000000000000000000000000000000000000,FF,1),(0x200000000000000000000000000000000000000,FF,1),(0x7f0000000000000000000000000000000000000000000,FF,1),(0x1800000000000000000000000000000000000000000000,FF,1),(0x2000000000000000000000000000000000000000000000,FF,1),(0x1ffc00003c000000000000000000000000000000000000000000000,FF,1),(0x7c000003ff000002000000000000000000000000000000000000000000000000000000,FF,1),(0x300000003c0000003f00000038000000000000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p197 (aC p198 (aC p231 (aC p259 (aC p260 (aC p275 (aC p289 (aC p25 (aC p173 (aC p295 (aC p299 (aC p300 (aC p294 (aC p183 (aC p304 (aC p213 (aC p223 (aC p258 (aC p230 (aC p252 (aC p243 (aC p190 (aC p298 (aC p284 (aC p305 (aC p269 (aC p261 (aC p273 (aC p201 (aC p286 (aC p272 (aC p276 (aC p245 (aC p234 (aC p271 (aC p214 (aC p288 (aC p191 (aC p193 (aC p274 (aC p192 (aC p287 (aC p178 (aC p167 (aC p239 (aC p18 (aC p187 (aC p163 (aC p174 (aC p237 (aC p248 (aC p241 (aC p168 (aC p251 (aC p180 (aC p233 (aC p181 (aC p244 (aC p236 (aC p19 (aC p188 (aC p15 (aC p270 (aC p285 (aC p264 (aC p265 (aC p280 (aC p266 (aC p281 (aC p207 (aC p209 (aC p219 (aC p221 (aC p212 (aC p200 (aC p215 (aC p216 (aC p11 (aC p21 (aC p184 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c306_0 (aC c306_1 (aC c306_2 (aC c306_3 (aC c306_4 (aC c306_5 (aC c306_6 (aC c306_7 (aC c306_8 (aC c306_9 (aC c306_10 (aC c306_11 (aC c306_12 (aC c306_13 (aC c306_14 (aC c306_15 (aC c306_16 (aC c306_17 (aC c306_18 (aC c306_19 (aC c306_20 (aC c306_21 (aC c306_22 (aC c306_23 (aC c306_24 (aC c306_25 (aC c306_26 (aC c306_27 (aC c306_28 (aC c306_29 (aC c306_30 aN)))))))))))))))))))))))))))))))
+lemma c306_30 : f306 0x300000003c0000003f00000038000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p306 : Imp 0xbefbef02f 15 := pChk q306 (aC p197 (aC p198 (aC p231 (aC p259 (aC p260 (aC p275 (aC p289 (aC p25 (aC p173 (aC p295 (aC p299 (aC p300 (aC p294 (aC p183 (aC p304 (aC p213 (aC p223 (aC p258 (aC p230 (aC p252 (aC p243 (aC p190 (aC p298 (aC p284 (aC p305 (aC p269 (aC p261 (aC p273 (aC p201 (aC p286 (aC p272 (aC p276 (aC p245 (aC p234 (aC p271 (aC p214 (aC p288 (aC p191 (aC p193 (aC p274 (aC p192 (aC p287 (aC p178 (aC p167 (aC p239 (aC p18 (aC p187 (aC p163 (aC p174 (aC p237 (aC p248 (aC p241 (aC p168 (aC p251 (aC p180 (aC p233 (aC p181 (aC p244 (aC p236 (aC p19 (aC p188 (aC p15 (aC p270 (aC p285 (aC p264 (aC p265 (aC p280 (aC p266 (aC p281 (aC p207 (aC p209 (aC p219 (aC p221 (aC p212 (aC p200 (aC p215 (aC p216 (aC p11 (aC p21 (aC p184 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c306_0 (cC c306_1 (cC c306_2 (cC c306_3 (cC c306_4 (cC c306_5 (cC c306_6 (cC c306_7 (cC c306_8 (cC c306_9 (cC c306_10 (cC c306_11 (cC c306_12 (cC c306_13 (cC c306_14 (cC c306_15 (cC c306_16 (cC c306_17 (cC c306_18 (cC c306_19 (cC c306_20 (cC c306_21 (cC c306_22 (cC c306_23 (cC c306_24 (cC c306_25 (cC c306_26 (cC c306_27 (cC c306_28 (cC c306_29 (cC c306_30 cN))))))))))))))))))))))))))))))) (by decide +kernel)
 lemma p307 : Imp 0xffffff03f 16 := pOne [(0xbefbef02f,15)] (by decide) (aC p306 aN) (by decide +kernel)
 lemma p308 : Imp 0xe38e00000 7 := pOne [] (by decide) aN (by decide +kernel)
 lemma p309 : Imp 0xe79e40000 8 := pOne [(0xe38e00000,7)] (by decide) (aC p308 aN) (by decide +kernel)
@@ -5583,20 +5664,21 @@ lemma p371 : Imp 0x659019019 8 := pOne [(0x659019000,7)] (by decide) (aC p328 aN
 lemma p372 : Imp 0x29029a69 8 := pOne [(0x29a69,7)] (by decide) (aC p76 aN) (by decide +kernel)
 lemma p373 : Imp 0xa69000a69 8 := pOne [(0xa69000029,7)] (by decide) (aC p279 aN) (by decide +kernel)
 def q374 : List (ℕ × ℕ) := [(0xe40e79e79,12),(0xe79e79e40,12),(0xe79e40e79,12),(0xe79e79039,11),(0xe79039e79,11),(0xe79e40039,10),(0xe40e79039,10),(0xe79039e40,10),(0xe79e40e40,10),(0xe40e79e40,10),(0xe40e40e79,10),(0xe40039e79,10),(0x39039e79,9),(0xe79039039,9),(0xe00e38e38,9),(0xe79e79,9),(0xe79000e79,9),(0x640659659,9),(0xc71031c71,9),(0xa69029a69,9),(0x659019659,9),(0x39e79039,9),(0xa40a69a69,9),(0xc40c71c71,9),(0xe38e38e00,9),(0xc71c71c40,9),(0xa69a69a40,9),(0x659659640,9),(0xe38e38038,9),(0x659640659,9),(0xa69a40a69,9),(0xc71c40c71,9),(0xe38e00e38,9),(0x29a69a69,9),(0xa69a69029,9),(0xe79e79000,9),(0x659659019,9),(0xe79000e40,8),(0x640640659,8),(0xe40000e79,8),(0x659000659,8),(0x640019659,8),(0xe40039039,8),(0xe79000039,8),(0xe00e38e00,8),(0xa40a69a40,8),(0x640659640,8),(0xe00e38038,8),(0xa40029a69,8),(0xa40a69029,8),(0x640659019,8),(0xe40e79000,8),(0xc40031c71,8),(0xc40c40c71,8),(0xa40a40a69,8),(0xc71000c71,8),(0xe38e38000,8),(0x39e79,8),(0xa69a69000,8),(0x659659000,8),(0xe38e00e00,8),(0xc71c40c40,8),(0x659640640,8),(0xe38e00038,8),(0xe79039,8),(0xa69a40029,8),(0x659640019,8),(0xe79e40000,8),(0xa69a69,8),(0x29a69029,8),(0xc71031c40,8),(0xa69029a40,8),(0x659019640,8),(0xa69029029,8),(0x659019019,8),(0xe79039000,8),(0x29029a69,8),(0xa69000a69,8),(0x29a69,7),(0xc40000c71,7)]
+abbrev f374 := chk q374 0xe79e79e79 13
 set_option maxHeartbeats 0 in
-lemma c374_0 : chk q374 0xe79e79e79 13 0x7ff000000000 FF 1 = false := by decide +kernel
+lemma c374_0 : f374 0x7ff000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c374_1 : chk q374 0xe79e79e79 13 0x800000000000 FF 1 = false := by decide +kernel
+lemma c374_1 : f374 (1<<<47) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c374_2 : chk q374 0xe79e79e79 13 0x1f0003ffffc003ff000000000000 FF 1 = false := by decide +kernel
+lemma c374_2 : f374 0x1f0003ffffc003ff000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c374_3 : chk q374 0xe79e79e79 13 0xfffc0003ffe000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c374_3 : f374 0xfffc0003ffe000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c374_4 : chk q374 0xe79e79e79 13 0xfc000003ff000003ffc00003fff0000300000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c374_4 : f374 0xfc000003ff000003ffc00003fff0000300000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c374_5 : chk q374 0xe79e79e79 13 0x300000003c0000003f00000030000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p374 : Imp 0xe79e79e79 14 := pChk q374 [(0x7ff000000000,FF,1),(0x800000000000,FF,1),(0x1f0003ffffc003ff000000000000,FF,1),(0xfffc0003ffe000000000000000000000000000,FF,1),(0xfc000003ff000003ffc00003fff0000300000000000000000000000000000000000000,FF,1),(0x300000003c0000003f00000030000000000000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p88 (aC p339 (aC p356 (aC p357 (aC p358 (aC p347 (aC p36 (aC p330 (aC p320 (aC p63 (aC p75 (aC p82 (aC p359 (aC p360 (aC p84 (aC p83 (aC p348 (aC p87 (aC p361 (aC p362 (aC p363 (aC p364 (aC p86 (aC p85 (aC p334 (aC p335 (aC p336 (aC p338 (aC p365 (aC p355 (aC p354 (aC p353 (aC p352 (aC p366 (aC p286 (aC p310 (aC p367 (aC p312 (aC p74 (aC p65 (aC p369 (aC p81 (aC p30 (aC p340 (aC p58 (aC p61 (aC p62 (aC p8 (aC p80 (aC p21 (aC p35 (aC p26 (aC p79 (aC p70 (aC p72 (aC p370 (aC p333 (aC p77 (aC p285 (aC p337 (aC p315 (aC p316 (aC p319 (aC p343 (aC p32 (aC p280 (aC p346 (aC p309 (aC p150 (aC p248 (aC p326 (aC p327 (aC p329 (aC p219 (aC p371 (aC p321 (aC p372 (aC p373 (aC p76 (aC p64 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c374_0 (aC c374_1 (aC c374_2 (aC c374_3 (aC c374_4 (aC c374_5 aN))))))
+lemma c374_5 : f374 0x300000003c0000003f00000030000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p374 : Imp 0xe79e79e79 14 := pChk q374 (aC p88 (aC p339 (aC p356 (aC p357 (aC p358 (aC p347 (aC p36 (aC p330 (aC p320 (aC p63 (aC p75 (aC p82 (aC p359 (aC p360 (aC p84 (aC p83 (aC p348 (aC p87 (aC p361 (aC p362 (aC p363 (aC p364 (aC p86 (aC p85 (aC p334 (aC p335 (aC p336 (aC p338 (aC p365 (aC p355 (aC p354 (aC p353 (aC p352 (aC p366 (aC p286 (aC p310 (aC p367 (aC p312 (aC p74 (aC p65 (aC p369 (aC p81 (aC p30 (aC p340 (aC p58 (aC p61 (aC p62 (aC p8 (aC p80 (aC p21 (aC p35 (aC p26 (aC p79 (aC p70 (aC p72 (aC p370 (aC p333 (aC p77 (aC p285 (aC p337 (aC p315 (aC p316 (aC p319 (aC p343 (aC p32 (aC p280 (aC p346 (aC p309 (aC p150 (aC p248 (aC p326 (aC p327 (aC p329 (aC p219 (aC p371 (aC p321 (aC p372 (aC p373 (aC p76 (aC p64 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c374_0 (cC c374_1 (cC c374_2 (cC c374_3 (cC c374_4 (cC c374_5 cN)))))) (by decide +kernel)
 lemma p375 : Imp 0xe80eba000 8 := pOne [(0xe00e38000,7)] (by decide) (aC p0 aN) (by decide +kernel)
 lemma p376 : Imp 0xc80c80032 7 := pOne [] (by decide) aN (by decide +kernel)
 lemma p377 : Imp 0xe80e8003a 8 := pOne [(0xc80c80032,7)] (by decide) (aC p376 aN) (by decide +kernel)
@@ -5705,14 +5787,15 @@ lemma p469 : Imp 0x2cb00b2cb 8 := pOne [(0x2cb00b00b,7)] (by decide) (aC p222 aN
 lemma p470 : Imp 0x1b01b6db 8 := pOne [(0x1b01b01b,7)] (by decide) (aC p417 aN) (by decide +kernel)
 lemma p471 : Imp 0xb00b2cb 7 := pOne [(0xb00b00b,6)] (by decide) (aC p217 aN) (by decide +kernel)
 def q472 : List (ℕ × ℕ) := [(0x6db0006db,11),(0x6db01b6c0,11),(0x6c001b6db,10),(0x6db01b01b,10),(0x659019659,9),(0x69a01a69a,9),(0x4d30134d3,9),(0x6c001b6c0,8),(0x4c00134d3,8),(0x6c001b01b,8),(0x640019659,8),(0x68001a69a,8),(0x6c00006db,8),(0x6db0006c0,8),(0x4d30004d3,8),(0x6db00001b,8),(0x659000659,8),(0x69a00069a,8),(0x6db01b000,8),(0x69a01a680,8),(0x4d3013013,8),(0x659019019,8),(0x69a01a01a,8),(0x4d30134c0,8),(0x659019640,8),(0x659019000,7),(0x4c00004d3,7),(0x640000659,7),(0x68000069a,7),(0x640019019,7),(0x68001a01a,7),(0x68001a680,7),(0x4d3000013,7),(0x659000019,7),(0x69a00001a,7),(0x4d30004c0,7),(0x659000640,7),(0x69a000680,7),(0x2cb00b2cb,8),(0x1b01b6db,8),(0x2c000b2cb,7),(0x2cb00b00b,7),(0xb00b2cb,7),(0x1b01b01b,7),(0x1b6db,7),(0xb00b00b,6),(0xb2cb,6)]
+abbrev f472 := chk q472 0x6db01b6db 12
 set_option maxHeartbeats 0 in
-lemma c472_0 : chk q472 0x6db01b6db 12 0x3ffc003fffff000000000 FF 1 = false := by decide +kernel
+lemma c472_0 : f472 0x3ffc003fffff000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c472_1 : chk q472 0x6db01b6db 12 0x1c000003ff000003ffc00003fff00003fffc0003ffff0003fc00000000000000000000 FF 1 = false := by decide +kernel
+lemma c472_1 : f472 0x1c000003ff000003ffc00003fff00003fffc0003ffff0003fc00000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c472_2 : chk q472 0x6db01b6db 12 0x300000003c0000003f0000003e000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p472 : Imp 0x6db01b6db 13 := pChk q472 [(0x3ffc003fffff000000000,FF,1),(0x1c000003ff000003ffc00003fff00003fffc0003ffff0003fc00000000000000000000,FF,1),(0x300000003c0000003f0000003e000000000000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p449 (aC p457 (aC p464 (aC p420 (aC p363 (aC p465 (aC p466 (aC p451 (aC p462 (aC p404 (aC p81 (aC p460 (aC p442 (aC p440 (aC p447 (aC p394 (aC p369 (aC p445 (aC p416 (aC p454 (aC p419 (aC p371 (aC p418 (aC p455 (aC p329 (aC p328 (aC p461 (aC p467 (aC p441 (aC p48 (aC p381 (aC p450 (aC p398 (aC p468 (aC p389 (aC p446 (aC p368 (aC p439 (aC p469 (aC p470 (aC p463 (aC p222 (aC p471 (aC p417 (aC p459 (aC p217 (aC p458 aN))))))))))))))))))))))))))))))))))))))))))))))) (aC c472_0 (aC c472_1 (aC c472_2 aN)))
+lemma c472_2 : f472 0x300000003c0000003f0000003e000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p472 : Imp 0x6db01b6db 13 := pChk q472 (aC p449 (aC p457 (aC p464 (aC p420 (aC p363 (aC p465 (aC p466 (aC p451 (aC p462 (aC p404 (aC p81 (aC p460 (aC p442 (aC p440 (aC p447 (aC p394 (aC p369 (aC p445 (aC p416 (aC p454 (aC p419 (aC p371 (aC p418 (aC p455 (aC p329 (aC p328 (aC p461 (aC p467 (aC p441 (aC p48 (aC p381 (aC p450 (aC p398 (aC p468 (aC p389 (aC p446 (aC p368 (aC p439 (aC p469 (aC p470 (aC p463 (aC p222 (aC p471 (aC p417 (aC p459 (aC p217 (aC p458 aN))))))))))))))))))))))))))))))))))))))))))))))) (cC c472_0 (cC c472_1 (cC c472_2 cN))) (by decide +kernel)
 lemma p473 : Imp 0xefb03befb 14 := pOne [(0x6db01b6db,13)] (by decide) (aC p472 aN) (by decide +kernel)
 lemma p474 : Imp 0x6c06c06c0 8 := pOne [(0x640640640,7)] (by decide) (aC p73 aN) (by decide +kernel)
 lemma p475 : Imp 0xb2c02c0 6 := pOne [] (by decide) aN (by decide +kernel)
@@ -5736,14 +5819,15 @@ lemma p490 : Imp 0x2cb2c02cb 8 := pOne [(0x2cb2c02c0,7)] (by decide) (aC p479 aN
 lemma p491 : Imp 0x1b6c06db 8 := pOne [(0x1b6c06c0,7)] (by decide) (aC p476 aN) (by decide +kernel)
 lemma p492 : Imp 0xb2c02cb 7 := pOne [(0xb2c02c0,6)] (by decide) (aC p475 aN) (by decide +kernel)
 def q493 : List (ℕ × ℕ) := [(0x6db0006db,11),(0x6db6c001b,11),(0x6db6c06c0,10),(0x6c06c06db,10),(0x659640659,9),(0x4d34c04d3,9),(0x69a68069a,9),(0x659000659,8),(0x6db00001b,8),(0x4d30004d3,8),(0x6db0006c0,8),(0x68068069a,8),(0x640640659,8),(0x4c04c04d3,8),(0x6c06c06c0,8),(0x6c06c001b,8),(0x6c00006db,8),(0x69a00069a,8),(0x6db6c0000,8),(0x4d34c0013,8),(0x69a680680,8),(0x659640019,8),(0x69a68001a,8),(0x4d34c04c0,8),(0x659640640,8),(0x659640000,7),(0x4c00004d3,7),(0x640000659,7),(0x68000069a,7),(0x4c04c0013,7),(0x4c04c04c0,7),(0x640640640,7),(0x4d3000013,7),(0x659000019,7),(0x69a00001a,7),(0x4d30004c0,7),(0x659000640,7),(0x69a000680,7),(0x2cb2c02cb,8),(0x1b6c06db,8),(0x2c02c02cb,7),(0x2cb2c02c0,7),(0xb2c02cb,7),(0x1b6c06c0,7),(0x6c06db,7),(0xb2c02c0,6),(0x2c02cb,6)]
+abbrev f493 := chk q493 0x6db6c06db 12
 set_option maxHeartbeats 0 in
-lemma c493_0 : chk q493 0x6db6c06db 12 0x1fffc003fffff000000000 FF 1 = false := by decide +kernel
+lemma c493_0 : f493 0x1fffc003fffff000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c493_1 : chk q493 0x6db6c06db 12 0xf000003ffc00003fff00003fffc0003ffff0003e000000000000000000000 FF 1 = false := by decide +kernel
+lemma c493_1 : f493 0xf000003ffc00003fff00003fffc0003ffff0003e000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c493_2 : chk q493 0x6db6c06db 12 0x300000003c0000003f0000003fc000003f0000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p493 : Imp 0x6db6c06db 13 := pChk q493 [(0x1fffc003fffff000000000,FF,1),(0xf000003ffc00003fff00003fffc0003ffff0003e000000000000000000000,FF,1),(0x300000003c0000003f0000003fc000003f0000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p449 (aC p400 (aC p480 (aC p487 (aC p355 (aC p488 (aC p489 (aC p369 (aC p394 (aC p447 (aC p440 (aC p483 (aC p74 (aC p485 (aC p474 (aC p396 (aC p442 (aC p445 (aC p393 (aC p399 (aC p477 (aC p346 (aC p390 (aC p478 (aC p319 (aC p318 (aC p461 (aC p467 (aC p441 (aC p395 (aC p484 (aC p73 (aC p398 (aC p468 (aC p389 (aC p446 (aC p368 (aC p439 (aC p490 (aC p491 (aC p486 (aC p479 (aC p492 (aC p476 (aC p482 (aC p475 (aC p481 aN))))))))))))))))))))))))))))))))))))))))))))))) (aC c493_0 (aC c493_1 (aC c493_2 aN)))
+lemma c493_2 : f493 0x300000003c0000003f0000003fc000003f0000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p493 : Imp 0x6db6c06db 13 := pChk q493 (aC p449 (aC p400 (aC p480 (aC p487 (aC p355 (aC p488 (aC p489 (aC p369 (aC p394 (aC p447 (aC p440 (aC p483 (aC p74 (aC p485 (aC p474 (aC p396 (aC p442 (aC p445 (aC p393 (aC p399 (aC p477 (aC p346 (aC p390 (aC p478 (aC p319 (aC p318 (aC p461 (aC p467 (aC p441 (aC p395 (aC p484 (aC p73 (aC p398 (aC p468 (aC p389 (aC p446 (aC p368 (aC p439 (aC p490 (aC p491 (aC p486 (aC p479 (aC p492 (aC p476 (aC p482 (aC p475 (aC p481 aN))))))))))))))))))))))))))))))))))))))))))))))) (cC c493_0 (cC c493_1 (cC c493_2 cN))) (by decide +kernel)
 lemma p494 : Imp 0x6db6db6db 14 := pOne [(0x6db6c06db,13)] (by decide) (aC p493 aN) (by decide +kernel)
 lemma p495 : Imp 0x2cb2c0 7 := pOne [] (by decide) aN (by decide +kernel)
 lemma p496 : Imp 0x6db6c0 8 := pOne [(0x2cb2c0,7)] (by decide) (aC p495 aN) (by decide +kernel)
@@ -5895,86 +5979,88 @@ lemma p620 : Imp 0xeba03aeba 11 := pOne [(0xeba000eba,10)] (by decide) (aC p619 
 lemma p621 : Imp 0x2baebaeb 11 := pOne [(0x2baeb02b,10)] (by decide) (aC p252 aN) (by decide +kernel)
 lemma p622 : Imp 0xaebac0aeb 11 := pOne [(0xaebac002b,10)] (by decide) (aC p284 aN) (by decide +kernel)
 def q623 : List (ℕ × ℕ) := [(0xe79e79e79,14),(0xefbefb03b,14),(0xefb03befb,14),(0x6db6db6db,14),(0xefbefbec0,14),(0xefbec0efb,14),(0xec0efbefb,14),(0x6db6c06db,13),(0x6db01b6db,13),(0xebaebaeba,13),(0xaebaebaeb,13),(0xcf3cf3cf3,13),(0xe79e40e79,12),(0xcf3cc0cf3,12),(0xec0efbec0,12),(0x6c06db6db,12),(0x6db6db01b,12),(0xebae80eba,12),(0xefbec0ec0,12),(0xec0ec0efb,12),(0xaebaeb02b,12),(0xec003befb,12),(0xefbec003b,12),(0xefb000efb,12),(0xe79e79e40,12),(0xefb03bec0,12),(0xaeb02baeb,12),(0xec0efb03b,12),(0xe40e79e79,12),(0xe80ebaeba,12),(0x6db6db6c0,12),(0xac0aebaeb,12),(0xebaeba03a,12),(0x6db6c001b,11),(0x6c06db6c0,11),(0x6db0006db,11),(0x6c06db01b,11),(0xebae8003a,11),(0x6db01b6c0,11),(0xe80eba03a,11),(0xeba03aeba,11),(0xcf3cf3033,11),(0xcc0cf3cf3,11),(0xe79e79039,11),(0xefb03b03b,11),(0x2baebaeb,11),(0xefbefb,11),(0xaebac0aeb,11),(0x3befb03b,11),(0xebaebae80,11),(0xe79039e79,11),(0xaebaebac0,11),(0xcf3cf3cc0,11),(0xaebaeb,10),(0x6db01b01b,10),(0xaeb02b02b,10),(0xac0aeb02b,10),(0x6c06c06db,10),(0xaebac002b,10),(0xeba000eba,10),(0xcf3cc0033,10),(0xcc0cc0cf3,10),(0xe79e40039,10),(0xe40e40e79,10),(0xe8003aeba,10),(0xebae80e80,10),(0x2baeb02b,10),(0xe40e79e40,10),(0xaeb02bac0,10),(0xac0aebac0,10),(0x6c001b6db,10),(0xe79039e40,10),(0xac002baeb,10),(0xe80ebae80,10),(0xe79e40e40,10),(0xaeb000aeb,10),(0xcf3cc0cc0,10),(0xe40039e79,10),(0xe80e80eba,10),(0xe40e79039,10)]
+abbrev f623 := chk q623 0xefbefbefb 15
 set_option maxHeartbeats 0 in
-lemma c623_0 : chk q623 0xefbefbefb 15 0x7ff000000000 FF 1 = false := by decide +kernel
+lemma c623_0 : f623 0x7ff000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c623_1 : chk q623 0xefbefbefb 15 0x800000000000 FF 1 = false := by decide +kernel
+lemma c623_1 : f623 (1<<<47) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c623_2 : chk q623 0xefbefbefb 15 0x1ff000000000000 FF 1 = false := by decide +kernel
+lemma c623_2 : f623 0x1ff000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c623_3 : chk q623 0xefbefbefb 15 0x1fffc00200000000000000 FF 1 = false := by decide +kernel
+lemma c623_3 : f623 0x1fffc00200000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c623_4 : chk q623 0xefbefbefb 15 0x1fff0003e000000000000000000000 FF 1 = false := by decide +kernel
+lemma c623_4 : f623 0x1fff0003e000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c623_5 : chk q623 0xefbefbefb 15 0xfc0003e00000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c623_5 : f623 0xfc0003e00000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c623_6 : chk q623 0xefbefbefb 15 0x1fff00003ff000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c623_6 : f623 0x1fff00003ff000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c623_7 : chk q623 0xefbefbefb 15 0x3c000003ff000003ffc000020000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c623_7 : f623 0x3c000003ff000003ffc000020000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c623_8 : chk q623 0xefbefbefb 15 0x300000003c0000003f0000003c000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p623 : Imp 0xefbefbefb 16 := pChk q623 [(0x7ff000000000,FF,1),(0x800000000000,FF,1),(0x1ff000000000000,FF,1),(0x1fffc00200000000000000,FF,1),(0x1fff0003e000000000000000000000,FF,1),(0xfc0003e00000000000000000000000000000,FF,1),(0x1fff00003ff000000000000000000000000000000000000,FF,1),(0x3c000003ff000003ffc000020000000000000000000000000000000000000000000000,FF,1),(0x300000003c0000003f0000003c000000000000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p374 (aC p438 (aC p473 (aC p494 (aC p556 (aC p557 (aC p598 (aC p493 (aC p472 (aC p599 (aC p600 (aC p606 (aC p356 (aC p605 (aC p501 (aC p597 (aC p401 (aC p607 (aC p521 (aC p574 (aC p289 (aC p586 (aC p402 (aC p608 (aC p339 (aC p523 (aC p614 (aC p384 (aC p88 (aC p592 (aC p522 (aC p596 (aC p392 (aC p400 (aC p500 (aC p449 (aC p407 (aC p391 (aC p457 (aC p383 (aC p620 (aC p415 (aC p593 (aC p357 (aC p409 (aC p621 (aC p591 (aC p622 (aC p408 (aC p532 (aC p358 (aC p530 (aC p531 (aC p590 (aC p420 (aC p223 (aC p183 (aC p487 (aC p284 (aC p619 (aC p414 (aC p571 (aC p347 (aC p75 (aC p580 (aC p514 (aC p252 (aC p63 (aC p529 (aC p539 (aC p464 (aC p330 (aC p585 (aC p544 (aC p320 (aC p611 (aC p518 (aC p82 (aC p566 (aC p36 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c623_0 (aC c623_1 (aC c623_2 (aC c623_3 (aC c623_4 (aC c623_5 (aC c623_6 (aC c623_7 (aC c623_8 aN)))))))))
+lemma c623_8 : f623 0x300000003c0000003f0000003c000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p623 : Imp 0xefbefbefb 16 := pChk q623 (aC p374 (aC p438 (aC p473 (aC p494 (aC p556 (aC p557 (aC p598 (aC p493 (aC p472 (aC p599 (aC p600 (aC p606 (aC p356 (aC p605 (aC p501 (aC p597 (aC p401 (aC p607 (aC p521 (aC p574 (aC p289 (aC p586 (aC p402 (aC p608 (aC p339 (aC p523 (aC p614 (aC p384 (aC p88 (aC p592 (aC p522 (aC p596 (aC p392 (aC p400 (aC p500 (aC p449 (aC p407 (aC p391 (aC p457 (aC p383 (aC p620 (aC p415 (aC p593 (aC p357 (aC p409 (aC p621 (aC p591 (aC p622 (aC p408 (aC p532 (aC p358 (aC p530 (aC p531 (aC p590 (aC p420 (aC p223 (aC p183 (aC p487 (aC p284 (aC p619 (aC p414 (aC p571 (aC p347 (aC p75 (aC p580 (aC p514 (aC p252 (aC p63 (aC p529 (aC p539 (aC p464 (aC p330 (aC p585 (aC p544 (aC p320 (aC p611 (aC p518 (aC p82 (aC p566 (aC p36 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c623_0 (cC c623_1 (cC c623_2 (cC c623_3 (cC c623_4 (cC c623_5 (cC c623_6 (cC c623_7 (cC c623_8 cN))))))))) (by decide +kernel)
 lemma p624 : Imp 0x2bac0ac0 7 := pOne [(0x238c08c0,6)] (by decide) (aC p504 aN) (by decide +kernel)
 lemma p625 : Imp 0x29a40a69 7 := pOne [(0x29000a69,6)] (by decide) (aC p349 aN) (by decide +kernel)
 lemma p626 : Imp 0x238c08e3 7 := pOne [(0x238c08c0,6)] (by decide) (aC p504 aN) (by decide +kernel)
 set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
 lemma p627 : Imp 0x2bac0aeb 9 := pOne [(0x2bac0ac0,7),(0x2b000aeb,7),(0xac0aeb,7),(0x29a40a69,7),(0x238c08e3,7),(0xb2c02cb,7)] (by decide) (aC p624 (aC p609 (aC p587 (aC p625 (aC p626 (aC p492 aN)))))) (by decide +kernel)
 def q628 : List (ℕ × ℕ) := [(0x6db6c06db,13),(0xe79e40e79,12),(0xefb000efb,12),(0xcf3cc0cf3,12),(0xefbec003b,12),(0xebae80eba,12),(0xec0ec0efb,12),(0xefbec0ec0,12),(0x6db6c001b,11),(0xebae8003a,11),(0x6db0006db,11),(0xaebac0aeb,11),(0xe80e80eba,10),(0xaebac002b,10),(0xcf3cc0033,10),(0xeba000eba,10),(0xe79e40039,10),(0xaeb000aeb,10),(0x6db6c06c0,10),(0x6c06c06db,10),(0xcf3cc0cc0,10),(0xe79e40e40,10),(0xebae80e80,10),(0xcc0cc0cf3,10),(0xe40e40e79,10),(0xefb00003b,9),(0xac0ac0aeb,9),(0xcf3000cf3,9),(0xe79000e79,9),(0xec0ec003b,9),(0xec0000efb,9),(0x2bac0aeb,9),(0xefbec0000,9),(0xefb000ec0,9),(0x4d34c04d3,9),(0xc71c40c71,9),(0xcb2c80cb2,9),(0x659640659,9),(0xe38e00e38,9),(0x69a68069a,9),(0xa69a40a69,9),(0xaebac0ac0,9),(0x8e38c08e3,9),(0xe40000e79,8),(0x6c00006db,8),(0xcc0000cf3,8),(0x6db00001b,8),(0xac0000aeb,8),(0xaeb00002b,8),(0xcf3000033,8),(0xe79000039,8),(0xeba00003a,8),(0xc71c40c40,8),(0xa69a40029,8),(0xe80000eba,8),(0xe38e00e00,8),(0xc80c80cb2,8),(0xc40c40c71,8),(0xa40a40a69,8),(0x68068069a,8),(0x640640659,8),(0x4c04c04d3,8),(0x6c06c06c0,8),(0xe80e8003a,8),(0xcc0cc0033,8),(0x6c06c001b,8),(0x8e30008e3,8),(0xaaaa8002a,8),(0xebae80000,8),(0xe79e40000,8),(0x8e38c0023,8),(0x6db6c0000,8),(0x3ae8003a,8),(0xcb2c80032,8),(0xe38e00038,8),(0x4d34c04c0,8),(0x659640640,8),(0xc71000c71,8),(0x69a680680,8),(0xa69000a69,8)]
+abbrev f628 := chk q628 0xefbec0efb 14
 set_option maxHeartbeats 0 in
-lemma c628_0 : chk q628 0xefbec0efb 14 0x1f000000000 FF 1 = false := by decide +kernel
+lemma c628_0 : f628 0x1f000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_1 : chk q628 0xefbec0efb 14 0x20000000000 FF 1 = false := by decide +kernel
+lemma c628_1 : f628 (1<<<41) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_2 : chk q628 0xefbec0efb 14 0x40000000000 FF 1 = false := by decide +kernel
+lemma c628_2 : f628 (1<<<42) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_3 : chk q628 0xefbec0efb 14 0x80000000000 FF 1 = false := by decide +kernel
+lemma c628_3 : f628 (1<<<43) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_4 : chk q628 0xefbec0efb 14 0x700000000000 FF 1 = false := by decide +kernel
+lemma c628_4 : f628 0x700000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_5 : chk q628 0xefbec0efb 14 0x800000000000 FF 1 = false := by decide +kernel
+lemma c628_5 : f628 (1<<<47) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_6 : chk q628 0xefbec0efb 14 0x1000000000000 FF 1 = false := by decide +kernel
+lemma c628_6 : f628 (1<<<48) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_7 : chk q628 0xefbec0efb 14 0x2000000000000 FF 1 = false := by decide +kernel
+lemma c628_7 : f628 (1<<<49) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_8 : chk q628 0xefbec0efb 14 0x7c000000000000 FF 1 = false := by decide +kernel
+lemma c628_8 : f628 0x7c000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_9 : chk q628 0xefbec0efb 14 0x1c00380000000000000 FF 1 = false := by decide +kernel
+lemma c628_9 : f628 0x1c00380000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_10 : chk q628 0xefbec0efb 14 0x1e000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_10 : f628 0x1e000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_11 : chk q628 0xefbec0efb 14 0x1e0000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_11 : f628 0x1e0000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_12 : chk q628 0xefbec0efb 14 0x200000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_12 : f628 (1<<<81) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_13 : chk q628 0xefbec0efb 14 0x1c00000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_13 : f628 0x1c00000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_14 : chk q628 0xefbec0efb 14 0x2000000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_14 : f628 (1<<<85) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_15 : chk q628 0xefbec0efb 14 0x1c000000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_15 : f628 0x1c000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_16 : chk q628 0xefbec0efb 14 0x100020000000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_16 : f628 0x100020000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_17 : chk q628 0xefbec0efb 14 0x7c0003fffe00000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_17 : f628 0x7c0003fffe00000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_18 : chk q628 0xefbec0efb 14 0x800000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_18 : f628 (1<<<143) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_19 : chk q628 0xefbec0efb 14 0x1ff000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_19 : f628 0x1ff000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_20 : chk q628 0xefbec0efb 14 0x70000200000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_20 : f628 0x70000200000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_21 : chk q628 0xefbec0efb 14 0x80000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_21 : f628 (1<<<175) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_22 : chk q628 0xefbec0efb 14 0x1f00000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_22 : f628 0x1f00000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_23 : chk q628 0xefbec0efb 14 0x6000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_23 : f628 0x6000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_24 : chk q628 0xefbec0efb 14 0xff000003ffc000038000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c628_24 : f628 0xff000003ffc000038000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c628_25 : chk q628 0xefbec0efb 14 0x300000003c0000003f0000003fc00000300000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p628 : Imp 0xefbec0efb 15 := pChk q628 [(0x1f000000000,FF,1),(0x20000000000,FF,1),(0x40000000000,FF,1),(0x80000000000,FF,1),(0x700000000000,FF,1),(0x800000000000,FF,1),(0x1000000000000,FF,1),(0x2000000000000,FF,1),(0x7c000000000000,FF,1),(0x1c00380000000000000,FF,1),(0x1e000000000000000000,FF,1),(0x1e0000000000000000000,FF,1),(0x200000000000000000000,FF,1),(0x1c00000000000000000000,FF,1),(0x2000000000000000000000,FF,1),(0x1c000000000000000000000,FF,1),(0x100020000000000000000000000,FF,1),(0x7c0003fffe00000000000000000000000000,FF,1),(0x800000000000000000000000000000000000,FF,1),(0x1ff000000000000000000000000000000000000,FF,1),(0x70000200000000000000000000000000000000000000,FF,1),(0x80000000000000000000000000000000000000000000,FF,1),(0x1f00000000000000000000000000000000000000000000,FF,1),(0x6000000000000000000000000000000000000000000000,FF,1),(0xff000003ffc000038000000000000000000000000000000000000000000000,FF,1),(0x300000003c0000003f0000003fc00000300000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p493 (aC p356 (aC p608 (aC p605 (aC p402 (aC p607 (aC p574 (aC p521 (aC p400 (aC p391 (aC p449 (aC p622 (aC p566 (aC p284 (aC p414 (aC p619 (aC p347 (aC p611 (aC p480 (aC p487 (aC p518 (aC p320 (aC p514 (aC p571 (aC p75 (aC p436 (aC p573 (aC p601 (aC p348 (aC p432 (aC p559 (aC p627 (aC p424 (aC p503 (aC p488 (aC p353 (aC p603 (aC p355 (aC p352 (aC p489 (aC p354 (aC p520 (aC p604 (aC p65 (aC p442 (aC p567 (aC p394 (aC p572 (aC p216 (aC p411 (aC p340 (aC p386 (aC p316 (aC p280 (aC p558 (aC p315 (aC p563 (aC p70 (aC p72 (aC p483 (aC p74 (aC p485 (aC p474 (aC p377 (aC p412 (aC p396 (aC p610 (aC p265 (aC p385 (aC p309 (aC p281 (aC p393 (aC p387 (aC p388 (aC p343 (aC p478 (aC p319 (aC p370 (aC p477 (aC p373 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c628_0 (aC c628_1 (aC c628_2 (aC c628_3 (aC c628_4 (aC c628_5 (aC c628_6 (aC c628_7 (aC c628_8 (aC c628_9 (aC c628_10 (aC c628_11 (aC c628_12 (aC c628_13 (aC c628_14 (aC c628_15 (aC c628_16 (aC c628_17 (aC c628_18 (aC c628_19 (aC c628_20 (aC c628_21 (aC c628_22 (aC c628_23 (aC c628_24 (aC c628_25 aN))))))))))))))))))))))))))
+lemma c628_25 : f628 0x300000003c0000003f0000003fc00000300000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p628 : Imp 0xefbec0efb 15 := pChk q628 (aC p493 (aC p356 (aC p608 (aC p605 (aC p402 (aC p607 (aC p574 (aC p521 (aC p400 (aC p391 (aC p449 (aC p622 (aC p566 (aC p284 (aC p414 (aC p619 (aC p347 (aC p611 (aC p480 (aC p487 (aC p518 (aC p320 (aC p514 (aC p571 (aC p75 (aC p436 (aC p573 (aC p601 (aC p348 (aC p432 (aC p559 (aC p627 (aC p424 (aC p503 (aC p488 (aC p353 (aC p603 (aC p355 (aC p352 (aC p489 (aC p354 (aC p520 (aC p604 (aC p65 (aC p442 (aC p567 (aC p394 (aC p572 (aC p216 (aC p411 (aC p340 (aC p386 (aC p316 (aC p280 (aC p558 (aC p315 (aC p563 (aC p70 (aC p72 (aC p483 (aC p74 (aC p485 (aC p474 (aC p377 (aC p412 (aC p396 (aC p610 (aC p265 (aC p385 (aC p309 (aC p281 (aC p393 (aC p387 (aC p388 (aC p343 (aC p478 (aC p319 (aC p370 (aC p477 (aC p373 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c628_0 (cC c628_1 (cC c628_2 (cC c628_3 (cC c628_4 (cC c628_5 (cC c628_6 (cC c628_7 (cC c628_8 (cC c628_9 (cC c628_10 (cC c628_11 (cC c628_12 (cC c628_13 (cC c628_14 (cC c628_15 (cC c628_16 (cC c628_17 (cC c628_18 (cC c628_19 (cC c628_20 (cC c628_21 (cC c628_22 (cC c628_23 (cC c628_24 (cC c628_25 cN)))))))))))))))))))))))))) (by decide +kernel)
 lemma p629 : Imp 0xffffc0fff 16 := pOne [(0xefbec0efb,15)] (by decide) (aC p628 aN) (by decide +kernel)
 lemma p630 : Imp 0xbefbefbef 16 := pOne [(0xbefbef02f,15)] (by decide) (aC p306 aN) (by decide +kernel)
 lemma p631 : Imp 0x7c07df01f 12 := pOne [(0x6c06db01b,11)] (by decide) (aC p407 aN) (by decide +kernel)
@@ -6138,46 +6224,47 @@ lemma p766 : Imp 0x5d75c05d7 11 := pOne [(0x5d75c05c0,10)] (by decide) (aC p725 
 lemma p767 : Imp 0x3cf3c03cf 11 := pOne [(0x3cf3c03c0,10)] (by decide) (aC p730 aN) (by decide +kernel)
 lemma p768 : Imp 0x75d74075d 11 := pOne [(0x75d74001d,10)] (by decide) (aC p706 aN) (by decide +kernel)
 def q769 : List (ℕ × ℕ) := [(0x6db6db6db,14),(0x7c07df7df,14),(0x7df01f7df,14),(0x7df7c07df,14),(0x7df7df01f,14),(0x7df7df7c0,14),(0x6db6c06db,13),(0x6db01b6db,13),(0x75d75d75d,13),(0x3cf3cf3cf,13),(0x6db6db01b,12),(0x7df7c07c0,12),(0x7c001f7df,12),(0x7df7c001f,12),(0x75d75d740,12),(0x7c07c07df,12),(0x3cf3cf00f,12),(0x7df01f7c0,12),(0x7c07df01f,12),(0x75d75d01d,12),(0x7df01f01f,12),(0x7c07df7c0,12),(0x3cf3cf3c0,12),(0x3c03cf3cf,12),(0x6c06db6db,12),(0x74075d75d,12),(0x6db6db6c0,12),(0x6db6c001b,11),(0x6db01b6c0,11),(0x6c06db01b,11),(0x3c03cf3c0,11),(0x6c06db6c0,11),(0x3c03cf00f,11),(0x6db0006db,11),(0xf3cf3cf,11),(0x79e79e780,11),(0x79e79e01e,11),(0x3cf00f3cf,11),(0x5d75d7017,11),(0x1f7df01f,11),(0x75d01d75d,11),(0x79e01e79e,11),(0x7df7df000,11),(0x1f7df7c0,11),(0x5d75d75c0,11),(0x5d75c05d7,11),(0x3cf3c03cf,11),(0x75d74075d,11),(0x6db01b01b,10),(0x5d75c05c0,10),(0x74075d740,10),(0x79e01e01e,10),(0x3cf00f3c0,10),(0xf3cf00f,10),(0x75d01d740,10),(0x79e01e780,10),(0x3cf00f00f,10),(0x74075d01d,10),(0x3c000f3cf,10),(0x6c001b6db,10),(0xf3cf3c0,10),(0x6db6c06c0,10),(0x74074075d,10),(0x3cf3c000f,10),(0x6c06c06db,10),(0x5d75c0017,10),(0x3cf3c03c0,10),(0x3c03c03cf,10),(0x75d75d000,10),(0x75d74001d,10),(0x74001d75d,10),(0x7df7c0,9),(0x4c04d34d3,9),(0x68069a69a,9),(0x78079e780,9),(0x34034d34d,9),(0x70071c71c,9),(0x75d75d,9),(0x2c02cb2cb,9),(0x640659659,9)]
+abbrev f769 := chk q769 0x7df7df7df 15
 set_option maxHeartbeats 0 in
-lemma c769_0 : chk q769 0x7df7df7df 15 0x7ff000000000 FF 1 = false := by decide +kernel
+lemma c769_0 : f769 0x7ff000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_1 : chk q769 0x7df7df7df 15 0x800000000000 FF 1 = false := by decide +kernel
+lemma c769_1 : f769 (1<<<47) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_2 : chk q769 0x7df7df7df 15 0x1000000000000 FF 1 = false := by decide +kernel
+lemma c769_2 : f769 (1<<<48) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_3 : chk q769 0x7df7df7df 15 0x2000000000000 FF 1 = false := by decide +kernel
+lemma c769_3 : f769 (1<<<49) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_4 : chk q769 0x7df7df7df 15 0x4000000000000 FF 1 = false := by decide +kernel
+lemma c769_4 : f769 (1<<<50) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_5 : chk q769 0x7df7df7df 15 0x8000000000000 FF 1 = false := by decide +kernel
+lemma c769_5 : f769 (1<<<51) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_6 : chk q769 0x7df7df7df 15 0x1ffc003f0000000000000 FF 1 = false := by decide +kernel
+lemma c769_6 : f769 0x1ffc003f0000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_7 : chk q769 0x7df7df7df 15 0x200000000000000000000 FF 1 = false := by decide +kernel
+lemma c769_7 : f769 (1<<<81) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_8 : chk q769 0x7df7df7df 15 0x1c00000000000000000000 FF 1 = false := by decide +kernel
+lemma c769_8 : f769 0x1c00000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_9 : chk q769 0x7df7df7df 15 0x2000000000000000000000 FF 1 = false := by decide +kernel
+lemma c769_9 : f769 (1<<<85) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_10 : chk q769 0x7df7df7df 15 0x1fff0003c000000000000000000000 FF 1 = false := by decide +kernel
+lemma c769_10 : f769 0x1fff0003c000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_11 : chk q769 0x7df7df7df 15 0x200000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c769_11 : f769 (1<<<117) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_12 : chk q769 0x7df7df7df 15 0x7c0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c769_12 : f769 0x7c0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_13 : chk q769 0x7df7df7df 15 0x800000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c769_13 : f769 (1<<<143) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_14 : chk q769 0x7df7df7df 15 0x1f00003ff000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c769_14 : f769 0x1f00003ff000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_15 : chk q769 0x7df7df7df 15 0x400003fe00000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c769_15 : f769 0x400003fe00000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_16 : chk q769 0x7df7df7df 15 0x1000003ff8000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c769_16 : f769 0x1000003ff8000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_17 : chk q769 0x7df7df7df 15 0x40000003f0000003fc000003fe000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c769_17 : f769 0x40000003f0000003fc000003fe000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c769_18 : chk q769 0x7df7df7df 15 0x30000000380000000000000000000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p769 : Imp 0x7df7df7df 16 := pChk q769 [(0x7ff000000000,FF,1),(0x800000000000,FF,1),(0x1000000000000,FF,1),(0x2000000000000,FF,1),(0x4000000000000,FF,1),(0x8000000000000,FF,1),(0x1ffc003f0000000000000,FF,1),(0x200000000000000000000,FF,1),(0x1c00000000000000000000,FF,1),(0x2000000000000000000000,FF,1),(0x1fff0003c000000000000000000000,FF,1),(0x200000000000000000000000000000,FF,1),(0x7c0003c00000000000000000000000000000,FF,1),(0x800000000000000000000000000000000000,FF,1),(0x1f00003ff000000000000000000000000000000000000,FF,1),(0x400003fe00000000000000000000000000000000000000000000,FF,1),(0x1000003ff8000000000000000000000000000000000000000000000000000,FF,1),(0x40000003f0000003fc000003fe000000000000000000000000000000000000000000000000000000000000,FF,1),(0x30000000380000000000000000000000000000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p494 (aC p676 (aC p677 (aC p678 (aC p715 (aC p756 (aC p493 (aC p472 (aC p757 (aC p758 (aC p401 (aC p731 (aC p662 (aC p688 (aC p753 (aC p651 (aC p260 (aC p732 (aC p631 (aC p709 (aC p698 (aC p663 (aC p755 (aC p640 (aC p597 (aC p131 (aC p522 (aC p400 (aC p457 (aC p407 (aC p639 (aC p500 (aC p173 (aC p449 (aC p759 (aC p744 (aC p700 (aC p763 (aC p714 (aC p699 (aC p764 (aC p765 (aC p687 (aC p738 (aC p754 (aC p766 (aC p767 (aC p768 (aC p420 (aC p725 (aC p109 (aC p696 (aC p762 (aC p258 (aC p750 (aC p743 (aC p230 (aC p44 (aC p661 (aC p464 (aC p737 (aC p480 (aC p119 (aC p304 (aC p487 (aC p713 (aC p730 (aC p650 (aC p686 (aC p706 (aC p126 (aC p664 (aC p670 (aC p672 (aC p669 (aC p130 (aC p128 (aC p127 (aC p595 (aC p87 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c769_0 (aC c769_1 (aC c769_2 (aC c769_3 (aC c769_4 (aC c769_5 (aC c769_6 (aC c769_7 (aC c769_8 (aC c769_9 (aC c769_10 (aC c769_11 (aC c769_12 (aC c769_13 (aC c769_14 (aC c769_15 (aC c769_16 (aC c769_17 (aC c769_18 aN)))))))))))))))))))
+lemma c769_18 : f769 0x30000000380000000000000000000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p769 : Imp 0x7df7df7df 16 := pChk q769 (aC p494 (aC p676 (aC p677 (aC p678 (aC p715 (aC p756 (aC p493 (aC p472 (aC p757 (aC p758 (aC p401 (aC p731 (aC p662 (aC p688 (aC p753 (aC p651 (aC p260 (aC p732 (aC p631 (aC p709 (aC p698 (aC p663 (aC p755 (aC p640 (aC p597 (aC p131 (aC p522 (aC p400 (aC p457 (aC p407 (aC p639 (aC p500 (aC p173 (aC p449 (aC p759 (aC p744 (aC p700 (aC p763 (aC p714 (aC p699 (aC p764 (aC p765 (aC p687 (aC p738 (aC p754 (aC p766 (aC p767 (aC p768 (aC p420 (aC p725 (aC p109 (aC p696 (aC p762 (aC p258 (aC p750 (aC p743 (aC p230 (aC p44 (aC p661 (aC p464 (aC p737 (aC p480 (aC p119 (aC p304 (aC p487 (aC p713 (aC p730 (aC p650 (aC p686 (aC p706 (aC p126 (aC p664 (aC p670 (aC p672 (aC p669 (aC p130 (aC p128 (aC p127 (aC p595 (aC p87 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c769_0 (cC c769_1 (cC c769_2 (cC c769_3 (cC c769_4 (cC c769_5 (cC c769_6 (cC c769_7 (cC c769_8 (cC c769_9 (cC c769_10 (cC c769_11 (cC c769_12 (cC c769_13 (cC c769_14 (cC c769_15 (cC c769_16 (cC c769_17 (cC c769_18 cN))))))))))))))))))) (by decide +kernel)
 lemma p770 : Imp 0xfc0ffffff 16 := pOne [(0xf40f7df7d,15)] (by decide) (aC p161 aN) (by decide +kernel)
 lemma p771 : Imp 0xf3cf00000 8 := pOne [(0xe38e00000,7)] (by decide) (aC p308 aN) (by decide +kernel)
 lemma p772 : Imp 0xf3c03c000 7 := pOne [(0xb2c02c000,6)] (by decide) (aC p205 aN) (by decide +kernel)
@@ -6245,16 +6332,17 @@ lemma p823 : Imp 0xf80fbef80 12 := pOne [(0xf80fbe000,9),(0xf80f80f80,8),(0xf800
 lemma p824 : Imp 0xbc0befbc0 12 := pOne [(0x3c03cf3c0,11)] (by decide) (aC p639 aN) (by decide +kernel)
 lemma p825 : Imp 0xbefbc0 9 := pOne [(0xb6db40,8)] (by decide) (aC p92 aN) (by decide +kernel)
 def q826 : List (ℕ × ℕ) := [(0xf40f7df40,12),(0xf80fbef80,12),(0x7c07df7c0,12),(0xbc0befbc0,12),(0xec0efbec0,12),(0x3c03cf3c0,11),(0x6c06db6c0,11),(0xe40e79e40,10),(0x74075d740,10),(0xf00f3cf00,10),(0xac0aebac0,10),(0xe80ebae80,10),(0xbc0bef000,9),(0xf8003ef80,9),(0xec003bec0,9),(0xec0efb000,9),(0x7c001f7c0,9),(0xf40f7d000,9),(0xf80fbe000,9),(0xf7df40,9),(0xefbec0,9),(0xbefbc0,9),(0x5c05d75c0,9),(0x7c07c07c0,9),(0x7c07df000,9),(0x7df7c0,9),(0x78079e780,9),(0xb80baeb80,9),(0xb40b6db40,9),(0x740740740,8),(0x6c06c06c0,8),(0x5c05c05c0,8),(0x3c03cf000,8),(0x3c03c03c0,8),(0x6c06db000,8),(0xe8003ae80,8),(0x78001e780,8),(0x6c001b6c0,8),(0xb6db40,8),(0xaebac0,8),(0x3cf3c0,8),(0x6db6c0,8),(0x75d740,8),(0xb40b6d000,8),(0xe40e79000,8),(0xe80eba000,8),(0xf00f3c000,8),(0x1c01c71c0,8),(0x2c02cb2c0,8),(0xb80bae000,8),(0x34034d340,8),(0x4c04d34c0,8),(0x540555540,8),(0x640659640,8),(0xac0aeb000,8),(0x68069a680,8),(0xa40a69a40,8),(0xe00e38e00,8),(0x74075d000,8),(0x2cb2c0,7),(0x68001a680,7),(0x34d340,7),(0x640659000,7),(0x34034d000,7),(0xe00e38000,7),(0x1c01c01c0,7),(0x340340340,7),(0x4c04c04c0,7),(0x540540540,7),(0x640640640,7),(0xb00b2c000,7),(0xa40a69000,7),(0xf80f80f80,8),(0xf4003df40,8),(0xd80db6d80,8),(0xe79e40,7),(0xf00f00f00,7),(0xd80d80d80,7),(0x70071c700,7),(0xf0003cf00,7)]
+abbrev f826 := chk q826 0xfc0ffffc0 13
 set_option maxHeartbeats 0 in
-lemma c826_0 : chk q826 0xfc0ffffc0 13 0x1ffc003fffff000000000 FF 1 = false := by decide +kernel
+lemma c826_0 : f826 0x1ffc003fffff000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c826_1 : chk q826 0xfc0ffffc0 13 0x3fe00000000000000000000 FF 1 = false := by decide +kernel
+lemma c826_1 : f826 0x3fe00000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c826_2 : chk q826 0xfc0ffffc0 13 0x3fffc0003ffff00000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c826_2 : f826 0x3fffc0003ffff00000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c826_3 : chk q826 0xfc0ffffc0 13 0x300000003c0000003f0000003fc000003ff000003ffc00003fff0000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p826 : Imp 0xfc0ffffc0 14 := pChk q826 [(0x1ffc003fffff000000000,FF,1),(0x3fe00000000000000000000,FF,1),(0x3fffc0003ffff00000000000000000000000000,FF,1),(0x300000003c0000003f0000003fc000003ff000003ffc00003fff0000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p110 (aC p823 (aC p663 (aC p824 (aC p501 (aC p639 (aC p500 (aC p63 (aC p109 (aC p101 (aC p539 (aC p544 (aC p193 (aC p812 (aC p546 (aC p422 (aC p653 (aC p47 (aC p810 (aC p93 (aC p552 (aC p825 (aC p671 (aC p641 (aC p665 (aC p664 (aC p669 (aC p822 (aC p102 (aC p103 (aC p474 (aC p644 (aC p163 (aC p632 (aC p403 (aC p540 (aC p652 (aC p451 (aC p92 (aC p535 (aC p635 (aC p496 (aC p105 (aC p15 (aC p26 (aC p375 (aC p1 (aC p638 (aC p499 (aC p184 (aC p108 (aC p498 (aC p107 (aC p62 (aC p174 (aC p497 (aC p61 (aC p58 (aC p37 (aC p495 (aC p450 (aC p91 (aC p34 (aC p23 (aC p0 (aC p637 (aC p117 (aC p484 (aC p106 (aC p73 (aC p10 (aC p20 (aC p811 (aC p90 (aC p815 (aC p57 (aC p94 (aC p814 (aC p100 (aC p89 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c826_0 (aC c826_1 (aC c826_2 (aC c826_3 aN))))
+lemma c826_3 : f826 0x300000003c0000003f0000003fc000003ff000003ffc00003fff0000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p826 : Imp 0xfc0ffffc0 14 := pChk q826 (aC p110 (aC p823 (aC p663 (aC p824 (aC p501 (aC p639 (aC p500 (aC p63 (aC p109 (aC p101 (aC p539 (aC p544 (aC p193 (aC p812 (aC p546 (aC p422 (aC p653 (aC p47 (aC p810 (aC p93 (aC p552 (aC p825 (aC p671 (aC p641 (aC p665 (aC p664 (aC p669 (aC p822 (aC p102 (aC p103 (aC p474 (aC p644 (aC p163 (aC p632 (aC p403 (aC p540 (aC p652 (aC p451 (aC p92 (aC p535 (aC p635 (aC p496 (aC p105 (aC p15 (aC p26 (aC p375 (aC p1 (aC p638 (aC p499 (aC p184 (aC p108 (aC p498 (aC p107 (aC p62 (aC p174 (aC p497 (aC p61 (aC p58 (aC p37 (aC p495 (aC p450 (aC p91 (aC p34 (aC p23 (aC p0 (aC p637 (aC p117 (aC p484 (aC p106 (aC p73 (aC p10 (aC p20 (aC p811 (aC p90 (aC p815 (aC p57 (aC p94 (aC p814 (aC p100 (aC p89 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c826_0 (cC c826_1 (cC c826_2 (cC c826_3 cN)))) (by decide +kernel)
 lemma p827 : Imp 0xdb6d80000 6 := pOne [(0xd34d00000,5)] (by decide) (aC p774 aN) (by decide +kernel)
 lemma p828 : Imp 0xdb6000d80 7 := pOne [] (by decide) aN (by decide +kernel)
 lemma p829 : Imp 0x26980980 5 := pOne [] (by decide) aN (by decide +kernel)
@@ -6316,18 +6404,19 @@ lemma p881 : Imp 0x9a69a6980 8 := pOne [(0x9a6980980,7)] (by decide) (aC p831 aN
 lemma p882 : Imp 0x38e38e380 8 := pOne [(0x38e00e380,7)] (by decide) (aC p742 aN) (by decide +kernel)
 lemma p883 : Imp 0x79e79e000 8 := pOne [(0x79e01e000,7)] (by decide) (aC p692 aN) (by decide +kernel)
 def q884 : List (ℕ × ℕ) := [(0xf3cf3cf00,12),(0xf80fbef80,12),(0xfbef80f80,12),(0xebaebae80,11),(0xdb6db6d80,11),(0xfbe03ef80,11),(0x79e79e780,11),(0xfbefbe000,11),(0x79e01e780,10),(0xf00f3cf00,10),(0xe80ebae80,10),(0xdb6d80d80,10),(0xebae80e80,10),(0xf3cf3c000,10),(0xbaebae000,9),(0xe38e38e00,9),(0xeba03ae80,9),(0xf3c03cf00,9),(0x3efbe000,9),(0x69a69a680,9),(0xb80baeb80,9),(0xfbef80000,9),(0x78079e780,9),(0xf80fbe000,9),(0x2ebaeb80,9),(0xf3cf00f00,9),(0xebaeba000,9),(0xf8003ef80,9),(0xf00f3c000,8),(0x68069a680,8),(0xe80eba000,8),(0xe00e38e00,8),(0xb80bae000,8),(0x3cf3c000,8),(0x2ebae000,8),(0xe8003ae80,8),(0xeba000e80,8),(0x78001e780,8),(0x69a01a680,8),(0xe38e00e00,8),(0x69a680680,8),(0xf3cf00000,8),(0xebae80000,8),(0xb2cb2c000,8),(0xe38e38000,8),(0x69a000680,7),(0xe00e38000,7),(0xb00b2c000,7),(0xe38e00000,7),(0x2cb2c000,7),(0x68001a680,7),(0xd80db6d80,8),(0xdb6036d80,8),(0xd34d34d00,8),(0xbaeb80b80,8),(0xbae02eb80,8),(0xf80f80f80,8),(0xfbe03e000,8),(0x9a69a6980,8),(0x71c71c700,8),(0x38e38e380,8),(0x79e79e000,8),(0xf00f00f00,7),(0xd80d80d80,7),(0x9a6980980,7),(0xf0003cf00,7),(0xd34d00d00,7),(0x71c01c700,7),(0x38e00e380,7),(0xf3c03c000,7),(0xbae02e000,7),(0x79e01e000,7),(0xe38038e00,7),(0xdb6000d80,7),(0xbaeb80000,7),(0x70071c700,7),(0x71c71c000,7),(0xe38000e00,6),(0xe00038e00,6),(0x71c01c000,6)]
+abbrev f884 := chk q884 0xfbefbef80 13
 set_option maxHeartbeats 0 in
-lemma c884_0 : chk q884 0xfbefbef80 13 0x7ffc003fffff000000000 FF 1 = false := by decide +kernel
+lemma c884_0 : f884 0x7ffc003fffff000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c884_1 : chk q884 0xfbefbef80 13 0x1fff0003f800000000000000000000 FF 1 = false := by decide +kernel
+lemma c884_1 : f884 0x1fff0003f800000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c884_2 : chk q884 0xfbefbef80 13 0x3f00003fffc0003e00000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c884_2 : f884 0x3f00003fffc0003e00000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c884_3 : chk q884 0xfbefbef80 13 0x40000003f0000003fc000003ff000003ffc00003fc00000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c884_3 : f884 0x40000003f0000003fc000003ff000003ffc00003fc00000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c884_4 : chk q884 0xfbefbef80 13 0x30000000380000000000000000000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p884 : Imp 0xfbefbef80 14 := pChk q884 [(0x7ffc003fffff000000000,FF,1),(0x1fff0003f800000000000000000000,FF,1),(0x3f00003fffc0003e00000000000000000000000000000,FF,1),(0x40000003f0000003fc000003ff000003ffc00003fc00000000000000000000000000000000000000000000,FF,1),(0x30000000380000000000000000000000000000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p785 (aC p823 (aC p869 (aC p532 (aC p870 (aC p871 (aC p744 (aC p872 (aC p743 (aC p101 (aC p544 (aC p832 (aC p514 (aC p776 (aC p261 (aC p334 (aC p547 (aC p782 (aC p873 (aC p551 (aC p822 (aC p833 (aC p669 (aC p810 (aC p877 (aC p777 (aC p434 (aC p812 (aC p1 (aC p497 (aC p375 (aC p58 (aC p184 (aC p773 (aC p233 (aC p540 (aC p502 (aC p652 (aC p454 (aC p315 (aC p477 (aC p771 (aC p385 (aC p270 (aC p333 (aC p439 (aC p0 (aC p10 (aC p308 (aC p232 (aC p450 (aC p815 (aC p878 (aC p784 (aC p834 (aC p879 (aC p811 (aC p880 (aC p881 (aC p751 (aC p882 (aC p883 (aC p94 (aC p814 (aC p831 (aC p89 (aC p783 (aC p740 (aC p742 (aC p772 (aC p206 (aC p692 (aC p325 (aC p828 (aC p263 (aC p100 (aC p683 (aC p324 (aC p54 (aC p682 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c884_0 (aC c884_1 (aC c884_2 (aC c884_3 (aC c884_4 aN)))))
+lemma c884_4 : f884 0x30000000380000000000000000000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p884 : Imp 0xfbefbef80 14 := pChk q884 (aC p785 (aC p823 (aC p869 (aC p532 (aC p870 (aC p871 (aC p744 (aC p872 (aC p743 (aC p101 (aC p544 (aC p832 (aC p514 (aC p776 (aC p261 (aC p334 (aC p547 (aC p782 (aC p873 (aC p551 (aC p822 (aC p833 (aC p669 (aC p810 (aC p877 (aC p777 (aC p434 (aC p812 (aC p1 (aC p497 (aC p375 (aC p58 (aC p184 (aC p773 (aC p233 (aC p540 (aC p502 (aC p652 (aC p454 (aC p315 (aC p477 (aC p771 (aC p385 (aC p270 (aC p333 (aC p439 (aC p0 (aC p10 (aC p308 (aC p232 (aC p450 (aC p815 (aC p878 (aC p784 (aC p834 (aC p879 (aC p811 (aC p880 (aC p881 (aC p751 (aC p882 (aC p883 (aC p94 (aC p814 (aC p831 (aC p89 (aC p783 (aC p740 (aC p742 (aC p772 (aC p206 (aC p692 (aC p325 (aC p828 (aC p263 (aC p100 (aC p683 (aC p324 (aC p54 (aC p682 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c884_0 (cC c884_1 (cC c884_2 (cC c884_3 (cC c884_4 cN))))) (by decide +kernel)
 lemma p885 : Imp 0xfff03ffc0 13 := pOne [(0xf7d03df40,12)] (by decide) (aC p790 aN) (by decide +kernel)
 lemma p886 : Imp 0xffffff000 13 := pOne [(0xf7df7d000,12)] (by decide) (aC p795 aN) (by decide +kernel)
 lemma p887 : Imp 0x2fbc0bc0 8 := pOne [(0x2bac0ac0,7)] (by decide) (aC p624 aN) (by decide +kernel)
@@ -6379,94 +6468,96 @@ lemma p929 : Imp 0x9e79e79c0 11 := pOne [(0x9e79c09c0,10)] (by decide) (aC p928 
 lemma p930 : Imp 0xdf7dc0dc0 11 := pOne [(0xdb6d80d80,10)] (by decide) (aC p832 aN) (by decide +kernel)
 lemma p931 : Imp 0xbefbc0bc0 11 := pOne [(0x9e79c09c0,10)] (by decide) (aC p928 aN) (by decide +kernel)
 def q932 : List (ℕ × ℕ) := [(0xf7df7df40,14),(0x7df7df7c0,14),(0xfc0ffffc0,14),(0xfbefbef80,14),(0xefbefbec0,14),(0xfff03ffc0,13),(0xffffff000,13),(0x3fffffc0,13),(0xbefbefbc0,13),(0xffffc0fc0,13),(0x7c07df7c0,12),(0xf7df7d000,12),(0xbc0befbc0,12),(0xec0efbec0,12),(0xbef02fbc0,12),(0xf40f7df40,12),(0x3cf3cf3c0,12),(0xf80fbef80,12),(0xfbef80f80,12),(0xefbec0ec0,12),(0x7df7c07c0,12),(0x2fbefbc0,12),(0x7df01f7c0,12),(0xf7d03df40,12),(0xefb03bec0,12),(0x75d75d740,12),(0xf3cf3cf00,12),(0xe79e79e40,12),(0x6db6db6c0,12),(0x3c03cf3c0,11),(0x6c06db6c0,11),(0x6db01b6c0,11),(0xf7df40f40,11),(0xcf3cf3cc0,11),(0x79e79e780,11),(0x9e79e79c0,11),(0xdb6db6d80,11),(0xdf7dc0dc0,11),(0xaebaebac0,11),(0xb6db6db40,11),(0x3df7df40,11),(0xd75d75d40,11),(0x7df7df000,11),(0x1f7df7c0,11),(0xbefbef000,11),(0xfbe03ef80,11),(0xebaebae80,11),(0xbefbc0bc0,11),(0xfbefbe000,11),(0x5d75d75c0,11),(0x5d75c05c0,10),(0x6db6c06c0,10),(0x9e79c09c0,10),(0x3cf3c03c0,10),(0x75d01d740,10),(0x3cf00f3c0,10),(0x74075d740,10),(0x79e01e780,10),(0xf3cf3c0,10),(0x2db6db40,10),(0xaeb02bac0,10),(0xe79039e40,10),(0xdb6d80d80,10),(0xe80ebae80,10),(0xf00f3cf00,10),(0x75d75d000,10),(0xb6db6d000,10),(0xebae80e80,10),(0xe79e40e40,10),(0xe40e79e40,10),(0xd75d40d40,10),(0xcf3cc0cc0,10),(0xf3cf3c000,10),(0xac0aebac0,10),(0xb40b6db40,9),(0x5c05d75c0,9),(0xb80baeb80,9),(0xbc0bef000,9),(0x2ebaeb80,9),(0x78079e780,9)]
+abbrev f932 := chk q932 0xfffffffc0 15
 set_option maxHeartbeats 0 in
-lemma c932_0 : chk q932 0xfffffffc0 15 0x4003fffff000000000 FF 1 = false := by decide +kernel
+lemma c932_0 : f932 0x4003fffff000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_1 : chk q932 0xfffffffc0 15 0x800000000000000000 FF 1 = false := by decide +kernel
+lemma c932_1 : f932 (1<<<71) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_2 : chk q932 0xfffffffc0 15 0x3f000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_2 : f932 0x3f000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_3 : chk q932 0xfffffffc0 15 0x1c0000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_3 : f932 0x1c0000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_4 : chk q932 0xfffffffc0 15 0x200000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_4 : f932 (1<<<81) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_5 : chk q932 0xfffffffc0 15 0x400000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_5 : f932 (1<<<82) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_6 : chk q932 0xfffffffc0 15 0x800000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_6 : f932 (1<<<83) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_7 : chk q932 0xfffffffc0 15 0x1000000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_7 : f932 (1<<<84) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_8 : chk q932 0xfffffffc0 15 0x2000000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_8 : f932 (1<<<85) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_9 : chk q932 0xfffffffc0 15 0x10003c000000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_9 : f932 0x10003c000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_10 : chk q932 0xfffffffc0 15 0x1e00000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_10 : f932 0x1e00000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_11 : chk q932 0xfffffffc0 15 0x1fe000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_11 : f932 0x1fe000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_12 : chk q932 0xfffffffc0 15 0x200000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_12 : f932 (1<<<117) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_13 : chk q932 0xfffffffc0 15 0x7c0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_13 : f932 0x7c0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_14 : chk q932 0xfffffffc0 15 0x1ff800000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_14 : f932 0x1ff800000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_15 : chk q932 0xfffffffc0 15 0x3fff0000200000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_15 : f932 0x3fff0000200000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_16 : chk q932 0xfffffffc0 15 0x1c000003ff000003ffc000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c932_16 : f932 0x1c000003ff000003ffc000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c932_17 : chk q932 0xfffffffc0 15 0x300000003c0000003f0000003e000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p932 : Imp 0xfffffffc0 16 := pChk q932 [(0x4003fffff000000000,FF,1),(0x800000000000000000,FF,1),(0x3f000000000000000000,FF,1),(0x1c0000000000000000000,FF,1),(0x200000000000000000000,FF,1),(0x400000000000000000000,FF,1),(0x800000000000000000000,FF,1),(0x1000000000000000000000,FF,1),(0x2000000000000000000000,FF,1),(0x10003c000000000000000000000,FF,1),(0x1e00000000000000000000000000,FF,1),(0x1fe000000000000000000000000000,FF,1),(0x200000000000000000000000000000,FF,1),(0x7c0003c00000000000000000000000000000,FF,1),(0x1ff800000000000000000000000000000000000,FF,1),(0x3fff0000200000000000000000000000000000000000000,FF,1),(0x1c000003ff000003ffc000000000000000000000000000000000000000000000000000,FF,1),(0x300000003c0000003f0000003e000000000000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p809 (aC p756 (aC p826 (aC p884 (aC p556 (aC p885 (aC p886 (aC p892 (aC p926 (aC p927 (aC p663 (aC p795 (aC p824 (aC p501 (aC p925 (aC p110 (aC p755 (aC p823 (aC p869 (aC p521 (aC p731 (aC p891 (aC p732 (aC p790 (aC p523 (aC p753 (aC p785 (aC p339 (aC p522 (aC p639 (aC p500 (aC p457 (aC p807 (aC p531 (aC p744 (aC p929 (aC p870 (aC p930 (aC p530 (aC p801 (aC p806 (aC p800 (aC p687 (aC p738 (aC p299 (aC p871 (aC p532 (aC p931 (aC p872 (aC p754 (aC p725 (aC p480 (aC p928 (aC p730 (aC p750 (aC p762 (aC p109 (aC p743 (aC p737 (aC p805 (aC p529 (aC p330 (aC p832 (aC p544 (aC p101 (aC p686 (aC p298 (aC p514 (aC p320 (aC p63 (aC p799 (aC p518 (aC p776 (aC p539 (aC p102 (aC p671 (aC p822 (aC p193 (aC p877 (aC p669 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c932_0 (aC c932_1 (aC c932_2 (aC c932_3 (aC c932_4 (aC c932_5 (aC c932_6 (aC c932_7 (aC c932_8 (aC c932_9 (aC c932_10 (aC c932_11 (aC c932_12 (aC c932_13 (aC c932_14 (aC c932_15 (aC c932_16 (aC c932_17 aN))))))))))))))))))
+lemma c932_17 : f932 0x300000003c0000003f0000003e000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p932 : Imp 0xfffffffc0 16 := pChk q932 (aC p809 (aC p756 (aC p826 (aC p884 (aC p556 (aC p885 (aC p886 (aC p892 (aC p926 (aC p927 (aC p663 (aC p795 (aC p824 (aC p501 (aC p925 (aC p110 (aC p755 (aC p823 (aC p869 (aC p521 (aC p731 (aC p891 (aC p732 (aC p790 (aC p523 (aC p753 (aC p785 (aC p339 (aC p522 (aC p639 (aC p500 (aC p457 (aC p807 (aC p531 (aC p744 (aC p929 (aC p870 (aC p930 (aC p530 (aC p801 (aC p806 (aC p800 (aC p687 (aC p738 (aC p299 (aC p871 (aC p532 (aC p931 (aC p872 (aC p754 (aC p725 (aC p480 (aC p928 (aC p730 (aC p750 (aC p762 (aC p109 (aC p743 (aC p737 (aC p805 (aC p529 (aC p330 (aC p832 (aC p544 (aC p101 (aC p686 (aC p298 (aC p514 (aC p320 (aC p63 (aC p799 (aC p518 (aC p776 (aC p539 (aC p102 (aC p671 (aC p822 (aC p193 (aC p877 (aC p669 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c932_0 (cC c932_1 (cC c932_2 (cC c932_3 (cC c932_4 (cC c932_5 (cC c932_6 (cC c932_7 (cC c932_8 (cC c932_9 (cC c932_10 (cC c932_11 (cC c932_12 (cC c932_13 (cC c932_14 (cC c932_15 (cC c932_16 (cC c932_17 cN)))))))))))))))))) (by decide +kernel)
 lemma p933 : Imp 0xc80cb2cb2 9 := pOne [(0xc80cb2032,8)] (by decide) (aC p380 aN) (by decide +kernel)
 def q934 : List (ℕ × ℕ) := [(0xe40e79e79,12),(0xec0efb03b,12),(0xec0ec0efb,12),(0xec0efbec0,12),(0xe80ebaeba,12),(0x6c06db6db,12),(0xec003befb,12),(0xac0aebaeb,12),(0xe80eba03a,11),(0x6c06db6c0,11),(0x6c06db01b,11),(0xcc0cf3cf3,11),(0xefbefb,11),(0x6c001b6db,10),(0xac002baeb,10),(0xe40e79039,10),(0xac0aeb02b,10),(0xaebaeb,10),(0xe80e80eba,10),(0xe40e40e79,10),(0xcc0cc0cf3,10),(0x6c06c06db,10),(0xe40039e79,10),(0xe8003aeba,10),(0xe80ebae80,10),(0xe40e79e40,10),(0xac0aebac0,10),(0xec003b03b,9),(0x4c04d34d3,9),(0x2c02cb2cb,9),(0xec0000efb,9),(0xec0ec003b,9),(0x68069a69a,9),(0xec003bec0,9),(0xac0ac0aeb,9),(0xe79e79,9),(0xec0efb000,9),(0x6db6db,9),(0x640659659,9),(0xefbec0,9),(0xa40a69a69,9),(0xc40c71c71,9),(0xc80cb2cb2,9),(0x3befb,9),(0xefb03b,9),(0xcc0cf3033,9),(0xcc0033cf3,9),(0xe00e38e38,9),(0xe8003a03a,8),(0xe80e8003a,8),(0x6c001b6c0,8),(0xe8003ae80,8),(0x4c00134d3,8),(0x640019659,8),(0x68001a69a,8),(0xe79039,8),(0x2baeb,8),(0xaeb02b,8),(0x6db01b,8),(0xeba03a,8),(0x6db6c0,8),(0xaebac0,8),(0x39e79,8),(0x2cb2cb,8),(0xa69a69,8),(0xe40039039,8),(0x6c00006db,8),(0xac0000aeb,8),(0xcc0000cf3,8),(0xe40000e79,8),(0xe80000eba,8),(0x6c001b01b,8),(0xac002b02b,8),(0xa80aaa02a,8),(0x6c06db000,8),(0xac0aeb000,8),(0xe40e79000,8),(0xe80eba000,8),(0x2c02cb00b,8),(0x4c04d3013,8)]
+abbrev f934 := chk q934 0xec0efbefb 14
 set_option maxHeartbeats 0 in
-lemma c934_0 : chk q934 0xec0efbefb 14 0x7000000000 FF 1 = false := by decide +kernel
+lemma c934_0 : f934 0x7000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_1 : chk q934 0xec0efbefb 14 0x8000000000 FF 1 = false := by decide +kernel
+lemma c934_1 : f934 (1<<<39) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_2 : chk q934 0xec0efbefb 14 0x10000000000 FF 1 = false := by decide +kernel
+lemma c934_2 : f934 (1<<<40) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_3 : chk q934 0xec0efbefb 14 0x20000000000 FF 1 = false := by decide +kernel
+lemma c934_3 : f934 (1<<<41) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_4 : chk q934 0xec0efbefb 14 0x7c0000000000 FF 1 = false := by decide +kernel
+lemma c934_4 : f934 0x7c0000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_5 : chk q934 0xec0efbefb 14 0x800000000000 FF 1 = false := by decide +kernel
+lemma c934_5 : f934 (1<<<47) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_6 : chk q934 0xec0efbefb 14 0x1000000000000 FF 1 = false := by decide +kernel
+lemma c934_6 : f934 (1<<<48) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_7 : chk q934 0xec0efbefb 14 0x2000000000000 FF 1 = false := by decide +kernel
+lemma c934_7 : f934 (1<<<49) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_8 : chk q934 0xec0efbefb 14 0x4003fc000000000000 FF 1 = false := by decide +kernel
+lemma c934_8 : f934 0x4003fc000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_9 : chk q934 0xec0efbefb 14 0x800000000000000000 FF 1 = false := by decide +kernel
+lemma c934_9 : f934 (1<<<71) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_10 : chk q934 0xec0efbefb 14 0x1ff000000000000000000 FF 1 = false := by decide +kernel
+lemma c934_10 : f934 0x1ff000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_11 : chk q934 0xec0efbefb 14 0x200000000000000000000 FF 1 = false := by decide +kernel
+lemma c934_11 : f934 (1<<<81) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_12 : chk q934 0xec0efbefb 14 0x1c00000000000000000000 FF 1 = false := by decide +kernel
+lemma c934_12 : f934 0x1c00000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_13 : chk q934 0xec0efbefb 14 0x2000000000000000000000 FF 1 = false := by decide +kernel
+lemma c934_13 : f934 (1<<<85) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_14 : chk q934 0xec0efbefb 14 0x10003c000000000000000000000 FF 1 = false := by decide +kernel
+lemma c934_14 : f934 0x10003c000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_15 : chk q934 0xec0efbefb 14 0x1fe00000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c934_15 : f934 0x1fe00000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_16 : chk q934 0xec0efbefb 14 0x1e0000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c934_16 : f934 0x1e0000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_17 : chk q934 0xec0efbefb 14 0x200000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c934_17 : f934 (1<<<117) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_18 : chk q934 0xec0efbefb 14 0x7c0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c934_18 : f934 0x7c0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_19 : chk q934 0xec0efbefb 14 0x800000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c934_19 : f934 (1<<<143) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_20 : chk q934 0xec0efbefb 14 0x1c00003fff00003ff000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c934_20 : f934 0x1c00003fff00003ff000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_21 : chk q934 0xec0efbefb 14 0x1ff000003fe0000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c934_21 : f934 0x1ff000003fe0000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c934_22 : chk q934 0xec0efbefb 14 0x300000003c0000003f0000003fc00000200000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p934 : Imp 0xec0efbefb 15 := pChk q934 [(0x7000000000,FF,1),(0x8000000000,FF,1),(0x10000000000,FF,1),(0x20000000000,FF,1),(0x7c0000000000,FF,1),(0x800000000000,FF,1),(0x1000000000000,FF,1),(0x2000000000000,FF,1),(0x4003fc000000000000,FF,1),(0x800000000000000000,FF,1),(0x1ff000000000000000000,FF,1),(0x200000000000000000000,FF,1),(0x1c00000000000000000000,FF,1),(0x2000000000000000000000,FF,1),(0x10003c000000000000000000000,FF,1),(0x1fe00000000000000000000000000,FF,1),(0x1e0000000000000000000000000000,FF,1),(0x200000000000000000000000000000,FF,1),(0x7c0003c00000000000000000000000000000,FF,1),(0x800000000000000000000000000000000000,FF,1),(0x1c00003fff00003ff000000000000000000000000000000000000,FF,1),(0x1ff000003fe0000000000000000000000000000000000000000000000000000,FF,1),(0x300000003c0000003f0000003fc00000200000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p88 (aC p384 (aC p574 (aC p501 (aC p592 (aC p597 (aC p586 (aC p596 (aC p383 (aC p500 (aC p407 (aC p593 (aC p591 (aC p464 (aC p585 (aC p36 (aC p183 (aC p590 (aC p566 (aC p75 (aC p571 (aC p487 (aC p82 (aC p580 (aC p544 (aC p63 (aC p539 (aC p437 (aC p670 (aC p595 (aC p559 (aC p432 (aC p672 (aC p546 (aC p573 (aC p83 (aC p422 (aC p673 (aC p87 (aC p552 (aC p86 (aC p85 (aC p933 (aC p575 (aC p425 (aC p426 (aC p581 (aC p84 (aC p378 (aC p377 (aC p451 (aC p540 (aC p462 (aC p81 (aC p460 (aC p32 (aC p582 (aC p180 (aC p405 (aC p379 (aC p496 (aC p535 (aC p77 (aC p589 (aC p150 (aC p30 (aC p442 (aC p572 (aC p567 (aC p65 (aC p558 (aC p404 (aC p178 (aC p181 (aC p403 (aC p174 (aC p26 (aC p375 (aC p171 (aC p406 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c934_0 (aC c934_1 (aC c934_2 (aC c934_3 (aC c934_4 (aC c934_5 (aC c934_6 (aC c934_7 (aC c934_8 (aC c934_9 (aC c934_10 (aC c934_11 (aC c934_12 (aC c934_13 (aC c934_14 (aC c934_15 (aC c934_16 (aC c934_17 (aC c934_18 (aC c934_19 (aC c934_20 (aC c934_21 (aC c934_22 aN)))))))))))))))))))))))
+lemma c934_22 : f934 0x300000003c0000003f0000003fc00000200000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p934 : Imp 0xec0efbefb 15 := pChk q934 (aC p88 (aC p384 (aC p574 (aC p501 (aC p592 (aC p597 (aC p586 (aC p596 (aC p383 (aC p500 (aC p407 (aC p593 (aC p591 (aC p464 (aC p585 (aC p36 (aC p183 (aC p590 (aC p566 (aC p75 (aC p571 (aC p487 (aC p82 (aC p580 (aC p544 (aC p63 (aC p539 (aC p437 (aC p670 (aC p595 (aC p559 (aC p432 (aC p672 (aC p546 (aC p573 (aC p83 (aC p422 (aC p673 (aC p87 (aC p552 (aC p86 (aC p85 (aC p933 (aC p575 (aC p425 (aC p426 (aC p581 (aC p84 (aC p378 (aC p377 (aC p451 (aC p540 (aC p462 (aC p81 (aC p460 (aC p32 (aC p582 (aC p180 (aC p405 (aC p379 (aC p496 (aC p535 (aC p77 (aC p589 (aC p150 (aC p30 (aC p442 (aC p572 (aC p567 (aC p65 (aC p558 (aC p404 (aC p178 (aC p181 (aC p403 (aC p174 (aC p26 (aC p375 (aC p171 (aC p406 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c934_0 (cC c934_1 (cC c934_2 (cC c934_3 (cC c934_4 (cC c934_5 (cC c934_6 (cC c934_7 (cC c934_8 (cC c934_9 (cC c934_10 (cC c934_11 (cC c934_12 (cC c934_13 (cC c934_14 (cC c934_15 (cC c934_16 (cC c934_17 (cC c934_18 (cC c934_19 (cC c934_20 (cC c934_21 (cC c934_22 cN))))))))))))))))))))))) (by decide +kernel)
 lemma p935 : Imp 0xfbefbefbe 15 := pOne [(0xfbefbef80,14)] (by decide) (aC p884 aN) (by decide +kernel)
 lemma p936 : Imp 0xfff03ffff 15 := pOne [(0xefb03befb,14)] (by decide) (aC p473 aN) (by decide +kernel)
 lemma p937 : Imp 0xd80d80036 8 := pOne [(0xc80c80032,7)] (by decide) (aC p376 aN) (by decide +kernel)
@@ -6510,18 +6601,19 @@ lemma p973 : Imp 0xd80db6036 9 := pOne [(0xd80d80036,8)] (by decide) (aC p937 aN
 lemma p974 : Imp 0xfbe03e 9 := pOne [(0xf3c03c,8)] (by decide) (aC p7 aN) (by decide +kernel)
 lemma p975 : Imp 0xd00d34d34 8 := pOne [(0xd00d00d34,7)] (by decide) (aC p144 aN) (by decide +kernel)
 def q976 : List (ℕ × ℕ) := [(0xe80ebaeba,12),(0xf00f3cf3c,12),(0xf80f80fbe,12),(0xf80fbe03e,12),(0xf80fbef80,12),(0xf00f3c03c,11),(0xe80eba03a,11),(0xf8003efbe,11),(0xf00f3cf00,10),(0xe80ebae80,10),(0xb80bae02e,10),(0xe80e80eba,10),(0xf00f00f3c,10),(0xf0003cf3c,10),(0xe8003aeba,10),(0xf8003e03e,9),(0x68069a69a,9),(0x78079e01e,9),(0xf8003ef80,9),(0xf80fbe000,9),(0x78001e79e,9),(0xe00e38e38,9),(0xd80d80db6,9),(0xf80f8003e,9),(0x70071c71c,9),(0xd80db6036,9),(0xc80cb2cb2,9),(0xb80baeb80,9),(0x78079e780,9),(0xfbe03e,9),(0xe80000eba,8),(0x68068069a,8),(0xe80e8003a,8),(0xd80d80036,8),(0xeba03a,8),(0xf3c03c,8),(0xf0003c03c,8),(0xbae02e,8),(0x70001c71c,8),(0x68001a69a,8),(0x78001e01e,8),(0xe8003ae80,8),(0x78001e780,8),(0xb8002e02e,8),(0xe8003a03a,8),(0xe00e38038,8),(0x68069a680,8),(0x38038e00e,8),(0xf00f3c000,8),(0xe80eba000,8),(0x68069a01a,8),(0x70071c01c,8),(0xb80bae000,8),(0xe00e38e00,8),(0xa80aaa02a,8),(0xb00b2c02c,8),(0xc80c80cb2,8),(0xc80cb2032,8),(0x68001a01a,7),(0x68001a680,7),(0x38000e00e,7),(0xb0002c02c,7),(0xa8002a02a,7),(0x70001c01c,7),(0xe00e38000,7),(0x68000069a,7),(0xb00b2c000,7),(0xc80c80032,7),(0xb2c02c,7),(0xaaa02a,7),(0xd80db6d80,8),(0xd00d34d34,8),(0xb80b80bae,8),(0xf80f80f80,8),(0xf00000f3c,7),(0x70071c700,7),(0xf00f00f00,7),(0x9809a6026,7),(0xf0003cf00,7),(0xc80032cb2,7)]
+abbrev f976 := chk q976 0xf80fbefbe 13
 set_option maxHeartbeats 0 in
-lemma c976_0 : chk q976 0xf80fbefbe 13 0x1fff000000000 FF 1 = false := by decide +kernel
+lemma c976_0 : f976 0x1fff000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c976_1 : chk q976 0xf80fbefbe 13 0x3e000000000000 FF 1 = false := by decide +kernel
+lemma c976_1 : f976 0x3e000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c976_2 : chk q976 0xf80fbefbe 13 0x7fff0003ffffc003c0000000000000 FF 1 = false := by decide +kernel
+lemma c976_2 : f976 0x7fff0003ffffc003c0000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c976_3 : chk q976 0xf80fbefbe 13 0x3ff000003ffc00003fff00003fffc0003800000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c976_3 : f976 0x3ff000003ffc00003fff00003fffc0003800000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c976_4 : chk q976 0xf80fbefbe 13 0x300000003c0000003f0000003fc00000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p976 : Imp 0xf80fbefbe 14 := pChk q976 [(0x1fff000000000,FF,1),(0x3e000000000000,FF,1),(0x7fff0003ffffc003c0000000000000,FF,1),(0x3ff000003ffc00003fff00003fffc0003800000000000000000000000000000,FF,1),(0x300000003c0000003f0000003fc00000000000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p592 (aC p111 (aC p969 (aC p970 (aC p823 (aC p14 (aC p383 (aC p971 (aC p101 (aC p544 (aC p190 (aC p566 (aC p158 (aC p138 (aC p580 (aC p972 (aC p672 (aC p674 (aC p812 (aC p810 (aC p657 (aC p84 (aC p938 (aC p939 (aC p128 (aC p973 (aC p933 (aC p822 (aC p669 (aC p974 (aC p558 (aC p483 (aC p377 (aC p937 (aC p379 (aC p7 (aC p5 (aC p188 (aC p122 (aC p460 (aC p654 (aC p540 (aC p652 (aC p187 (aC p378 (aC p8 (aC p497 (aC p169 (aC p1 (aC p375 (aC p382 (aC p13 (aC p184 (aC p58 (aC p181 (aC p11 (aC p563 (aC p380 (aC p381 (aC p450 (aC p166 (aC p4 (aC p177 (aC p12 (aC p0 (aC p441 (aC p10 (aC p376 (aC p6 (aC p179 (aC p815 (aC p975 (aC p940 (aC p811 (aC p133 (aC p100 (aC p94 (aC p189 (aC p89 (aC p579 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c976_0 (aC c976_1 (aC c976_2 (aC c976_3 (aC c976_4 aN)))))
+lemma c976_4 : f976 0x300000003c0000003f0000003fc00000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p976 : Imp 0xf80fbefbe 14 := pChk q976 (aC p592 (aC p111 (aC p969 (aC p970 (aC p823 (aC p14 (aC p383 (aC p971 (aC p101 (aC p544 (aC p190 (aC p566 (aC p158 (aC p138 (aC p580 (aC p972 (aC p672 (aC p674 (aC p812 (aC p810 (aC p657 (aC p84 (aC p938 (aC p939 (aC p128 (aC p973 (aC p933 (aC p822 (aC p669 (aC p974 (aC p558 (aC p483 (aC p377 (aC p937 (aC p379 (aC p7 (aC p5 (aC p188 (aC p122 (aC p460 (aC p654 (aC p540 (aC p652 (aC p187 (aC p378 (aC p8 (aC p497 (aC p169 (aC p1 (aC p375 (aC p382 (aC p13 (aC p184 (aC p58 (aC p181 (aC p11 (aC p563 (aC p380 (aC p381 (aC p450 (aC p166 (aC p4 (aC p177 (aC p12 (aC p0 (aC p441 (aC p10 (aC p376 (aC p6 (aC p179 (aC p815 (aC p975 (aC p940 (aC p811 (aC p133 (aC p100 (aC p94 (aC p189 (aC p89 (aC p579 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c976_0 (cC c976_1 (cC c976_2 (cC c976_3 (cC c976_4 cN))))) (by decide +kernel)
 lemma p977 : Imp 0xbc0befbef 14 := pOne [(0xbc0bef02f,13)] (by decide) (aC p197 aN) (by decide +kernel)
 lemma p978 : Imp 0xf7df7d03d 14 := pOne [(0xf40f7d03d,13)] (by decide) (aC p53 aN) (by decide +kernel)
 lemma p979 : Imp 0xfbef8003e 12 := pOne [(0xebae8003a,11)] (by decide) (aC p391 aN) (by decide +kernel)
@@ -6586,74 +6678,75 @@ lemma p1031 : Imp 0xfc0fc0fff 13 := pOne [(0xf80f80fbe,12)] (by decide) (aC p969
 lemma p1032 : Imp 0xfff03f03f 13 := pOne [(0xbef02f02f,12)] (by decide) (aC p231 aN) (by decide +kernel)
 lemma p1033 : Imp 0x3ffff03f 13 := pOne [(0x2fbef02f,12)] (by decide) (aC p259 aN) (by decide +kernel)
 def q1034 : List (ℕ × ℕ) := [(0xf7df7df7d,16),(0xffffff03f,16),(0xefbefbefb,16),(0xffffc0fff,16),(0xbefbefbef,16),(0x7df7df7df,16),(0xfc0ffffff,16),(0xfffffffc0,16),(0xbefbef02f,15),(0xefbec0efb,15),(0xec0efbefb,15),(0xf40f7df7d,15),(0xfbefbefbe,15),(0xfff03ffff,15),(0xefb03befb,14),(0x7df01f7df,14),(0xf80fbefbe,14),(0x7df7c07df,14),(0xbc0befbef,14),(0x7c07df7df,14),(0x7df7df01f,14),(0xfc0ffffc0,14),(0xefbefb03b,14),(0xf7df7d03d,14),(0xfbefbe03e,14),(0xfc0fff03f,14),(0x7df7df7c0,14),(0xfbefbef80,14),(0xe79e79e79,14),(0xf7df7df40,14),(0x6db6db6db,14),(0xefbefbec0,14),(0x6db01b6db,13),(0xbc0bef02f,13),(0x6db6c06db,13),(0xf40f7d03d,13),(0xffffff000,13),(0x3cf3cf3cf,13),(0x75d75d75d,13),(0xaebaebaeb,13),(0xb6db6db6d,13),(0x3fffffc0,13),(0xfbef80fbe,13),(0xf7df40f7d,13),(0xf3cf3cf3c,13),(0x2fbefbef,13),(0xcf3cf3cf3,13),(0xffffc003f,13),(0xf7d03df7d,13),(0xfc003ffff,13),(0xdb6db6db6,13),(0xdf7df7037,13),(0xbef02fbef,13),(0xdf7dc0df7,13),(0xfc0fc0fff,13),(0xbefbefbc0,13),(0xfff03ffc0,13),(0xebaebaeba,13),(0xffffc0fc0,13),(0xfff03f03f,13),(0x3ffff03f,13),(0xfbef8003e,12),(0x74075d75d,12),(0xe80ebaeba,12),(0xe40e79e79,12),(0x2fbef02f,12),(0x7df7c07c0,12),(0xb40b6db6d,12),(0xac0aebaeb,12),(0xfbef80f80,12),(0xec003befb,12),(0x7c001f7df,12),(0x7df01f7c0,12),(0xbef02fbc0,12),(0xefb03bec0,12),(0xf7d03df40,12),(0xbef02f02f,12),(0xaeb02baeb,12)]
+abbrev f1034 := chk q1034 0xfffffffff 17
 set_option maxHeartbeats 0 in
-lemma c1034_0 : chk q1034 0xfffffffff 17 0x7ff000000000 FF 1 = false := by decide +kernel
+lemma c1034_0 : f1034 0x7ff000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_1 : chk q1034 0xfffffffff 17 0x800000000000 FF 1 = false := by decide +kernel
+lemma c1034_1 : f1034 (1<<<47) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_2 : chk q1034 0xfffffffff 17 0x1000000000000 FF 1 = false := by decide +kernel
+lemma c1034_2 : f1034 (1<<<48) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_3 : chk q1034 0xfffffffff 17 0x2000000000000 FF 1 = false := by decide +kernel
+lemma c1034_3 : f1034 (1<<<49) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_4 : chk q1034 0xfffffffff 17 0x4000000000000 FF 1 = false := by decide +kernel
+lemma c1034_4 : f1034 (1<<<50) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_5 : chk q1034 0xfffffffff 17 0x8000000000000 FF 1 = false := by decide +kernel
+lemma c1034_5 : f1034 (1<<<51) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_6 : chk q1034 0xfffffffff 17 0x3fc003f0000000000000 FF 1 = false := by decide +kernel
+lemma c1034_6 : f1034 0x3fc003f0000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_7 : chk q1034 0xfffffffff 17 0x1c0000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_7 : f1034 0x1c0000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_8 : chk q1034 0xfffffffff 17 0x200000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_8 : f1034 (1<<<81) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_9 : chk q1034 0xfffffffff 17 0x400000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_9 : f1034 (1<<<82) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_10 : chk q1034 0xfffffffff 17 0x800000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_10 : f1034 (1<<<83) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_11 : chk q1034 0xfffffffff 17 0x1000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_11 : f1034 (1<<<84) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_12 : chk q1034 0xfffffffff 17 0x2000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_12 : f1034 (1<<<85) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_13 : chk q1034 0xfffffffff 17 0x1c000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_13 : f1034 0x1c000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_14 : chk q1034 0xfffffffff 17 0x20000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_14 : f1034 (1<<<89) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_15 : chk q1034 0xfffffffff 17 0x1fff00000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_15 : f1034 0x1fff00000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_16 : chk q1034 0xfffffffff 17 0x200000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_16 : f1034 (1<<<117) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_17 : chk q1034 0xfffffffff 17 0x1c0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_17 : f1034 0x1c0003c00000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_18 : chk q1034 0xfffffffff 17 0x200000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_18 : f1034 (1<<<141) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_19 : chk q1034 0xfffffffff 17 0x400000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_19 : f1034 (1<<<142) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_20 : chk q1034 0xfffffffff 17 0x800000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_20 : f1034 (1<<<143) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_21 : chk q1034 0xfffffffff 17 0x1f000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_21 : f1034 0x1f000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_22 : chk q1034 0xfffffffff 17 0x20000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_22 : f1034 (1<<<149) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_23 : chk q1034 0xfffffffff 17 0x300003c0000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_23 : f1034 0x300003c0000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_24 : chk q1034 0xfffffffff 17 0x40000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_24 : f1034 (1<<<174) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_25 : chk q1034 0xfffffffff 17 0x80000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_25 : f1034 (1<<<175) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_26 : chk q1034 0xfffffffff 17 0x1f00000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_26 : f1034 0x1f00000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_27 : chk q1034 0xfffffffff 17 0x2000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_27 : f1034 (1<<<181) FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_28 : chk q1034 0xfffffffff 17 0x7c00003c000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_28 : f1034 0x7c00003c000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_29 : chk q1034 0xfffffffff 17 0x780000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_29 : f1034 0x780000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_30 : chk q1034 0xfffffffff 17 0x3000003800000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_30 : f1034 0x3000003800000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_31 : chk q1034 0xfffffffff 17 0xfc000003fc000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+lemma c1034_31 : f1034 0xfc000003fc000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-lemma c1034_32 : chk q1034 0xfffffffff 17 0x300000003c0000003f00000030000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
-set_option maxRecDepth 32000 in
-lemma p1034 : Imp 0xfffffffff 18 := pChk q1034 [(0x7ff000000000,FF,1),(0x800000000000,FF,1),(0x1000000000000,FF,1),(0x2000000000000,FF,1),(0x4000000000000,FF,1),(0x8000000000000,FF,1),(0x3fc003f0000000000000,FF,1),(0x1c0000000000000000000,FF,1),(0x200000000000000000000,FF,1),(0x400000000000000000000,FF,1),(0x800000000000000000000,FF,1),(0x1000000000000000000000,FF,1),(0x2000000000000000000000,FF,1),(0x1c000000000000000000000,FF,1),(0x20000000000000000000000,FF,1),(0x1fff00000000000000000000000000,FF,1),(0x200000000000000000000000000000,FF,1),(0x1c0003c00000000000000000000000000000,FF,1),(0x200000000000000000000000000000000000,FF,1),(0x400000000000000000000000000000000000,FF,1),(0x800000000000000000000000000000000000,FF,1),(0x1f000000000000000000000000000000000000,FF,1),(0x20000000000000000000000000000000000000,FF,1),(0x300003c0000000000000000000000000000000000000,FF,1),(0x40000000000000000000000000000000000000000000,FF,1),(0x80000000000000000000000000000000000000000000,FF,1),(0x1f00000000000000000000000000000000000000000000,FF,1),(0x2000000000000000000000000000000000000000000000,FF,1),(0x7c00003c000000000000000000000000000000000000000000000,FF,1),(0x780000000000000000000000000000000000000000000000000000,FF,1),(0x3000003800000000000000000000000000000000000000000000000000000,FF,1),(0xfc000003fc000000000000000000000000000000000000000000000000000000000000,FF,1),(0x300000003c0000003f00000030000000000000000000000000000000000000000000000000000000000000000000000,FF,1)] (by decide) (aC p162 (aC p307 (aC p623 (aC p629 (aC p630 (aC p769 (aC p770 (aC p932 (aC p306 (aC p628 (aC p934 (aC p161 (aC p935 (aC p936 (aC p473 (aC p677 (aC p976 (aC p678 (aC p977 (aC p676 (aC p715 (aC p826 (aC p438 (aC p978 (aC p996 (aC p997 (aC p756 (aC p884 (aC p374 (aC p809 (aC p494 (aC p556 (aC p472 (aC p197 (aC p493 (aC p53 (aC p886 (aC p758 (aC p757 (aC p600 (aC p998 (aC p892 (aC p999 (aC p1002 (aC p1003 (aC p1004 (aC p606 (aC p1005 (aC p1006 (aC p1007 (aC p1024 (aC p1028 (aC p1029 (aC p1030 (aC p1031 (aC p926 (aC p885 (aC p599 (aC p927 (aC p1032 (aC p1033 (aC p979 (aC p131 (aC p592 (aC p88 (aC p259 (aC p731 (aC p141 (aC p596 (aC p869 (aC p586 (aC p662 (aC p732 (aC p925 (aC p523 (aC p790 (aC p231 (aC p614 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (aC c1034_0 (aC c1034_1 (aC c1034_2 (aC c1034_3 (aC c1034_4 (aC c1034_5 (aC c1034_6 (aC c1034_7 (aC c1034_8 (aC c1034_9 (aC c1034_10 (aC c1034_11 (aC c1034_12 (aC c1034_13 (aC c1034_14 (aC c1034_15 (aC c1034_16 (aC c1034_17 (aC c1034_18 (aC c1034_19 (aC c1034_20 (aC c1034_21 (aC c1034_22 (aC c1034_23 (aC c1034_24 (aC c1034_25 (aC c1034_26 (aC c1034_27 (aC c1034_28 (aC c1034_29 (aC c1034_30 (aC c1034_31 (aC c1034_32 aN)))))))))))))))))))))))))))))))))
+lemma c1034_32 : f1034 0x300000003c0000003f00000030000000000000000000000000000000000000000000000000000000000000000000000 FF 1 = false := by decide +kernel
+set_option maxRecDepth 32000 in set_option maxHeartbeats 0 in
+lemma p1034 : Imp 0xfffffffff 18 := pChk q1034 (aC p162 (aC p307 (aC p623 (aC p629 (aC p630 (aC p769 (aC p770 (aC p932 (aC p306 (aC p628 (aC p934 (aC p161 (aC p935 (aC p936 (aC p473 (aC p677 (aC p976 (aC p678 (aC p977 (aC p676 (aC p715 (aC p826 (aC p438 (aC p978 (aC p996 (aC p997 (aC p756 (aC p884 (aC p374 (aC p809 (aC p494 (aC p556 (aC p472 (aC p197 (aC p493 (aC p53 (aC p886 (aC p758 (aC p757 (aC p600 (aC p998 (aC p892 (aC p999 (aC p1002 (aC p1003 (aC p1004 (aC p606 (aC p1005 (aC p1006 (aC p1007 (aC p1024 (aC p1028 (aC p1029 (aC p1030 (aC p1031 (aC p926 (aC p885 (aC p599 (aC p927 (aC p1032 (aC p1033 (aC p979 (aC p131 (aC p592 (aC p88 (aC p259 (aC p731 (aC p141 (aC p596 (aC p869 (aC p586 (aC p662 (aC p732 (aC p925 (aC p523 (aC p790 (aC p231 (aC p614 aN)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) (cC c1034_0 (cC c1034_1 (cC c1034_2 (cC c1034_3 (cC c1034_4 (cC c1034_5 (cC c1034_6 (cC c1034_7 (cC c1034_8 (cC c1034_9 (cC c1034_10 (cC c1034_11 (cC c1034_12 (cC c1034_13 (cC c1034_14 (cC c1034_15 (cC c1034_16 (cC c1034_17 (cC c1034_18 (cC c1034_19 (cC c1034_20 (cC c1034_21 (cC c1034_22 (cC c1034_23 (cC c1034_24 (cC c1034_25 (cC c1034_26 (cC c1034_27 (cC c1034_28 (cC c1034_29 (cC c1034_30 (cC c1034_31 (cC c1034_32 cN))))))))))))))))))))))))))))))))) (by decide +kernel)
 lemma p_full : Imp 0xfffffffff 18 := p1034
 
 theorem no_smaller : ¬ (∃ C : PEqualNP.CircuitLowerBounds.Circuit,
