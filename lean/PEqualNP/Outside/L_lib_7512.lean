@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Tauto
 import PEqualNP.Defs
 
 namespace PEqualNP.Outside.L_lib_7512
@@ -761,9 +763,175 @@ def misses : ℕ → List Pattern → Bool
   | 0, p => decide (bad1 ∉ p ∧ bad2 ∉ p)
   | d+1, p => decide (bad1 ∉ p ∧ bad2 ∉ p) && (choices p).all (fun v => misses d (v::p))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
-theorem checked_base : misses 3 origin = true := by decide +kernel
+abbrev Word := BitVec 6
+
+def unpack (b : Word) : Pattern := fun i => b.getLsbD i.val
+
+theorem unpack_injective : Function.Injective unpack := by
+  intro x y h
+  exact BitVec.eq_of_getLsbD_eq_iff.mpr (fun j hj => congrFun h ⟨j,hj⟩)
+
+theorem unpack_not (x : Word) : unpack (~~~x) = inv (unpack x) := by
+  funext i
+  simp [unpack,inv,i.isLt]
+
+theorem unpack_and (x y : Word) : unpack (x &&& y) = conj (unpack x) (unpack y) := by
+  funext i
+  simp [unpack,conj]
+
+theorem unpack_or (x y : Word) : unpack (x ||| y) = disj (unpack x) (unpack y) := by
+  funext i
+  simp [unpack,disj]
+
+def wordChoices (q : List Word) : List Word :=
+  ([0,63] ++ q ++ q.map (fun x => ~~~x) ++
+    q.flatMap (fun x => q.flatMap (fun y => [x &&& y,x ||| y]))).eraseDups
+
+def covered (p : List Pattern) (q : List Word) :=
+  ∀ a ∈ p, ∃ b ∈ q, unpack b = a
+
+theorem cover_choices {p : List Pattern} {q : List Word} (h : covered p q) :
+    covered (choices p) (wordChoices q) := by
+  intro a ha
+  simp only [choices,List.mem_eraseDups,List.mem_append] at ha
+  simp only [wordChoices,List.mem_eraseDups,List.mem_append]
+  rcases ha with (((h0|hold)|hneg)|hpair)
+  · simp only [List.mem_cons,List.not_mem_nil,or_false] at h0
+    rcases h0 with rfl|rfl
+    · exact ⟨0,by simp,by funext i; fin_cases i <;> rfl⟩
+    · exact ⟨63,by simp,by funext i; fin_cases i <;> rfl⟩
+  · obtain ⟨b,hb,eq⟩ := h _ hold
+    exact ⟨b,Or.inl (Or.inl (Or.inr hb)),eq⟩
+  · obtain ⟨v,hv,rfl⟩ := List.mem_map.mp hneg
+    obtain ⟨b,hb,rfl⟩ := h _ hv
+    exact ⟨~~~b,Or.inl (Or.inr (List.mem_map.mpr ⟨b,hb,rfl⟩)),unpack_not b⟩
+  · obtain ⟨x,hx,z⟩ := List.mem_flatMap.mp hpair
+    obtain ⟨y,hy,z⟩ := List.mem_flatMap.mp z
+    obtain ⟨b,hb,rfl⟩ := h _ hx
+    obtain ⟨c,hc,rfl⟩ := h _ hy
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at z
+    rcases z with rfl|rfl
+    · exact ⟨b &&& c,Or.inr (List.mem_flatMap.mpr ⟨b,hb,List.mem_flatMap.mpr ⟨c,hc,by simp⟩⟩),unpack_and _ _⟩
+    · exact ⟨b ||| c,Or.inr (List.mem_flatMap.mpr ⟨b,hb,List.mem_flatMap.mpr ⟨c,hc,by simp⟩⟩),unpack_or _ _⟩
+
+def wordMiss : ℕ → List Word → Bool
+  | 0,q => decide (22 ∉ q ∧ 41 ∉ q)
+  | d+1,q => decide (22 ∉ q ∧ 41 ∉ q) && (wordChoices q).all (fun x => wordMiss d (x::q))
+
+def safeWord (b : Word) := decide (b ≠ 22 ∧ b ≠ 41)
+
+def safeOne (q : List Word) := q.all (fun x => safeWord x && safeWord (~~~x) &&
+  q.all (fun y => safeWord (x &&& y) && safeWord (x ||| y)))
+
+theorem last_word_safe (q : List Word) (h : safeOne q = true) : wordMiss 1 q = true := by
+  simp only [safeOne,List.all_eq_true,Bool.and_eq_true] at h
+  have clean (x : Word) (hx : x ∈ q) := (h x hx).1.1
+  have init : (22 : Word) ∉ q ∧ 41 ∉ q := by
+    constructor <;> intro hn <;> have H := clean _ hn <;> simp [safeWord] at H
+  simp only [wordMiss,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true]
+  refine ⟨init,?_⟩
+  intro b hb
+  have safe : safeWord b = true := by
+    simp only [wordChoices,List.mem_eraseDups,List.mem_append] at hb
+    rcases hb with (((hc|hx)|hn)|hp)
+    · simp only [List.mem_cons,List.not_mem_nil,or_false] at hc
+      rcases hc with rfl|rfl <;> decide
+    · exact clean b hx
+    · obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hn
+      exact (h x hx).1.2
+    · obtain ⟨x,hx,memInner⟩ := List.mem_flatMap.mp hp
+      obtain ⟨y,hy,hp⟩ := List.mem_flatMap.mp memInner
+      simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
+      rcases hp with rfl|rfl
+      · exact ((h x hx).2 y hy).1
+      · exact ((h x hx).2 y hy).2
+  have good : b ≠ 22 ∧ b ≠ 41 := of_decide_eq_true safe
+  exact ⟨fun hh => (List.mem_cons.mp hh).elim (fun v => good.1 v.symm) init.1,
+    fun hh => (List.mem_cons.mp hh).elim (fun v => good.2 v.symm) init.2⟩
+
+def last_two (q : List Word) := decide ((22 : Word) ∉ q ∧ 41 ∉ q) &&
+  (wordChoices q).all (fun b => safeOne (b::q))
+
+theorem two_sound (q : List Word) (h : last_two q = true) : wordMiss 2 q = true := by
+  simp only [last_two,Bool.and_eq_true,List.all_eq_true] at h
+  change (_ && (wordChoices q).all (fun b => wordMiss 1 (b::q))) = true
+  simp only [Bool.and_eq_true,List.all_eq_true]
+  exact ⟨h.1,fun b hb => last_word_safe _ (h.2 b hb)⟩
+
+theorem protect_words {p : List Pattern} {q : List Word} (h : covered p q) (safe : (22 : Word) ∉ q ∧ 41 ∉ q) : bad1 ∉ p ∧ bad2 ∉ p := by
+    have h1 : unpack 22 = bad1 := by funext i; fin_cases i <;> rfl
+    have h2 : unpack 41 = bad2 := by funext i; fin_cases i <;> rfl
+    constructor
+    · intro ha
+      obtain ⟨b,hb,hv⟩ := h _ ha
+      exact safe.1 (unpack_injective (hv.trans h1.symm) ▸ hb)
+    · intro ha
+      obtain ⟨b,hb,hv⟩ := h _ ha
+      exact safe.2 (unpack_injective (hv.trans h2.symm) ▸ hb)
+
+theorem liftsMiss (d : ℕ) (p : List Pattern) (q : List Word) (h : covered p q)
+    (hh : wordMiss d q = true) : misses d p = true := by
+  induction d generalizing p q with
+  | zero => simpa [misses] using protect_words h (by simpa [wordMiss] using hh)
+  | succ d ih =>
+    simp only [wordMiss,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true] at hh
+    simp only [misses,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true]
+    refine ⟨protect_words h hh.1,?_⟩
+    intro v hv
+    obtain ⟨b,hb,rfl⟩ := cover_choices h _ hv
+    apply ih (unpack b :: p) (b :: q) _ (hh.2 _ hb)
+    intro x hx
+    rcases List.mem_cons.mp hx with rfl|hx
+    · exact ⟨b,List.mem_cons_self,rfl⟩
+    · obtain ⟨c,hc,he⟩ := h _ hx
+      exact ⟨c,List.mem_cons_of_mem _ hc,he⟩
+
+def wordOrigin : List Word := [0,3,12,48,21,42]
+
+def firstWords : List Word := [0,63,3,12,48,21,42,60,51,15,1,23,2,43,4,29,8,46,16,53,32,58]
+
+theorem first_words_list : wordChoices wordOrigin = firstWords := by decide +kernel
+
+theorem branch_0 : wordMiss 2 (0::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_63 : wordMiss 2 (63::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_3 : wordMiss 2 (3::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_12 : wordMiss 2 (12::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_48 : wordMiss 2 (48::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_21 : wordMiss 2 (21::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_42 : wordMiss 2 (42::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_60 : wordMiss 2 (60::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_51 : wordMiss 2 (51::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_15 : wordMiss 2 (15::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_1 : wordMiss 2 (1::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_23 : wordMiss 2 (23::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_2 : wordMiss 2 (2::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_43 : wordMiss 2 (43::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_4 : wordMiss 2 (4::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_29 : wordMiss 2 (29::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_8 : wordMiss 2 (8::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_46 : wordMiss 2 (46::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_16 : wordMiss 2 (16::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_53 : wordMiss 2 (53::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_32 : wordMiss 2 (32::wordOrigin) = true := two_sound _ (by decide +kernel)
+theorem branch_58 : wordMiss 2 (58::wordOrigin) = true := two_sound _ (by decide +kernel)
+
+theorem checked_words : wordMiss 3 wordOrigin = true := by
+  change (_ && (wordChoices wordOrigin).all (fun w => wordMiss 2 (w :: wordOrigin))) = true
+  rw [first_words_list]
+  simp only [firstWords,List.all_cons,List.all_nil,branch_0,branch_63,branch_3,branch_12,branch_48,branch_21,branch_42,branch_60,branch_51,branch_15,branch_1,branch_23,branch_2,branch_43,branch_4,branch_29,branch_8,branch_46,branch_16,branch_53,branch_32,branch_58,Bool.and_true]
+  decide
+
+theorem checked_base : misses 3 origin = true := by
+  apply liftsMiss 3 origin wordOrigin _ checked_words
+  intro a ha
+  simp only [origin,List.mem_cons,List.not_mem_nil,or_false] at ha
+  rcases ha with rfl|rfl|rfl|rfl|rfl|rfl
+  · exact ⟨0,by decide,by funext i; fin_cases i <;> rfl⟩
+  · exact ⟨3,by decide,by funext i; fin_cases i <;> rfl⟩
+  · exact ⟨12,by decide,by funext i; fin_cases i <;> rfl⟩
+  · exact ⟨48,by decide,by funext i; fin_cases i <;> rfl⟩
+  · exact ⟨21,by decide,by funext i; fin_cases i <;> rfl⟩
+  · exact ⟨42,by decide,by funext i; fin_cases i <;> rfl⟩
 
 def sample (w : Fin 6 → List Bool) (j : ℕ) : Pattern := fun t => (w t).getD j false
 
