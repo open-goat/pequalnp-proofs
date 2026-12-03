@@ -1,6 +1,4 @@
-import Mathlib
 import PEqualNP.Defs
-import PEqualNP.Library.LRAT.LinkN2
 
 namespace PEqualNP.Outside.V_meta_127874__k14_aux
 namespace A
@@ -443,17 +441,6 @@ theorem exists_min_por {k : ℕ} {av0 : Finset ℕ} (h : build bop uop goal k av
   simpa using hpor
 end Por
 section Lists
-theorem all_first {β : Type} (L : List β) (f : β → Bool) (c : ℕ)
-    (h1 : (L.take c).all f = true) (h2 : (L.drop c).all f = true) : L.all f = true := by
-  rw [← List.take_append_drop c L, List.all_append, h1, h2]; rfl
-theorem all_next {β : Type} (L : List β) (f : β → Bool) (s c : ℕ)
-    (h1 : ((L.drop s).take c).all f = true) (h2 : (L.drop (s + c)).all f = true) :
-    (L.drop s).all f = true := by
-  have h2' : ((L.drop s).drop c).all f = true := by rwa [List.drop_drop]
-  rw [← List.take_append_drop c (L.drop s), List.all_append, h1, h2']; rfl
-theorem all_map_eq {α β : Type} (L : List α) (g : α → β) (f : β → Bool)
-    (h : (L.map g).all f = true) : L.all (fun x => f (g x)) = true := by
-  simpa [List.all_map] using h
 theorem ball_nil {α : Type} {P : α → Prop} : ∀ x ∈ ([] : List α), P x := fun _ h => nomatch h
 theorem ball_cons {α : Type} {P : α → Prop} {a : α} {l : List α} (ha : P a) (hl : ∀ x ∈ l, P x) :
     ∀ x ∈ a :: l, P x := fun _ h => (List.mem_cons.mp h).elim (fun e => e ▸ ha) (hl _)
@@ -4051,38 +4038,6 @@ theorem denied {M T K : Nat} {ws : List Nat} {c : Claim} (ok : fits M T K ws c =
   exact valid (build_mono bu (by omega))
 def badPair (M T : Nat) (ws : List Nat) (p n : Nat) : Bool :=
   M.testBit p && M.testBit n && (T.testBit p != T.testBit n) && ws.all (fun w => w.testBit p == w.testBit n)
-theorem badDenied {M T p n : Nat} {ws : List Nat} (h : badPair M T ws p n = true) {zs : List Nat}
-    (tr : liveTrace (bopM M) (uopM M) T zs ws.toFinset) : False := by
-  simp only [badPair,Bool.and_eq_true,bne_iff_ne,List.all_eq_true,beq_iff_eq] at h
-  obtain ⟨⟨⟨hp,hn⟩,ne⟩,re⟩ := h
-  obtain ⟨w,hw,sep⟩ := liveTrace_separates (fun w : Nat => w.testBit p ≠ w.testBit n) ne
-    (bopM_sep M p n) (uopM_sep M p n hp hn) tr
-  exact sep (re w (List.mem_toFinset.mp hw))
-def tag (M : Nat) (ws : List Nat) : Nat := INP_ALL.foldr (fun w acc => 2*acc + (ws.contains (w &&& M)).toNat) 0
-def leafTest (M T K : Nat) (cuts : List Claim) (table : Nat → Nat) (ws : List Nat) : Bool :=
-  let k := table (tag M ws)
-  if k < 1296 then badPair M T ws (k/36) (k%36)
-  else if h : k-1296 < cuts.length then fits M T K ws cuts[k-1296] else false
-theorem combine {M K : Nat} {stock raws : List Nat} {cuts : List Claim} {table : Nat → Nat}
-    (coverage : Bank.avM stock M ⊆ raws.toFinset) (valid : ∀ c ∈ cuts, Valid c)
-    (checked : raws.sublists.all (leafTest M (TARGET_FULL &&& M) K cuts table) = true) :
-    Bank.SubRefute stock M K := by
-  intro hb
-  obtain ⟨zs,hlen,S,hsub,tr⟩ := compress_trace hb
-  let l := raws.filter (fun w => w ∈ S)
-  have eq : l.toFinset = S := by
-    ext w
-    simp only [l,List.mem_toFinset,List.mem_filter,decide_eq_true_eq]
-    exact ⟨And.right, fun hw => ⟨List.mem_toFinset.mp (coverage (hsub hw)), hw⟩⟩
-  rw [← eq] at tr
-  have mem : l ∈ raws.sublists := List.mem_sublists.mpr List.filter_sublist
-  have ok := List.all_eq_true.mp checked l mem
-  simp only [leafTest] at ok
-  split at ok
-  · exact badDenied ok tr
-  · split at ok
-    · exact denied ok (valid _ (List.getElem_mem _)) hlen tr
-    · contradiction
 def flatCount874 (m : Nat) : List Nat → Nat
   | [] => 0
   | w :: ws => if isFlatOn m w then (flatCount874 m ws).succ else flatCount874 m ws
@@ -4237,13 +4192,6 @@ theorem close {K : Nat} {cs : List Entry} {p : Tree.Plan} (hv : ∀ c ∈ cs, Va
   intro hb
   obtain ⟨zs,len,s,sub,tr⟩ := exists_min_por hb
   exact sound hv p [] INP_ALL ok (by simp) (sub.trans cov) len tr
-theorem bankClose {M K : Nat} {stock raws : List Nat} {cs : List Entry} {p : Tree.Plan}
-    (hv : ∀ c ∈ cs, Valid M (TARGET_FULL &&& M) K c)
-    (ok : check M (TARGET_FULL &&& M) K cs p [] raws = true)
-    (cov : Bank.avM stock M ⊆ raws.toFinset) : Bank.SubRefute stock M K := by
-  intro hb
-  obtain ⟨zs,len,s,sub,tr⟩ := exists_min_por hb
-  exact sound hv p [] raws ok (by simp) (sub.trans cov) len tr
 end A.Dispatch
 namespace A.Slice
 structure Cfg where
@@ -4255,7 +4203,6 @@ structure Cfg where
  bi : Nat
  k : Nat
  ls : List (Nat × Nat)
-def word (t l h a b : Nat) : W := ⟨t,l,h,l &&& (l ^^^ h),l ^^^ h,a,b,a ||| b⟩
 def ww (w : W) := [w.tt,w.lo,w.hi,w.s0,w.s1,w.a,w.b,w.c]
 theorem wordInj : Function.Injective ww := by
   rintro ⟨t,l,h,p,q,a,b,c⟩ ⟨u,v,w,x,y,g,z,r⟩ e
@@ -4269,8 +4216,6 @@ theorem stInj : Function.Injective ss := by
   rfl
 def test (p : Cfg) (k : Nat) (s : St) := !noptF p.m p.t p.ng p.f p.gd k s.ls s.pz s.ws
 abbrev Deny (p : Cfg) (k : Nat) (xs : List St) := xs.all (test p k) = true
-theorem join {p : Cfg} {k} {a b : List St} (x : Deny p k a) (y : Deny p k b) : Deny p k (a++b) := by
-  simpa [Deny,List.all_append] using Bool.and_eq_true_iff.mpr ⟨x,y⟩
 theorem branch (p : Cfg) {k} (s : St) {xs : List St} (hd : Deny p (k+2) xs)
     (eq : (kidsL p.m p.f p.gd (k+2) s).map ss = xs.map ss)
     (hg : isGoalW p.t s.ws = false) : Deny p (k+3) [s] := by
@@ -4436,72 +4381,6 @@ theorem semantic {stock : List ℕ} {M target ngoal m60 guard binit K : ℕ} {la
       · rfl
   have hl_root : l ∈ inpw.sublists.filter (okRoot m60 guard binit K) := List.mem_filter.mpr ⟨hl_sub, hok⟩
   exact hRoots l hl_root zs hl_nd hwf_l hinv_l hpor' hzs_le
-theorem semanticExact {stock : List ℕ} {M target ngoal m60 guard binit K : ℕ} {lanes : List (ℕ × ℕ)} {inpw : List W}
-    (hchk : checkNode stock M target ngoal m60 guard binit K lanes inpw = true)
-    (hL : ∀ p ∈ lanes, SubRefute stock p.1 (p.2 - 1))
-    (same : (inpw.map W.tt).toFinset = stock.toFinset)
-    (terminal : ∀ zs : List Nat, (inpw.map W.tt).Nodup → (∀ w ∈ inpw, WWF M (mkPairs M target (List.range NM)) lanes w) → LaneInv (avM stock) lanes K (binit-sumC inpw) inpw → livePor (bopM M) (uopM M) target 0 zs (inpw.map W.tt).toFinset → zs.length ≤ K → False) : Dispatch.Exact M target K stock := by
-  unfold checkNode at hchk
-  simp only [Bool.and_eq_true, Bool.not_eq_true', Nat.beq_eq, Nat.ble_eq, land_eq, xor_eq,
-    decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true, List.contains_iff_mem] at hchk
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hM_sub, ht_eq⟩, ht0_b⟩, ht1_b⟩, hngoal⟩, hm60⟩, hguard⟩, hbinit⟩, hK11⟩, hL_chk⟩, hnd_inpw⟩, hwf_inpw⟩, hcov_inpw⟩, hsub_inpw⟩ := hchk
-  have ht0 : target ≠ 0 := fun he => by simp [he] at ht0_b
-  have ht1 : target ≠ M := fun he => by simp [he] at ht1_b
-  let pairs := mkPairs M target (List.range NM)
-  have hpairs : ∀ pq ∈ pairs, M.testBit pq.1 = true ∧ target.testBit pq.1 = true ∧
-      M.testBit pq.2 = true ∧ target.testBit pq.2 = false := valid_mkPairs M target (List.range NM)
-  have hL_props : ∀ p ∈ lanes, p.1 &&& M = p.1 ∧ target &&& p.1 ≠ 0 ∧ target &&& p.1 ≠ p.1 ∧
-      1 ≤ p.2 ∧ ¬ build (bopM p.1) (uopM p.1) (target &&& p.1) (p.2 - 1) (avM stock p.1) := by
-    intro p hp
-    obtain ⟨⟨⟨⟨hp_sub, htp0⟩, htp1⟩, hp1⟩, _⟩ := hL_chk p hp
-    have htp_eq : target &&& p.1 = TARGET_FULL &&& p.1 := by
-      rw [ht_eq, Nat.and_assoc, Nat.and_comm M p.1, hp_sub]
-    refine ⟨hp_sub, ?_, ?_, hp1, ?_⟩
-    · rw [htp_eq]; intro he; simp [he] at htp0
-    · rw [htp_eq]; intro he; simp [he] at htp1
-    · rw [htp_eq]; exact hL p hp
-  have hL_bnd : ∀ p ∈ lanes, 1 ≤ p.2 ∧ p.2 ≤ 31 := by
-    intro p hp
-    have hc := hL_chk p hp
-    exact ⟨hc.1.2, hc.2⟩
-  intro zs hzs_le hpor
-  let l := inpw
-  have hl_nd : (l.map W.tt).Nodup := hnd_inpw
-  have hwf_l : ∀ w ∈ l, WWF M pairs lanes w := fun w hw => checkW_WWF (hwf_inpw w hw)
-  have hpor' : livePor (bopM M) (uopM M) target 0 zs (l.map W.tt).toFinset := same ▸ hpor
-  have htr' := livePor_to_trace hpor'
-  have hcard_l : l.length ≤ K + 1 := by
-    have := liveTrace_card htr'
-    rw [List.toFinset_card_of_nodup hl_nd, List.length_map] at this; omega
-  have hbi := packedBInit_props K lanes (by omega) hL_bnd
-  have hsc := sumC_props hwf_l (by omega)
-  have hsub_bi := laneVal_sub_packed lanes.length (packedBInit K lanes) (sumC l) hbi.1 hsc.1 (fun idx hidx => by
-    have hmem : lanes.getD idx (0, 0) ∈ lanes := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx]; exact List.getElem_mem hidx
-    have := hL_bnd _ hmem
-    rw [hbi.2 idx hidx, (hsc.2 idx hidx).1]; have := (hsc.2 idx hidx).2; omega)
-  have hinv_l : LaneInv (avM stock) lanes K (binit - sumC l) l := by
-    rw [hbinit]
-    refine ⟨hsub_bi.1, fun idx hidx => ?_⟩
-    have hmem : lanes.getD idx (0, 0) ∈ lanes := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx]; exact List.getElem_mem hidx
-    have hlp := hL_props _ hmem
-    have hlb := hL_bnd _ hmem
-    rw [hsub_bi.2 idx hidx, hbi.2 idx hidx, (hsc.2 idx hidx).1]
-    have hsl := (hsc.2 idx hidx).2
-    refine ⟨by omega, 0, avM stock (lanes.getD idx (0, 0)).1, Finset.Subset.refl _, ?_, by omega⟩
-    intro w hw
-    have hw_inpw : w ∈ inpw := hw
-    obtain ⟨u, hu_in, hu_eq⟩ := List.mem_map.mp (hsub_inpw w hw_inpw)
-    have hwm : w.tt &&& (lanes.getD idx (0, 0)).1 = u &&& (lanes.getD idx (0, 0)).1 := by
-      rw [← hu_eq, Nat.and_assoc, Nat.and_comm M _, hlp.1]
-    rw [hwm]
-    by_cases h0 : u &&& (lanes.getD idx (0, 0)).1 = 0
-    · exact Or.inl h0
-    · by_cases h1 : u &&& (lanes.getD idx (0, 0)).1 = (lanes.getD idx (0, 0)).1
-      · exact Or.inr (Or.inl h1)
-      · exact Or.inr (Or.inr (Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr (List.mem_map.mpr ⟨u, hu_in, rfl⟩), h0, h1⟩))
-  exact terminal zs hl_nd hwf_l hinv_l hpor' hzs_le
 end A.Bank
 namespace A
 namespace FrontPlan
@@ -4669,16 +4548,6 @@ theorem rootsBound {c : Chart} {k : Nat} {rr : List St}
   intro s hs
   obtain ⟨j,hj,he⟩ := List.mem_map.mp (List.contains_iff_mem.mp (List.all_eq_true.mp eq s hs))
   exact Slice.stInj he ▸ a j hj (good prev gg)
-def exactRoot (c : Chart) := let l := Bank.mkInpw c.stock c.m (tgt c) c.lanes; (⟨0,c.init-sumC l,l⟩ : St)
-theorem exactBound {c : Chart} {k : Nat} {s : St} (a : Safe c k s) (prev : ∀ p ∈ c.lanes, Bank.SubRefute c.stock p.1 (p.2-1))
-    (eq : Slice.ss (exactRoot c) = Slice.ss s := by decide +kernel)
-    (same : (Bank.mkInpw c.stock c.m (tgt c) c.lanes |>.map W.tt).toFinset = c.stock.toFinset := by decide +kernel)
-    (hc : Bank.checkNode c.stock c.m (tgt c) (c.m ^^^ tgt c) c.mask c.guard c.init k c.lanes (Bank.mkInpw c.stock c.m (tgt c) c.lanes) = true := by decide +kernel)
-    (gg : decide (tgt c ≠ 0 ∧ tgt c ≠ c.m ∧ c.mask = 2 ^ (prs c).length - 1 ∧ c.guard = packedGuard c.lanes.length ∧ ∀ p ∈ c.lanes, p.1 &&& c.m = p.1 ∧ tgt c &&& p.1 ≠ 0 ∧ tgt c &&& p.1 ≠ p.1 ∧ 1 ≤ p.2) = true := by decide +kernel) : Dispatch.Exact c.m (tgt c) k c.stock := by
-  apply Bank.semanticExact hc prev same
-  intro zs nd wf inv tr le
-  have h : Safe c k (exactRoot c) := Slice.stInj eq ▸ a
-  exact h (good prev gg) ⟨nd,wf,inv,zs,tr,le⟩
 end A.FrontPlan
 namespace A.FrontPlan
 def subStock957 {α : Type} : List α → List (List α)
@@ -4688,355 +4557,128 @@ def rootStock957 (c : Chart) (k : Nat) : List St := ((subStock957 (Bank.mkInpw c
 end A.FrontPlan
 namespace A
 open FrontPlan
-def z930 : Chart := ⟨INP_ALL,17294086455919964160,(2^60-1),packedGuard 0,packedBInit 9 [],[]⟩
-abbrev r930 := rootStock957 z930 9
-abbrev s930x1 := r930.getD 0 ⟨0,0,[]⟩
-abbrev k930x1 := childList z930 8 s930x1
-theorem w930x2y19 : SafeList z930 8 (k930x1.drop 19) := group (List.replicate 1 Plan.endp) (done)
-theorem w930x2y18 : SafeList z930 8 (k930x1.drop 18) := group (List.replicate 1 Plan.endp) (w930x2y19)
-theorem w930x2y17 : SafeList z930 8 (k930x1.drop 17) := group (List.replicate 1 Plan.endp) (w930x2y18)
-theorem w930x2y16 : SafeList z930 8 (k930x1.drop 16) := group (List.replicate 1 Plan.endp) (w930x2y17)
-theorem w930x2y14 : SafeList z930 8 (k930x1.drop 14) := group (List.replicate 2 Plan.endp) (w930x2y16)
-theorem w930x2y11 : SafeList z930 8 (k930x1.drop 11) := group (List.replicate 3 Plan.endp) (w930x2y14)
-theorem w930x2y7 : SafeList z930 8 (k930x1.drop 7) := group (List.replicate 4 Plan.endp) (w930x2y11)
-theorem w930x2y4 : SafeList z930 8 (k930x1.drop 4) := group (List.replicate 3 Plan.endp) (w930x2y7)
-theorem w930x2y1 : SafeList z930 8 (k930x1.drop 1) := group (List.replicate 3 Plan.endp) (w930x2y4)
-theorem w930x2y0 : SafeList z930 8 (k930x1.drop 0) := group (List.replicate 1 Plan.endp) (w930x2y1)
-set_option maxRecDepth 100000 in
-theorem h930x1 : Safe z930 9 s930x1 := childSafe w930x2y0 (by decide +kernel)
-theorem w930x3y0 : SafeList z930 9 (r930.drop 0) := one h930x1 (done)
-theorem F930 : Bank.SubRefute INP_ALL 17294086455919964160 9 := by
-  apply @rootsBound z930 9 r930
-  · exact w930x3y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z931 : Chart := ⟨INP_ALL,13889313184910721216,(2^64-1),packedGuard 0,packedBInit 8 [],[]⟩
-abbrev r931 := rootStock957 z931 8
-abbrev s931x1 := r931.getD 0 ⟨0,0,[]⟩
-abbrev k931x1 := childList z931 7 s931x1
-theorem w931x2y17 : SafeList z931 7 (k931x1.drop 17) := group (List.replicate 3 Plan.endp) (done)
-theorem w931x2y13 : SafeList z931 7 (k931x1.drop 13) := group (List.replicate 4 Plan.endp) (w931x2y17)
-theorem w931x2y6 : SafeList z931 7 (k931x1.drop 6) := group (List.replicate 7 Plan.endp) (w931x2y13)
-theorem w931x2y0 : SafeList z931 7 (k931x1.drop 0) := group (List.replicate 6 Plan.endp) (w931x2y6)
-set_option maxRecDepth 100000 in
-theorem h931x1 : Safe z931 8 s931x1 := childSafe w931x2y0 (by decide +kernel)
-theorem w931x3y0 : SafeList z931 8 (r931.drop 0) := one h931x1 (done)
-theorem F931 : Bank.SubRefute INP_ALL 13889313184910721216 8 := by
-  apply @rootsBound z931 8 r931
-  · exact w931x3y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z932 : Chart := ⟨INP_ALL,13848780169779658800,(2^63-1),packedGuard 0,packedBInit 9 [],[]⟩
-abbrev r932 := rootStock957 z932 9
-abbrev s932x1 := r932.getD 0 ⟨0,0,[]⟩
-abbrev k932x1 := childList z932 8 s932x1
-abbrev s932x2 := k932x1.getD 17 ⟨0,0,[]⟩
-abbrev k932x2 := childList z932 7 s932x2
-theorem w932x3y22 : SafeList z932 7 (k932x2.drop 22) := group (List.replicate 12 Plan.endp) (done)
-theorem w932x3y10 : SafeList z932 7 (k932x2.drop 10) := group (List.replicate 12 Plan.endp) (w932x3y22)
-theorem w932x3y0 : SafeList z932 7 (k932x2.drop 0) := group (List.replicate 10 Plan.endp) (w932x3y10)
-set_option maxRecDepth 100000 in
-theorem h932x2 : Safe z932 8 s932x2 := childSafe w932x3y0 (by decide +kernel)
-theorem w932x4y19 : SafeList z932 8 (k932x1.drop 19) := group (List.replicate 1 Plan.endp) (done)
-theorem w932x4y18 : SafeList z932 8 (k932x1.drop 18) := group (List.replicate 1 Plan.endp) (w932x4y19)
-theorem w932x4y17 : SafeList z932 8 (k932x1.drop 17) := one h932x2 (w932x4y18)
-theorem w932x4y16 : SafeList z932 8 (k932x1.drop 16) := group (List.replicate 1 Plan.endp) (w932x4y17)
-theorem w932x4y14 : SafeList z932 8 (k932x1.drop 14) := group (List.replicate 2 Plan.endp) (w932x4y16)
-theorem w932x4y11 : SafeList z932 8 (k932x1.drop 11) := group (List.replicate 3 Plan.endp) (w932x4y14)
-theorem w932x4y8 : SafeList z932 8 (k932x1.drop 8) := group (List.replicate 3 Plan.endp) (w932x4y11)
-theorem w932x4y5 : SafeList z932 8 (k932x1.drop 5) := group (List.replicate 3 Plan.endp) (w932x4y8)
-theorem w932x4y2 : SafeList z932 8 (k932x1.drop 2) := group (List.replicate 3 Plan.endp) (w932x4y5)
-theorem w932x4y0 : SafeList z932 8 (k932x1.drop 0) := group (List.replicate 2 Plan.endp) (w932x4y2)
-set_option maxRecDepth 100000 in
-theorem h932x1 : Safe z932 9 s932x1 := childSafe w932x4y0 (by decide +kernel)
-theorem w932x5y0 : SafeList z932 9 (r932.drop 0) := one h932x1 (done)
-theorem F932 : Bank.SubRefute INP_ALL 13848780169779658800 9 := by
-  apply @rootsBound z932 9 r932
-  · exact w932x5y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z933 : Chart := ⟨INP_ALL,17294086451909099760,(2^63-1),packedGuard 0,packedBInit 9 [],[]⟩
-abbrev r933 := rootStock957 z933 9
-abbrev s933x1 := r933.getD 0 ⟨0,0,[]⟩
-abbrev k933x1 := childList z933 8 s933x1
-abbrev s933x2 := k933x1.getD 17 ⟨0,0,[]⟩
-abbrev k933x2 := childList z933 7 s933x2
-theorem w933x3y25 : SafeList z933 7 (k933x2.drop 25) := group (List.replicate 11 Plan.endp) (done)
-theorem w933x3y13 : SafeList z933 7 (k933x2.drop 13) := group (List.replicate 12 Plan.endp) (w933x3y25)
-theorem w933x3y1 : SafeList z933 7 (k933x2.drop 1) := group (List.replicate 12 Plan.endp) (w933x3y13)
-theorem w933x3y0 : SafeList z933 7 (k933x2.drop 0) := group (List.replicate 1 Plan.endp) (w933x3y1)
-set_option maxRecDepth 100000 in
-theorem h933x2 : Safe z933 8 s933x2 := childSafe w933x3y0 (by decide +kernel)
-abbrev s933x4 := k933x1.getD 19 ⟨0,0,[]⟩
-abbrev k933x4 := childList z933 7 s933x4
-theorem w933x5y22 : SafeList z933 7 (k933x4.drop 22) := group (List.replicate 12 Plan.endp) (done)
-theorem w933x5y10 : SafeList z933 7 (k933x4.drop 10) := group (List.replicate 12 Plan.endp) (w933x5y22)
-theorem w933x5y0 : SafeList z933 7 (k933x4.drop 0) := group (List.replicate 10 Plan.endp) (w933x5y10)
-set_option maxRecDepth 100000 in
-theorem h933x4 : Safe z933 8 s933x4 := childSafe w933x5y0 (by decide +kernel)
-theorem w933x6y19 : SafeList z933 8 (k933x1.drop 19) := one h933x4 (done)
-theorem w933x6y18 : SafeList z933 8 (k933x1.drop 18) := group (List.replicate 1 Plan.endp) (w933x6y19)
-theorem w933x6y17 : SafeList z933 8 (k933x1.drop 17) := one h933x2 (w933x6y18)
-theorem w933x6y16 : SafeList z933 8 (k933x1.drop 16) := group (List.replicate 1 Plan.endp) (w933x6y17)
-theorem w933x6y15 : SafeList z933 8 (k933x1.drop 15) := group (List.replicate 1 Plan.endp) (w933x6y16)
-theorem w933x6y14 : SafeList z933 8 (k933x1.drop 14) := group (List.replicate 1 Plan.endp) (w933x6y15)
-theorem w933x6y13 : SafeList z933 8 (k933x1.drop 13) := group (List.replicate 1 Plan.endp) (w933x6y14)
-theorem w933x6y11 : SafeList z933 8 (k933x1.drop 11) := group (List.replicate 2 Plan.endp) (w933x6y13)
-theorem w933x6y8 : SafeList z933 8 (k933x1.drop 8) := group (List.replicate 3 Plan.endp) (w933x6y11)
-theorem w933x6y5 : SafeList z933 8 (k933x1.drop 5) := group (List.replicate 3 Plan.endp) (w933x6y8)
-theorem w933x6y4 : SafeList z933 8 (k933x1.drop 4) := group (List.replicate 1 Plan.endp) (w933x6y5)
-theorem w933x6y2 : SafeList z933 8 (k933x1.drop 2) := group (List.replicate 2 Plan.endp) (w933x6y4)
-theorem w933x6y0 : SafeList z933 8 (k933x1.drop 0) := group (List.replicate 2 Plan.endp) (w933x6y2)
-set_option maxRecDepth 100000 in
-theorem h933x1 : Safe z933 9 s933x1 := childSafe w933x6y0 (by decide +kernel)
-theorem w933x7y0 : SafeList z933 9 (r933.drop 0) := one h933x1 (done)
-theorem F933 : Bank.SubRefute INP_ALL 17294086451909099760 9 := by
-  apply @rootsBound z933 9 r933
-  · exact w933x7y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z934 : Chart := ⟨INP_ALL,5787213827046133840,(2^60-1),packedGuard 0,packedBInit 7 [],[]⟩
-abbrev r934 := rootStock957 z934 7
-theorem w934x1y0 : SafeList z934 7 (r934.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F934 : Bank.SubRefute INP_ALL 5787213827046133840 7 := by
-  apply @rootsBound z934 7 r934
-  · exact w934x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z935 : Chart := ⟨INP_ALL,13889313182485327920,(2^63-1),packedGuard 0,packedBInit 9 [],[]⟩
-abbrev r935 := rootStock957 z935 9
-abbrev s935x1 := r935.getD 0 ⟨0,0,[]⟩
-abbrev k935x1 := childList z935 8 s935x1
-theorem w935x2y19 : SafeList z935 8 (k935x1.drop 19) := group (List.replicate 1 Plan.endp) (done)
-theorem w935x2y18 : SafeList z935 8 (k935x1.drop 18) := group (List.replicate 1 Plan.endp) (w935x2y19)
-theorem w935x2y16 : SafeList z935 8 (k935x1.drop 16) := group (List.replicate 2 Plan.endp) (w935x2y18)
-theorem w935x2y15 : SafeList z935 8 (k935x1.drop 15) := group (List.replicate 1 Plan.endp) (w935x2y16)
-theorem w935x2y14 : SafeList z935 8 (k935x1.drop 14) := group (List.replicate 1 Plan.endp) (w935x2y15)
-theorem w935x2y13 : SafeList z935 8 (k935x1.drop 13) := group (List.replicate 1 Plan.endp) (w935x2y14)
-theorem w935x2y11 : SafeList z935 8 (k935x1.drop 11) := group (List.replicate 2 Plan.endp) (w935x2y13)
-theorem w935x2y9 : SafeList z935 8 (k935x1.drop 9) := group (List.replicate 2 Plan.endp) (w935x2y11)
-theorem w935x2y7 : SafeList z935 8 (k935x1.drop 7) := group (List.replicate 2 Plan.endp) (w935x2y9)
-theorem w935x2y5 : SafeList z935 8 (k935x1.drop 5) := group (List.replicate 2 Plan.endp) (w935x2y7)
-theorem w935x2y3 : SafeList z935 8 (k935x1.drop 3) := group (List.replicate 2 Plan.endp) (w935x2y5)
-theorem w935x2y1 : SafeList z935 8 (k935x1.drop 1) := group (List.replicate 2 Plan.endp) (w935x2y3)
-theorem w935x2y0 : SafeList z935 8 (k935x1.drop 0) := group (List.replicate 1 Plan.endp) (w935x2y1)
-set_option maxRecDepth 100000 in
-theorem h935x1 : Safe z935 9 s935x1 := childSafe w935x2y0 (by decide +kernel)
-theorem w935x3y0 : SafeList z935 9 (r935.drop 0) := one h935x1 (done)
-theorem F935 : Bank.SubRefute INP_ALL 13889313182485327920 9 := by
-  apply @rootsBound z935 9 r935
-  · exact w935x3y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z936 : Chart := ⟨INP_ALL,11574339349564641360,(2^60-1),packedGuard 0,packedBInit 7 [],[]⟩
-abbrev r936 := rootStock957 z936 7
-theorem w936x1y0 : SafeList z936 7 (r936.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F936 : Bank.SubRefute INP_ALL 11574339349564641360 7 := by
-  apply @rootsBound z936 7 r936
-  · exact w936x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z937 : Chart := ⟨INP_ALL,4629771061636907072,(2^15-1),packedGuard 0,packedBInit 5 [],[]⟩
-abbrev r937 := rootStock957 z937 5
-theorem w937x1y0 : SafeList z937 5 (r937.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F937 : Bank.SubRefute INP_ALL 4629771061636907072 5 := by
-  apply @rootsBound z937 5 r937
-  · exact w937x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z938 : Chart := ⟨INP_ALL,4026593280,(2^12-1),packedGuard 0,packedBInit 5 [],[]⟩
-abbrev r938 := rootStock957 z938 5
-theorem w938x1y0 : SafeList z938 5 (r938.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F938 : Bank.SubRefute INP_ALL 4026593280 5 := by
-  apply @rootsBound z938 5 r938
-  · exact w938x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z939 : Chart := ⟨INP_ALL,4042322160,(2^63-1),packedGuard 0,packedBInit 6 [],[]⟩
-abbrev r939 := rootStock957 z939 6
-theorem w939x1y0 : SafeList z939 6 (r939.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F939 : Bank.SubRefute INP_ALL 4042322160 6 := by
-  apply @rootsBound z939 6 r939
-  · exact w939x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z940 : Chart := ⟨INP_ALL,3472328296227680304,(2^55-1),packedGuard 0,packedBInit 6 [],[]⟩
-abbrev r940 := rootStock957 z940 6
-theorem w940x1y0 : SafeList z940 6 (r940.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F940 : Bank.SubRefute INP_ALL 3472328296227680304 6 := by
-  apply @rootsBound z940 6 r940
-  · exact w940x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z941 : Chart := ⟨INP_ALL,5764695485306654720,(2^12-1),packedGuard 0,packedBInit 5 [],[]⟩
-abbrev r941 := rootStock957 z941 5
-theorem w941x1y0 : SafeList z941 5 (r941.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F941 : Bank.SubRefute INP_ALL 5764695485306654720 5 := by
-  apply @rootsBound z941 5 r941
-  · exact w941x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z942 : Chart := ⟨INP_ALL,11529303009683066880,(2^15-1),packedGuard 0,packedBInit 6 [],[]⟩
-abbrev r942 := rootStock957 z942 6
-theorem w942x1y0 : SafeList z942 6 (r942.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F942 : Bank.SubRefute INP_ALL 11529303009683066880 6 := by
-  apply @rootsBound z942 6 r942
-  · exact w942x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z943 : Chart := ⟨INP_ALL,3458817291183992832,(2^12-1),packedGuard 0,packedBInit 5 [],[]⟩
-abbrev r943 := rootStock957 z943 5
-theorem w943x1y0 : SafeList z943 5 (r943.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F943 : Bank.SubRefute INP_ALL 3458817291183992832 5 := by
-  apply @rootsBound z943 5 r943
-  · exact w943x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z944 : Chart := ⟨INP_ALL,4616260056593219600,(2^15-1),packedGuard 0,packedBInit 5 [],[]⟩
-abbrev r944 := rootStock957 z944 5
-theorem w944x1y0 : SafeList z944 5 (r944.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F944 : Bank.SubRefute INP_ALL 4616260056593219600 5 := by
-  apply @rootsBound z944 5 r944
-  · exact w944x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z945 : Chart := ⟨INP_ALL,11551909312352788560,(2^64-1),packedGuard 0,packedBInit 7 [],[]⟩
-abbrev r945 := rootStock957 z945 7
-theorem w945x1y0 : SafeList z945 7 (r945.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F945 : Bank.SubRefute INP_ALL 11551909312352788560 7 := by
-  apply @rootsBound z945 7 r945
-  · exact w945x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z946 : Chart := ⟨INP_ALL,10416984888683040912,(2^64-1),packedGuard 0,packedBInit 7 [],[]⟩
-abbrev r946 := rootStock957 z946 7
-theorem w946x1y0 : SafeList z946 7 (r946.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F946 : Bank.SubRefute INP_ALL 10416984888683040912 7 := by
-  apply @rootsBound z946 7 r946
-  · exact w946x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z947 : Chart := ⟨INP_ALL,264913582878960,(2^55-1),packedGuard 0,packedBInit 5 [],[]⟩
-abbrev r947 := rootStock957 z947 5
-theorem w947x1y0 : SafeList z947 5 (r947.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F947 : Bank.SubRefute INP_ALL 264913582878960 5 := by
-  apply @rootsBound z947 5 r947
-  · exact w947x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z948 : Chart := ⟨INP_ALL,88304527626320,(2^16-1),packedGuard 0,packedBInit 4 [],[]⟩
-abbrev r948 := rootStock957 z948 4
-theorem w948x1y0 : SafeList z948 4 (r948.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F948 : Bank.SubRefute INP_ALL 88304527626320 4 := by
-  apply @rootsBound z948 4 r948
-  · exact w948x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z949 : Chart := ⟨INP_ALL,67553994426286080,(2^15-1),packedGuard 0,packedBInit 4 [],[]⟩
-abbrev r949 := rootStock957 z949 4
-theorem w949x1y0 : SafeList z949 4 (r949.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F949 : Bank.SubRefute INP_ALL 67553994426286080 4 := by
-  apply @rootsBound z949 4 r949
-  · exact w949x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z950 : Chart := ⟨INP_ALL,263882790727680,(2^15-1),packedGuard 0,packedBInit 4 [],[]⟩
-abbrev r950 := rootStock957 z950 4
-theorem w950x1y0 : SafeList z950 4 (r950.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F950 : Bank.SubRefute INP_ALL 263882790727680 4 := by
-  apply @rootsBound z950 4 r950
-  · exact w950x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z951 : Chart := ⟨INP_ALL,13511005043687472,(2^15-1),packedGuard 0,packedBInit 4 [],[]⟩
-abbrev r951 := rootStock957 z951 4
-theorem w951x1y0 : SafeList z951 4 (r951.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F951 : Bank.SubRefute INP_ALL 13511005043687472 4 := by
-  apply @rootsBound z951 4 r951
-  · exact w951x1y0
-  · exact ball_nil
-  all_goals decide +kernel
-end A
-namespace A
-open FrontPlan
-def z952 : Chart := ⟨INP_ALL,13835269161527279808,(2^12-1),packedGuard 0,packedBInit 5 [],[]⟩
-abbrev r952 := rootStock957 z952 5
-theorem w952x1y0 : SafeList z952 5 (r952.drop 0) := group (List.replicate 1 Plan.endp) (done)
-theorem F952 : Bank.SubRefute INP_ALL 13835269161527279808 5 := by
-  apply @rootsBound z952 5 r952
-  · exact w952x1y0
-  · exact ball_nil
-  all_goals decide +kernel
+private theorem fdSmall (m k : Nat) (ws : List Nat) (h : common m k ws = true := by decide +kernel) : Bank.SubRefute ws m k := Bank.prove_node ball_nil h
+private theorem fdSub {m k : Nat} {old : List Nat} (h : Bank.SubRefute old m k) (ws : List Nat) (le : Bank.avM ws m ⊆ Bank.avM old m := by decide +kernel) : Bank.SubRefute ws m k := fun a => h (build_subset a le)
+private theorem fdNode (m k : Nat) (ws : List Nat) (ls : List (Nat × Nat)) (ok : ∀ p ∈ ls, Bank.SubRefute ws p.1 (p.2-1))
+    (hc : Bank.runNode ws m (TARGET_FULL &&& m) (m ^^^ (TARGET_FULL &&& m)) (2^(mkPairs m (TARGET_FULL &&& m) (List.range NM)).length-1) (packedGuard ls.length) (packedBInit k ls) k ls = true := by decide +kernel) : Bank.SubRefute ws m k := Bank.prove_node ok hc
+private def fdW0 : List Nat := [11529390970613309440,13835269164735971328,17293822573129236480,17294086451893370880]
+private def fdW1 : List Nat := [9223512776490647552,13835058058503389184,13835269161514696704]
+set_option maxHeartbeats 1600000 in
+private theorem fdC0 : Bank.SubRefute fdW1 13835269164735971328 3 := fdSmall 13835269164735971328 3 fdW1
+private def fdW2 : List Nat := [11529390967928913920,13835269161514696704,17293822569102704640]
+set_option maxHeartbeats 1600000 in
+private theorem fdC1 : Bank.SubRefute fdW2 17294086451893370880 3 := fdSmall 17294086451893370880 3 fdW2
+private def fdW3 : List Nat := [70368744194048,87960930222080]
+set_option maxHeartbeats 1600000 in
+private theorem fdC2 : Bank.SubRefute fdW3 87960930242560 3 := fdSmall 87960930242560 3 fdW3
+private def fdW4 : List Nat := [4611756388245323776,5764607524376412160,5764695483964456960]
+theorem F941 : Bank.SubRefute INP_ALL 5764695485306654720 5 := fdSmall 5764695485306654720 5 INP_ALL
+set_option maxHeartbeats 1600000 in
+private theorem fdC3 : Bank.SubRefute fdW4 5764695485306654720 5 := fdSub F941 fdW4
+private def fdW5 : List Nat := [2305878194122661888,3458764514625847296,3458817290378674176]
+theorem F943 : Bank.SubRefute INP_ALL 3458817291183992832 5 := fdSmall 3458817291183992832 5 INP_ALL
+set_option maxHeartbeats 1600000 in
+private theorem fdC4 : Bank.SubRefute fdW5 3458817291183992832 5 := fdSub F943 fdW5
+private def fdW6 : List Nat := [2684395520,3221274624,4026531840]
+theorem F938 : Bank.SubRefute INP_ALL 4026593280 5 := fdSmall 4026593280 5 INP_ALL
+set_option maxHeartbeats 1600000 in
+private theorem fdC5 : Bank.SubRefute fdW6 4026593280 5 := fdSub F938 fdW6
+set_option maxHeartbeats 1600000 in
+private theorem fdC6 : Bank.SubRefute fdW0 17294086455919964160 9 := fdNode 17294086455919964160 9 fdW0 [(4026593280,6),(3458817291183992832,6),(5764695485306654720,6),(87960930242560,4),(17294086451893370880,4),(13835269164735971328,4)] (ball_cons (fdSub fdC5 fdW0) (ball_cons (fdSub fdC4 fdW0) (ball_cons (fdSub fdC3 fdW0) (ball_cons (fdSub fdC2 fdW0) (ball_cons (fdSub fdC1 fdW0) (ball_cons (fdSub fdC0 fdW0) ball_nil))))))
+theorem F930 : Bank.SubRefute INP_ALL 17294086455919964160 9 := fdSub fdC6 INP_ALL
+private def fdW7 : List Nat := [9259542123273814144,13835269164735971328,13889101254044418048,13889313181676863488]
+private def fdW8 : List Nat := [9259542121117908992,13835269161514696704,13889101250810609664]
+set_option maxHeartbeats 1600000 in
+private theorem fdC7 : Bank.SubRefute fdW8 13889313181676863488 3 := fdSmall 13889313181676863488 3 fdW8
+private def fdW9 : List Nat := [2155905152,3221274624,3233808384]
+set_option maxHeartbeats 1600000 in
+private theorem fdC8 : Bank.SubRefute fdW9 3233857728 3 := fdSmall 3233857728 3 fdW9
+private def fdW10 : List Nat := [36029346783166592,54043195541028864,54044020162166784]
+set_option maxHeartbeats 1600000 in
+private theorem fdC9 : Bank.SubRefute fdW10 54044020174749888 3 := fdSmall 54044020174749888 3 fdW10
+private def fdW11 : List Nat := [70368744194048,70643622084608]
+set_option maxHeartbeats 1600000 in
+private theorem fdC10 : Bank.SubRefute fdW11 70643622101056 3 := fdSmall 70643622101056 3 fdW11
+private def fdW12 : List Nat := [141287244202112,211106232582144,211930866253824]
+set_option maxHeartbeats 1600000 in
+private theorem fdC11 : Bank.SubRefute fdW12 211930866303168 4 := fdSmall 211930866303168 4 fdW12
+private def fdW13 : List Nat := [4611756388245323776,4629700418014806016,4629771060558954496]
+theorem F937 : Bank.SubRefute INP_ALL 4629771061636907072 5 := fdSmall 4629771061636907072 5 INP_ALL
+set_option maxHeartbeats 1600000 in
+private theorem fdC12 : Bank.SubRefute fdW13 4629771061636907072 5 := fdSub F937 fdW13
+set_option maxHeartbeats 1600000 in
+private theorem fdC13 : Bank.SubRefute fdW7 13889313184910721216 8 := fdNode 13889313184910721216 8 fdW7 [(4629771061636907072,6),(211930866303168,5),(70643622101056,4),(54044020174749888,4),(3233857728,4),(13889313181676863488,4),(13835269164735971328,4)] (ball_cons (fdSub fdC12 fdW7) (ball_cons (fdSub fdC11 fdW7) (ball_cons (fdSub fdC10 fdW7) (ball_cons (fdSub fdC9 fdW7) (ball_cons (fdSub fdC8 fdW7) (ball_cons (fdSub fdC7 fdW7) (ball_cons (fdSub fdC0 fdW7) ball_nil)))))))
+theorem F931 : Bank.SubRefute INP_ALL 13889313184910721216 8 := fdSub fdC13 INP_ALL
+private def fdW14 : List Nat := [9232520113186439200,13835269164735971328,13848568857388646400,13848780166555238400]
+private def fdW15 : List Nat := [9223512776490647552,9232379238259097600,9232520111036825600]
+set_option maxHeartbeats 1600000 in
+private theorem fdC14 : Bank.SubRefute fdW15 9232520113186439200 3 := fdSmall 9232520113186439200 3 fdW15
+private def fdW16 : List Nat := [2149580800,3221225472]
+set_option maxHeartbeats 1600000 in
+private theorem fdC15 : Bank.SubRefute fdW16 3224371200 3 := fdSmall 3224371200 3 fdW16
+private def fdW17 : List Nat := [70368744194048,70437463654400]
+set_option maxHeartbeats 1600000 in
+private theorem fdC16 : Bank.SubRefute fdW17 70437463670800 3 := fdSmall 70437463670800 3 fdW17
+private def fdW18 : List Nat := [9007199256838144,13510798882111488]
+set_option maxHeartbeats 1600000 in
+private theorem fdC17 : Bank.SubRefute fdW18 13510798885257216 3 := fdSmall 13510798885257216 3 fdW18
+private def fdW19 : List Nat := [4611756388245323776,4616189619129548800,4616260055518412800]
+theorem F944 : Bank.SubRefute INP_ALL 4616260056593219600 5 := fdSmall 4616260056593219600 5 INP_ALL
+set_option maxHeartbeats 1600000 in
+private theorem fdC18 : Bank.SubRefute fdW19 4616260056593219600 5 := fdSub F944 fdW19
+set_option maxHeartbeats 1600000 in
+private theorem fdC19 : Bank.SubRefute fdW14 13848780169779658800 9 := fdNode 13848780169779658800 9 fdW14 [(4616260056593219600,6),(13510798885257216,4),(70437463670800,4),(3224371200,4),(9232520113186439200,4)] (ball_cons (fdSub fdC18 fdW14) (ball_cons (fdSub fdC17 fdW14) (ball_cons (fdSub fdC16 fdW14) (ball_cons (fdSub fdC15 fdW14) (ball_cons (fdSub fdC14 fdW14) ball_nil)))))
+theorem F932 : Bank.SubRefute INP_ALL 13848780169779658800 9 := fdSub fdC19 INP_ALL
+private def fdW20 : List Nat := [11529390967939399840,13835269161527279808,17293822569118433280,17294086451893370880]
+private def fdW21 : List Nat := [9223512774351519872,11529215046078955520,11529390967928913920]
+set_option maxHeartbeats 1600000 in
+private theorem fdC20 : Bank.SubRefute fdW21 11529390967939399840 3 := fdSmall 11529390967939399840 3 fdW21
+private def fdW22 : List Nat := [175921860444320,211106232533184,263882790666240]
+set_option maxHeartbeats 1600000 in
+private theorem fdC21 : Bank.SubRefute fdW22 263882790666480 3 := fdSmall 263882790666480 3 fdW22
+private def fdW23 : List Nat := [2305843009215791104,3458764513820540928]
+set_option maxHeartbeats 1600000 in
+private theorem fdC22 : Bank.SubRefute fdW23 3458764513823686656 3 := fdSmall 3458764513823686656 3 fdW23
+private def fdW24 : List Nat := [2305878193587879968,3458764513823686656,3458817290378674176]
+set_option maxHeartbeats 1600000 in
+private theorem fdC23 : Bank.SubRefute fdW24 3458817290381819952 4 := fdSmall 3458817290381819952 4 fdW24
+private def fdW25 : List Nat := [9223512774351519872,13835058055294746624,13835269161514696704]
+theorem F952 : Bank.SubRefute INP_ALL 13835269161527279808 5 := fdSmall 13835269161527279808 5 INP_ALL
+set_option maxHeartbeats 1600000 in
+private theorem fdC24 : Bank.SubRefute fdW25 13835269161527279808 5 := fdSub F952 fdW25
+set_option maxHeartbeats 1600000 in
+private theorem fdC25 : Bank.SubRefute fdW20 17294086451909099760 9 := fdNode 17294086451909099760 9 fdW20 [(13835269161527279808,6),(3458817290381819952,5),(3458764513823686656,4),(263882790666480,4),(17294086451893370880,4),(11529390967939399840,4)] (ball_cons (fdSub fdC24 fdW20) (ball_cons (fdSub fdC23 fdW20) (ball_cons (fdSub fdC22 fdW20) (ball_cons (fdSub fdC21 fdW20) (ball_cons (fdSub fdC1 fdW20) (ball_cons (fdSub fdC20 fdW20) ball_nil))))))
+theorem F933 : Bank.SubRefute INP_ALL 17294086451909099760 9 := fdSub fdC25 INP_ALL
+theorem F934 : Bank.SubRefute INP_ALL 5787213827046133840 7 := fdSmall 5787213827046133840 7 INP_ALL
+private def fdW26 : List Nat := [9259542121656885280,13835269162320015360,13889101251619061760,13889313181676863488]
+private def fdW27 : List Nat := [9223512774880010240,13835058056087470080,13835269161514696704]
+set_option maxHeartbeats 1600000 in
+private theorem fdC26 : Bank.SubRefute fdW27 13835269162320015360 3 := fdSmall 13835269162320015360 3 fdW27
+private def fdW28 : List Nat := [36028797021061120,54043195528445952]
+set_option maxHeartbeats 1600000 in
+private theorem fdC27 : Bank.SubRefute fdW28 54043195531591680 3 := fdSmall 54043195531591680 3 fdW28
+private def fdW29 : List Nat := [4611756387440005120,4629700417206353920,4629771060558954496]
+set_option maxHeartbeats 1600000 in
+private theorem fdC28 : Bank.SubRefute fdW29 4629771060828442640 4 := fdSmall 4629771060828442640 4 fdW29
+set_option maxHeartbeats 1600000 in
+private theorem fdC29 : Bank.SubRefute fdW26 13889313182485327920 9 := fdNode 13889313182485327920 9 fdW26 [(4629771060828442640,5),(54043195531591680,4),(13889313181676863488,4),(13835269162320015360,4)] (ball_cons (fdSub fdC28 fdW26) (ball_cons (fdSub fdC27 fdW26) (ball_cons (fdSub fdC7 fdW26) (ball_cons (fdSub fdC26 fdW26) ball_nil))))
+theorem F935 : Bank.SubRefute INP_ALL 13889313182485327920 9 := fdSub fdC29 INP_ALL
+theorem F936 : Bank.SubRefute INP_ALL 11574339349564641360 7 := fdSmall 11574339349564641360 7 INP_ALL
+theorem F939 : Bank.SubRefute INP_ALL 4042322160 6 := fdSmall 4042322160 6 INP_ALL
+theorem F940 : Bank.SubRefute INP_ALL 3472328296227680304 6 := fdSmall 3472328296227680304 6 INP_ALL
+theorem F942 : Bank.SubRefute INP_ALL 11529303009683066880 6 := fdSmall 11529303009683066880 6 INP_ALL
+theorem F945 : Bank.SubRefute INP_ALL 11551909312352788560 7 := fdSmall 11551909312352788560 7 INP_ALL
+theorem F946 : Bank.SubRefute INP_ALL 10416984888683040912 7 := fdSmall 10416984888683040912 7 INP_ALL
+theorem F947 : Bank.SubRefute INP_ALL 264913582878960 5 := fdSmall 264913582878960 5 INP_ALL
+theorem F948 : Bank.SubRefute INP_ALL 88304527626320 4 := fdSmall 88304527626320 4 INP_ALL
+theorem F949 : Bank.SubRefute INP_ALL 67553994426286080 4 := fdSmall 67553994426286080 4 INP_ALL
+theorem F950 : Bank.SubRefute INP_ALL 263882790727680 4 := fdSmall 263882790727680 4 INP_ALL
+theorem F951 : Bank.SubRefute INP_ALL 13511005043687472 4 := fdSmall 13511005043687472 4 INP_ALL
 end A
 namespace A.Pivot
 open A
 open FrontPlan
 def ct : Chart := ⟨INP_ALL,17361641481138401520,(2^247-1),packedGuard 23,packedBInit 12 [(17294086455919964160,10),(13889313184910721216,9),(13848780169779658800,10),(17294086451909099760,10),(5787213827046133840,8),(13889313182485327920,10),(11574339349564641360,8),(4629771061636907072,6),(4026593280,6),(4042322160,7),(3472328296227680304,7),(5764695485306654720,6),(11529303009683066880,7),(3458817291183992832,6),(4616260056593219600,6),(11551909312352788560,8),(10416984888683040912,8),(264913582878960,6),(88304527626320,5),(67553994426286080,5),(263882790727680,5),(13511005043687472,5),(13835269161527279808,6)],[(17294086455919964160,10),(13889313184910721216,9),(13848780169779658800,10),(17294086451909099760,10),(5787213827046133840,8),(13889313182485327920,10),(11574339349564641360,8),(4629771061636907072,6),(4026593280,6),(4042322160,7),(3472328296227680304,7),(5764695485306654720,6),(11529303009683066880,7),(3458817291183992832,6),(4616260056593219600,6),(11551909312352788560,8),(10416984888683040912,8),(264913582878960,6),(88304527626320,5),(67553994426286080,5),(263882790727680,5),(13511005043687472,5),(13835269161527279808,6)]⟩
-abbrev base := exactRoot ct
-abbrev kids := childList ct 11 base
 abbrev ends (n : Nat) := List.replicate n Plan.endp
 end A.Pivot
 namespace A.Pivot
@@ -5047,10 +4689,6 @@ theorem g {k i : Nat} {l : List St} (n : Nat) (tail : SafeList ct k (l.drop (i+n
   apply group (ends n) _ _
   · simpa [ends] using tail
   · simpa [ends] using ok
-theorem fork {n i : Nat} {l : List St} (sub : SafeList ct (n+2) (childList ct (n+2) (l.getD i blank))) (tail : SafeList ct (n+3) (l.drop (i+1)))
-    (ng : isGoalW (tgt ct) (l.getD i blank).ws = false := by decide +kernel)
-    (eq : ((l.drop i).take 1).map Slice.ss = [Slice.ss (l.getD i blank)] := by decide +kernel) : SafeList ct (n+3) (l.drop i) :=
-  one (childSafe sub ng) tail eq
 end A.Pivot
 namespace A.Pivot
 open FrontPlan
@@ -5091,402 +4729,692 @@ abbrev e := Plan.endp
 def layer (n : Nat) (xs : List (Nat × Plan)) : Plan := .split ((List.range n).map fun i => (xs.findSome? fun (m,p) => if m.testBit i then some p else none).getD .endp)
 def u (n b : Nat) (p : Plan) : Plan := layer n [(b,p)]
 theorem viaPlan {n : Nat} {s : St} (p : Plan) (ok : eval ct n p s = true := by decide +kernel) : Safe ct n s := fun good => sound good n p s ok
-def q0 : Plan := .known ⟨17294086451909099760,INP_ALL,9⟩ F933
-def q1 : Plan := fact 88993080299760 7 [1357905920,687205253280,71194464239808,87962272419840,88991722373120]
-def q2 : Plan := fact 5787213827046133840 7 [4629771061636907072,5764695485306654720,5787125522518507520,5787213825698693120,5787213827046113280]
+private theorem rb874sm (m b : Nat) (ws : List Nat) (ok : common m b ws = true := by decide +kernel) : Bank.SubRefute ws m b := Bank.prove_node ball_nil ok
+private theorem rb874sub {m b : Nat} {old : List Nat} (h : Bank.SubRefute old m b) (ws : List Nat) (sub : Bank.avM ws m ⊆ Bank.avM old m := by decide +kernel) : Bank.SubRefute ws m b := fun hb => h (build_subset hb sub)
+private theorem rb874typed (m b : Nat) (ws : List Nat) (ls : List (Nat × Nat)) (ll : ∀ p ∈ ls, Bank.SubRefute ws p.1 (p.2-1))
+    (hr : Bank.runNode ws m (TARGET_FULL &&& m) (m ^^^ (TARGET_FULL &&& m)) (2^(mkPairs m (TARGET_FULL &&& m) (List.range NM)).length-1) (packedGuard ls.length) (packedBInit b ls) b ls = true := by decide +kernel) : Bank.SubRefute ws m b :=
+  Bank.prove_node ll hr
+private def v0 : List Nat := [2314885530818453536,4629771061636907072,8070573679429316608,8101975731525910528,8102099355978170368]
+private def v1 : List Nat := [2305878194122661888,4611756388245323776,8070450534126977024,8070573677550239744]
+private def v2 : List Nat := [2305878194122661888,3458764514625847296,3458817290378674176]
+private theorem c86 : Bank.SubRefute v2 3458817291183992832 5 := rb874sub F943 v2
+private def v3 : List Nat := [4611756388245323776,5764607524376412160,5764695483964456960]
+private theorem cAN : Bank.SubRefute v3 5764695485306654720 5 := rb874sub F941 v3
+private def v4 : List Nat := [35184372097024,70368744194048,123145302310912]
+private theorem cuH : Bank.SubRefute v4 123145302339584 4 := rb874sm 123145302339584 4 v4
+private def v5 : List Nat := [70368744194048,87960930222080]
+private theorem cu8 : Bank.SubRefute v5 87960930242560 3 := rb874sm 87960930242560 3 v5
+private def v6 : List Nat := [2305878193585782784,4611756387171565568,8070450532247928832]
+private theorem cuI : Bank.SubRefute v6 8070573677550239744 3 := rb874sm 8070573677550239744 3 v6
+private def v7 : List Nat := [536879104,1073758208,1879048192]
+private theorem cuJ : Bank.SubRefute v7 1879076864 2 := rb874sm 1879076864 2 v7
 set_option maxHeartbeats 1200000 in
-def q3 : Plan := fact 8138181139755958272 8 [176609055211520,2351055617237450752,4665870504433811456,8070626458134904832,8138004530700746752,8138181135713697792]
-def q4 : Plan := fact 12731817436784918656 7 [9259542123273814144,11574392332281217152,12682277291116494848,12731676149540716544,12731817433820561408]
+private theorem cCA : Bank.SubRefute v1 8070573679429316608 8 := rb874typed 8070573679429316608 8 v1 [(3458817291183992832,6),(5764695485306654720,6),(123145302339584,5),(87960930242560,4),(8070573677550239744,4),(1879076864,3)] (ball_cons (rb874sub c86 v1) (ball_cons (rb874sub cAN v1) (ball_cons (rb874sub cuH v1) (ball_cons (rb874sub cu8 v1) (ball_cons (rb874sub cuI v1) (ball_cons (rb874sub cuJ v1) ball_nil))))))
+private def v8 : List Nat := [4629771061636907072,5764695485306654720,5787125522518507520,5787213825698693120]
+private theorem cBB : Bank.SubRefute v8 5787213827046133840 7 := rb874sub F934 v8
+private def v9 : List Nat := [4611756388245323776,4629700418014806016,4629771060558954496]
+private theorem c9s : Bank.SubRefute v9 4629771061636907072 5 := rb874sub F937 v9
+private def vA : List Nat := [35321811050528,70643622101056,123145302339584,123626338648064]
+private theorem cuK : Bank.SubRefute vA 123626338676848 5 := rb874sm 123626338676848 5 vA
+private def vB : List Nat := [70643622101056,87960930242560,88304527605760]
+private theorem c4e : Bank.SubRefute vB 88304527626320 4 := rb874sub F948 vB
+private def vC : List Nat := [2314850209007403008,3458764514625847296,3472275312702652416]
+private theorem c8L : Bank.SubRefute vC 3472275313511104512 4 := rb874sm 3472275313511104512 4 vC
 set_option maxHeartbeats 1200000 in
-def q5 : Plan := fact 3472398939849781360 8 [70643622101056,2314885530818453536,3458887659928186880,3472275313511104512,3472398939041300480]
+private theorem cuG : Bank.SubRefute v0 8102099357864587376 10 := rb874typed 8102099357864587376 10 v0 [(8070573679429316608,9),(5787213827046133840,8),(3458817291183992832,6),(4629771061636907072,6),(123626338676848,6),(88304527626320,5),(3472275313511104512,5)] (ball_cons (rb874sub cCA v0) (ball_cons (rb874sub cBB v0) (ball_cons (rb874sub c86 v0) (ball_cons (rb874sub c9s v0) (ball_cons (rb874sub cuK v0) (ball_cons (rb874sub c4e v0) (ball_cons (rb874sub c8L v0) ball_nil)))))))
+def q0 : Plan := .known ⟨8102099357864587376,v0,10⟩ cuG
 set_option maxHeartbeats 1200000 in
-def q6 : Plan := fact 12731817436784918656 8 [9259542123273814144,11574392332281217152,12682277291116494848,12731676149540716544,12731817433820561408]
+def cd874TransferCheck (stock other : List Nat) (m k l : Nat) : Bool :=
+  let avail := other.map (· &&& m)
+  decide (k ≤ l) && stock.all (fun w => let y := w &&& m; y == 0 || y == m || avail.contains y)
+
+theorem cd874Transfer {other stock : List Nat} {m k l : Nat} (src : Bank.SubRefute other m l)
+    (h : cd874TransferCheck stock other m k l = true := by decide +kernel) : Bank.SubRefute stock m k := by
+  have ⟨le,cov⟩ := Bool.and_eq_true_iff.mp h
+  apply fun hb => src (build_mono (build_subset hb ?_) (of_decide_eq_true le))
+  intro x hx
+  obtain ⟨hw,hx0,hxm⟩ := Finset.mem_filter.mp hx
+  obtain ⟨w,hwstock,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hw)
+  have mem := List.all_eq_true.mp cov w hwstock
+  simp only [Bool.or_eq_true,beq_iff_eq,List.contains_iff_mem] at mem
+  exact Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr (mem.resolve_left (not_or.mpr ⟨hx0,hxm⟩)),hx0,hxm⟩
+private theorem cd874Small {m b : Nat} {ws : List Nat} (h : common m b ws = true := by decide +kernel) : Bank.SubRefute ws m b := Bank.prove_node ball_nil h
+private structure CQL (ws : List Nat) where
+  m : Nat
+  b : Nat
+  valid : Bank.SubRefute ws m b
+private def cqPairs {ws : List Nat} (xs : List (CQL ws)) := xs.map (fun x => (x.m,x.b+1))
+private def cl {h b : Nat} {ws other : List Nat} (src : Bank.SubRefute other h b)
+    (chk : cd874TransferCheck ws other h b b = true := by decide +kernel) : CQL ws :=
+  ⟨h,b,cd874Transfer src chk⟩
+private def cs (h b : Nat) {ws : List Nat} (chk : common h b ws = true := by decide +kernel) : CQL ws :=
+  ⟨h,b,Bank.prove_node ball_nil chk⟩
+private theorem cdL {m b : Nat} {ws : List Nat} (xs : List (CQL ws))
+    (hr : Bank.runNode ws m (TARGET_FULL &&& m) (m ^^^ (TARGET_FULL &&& m))
+      (2^(mkPairs m (TARGET_FULL &&& m) (List.range NM)).length-1)
+      (packedGuard xs.length) (packedBInit b (cqPairs xs)) b (cqPairs xs) = true := by decide +kernel) :
+    Bank.SubRefute ws m b := by
+  apply Bank.prove_node (lanes:=cqPairs xs) ?_ hr
+  intro p hp
+  obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hp
+  exact x.valid
+private abbrev CQ := Bank.SubRefute
+private def cqP {m b : Nat} {ws : List Nat} (h : Bank.SubRefute ws m b) : Plan := .known ⟨m,ws,b⟩ h
+private def cqF (m b : Nat) (ws : List Nat) (h : Bank.SubRefute ws m b) : Plan := cqP h
+private abbrev lcWord_0 : Nat := 4026593280
+private abbrev lcWord_1 : Nat := 3458817291183992832
+private abbrev lcWord_2 : Nat := 3233857728
+private abbrev lcWord_3 : Nat := 4629771061636907072
+private abbrev lcWord_4 : Nat := 70643622101056
+private abbrev lcWord_5 : Nat := 13835269164735971328
+private abbrev lcWord_6 : Nat := 11529390970613309440
+private abbrev lcWord_7 : Nat := 13889313181676863488
+private abbrev lcWord_8 : Nat := 211930866303168
+private abbrev lcWord_9 : Nat := 5764695485306654720
+private abbrev lcWord_A : Nat := 13889313184910721216
+private abbrev lcWord_B : Nat := 263882790727680
+private abbrev lcWord_C : Nat := 87960930242560
+private abbrev lcWord_D : Nat := 9259542123273814144
+private abbrev lcWord_E : Nat := 5787213827046133840
+private abbrev lcWord_F : Nat := 13510798885257216
+private abbrev lcWord_G : Nat := 88304527626320
+private abbrev lcWord_H : Nat := 17361376567555522560
+private abbrev lcWord_I : Nat := 11574427654092267680
+private abbrev lcWord_J : Nat := 13889101254044418048
+private abbrev lcWord_K : Nat := 54044020174749888
+private abbrev lcWord_L : Nat := 3472275313511104512
+private abbrev lcWord_M : Nat := 211106232582144
+private abbrev lcWord_N : Nat := 3472328296227680304
+private abbrev lcWord_O : Nat := 3458764514625847296
+private abbrev lcWord_P : Nat := 17294086451893370880
+private abbrev lcWord_Q : Nat := 13835269161514696704
+private abbrev lcWord_R : Nat := 70368744194048
+private abbrev lcWord_S : Nat := 67553994426286080
+private abbrev lcWord_T : Nat := 13835269161514745856
+private abbrev lcWord_U : Nat := 13511005043687472
+private abbrev lcWord_V : Nat := 2305878194122661888
+private abbrev lcWord_W : Nat := 264913582878960
+private abbrev lcWord_X : Nat := 17294086454577766400
+private abbrev lcWord_Y : Nat := 5787213825698693120
+private abbrev lcWord_Z : Nat := 4611756388245323776
+private abbrev lcWord_a : Nat := 17294086455919964160
+private abbrev lcWord_b : Nat := 11574251045037015040
+private abbrev lcWord_c : Nat := 11574427651397386240
+private abbrev lcWord_d : Nat := 4629771060558954496
+private abbrev lcWord_e : Nat := 211930866253824
+private abbrev lcWord_f : Nat := 3458817290378674176
+private abbrev lcWord_g : Nat := 5764695483964456960
+private abbrev lcWord_h : Nat := 54255126407332032
+private abbrev lcWord_i : Nat := 5787125522518507520
+private abbrev lcWord_j : Nat := 17361641477096079360
+private abbrev lcWord_k : Nat := 13510798882111488
+private abbrev lcWord_l : Nat := 13511005040541696
+private abbrev lcWord_m : Nat := 11529390967928913920
+private abbrev lcWord_n : Nat := 11574427654092226560
+private abbrev lcWord_o : Nat := 13889101250810609664
+private abbrev lcWord_p : Nat := 54044020162166784
+private abbrev lcWord_q : Nat := 4611756390392840192
+private abbrev lcWord_r : Nat := 3459028397416574976
+private abbrev lcWord_s : Nat := 2314885530818453536
+private abbrev lcWord_t : Nat := 45035996284190720
+private abbrev lcWord_u : Nat := 54043195541028864
+private abbrev lcWord_v : Nat := 36029346783166592
+private abbrev lcWord_w : Nat := 4665800407333732352
+private abbrev lcWord_x : Nat := 17294086451893432320
+private abbrev lcWord_y : Nat := 45300909867069680
+private abbrev lcWord_z : Nat := 45300909856522240
+private abbrev lcWord_10 : Nat := 9223512776490647552
+private abbrev lcWord_11 : Nat := 17361641481138401520
+private theorem laneBound0 : CQ [4503599628419072,9007199256838144,lcWord_k] lcWord_F 3 := cd874Small
+private theorem laneBound1 : CQ [lcWord_R,87960930222080] lcWord_C 3 := cd874Small
+private theorem laneBound2 : CQ [9007199256838144,lcWord_k] lcWord_F 3 := cd874Small
+private theorem laneBound3 : CQ [4611686018427387904,4611756387171581952,4611756662049472512] 4611756662049488960 5 := cd874Small
+private theorem laneBound4 : CQ [lcWord_R,70643622084608] lcWord_4 3 := cd874Small
+private theorem laneBound5 : CQ [16448,lcWord_R,70643622084608] lcWord_4 3 := cd874Small
+private theorem laneBound6 : CQ [lcWord_I,13889313183832768640,16141147357784875008,16203951461973884928,16204198711956340736] 16204198714651222176 7 := cdL [cs 16141147357784875008 6]
+private theorem laneBound7 : CQ [lcWord_D,11529390970881748992,11574251045306499072,lcWord_c,lcWord_I] 11574427654361755824 8 := cdL [cs 11529390970881748992 6]
+private theorem laneBound8 : CQ [20480,lcWord_R,87960930222080] lcWord_C 3 := cd874Small
+private theorem laneBound9 : CQ [4611756388245307392,4629700418014806016,lcWord_d] 4629771061636890624 4 := cd874Small
+private theorem laneBoundA : CQ [2314850209007403008,lcWord_O,3472275312702652416] lcWord_L 4 := cd874Small
+private theorem laneBoundB : CQ [3145728,9007199256838144,lcWord_k] lcWord_F 3 := cd874Small
+private theorem laneBoundC : CQ [4503599628419072,lcWord_k] lcWord_F 3 := cd874Small
+private theorem laneBoundD : CQ [16448,lcWord_R] lcWord_4 3 := cd874Small
+private theorem laneBoundE : CQ [3145728,9007199256838144] lcWord_F 3 := cd874Small
+private theorem laneBoundF : CQ [lcWord_M,22588641764196416,45177283528392832,lcWord_h,lcWord_S,67765925276811264] 67765925292589248 8 := cdL [cl laneBound4,cl laneBound0,cs lcWord_h 6,cs 45177283528392832 3]
+private theorem laneBoundG : CQ [4611756663123230784,13835058058503389184,lcWord_5,13835269986148417536] 13835269989369692352 8 := cdL [cl laneBound4,cs 4611756663123230784 5]
+private theorem laneBoundH : CQ [3145728,4503599628419072] lcWord_F 3 := cd874Small
+def q1 : Plan := cqF 13511006398468336 8 [1086341312,1342197760,4503669694287952,9007336704180384,13510800240017408,lcWord_l] (cdL [cl laneBound0,cs 1357926640 5,cs 13511005312127024 6])
+private def vD : List Nat := [9007336695791648,1152939097061330944,1166432303760539648,1166450101833433088]
+private theorem cuR : Bank.SubRefute vD 1166450102105018416 6 := rb874sm 1166450102105018416 6 vD
+def q2 : Plan := .known ⟨1166450102105018416,vD,6⟩ cuR
+def q3 : Plan := cqF 17294086451893391360 7 [lcWord_m,13835269161514713088,17293822569102704640,lcWord_P] (cdL [cl laneBound1,cs 5764695483964477440 5])
+private def vE : List Nat := [lcWord_6,lcWord_5,16140901068253954048,16141147355100479488]
+private theorem cvE : Bank.SubRefute vE 16141147358858633216 6 := rb874sm 16141147358858633216 6 vE
+def q4 : Plan := .known ⟨16141147358858633216,vE,6⟩ cvE
+private def vF : List Nat := [269504592,lcWord_4,1153009465805524992,1157425104503701504,1157513408761823232]
+private theorem cwk : Bank.SubRefute vF 1157513409031327824 6 := rb874sm 1157513409031327824 6 vF
+def q5 : Plan := .known ⟨1157513409031327824,vF,6⟩ cwk
+def q6 : Plan := fact 11574427655439646720 7 [9259542124351717376,11529390971955445760,11574251046384435200,lcWord_c,lcWord_n]
+private def vG : List Nat := [1342197760,2684395520,3221274624,4026531840]
+private theorem cy3 : Bank.SubRefute vG lcWord_0 5 := rb874sm lcWord_0 5 vG
+def q7 : Plan := .known ⟨lcWord_0,vG,5⟩ cy3
+private def vH : List Nat := [lcWord_6,13835269163662213120,17293822571787059200,lcWord_P]
+private theorem cy2 : Bank.SubRefute vH lcWord_X 6 := rb874sm lcWord_X 6 vH
+def q8 : Plan := .known ⟨lcWord_X,vH,6⟩ cy2
 set_option maxHeartbeats 1200000 in
-def q7 : Plan := fact 88308569886800 8 [2694840320,4042260480,70646855909440,87964956774400,88304527605760]
-def q8 : Plan := .known ⟨67553994426286080,INP_ALL,4⟩ F949
-def q9 : Plan := fact 17361553176610734080 7 [11574427654092226560,13889242541288587264,17293998494989680640,17361376567555522560,17361553172568473600]
-def qA : Plan := .known ⟨13889313184910721216,INP_ALL,8⟩ F931
-def qB : Plan := fact 8070573679429316608 7 [1879076864,2305878194122661888,4611756388245323776,8070450534126977024,8070573677550239744]
-def qC : Plan := fact 3472275313511104512 4 [2314850209007403008,3458764514625847296,3472275312702652416]
-def qD : Plan := fact 3458887659928186880 7 [70368744194048,123145302339584,2305878194122661888,3458764514625847296,3458887659122851840]
-def qE : Plan := .known ⟨4026593280,INP_ALL,5⟩ F938
-def qF : Plan := fact 16204198714651222176 7 [11574427654092267680,13889313183832768640,16141147357784875008,16203951461973884928,16204198711956340736]
-def qG : Plan := fact 16204198714651222176 6 [11574427654092267680,13889313183832768640,16141147357784875008,16203951461973884928,16204198711956340736]
+def q9 : Plan := cqF 12731817436784918656 8 [lcWord_D,11574392332281217152,12682277291116494848,12731676149540716544,12731817433820561408] (cdL [cl laneBound2])
+def qA : Plan := fact 194272925102256 7 [2964324352,141289400074368,176611750092960,193516999323648,194269960732672]
+def qB : Plan := fact 11596945995831705600 7 [9277556796665364480,11529390970613268480,lcWord_n,11596769043179110400,11596945993131622400]
 set_option maxHeartbeats 1200000 in
-def qH : Plan := fact 17361641477096099920 8 [11574427651397386240,13889313181676879936,17294086451893391360,17361376563513262080,17361641477096079360]
+def qC : Plan := cqF 13835269988295950528 8 [9223513326246461568,13835058057429647360,13835269163662229504,13835269986148417536] (cdL [cl laneBound3,cl laneBound4])
+def qD : Plan := .known ⟨17294086451909099760,INP_ALL,9⟩ F933
+private def vI : List Nat := [9007199256838144,lcWord_k]
+private theorem cuV : Bank.SubRefute vI lcWord_F 3 := rb874sm lcWord_F 3 vI
+def qE : Plan := .known ⟨lcWord_F,vI,3⟩ cuV
+private def vJ : List Nat := [10485920,1086341312,1342197760,1357905920]
+private theorem cuQ : Bank.SubRefute vJ 1357926640 6 := rb874sm 1357926640 6 vJ
+def qF : Plan := .known ⟨1357926640,vJ,6⟩ cuQ
+def qG : Plan := cqF lcWord_A 7 [1077952576,lcWord_D,lcWord_5,lcWord_J,lcWord_7] (cdL [cl laneBound5])
+def qH : Plan := cqF 13889313181676912832 7 [49344,9259542121117941888,lcWord_T,lcWord_o,lcWord_7] (cdL [cl laneBound5])
+private def vK : List Nat := [9259542121117941888,lcWord_T,lcWord_o,lcWord_7]
+private def vL : List Nat := [4611756387171581952,4629700416936869888,lcWord_d]
+private theorem cxw : Bank.SubRefute vL 4629771060558970944 5 := rb874sm 4629771060558970944 5 vL
+private def vM : List Nat := [141287244202112,lcWord_M,lcWord_e]
+private theorem c50 : Bank.SubRefute vM lcWord_8 4 := rb874sm lcWord_8 4 vM
+private def vN : List Nat := [lcWord_R,70643622084608]
+private theorem cuC : Bank.SubRefute vN lcWord_4 3 := rb874sm lcWord_4 3 vN
+private def vO : List Nat := [36029346774777984,54043195528445952,lcWord_p]
+private theorem cxx : Bank.SubRefute vO 54044020162166976 3 := rb874sm 54044020162166976 3 vO
+private def vP : List Nat := [9259542121117908992,lcWord_Q,lcWord_o]
+private theorem cw1 : Bank.SubRefute vP lcWord_7 3 := rb874sm lcWord_7 3 vP
+private def vQ : List Nat := [9223512774343163904,13835058055282163712,lcWord_Q]
+private theorem cxy : Bank.SubRefute vQ lcWord_T 2 := rb874sm lcWord_T 2 vQ
 set_option maxHeartbeats 1200000 in
-def qI : Plan := fact 17348130473401929792 8 [1346392128,11565420314703691776,13889313182754816064,17294086453235568640,17347865765977522176,17348130472055537664]
-def qJ : Plan := fact 5787213827046133840 7 [4629771061636907072,5764695483964456960,5764695485306654720,5787125522518507520,5787213825698693120]
-def qK : Plan := .known ⟨13889313182485327920,INP_ALL,9⟩ F935
-def qL : Plan := fact 5787213827046133840 7 [4629771061636907072,5764695485306654720,5787125522518507520,5787213483448729600,5787213825698693120]
+private theorem cFd : Bank.SubRefute vK 13889313181676912832 8 := rb874typed 13889313181676912832 8 vK [(4629771060558970944,6),(lcWord_8,5),(lcWord_4,4),(54044020162166976,4),(lcWord_7,4),(lcWord_T,3)] (ball_cons (rb874sub cxw vK) (ball_cons (rb874sub c50 vK) (ball_cons (rb874sub cuC vK) (ball_cons (rb874sub cxx vK) (ball_cons (rb874sub cw1 vK) (ball_cons (rb874sub cxy vK) ball_nil))))))
+def qI : Plan := .known ⟨13889313181676912832,vK,8⟩ cFd
+def qJ : Plan := .known ⟨11529303009683066880,INP_ALL,6⟩ F942
+private def vR : List Nat := [2155905152,lcWord_q,4629700420170678272,lcWord_d]
+private def vS : List Nat := [32896,70368744226816,70643622084608]
+private theorem cuB : Bank.SubRefute vS 70643622133952 4 := rb874sm 70643622133952 4 vS
+private def vT : List Nat := [2155905152,3221274624,3233808384]
+private theorem cuD : Bank.SubRefute vT lcWord_2 3 := rb874sm lcWord_2 3 vT
+private def vU : List Nat := [8388736,18014398522064896,18014673387388928]
+private theorem cuE : Bank.SubRefute vU 18014673399972032 3 := rb874sm 18014673399972032 3 vU
+private def vV : List Nat := [2147516416,4611686021648613376,4611756387171565568]
+private theorem cu9 : Bank.SubRefute vV lcWord_q 3 := rb874sm lcWord_q 3 vV
 set_option maxHeartbeats 1200000 in
-def qM : Plan := fact 13889313181676912832 8 [9259542121117941888,13835269161514745856,13889101250810609664,13889313181676863488]
-def qN : Plan := .known ⟨5787213827046133840,INP_ALL,7⟩ F934
-def qO : Plan := .known ⟨3458817291183992832,INP_ALL,5⟩ F943
-def qP : Plan := fact 31525680314347632 7 [1879076864,9007337232670752,18014674465341504,31525199277981696,31525678427930624]
-def qQ : Plan := fact 3472540227093921792 7 [211930866253824,2315026818062614528,3459028397416513536,3472275313511104512,3472540226285469696]
-def qR : Plan := fact 5782710226345021520 7 [4629771060563165248,5764695484232892416,5764695484232912896,5782621921817395200,5782710226071322624]
-def qS : Plan := fact 13889313181676912832 7 [49344,9259542121117941888,13835269161514745856,13889101250810609664,13889313181676863488]
-def qT : Plan := fact 3458817291183992832 5 [805318656,2305878194122661888,3458764514625847296]
-def qU : Plan := fact 13889313184910721216 7 [1077952576,9259542123273814144,13835269164735971328,13889101254044418048,13889313181676863488]
-def qV : Plan := fact 13889313181676912832 6 [49344,9259542121117941888,13835269161514745856,13889101250810609664,13889313181676863488]
-def qW : Plan := fact 17361376567555543120 7 [11574251045037015040,13889101254044434496,17293822573129256960,17361376563513262080,17361376567555522560]
-def qX : Plan := fact 17361641477904531456 7 [538968064,808452096,11574427651936354304,13889313181676863488,17294086452698677248,17361376564321714176]
-def qY : Plan := fact 5787213758326657088 7 [1347440704,88235808149568,4629771061636907072,5764695485306654720,5787213756979216384]
-def qZ : Plan := fact 9259542124621254864 7 [9223512777832845312,9259400837377032192,9259542121117908992,9259542123273814144,9259542124351766720]
-def qa : Plan := fact 17361641477096099920 7 [11574427651397386240,13889313181676879936,17294086451893391360,17361376563513262080,17361641477096079360]
+private theorem c9x : Bank.SubRefute vR 4629771063792812224 8 := rb874typed 4629771063792812224 8 vR [(lcWord_3,6),(70643622133952,5),(lcWord_4,4),(lcWord_2,4),(18014673399972032,4),(lcWord_q,4)] (ball_cons (rb874sub c9s vR) (ball_cons (rb874sub cuB vR) (ball_cons (rb874sub cuC vR) (ball_cons (rb874sub cuD vR) (ball_cons (rb874sub cuE vR) (ball_cons (rb874sub cu9 vR) ball_nil))))))
+def qK : Plan := .known ⟨4629771063792812224,vR,8⟩ c9x
+def qL : Plan := cqF 67642986148679920 7 [45036683478958240,54114388918943936,lcWord_S,67572617404485872,67642986132930560] (cdL [cs lcWord_4 3,cl F951])
+private def vW : List Nat := [lcWord_3,lcWord_9,5787125521171087360,lcWord_i,lcWord_Y]
+private theorem cw3 : Bank.SubRefute vW lcWord_E 7 := rb874sm lcWord_E 7 vW
+def qM : Plan := .known ⟨lcWord_E,vW,7⟩ cw3
+private def vX : List Nat := [808513776,lcWord_8,2315026818062655648,lcWord_r,lcWord_L,3472540226285469696]
+private def vY : List Nat := [805367808,lcWord_M,2306018931611049984,lcWord_O,3459028396611207168]
+private theorem cwj : Bank.SubRefute vY lcWord_r 7 := rb874sm lcWord_r 7 vY
+private def vZ : List Nat := [808464432,lcWord_s,lcWord_1,lcWord_L,3472328295419215872]
+private theorem cwl : Bank.SubRefute vZ lcWord_N 6 := rb874sm lcWord_N 6 vZ
+private def va : List Nat := [3145776,9007336695791648,lcWord_F,lcWord_l]
+private theorem cwm : Bank.SubRefute va lcWord_U 4 := rb874sm lcWord_U 4 va
+private def vb : List Nat := [808452096,2314850209007403008,lcWord_O,3472275312702652416]
+private theorem cwV : Bank.SubRefute vb lcWord_L 4 := rb874sm lcWord_L 4 vb
+private def vc : List Nat := [49344,141287244202112,lcWord_M,lcWord_e]
+private theorem cwn : Bank.SubRefute vc lcWord_8 4 := rb874sm lcWord_8 4 vc
+private def vd : List Nat := [61440,175921860485120,lcWord_M,263882790666240]
+private theorem cwL : Bank.SubRefute vd lcWord_B 4 := rb874sm lcWord_B 4 vd
 set_option maxHeartbeats 1200000 in
-def qb : Plan := fact 12731852758595969184 8 [2964365472,9259542123273814144,11574427654092267680,12682312475488591872,12731676149540716544,12731852755631603712]
-def qc : Plan := fact 5787213827046133840 7 [4629771060558954496,4629771061636907072,5764695485306654720,5787125522518507520,5787213825698693120]
-def qd : Plan := .known ⟨4629771061636907072,INP_ALL,5⟩ F937
-def qe : Plan := .known ⟨13511005043687472,INP_ALL,4⟩ F951
-def qf : Plan := .known ⟨88304527626320,INP_ALL,4⟩ F948
-def qg : Plan := fact 5787213827046133840 6 [1347440720,22518341739479120,4629771061636907072,5787125522518507520,5787213825698693120]
-def qh : Plan := fact 5787213827046133840 6 [1347440720,88304527626320,4629771061636907072,5764695485306654720,5787213825698693120]
+private theorem cwi : Bank.SubRefute vX 3472540227093983472 9 := rb874typed 3472540227093983472 9 vX [(lcWord_r,8),(1157513409031327824,7),(lcWord_N,7),(lcWord_U,5),(lcWord_L,5),(lcWord_8,5),(lcWord_B,5)] (ball_cons (rb874sub cwj vX) (ball_cons (rb874sub cwk vX) (ball_cons (rb874sub cwl vX) (ball_cons (rb874sub cwm vX) (ball_cons (rb874sub cwV vX) (ball_cons (rb874sub cwn vX) (ball_cons (rb874sub cwL vX) ball_nil)))))))
+def qN : Plan := .known ⟨3472540227093983472,vX,9⟩ cwi
+def qO : Plan := fact 16204198715729117184 7 [lcWord_n,13889313184910671872,16141147358858575872,16203951463051821056,16204198711956340736]
+def qP : Plan := fact 1157513409031327808 7 [lcWord_4,88304527626304,1153009465805524992,1157513408761823232]
 set_option maxHeartbeats 1200000 in
-def qi : Plan := fact 13835269988295950528 8 [9223513326246461568,13835058057429647360,13835269163662229504,13835269986148417536]
-def qj : Plan := fact 3472487244377358336 7 [2314991496251572224,3458975620858380288,3472275313511104512,3472487243568906240]
-def qk : Plan := fact 13889313182754816064 7 [9259542121117908992,13835269162588454912,13889101251888545792,13889313181676863488]
-def ql : Plan := fact 45124988006584560 7 [10506480,87960930242560,36099990405267648,45035996284190720,45036683478958240,45124987996078080]
-def qm : Plan := fact 5787213827046133840 7 [20560,4629771061636907072,5764695485306654720,5787125522518507520,5787213825698693120]
-def qn : Plan := fact 12682330067674640384 7 [9223512776490647552,11529390970613309440,12682136553628106752,12682330064721805312]
-def qo : Plan := fact 3459028397416574976 7 [211106232582144,2306018931611049984,3458764514625847296,3459028396611207168]
-def qp : Plan := fact 4665800408420073664 7 [1086341312,36029346783166592,4611756388245323776,4665729215042158592,4665800407333732352]
-def qq : Plan := .known ⟨17294086455919964160,INP_ALL,9⟩ F930
-def qr : Plan := fact 13835269989369692352 7 [9223513326246461568,13835058058503389184,13835269164735971328,13835269986148417536]
-def qs : Plan := fact 16186184042337591456 7 [11574427654092267680,13871298511519137920,16141147358858633216,16185937064538144768,16186184038568951808]
-def qt : Plan := fact 16186184042337591456 6 [11574427654092267680,13871298511519137920,16141147358858633216,16185937064538144768,16186184038568951808]
+def qQ : Plan := fact 45124988006584560 8 [10506480,lcWord_C,36099990405267648,lcWord_t,45036683478958240,45124987996078080]
+private def ve : List Nat := [20480,lcWord_R,87960930222080]
+private theorem cwB : Bank.SubRefute ve lcWord_C 3 := rb874sm lcWord_C 3 ve
+def qR : Plan := .known ⟨lcWord_C,ve,3⟩ cwB
+def qS : Plan := .known ⟨4629771060558970944,vL,5⟩ cxw
+def qT : Plan := cqF 13889313181676912832 7 [lcWord_8,9259542121117941888,lcWord_T,lcWord_7] (cdL [cl laneBound4,cs 54044020162166976 4])
+private def vf : List Nat := [805318656,lcWord_V,lcWord_O,lcWord_f]
+private theorem cw8 : Bank.SubRefute vf lcWord_1 5 := rb874sm lcWord_1 5 vf
+def qU : Plan := .known ⟨lcWord_1,vf,5⟩ cw8
+private def vg : List Nat := [2694881440,4629771063792812224,5764695487991050240,5787125525213347840,lcWord_Y]
+private def vh : List Nat := [2684395520,lcWord_q,5764607527060766720,lcWord_g]
+private def vi : List Nat := [2684395520,3221274624,4026531840]
+private theorem c4Q : Bank.SubRefute vi lcWord_0 5 := rb874sub F938 vi
+private def vj : List Nat := [40960,70368744226816,87960930222080]
+private theorem cu7 : Bank.SubRefute vj 87960930283520 4 := rb874sm 87960930283520 4 vj
+private def vk : List Nat := [536879104,1152921505412153344,1152939096792891392]
+private theorem cuA : Bank.SubRefute vk 1152939097598210048 2 := rb874sm 1152939097598210048 2 vk
 set_option maxHeartbeats 1200000 in
-def qu : Plan := fact 11574427654361755824 8 [9259542123273814144,11529390970881748992,11574251045306499072,11574427651397386240,11574427654092267680]
-def qv : Plan := fact 194272925102256 7 [2964324352,141289400074368,176611750092960,193516999323648,194269960732672]
-def qw : Plan := fact 12731870419501449216 7 [9259542123273781248,11574427654092226560,12682330067674595328,12731676149540716544,12731870416537124864]
-def qx : Plan := fact 17361587673788104704 7 [11574391782525403136,13889312360277000192,16186148170770726912,17294033679361818624,17361376567555522560,17361587669745795072]
-def qy : Plan := fact 67730603481538720 7 [175921860485120,45212605339443360,54184482785230976,67553994426286080,67730603465768960]
+private theorem cAV : Bank.SubRefute vh 5764695487991050240 8 := rb874typed 5764695487991050240 8 vh [(lcWord_0,6),(lcWord_9,6),(87960930283520,5),(lcWord_C,4),(lcWord_q,4),(1152939097598210048,3)] (ball_cons (rb874sub c4Q vh) (ball_cons (rb874sub cAN vh) (ball_cons (rb874sub cu7 vh) (ball_cons (rb874sub cu8 vh) (ball_cons (rb874sub cu9 vh) (ball_cons (rb874sub cuA vh) ball_nil))))))
+private def vl : List Nat := [2694881440,lcWord_2,lcWord_0,4042260480]
+private theorem c4S : Bank.SubRefute vl 4042322160 6 := rb874sub F939 vl
+private def vm : List Nat := [41120,70643622133952,87960930283520,88304527605760]
+private theorem cuF : Bank.SubRefute vm 88304527667440 5 := rb874sm 88304527667440 5 vm
 set_option maxHeartbeats 1200000 in
-def qz : Plan := fact 45300909867069680 8 [263882790727680,36240727893655744,45035996284190720,45212605339443360,45300909856522240]
+private theorem cu6 : Bank.SubRefute vg 5787213829741015280 10 := rb874typed 5787213829741015280 10 vg [(5764695487991050240,9),(4629771063792812224,9),(lcWord_E,8),(4042322160,7),(lcWord_3,6),(lcWord_9,6),(88304527667440,6),(lcWord_G,5)] (ball_cons (rb874sub cAV vg) (ball_cons (rb874sub c9x vg) (ball_cons (rb874sub cBB vg) (ball_cons (rb874sub c4S vg) (ball_cons (rb874sub c9s vg) (ball_cons (rb874sub cAN vg) (ball_cons (rb874sub cuF vg) (ball_cons (rb874sub c4e vg) ball_nil))))))))
+def qV : Plan := .known ⟨5787213829741015280,vg,10⟩ cu6
+private def vn : List Nat := [9259542124351766720,11529390971955507200,11574251046384435200,lcWord_c,lcWord_I]
+private def vo : List Nat := [9223512777564405760,11529215050095001600,lcWord_m,lcWord_6]
+private theorem cD6 : Bank.SubRefute vo 11529390971955507200 7 := rb874sm 11529390971955507200 7 vo
+private def vp : List Nat := [9223512777564405760,9259400837107548160,9259542121117908992,lcWord_D]
+private theorem cwq : Bank.SubRefute vp 9259542124351766720 5 := rb874sm 9259542124351766720 5 vp
+private def vq : List Nat := [141287244218560,175921860505600,176609055211520,176609055252640]
+private theorem cwr : Bank.SubRefute vq 176609055273200 4 := rb874sm 176609055273200 4 vq
+private def vr : List Nat := [2305878194391101440,2314850209276887040,2314885530279477248,lcWord_s]
+private theorem cws : Bank.SubRefute vr 2314885531087941680 4 := rb874sm 2314885531087941680 4 vr
+private def vs : List Nat := [9259400837107548160,11529215050095001600,11574251042342174720,lcWord_b]
+private theorem cwt : Bank.SubRefute vs 11574251046384435200 4 := rb874sm 11574251046384435200 4 vs
+private def vt : List Nat := [lcWord_D,lcWord_6,lcWord_b,lcWord_c]
+private theorem cvk : Bank.SubRefute vt lcWord_I 4 := rb874sm lcWord_I 4 vt
+private def vu : List Nat := [2305843010019000320,2305878193585782784,lcWord_V]
+private theorem cwu : Bank.SubRefute vu 2305878194391101440 3 := rb874sm 2305878194391101440 3 vu
+private def vv : List Nat := [140737488404480,175921860444160,175921860485120]
+private theorem cwv : Bank.SubRefute vv 175921860505600 3 := rb874sm 175921860505600 3 vv
 set_option maxHeartbeats 1200000 in
-def q10 : Plan := fact 13511006398468336 8 [1086341312,1342197760,4503669694287952,9007336704180384,13510800240017408,13511005040541696]
-def q11 : Plan := fact 1220494122279768304 7 [45036683478958240,54044020174749888,1152939097061330944,1220475499301568512,1220494121995599872]
+private theorem cDs : Bank.SubRefute vn 11574427655439708400 9 := rb874typed 11574427655439708400 9 vn [(11529390971955507200,8),(4042322160,7),(lcWord_0,6),(9259542124351766720,6),(176609055273200,5),(2314885531087941680,5),(11574251046384435200,5),(lcWord_I,5),(2305878194391101440,4),(175921860505600,4)] (ball_cons (rb874sub cD6 vn) (ball_cons (rb874sub c4S vn) (ball_cons (rb874sub c4Q vn) (ball_cons (rb874sub cwq vn) (ball_cons (rb874sub cwr vn) (ball_cons (rb874sub cws vn) (ball_cons (rb874sub cwt vn) (ball_cons (rb874sub cvk vn) (ball_cons (rb874sub cwu vn) (ball_cons (rb874sub cwv vn) ball_nil))))))))))
+def qW : Plan := .known ⟨11574427655439708400,vn,9⟩ cDs
+def qX : Plan := cqF lcWord_A 7 [lcWord_2,lcWord_D,lcWord_5,lcWord_J,13889313183832768640] (cdL [cl laneBound5])
+def qY : Plan := .known ⟨lcWord_4,vN,3⟩ cuC
+def qZ : Plan := cqF lcWord_E 7 [lcWord_d,lcWord_3,lcWord_9,lcWord_i,lcWord_Y] (cdL [cl F937,cs lcWord_9 4,cl laneBound4])
+def qa : Plan := cqF lcWord_E 7 [lcWord_3,lcWord_g,lcWord_9,lcWord_i,lcWord_Y] (cdL [cl F941,cs lcWord_3 4,cl laneBound1])
+def qb : Plan := cqF 16204198714651222176 6 [lcWord_I,13889313183832768640,16141147357784875008,16203951461973884928,16204198711956340736] (cd874Transfer laneBound6)
+private def vw : List Nat := [lcWord_M,36170084271554688,lcWord_u,54255126394699776]
+private theorem cwp : Bank.SubRefute vw lcWord_h 6 := rb874sm lcWord_h 6 vw
+def qc : Plan := .known ⟨lcWord_h,vw,6⟩ cwp
+def qd : Plan := fact 13511007996489776 7 [2147483648,2952802304,9007339380154400,13510801838047232,lcWord_l]
+def qe : Plan := .known ⟨lcWord_r,vY,7⟩ cwj
+def qf : Plan := cqF 11574427654361755824 7 [lcWord_D,11529390970881748992,11574251045306499072,lcWord_c,lcWord_I] (cd874Transfer laneBound7)
+private def vx : List Nat := [lcWord_v,lcWord_Z,4665729215042158592,lcWord_w]
+private def vy : List Nat := [549755814016,lcWord_R,71193377898496]
+private theorem cuM : Bank.SubRefute vy 71193377915072 4 := rb874sm 71193377915072 4 vy
+private def vz : List Nat := [8388736,1073758208,1086324736]
+private theorem cuP : Bank.SubRefute vz 1086341312 3 := rb874sm 1086341312 3 vz
+private def v10 : List Nat := [36029346774777856,4611756387171565568,4665729213955833856]
+private theorem cuN : Bank.SubRefute v10 lcWord_w 3 := rb874sm lcWord_w 3 v10
+private def v11 : List Nat := [lcWord_v,lcWord_u,lcWord_p]
+private theorem cuO : Bank.SubRefute v11 lcWord_K 3 := rb874sm lcWord_K 3 v11
 set_option maxHeartbeats 1200000 in
-def q12 : Plan := fact 13902753477612830880 8 [9268549459969605792,13835198795991777280,13889242541288620160,13902612052929675264,13902753474375843840]
-def q13 : Plan := .known ⟨11529303009683066880,INP_ALL,6⟩ F942
-def q14 : Plan := fact 1157690018086580464 7 [176609055252640,211930866303168,1153185387666010112,1157425104503701504,1157690017817034752]
-def q15 : Plan := fact 263886817259520 7 [4026531840,175924544839680,211109453807616,263882790666240]
+private theorem cAH : Bank.SubRefute vx 4665800408420073664 8 := rb874typed 4665800408420073664 8 vx [(lcWord_3,6),(71193377915072,5),(lcWord_4,4),(1086341312,4),(lcWord_w,4),(lcWord_K,4)] (ball_cons (rb874sub c9s vx) (ball_cons (rb874sub cuM vx) (ball_cons (rb874sub cuC vx) (ball_cons (rb874sub cuP vx) (ball_cons (rb874sub cuN vx) (ball_cons (rb874sub cuO vx) ball_nil))))))
+def qg : Plan := .known ⟨4665800408420073664,vx,8⟩ cAH
 set_option maxHeartbeats 1200000 in
-def q16 : Plan := fact 3472540226554974288 8 [211930866270272,2315026817523646464,3459028396879663104,3472275312972136448,3472540226285469696]
-def q17 : Plan := fact 13889313181676912832 7 [211930866303168,9259542121117941888,13835269161514745856,13889313181676863488]
-def q18 : Plan := fact 11529390971955507200 7 [9223512777564405760,11529215050095001600,11529390967928913920,11529390970613309440]
-def q19 : Plan := fact 11574427655439646720 7 [9259542124351717376,11529390971955445760,11574251046384435200,11574427651397386240,11574427654092226560]
-def q1A : Plan := fact 5787213827046133840 6 [1157442766487179344,4629771061636907072,5764695485306654720,5787125522518507520,5787213825698693120]
-def q1B : Plan := fact 16204128072107073696 7 [11574427654092267680,13889242541288620160,16141076990114439168,16203951463051821056,16204128068334256128]
-def q1C : Plan := fact 5787213827046133840 7 [4629771061636890624,4629771061636907072,5764695485306654720,5787125522518507520,5787213825698693120]
-def q1D : Plan := fact 247256450130144 7 [3772776448,176611750092960,211934100111552,246294362775552,247252677296128]
-def q1E : Plan := fact 88235808149568 5 [17592186048512,87960930242560,88235808129024]
+def qh : Plan := cqF 8138181139755958272 8 [176609055211520,2351055617237450752,4665870504433811456,8070626458134904832,8138004530700746752,8138181135713697792] (cdL [cl laneBound2])
+def qi : Plan := cqF 3458887659928186880 7 [lcWord_R,123145302339584,lcWord_V,lcWord_O,3458887659122851840] (cdL [cl laneBound1,cs lcWord_1 5])
+private def v12 : List Nat := [4026531840,175924544839680,211109453807616,263882790666240]
+private theorem c5G : Bank.SubRefute v12 263886817259520 7 := rb874sm 263886817259520 7 v12
+def qj : Plan := .known ⟨263886817259520,v12,7⟩ c5G
+private def v13 : List Nat := [17660905525264,lcWord_C,88304527605760]
+private theorem cul : Bank.SubRefute v13 lcWord_G 5 := rb874sm lcWord_G 5 v13
+def qk : Plan := .known ⟨lcWord_G,v13,5⟩ cul
+def ql : Plan := .known ⟨13889313182485327920,INP_ALL,9⟩ F935
+def qm : Plan := cqF lcWord_E 7 [20560,lcWord_3,lcWord_9,lcWord_i,lcWord_Y] (cdL [cl laneBound8,cs lcWord_3 5,cl laneBound9])
 set_option maxHeartbeats 1200000 in
-def q1F : Plan := fact 1166450103191359728 8 [1086341312,9007336704180384,1152939098135089152,1166432304846864384,1166450101833433088]
-def q1G : Plan := fact 67818908009103360 7 [263882790666240,45212605339402240,54255126407282688,67553994426286080,67818907993374720]
+def qn : Plan := fact lcWord_a 8 [1342197760,lcWord_6,lcWord_5,17293822573129236480,lcWord_P]
+def qo : Plan := cqF lcWord_E 7 [lcWord_3,lcWord_9,lcWord_i,lcWord_Y,5787213827046113280] (cdL [cs 4611773979357630464 5,cl laneBound3,cl F948])
+private def v14 : List Nat := [11529390967928954880,lcWord_T,17293822569102704640,lcWord_P]
+private def v15 : List Nat := [4611756387171581952,5764607523034234880,lcWord_g]
+private theorem cxf : Bank.SubRefute v15 5764695483964477440 5 := rb874sm 5764695483964477440 5 v15
+private def v16 : List Nat := [175921860485120,lcWord_M,263882790666240]
+private theorem c5F : Bank.SubRefute v16 lcWord_B 4 := rb874sub F950 v16
+private def v17 : List Nat := [2305878193585790976,3458764513820540928,lcWord_f]
+private theorem czU : Bank.SubRefute v17 3458817290378686464 3 := rb874sm 3458817290378686464 3 v17
+private def v18 : List Nat := [lcWord_m,lcWord_Q,17293822569102704640]
+private theorem cvu : Bank.SubRefute v18 lcWord_P 3 := rb874sm lcWord_P 3 v18
 set_option maxHeartbeats 1200000 in
-def q1H : Plan := fact 17294086451893432320 8 [11529390967928954880,13835269161514745856,17293822569102704640,17294086451893370880]
-def q1I : Plan := fact 211930866303168 4 [141287244202112,211106232582144,211930866253824]
-def q1J : Plan := fact 17294086451893432320 7 [11529390967928954880,13835269161514745856,17293822569102704640,17294086451893370880]
-def q1K : Plan := fact 4629771063792812224 7 [4611756390392840192,4629700420170678272,4629771060558954496,4629771062714859648]
-def q1L : Plan := fact 4629788654091391040 7 [1346392128,18014673391583296,4629700418283241472,4629771061636907072,4629788652744998912]
-def q1M : Plan := fact 17361641477096079600 7 [11574427651397386400,13889313181676863680,17294086451893370880,17361376563513262080,17361641477096079360]
+private theorem cH7 : Bank.SubRefute v14 lcWord_x 8 := rb874typed lcWord_x 8 v14 [(5764695483964477440,6),(lcWord_B,5),(lcWord_C,4),(3458817290378686464,4),(lcWord_P,4),(lcWord_T,3)] (ball_cons (rb874sub cxf v14) (ball_cons (rb874sub c5F v14) (ball_cons (rb874sub cu8 v14) (ball_cons (rb874sub czU v14) (ball_cons (rb874sub cvu v14) (ball_cons (rb874sub cxy v14) ball_nil))))))
+def qp : Plan := .known ⟨lcWord_x,v14,8⟩ cH7
+def qq : Plan := cqF 4629788722811916368 7 [4611773980699807744,4629700418014806016,4629700418284290048,lcWord_3,4629788721464475648] (cdL [cs 4611773980699807744 5,cl F937,cl F948])
+private def v19 : List Nat := [lcWord_Z,5764607524376412160,5764677893120606208,lcWord_g]
+private theorem czO : Bank.SubRefute v19 lcWord_9 5 := rb874sm lcWord_9 5 v19
+def qr : Plan := .known ⟨lcWord_9,v19,5⟩ czO
+def qs : Plan := cqF 67554342050222160 7 [4026552320,45035998968545280,54043473640177728,67553998452817920,67554338007941120] (cdL [cl F949])
 set_option maxHeartbeats 1200000 in
-def q1N : Plan := fact 17361641481138401520 8 [1347440720,11574251045037015040,13889313184910721216,17294086455919964160,17361376567555522560,17361641477096079360]
-def q1O : Plan := fact 1157654696275529936 7 [269537488,141287244202112,211930866303168,1153150203293913088,1157425104503701504]
-def q1P : Plan := fact 17361464868849324048 7 [11574251042881142784,13889171894432694272,17293910530838237184,17361376564321714176,17361464868040867840]
-def q1Q : Plan := fact 5787213827046133840 7 [88304527626320,4629771061636907072,5764695485306654720,5787213825698693120]
-def q1R : Plan := fact 5787213829740953600 7 [2694840320,4629771063792762880,5764695487990988800,5787125525213347840,5787213825698693120]
-def q1S : Plan := fact 88235808149568 5 [274877907008,70643622101056,88235808129024]
-def q1T : Plan := fact 4629788722811916368 7 [4611773980699807744,4629700418014806016,4629700418284290048,4629771061636907072,4629788721464475648]
-def q1U : Plan := fact 11574427654092288240 7 [20560,9259542123273830592,11529390970613329920,11574251045037015040,11574427651397386240]
-def q1V : Plan := fact 4026593280 5 [1342197760,3221274624,4026531840]
-def q1W : Plan := fact 11574427654092288240 7 [9259542123273830592,11529390970613329920,11574251045037015040,11574427651397386240,11574427654092267680]
-def q1X : Plan := fact 5787213825968197696 7 [4629771060558970944,5764695484232912896,5787125521440571392,5787213825698693120]
-def q1Y : Plan := .known ⟨4616260056593219600,INP_ALL,5⟩ F944
-def q1Z : Plan := .known ⟨5764695485306654720,INP_ALL,5⟩ F941
-def q1a : Plan := fact 67554342050222160 7 [4026552320,45035998968545280,54043473640177728,67553998452817920,67554338007941120]
-def q1b : Plan := .known ⟨263882790727680,INP_ALL,4⟩ F950
-def q1c : Plan := fact 5787213827046133840 7 [4629771061636907072,5764695485306654720,5787125522518507520,5787196166140592128,5787213825698693120]
-def q1d : Plan := fact 5787213827046133840 6 [22518343081676880,4629771061636907072,5764695485306654720,5787125522518507520,5787213825698693120]
-def q1e : Plan := fact 67555026560635120 7 [1342197760,22518343081676880,45036683478958240,54044021248508096,67553995768463360,67555025202708480]
-def q1f : Plan := fact 17361464872083128320 7 [5787213827046113280,13889171897666502656,17293910534059458560,17361376567555522560,17361464868040867840]
+def qt : Plan := fact 17294086454577786880 8 [lcWord_6,13835269163662229504,17293822571787059200,lcWord_P,lcWord_X]
+private def v1A : List Nat := [1347440720,lcWord_G,lcWord_3,lcWord_9,lcWord_Y]
+private theorem cwP : Bank.SubRefute v1A lcWord_E 7 := rb874sm lcWord_E 7 v1A
+def qu : Plan := .known ⟨lcWord_E,v1A,7⟩ cwP
+def qv : Plan := cqF 4629788654091391040 7 [1346392128,18014673391583296,4629700418283241472,lcWord_3,4629788652744998912] (cdL [cl laneBound8,cs lcWord_4 3,cs 88235808149568 5])
+def qw : Plan := cqF 17361376567555543120 7 [lcWord_b,13889101254044434496,17293822573129256960,17361376563513262080,lcWord_H] (cdL [cl F949])
+def qx : Plan := cqF 17361464868849324048 7 [11574251042881142784,13889171894432694272,17293910530838237184,17361376564321714176,17361464868040867840] (cdL [cl laneBoundA])
+private def v1B : List Nat := [343597383760,lcWord_4,88304527605760]
+private theorem cut : Bank.SubRefute v1B lcWord_G 5 := rb874sm lcWord_G 5 v1B
+def qy : Plan := .known ⟨lcWord_G,v1B,5⟩ cut
+def qz : Plan := fact 9183808320499952 7 [141287252607168,175921860505600,9007199265226752,9183808309952512,9183808320479392]
+def q10 : Plan := fact 11574427654092288240 7 [20560,9259542123273830592,11529390970613329920,lcWord_b,lcWord_c]
+private def v1C : List Nat := [4629771060558970944,5764695484232912896,5787125521440571392,lcWord_Y]
+private theorem cxz : Bank.SubRefute v1C 5787213825968197712 7 := rb874sm 5787213825968197712 7 v1C
+def q11 : Plan := .known ⟨5787213825968197712,v1C,7⟩ cxz
+private def v1D : List Nat := [4611756388245307392,4629700418014806016,lcWord_d]
+private theorem cwH : Bank.SubRefute v1D 4629771061636890624 4 := rb874sm 4629771061636890624 4 v1D
+def q12 : Plan := .known ⟨4629771061636890624,v1D,4⟩ cwH
+def q13 : Plan := .known ⟨5764695483964477440,v15,5⟩ cxf
+def q14 : Plan := cqF 17293910534059479040 7 [11529215048752824320,13835128427247583232,17293822573129236480,17293910530032926720] (cdL [cl F941,cl laneBound1])
 set_option maxHeartbeats 1200000 in
-def q1g : Plan := fact 45300909867069680 8 [263882790727680,264913582878960,36240727893655744,45212605339443360,45300909856522240]
-def q1h : Plan := fact 3472451922566357152 7 [141287244202112,2315026818062655648,3458940436486332416,3472275313511104512,3472451921757863936]
-def q1i : Plan := fact 17361376567555522560 6 [3472275313511104512,11574251045037015040,17293822573129236480,17361376563513262080]
-def q1j : Plan := fact 13889313184910721216 7 [9259542123273814144,13835269164735971328,13871228142774943872,13889101254044418048,13889313181676863488]
-def q1k : Plan := fact 67642986148679920 7 [70368744194048,45036683478958240,54114388918943936,67553994426286080,67642986132930560]
+def q15 : Plan := cqF lcWord_y 8 [lcWord_G,lcWord_B,36240727893655744,lcWord_t,lcWord_z] (cdL [cl laneBound4,cl laneBound1])
+private def v1E : List Nat := [20480,17592186048512,87960930222080]
+private theorem cyL : Bank.SubRefute v1E lcWord_C 3 := rb874sm lcWord_C 3 v1E
+def q16 : Plan := .known ⟨lcWord_C,v1E,3⟩ cyL
+private def v1F : List Nat := [274877907008,70643622084608]
+private theorem cuz : Bank.SubRefute v1F lcWord_4 3 := rb874sm lcWord_4 3 v1F
+def q17 : Plan := .known ⟨lcWord_4,v1F,3⟩ cuz
+private def v1G : List Nat := [4503599628419072,lcWord_k]
+private theorem cvi : Bank.SubRefute v1G lcWord_F 3 := rb874sm lcWord_F 3 v1G
+def q18 : Plan := .known ⟨lcWord_F,v1G,3⟩ cvi
 set_option maxHeartbeats 1200000 in
-def q1l : Plan := fact 11529390971971236080 8 [1347440720,9223512777576988864,11529215050110730240,11529390967928913920,11529390970623795360,11529390971955507200]
-def q1m : Plan := fact 11529390971971236080 7 [1347440720,9223512777576988864,11529215050110730240,11529390967928913920,11529390970623795360,11529390971955507200]
-def q1n : Plan := fact 17361553176610775200 7 [1347420160,11574427654092267680,13889242541288620160,17293998494989721600,17361376567555522560,17361553172568473600]
-def q1o : Plan := fact 17361553173376933920 7 [11574427651936362528,13889242538054778880,17293998491768463360,17361376564321714176,17361553172568473600]
+def q19 : Plan := cqF lcWord_y 8 [lcWord_B,lcWord_W,36240727893655744,45212605339443360,lcWord_z] (cdL [cl laneBound4,cs 9007405415268400 4,cl F950,cs 10547440 5])
+def q1A : Plan := cqF 17361517854799724672 7 [4042293376,11574392332281217152,13889242541288620160,17293963310617624576,lcWord_H,17361517850757431296] (cdL [cl laneBoundB])
+private def v1H : List Nat := [lcWord_L,lcWord_b,17293822573129236480,17361376563513262080]
+private theorem cIn : Bank.SubRefute v1H lcWord_H 6 := rb874sm lcWord_H 6 v1H
+def q1B : Plan := .known ⟨lcWord_H,v1H,6⟩ cIn
+private def v1I : List Nat := [4042260480,176611750092960,211934100111552,263886817259520,264913582817280]
+private def v1J : List Nat := [3233808384,141289400074368,211109453807616,lcWord_e]
+private theorem cvo : Bank.SubRefute v1J 211934100111552 6 := rb874sm 211934100111552 6 v1J
+private def v1K : List Nat := [176609055252640,lcWord_8,lcWord_B,264913582817280]
+private theorem c5P : Bank.SubRefute v1K lcWord_W 5 := rb874sub F947 v1K
+private def v1L : List Nat := [1347420160,70644700037184,87962272419840,88304527605760]
+private theorem cvp : Bank.SubRefute v1L 88305875046480 5 := rb874sm 88305875046480 5 v1L
+private def v1M : List Nat := [1342177280,70369817935872,87960930222080]
+private theorem cvq : Bank.SubRefute v1M 87962272419840 4 := rb874sm 87962272419840 4 v1M
 set_option maxHeartbeats 1200000 in
-def q1p : Plan := fact 12731852758595969184 8 [1157425104503701504,9259542123273814144,12682312475488591872,12731676149540716544,12731852755631603712]
-def q1q : Plan := fact 4629771063792812224 7 [2155905152,4611756390392840192,4629700420170678272,4629771060558954496]
-def q1r : Plan := fact 17361641477096099920 7 [20560,11574427651397386240,13889313181676879936,17294086451893391360,17361376563513262080]
-def q1s : Plan := fact 17361641477365567504 7 [11574427651397386240,13889313181676863488,17294086452161810432,17361376563782746112,17361641477096079360]
+private theorem cvn : Bank.SubRefute v1I 264917625139440 9 := rb874typed 264917625139440 9 v1I [(263886817259520,8),(4042322160,7),(211934100111552,7),(lcWord_0,6),(lcWord_W,6),(88305875046480,6),(lcWord_G,5),(lcWord_B,5),(87962272419840,5),(lcWord_8,5)] (ball_cons (rb874sub c5G v1I) (ball_cons (rb874sub c4S v1I) (ball_cons (rb874sub cvo v1I) (ball_cons (rb874sub c4Q v1I) (ball_cons (rb874sub c5P v1I) (ball_cons (rb874sub cvp v1I) (ball_cons (rb874sub c4e v1I) (ball_cons (rb874sub c5F v1I) (ball_cons (rb874sub cvq v1I) (ball_cons (rb874sub c50 v1I) ball_nil))))))))))
+def q1C : Plan := .known ⟨264917625139440,v1I,9⟩ cvn
 set_option maxHeartbeats 1200000 in
-def q1t : Plan := fact 3472275316744974576 8 [61680,3233857728,2314850211163316384,3458764517847134208,3472275312702652416,3472275316744912896]
-def q1u : Plan := fact 22606302680248560 7 [10526880,87960930283520,18085042144198848,22517998152581120,22606302664458240]
-def q1v : Plan := fact 3458817291183992832 5 [1152939097061330944,3458764514625847296,3458817290378674176]
-def q1w : Plan := fact 17361588498421809280 7 [11574392332281217152,13889313184910704768,17294033679361802240,17361376567555522560,17361588494379515904,17361588497074389120]
-def q1x : Plan := fact 16204198714651222176 6 [2314885530818453536,11574427654092267680,16141147357784875008,16203951461973884928,16204198711956340736]
-def q1y : Plan := fact 17339123138056724640 6 [11574427654092267680,13871298510445379712,17294086454577766400,17338858568071249920,17339123135361843200]
-def q1z : Plan := fact 9183808320499952 7 [141287252607168,175921860505600,9007199265226752,9183808309952512,9183808320479392]
-def q20 : Plan := fact 11574392333628653760 7 [9259542124351766720,11529355787583406080,11574251046384435200,11574392329586343936,11574392332281217152]
-def q21 : Plan := fact 17361640450346188800 7 [11574426966897459200,13889312360276951040,17294086455919902720,17361376567555522560,17361640446303928320]
-def q22 : Plan := fact 67555026560635120 7 [1342197760,45036683478958240,54044021248508096,67553994421043200,67553995768463360,67555025202708480]
-def q23 : Plan := fact 45036684826398960 7 [1342197760,36029347861119168,45035997631610880,45036683468472320,45036683478958240]
-def q24 : Plan := fact 67555026560635120 7 [1342197760,13511005312127024,45036683478958240,67553995768463360,67555025202708480]
-def q25 : Plan := fact 17361641479790960800 6 [67555025213194400,11574427654092267680,13889313183832768640,17361376566208102400,17361641477096079360]
-def q26 : Plan := fact 13889313181676912832 6 [211930866303168,9259542121117941888,13835269161514745856,13889313181676863488]
-def q27 : Plan := fact 45300909867069680 7 [10547440,263882790727680,264913582878960,36240727893655744,45212605339443360,45300909856522240]
-def q28 : Plan := fact 17339123138056724640 6 [264569985474720,11574427654092267680,13871298510445379712,17294086454577766400,17339123135361843200]
-def q29 : Plan := fact 17339123138056724640 7 [264569985474720,11574427654092267680,13871298510445379712,17294086454577766400,17339123135361843200]
-def q2A : Plan := fact 17294086451893391360 7 [11529390967928913920,13835269161514713088,17293822569102704640,17294086451893370880]
-def q2B : Plan := fact 16204198715729117184 7 [11574427654092226560,13889313184910671872,16141147358858575872,16203951463051821056,16204198711956340736]
-def q2C : Plan := fact 4026593280 5 [61440,2684395520,3221274624]
-def q2D : Plan := fact 8133765841161289728 7 [547356672,2351055615089967104,4665941144830476288,8070714415575465984,8133500927578472448]
-def q2E : Plan := fact 4042322112 7 [61632,2694881408,3233857728,4026593280]
-def q2F : Plan := fact 17361641481138339840 7 [1347420160,11574427654092226560,13889313184910671872,17294086455919902720,17361376567555522560,17361641477096079360]
-def q2G : Plan := fact 211934908575984 7 [1347440720,4042260480,141289939050656,211110259126272,211930866253824,211934100111552]
-def q2H : Plan := fact 17348130473401929792 7 [1346392128,11565420314703691776,13889313182754816064,17294086453235568640,17347865765977522176,17348130472055537664]
-def q2I : Plan := fact 17361641479790960800 7 [11574427651397386240,13889313183832768640,17294086454577766400,17361376566208102400,17361641477096079360]
-def q2J : Plan := fact 3472540227093983472 7 [269504592,211930866303168,2315026818062655648,3459028397416574976,3472275313511104512,3472540226285469696]
-def q2K : Plan := fact 67818908009165040 7 [5263440,263882790727680,45212605339443360,54255126407332032,67553994426286080,67818907993374720]
-def q2L : Plan := fact 3472540226554974288 6 [269504592,211930866270272,2315026817523646464,3459028396879663104,3472275312972136448]
-def q2M : Plan := fact 16204198714651222176 7 [4629771060558954496,13889313183832768640,16141147357784875008,16203951461973884928,16204198711956340736]
-def q2N : Plan := fact 17361376567555522560 6 [4042260480,11574251045037015040,13889101254044418048,17293822573129236480]
-def q2O : Plan := fact 3472540226554974288 7 [269504592,211930866270272,2315026817523646464,3459028396879663104,3472275312972136448]
+def q1D : Plan := fact 2306018935100731392 8 [lcWord_0,140740709629952,2305843013240225792,2306018933758533632]
+def q1E : Plan := fact lcWord_H 6 [4042260480,lcWord_b,lcWord_J,17293822573129236480]
+private def v1N : List Nat := [61680,2694881440,lcWord_2,lcWord_0]
+private theorem cvB : Bank.SubRefute v1N 4042322160 7 := rb874sm 4042322160 7 v1N
+def q1F : Plan := .known ⟨4042322160,v1N,7⟩ cvB
+private def v1O : List Nat := [175921860485120,lcWord_10,lcWord_m]
+private theorem cv6 : Bank.SubRefute v1O lcWord_6 4 := rb874sm lcWord_6 4 v1O
+def q1G : Plan := .known ⟨lcWord_6,v1O,4⟩ cv6
+private def v1P : List Nat := [2684395520,175921860485120,lcWord_10,11529215048752824320]
+private theorem cxU : Bank.SubRefute v1P lcWord_6 4 := rb874sm lcWord_6 4 v1P
+def q1H : Plan := .known ⟨lcWord_6,v1P,4⟩ cxU
+private def v1Q : List Nat := [2684395520,lcWord_V,11529215048752824320,lcWord_m]
+private theorem cyK : Bank.SubRefute v1Q lcWord_6 4 := rb874sm lcWord_6 4 v1Q
+def q1I : Plan := .known ⟨lcWord_6,v1Q,4⟩ cyK
 set_option maxHeartbeats 1200000 in
-def q2P : Plan := fact 2315026821565968496 8 [1347440720,4042322032,141290478026816,2306018935100731392,2314850212510695424]
-def q2Q : Plan := fact 4629788654091391040 7 [1346392128,17592454483968,4611773980699807744,4629700418283241472]
-def q2R : Plan := fact 4042322160 6 [808464432,1347440720,4026593280,4042260480]
-def q2S : Plan := fact 4026593280 5 [805318656,2684395520,4026531840]
-def q2T : Plan := fact 16204198714651222176 7 [2314885530818453536,11574427654092267680,16141147357784875008,16203951461973884928,16204198711956340736]
-def q2U : Plan := fact 5787213827046133840 6 [1347440720,1157442765409226768,5764695485306654720,5787125522518507520]
-def q2V : Plan := fact 4042322112 7 [808464384,2694881408,4026593280,4042260480]
-def q2W : Plan := fact 4042281152 7 [808456192,1347440704,4026552320,4042260480]
-def q2X : Plan := fact 13889313184910721216 7 [211930866303168,54044020174749888,9259542123273814144,13889101254044418048,13889313181676863488]
+def q1J : Plan := cqF 12731852758595969184 8 [1157425104503701504,lcWord_D,12682312475488591872,12731676149540716544,12731852755631603712] (cdL [cl laneBoundC,cs lcWord_6 3])
+def q1K : Plan := cqF lcWord_y 7 [10547440,lcWord_G,lcWord_B,36240727893655744,lcWord_t,lcWord_z] (cdL [cl laneBound5,cl laneBound8])
+private def v1R : List Nat := [1152939097061330944,lcWord_V,lcWord_O,lcWord_f]
+private theorem cyt : Bank.SubRefute v1R lcWord_1 5 := rb874sm lcWord_1 5 v1R
+def q1L : Plan := .known ⟨lcWord_1,v1R,5⟩ cyt
+def q1M : Plan := cqF 3472540227093921792 7 [lcWord_e,2315026818062614528,3459028397416513536,lcWord_L,3472540226285469696] (cdL [cl laneBoundA])
+def q1N : Plan := fact 13889313181689495744 7 [9259542121126330496,13835058055282163712,lcWord_T,13889101250823192576,lcWord_7,13889313181685284992]
+private def v1S : List Nat := [805318656,1152939097061330944,lcWord_O,lcWord_f]
+private theorem cyA : Bank.SubRefute v1S lcWord_1 5 := rb874sm lcWord_1 5 v1S
+def q1O : Plan := .known ⟨lcWord_1,v1S,5⟩ cyA
+def q1P : Plan := cqF 17361588498421809280 7 [11574392332281217152,13889313184910704768,17294033679361802240,lcWord_H,17361588494379515904,17361588497074389120] (cdL [cs 13889313184910704768 6])
+private def v1T : List Nat := [1152939097061330944,lcWord_O,lcWord_f,3458817290915553280]
+private theorem czq : Bank.SubRefute v1T lcWord_1 5 := rb874sm lcWord_1 5 v1T
+def q1Q : Plan := .known ⟨lcWord_1,v1T,5⟩ czq
+def q1R : Plan := cqF lcWord_y 7 [10547440,lcWord_B,lcWord_W,36240727893655744,45212605339443360,lcWord_z] (cdL [cl laneBound5])
+private def v1U : List Nat := [61440,2684395520,3221274624,4026531840]
+private theorem cx1 : Bank.SubRefute v1U lcWord_0 5 := rb874sm lcWord_0 5 v1U
+def q1S : Plan := .known ⟨lcWord_0,v1U,5⟩ cx1
+def q1T : Plan := cqF 8133765841161289728 7 [547356672,2351055615089967104,4665941144830476288,8070714415575465984,8133500927578472448] (cdL [cs 8070573678087110656 5])
+private def v1V : List Nat := [61680,15728880,2694881440,lcWord_2,4042260480]
+private theorem cx4 : Bank.SubRefute v1V 4042322160 7 := rb874sm 4042322160 7 v1V
+def q1U : Plan := .known ⟨4042322160,v1V,7⟩ cx4
+private def v1W : List Nat := [lcWord_g,13835269163662213120,17293822571787059200,lcWord_P]
+private theorem czp : Bank.SubRefute v1W lcWord_X 6 := rb874sm lcWord_X 6 v1W
+def q1V : Plan := .known ⟨lcWord_X,v1W,6⟩ czp
 set_option maxHeartbeats 1200000 in
-def q2Y : Plan := fact 17361641481138339840 8 [67555025218437120,11574427654092226560,13889313184910671872,17361376567555522560,17361641477096079360]
-def q2Z : Plan := fact 17361553176610734080 7 [176609055211520,11574427654092226560,13889242541288587264,17293998494989680640,17361553172568473600]
-def q2a : Plan := fact 4042322160 6 [61680,1347440720,3233857728,4026593280]
-def q2b : Plan := fact 17361376567555543120 7 [20560,11574251045037015040,13889101254044434496,17293822573129256960,17361376563513262080]
-def q2c : Plan := fact 11574427655439708400 7 [176609055273200,9259542124351766720,11529390971955507200,11574251046384435200,11574427651397386240,11574427654092267680]
+def q1W : Plan := fact 17361641203039207424 8 [5787213551094464512,11574427651944742912,lcWord_Q,13889312906811539456,17294086452698677248,17361376564334297088,17361641202218172416]
+private def v1X : List Nat := [2684395520,lcWord_6,13835269163662213120,17293822571787059200]
+private theorem cxX : Bank.SubRefute v1X lcWord_X 7 := rb874sm lcWord_X 7 v1X
+def q1X : Plan := .known ⟨lcWord_X,v1X,7⟩ cxX
 set_option maxHeartbeats 1200000 in
-def q2d : Plan := fact 11574427655439708400 8 [176609055273200,9259542124351766720,11529390971955507200,11574251046384435200,11574427651397386240,11574427654092267680]
-def q2e : Plan := fact 3526318509052145904 7 [54043195541029056,2350879006034763936,3458764514625859584,3526318508231098368,3526318509052133376]
-def q2f : Plan := fact 12682330067674640384 7 [3458817291183992832,11529390970613309440,12682136553628106752,12682330064721805312]
-def q2g : Plan := fact 13853283838127554624 7 [9223512776490647552,13835269164735971328,13853072457017065472,13853283834902085632]
-def q2h : Plan := fact 13835269165541289984 7 [9223512777027526656,13835058059308695552,13835269161514696704,13835269164735971328]
+def q1Y : Plan := fact 17361641481138339840 8 [4042260480,lcWord_n,13889313184910671872,17294086455919902720,lcWord_H,lcWord_j]
+def q1Z : Plan := fact 4042281152 7 [808456192,1347440704,4026552320,4042260480]
+private def v1Y : List Nat := [808464432,2694881440,lcWord_0,4042260480]
+private theorem cui : Bank.SubRefute v1Y 4042322160 7 := rb874sm 4042322160 7 v1Y
+def q1a : Plan := .known ⟨4042322160,v1Y,7⟩ cui
+def q1b : Plan := cqF 4629788654091391040 7 [1346392128,17592454483968,4611773980699807744,4629700418283241472] (cdL [cl laneBoundD,cs 4611773980699807744 5])
+def q1c : Plan := cqF 16204198714651222176 7 [lcWord_s,lcWord_I,16141147357784875008,16203951461973884928,16204198711956340736] (cdL [cs 16141147357784875008 6])
+private def v1Z : List Nat := [206158430208,9007336695791616,lcWord_l]
+private theorem cxN : Bank.SubRefute v1Z 13511005043687424 5 := rb874sm 13511005043687424 5 v1Z
+def q1d : Plan := .known ⟨13511005043687424,v1Z,5⟩ cxN
+private def v1a : List Nat := [61440,1342197760,3221274624,4026531840]
+private theorem czd : Bank.SubRefute v1a lcWord_0 5 := rb874sm lcWord_0 5 v1a
+def q1e : Plan := .known ⟨lcWord_0,v1a,5⟩ czd
+private def v1b : List Nat := [lcWord_8,lcWord_D,lcWord_5,lcWord_7]
+private def v1c : List Nat := [49344,2155905152,3221274624]
+private theorem cv8 : Bank.SubRefute v1c lcWord_2 4 := rb874sm lcWord_2 4 v1c
+private def v1d : List Nat := [824633721024,lcWord_v,lcWord_p]
+private theorem cv9 : Bank.SubRefute v1d lcWord_K 4 := rb874sm lcWord_K 4 v1d
+private def v1e : List Nat := [lcWord_M,lcWord_10,lcWord_Q]
+private theorem cvA : Bank.SubRefute v1e lcWord_5 3 := rb874sm lcWord_5 3 v1e
 set_option maxHeartbeats 1200000 in
-def q2i : Plan := fact 67765925292589248 8 [211106232582144,22588641764196416,45177283528392832,54255126407332032,67553994426286080,67765925276811264]
-def q2j : Plan := .known ⟨13848780169779658800,INP_ALL,9⟩ F932
-def q2k : Plan := fact 17361587673788104704 7 [11574391782525403136,13889312360277000192,17294033679361818624,17361376567555522560,17361587669745795072]
-def q2l : Plan := fact 13511005043687472 5 [206158430256,9007336695791648,13511005040541696]
-def q2m : Plan := fact 3472328090069250048 7 [52776558145536,2314885393379500032,3458817291183992832,3472328089260785664]
-def q2n : Plan := fact 3472540227093934128 7 [808464432,211930866253824,2315026818062622752,3459028397416525824,3472275313511104512,3472540226285469696]
-def q2o : Plan := fact 11574427654361755824 7 [9259542123273814144,11529390970881748992,11574251045306499072,11574427651397386240,11574427654092267680]
+private theorem cv7 : Bank.SubRefute v1b lcWord_A 8 := rb874typed lcWord_A 8 v1b [(lcWord_2,5),(lcWord_K,5),(lcWord_4,4),(lcWord_5,4)] (ball_cons (rb874sub cv8 v1b) (ball_cons (rb874sub cv9 v1b) (ball_cons (rb874sub cuC v1b) (ball_cons (rb874sub cvA v1b) ball_nil))))
+def q1f : Plan := .known ⟨lcWord_A,v1b,8⟩ cv7
+def q1g : Plan := cqF 17361376567555543120 7 [20560,lcWord_b,13889101254044434496,17293822573129256960,17361376563513262080] (cdL [cl laneBoundA])
+private def v1f : List Nat := [1879076864,lcWord_V,lcWord_Z,8070450534126977024,8070573677550239744]
+private def v1g : List Nat := [28672,35184372097024,lcWord_R,123145302310912]
+private theorem cw9 : Bank.SubRefute v1g 123145302339584 4 := rb874sm 123145302339584 4 v1g
+private def v1h : List Nat := [1342197760,lcWord_Z,5764607524376412160,lcWord_g]
+private theorem cwA : Bank.SubRefute v1h lcWord_9 4 := rb874sm lcWord_9 4 v1h
 set_option maxHeartbeats 1200000 in
-def q2p : Plan := fact 17361641477904531456 8 [808452096,11574427651936354304,13889313181676863488,17294086452698677248,17361376564321714176]
-def q2q : Plan := fact 13902824186733134064 7 [9268549457822089376,13835269161514696704,13889313181689446592,13902612049708449792,13902824186717405184]
-def q2r : Plan := fact 17294086452698689536 7 [11529390968465793024,13835269161514696704,17293822569908011008,17294086451893370880]
-def q2s : Plan := fact 17293910534059479040 7 [11529215048752824320,13835128427247583232,17293822573129236480,17293910530032926720]
-def q2t : Plan := fact 3459028397416574976 7 [2306018931611049984,3458764514625847296,3458817291183992832,3459028396611207168]
-def q2u : Plan := fact 67642986148679920 7 [45036683478958240,54114388918943936,67553994426286080,67572617404485872,67642986132930560]
-def q2v : Plan := .known ⟨11551909312352788560,INP_ALL,7⟩ F945
+private theorem cw7 : Bank.SubRefute v1f 8070573679429316608 8 := rb874typed 8070573679429316608 8 v1f [(lcWord_1,6),(123145302339584,5),(lcWord_9,5),(8070573677550239744,4),(lcWord_C,4),(1879076864,3)] (ball_cons (rb874sub cw8 v1f) (ball_cons (rb874sub cw9 v1f) (ball_cons (rb874sub cwA v1f) (ball_cons (rb874sub cuI v1f) (ball_cons (rb874sub cwB v1f) (ball_cons (rb874sub cuJ v1f) ball_nil))))))
+def q1h : Plan := .known ⟨8070573679429316608,v1f,8⟩ cw7
+def q1i : Plan := cqF 17361587673788104704 7 [11574391782525403136,13889312360277000192,16186148170770726912,17294033679361818624,lcWord_H,17361587669745795072] (cdL [cl laneBoundA,cl F949])
+def q1j : Plan := cqF 13853283838127554624 7 [lcWord_10,lcWord_5,13853072457017065472,13853283834902085632] (cdL [cl F937,cl laneBound4])
+def q1k : Plan := fact 17361641477365567504 7 [lcWord_c,lcWord_7,17294086452161810432,17361376563782746112,lcWord_j]
+def q1l : Plan := cqF 13835269165541289984 7 [9223512777027526656,13835058059308695552,lcWord_Q,lcWord_5] (cdL [cl F938])
+def q1m : Plan := cqF lcWord_A 7 [lcWord_D,lcWord_5,13871228142774943872,lcWord_J,lcWord_7] (cdL [cl laneBound4])
+def q1n : Plan := cqF 3526318509052145904 7 [54043195541029056,2350879006034763936,3458764514625859584,3526318508231098368,3526318509052133376] (cdL [cl laneBoundA,cl F949])
+private def v1i : List Nat := [808464432,52982716575792,lcWord_s,lcWord_1,3472328295419215872]
+private theorem cwO : Bank.SubRefute v1i lcWord_N 7 := rb874sm lcWord_N 7 v1i
+def q1o : Plan := .known ⟨lcWord_N,v1i,7⟩ cwO
 set_option maxHeartbeats 1200000 in
-def q2w : Plan := fact 45300909867069680 8 [88304527626320,263882790727680,36240727893655744,45035996284190720,45300909856522240]
+def q1p : Plan := fact 67553998452879600 8 [61680,lcWord_0,45035998968586400,54043198762303680,67553994410557440,67553998452817920]
+def q1q : Plan := fact 13889313181689495744 7 [9259542121126330496,lcWord_Q,lcWord_T,13889101250823192576,lcWord_7]
 set_option maxHeartbeats 1200000 in
-def q2x : Plan := fact 3472540227093983472 8 [808513776,211930866303168,264913582878960,2315026818062655648,3459028397416574976,3472275313511104512,3472540226285469696]
-def q2y : Plan := fact 1157654696275529936 7 [269537488,141287244202112,211930866303168,1153150203293913088,1157425104503701504,1157654696005992448]
-def q2z : Plan := fact 13511830482776304 7 [805367808,824633770176,9007886988517536,13510799690563584,13511829674262528]
-def q30 : Plan := fact 229595005616320 7 [3233808384,141289400074368,211934100095168,228701639835648,229591771774976]
-def q31 : Plan := fact 5787213827046133840 6 [4629771061636907072,5764695485306654720,5787125522518507520,5787213825698693120,5787213826776629248]
-def q32 : Plan := fact 3459028397416574976 7 [211106232582144,1153009465805524992,3458764514625847296,3459028396611207168]
-def q33 : Plan := fact 17294033679377547456 7 [11529355786251698304,13835269164748554432,17293822573144965120,17294033675335237632,17294033679361818624]
-def q34 : Plan := fact 13889313184910721216 7 [3233857728,9259542123273814144,13835269164735971328,13889101254044418048,13889313183832768640]
-def q35 : Plan := fact 17361517854799724672 7 [4042293376,11574392332281217152,13889242541288620160,17293963310617624576,17361376567555522560,17361517850757431296]
-def q36 : Plan := fact 13889313184910721216 7 [3233857728,211930866303168,9259542123273814144,13835269164735971328,13889101254044418048,13889313181676863488]
-def q37 : Plan := fact 13563781614465264 7 [12632256,52776558194688,9042521076310176,13510798897840128,13563781598674944]
-def q38 : Plan := fact 17361588498421776384 7 [5787196166140592128,13889313184910671872,17294033679361769472,17361376567555522560,17361588494379515904]
-def q39 : Plan := fact 3472275316744974576 7 [3233857728,2314850211163316384,2314850211163336944,3458764517847134208,3472275312702652416,3472275316744912896]
-def q3A : Plan := fact 13889313184910721216 7 [211930866303168,4629771061636907072,13835269164735971328,13889101254044418048,13889313181676863488]
-def q3B : Plan := fact 11574462975903318208 7 [9259612766895915200,11529426154985406464,11574251045037015040,11574392332281217152,11574462973208428544]
-def q3C : Plan := fact 45300909867069680 7 [10547440,88304527626320,263882790727680,36240727893655744,45035996284190720,45300909856522240]
-def q3D : Plan := fact 67765925292589248 7 [211106232582144,22588641764196416,45177283528392832,54255126407332032,67553994426286080,67765925276811264]
-def q3E : Plan := fact 67818908006006976 7 [263882790715392,45212605337337984,54255126407332032,67553994423140352,67818907993374720]
-def q3F : Plan := fact 45300909867069680 7 [10547440,263882790727680,9060181973413936,45035996284190720,45212605339443360,45300909856522240]
-def q3G : Plan := fact 211934908563648 7 [4042260480,141289939042432,211110259113984,211930866253824,211934100111552]
-def q3H : Plan := fact 5787213827046133840 6 [4629771061636907072,5764695485306654720,5787125522518507520,5787213483448729600,5787213825698693120]
-def q3I : Plan := fact 263886817259520 7 [4026531840,4026593280,175924544839680,211109453807616]
-def q3J : Plan := fact 263886817259520 7 [4026531840,87962272419840,211109453807616,263882790666240]
-def q3K : Plan := fact 229595814035456 7 [4042260480,141289939009536,211934100062208,228702445109248]
-def q3L : Plan := fact 264917625077760 7 [176611750051840,211934100062208,263886817198080,264913582817280]
-def q3M : Plan := fact 5787213827046133840 6 [20560,4629771061636907072,5764695485306654720,5787125522518507520,5787213825698693120]
-def q3N : Plan := fact 67553994426347760 7 [61440,45035996284231840,54043195541078208,67553994410557440,67553994426286080]
-def q3O : Plan := fact 5787213827046133840 6 [4629771061636907072,5764695485306634240,5764695485306654720,5787125522518507520,5787213825698693120]
-def q3P : Plan := fact 17361641481138339840 7 [67555025218437120,5787213827046113280,11574427654092226560,13889313184910671872,17361376567555522560,17361641477096079360]
+def q1r : Plan := cqF 17361641477904531456 8 [808452096,11574427651936354304,lcWord_7,17294086452698677248,17361376564321714176] (cdL [cl laneBoundE])
+private def v1j : List Nat := [3145728,9007199256838144]
+private theorem cxG : Bank.SubRefute v1j lcWord_F 3 := rb874sm lcWord_F 3 v1j
+def q1s : Plan := .known ⟨lcWord_F,v1j,3⟩ cxG
+def q1t : Plan := fact 13848780166558384176 7 [9232520111038922784,lcWord_Q,13848568854167420928,13848780166555238400]
+def q1u : Plan := cqF 17294086452698689536 7 [11529390968465793024,lcWord_Q,17293822569908011008,lcWord_P] (cdL [cl F943])
+def q1v : Plan := cqF 67765925292589248 7 [lcWord_M,22588641764196416,lcWord_h,lcWord_S,67765925276811264] (cd874Transfer laneBoundF)
 set_option maxHeartbeats 1200000 in
-def q3Q : Plan := fact 17361641481138339840 8 [5787213827046113280,13889313184910671872,17294086455919902720,17361376567555522560,17361641477096079360]
+def q1w : Plan := fact 3458887659928186880 8 [lcWord_V,lcWord_O,lcWord_1,3458887659122851840]
+private def v1k : List Nat := [lcWord_8,lcWord_K,lcWord_D,lcWord_J,lcWord_7]
+private def v1l : List Nat := [824633721024,141287244202112,lcWord_e]
+private theorem cuy : Bank.SubRefute v1l lcWord_8 4 := rb874sm lcWord_8 4 v1l
+private def v1m : List Nat := [lcWord_4,18014673391583296,4629700418014806016,lcWord_d]
+private theorem cx6 : Bank.SubRefute v1m lcWord_3 4 := rb874sm lcWord_3 4 v1m
+private def v1n : List Nat := [824633721024,lcWord_v,lcWord_u,lcWord_p]
+private theorem cx7 : Bank.SubRefute v1n lcWord_K 3 := rb874sm lcWord_K 3 v1n
+private def v1o : List Nat := [49344,12583104,2155905152,3233808384]
+private theorem cx8 : Bank.SubRefute v1o lcWord_2 3 := rb874sm lcWord_2 3 v1o
+private def v1p : List Nat := [lcWord_e,lcWord_p,9259542121117908992,lcWord_o]
+private theorem cx9 : Bank.SubRefute v1p lcWord_7 3 := rb874sm lcWord_7 3 v1p
+private theorem cG0 : Bank.SubRefute v1k lcWord_A 7 := rb874typed lcWord_A 7 v1k [(lcWord_8,5),(lcWord_4,4),(lcWord_3,5),(lcWord_K,4),(lcWord_2,4),(lcWord_7,4)] (ball_cons (rb874sub cuy v1k) (ball_cons (rb874sub cuz v1k) (ball_cons (rb874sub cx6 v1k) (ball_cons (rb874sub cx7 v1k) (ball_cons (rb874sub cx8 v1k) (ball_cons (rb874sub cx9 v1k) ball_nil))))))
+def q1x : Plan := .known ⟨lcWord_A,v1k,7⟩ cG0
+private def v1q : List Nat := [61440,805318656,2684395520,4026531840]
+private theorem cxl : Bank.SubRefute v1q lcWord_0 5 := rb874sm lcWord_0 5 v1q
+def q1y : Plan := .known ⟨lcWord_0,v1q,5⟩ cxl
+private def v1r : List Nat := [1152921504875282432,lcWord_V,lcWord_O,lcWord_f]
+private theorem cz4 : Bank.SubRefute v1r lcWord_1 5 := rb874sm lcWord_1 5 v1r
+def q1z : Plan := .known ⟨lcWord_1,v1r,5⟩ cz4
 set_option maxHeartbeats 1200000 in
-def q3R : Plan := fact 17361641481138339840 8 [3472328296227667968,11574427654092226560,17294086455919902720,17361376567555522560,17361641477096079360]
-def q3S : Plan := fact 4665800408420073664 7 [4611756388245323776,4629771061636907072,4665729215042158592,4665800407333732352]
+def q20 : Plan := fact 3472487244377407680 8 [2314991496251605120,3458975620858429440,lcWord_L,3472487243568906240]
+def q21 : Plan := cqF 13563781614465264 7 [12632256,52776558194688,9042521076310176,13510798897840128,13563781598674944] (cdL [cl F951])
+def q22 : Plan := cqF 17361588498421776384 7 [5787196166140592128,13889313184910671872,17294033679361769472,lcWord_H,17361588494379515904] (cdL [cl laneBoundC])
+def q23 : Plan := cqF 3472275316744974576 7 [lcWord_2,2314850211163316384,2314850211163336944,3458764517847134208,3472275312702652416,3472275316744912896] (cdL [cl laneBoundA,cs lcWord_0 4])
+def q24 : Plan := cqF lcWord_A 7 [lcWord_8,lcWord_3,lcWord_5,lcWord_J,lcWord_7] (cdL [cl laneBound4])
 set_option maxHeartbeats 1200000 in
-def q3T : Plan := fact 13835269989369692352 8 [4611756663123230784,13835058058503389184,13835269164735971328,13835269986148417536]
-def q3U : Plan := fact 11596945512647884800 7 [22517998142095360,9277556519639973888,11529390968465784832,11596769041031626752,11596945512095285248]
-def q3V : Plan := fact 13835269989369692352 7 [4611756663123230784,13835058058503389184,13835269164735971328,13835269986148417536]
-def q3W : Plan := fact 12731852758595969184 7 [1157425104503701504,9259542123273814144,12682312475488591872,12731676149540716544,12731852755631603712]
-def q3X : Plan := fact 13511009082863856 7 [3233857728,4026593280,4503600974790656,4503669694287952,13510802924371968,13511005040541696]
-def q3Y : Plan := fact 4629771063792812224 7 [4611756390392840192,4629700420170678272,4629771060558954496,4629771061636907072]
-def q3Z : Plan := fact 17361641481138339840 7 [5787213827046113280,13835269164735922176,13889313184910671872,17294086455919902720,17361376567555522560,17361641477096079360]
-def q3a : Plan := fact 5787213827046133840 6 [4629771061636890624,4629771061636907072,5764695485306654720,5787125522518507520,5787213825698693120]
-def q3b : Plan := fact 17361553176610775200 7 [5787125522518507520,13835198795991777280,13889242541288620160,17293998494989721600,17361376567555522560,17361553172568473600]
-def q3c : Plan := fact 264916277719280 7 [2694840320,176611750092960,211933022175424,263885475082240,264913582817280]
-def q3d : Plan := fact 3472275316744974576 7 [3233857728,1157425105581637632,2314850211163316384,3458764517847134208,3472275312702652416,3472275316744912896]
-def q3e : Plan := fact 11574445314997792944 6 [9259542123273814144,11529408562799357952,11574251045037015040,11574427654092267680,11574445312302907392]
-def q3f : Plan := fact 17361641481138339840 7 [5787213827046113280,11574427654092226560,13889313184910671872,17294086455919902720,17361376567555522560,17361641477096079360]
-def q3g : Plan := fact 5787213827046133840 7 [1157442765409226768,5764695485306654720,5787125522518507520,5787213825698693120]
-def q3h : Plan := fact 4616277922851868752 7 [4521260802379792,4611773979357609984,4611773979626065920,4616189618324242432,4616277922582364160]
-def q3i : Plan := fact 17361641481138339840 7 [3472328296227667968,5787213827046113280,17294086455919902720,17361376567555522560,17361641477096079360]
-def q3j : Plan := fact 3505451200 7 [15728832,2158010496,3233857728,3505389568]
-def q3k : Plan := fact 13511005849006128 7 [9007337232670752,13510799690563584,13511005040541696,13511005043687472]
-def q3l : Plan := fact 12731852758595969184 7 [2964365472,49540283107377312,9259542123273814144,11574427654092267680,12731676149540716544,12731852755631603712]
-def q3m : Plan := fact 4042322160 7 [15728880,808464432,2694881440,4042260480]
-def q3n : Plan := fact 5787213758326657088 7 [88235808149568,22518273020002368,4629771061636907072,5787213756979216384]
-def q3o : Plan := fact 5787213827046133840 6 [70643622101056,88304527626320,4629771061636907072,5764695485306654720,5787213825698693120]
-def q3p : Plan := fact 9268619966152753344 7 [211930866303168,9223583145234841600,9259612766895915200,9268549322530652288,9268619963994734592]
-def q3q : Plan := fact 45300909867069680 7 [263882790727680,264913582878960,36240727893655744,45300909856522240,45300909867049120]
+def q25 : Plan := fact 87964956815360 8 [4026531840,70371965452288,87960930222080,87962272419840]
+def q26 : Plan := cqF 229595814035456 7 [4042260480,141289939009536,211934100062208,228702445109248] (cdL [cs 70644700020736 3])
+def q27 : Plan := cqF 264917625077760 7 [176611750051840,211934100062208,263886817198080,264913582817280] (cdL [cs 70644700020736 3])
+def q28 : Plan := cqF 67553994426347760 7 [61440,45035996284231840,54043195541078208,67553994410557440,lcWord_S] (cdL [cl laneBound2])
 set_option maxHeartbeats 1200000 in
-def q3r : Plan := fact 12731852758595969184 8 [176609055252640,9259542123273814144,11574427654092267680,12682312475488591872,12731852755631603712]
-def q3s : Plan := fact 45037029760758000 6 [2684416000,1030792212720,36029623808606400,45036686163353760,45037027065856000]
-def q3t : Plan := fact 3472328227508203520 7 [52913997099008,1157442696689750016,3458817291183992832,3472328226699739136]
-def q3u : Plan := fact 3472328296227680304 6 [52982716575792,1157442765409226768,3458817291183992832,3472328295419215872]
-def q3v : Plan := fact 17361553176610734080 7 [176609055211520,5787125522518507520,13889242541288587264,17293998494989680640,17361553172568473600]
-def q3w : Plan := fact 45300909867069680 7 [88304527626320,263882790727680,264913582878960,36240727893655744,45300909856522240]
-def q3x : Plan := fact 3505443008 7 [53440,1347440704,3233857728,3489714176]
-def q3y : Plan := fact 3472275316744974576 7 [61680,3233857728,1157425105581658192,2314850211163316384,3458764517847134208,3472275312702652416]
-def q3z : Plan := fact 4042322112 7 [61632,808464384,2694881408,4026593280]
-def q40 : Plan := fact 17361587673788104704 7 [211106232582144,11574391782525403136,13889312360277000192,17294033679361818624,17361587669745795072]
-def q41 : Plan := fact 17361553176610734080 7 [176609055211520,11574427654092226560,13889242541288587264,17293998494989680640,17361553172568473600,17361553175263313920]
-def q42 : Plan := fact 5787213827046133840 6 [88304527626320,4629771061636907072,5764695483964456960,5764695485306654720,5787213825698693120]
-def q43 : Plan := fact 4042322160 6 [61680,808464432,2694881440,4026593280]
-def q44 : Plan := fact 3472487244377358336 7 [211930866253824,2314991496251572224,3458975620858380288,3472487243568906240]
-def q45 : Plan := fact 13889313184910721216 7 [211930866303168,9259542123273814144,13835269164735971328,13889101250810609664,13889313181676863488]
-def q46 : Plan := fact 17294086455919964160 6 [263882790727680,5764695485306654720,13835269164735971328,17293822573129236480,17294086451893370880]
-def q47 : Plan := fact 67765925292589248 7 [211106232582144,22588641764196416,54255126407332032,67553994426286080,67765925276811264]
-def q48 : Plan := fact 263886817259520 7 [175924544839680,211109453807616,263882790666240,263882790727680]
-def q49 : Plan := fact 17361517854799724672 7 [4042293376,141287244202112,11574392332281217152,13889242541288620160,17293963310617624576,17361517850757431296]
-def q4A : Plan := fact 4629771063792812224 6 [2155905152,70643622133952,4611756390392840192,4629771060558954496]
-def q4B : Plan := fact 11596945995831705600 6 [22518341739479040,9277556796665364480,11529390970613268480,11596769043179110400,11596945993131622400]
-def q4C : Plan := fact 13511009082863856 7 [3233857728,4026593280,206158491888,4503669694287952,13510802924371968,13511005040541696]
-def q4D : Plan := fact 5764695487991050240 7 [2684395520,4026593280,4611756390392840192,5764607527060766720]
-def q4E : Plan := fact 11574427655170220256 7 [3772834016,9259542124351766720,11529390971687067648,11574251046114951168,11574427654092267680]
-def q4F : Plan := fact 1220494122279768304 7 [284168432,45036683478958240,54044020174749888,1152939097061330944,1220475499301568512]
-def q4G : Plan := fact 12731852758595969184 7 [2964365472,9259542123273814144,11574427654092267680,12682312475488591872,12731676149540716544,12731852755631603712]
+def q29 : Plan := cqF 17361641481138339840 8 [67555025218437120,lcWord_n,13889313184910671872,lcWord_H,lcWord_j] (cdL [cl laneBound2,cs 4629771061636890624 4])
+private def v1s : List Nat := [lcWord_U,45036683478958240,lcWord_S,67555025202708480]
+private theorem cuk : Bank.SubRefute v1s 67555025218437360 6 := rb874sm 67555025218437360 6 v1s
+def q2A : Plan := .known ⟨67555025218437360,v1s,6⟩ cuk
 set_option maxHeartbeats 1200000 in
-def q4H : Plan := fact 13511009082863856 8 [3233857728,4026593280,4042322160,9007201949581312,9007339388575904,13510802924371968]
-def q4I : Plan := fact 3472328296227680304 6 [808464432,1157442765409226768,3458817291183992832,3472275313511104512]
-def q4J : Plan := fact 13511005312135184 7 [268447744,271593488,4503668616335376,13510799153692672]
-def q4K : Plan := fact 3472540227093934128 7 [808464432,211930866253824,1157513409031311376,2315026818062622752,3459028397416525824,3472275313511104512]
-def q4L : Plan := fact 13889313184910721216 7 [3233857728,4629771061636907072,9259542123273814144,13835269164735971328,13889101254044418048]
-def q4M : Plan := fact 3472328296227680304 6 [808464432,52982716575792,2314885530818453536,3458817291183992832]
-def q4N : Plan := fact 67766131451019504 7 [15778032,211106232582144,45177420967346336,54255126407332032,67553994426286080]
-def q4O : Plan := fact 16204128072107073696 7 [3772817568,11574427654092267680,13889242541288620160,16141076990114439168,16203951463051821056]
-def q4P : Plan := fact 4665941148055945408 7 [3233857728,36170086419038336,4611686021648613376,4611897127881195520,4665729217189642240]
-def q4Q : Plan := fact 13902824186733134064 7 [15728880,9268549457822089376,13835269161514696704,13889313181689446592,13902612049708449792]
-def q4R : Plan := fact 11529390971955507200 7 [4026593280,9223512777564405760,11529215050095001600,11529390970613309440]
-def q4S : Plan := fact 16204198711971021024 7 [14680288,4629771060563148864,13889313181689446592,16141147355100479488,16203951459293724672]
-def q4T : Plan := fact 11574427655439687840 7 [4042301600,9259542124351750272,11529390971955486720,11574251046384435200,11574427654092267680]
+def q2B : Plan := cqF 17361641481138339840 8 [3472328296227667968,lcWord_n,17294086455919902720,lcWord_H,lcWord_j] (cdL [cs lcWord_H 6,cl laneBound9,cl laneBound2,cs 4042260480 4])
+def q2C : Plan := cqF 4665800408420073664 7 [lcWord_Z,lcWord_3,4665729215042158592,lcWord_w] (cdL [cl F937,cl laneBound4])
 set_option maxHeartbeats 1200000 in
-def q4U : Plan := fact 45300909867069680 8 [10547440,263882790727680,36240727893655744,45035996284190720,45212605339443360]
+def q2D : Plan := fact 3458887659928186880 8 [lcWord_R,1153009465805524992,lcWord_O,3458887659122851840]
+private def v1t : List Nat := [lcWord_3,lcWord_D,lcWord_5,lcWord_J,lcWord_7]
+private def v1u : List Nat := [lcWord_4,141287244202112,lcWord_M,lcWord_e]
+private theorem cyX : Bank.SubRefute v1u lcWord_8 4 := rb874sm lcWord_8 4 v1u
+private def v1v : List Nat := [18014673391583296,lcWord_v,lcWord_u,lcWord_p]
+private theorem cyY : Bank.SubRefute v1v lcWord_K 3 := rb874sm lcWord_K 3 v1v
+private def v1w : List Nat := [1077952576,2155905152,3221274624,3233808384]
+private theorem cyZ : Bank.SubRefute v1w lcWord_2 3 := rb874sm lcWord_2 3 v1w
+private def v1x : List Nat := [lcWord_Z,lcWord_10,13835058058503389184,lcWord_Q]
+private theorem cya : Bank.SubRefute v1x lcWord_5 3 := rb874sm lcWord_5 3 v1x
+private def v1y : List Nat := [lcWord_d,9259542121117908992,lcWord_Q,lcWord_o]
+private theorem cyb : Bank.SubRefute v1y lcWord_7 3 := rb874sm lcWord_7 3 v1y
 set_option maxHeartbeats 1200000 in
-def q4V : Plan := fact 88308569927920 8 [2694881440,3233808384,4042260480,4042322160,70646855942336,87964956815360]
-def q4W : Plan := fact 17294086451893432560 7 [61680,263882790727920,11529390967928955040,13835269161514746048,17293822569102704640,17294086451893432320]
-def q4X : Plan := fact 88308569927920 7 [2694881440,4042260480,4042322160,70646855942336,87964956815360,88304527667440]
-def q4Y : Plan := fact 13889313181676925168 7 [61680,4629771060558975056,13835269161514758144,13889101250810609664,13889313181676912832]
+private theorem cyW : Bank.SubRefute v1t lcWord_A 8 := rb874typed lcWord_A 8 v1t [(lcWord_3,6),(lcWord_4,4),(lcWord_8,5),(lcWord_K,4),(lcWord_2,4),(lcWord_5,4),(lcWord_7,4)] (ball_cons (rb874sub c9s v1t) (ball_cons (rb874sub cuC v1t) (ball_cons (rb874sub cyX v1t) (ball_cons (rb874sub cyY v1t) (ball_cons (rb874sub cyZ v1t) (ball_cons (rb874sub cya v1t) (ball_cons (rb874sub cyb v1t) ball_nil)))))))
+def q2E : Plan := .known ⟨lcWord_A,v1t,8⟩ cyW
+def q2F : Plan := cqF 13835269989369692352 7 [4611756663123230784,13835058058503389184,lcWord_5,13835269986148417536] (cd874Transfer laneBoundG)
+def q2G : Plan := cqF 11574462975903318208 7 [9259612766895915200,11529426154985406464,lcWord_b,11574392332281217152,11574462973208428544] (cdL [cl laneBound4])
+private def v1z : List Nat := [1342177280,2684395520,3221274624,4026531840]
+private theorem cz5 : Bank.SubRefute v1z lcWord_0 5 := rb874sm lcWord_0 5 v1z
+def q2H : Plan := .known ⟨lcWord_0,v1z,5⟩ cz5
+private def v20 : List Nat := [1157442765409226768,lcWord_9,lcWord_i,lcWord_Y]
+private theorem cB0 : Bank.SubRefute v20 lcWord_E 7 := rb874sm lcWord_E 7 v20
+def q2I : Plan := .known ⟨lcWord_E,v20,7⟩ cB0
+def q2J : Plan := cqF lcWord_y 7 [10547440,lcWord_B,9060181973413936,lcWord_t,45212605339443360,lcWord_z] (cdL [cs 88235808149568 5])
+def q2K : Plan := cqF 12731852758595969184 7 [2964365472,49540283107377312,lcWord_D,lcWord_I,12731676149540716544,12731852755631603712] (cdL [cl laneBoundB])
+private def v21 : List Nat := [lcWord_U,lcWord_s,lcWord_L,3472328295419215872]
+private theorem cur : Bank.SubRefute v21 lcWord_N 7 := rb874sm lcWord_N 7 v21
+def q2L : Plan := .known ⟨lcWord_N,v21,7⟩ cur
+def q2M : Plan := cqF 4042322160 7 [15728880,808464432,2694881440,4042260480] (cdL [cs lcWord_0 5])
+private def v22 : List Nat := [lcWord_W,lcWord_I,lcWord_A,lcWord_a,lcWord_j]
+private def v23 : List Nat := [lcWord_B,lcWord_6,lcWord_5,lcWord_P]
+private def v24 : List Nat := [61440,2684395520,3221274624]
+private theorem c4N : Bank.SubRefute v24 lcWord_0 5 := rb874sm lcWord_0 5 v24
+private def v25 : List Nat := [52776558145536,lcWord_V,lcWord_f]
+private theorem cv4 : Bank.SubRefute v25 lcWord_1 5 := rb874sm lcWord_1 5 v25
+private def v26 : List Nat := [lcWord_C,lcWord_Z,lcWord_g]
+private theorem cv5 : Bank.SubRefute v26 lcWord_9 4 := rb874sm lcWord_9 4 v26
 set_option maxHeartbeats 1200000 in
-def q4Z : Plan := fact 17361553176610734080 8 [4042260480,5787125522518507520,13889242541288587264,17293998494989680640,17361376567555522560]
-def q4a : Plan := fact 13889313184910721216 7 [3233857728,4629771061636907072,13835269164735971328,13889101254044418048]
-def q4b : Plan := fact 45300909867069680 7 [10547440,88304527626320,263882790727680,36240727893655744,45035996284190720,45212605339443360]
-def q4c : Plan := fact 17361553176610734080 7 [4042260480,5787125522518507520,13889242541288587264,17293998494989680640,17361376567555522560]
-def q4d : Plan := fact 12731852758595969184 7 [2964365472,9223512776490647552,9259542123273814144,11574427654092267680,12682312475488591872,12731676149540716544]
-def q4e : Plan := fact 3472275316744974576 7 [3233857728,4042322160,1157425105581658192,2314850211163316384,3458764517847134208,3472275316744912896]
-def q4f : Plan := fact 17361553176610775200 7 [4042301600,3472310635322155040,11574427654092267680,17293998494989721600,17361376567555522560,17361553172568473600]
-def q4g : Plan := fact 3472540227093934128 7 [808464432,211930866253824,2315026818062622752,3459028397416525824,3472275313511104512,3472540226824445984]
-def q4h : Plan := fact 12731852758595969184 7 [2964365472,1157425104503701504,9259542123273814144,12682312475488591872,12731676149540716544,12731852755631603712]
-def q4i : Plan := fact 13889313184910721216 7 [3233857728,4629771061636907072,13835269164735971328,13889101254044418048,13889313181676863488]
-def q4j : Plan := fact 13889313184910721216 7 [9259542123273814144,13835269164735971328,13889101254044418048,13889101254044467392,13889313181676863488]
-def q4k : Plan := fact 67555026560635120 7 [1342197760,1357926640,45036683478958240,54044021248508096,67553995768463360]
-def q4l : Plan := fact 67555025218498800 7 [61440,15790320,45036683478999200,54044020174799040,67553994426286080]
-def q4m : Plan := .known ⟨13835269161527279808,INP_ALL,5⟩ F952
-def q4n : Plan := fact 3472540227093934128 7 [808464432,2315026818062622752,3459028397416525824,3472275313511104512,3472328296227680304,3472540226285469696]
-def q4o : Plan := fact 5832250510525071360 7 [1357905920,45036683478958080,67555025218437120,4665800408420057088,5832161518802698240]
+private theorem cc2 : Bank.SubRefute v23 lcWord_a 8 := rb874typed lcWord_a 8 v23 [(lcWord_0,6),(lcWord_1,6),(lcWord_B,5),(lcWord_9,5),(lcWord_6,5),(lcWord_C,4)] (ball_cons (rb874sub c4N v23) (ball_cons (rb874sub cv4 v23) (ball_cons (rb874sub c5F v23) (ball_cons (rb874sub cv5 v23) (ball_cons (rb874sub cv6 v23) (ball_cons (rb874sub cu8 v23) ball_nil))))))
+private def v27 : List Nat := [52982716575792,lcWord_s,lcWord_1,3472328295419215872]
+private theorem cvC : Bank.SubRefute v27 lcWord_N 7 := rb874sm lcWord_N 7 v27
+private def v28 : List Nat := [lcWord_G,lcWord_3,lcWord_9,lcWord_Y]
+private theorem cAw : Bank.SubRefute v28 lcWord_E 7 := rb874sm lcWord_E 7 v28
+private def v29 : List Nat := [206158430256,9007336695791648,lcWord_l]
+private theorem c5d : Bank.SubRefute v29 lcWord_U 5 := rb874sm lcWord_U 5 v29
+private def v2A : List Nat := [lcWord_t,lcWord_u,67553994410557440]
+private theorem c6q : Bank.SubRefute v2A lcWord_S 4 := rb874sub F949 v2A
+set_option maxHeartbeats 1200000 in
+private theorem cv3 : Bank.SubRefute v22 lcWord_11 11 := rb874typed lcWord_11 11 v22 [(lcWord_a,9),(lcWord_A,9),(4042322160,8),(lcWord_N,8),(lcWord_E,8),(lcWord_U,6),(lcWord_0,6),(lcWord_1,6),(lcWord_W,6),(lcWord_G,5),(lcWord_B,5),(lcWord_S,5),(lcWord_9,5),(lcWord_2,5),(lcWord_K,5),(lcWord_L,5),(lcWord_6,5),(lcWord_4,4),(lcWord_F,4),(lcWord_C,4)] (ball_cons (rb874sub cc2 v22) (ball_cons (rb874sub cv7 v22) (ball_cons (rb874sub cvB v22) (ball_cons (rb874sub cvC v22) (ball_cons (rb874sub cAw v22) (ball_cons (rb874sub c5d v22) (ball_cons (rb874sub c4N v22) (ball_cons (rb874sub cv4 v22) (ball_cons (rb874sub c5P v22) (ball_cons (rb874sub c4e v22) (ball_cons (rb874sub c5F v22) (ball_cons (rb874sub c6q v22) (ball_cons (rb874sub cv5 v22) (ball_cons (rb874sub cv8 v22) (ball_cons (rb874sub cv9 v22) (ball_cons (rb874sub c8L v22) (ball_cons (rb874sub cv6 v22) (ball_cons (rb874sub cuC v22) (ball_cons (rb874sub cuV v22) (ball_cons (rb874sub cu8 v22) ball_nil))))))))))))))))))))
+def q2N : Plan := .known ⟨lcWord_11,v22,11⟩ cv3
+private def v2B : List Nat := [lcWord_8,lcWord_D,lcWord_5,lcWord_J,lcWord_7]
+private def v2C : List Nat := [lcWord_4,lcWord_Z,4629700418014806016,lcWord_d]
+private theorem cyj : Bank.SubRefute v2C lcWord_3 4 := rb874sm lcWord_3 4 v2C
+private def v2D : List Nat := [49344,2155905152,3221274624,3233808384]
+private theorem cyk : Bank.SubRefute v2D lcWord_2 3 := rb874sm lcWord_2 3 v2D
+private def v2E : List Nat := [9259400836029612032,13835058058503389184,lcWord_o]
+private theorem cyl : Bank.SubRefute v2E lcWord_J 2 := rb874sm lcWord_J 2 v2E
+private theorem cG3 : Bank.SubRefute v2B lcWord_A 7 := rb874typed lcWord_A 7 v2B [(lcWord_8,5),(lcWord_4,4),(lcWord_3,5),(lcWord_K,4),(lcWord_2,4),(lcWord_J,3)] (ball_cons (rb874sub c50 v2B) (ball_cons (rb874sub cuC v2B) (ball_cons (rb874sub cyj v2B) (ball_cons (rb874sub cx7 v2B) (ball_cons (rb874sub cyk v2B) (ball_cons (rb874sub cyl v2B) ball_nil))))))
+def q2O : Plan := .known ⟨lcWord_A,v2B,7⟩ cG3
+set_option maxHeartbeats 1200000 in
+def q2P : Plan := fact 17343503456290242560 8 [4042293248,141287244201984,11574392332281217024,13871228142779138048,17293963310617624576,17343503452247949312]
+def q2Q : Plan := cqF 3472487244377358336 7 [lcWord_e,2314991496251572224,3458975620858380288,3472487243568906240] (cdL [cl laneBound2])
+def q2R : Plan := .known ⟨lcWord_2,v1c,4⟩ cv8
+private def v2F : List Nat := [49152,2684395520,3221274624,4026531840]
+private theorem cyg : Bank.SubRefute v2F lcWord_0 5 := rb874sm lcWord_0 5 v2F
+def q2S : Plan := .known ⟨lcWord_0,v2F,5⟩ cyg
+def q2T : Plan := cqF 17361587673788104704 7 [lcWord_M,11574391782525403136,13889312360277000192,17294033679361818624,17361587669745795072] (cdL [cl laneBoundA])
+private def v2G : List Nat := [lcWord_0,lcWord_B,lcWord_6,lcWord_5,lcWord_P]
+private def v2H : List Nat := [805318656,52776558145536,lcWord_V,lcWord_f]
+private theorem cwK : Bank.SubRefute v2H lcWord_1 5 := rb874sm lcWord_1 5 v2H
+private def v2I : List Nat := [1342197760,lcWord_C,lcWord_Z,lcWord_g]
+private theorem cwM : Bank.SubRefute v2I lcWord_9 4 := rb874sm lcWord_9 4 v2I
+private def v2J : List Nat := [2684395520,175921860485120,lcWord_10,lcWord_m]
+private theorem cwN : Bank.SubRefute v2J lcWord_6 4 := rb874sm lcWord_6 4 v2J
+set_option maxHeartbeats 1200000 in
+private theorem cwJ : Bank.SubRefute v2G lcWord_a 8 := rb874typed lcWord_a 8 v2G [(lcWord_0,6),(lcWord_1,6),(lcWord_B,5),(lcWord_9,5),(lcWord_6,5),(lcWord_C,4)] (ball_cons (rb874sub c4N v2G) (ball_cons (rb874sub cwK v2G) (ball_cons (rb874sub cwL v2G) (ball_cons (rb874sub cwM v2G) (ball_cons (rb874sub cwN v2G) (ball_cons (rb874sub cwB v2G) ball_nil))))))
+def q2U : Plan := .known ⟨lcWord_a,v2G,8⟩ cwJ
+set_option maxHeartbeats 1200000 in
+def q2V : Plan := fact 263886817259520 8 [175924544839680,211109453807616,263882790666240,lcWord_B]
+def q2W : Plan := fact lcWord_y 7 [lcWord_G,lcWord_B,lcWord_W,36240727893655744,lcWord_z]
+def q2X : Plan := fact 17361641481138339840 7 [264913582817280,5787213827046113280,13889313184910671872,17294086455919902720,lcWord_j]
+set_option maxHeartbeats 1200000 in
+def q2Y : Plan := fact lcWord_r 8 [lcWord_M,lcWord_B,2306018931611049984,3459028396611207168]
+set_option maxHeartbeats 1200000 in
+def q2Z : Plan := fact 87964956815360 8 [2684395520,4026531840,lcWord_0,70371965452288]
+set_option maxHeartbeats 1200000 in
+def q2a : Plan := cqF 17361553176610734080 8 [4042260480,lcWord_i,13889242541288587264,17293998494989680640,lcWord_H] (cdL [cs lcWord_L 5,cl laneBoundH])
+def q2b : Plan := cqF lcWord_A 7 [lcWord_2,lcWord_3,lcWord_5,lcWord_J,lcWord_7] (cdL [cl laneBound5])
+def q2c : Plan := .known ⟨lcWord_8,vc,4⟩ cwn
+set_option maxHeartbeats 1200000 in
+def q2d : Plan := cqF 13511009082863856 8 [lcWord_2,lcWord_0,4042322160,9007201949581312,9007339388575904,13510802924371968] (cdL [cs lcWord_0 4,cl laneBoundE,cs 13510802924371968 6])
+def q2e : Plan := cqF lcWord_A 7 [lcWord_2,lcWord_3,lcWord_D,lcWord_5,lcWord_J] (cdL [cl laneBoundD])
+def q2f : Plan := cqF 13511005312135184 7 [268447744,271593488,4503668616335376,13510799153692672] (cdL [cs 13510799153692672 5,cl laneBoundH])
+def q2g : Plan := fact lcWord_A 7 [lcWord_2,lcWord_8,lcWord_D,lcWord_5,lcWord_J]
+def q2h : Plan := cqF 67766131451019504 7 [15778032,lcWord_M,45177420967346336,lcWord_h,lcWord_S] (cdL [cl laneBoundE])
+def q2i : Plan := cqF 13902824186733134064 7 [15728880,9268549457822089376,lcWord_Q,13889313181689446592,13902612049708449792] (cdL [cl laneBoundE])
+private def v2K : List Nat := [61440,11529390967928954880,lcWord_T,17293822569102704640]
+private theorem cwZ : Bank.SubRefute v2K lcWord_x 7 := rb874sm lcWord_x 7 v2K
+def q2j : Plan := .known ⟨lcWord_x,v2K,7⟩ cwZ
+def q2k : Plan := fact 16204198711971021024 7 [14680288,4629771060563148864,13889313181689446592,16141147355100479488,16203951459293724672]
+set_option maxHeartbeats 1200000 in
+def q2l : Plan := fact 12731852758595969184 8 [2964365472,lcWord_D,lcWord_I,12682312475488591872,12731676149540716544]
+def q2m : Plan := fact 4665800408420073664 6 [1086341312,lcWord_v,lcWord_Z,4665729215042158592,lcWord_w]
+private def v2L : List Nat := [808452096,2694840320,4026531840]
+private theorem cun : Bank.SubRefute v2L 4042260480 4 := rb874sm 4042260480 4 v2L
+def q2n : Plan := .known ⟨4042260480,v2L,4⟩ cun
+private def v2M : List Nat := [4042322160,lcWord_W,lcWord_I,lcWord_A,lcWord_a,lcWord_j]
+private def v2N : List Nat := [61680,176609055252640,lcWord_8,lcWord_B,264913582817280]
+private theorem cwQ : Bank.SubRefute v2N lcWord_W 5 := rb874sm lcWord_W 5 v2N
+private def v2O : List Nat := [4042260480,lcWord_b,lcWord_J,17293822573129236480,17361376563513262080]
+private theorem cwR : Bank.SubRefute v2O lcWord_H 5 := rb874sm lcWord_H 5 v2O
+private def v2P : List Nat := [2694881440,176609055252640,lcWord_D,lcWord_6,lcWord_c]
+private theorem cwS : Bank.SubRefute v2P lcWord_I 5 := rb874sm lcWord_I 5 v2P
+private def v2Q : List Nat := [3145776,206158430256,9007336695791648,lcWord_l]
+private theorem cwT : Bank.SubRefute v2Q lcWord_U 4 := rb874sm lcWord_U 4 v2Q
+private def v2R : List Nat := [15728640,lcWord_t,lcWord_u,67553994410557440]
+private theorem cwU : Bank.SubRefute v2R lcWord_S 4 := rb874sm lcWord_S 4 v2R
+private def v2S : List Nat := [20560,lcWord_4,lcWord_C,88304527605760]
+private theorem cwW : Bank.SubRefute v2S lcWord_G 4 := rb874sm lcWord_G 4 v2S
+set_option maxHeartbeats 1200000 in
+private theorem cwI : Bank.SubRefute v2M lcWord_11 10 := rb874typed lcWord_11 10 v2M [(lcWord_a,9),(4042322160,8),(lcWord_N,8),(lcWord_E,8),(lcWord_0,6),(lcWord_2,5),(lcWord_W,6),(lcWord_H,6),(lcWord_I,6),(lcWord_U,5),(lcWord_S,5),(lcWord_L,5),(lcWord_G,5)] (ball_cons (rb874sub cwJ v2M) (ball_cons (rb874sub cvB v2M) (ball_cons (rb874sub cwO v2M) (ball_cons (rb874sub cwP v2M) (ball_cons (rb874sub c4N v2M) (ball_cons (rb874sub cv8 v2M) (ball_cons (rb874sub cwQ v2M) (ball_cons (rb874sub cwR v2M) (ball_cons (rb874sub cwS v2M) (ball_cons (rb874sub cwT v2M) (ball_cons (rb874sub cwU v2M) (ball_cons (rb874sub cwV v2M) (ball_cons (rb874sub cwW v2M) ball_nil)))))))))))))
+def q2o : Plan := .known ⟨lcWord_11,v2M,10⟩ cwI
+private def v2T : List Nat := [805318656,lcWord_V,lcWord_O,3458817290915553280]
+private theorem cxY : Bank.SubRefute v2T lcWord_1 5 := rb874sm lcWord_1 5 v2T
+def q2p : Plan := .known ⟨lcWord_1,v2T,5⟩ cxY
+def q2q : Plan := cqF lcWord_A 7 [lcWord_D,lcWord_5,lcWord_J,13889101254044467392,lcWord_7] (cdL [cl laneBound5,cs lcWord_3 4])
+def d0 : Plan := (.split [qH,e,qZ,q3,q6,e])
+def d1 : Plan := (u 2 1 qE)
+def d2 : Plan := (.split [q14,e,q8,e,e,qE,qS,e,qQ])
+def d3 : Plan := (.split [ql,q12,ql,e,e,q12])
+def d4 : Plan := (.split [e,qW,q7,qF,q5,e,e,e,e,qF])
+def d5 : Plan := (.split [qU,qK,q7,e,e])
+def d6 : Plan := (.split [qU,q8,qH,q8,qE,q8])
+def d7 : Plan := (.split [qH,qS,e,e,e,e,q1p])
+def d8 : Plan := (layer 8 [(20,qS),(1,q9)])
+def d9 : Plan := (u 3 7 qE)
+def dA : Plan := (layer 16 [(66,qS),(1,q1F),(8,qR)])
+def dB : Plan := (.split [qA,qS,q3,e])
+def dC : Plan := (.split [qU,q1,e,ql,qU,ql,qU,q0,q9,qU,e,q1n,e,qU])
+def dD : Plan := (.split [e,e,e,qr,e,q1W,q1z,qf,q18,q1Q,e])
+def dE : Plan := (.split [e,qS,qS,qS,qz,qY,qY,e])
+def dF : Plan := (.split [q6,q5,qY,qR,q7,qY,e])
+def dG : Plan := (.split [q8,q7,e,qS,q1L,q7,qS,q7,q7,e,e,qS])
+def dH : Plan := (.split [qU,e,qU,qE,qE,qE])
+def dI : Plan := (.split [qi,e,q1d,q1S,q1d])
+def dJ : Plan := (.split [e,q2O,qY,qi,e,e])
+def dK : Plan := (.split [q1X,qU,qQ,qQ,qH])
+def dL : Plan := (.split [qR,e,q2d,e,e,e,e,e,q5,e])
+def dM : Plan := (.split [qV,e,qU,qH,qH,e,qX,q1T,q7])
+def dN : Plan := (.split [q8,q7,qU,qF,q7,qH,e])
+def dO : Plan := (.split [e,e,qU,e,qU,q1Y,e,q1T,q1s,qU,qU,q7,q1S])
 end A.Pivot
 namespace A.Pivot.R0
 open FrontPlan
-def t3 : Plan := .split [q3,q4,q5,q5,e,q6,q7,q7,q3,q4,q4,(layer 10 [(640,q8),(4,q9)]),e,q6,q4]
-def t5 : Plan := .split [qA,q4,qB,e,q2,qC,e,q4,qC,qD]
-def t8 : Plan := .split [qH,qN,qH,qN,e,qO,qK,e,qP,qB,e,qH,qH,qH,qH,qH,qH,qH,e,e,e,e]
-def t9 : Plan := .split [qN,qS,qN,q2,qC,qC,qO,qC,qR,qQ,qC,qQ,qC]
-def t10 : Plan := .split [qT,qO,qB,qE,e,qO,qU,q0,qB,qV,e,qW,e,qI,qT,qU,qB,qB,e,qX,e,e,qB,qU,qU,qU,qB,qN,qB,qB,qB,e,qU,qB,qY,e]
-def t11 : Plan := .split [qO,qB,qO,qZ,qO,qB,qa,e,qI,e,qB,e,e,e,qB,e,qB,e,qB,e,e,qB,qY]
-def t6 : Plan := .split [(layer 11 [(544,qF),(4,q0),(1024,qG)]),(layer 7 [(4,qH),(64,qI),(2,qJ)]),qK,qK,q0,(layer 12 [(2049,qB),(8,qJ),(32,qL)]),qM,t8,q3,(layer 4 [(8,qQ),(4,qR)]),(layer 7 [(4,qH),(64,qI),(2,qJ)]),t9,(layer 11 [(1,qN),(256,qR),(1024,qQ)]),t10,t11]
-def t12 : Plan := .split [qB,qB,qM,e,q2,q2,q2,q2,qB,qB]
-def t14 : Plan := .split [qO,qA,q4,e,e,q2,qC,q4,qC,e,qb]
-def t16 : Plan := .split [e,e,qd,qZ,e,qO,qe,qf,qC,qI,e,e,qU,qd,e,qU,qg,qh]
-def t15 : Plan := .split [qO,qc,qJ,qJ,qM,e,q2,q2,q2,t16,e]
-def t22 : Plan := .split [qi,qi,e,e,e,e,q4,q4,qM,qM,(layer 14 [(4096,qU),(20,qS),(1536,qj)]),e,e,e,e]
-def t23 : Plan := .split [qS,e,qS,e,qj,qk,e,qj,qj,qk,qU,e]
-def t21 : Plan := .split [t22,e,qM,t23,e,e]
-def t24 : Plan := .split [qN,qK,e,qc,qM,qK,qK,qc,qM,qC,(layer 7 [(1,q4),(80,qC)]),qC]
-def t25 : Plan := .split [qN,ql,e,e,qB,e,qA,qi,qP,qM,e,e,qi,e,(layer 14 [(1548,qH),(8192,qB)]),qB,e,qD]
-def t27 : Plan := .split [qN,qE,e,e,e,e,qO,qA,qM,qP,qB,e,qM,qM,qM,q7,qM,e,e,e,(layer 12 [(26,qO),(32,qP),(1,qC)])]
-def t28 : Plan := .split [qN,q2,q3,q9,q2,qC,q2,qC,qO,qC,qR,e,qm,qC]
-def t30 : Plan := .split [qn,qB,(layer 10 [(33,qj),(384,qo),(512,qD)]),(layer 14 [(14829,qE),(528,q2)]),qB,e,qB,qB,e,q2]
 def s1 := mv rb 3088
-def s3 := mv s1 2368
-def s5 := mv s1 3392
-def s6 := mv s1 2384
-def s12 := mv s1 3408
-def s14 := mv s1 3393
-def s15 := mv s1 3409
-def s21 := mv s1 2370
-def s24 := mv s1 3154
-def s25 := mv s1 3139
-def s27 := mv s1 3156
-def s28 := mv s1 3412
-def s30 := mv s1 512
 set_option maxHeartbeats 1200000 in
-theorem h3 : Safe ct 10 s3 := viaPlan t3
-set_option maxHeartbeats 1200000 in
-theorem h5 : Safe ct 10 s5 := viaPlan t5
-set_option maxHeartbeats 1200000 in
-theorem h6 : Safe ct 10 s6 := viaPlan t6
-set_option maxHeartbeats 1200000 in
-theorem h12 : Safe ct 10 s12 := viaPlan t12
-set_option maxHeartbeats 1200000 in
-theorem h14 : Safe ct 10 s14 := viaPlan t14
-set_option maxHeartbeats 1200000 in
-theorem h15 : Safe ct 10 s15 := viaPlan t15
-set_option maxHeartbeats 1200000 in
-theorem h21 : Safe ct 10 s21 := viaPlan t21
-set_option maxHeartbeats 1200000 in
-theorem h24 : Safe ct 10 s24 := viaPlan t24
-set_option maxHeartbeats 1200000 in
-theorem h25 : Safe ct 10 s25 := viaPlan t25
-set_option maxHeartbeats 1200000 in
-theorem h27 : Safe ct 10 s27 := viaPlan t27
-set_option maxHeartbeats 1200000 in
-theorem h28 : Safe ct 10 s28 := viaPlan t28
-set_option maxHeartbeats 1200000 in
-theorem h30 : Safe ct 10 s30 := viaPlan t30
-set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (group [(layer 4 [(2,q0),(4,q1),(8,q2)]),(.cut 8070573679429316608)] (one h3 (one h5 (group [(layer 5 [(6,qE),(8,q2),(16,qB)])] (one h6 (one h12 (group [(layer 5 [(4,qJ),(16,q2),(8,qM)])] (one h14 (one h15 (group [(.cut 8070573679429316608),(.cut 8070573679429316608),q5] (one h21 (one h24 (one h25 (group [(.cut 8070573679429316608)] (one h27 (one h28 (one h30 done)))))))))))))))))
+theorem h1 : Safe ct 11 s1 := viaPlan q0
 end A.Pivot.R0
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -5494,15 +5422,13 @@ theorem part0 : FrontPlan.Safe ct 11 (rk.getD 0 blank) := R0.h1
 end A.Pivot
 namespace A.Pivot.R1
 open FrontPlan
-def t3 : Plan := .split [qq,qn,qr,qs,q9,q4,qE,qs,qF,qt,q4,qu,qv,qw,qs,qt]
-def t2 : Plan := .split [qN,qp,t3,(layer 10 [(64,qx),(4,qr),(256,qy)]),qz,qi,qi,qi,q10,q11,q0,e,qi,q12,(layer 12 [(2216,qF),(64,qn),(512,q8)]),qM,qM,(layer 21 [(130,qE),(139264,q8),(16,q13)]),q11]
-def t5 : Plan := .split [qN,q14,e,e,qz,q14,q15,q14,qM,qM,e,e,qz,qz,qM,qM,qM,(layer 12 [(2102,qF),(512,q16)]),e,(layer 17 [(64,qE),(16,qz),(2048,q17)]),q14]
-def t7 : Plan := .split [qE,qE,qN,qG,q18,q18,qS,qF,q9,qG,qG,q4,qE,qE,q19,q18,qF,qG]
-def t6 : Plan := .split [qN,qE,t7,(layer 9 [(16,qS),(256,qF),(64,q19)]),q10,qE,q15,qE,q3,qM,(u 5 10 qF),(layer 5 [(2,qS),(16,qF)]),qE,qE,qM,(layer 12 [(65,qE),(8,q9),(1024,q8)]),qi,(layer 19 [(105787,qE),(270336,q1A),(4,qd)]),qE]
-def t8 : Plan := .split [e,q1B,e,q1B,e,q1B,e,q1B,qF,q4,(u 5 24 q4),(u 5 24 q1C),q1B,q4]
-def t10 : Plan := .split [qE,qE,qN,qG,q18,q18,qS,qF,q9,qG,qG,q4,qE,qE,q19,q18,qF,qG]
-def t9 : Plan := .split [t10,qF,(layer 15 [(2048,qn),(16402,qO),(8192,qU)]),qF,e,qF,qS,qF,qF,qG,(layer 5 [(24,q1C),(5,qd)]),qF,qG]
-def t13 : Plan := .split [q10,qE,qd,qJ,e,e,q1D,e,e,e,e,e,e,e,e,e]
+def t3 : Plan := .split [q3,q4,q5,q4,q6,q4,q7,q4,q8,q4,q9,e,qA,qB,q4,q4]
+def t2 : Plan := .split [q1,q2,t3,q4,qC,q2,qC,q4,q1,q2,qD,q4,qC,(layer 15 [(23216,qE),(8,q6),(1,q5),(256,q2)]),(.split [qF,e,e,q8,q8,e,q2,e,qH,qE,q8,qG]),qI,qI,(.split [q2,e,e,e,qJ,e,q2,q7,e,e,qL,e,e,qE,e,e,e,qE,qK,e,e]),q2]
+def t5 : Plan := .split [qM,q5,qN,q5,qC,q5,qI,q5,qI,qI,(.split [qQ,qO,e,q5,q5,qP]),e,qC,qC,qI,qI,qI,(.split [q5,q5,q8,e,q5,qO,e,e,e,q3,e,q5]),(layer 16 [(8,q3),(3,q7),(64,qR),(1024,qS)]),(.split [q5,qS,qS,qU,qQ,e,q7,q5,qS,q5,e,qT,e,q5,e,e,q5]),q5]
+def t6 : Plan := .split [qV,q7,qW,qW,q1,q7,qI,q7,qI,qI,qW,qW,q7,q7,qI,(.split [q7,e,e,q6,e,e,q7,e,e,e,qE,q6]),qC,(layer 19 [(499001,q7),(66,qS),(4,qV),(512,qX)]),q7]
+def t8 : Plan := .split [qN,q9,(.split [e,e,e,q2,e,q5]),q9,(.split [qY,e,e,q5,e,qS,qY]),qY,(.split [e,qS,e,e,e,e,e,qY]),qY,qO,q9,(.split [e,qS,e,q6,qZ]),e,q9,qY]
+def t9 : Plan := .split [qW,qW,(.split [e,qU,e,e,qU,e,e,qZ,e,qA,e,q2,e,qG,qU]),e,(.split [qa,e,qS,qF,e,qY,e,e]),e,qH,(.split [qS,q5,e,e]),qO,qb,(u 5 7 qS),qG,qb]
+def t13 : Plan := .split [q1,q7,qS,qa,(.split [e,qS,q1,e,q9,e,qY,q9,e]),e,qc,qd,e,e,e,e,e,(.split [qY,q9,qe,e]),(.split [qd,e,e,e,e,e,qf,qY,qd,e,e,e,e]),qd]
 def s1 := mv rb 3344
 def s2 := mv s1 2096
 def s5 := mv s1 2112
@@ -5523,7 +5449,7 @@ theorem h9 : Safe ct 10 s9 := viaPlan t9
 set_option maxHeartbeats 1200000 in
 theorem h13 : Safe ct 10 s13 := viaPlan t13
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h5 (one h6 (one h8 (one h9 (group [qi] (one h13 (group [qM,qM] done))))))))
+theorem h1 : Safe ct 11 s1 := branch (one h2 (one h5 (one h6 (one h8 (one h9 (group [qC] (one h13 (group [qI,qI] done))))))))
 end A.Pivot.R1
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -5531,19 +5457,15 @@ theorem part1 : FrontPlan.Safe ct 11 (rk.getD 1 blank) := R1.h1
 end A.Pivot
 namespace A.Pivot.R2
 open FrontPlan
-def t2 : Plan := .split [q3,e,q5,e,qA,qp,q7,q7,q3,e,e,qp,e,e,qp,(layer 16 [(16384,q1E),(33280,qC),(32,qE)]),e]
-def t4 : Plan := .split [ql,qd,ql,qE,e,qO,qp,qd,qp,q13,e,qW,e,qI,qp,qp,e,e,qp,e,qp,qp,q0,qp,qp,qp,e,qp,qp,qY,e]
-def t5 : Plan := .split [qd,ql,qd,qE,qp,qd,qa,e,qI,qp,qp,e,e,qp,e,qp,qY]
-def t3 : Plan := .split [(layer 9 [(136,qF),(1,qO),(256,qG)]),e,qK,q1F,qA,qp,qM,(layer 12 [(2056,q1),(1056,qH)]),q3,(layer 4 [(8,q1G),(2,q1C)]),e,qp,(layer 9 [(1,q0),(64,q1C),(256,q1G)]),t4,t5]
-def t6 : Plan := .split [qc,qc,q1H,e,q2,q2,q2,e,e]
-def t7 : Plan := .split [qN,e,qo,qp,e,qo,q1H,qo,qp,e,e,q16,qp,e,qo]
-def t9 : Plan := .split [qN,e,q15,q1,e,qo,qp,q15,qd,q15,q1H,q1H,q1H,q7,e,e,q1,e,e,q15]
-def t10 : Plan := .split [qN,q2,q3,q9,q2,q2,q1C,e,qd,qm]
+def t2 : Plan := .split [qh,e,qi,qg,qK,qg,(.split [q7,e,qj,e,e,e,e,e,qM,e,e,qS,q7]),e,qh,e,e,qg,e,(.split [qj,e,q8,e,e,qM,qM,e,qE,q8,e]),qg,(.split [e,qS,qJ,qU,qS,q7,qS,e,e,qE,e,e,e,e,qk,qE]),e]
+def t3 : Plan := .split [qW,q8,ql,qF,qK,q8,qI,qF,qh,q8,q8,qg,(.split [qD,qH,e,q8,e,e,q2,qS,qm]),qn,q8]
+def t6 : Plan := .split [q2,qZ,qp,qM,qo,q8,qo,qn,q8]
+def t9 : Plan := .split [qV,(.split [qH,e,qD,e,qj,qU,e,e,e,qS,e,qS,qF]),qF,qF,qM,q5,qq,qF,qS,qS,qp,qF,qF,(.split [e,qS,e,e,qq,e]),qS,qF,qF,qF,qS,qF]
+def t10 : Plan := .split [q1,qo,qh,q6,qo,qo,q2,qE,qS,qm]
 def s1 := mv rb 3104
 def s2 := mv s1 2368
 def s3 := mv s1 2384
 def s6 := mv s1 3409
-def s7 := mv s1 3139
 def s9 := mv s1 3156
 def s10 := mv s1 3412
 set_option maxHeartbeats 1200000 in
@@ -5553,13 +5475,11 @@ theorem h3 : Safe ct 10 s3 := viaPlan t3
 set_option maxHeartbeats 1200000 in
 theorem h6 : Safe ct 10 s6 := viaPlan t6
 set_option maxHeartbeats 1200000 in
-theorem h7 : Safe ct 10 s7 := viaPlan t7
-set_option maxHeartbeats 1200000 in
 theorem h9 : Safe ct 10 s9 := viaPlan t9
 set_option maxHeartbeats 1200000 in
 theorem h10 : Safe ct 10 s10 := viaPlan t10
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (group [(layer 4 [(2,q0),(4,q1)]),qA,qp,(layer 6 [(2,q0),(36,qp),(8,q1)])] (one h2 (group [(layer 5 [(1,qp),(2,q1),(4,q2)]),(layer 4 [(1,qA),(4,q2),(8,qp)])] (one h3 (group [(layer 9 [(387,qp),(12,q1),(112,q2)]),qp,e] (one h6 (one h7 (group [qp,q1F,qp] (one h9 (one h10 (group [(layer 7 [(25,qp),(4,q18),(64,q2)])] done)))))))))))
+theorem h1 : Safe ct 11 s1 := branch (group [q0,qK,qg,qg] (one h2 (group [qg,qV] (one h3 (group [qg,qg,(.split [q5,qF,qo,e,e])] (one h6 (group [qg,qg,q1,qg] (one h9 (one h10 (group [qg] done))))))))))
 end A.Pivot.R2
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -5567,44 +5487,45 @@ theorem part2 : FrontPlan.Safe ct 11 (rk.getD 2 blank) := R2.h1
 end A.Pivot
 namespace A.Pivot.R3
 open FrontPlan
-def t5 : Plan := .split [q14,(layer 14 [(3,qr),(512,q1I),(1024,qS)]),qc,qr,qS,e,e,e,q1I,q1I,q2,qJ]
-def t7 : Plan := .split [q1H,e,e,(layer 7 [(49,q1J),(4,qd)]),q2]
-def t8 : Plan := .split [qA,qA,q0,q1K,qE,q2,qE,qE,q14,q15,q15]
-def t13 : Plan := .split [qV,qd,qV,qE,e,q13,qV,qE,e,qO,qS,qd,qV,q0,e,qI,qS,qS,qS,qS,qV,qV,e,e,qV,qS,qV,e,qS,qN,qS,qS,qS,e,qY,e,qS,qV,q1L]
-def t14 : Plan := .split [qd,qV,qd,q19,qV,e,qS,qd,q1M,qI,qS,qS,qS,qV,e,qS,qV,qS,e,qY,qS,q1L]
-def t9 : Plan := .split [(layer 11 [(514,qF),(16,qO),(64,q0)]),(layer 6 [(4,qk),(32,qI)]),qM,qM,q3,qM,qK,qM,qA,qS,q0,q1H,(layer 6 [(4,qk),(32,qI)]),qM,qS,qS,t13,t14]
-def t16 : Plan := .split [qE,e,q1O,qd,qf,qW,q1P,e,qS,qV,e,e,e,e,e,qd,q1O,qh,e,qg]
-def t15 : Plan := .split [(layer 8 [(64,q1N),(34,q2)]),e,e,e,q2,q2,qc,qc,qJ,qJ,e,q2,t16,e]
-def t17 : Plan := .split [e,e,e,q7,(u 2 2 q1R),e,e,e,e,e,(layer 17 [(16384,q1E),(20,q13),(65536,q1S)]),e]
-def t18 : Plan := .split [e,e,q7,q2,q2,e,q2,q2,(layer 12 [(640,q8),(256,qC)]),(layer 12 [(1,q13),(8,qW)])]
-def t19 : Plan := .split [q14,(layer 15 [(12,qr),(1024,q1I),(8192,qS)]),qc,e,(u 6 3 qc),qr,qS,e,q1I,q1I,q2,qJ]
-def t21 : Plan := .split [e,qd,e,e,e,e,q1U,qW,e,e,e,e,q1V,e,e,e,e,e,e,e,e,e,e,e,e,e,qN,e,e,e,e,qY,e,e,e,q1L]
-def t22 : Plan := .split [qd,e,qd,e,e,e,q1W,e,e,qd,e,e,e,e,e,e,e,e,e,e,e,qY,e,q1L]
-def t20 : Plan := .split [e,(layer 5 [(8,q1R),(18,q8)]),e,e,e,e,(layer 9 [(256,qm),(32,qd),(16,q1C)]),(layer 6 [(2,qN),(4,q1T)]),t21,t22]
-def t24 : Plan := .split [q1U,e,qd,e,e,qf,qW,q1P,e,e,e,e,qI,qU,e,e,qd,e,qh,e,qg]
-def t23 : Plan := .split [e,e,q2,q2,qc,qc,qJ,qJ,q2,t24,e]
-def t25 : Plan := .split [qN,qO,qA,qA,q14,e,q14,e,q14,q14,q1X,q14,e,e,e,e,e,e,qA,q14,(layer 8 [(1,qf),(8,qS)]),qo,q14,qM,q14,(u 11 194 q1X),e,e,q14]
-def t27 : Plan := .split [e,q1I,(u 4 1 q1Y),qr,qr,e,e,e,e,e,q1I,e,qS,e,e,e]
-def t28 : Plan := .split [q1Z,e,e,qr,qr,e,e,q1a,e,e,e,e,qS,e,e]
-def t26 : Plan := .split [t27,t28,(layer 13 [(268,qS),(1,qf)]),e,qS,e]
-def t29 : Plan := .split [qq,qq,e,qz,qz,e,qz,ql,qz,ql,qz,e,e,e,(layer 4 [(4,q1Z),(1,qf)]),qz,ql]
-def t30 : Plan := .split [qN,ql,qq,qq,e,(u 11 548 q1I),qz,e,q14,qd,q1I,qz,(layer 14 [(96,qS),(4104,qd)]),qz,qz,qz,e,q1I,e,e,e,q1H,e,e,e,q1I,qz]
-def t31 : Plan := .split [qN,qE,qM,qM,e,(layer 9 [(3,qN),(160,q1I)]),q7,e,q14,(layer 11 [(1223,qd),(48,qS)]),q7,qd,q1I,qz,(u 6 2 q1J),q7,e,e,e,q7,q7,e,q1I,qM,qM,e,e,e,e,q1I,q7]
-def t32 : Plan := .split [(u 2 2 q1R),q1R,q2,q2,q1C,e,qd,q1R,qR,e,qm,q1R]
-def t37 : Plan := .split [q1Z,q1Z,e,e,e,e,e,e,e,e,e,q1I,e,e,e]
-def t38 : Plan := .split [q1Z,(u 3 2 q1Y),q1Z,qd,e,e,e,e,e,q1R,e,e,e,e]
-def t39 : Plan := .split [q1I,e,e,q1I,e,qq,qq,e,q1I,e,e,e,q1I,e,e,(u 2 1 q1Z),e,e,e,e,q1I]
-def t40 : Plan := .split [qd,q1I,qd,q1I,qq,qq,q1I,e,q1I,e,e,q1I,e,e,q1I,e,e,q1I,q1H,e,q1I]
-def t42 : Plan := .split [e,q13,e,qd,e,qO,e,qd,e,e,qf,e,e,e,q1P,qO,e,e,e,e,e,e,e,e,qd,e,e]
-def t35 : Plan := .split [qN,qO,qi,qi,t37,e,e,e,e,e,q14,(layer 7 [(17,qr),(64,q1I)]),t38,(layer 5 [(1,q1Z),(2,qd)]),e,e,e,e,(layer 14 [(3,q1Z),(768,qi)]),(layer 9 [(32,q1I),(2,qA),(64,qr)]),e,(layer 2 [(1,q1Z),(2,q1b)]),t39,t40,qM,e,e,e,e,e,e,e,e,t42,e]
-def t43 : Plan := .split [qN,qE,qM,qM,qc,qc,e,e,qc,qc,q14,(u 6 17 qS),q1c,e,e,e,e,qM,qc,e,qc,(layer 9 [(6,qd),(1,qf)]),e,e,qi,qc,qc,e,qc,(layer 10 [(12,qE),(1,qf)]),e,(layer 26 [(8388888,qd),(50332160,q1A),(2048,qf)]),(u 6 14 qd)]
-def t45 : Plan := .split [qN,q1T,(layer 13 [(24,qr),(512,qS),(128,qf)]),e]
-def t46 : Plan := .split [qN,qE,q1H,q1H,qJ,qJ,e,e,qJ,qJ,qz,q1a,qL,e,e,q1a,qd,e,q1H,qJ,e,qJ,e,e,e,qJ,e,qJ,e,(layer 23 [(8328,qd),(3145728,q1d),(4,q13)]),q1a]
-def t48 : Plan := .split [qz,(layer 8 [(139,qO),(4,qE)]),(layer 8 [(74,qp),(4,q1e),(32,q2)]),(layer 8 [(16,qp),(2,qO),(32,q1e)]),(u 20 1011687 qE),(layer 6 [(28,q1f),(3,q13)]),e,q14,q1g,(u 5 1 q13),e,q2,e,qc,qJ]
+def t5 : Plan := .split [q5,(.split [qC,qC,e,e,qr,qs,e,e,e,qY,qH,qE,e,e]),qZ,qC,qH,e,e,(.split [qC,e,e,e,qY]),qY,qS,qS,qa]
+def t6 : Plan := .split [(.split [qU,e,q8,e,qo,e]),qt,qC,qj,qp,qC]
+def t7 : Plan := .split [qp,(u 4 5 qo),e,qM,qo]
+def t13 : Plan := .split [q5,qS,q5,q7,e,qS,qH,q7,e,qU,qH,qS,qH,qD,e,e,qH,qH,qH,qH,qH,qH,e,e,qH,q5,qH,e,qH,qH,qH,qH,qH,e,qu,e,qH,qH,qv]
+def t14 : Plan := .split [qS,q5,qS,q6,qS,e,qH,qS,e,e,qH,qH,qH,qH,e,qH,qH,qH,e,qu,qH,qv]
+def t9 : Plan := .split [qW,d0,qI,qI,qI,qI,ql,qI,qK,qH,qD,qp,d0,qI,qH,qH,t13,t14]
+def t16 : Plan := .split [q7,e,qR,qS,qS,qw,qx,e,qH,qH,e,e,qR,e,e,qS,q5,qu,e,qv]
+def t15 : Plan := .split [e,e,qM,qM,qo,qo,qZ,qZ,qa,qa,e,qo,t16,e]
+def t17 : Plan := .split [e,e,qQ,e,(u 2 2 qm),e,e,e,(layer 8 [(56,qE),(1,qo)]),e,(.split [e,e,qJ,e,qJ,e,e,e,e,qE,e,e,qu,e,qk,qE,qy]),e]
+def t18 : Plan := .split [q5,qQ,qM,qo,qo,(.split [qM,e,qo,e,e,e,e,qE,qE,e,e]),qo,qo,(layer 12 [(896,qE),(97,qM),(4,q8)]),(.split [qJ,qY,qR,qz,e,e,e,qY,e,q6,qY,qR])]
+def t19 : Plan := .split [q5,(.split [e,e,q4,q4,qR,qr,qs,e,e,e,qY,e,e,qH,e]),qZ,(.split [q5,qS,qY]),(.split [qZ,qZ,e,qS,e,e]),qC,qH,(.split [e,q4,e,e,qY]),qY,qS,qS,qa]
+def t21 : Plan := .split [q5,qS,q5,e,e,e,q10,qw,e,e,e,e,q7,e,e,e,e,e,e,e,e,q5,e,e,e,e,qM,e,e,e,e,qu,e,e,e,qv]
+def t22 : Plan := .split [qS,q5,qS,e,e,e,qS,e,e,qS,e,e,e,e,e,e,q7,e,e,e,e,qu,e,qv]
+def t20 : Plan := .split [(.split [qM,e,q5,qS,e,e,e,e,e,e,qS,e]),(.split [e,qS,e,qm,qE]),(.split [e,qS,e,qm]),e,(.split [qq,e,qS]),e,(.split [e,qo,e,e,e,qS,e,e,qm]),(.split [e,qM,qq,e,qS,e]),t21,t22]
+def t24 : Plan := .split [q10,qR,qS,(layer 9 [(1,qV),(2,qS)]),e,qS,qw,qx,e,e,e,e,e,qG,q8,e,qS,q5,qu,e,qv]
+def t23 : Plan := .split [qM,qM,qo,qo,qZ,qZ,qa,qa,qo,t24,(.split [qz,qS,e,q8])]
+def t25 : Plan := .split [q0,qU,qK,qK,q5,(.split [qM,q11,e,e,q5,q5,e,q5]),q5,q5,q5,q5,q11,q5,e,e,q5,(.split [qS,qU,e,qS,e,e]),(u 4 8 q12),e,qK,q5,(.split [qS,qS,e,qH,e,e,qK,e]),qe,q5,qI,q5,(layer 11 [(194,q11),(1025,q5)]),q5,e,q5]
+def t27 : Plan := .split [e,qY,(u 4 1 qr),qC,qC,e,e,e,e,qS,qS,qS,qH,e,e,e]
+def t28 : Plan := .split [q13,qr,qr,qC,qC,(layer 8 [(65,qS),(6,qr)]),e,qs,e,e,e,qS,qH,e,e]
+def t26 : Plan := .split [t27,t28,(layer 13 [(268,qH),(1,qS),(64,qs)]),qS,qH,e]
+def t29 : Plan := .split [qC,qC,(.split [q14,q13,q3,e,e]),qQ,qQ,e,qQ,qz,qQ,qz,qQ,(.split [q13,qz,e,e,e,e]),e,e,(.split [qR,e,q13,qY]),qQ,qz]
+def t30 : Plan := .split [q1,qc,qC,qC,(.split [q14,qS,q3,e,e]),(.split [q14,e,qY,e,e,qY,e,e,e,qY,q15]),qQ,e,q5,qS,qY,qQ,(layer 14 [(6299,qS),(96,qH),(8192,qQ)]),qQ,qQ,qQ,e,qY,(.split [qS,q3,qz,e,qY,qS,q3,e]),e,e,qp,(.split [qS,e,qz]),e,e,qY,qQ]
+def t31 : Plan := .split [qV,q7,qI,qI,qM,(.split [qM,qM,e,e,e,qS,qM,qS,q15]),(.split [qM,e,e,e,e,qS]),qM,q5,qq,(.split [e,e,qH,qH,e,qS]),qS,qS,qQ,(.split [q13,q3,q13,e,e,qY]),(u 4 6 q3),e,(.split [e,e,qS,q13,e]),e,(.split [e,e,qq,e,q14]),qM,qS,qS,qI,qI,qM,qM,e,qM,qS,(.split [qw,qS,q7,qS,q5,qY,qQ,e,qY,e,e,e,qY,q7,qY])]
+def t33 : Plan := .split [qS,qS,qS,qS,q0,qS,qH,qH,qS,e,q12,qS,e,qS,qS,qH,qS,qS,qE,qS,e,qH,e,qU,qS,q12]
+def t32 : Plan := .split [(u 2 2 qm),e,qo,q12,t33,q12,qS,qS,(layer 19 [(51467,q13),(65728,q3),(8240,qS)]),(.split [q13,q3,e]),qm,q12]
+def t37 : Plan := .split [q13,q13,e,e,qr,e,e,e,e,e,(layer 8 [(5,qY),(2,qC)]),qY,e,e,e]
+def t38 : Plan := .split [q13,qr,q13,qS,e,e,qr,e,e,q12,e,(u 5 10 qE),e,e]
+def t39 : Plan := .split [qY,(layer 13 [(132,qY),(32,qC)]),e,qY,e,qC,qC,(.split [e,e,q3,e,e,qY]),qY,e,e,qY,qY,e,e,(u 2 1 q13),e,e,e,e,qY]
+def t40 : Plan := .split [qS,qY,qS,qY,qC,qY,qY,(layer 8 [(6,qS),(64,qY)]),qY,qY,qS,qY,e,qY,qY,e,e,qY,qp,e,qY]
+def t42 : Plan := .split [q16,qR,q17,qS,e,qU,e,qS,e,e,qR,e,e,e,qx,qU,q16,e,e,q17,e,e,e,e,qS,e,e]
+def t35 : Plan := .split [q0,qU,qC,qC,t37,e,e,e,(.split [q13,e,qR,qr,e,e,e,e,e,e]),e,q5,(.split [qC,e,e,e,qC,e,qY]),t38,(.split [q13,qS,e,e,e]),e,e,(.split [q13,qS,e,e,e,e,e,e,e,qS,q12,e,e]),e,(.split [q13,q13,qU,e,e,e,e,e,qC,qC,e,e,qI,e]),(.split [q13,qK,e,e,e,qY,qC,e,e]),(.split [qs,q13,qH,e,e,qC,e,e]),(.split [q13,qR]),t39,t40,qI,e,(.split [e,qr,qR,e,qY,e,e]),e,(.split [qR,qr,qR,qY,qr]),e,e,(.split [e,qS,qS,qH,e,e,e]),e,t42,e]
+def t43 : Plan := .split [qV,q7,qI,qI,qZ,qZ,(layer 17 [(4354,qZ),(24576,qz),(4,qM)]),e,qZ,qZ,q5,(.split [qH,e,e,e,qH,qz]),(.split [qS,qS,qS,e,e,e,e,e,qH,e,q12]),e,e,e,e,qI,qZ,e,qZ,(layer 9 [(263,qS),(8,qH)]),e,(.split [qs,qS,e,e,e]),qC,qZ,qZ,(u 8 160 qE),qZ,(layer 10 [(12,q7),(1,qR)]),(.split [qR,qS,qS,q7,e,e]),(.split [e,qx,e,qS,qS,e,q7,e,qS,e,e,qS,qw,e,e,qH,e,e,e,e,e,qE,e,qS,e,e]),(.split [qx,qS,qS,qS,qH,e])]
+def t45 : Plan := .split [qM,qq,(.split [q13,e,e,qC,qC,e,e,qR,e,qH,e,qE,e]),qS]
+def t46 : Plan := .split [qV,q7,qp,qp,qa,qa,e,e,qa,qa,qQ,qs,(.split [q13,e,e,e,e,qS,q3,e,e]),e,e,qs,qS,d1,qp,qa,e,qa,(layer 8 [(129,q13),(2,q3)]),e,(u 1 1 q13),qa,e,qa,e,(.split [e,e,qR,qS,e,q7,e,qS,qs,e,qR,e,e,qS,e,e,qE,e,e,q13,e,e,e]),qs]
+def t48 : Plan := .split [qQ,q0,qg,qg,qV,(.split [qJ,qJ,qo,q18,q18,e]),(layer 9 [(76,qo),(2,qM)]),q5,q19,(.split [qJ,e,qS,e,e]),qM,qo,(.split [qU,qE,e,e,qr,e,e,e,e,qY,q18,e,e]),qZ,qa]
 def s1 := mv rb 3120
 def s5 := mv s1 3376
+def s6 := mv s1 320
 def s7 := mv s1 1344
-def s8 := mv s1 2128
 def s9 := mv s1 2384
 def s15 := mv s1 3408
 def s17 := mv s1 2337
@@ -5626,9 +5547,9 @@ def s48 := mv s1 512
 set_option maxHeartbeats 1200000 in
 theorem h5 : Safe ct 10 s5 := viaPlan t5
 set_option maxHeartbeats 1200000 in
-theorem h7 : Safe ct 10 s7 := viaPlan t7
+theorem h6 : Safe ct 10 s6 := viaPlan t6
 set_option maxHeartbeats 1200000 in
-theorem h8 : Safe ct 10 s8 := viaPlan t8
+theorem h7 : Safe ct 10 s7 := viaPlan t7
 set_option maxHeartbeats 1200000 in
 theorem h9 : Safe ct 10 s9 := viaPlan t9
 set_option maxHeartbeats 1200000 in
@@ -5666,7 +5587,7 @@ theorem h46 : Safe ct 10 s46 := viaPlan t46
 set_option maxHeartbeats 1200000 in
 theorem h48 : Safe ct 10 s48 := viaPlan t48
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (group [(.cut 8070573679429316608),qA] (one h5 (group [(layer 6 [(2,q0),(36,qp),(8,q1)]),qq] (one h7 (one h8 (one h9 (one h15 (group [(layer 7 [(32,q1Q),(16,q2)])] (one h17 (one h18 (one h19 (one h20 (one h23 (one h25 (one h26 (one h29 (one h30 (one h31 (one h32 (one h35 (one h43 (one h45 (one h46 (one h48 done))))))))))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (group [q0,qK] (one h5 (group [qg] (one h6 (one h7 (group [qV] (one h9 (one h15 (group [(.split [q5,qQ,qQ,qM,qo,qu,e])] (one h17 (one h18 (one h19 (one h20 (one h23 (one h25 (one h26 (one h29 (one h30 (one h31 (one h32 (one h35 (one h43 (one h45 (one h46 (one h48 done)))))))))))))))))))))))))
 end A.Pivot.R3
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -5674,21 +5595,22 @@ theorem part3 : FrontPlan.Safe ct 11 (rk.getD 3 blank) := R3.h1
 end A.Pivot
 namespace A.Pivot.R4
 open FrontPlan
-def t2 : Plan := .split [qA,qO,(layer 11 [(32,qF),(1024,q1B)]),q5,qA,qO,q6,q5,q5,qO,q10,qO,qK,q5,e,q6,qO,q3,(layer 10 [(33,qO),(4,qF),(256,q16)]),e,e,q3,e,q5,qO]
-def t3 : Plan := .split [qN,q1B,q1h,q4,q12,q7,e,e,q3,q9,e,e,q3,qC,q1B,q4,qC,e,qC,e,(layer 7 [(96,qC),(2,q8),(16,q1i)])]
-def t7 : Plan := .split [qN,ql,(layer 15 [(5,qq),(10304,q1j),(256,qF)]),e,qq,ql,(u 9 137 qd),e,q5,ql,qA,(layer 4 [(1,q1k),(2,qe)]),q10,ql,q0,e,q3,(layer 12 [(4,qF),(256,qe),(512,q1B)]),q6,e,q3,(layer 7 [(4,q12),(40,qf),(1,ql)]),(layer 21 [(266,qE),(524288,q1E),(32,qO)]),ql]
-def t8 : Plan := .split [qN,e,qz,e,q12,q12,q12,q7,e,e,q3,e,q3,e,e,e]
-def t9 : Plan := .split [qN,qE,(layer 14 [(18,qN),(8192,q1l),(8,qS)]),q7,q15,qE,q3,q3,q10,qE,qA,q7,q10,qE,(u 7 96 q1l),e,q3,q3,(u 4 3 qf),q3,q6,q7,qE]
-def t11 : Plan := .split [qN,e,q7,q9,q7,e,q7,q7,q3,q9,q3,q9,q3,q9,e,e,q9,q9,e,q4,qb]
-def t12 : Plan := .split [qK,q3,qA,q9,q0,q3,q3,q9]
-def t18 : Plan := .split [e,q1W,e,qd,q13,qG,qf,qE,q1m,q8,qf,q9,q1n,q8,qC,qd,q8,e,e,q1l,q1l,q1n,qG,e,qG,e,qN,e,e,q1n,e,e,q1L]
-def t19 : Plan := .split [q1W,qd,qG,qE,q19,q1l,qG,e,q1l]
-def t16 : Plan := .split [(layer 14 [(18,qN),(8192,q1l),(8,qS)]),(layer 10 [(512,q1l),(4,qF)]),e,e,q3,qF,q9,q19,(layer 10 [(512,q1g),(128,qV),(16,qF)]),e,(layer 8 [(128,qV),(3,qN)]),e,q9,q19,qb,(layer 8 [(66,qG),(8,qu)]),q1B,(u 3 3 q1T),(layer 17 [(101378,q8),(8,ql),(64,q9)]),e,qF,q19,q19,(layer 5 [(3,qN),(12,q1T)]),t18,t19]
-def t22 : Plan := .split [e,(layer 10 [(517,qf),(2,q1X)]),qN,e,(layer 8 [(165,qf),(2,q1h)]),q12,(layer 6 [(5,qK),(34,qQ)]),q1o,e]
-def t28 : Plan := .split [qE,qE,q8,e,qC,qf,qf,q4,qf,q8,q8,q1o,e,qC,qd,qC,qC]
-def t29 : Plan := .split [qO,q1E,q1E,q1E,qC,q1E,q1E,q1E,q1E,qd,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,e,q9,q1E,q1E,q1E,q1E]
-def t30 : Plan := .split [q1S,q13,q1S,q1S,q13,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,e,e,q1S,q1S,q1S,e,e]
-def t23 : Plan := .split [q3,qz,q3,q1Q,qN,q3,qn,q9,qA,q3,q3,q9,q18,q9,qH,q3,q1Q,(u 13 3 q13),(u 7 1 q13),q9,qb,q1B,e,e,(layer 12 [(3,qE),(1156,q8),(2048,q1n)]),q1h,q4,qy,e,q9,q12,t28,(layer 6 [(1,q9),(34,q8),(20,qf)]),(u 5 1 qE),q3,q9,q1p,e,q3,q3,t29,(layer 17 [(16788,qC),(1,qO),(36864,qd)]),t30]
+def t2 : Plan := .split [q0,qU,qN,q5,qK,qU,q0,qi,qi,qU,qi,qU,ql,qi,(u 5 1 q2),q9,qU,qh,(.split [qU,e,q8,e,e,qE,e,qE,q3,q5]),qi,(.split [e,qq,qq,qU,e,e]),qh,qi,qi,qU]
+def t3 : Plan := .split [qM,q9,e,q1A,qQ,e,(.split [qq,e,q8,e,e,qE,q11,qq,e,qE,qE,e,e]),e,qh,q6,(.split [qU,q14,e,e,e]),(u 5 6 qq),qh,qE,q9,q1A,qE,e,qE,qE,(.split [qS,qE,e,e,q1B,qE,qE])]
+def t7 : Plan := .split [q1,qQ,(.split [q3,q14,q3,e,qU,qS,qY,e,q8,e,e,qY,e,qY,e]),qQ,qC,qQ,qg,qQ,qi,qQ,qK,qQ,q1,qQ,qD,qQ,qh,(.split [qF,e,q8,q8,e,qQ,e,e,qE,qY,q8,e]),q9,(.split [q7,q14,e,qY,e,e]),qh,(.split [qQ,e,e,qR,e,qR,qS]),qQ,qQ]
+def t8 : Plan := .split [qM,(.split [q14,qS,e,qY,e]),qQ,e,qQ,(.split [q14,q6,qE,e,qS]),qE,qQ,d2,qQ,qh,(.split [q7,q14,qY,e,e]),qh,e,qY,qQ]
+def t10 : Plan := .split [q7,q7,qV,q7,qS,qV,qU,q7,qS,q7,q1D,q7,q1E,q7,q7,qY,qY,q7,q7,q7,q1F,qk,qY,q7]
+def t9 : Plan := .split [qV,q7,q1C,qW,qI,q7,qV,qh,qi,q7,ql,e,q1,q7,qW,qW,qh,qh,(.split [qS,qR,q7,qS]),qh,q9,t10,q7]
+def t11 : Plan := .split [qM,(.split [q6,qM,e,e,qS]),(.split [qq,e,q14,e,e,qS]),q6,e,(.split [qq,q6,qq,qE,qS]),qY,qQ,qh,q6,qh,q6,qh,qY,(.split [q6,e,qR]),e,q6,q6,qY,qY,(.split [qS,qE,qE,e,q1E,q1A,qY,qY,qR])]
+def t12 : Plan := .split [ql,qh,qK,q8,qD,q8,qh,q8]
+def t18 : Plan := .split [e,q6,qR,qS,qS,q8,qS,q7,q7,qE,qS,q6,e,qE,qE,qS,qE,e,e,e,q7,qR,q8,q5,qG,e,q6,e,q1H,e,q1G,q1I,qv]
+def t19 : Plan := .split [q6,qS,qS,q7,q6,e,q8,e,e]
+def t16 : Plan := .split [q1C,qW,(.split [q6,qM,e,e,qS]),e,qh,q8,q6,q6,(.split [qM,e,e,qM,q8,e,qS,qS,qS,q19]),(.split [e,e,q8,e,e,e,e,qS,q1G]),(.split [qM,q6,e,q14,e,qS,e,qS]),e,q6,q6,q9,(.split [e,q6,e,e,qE,e,qb,e]),(.split [qq,qR,qq,e,qE,qS]),(.split [qq,qq,qS]),(.split [q6,qE,qM,qF,e,e,q8,e,e,e,qE,qE,e,q7,e,qE,qE]),(.split [e,q8,qF,e,e,e]),q8,q6,q6,(.split [qM,qM,qq,qq,qS]),t18,t19]
+def t22 : Plan := .split [(.split [q7,e,ql,e,qq,e,qK,e,q6,e,qQ,e,qq,e,e,e,e]),(.split [qR,q11,qR,qq,e,e,qE,e,e,qR]),qM,(.split [qR,e,e,qR,e,q3,e,qq,e,qR]),(.split [qR,q11,qR,qE,e,qR,e,qR]),(.split [qE,e,qQ,e,e,q8,qE,qE,e,qE,qE,q7,qE,qE]),d3,e,(.split [q11,e,qS,qS,e])]
+def t28 : Plan := .split [q7,q7,qE,qS,qS,qE,qE,q6,qE,qE,qE,e,qS,qE,qS,qE,qE]
+def t29 : Plan := .split [qU,qE,qE,qE,qE,qk,qk,qY,qk,qS,qE,qS,qY,qk,qk,qY,qE,qE,qY,qk,qE,qY,qE,qE,q6,qk,qE,qk,qY]
+def t30 : Plan := .split [qy,qy,qR,qy,qy,qy,qE,qy,qR,qy,qy,qR,qE,qy,qR,qy,qE,qR,qE,q17,qy,qy,qR,e,qE]
+def t23 : Plan := .split [qh,qQ,qh,qu,qM,qh,qh,q6,qK,qh,qh,q6,qh,q6,q3,qh,qu,(layer 13 [(3,qJ),(512,qE)]),(.split [qJ,qY,e,q6,e,e,e]),q6,q9,q9,e,e,(.split [q7,q7,qE,qS,qS,e,e,qE,qE,qY,qE,e]),e,q1A,e,(.split [qS,e,qY,e,e]),q6,(.split [qU,e,q9,e,qK,e,qS]),t28,(.split [q6,qE,qR,e,qR,qE]),(.split [q7,q13,q6,e,e]),qh,q6,q1J,(.split [qE,qE,q6,q1K,qY,e]),qh,qh,t29,(layer 17 [(16892,qE),(1,qU),(45056,qS),(1024,qY)]),t30]
 def s1 := mv rb 3376
 def s2 := mv s1 2096
 def s3 := mv s1 3120
@@ -5721,7 +5643,7 @@ theorem h22 : Safe ct 10 s22 := viaPlan t22
 set_option maxHeartbeats 1200000 in
 theorem h23 : Safe ct 10 s23 := viaPlan t23
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h3 (group [qA,q3] (one h7 (one h8 (one h9 (one h11 (one h12 (group [q3] (one h16 (group [q6,q3] (one h22 (one h23 (group [q3] done))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (one h2 (one h3 (group [qK,qh] (one h7 (one h8 (one h9 (one h11 (one h12 (group [qh] (one h16 (group [q9,qh] (one h22 (one h23 (group [qh] done))))))))))))))
 end A.Pivot.R4
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -5729,46 +5651,9 @@ theorem part4 : FrontPlan.Safe ct 11 (rk.getD 4 blank) := R4.h1
 end A.Pivot
 namespace A.Pivot.R5
 open FrontPlan
-def t4 : Plan := .split [qA,qA,q0,q2,q14,q15,q1K,q15]
-def t5 : Plan := .split [q3,q9,q7,q3,q3,q9,q5,q3,qA,q9,e,q3,q9,q9,q1q,e,q1q,q3,q9]
-def t7 : Plan := .split [qc,qJ,e,q2,e,e]
-def t12 : Plan := .split [q1V,q1r,qd,e,e,q1s,e,qf,q1R,qI,e,e,e,q1l,e,e,qU,e,qE,qI,e,qg,qh]
-def t11 : Plan := .split [qc,qc,qJ,qJ,q7,e,q2,q2,q2,q2,t12,e]
-def t13 : Plan := .split [qN,qA,q1K,qc,q1c,q1K,qc,qA,q1t,qc]
-def t14 : Plan := .split [qN,q0,e,qJ,qd,qL,qJ,(layer 7 [(116,q8),(1,q9)]),qJ,e]
-def t15 : Plan := .split [q2,q19,q1C,q1R,qd,q19,qR,q1R,q1R,q19]
-def t20 : Plan := .split [qN,qO,(layer 14 [(32,qK),(3072,q16),(256,q1q)]),q16,q1q,e,qE,q1X,q16,q1u,q1q,q1q,e,e,q16,q16,q16,e,q16]
-def t23 : Plan := .split [q18,q1q,(layer 4 [(4,qp),(1,qO)]),e,q1K,q2,q1q,q1q,q1u]
 def s1 := mv rb 3136
-def s4 := mv s1 2128
-def s5 := mv s1 2384
-def s7 := mv s1 1313
-def s11 := mv s1 3361
-def s13 := mv s1 3122
-def s14 := mv s1 3138
-def s15 := mv s1 3410
-def s20 := mv s1 3155
-def s23 := mv s1 512
 set_option maxHeartbeats 1200000 in
-theorem h4 : Safe ct 10 s4 := viaPlan t4
-set_option maxHeartbeats 1200000 in
-theorem h5 : Safe ct 10 s5 := viaPlan t5
-set_option maxHeartbeats 1200000 in
-theorem h7 : Safe ct 10 s7 := viaPlan t7
-set_option maxHeartbeats 1200000 in
-theorem h11 : Safe ct 10 s11 := viaPlan t11
-set_option maxHeartbeats 1200000 in
-theorem h13 : Safe ct 10 s13 := viaPlan t13
-set_option maxHeartbeats 1200000 in
-theorem h14 : Safe ct 10 s14 := viaPlan t14
-set_option maxHeartbeats 1200000 in
-theorem h15 : Safe ct 10 s15 := viaPlan t15
-set_option maxHeartbeats 1200000 in
-theorem h20 : Safe ct 10 s20 := viaPlan t20
-set_option maxHeartbeats 1200000 in
-theorem h23 : Safe ct 10 s23 := viaPlan t23
-set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (group [(layer 5 [(6,qO),(8,q2)]),qA,q1q,(layer 4 [(4,q2),(1,qA),(8,qp)])] (one h4 (one h5 (group [(layer 7 [(4,q1q),(32,q1K),(1,q2)])] (one h7 (group [(.cut 4629771063792812224)] (one h11 (group [q1q,e] (one h13 (group [q1q] (one h14 (group [q7] (one h15 (group [(.cut 5764695487991050240)] (one h20 (group [q1q,(.cut 5764695487991050240)] (one h23 done)))))))))))))))))
+theorem h1 : Safe ct 11 s1 := viaPlan qV
 end A.Pivot.R5
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -5776,66 +5661,55 @@ theorem part5 : FrontPlan.Safe ct 11 (rk.getD 5 blank) := R5.h1
 end A.Pivot
 namespace A.Pivot.R6
 open FrontPlan
-def t3 : Plan := .split [qO,qO,qE,qE,qN,qG,q18,q18,qS,qF,q9,qG,qG,q4,qE,qE,q19,q18,qF,qG]
-def t8 : Plan := .split [qO,qO,qd,qO,qE,qE,qO,qO,qO,qV,qO,qO,qU,qU,qO,qU,q1A,e,qO,q1A,qC,qO,e,qC,qO,qO,q1v,q1A]
-def t2 : Plan := .split [qA,qO,t3,(layer 13 [(4105,qF),(2304,q4),(4,qK)]),qA,qO,qK,qK,q1F,qO,qo,qO,q6,q6,(u 9 1 qn),qK,q6,(layer 7 [(65,qF),(4,qe)]),qb,(layer 17 [(18,qK),(65796,qe),(512,qC)]),(layer 20 [(84,qK),(524424,qv),(2082,qO)]),(layer 13 [(69,qO),(5410,qC),(2048,qe)]),(layer 16 [(33344,qe),(19,qO),(8192,qB)]),t8,qO]
-def t10 : Plan := .split [qk,q1w,qk,q9,q8,qG,qF,qN,q1w,qd,qG,qk,q1w,qE,q19,e,q8,e,q1w]
-def t11 : Plan := .split [qO,qf,qO,qk,e,qk,qO,qk,e,qd,qu,qv,qk,qe,qO,e,e,e,e,e,e,e,e,qH,e,e]
-def t12 : Plan := .split [qd,qU,qd,q1x,qG,qd,qE,qE,qd,e,q16,e,qU,q1x,qe,e,qC,q1x,e,e,e,q1A,e,e,qF,e]
-def t9 : Plan := .split [qN,qc,qF,qF,(layer 12 [(2444,qE),(16,q1c),(512,qS)]),e,(layer 10 [(2,qN),(32,qH),(512,qI)]),e,e,e,q16,e,t10,e,e,qF,(layer 18 [(133136,qe),(641,qO),(4,q18)]),e,t11,e,qb,qF,qF,e,e,(layer 7 [(18,qG),(4,qu)]),e,e,(layer 6 [(21,qk),(2,q19)]),e,t12,e]
-def t16 : Plan := .split [q0,q0,q18,qF,qF,qG,q1y,qE,e,q1z,e,qS,q8,e]
-def t15 : Plan := .split [t16,(layer 18 [(4124,qF),(1,qS),(33152,q1T)]),qF,qG,e]
-def t18 : Plan := .split [qE,qE,qN,q18,qO,qP,qd,q1y,q1J,e,q9,q19,q18,q19,e,qE,q19,q20,q10,q1y]
-def t20 : Plan := .split [q1e,qE,q1e,qE,q8,qE,q1e,qd,q8,qO,qe,qd,q8,q13,q8,qW,q8,q1d,q23,qe,e,q1d,q8,qe,e,e,q8,qe,q8,q0,q8,q1e,q1e,q24,qe]
-def t17 : Plan := .split [qN,q1e,t18,(layer 10 [(512,q1e),(4,qe),(64,q18)]),q0,q0,q0,q0,q1F,q1e,qA,e,qz,q1e,(layer 17 [(32802,q21),(68,q9),(256,qO)]),(layer 8 [(160,q8),(16,qe),(64,qL)]),(layer 5 [(1,qe),(4,q22)]),(layer 13 [(5632,q8),(1,ql),(8,q9)]),(u 4 1 q0),(u 7 1 q0),(layer 11 [(1,q0),(1536,q8),(8,q9)]),e,t20,q1e]
-def t23 : Plan := .split [q18,e,q18,q9,q8,qG,qN,qL,qd,q19,q18,e,qE,q19,e,qd,q8,e,e]
-def t24 : Plan := .split [ql,qf,q8,q18,e,q18,q1Z,q18,qE,qJ,qe,e,e,e,q22,e,e,e,qH,e]
-def t25 : Plan := .split [qE,q23,qE,q25,qE,qE,qE,qd,e,qd,e,q23,qe,e,q22,q8,q1d,q23,e,q18,e,e]
-def t22 : Plan := .split [qN,qJ,e,e,e,q23,e,e,e,q23,qk,e,e,q23,t23,e,e,qF,t24,e,(layer 3 [(6,q8),(1,qe)]),qF,e,e,e,e,e,t25,q23]
-def t28 : Plan := .split [q26,q13,qd,qE,qE,e,qd,qO,q1I,qd,qz,e,qz,q1b,q1g,q17,e,q26,q1I,q27,e,q1I,e,q1I,e,e,qS,e,q1E,q1I,q1S]
-def t26 : Plan := .split [qN,e,(layer 14 [(10,qN),(8192,q1l),(1,qS)]),e,q15,qM,qM,qM,qo,qM,qA,qS,qz,qz,qq,q1H,(layer 11 [(4,qV),(1,qF)]),e,qM,qM,qS,qS,(layer 8 [(129,qF),(32,q22)]),qS,t28,(layer 12 [(580,q1I),(1,q13),(8,qz)])]
-def t30 : Plan := .split [qW,e,e,q28,qG,qd,qE,e,qE,qE,qd,q16,qd,e,e,e,q29,q28,e,e,q1I,e,e,e,e,e,e,e,qF,e,q1E,q1S]
-def t29 : Plan := .split [(layer 21 [(139268,qd),(1048584,qN),(2080,q2)]),e,qN,e,(layer 10 [(512,q1l),(1,qF)]),e,(layer 15 [(16554,qE),(16,qk),(64,qd)]),e,(layer 12 [(320,qd),(2048,qI),(4,qN)]),e,q16,e,qk,e,e,e,e,e,(layer 7 [(33,qF),(68,qG)]),qF,e,qF,qS,qF,e,e,e,e,e,e,(u 5 7 qH),t30,(layer 7 [(1,q7),(4,q1W),(2,qG)])]
-def t31 : Plan := .split [qK,q3,qA,q9,q0,q3,q3,q9]
-def t37 : Plan := .split [qO,qO,qF,qF,qF,qG,qk,q1w,qd,qG,qE,q16,e,qF,qG,q1w,qG,e,e,qC,qe,e]
-def t38 : Plan := .split [q0,q0,q18,qF,qF,qG,q18,qL,qd,q1y,qE,qH,e,qd,e,qF,e,q8,qF,e]
-def t36 : Plan := .split [t37,qF,qF,qG,t38,qF,qF,qG]
-def t42 : Plan := .split [qE,q16,qH,q16,qS,qf,qH,qF,qH,qG,qN,q1T,q1T,q1z,qH,qH,qH,qH,qH,qH,q1T,e]
-def t40 : Plan := .split [qK,(layer 8 [(8,qH),(128,qI),(16,q19)]),(layer 15 [(16396,qN),(8704,q2A),(2112,qH)]),qN,e,t42,(layer 10 [(80,qd),(1,q16),(2,qH)]),(layer 5 [(20,qd),(1,q16)]),(layer 6 [(5,qK),(34,qQ)]),e]
-def t45 : Plan := .split [qE,q16,e,q16,qk,q1c,qO,qO,qk,qF,q2B,qG,qd,qG,e,e,e,e,qS,e,q1C,e,qS,qC,qe,e]
-def t46 : Plan := .split [qH,q18,qL,q0,q0,qJ,qF,e,qG,qd,q1y,e,qd,e,e,q1J,q1J,e,q8,q2B,e]
-def t47 : Plan := .split [q19,qa,q2C,qE,qd,q8,qd,q13,qV,qG,qd,q1W,q19,q1W,q19,qd,q19,q2C,e,q19,q19,e,qS,qS,e,q8,qm,qC,qV,q8,q19,q2D,q2E,q2F,qm,e,e]
-def t43 : Plan := .split [qM,qM,(layer 12 [(1088,qd),(2048,qI),(4,qN)]),e,q3,q9,qF,q19,(layer 21 [(1048588,qN),(16656,qd),(532608,qk)]),e,qN,q2,qF,q19,t45,(layer 9 [(272,qS),(34,qC),(1,qH)]),qk,q19,t46,(layer 5 [(2,qH),(4,q1J)]),q9,q19,t47,q19]
-def t61 : Plan := .split [qW,qd,qW,qE,q8,qE,qW,qd,q8,qO,qC,qd,q8,q1G,q8,q9,q8,q9,q8,q4,q8,qF,e,qW,q8]
-def t62 : Plan := .split [q1N,e,e,q1m,q2G,q2H,e,qU,e,qF,e,q1n,q2F,e,e,qF]
-def t63 : Plan := .split [e,q1V,q2I,q1V,q1V,q1V,q1V,qd,q1r,q1V,q1V,q1V,q1V,q2I,q2I,q1V,e,e,q1V,q1V,qE,qI]
-def t64 : Plan := .split [e,e,qU,e,qI,q1V,e,e,qd,q1r,e,q1l,e,e,q1R,qE]
-def t65 : Plan := .split [e,e,e,q1V,e,e,e,qW,e,e,e,e,e,e,e,e,qd,e,e,e,e,e,e,e,qN,e]
-def t66 : Plan := .split [q13,qf,qG,qE,q8,q1m,q1l,q1n,q1l,qG,e,qG,e,e,qd,q1n,qN]
-def t67 : Plan := .split [qd,qd,e,e,qG,e,q2J,e,qU,qU,qd,e,q2G,qC,e,qE]
-def t68 : Plan := .split [q1Z,q1Z,e,q1l,q1y,e,qU,q2K,e,q1Z,e,e,e,q8,e,qE]
-def t69 : Plan := .split [e,q2G,e,q1V,q2G,q1l,q2J,qU,q2G,qU,q2K,q1l,q2G,e,e,qf,q1r,qW,q2G,qE]
-def t70 : Plan := .split [q13,qV,qG,qd,q8,q2H,qI,q2F,qI,qG,e,qU,e,q2F]
-def t71 : Plan := .split [qO,qO,qG,e,e,e,e,e,e,e,q2J,e,qA,qU,qU,e,e,e,qd,q8,e,q18]
-def t72 : Plan := .split [qO,qO,qG,e,q2J,e,q2J,e,q2J,e,q2J,e,q2J,qU,qC,q2L,qd,q2J,qk]
-def t74 : Plan := .split [q0,q8,qG,e,q2K,e,q2K,e,q2K,e,q2J,qU,q1G,q8,e,e,qf,q2K,q18]
-def t75 : Plan := .split [qO,qF,qd,qd,q0,q18,qS,qF,q9,qG,qd,q19,qF,qG]
-def t76 : Plan := .split [q1V,q1V,q2M,e,q1U,q1U,q2M,qd,q2M,qd,q2M,q1p,q2M,q1V,e,q1V,q1V,e,e,e,e,e,qF,qN,q2M]
-def t77 : Plan := .split [q2D,q2D,q1V,q2D,e,e,e,q2D,q2D,q1V,qE,q2D,qV,q2D,q2N,q2D,e,e,e,e,e,e,e,q2O,e,e,qF,qI,q2D,q2D,q2P,e,q2Q,e,q1L,qY,e]
-def t78 : Plan := .split [q2H,q1V,qF,e,qU,e,e,e,q1r,q2H,q1r,q1V,qI,q2D,e,e,e,e,q2D,q1V,qE,qV,qb,e,qE,q1V,e,q1L,qY]
-def t79 : Plan := .split [qO,qU,qU,qU,qU,q2R,q2S,q2T,q2U,qd,q2T,q1i,q2T,q2U,q2R,e,q1x,e,e,e,e,e,e,e,e,qF,q2V,q1x,q2W,e]
-def t81 : Plan := .split [q1V,qE,q1L,qg,q1Z,qg,q2X,e,q2Y,e,qg,q1V,qg,q1L,qg,q1L,q1L,qg,q1L,e,e,e,e,e,e,q18,q1L,q1L,qg,e,e]
-def t82 : Plan := .split [q2Z,q28,q17,q29,qh,e,qY,e,e,e,e,e,q2a,q2C,qY,qh,qh,qh,q26,q29,qh,q2a,qh,q28,qh,qY,qh,e,e,e,e,qF,e,q1Q,q28,qY,qh,e,e,e]
-def t83 : Plan := .split [q9,q8,qG,e,qf,e,e,q1U,e,e,e,e,e,qU,e,q2b,q8,e,qY,e,qh,e,e,e,e,e,e,e,q2c,e,qf,q1I,e,e,q2d,e,e,e]
-def t48 : Plan := .split [q1l,q18,q1l,qI,qN,qI,qK,qF,qA,qU,q0,qF,qS,qF,t61,t62,e,t63,t64,qF,(layer 11 [(1,qZ),(256,qd),(512,qC)]),qF,(layer 10 [(1,qE),(128,qd)]),t65,e,t66,t67,qU,t68,t69,t70,t71,t72,qU,t74,t75,qF,t76,(layer 13 [(48,q1V),(192,q2M),(5120,qd)]),t77,t78,t79,qU,t81,t82,t83]
-def t93 : Plan := .split [qS,e,qF,qN,e,qd,qE,qE,qd,e,qd,e,q9,q8,qG,q19,q19,q1w,qF,e]
-def t94 : Plan := .split [qd,qd,qF,qU,qG,qU,qI,e,q2J,e,qG,e,e,qF,qd,qC,qU,qF]
-def t95 : Plan := .split [qE,qE,qF,e,q1y,q1l,qI,e,qU,q2K,e,qF,q1Z,q8,e,q18]
-def t96 : Plan := .split [qW,e,qF,q1N,e,e,q1l,q2G,qI,q2J,qU,q2K,e,e,e,e,e,e,qF,qf,e,qF]
-def t98 : Plan := .split [e,e,e,e,e,e,e,e,e,qd,e,qd,qd,e,e,e,e]
-def t102 : Plan := .split [qE,q25,qE,q1Z,qg,q1Z,e,e,e,q25,e,q25,qg,q1L,q1L,q1L,e]
-def t104 : Plan := .split [qG,e,e,qG,e,e,e,q28,qY,q2c,qf]
-def t84 : Plan := .split [q18,qF,q18,qF,qN,qF,qN,qF,qF,qG,qk,qF,qF,qG,qF,qG,t93,qF,t94,qF,qF,qG,t95,qF,t96,qF,qF,qG,e,q2I,e,e,qG,e,t98,e,(layer 6 [(9,qG),(20,q1l)]),(u 3 5 qd),(layer 3 [(6,qI),(1,qG)]),(u 2 3 q1Z),e,(layer 5 [(9,qG),(20,qI),(2,qd)]),(layer 7 [(9,qG),(16,qk)]),(layer 6 [(9,qG),(4,q2J)]),(u 6 1 qG),(u 7 9 qG),q2M,(u 3 3 q1m),q2D,(u 5 5 q2H),q2T,e,t102,q29,t104]
+def t8 : Plan := .split [qU,qU,q0,qU,q7,qS,qU,q0,qU,qS,qE,qU,qG,qG,qU,qG,e,e,qE,e,qE,qE,e,qE,qE,qU,q1O,q1L]
+def t2 : Plan := .split [q0,qU,qW,(.split [qZ,e,ql,q8,qE,e,qE,qZ,q9,e,e,e,q1L]),ql,qU,q0,ql,q1,qU,qI,qU,q9,q9,(.split [q2,e,qZ,e,e,e,qA,e,e]),ql,q9,(.split [q8,e,qE,e,qE,e,q8]),q9,(.split [q7,ql,qE,qE,ql,e,qS,q8,qE,qE,q3,e,e,e,qE,qE,qE]),(.split [q7,qE,ql,qA,ql,qE,ql,qA,qS,e,qE,qU,e,e,e,e,e,e,e,qA]),(.split [qU,qE,qE,q6,e,qE,qE,q1M,qE,qS,qE,qE,qE]),(.split [qU,qE,q1N,e,qE,q1N,qE,qS,e,qE,q1N,e,qE,q3,q1N,qE]),t8,qU]
+def t10 : Plan := .split [q1N,q1P,q1N,q8,qE,q8,q8,qM,q1P,qS,q6,q1N,q1P,q7,q6,e,qE,e,q1P]
+def t11 : Plan := .split [qU,qR,qE,q1N,e,q1N,qE,q1N,e,qS,e,qA,qZ,qE,qU,e,e,e,e,e,e,e,e,q3,e,e]
+def t12 : Plan := .split [qS,qG,qS,q1I,q8,qS,q7,qS,qS,e,qS,e,qG,q1I,qE,e,qE,q1I,e,e,e,e,e,e,q8,q1Q]
+def t9 : Plan := .split [qM,qZ,qW,e,(layer 12 [(2444,q7),(512,qH),(2,qb)]),(u 3 1 qZ),(layer 10 [(162,q3),(64,q6)]),e,d4,e,(.split [qS,q5,e,q3,e,q3,q5,q8,q5,qR,e,e,qE,q5]),(.split [qZ,q8,e,e,e]),t10,(.split [q1N,qE,q1N,e,e,e]),(u 2 1 q8),q8,(.split [qU,qE,q8,e,qE,e,e,qS,q8,qE,q8,qE,qE,q3,qE,e,qE,qE]),q8,t11,(.split [q5,q1N,e,e,q8,q8,e,e,e]),q9,q8,e,e,e,(.split [e,q6,e,qE,qb,e,e]),(.split [q7,e,e,q3,e,e]),(.split [q7,q1N,e,e,q8,e]),(.split [qZ,q6,qZ,qE,q1N,e]),(.split [q5,q1N,qE,q8,q1N,e,q8]),t12,(.split [qS,q8,e])]
+def t15 : Plan := .split [q8,qt,q8,q8,(.split [q3,qS,qS,e,e])]
+def t17 : Plan := .split [q1,qF,qW,q8,qD,qD,qD,qD,q1,qF,qK,q8,qC,qF,qt,q8,q8,(.split [qF,e,e,q8,e,e,q7,e,qE,qE,qE,qM,qE]),(.split [qD,e,q13,q3]),qF,(.split [qD,e,e,q8,e,e,q13,e,qE,qE,qE]),(.split [qF,e,e,q13,q7,qE,qS]),q1,q8]
+def t22 : Plan := .split [qM,q8,q8,q8,qt,q8,q8,q8,d4,q8,q8,q8,qt,q8,q8,q8,q8,q8,qt,q8,q8,q8,(.split [e,q8,qF,e,e]),(u 3 6 q3),qF,(.split [e,q8,q3,e,e]),e,q8,q8]
+def t28 : Plan := .split [q1R,qS,qS,q7,q7,e,qS,qU,qY,qS,q1,e,q1,qR,q19,qT,e,qT,qY,q1R,e,qY,e,qY,e,e,qH,e,qk,qY,qy]
+def t26 : Plan := .split [qM,qM,q1C,(.split [qM,q8,qS,qM,e,qj,e,qS]),qI,qI,qI,qI,qI,qI,qK,qH,qC,qC,qC,qC,(.split [q8,e,qS,qS,qQ,qM,qM,e,e,qS,e]),(.split [e,qS,e,qS,q6,e,q14]),qI,qI,qH,qH,qt,qH,t28,(.split [qS,e,qY,qQ,qR,e,qY,e,e,qY,qY,qR])]
+def t30 : Plan := .split [qw,e,e,q1G,qS,qS,q7,e,q7,q7,qS,e,qS,e,e,(.split [e,q7,e,qE]),e,q1G,e,e,qY,e,e,q1G,e,e,e,e,q8,e,qk,qy]
+def t29 : Plan := .split [(.split [e,e,qS,qM,qM,qo,e,e,e,e,qM,qo,q5,qS,qz,qz,qZ,qS,e,e,qM]),(.split [qM,e,qM,e,q5,qS,e,e,e,e,e,e,qS,qz,qM]),qM,qM,qW,e,(.split [e,qS,e,q7,qq,q7,qS,q7,q8,e,e,q3,e,e,q7]),e,(.split [q8,q6,q3,e,e,qZ,qS,e,qS,e,e,e]),(u 3 3 q3),(.split [qS,e,q7,q3,e,q3,q5,q8,q5,qE,e,e,qE,q5]),e,q1N,e,qt,qt,qt,qt,qt,q8,qt,q8,qH,q8,(layer 9 [(1,q8),(16,qS)]),e,(.split [e,q8,e,e,e,e,qS,q3,e]),(.split [qH,e,q3,e]),e,e,(u 5 7 q3),t30,(.split [e,qS,qz,e,e,e,e])]
+def t31 : Plan := .split [ql,qh,qK,q8,qD,q8,qh,q8]
+def t37 : Plan := .split [qU,qE,q8,q8,q8,q8,q5,q1P,qS,qb,q7,q3,q8,q8,q8,q1P,qb,e,e,qE,qE,e]
+def t36 : Plan := .split [t37,q8,q8,q8,q8,q8,q8,q8]
+def t42 : Plan := .split [q7,q3,q3,q3,qH,qR,q3,q8,q3,q8,qM,qq,qq,q3,q3,q3,q3,q3,q3,q3,qq,e]
+def t40 : Plan := .split [q0,(layer 8 [(73,q3),(16,q6)]),(layer 15 [(12240,q3),(16396,qM)]),qM,(.split [e,qD,e,e,q8,e,q8,q8,q3,e,qH,qE,e]),t42,(layer 10 [(240,qS),(522,q12),(1,q3)]),(.split [q3,e,qS,qS,qS]),d3,(u 2 1 q3)]
+def t45 : Plan := .split [q7,q3,q12,q3,q5,e,qU,qE,qZ,q8,q12,q8,qS,qb,e,e,e,e,qH,e,e,e,qH,qE,qE,e]
+def t46 : Plan := .split [q3,q8,q3,qD,qE,qF,q8,q3,q8,qS,q8,e,qS,q3,e,q3,q3,q3,qE,qO,e]
+def t47 : Plan := .split [q6,qS,q1F,q7,qS,qE,qS,qS,qH,qS,qS,q8,q6,q8,q6,qS,q6,q1F,e,q1S,q12,q12,qH,qH,e,qE,qm,qE,qH,qE,q6,q1T,q1F,e,qm,e,q1U]
+def t43 : Plan := .split [qI,qI,(.split [q8,q6,q3,e,e,qZ,qS,e,e,e,qS,e]),(.split [q3,q6,e]),qh,q6,q8,q6,(.split [e,e,qM,q6,qS,q3,q6,qZ,qS,e,q3,q6,e,q5,qS,q3,e,e,e,q3,qM]),(.split [e,qo,e,q6,e,e,e,qS,q3,e,q3,qS,e,e,qo]),qM,qo,q8,q6,t45,(.split [q12,qE,q12,q6,qH,qE,e,e,qH]),q1N,q6,t46,(u 5 6 q3),q6,q6,t47,q6]
+def t49 : Plan := .split [q7,q7,q7,q7,q7,q7,e,q7,q7,q8,q7,q7,q8,q8,q7,q7,q7,q7,q7,q7,e,e,q7,q7,q7,q7,q7]
+def t51 : Plan := .split [q5,q7,q7,e,q7,q7,e,q7,q5,q5,q7,e,q6,q7,qb,e,q7,q7]
+def t52 : Plan := .split [q5,q5,qR,q5,qR,q5,qR,qR,qR,q5,qR,qS,q5]
+def t54 : Plan := .split [q7,q7,q7,e,q5,e,q5,q8,e,q5,q5,e,e,q5,qS]
+def t61 : Plan := .split [qw,qS,qw,q7,qE,q7,qw,qS,qE,qU,qE,qS,qE,q1,qE,q6,qE,q6,qE,q1A,qE,q8,e,qw,qE]
+def t62 : Plan := .split [e,e,q5,q7,q7,q5,e,qG,q8,q8,e,e,e,e,e,q8]
+def t63 : Plan := .split [e,q7,e,q7,q7,q7,q7,qS,q5,q7,q7,q7,q7,e,e,q7,q5,e,q7,q7,q7,q7]
+def t64 : Plan := .split [e,e,qG,e,q7,q7,e,e,qS,qR,q7,q7,q7,e,e,qS]
+def t65 : Plan := .split [e,e,e,q7,e,e,e,qw,e,e,e,q5,e,e,e,q5,qS,q5,e,e,e,e,e,e,qM,e]
+def t66 : Plan := .split [qS,qS,q8,q7,qE,q7,e,qR,q7,q8,q5,qG,e,qR,qS,e,q6]
+def t67 : Plan := .split [qS,qS,e,q7,qb,q7,q7,e,qG,q7,qS,e,q7,qE,q7,q7]
+def t69 : Plan := .split [e,q7,e,q7,q7,e,q7,qG,q7,qG,q7,q8,q7,q7,e,qS,qR,qw,q7,q7]
+def t70 : Plan := .split [qS,qS,q8,qS,qS,q5,e,e,q5,q8,e,qG,e,e]
+def t72 : Plan := .split [qS,qS,q5,e,q5,e,q5,q5,q7,e,q5,e,q5,qG,qE,qR,qS,q5,q5]
+def t76 : Plan := .split [q7,q7,e,q1V,q10,q10,q5,qS,q5,qS,q1V,q1J,q1V,q7,e,q7,q7,e,q1V,q5,e,q1V,q8,q1V,q1V]
+def t78 : Plan := .split [q5,q7,q7,e,q7,q7,e,q7,q5,q7,q5,q7,q7,q1H,q7,e,q7,q7,q1T,q7,q7,qH,q1Y,e,q7,q7,e,q7,qu]
+def t79 : Plan := .split [qU,qG,q1I,qG,qG,q1Z,q1a,q1I,q1b,qS,q1c,q1B,q1c,q1b,q1Z,e,q1I,q1I,e,e,q1I,e,e,e,e,q8,q1a,q1I,q1Z,q1I]
+def t82 : Plan := .split [q1d,q1G,qT,e,qu,e,q1G,e,e,e,e,e,q1e,q1F,q1G,qu,qu,qu,q1f,e,qu,q1e,qu,q1G,qu,q1G,q1G,e,e,e,e,q8,e,q1F,q1G,qu,q1G,e,e,e]
+def t83 : Plan := .split [q8,qE,q8,e,qR,e,q5,q10,e,e,q7,e,e,qG,e,q1g,qE,e,qu,e,qu,q1G,e,e,e,e,e,q1e,q1S,qR,qR,qY,qR,q1e,e,e,e,e]
+def t48 : Plan := .split [t49,qW,t51,t52,q3,t54,ql,q8,qK,qG,qD,q8,qH,q8,t61,t62,(.split [e,e,q7,e,e,qR,qR,qS,e]),t63,t64,q8,(.split [e,e,e,e,e,e,qG,e,qS,qE,e]),qG,qn,t65,(.split [e,e,e,qG,q8,e,q10,e,e,qw,e,e,qS,e]),t66,t67,qG,qn,t69,t70,qn,t72,qG,qn,qW,q8,t76,(.split [q7,e,e,e,q7,q7,q1V,e,e,e,qS,q1W,qS]),q1X,t78,t79,qG,qn,t82,t83]
+def t93 : Plan := .split [qH,e,q8,qM,e,qS,q7,q7,qS,(.split [e,qS,e,e,qE]),qS,q8,q8,qE,q8,q6,q6,q1P,q8,e]
+def t94 : Plan := .split [qS,qS,q8,q5,qb,q7,e,q8,q5,e,qb,e,e,q8,qS,qE,qG,q8]
+def t96 : Plan := .split [qw,e,q8,e,e,q5,e,q7,e,q5,qG,q8,q8,q8,e,e,e,e,qR,qS,e,q8]
+def t98 : Plan := .split [e,e,e,q7,e,e,e,e,e,qS,q5,qS,qS,e,e,e,e]
+def t103 : Plan := .split [q1G,e,e,q1G,q1G,q1F,q1G,q1F,qu,q1G,qu,e,e,q1G,q1G,q1G,qu,q8,q1G,e,q1G]
+def t104 : Plan := .split [q8,e,e,q8,e,e,e,q1G,qu,q1S,qR]
+def t84 : Plan := .split [qW,q8,qW,q8,q3,q8,q3,q8,q8,q8,q1N,q8,q8,q8,q8,q8,t93,q8,t94,q8,q8,q8,q8,q8,t96,q8,q8,q8,e,(layer 16 [(304,qS),(32906,q7),(64,q5)]),(.split [e,q7,qS]),(.split [e,qf,qS]),qb,q8,t98,(.split [e,q8,qz,qS]),(.split [qS,q7,e,q8,e,qS]),(u 3 5 qS),(u 3 1 q8),q8,(.split [e,q7,e,q8,qS]),(.split [qS,qS,e,q8,e]),q8,(.split [qS,e,q5,q8,e,qS]),(.split [q8,e,e,e,e,qS]),q8,q1V,(.split [q7,q7,qS]),q1X,(.split [q5,q7,q5,q7,q7]),q1c,(.split [e,q8,e,e,qS]),q8,t103,t104]
 def s1 := mv rb 3392
 def s2 := mv s1 2096
 def s9 := mv s1 3120
@@ -5877,7 +5751,7 @@ theorem h48 : Safe ct 10 s48 := viaPlan t48
 set_option maxHeartbeats 1200000 in
 theorem h84 : Safe ct 10 s84 := viaPlan t84
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h9 (group [qA] (one h15 (one h17 (one h22 (one h26 (one h29 (one h31 (one h36 (one h40 (one h43 (one h48 (one h84 done))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (one h2 (one h9 (group [qK] (one h15 (one h17 (one h22 (one h26 (one h29 (one h31 (one h36 (one h40 (one h43 (one h48 (one h84 done))))))))))))))
 end A.Pivot.R6
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -5885,78 +5759,69 @@ theorem part6 : FrontPlan.Safe ct 11 (rk.getD 6 blank) := R6.h1
 end A.Pivot
 namespace A.Pivot.R7
 open FrontPlan
-def t2 : Plan := .split [qN,(layer 7 [(2,qE),(33,qN),(64,qD)]),qN,qN,q0,qN,qN,qN,q1,q2,qN]
-def t3 : Plan := .split [(layer 5 [(2,q1k),(1,qr),(16,qp)]),(layer 9 [(32,qS),(1,q0),(256,qp)]),e,(layer 8 [(1,qf),(2,q23)]),(layer 4 [(1,qd),(2,q2e)]),(u 3 2 qf),e,qp,q1k,q2e]
-def t5 : Plan := .split [q1Z,q4,e,e,qs,q4,q4,qE,qs,qs,qt,q4,qu,qv,qw,q2f]
-def t6 : Plan := .split [e,e,qd,qn,qO,qv,e,qs,qt,qs,e,qs,e,e,e]
-def t7 : Plan := .split [qq,qF,qO,qF,qS,qF,q9,qG,e,qF,qG]
-def t8 : Plan := .split [q18,q18,qn,qF,qG,qt,qn,qu,qO,e,q4,qG,e]
-def t9 : Plan := .split [q1v,qO,qs,qE,qt,qs,q13,qt,q3,qs,qE,qt,q1s,qs,e,q1v,e,e,e,e,e,e,e,e,e,e,qn,qt,q1p,e,e]
-def t4 : Plan := .split [qq,t5,qq,e,qi,t6,q3,qb,(layer 12 [(2077,qE),(130,q18),(32,q9)]),e,t7,qs,qb,t8,(layer 15 [(16906,qv),(4,qs),(256,q2g)]),(layer 15 [(17474,qw),(272,q4)]),t9,qs]
-def t13 : Plan := .split [qE,q1q,qE,q1q,qE,qO,qA,qE,qE,q8,q2h,qE,q2h,q18,qE,qs,e,e,qE]
-def t14 : Plan := .split [qr,qr,q2g,q9,q4,q2g,qx,qd,q4,qn,qx,q2g,qx,e,qw,e,e,qx]
-def t15 : Plan := .split [q1q,q2h,q2g,qF,e,qt,q2g,e,qd,qt,e,qw,e,e,e]
-def t16 : Plan := .split [q2g,e,q2g,q2g,e,q2g,e,e,e,e,e,e,e,e,e,e,e,e]
-def t17 : Plan := .split [qd,e,qd,q1v,qO,qA,e,qd,e,q13,q8,qE,e,q1v,e,qt,e,e,e,e,q1v,e,e,e,e,e,qO,e,q1v,e]
-def t11 : Plan := .split [qq,e,qi,e,q12,e,t13,e,(layer 6 [(4,qS),(1,qO)]),e,t14,e,t15,e,(u 6 9 qO),(u 5 17 qO),e,t16,e,(layer 6 [(4,qw),(18,qO)]),t17,(layer 7 [(9,qd),(2,qO)])]
-def t18 : Plan := .split [qN,(layer 14 [(4096,q2i),(9250,qf),(16,qE)]),qo,qo,q0,qo,q0,qo,qz,(u 7 98 qS),qQ,q16,qo]
-def t19 : Plan := .split [(layer 11 [(4,qr),(1024,q2i),(1,qn)]),qM,qM,qi,qi,e,(u 4 3 qf),q1k,q2e,qi,e]
-def t22 : Plan := .split [qi,e,e,e,e,q2j,q2k,q2k,qE,q2k,q2k,qi,e,e,q1i]
-def t25 : Plan := .split [e,e,qO,e,e,q2k,q2k,q1Z,q2k,q1Z,qd,q2k,e,q2k,e,e,e,e,e,e]
-def t27 : Plan := .split [e,e,e,q9,qG,q8,e,e,e,q8,(u 11 1053 qO),e,qO,q19,e,e]
-def t28 : Plan := .split [q2l,qO,qE,q2k,qd,q3,q2k,qE,q3,q2k,e,q2l,qC,e,e,e,e,qC,qC,e,e,e,qr,q2m,q1i,e,e]
-def t20 : Plan := .split [qq,t22,qq,qi,qA,qi,qN,t25,q3,q2k,(layer 15 [(26989,qE),(128,q18)]),(layer 12 [(384,q2k),(4,qr)]),q3,q2k,e,qi,t27,t28,q2k]
-def t31 : Plan := .split [qO,qr,qd,qr,qd,qO,qE,qk,q2g,qd,q2g,e,qf,q2k,q1a,e,e,e,e,qd,qd]
-def t32 : Plan := .split [qr,q2h,qr,q9,qQ,qr,e,qr,qr,e,e,e,qQ,e,e]
-def t29 : Plan := .split [qq,(layer 6 [(2,q2j),(4,qE),(8,qx)]),qA,qi,t31,(layer 8 [(1,qr),(2,qO),(8,qd)]),q12,(layer 16 [(34005,qE),(10,qr),(16384,q2k)]),(u 3 3 qr),(layer 3 [(2,qA),(4,qd)]),t32,e,qi,e,(layer 13 [(2560,qC),(4,q12),(400,q2l)])]
-def t33 : Plan := .split [qN,(layer 11 [(1536,q10),(4,q14)]),q10,qo,(layer 7 [(2,qd),(64,q1t)]),q10,e,e,q1t,e,q10]
-def t35 : Plan := .split [e,e,e,e,e,(u 5 2 q2h),(u 4 8 q2h),e,e]
-def t34 : Plan := .split [e,e,(layer 6 [(1,q2h),(16,qT),(8,q2e)]),(layer 7 [(32,q2h),(16,q2e),(4,q23)]),e,e,e,e,t35]
-def t37 : Plan := .split [qq,qF,qO,qF,qS,qF,q9,qG,e,qF,qG]
-def t39 : Plan := .split [qE,q0,e,q0,qO,qK,e,e,e,e,e,e,e,e,e,e,e]
-def t40 : Plan := .split [qT,qO,q2n,qE,q2n,qd,e,q2o,e,qV,e,q2e,e,qT,e,e,e,e,qX,e,e,q2n,e,e,q0,e,q2p,e,e,e,e,e,e]
-def t41 : Plan := .split [qO,q2n,qO,qE,q1s,e,q1M,q2e,e,e,e,e,e,e,e,e,e,e,e]
-def t36 : Plan := .split [qq,qK,qN,e,t37,e,qM,t39,q3,(layer 8 [(210,qQ),(8,q0),(1,qK)]),(layer 12 [(261,q0),(3624,qQ),(16,qK)]),(layer 13 [(257,q0),(6224,qQ),(32,qK)]),t40,t41]
-def t43 : Plan := .split [qO,q1q,qd,q1q,qE,qO,qA,qd,qd,q8,q2g,qd,q2g,qk,q23,e,qf,e,qd,e,e,qd]
-def t45 : Plan := .split [qE,e,qE,qT,qO,qE,e,qd,e,qd,e,qV,q8,qT,e,e,e,e,q2n,e,e,e,e,e,e,e,qO,e,qT,e,e,e]
-def t42 : Plan := .split [qA,e,t43,e,(layer 6 [(4,qS),(1,qO)]),e,qM,(layer 8 [(5,qO),(2,q2h)]),(layer 3 [(2,qA),(4,qd)]),e,e,(u 5 15 qO),(u 5 11 qO),t45,(layer 6 [(5,qE),(8,q2q),(2,qO)])]
-def t47 : Plan := .split [qq,qA,qA,qi,qA,e,qM,e,qi,qi,e,q1H,qo,e,e,e]
-def t46 : Plan := .split [qq,qo,qq,qo,qo,q1H,qo,(layer 8 [(2,qi),(1,qA)]),(u 5 1 qi),e,t47,e,(layer 10 [(1,qA),(6,qi)]),e,e,(layer 8 [(4,q1b),(96,q2r),(1,q2h)]),(layer 10 [(8,q1b),(1,qO)]),qo]
-def t48 : Plan := .split [qo,qq,(layer 10 [(4,qn),(1,qA),(2,q8)]),qM,qi,qi,qi,qC,qM,qC,(u 9 65 qn),(layer 10 [(193,qK),(264,qC),(4,qf)]),e]
-def t49 : Plan := .split [q10,qq,(layer 9 [(8,qS),(2,qF),(16,q8)]),qM,qK,qK,e,qC,e,qi,qi,qC]
-def t51 : Plan := .split [qB,q1Z,q2h,q1Z,q1Z,q1Z,q2A,q1Z,e,q1Z,q1Z,e,e,qM,qM,qi,qi,qi,qi,q1Z]
-def t50 : Plan := .split [t51,q1H,qM]
-def t56 : Plan := .split [qq,e,qq,e,e,q1k,q2g,e,e,q1j,e,e,e,e,e,e,e,e,e,e,q1j,q2i,q2i]
-def t58 : Plan := .split [qq,q1I,qq,qr,q1I,qr,qO,qr,q1I,q1I,e,q1H,q1I,e,qS,qS,q1I,q1I,q1I]
-def t59 : Plan := .split [e,e,e,q1I,qr,e,e,e,e,e,e,e,e,e,e]
-def t62 : Plan := .split [q8,e,e,e,q1H,e,q1I,q8,qO,e,e,e,(u 14 8241 qO),e,qO,e,e,(u 6 2 q2A),e]
-def t53 : Plan := .split [q1k,qA,qi,qA,qi,q1k,qi,q1k,t56,q2i,q1k,qM,q2i,qi,qi,qi,e,t58,e,t59,qi,t62,q2i,q1k]
-def t65 : Plan := .split [q1j,q1k,qq,qA,q1k,qA,q1k,e,q1k,e,e,e,e,e,q1k]
-def t64 : Plan := .split [q5,q12,qO,q3,q9,q12,(layer 16 [(49207,qO),(64,q2r),(8,qq)]),q12,qO,qC,t65,q12,(layer 15 [(16525,qE),(16,q2h),(2,q18)]),q12,q12,(layer 7 [(10,q8),(64,qC),(1,q18)]),(layer 9 [(5,qN),(64,q4),(16,q2s)]),e,e,e,q12]
-def t67 : Plan := .split [qq,qF,qO,qF,qS,qF,q9,qG,e,qF,qG]
-def t68 : Plan := .split [qO,qO,qB,qO,qq,qO,qO,qO,qO,e,qn,qO,qC,qK,qO,e,qC,e,qO,e,qO]
-def t70 : Plan := .split [q0,q0,qN,qF,e,qG,qN,e,qd,qG,q18,qH,q19,e,qQ,e]
-def t71 : Plan := .split [q1V,qE,e,qd,qO,qG,qO,e,e,e,qO,qA,qU,q2q,e,q13,q8,e,q1V,e,e,e,e,e,e,qU,q2J,e,e,e,q18,e,e,e,qU,e]
-def t72 : Plan := .split [qE,qd,qG,e,qk,e,e,qG,e]
-def t66 : Plan := .split [q1F,e,qO,e,t67,qF,(layer 6 [(4,qS),(1,qO)]),e,t68,(layer 16 [(20,q18),(72,qF),(1024,qC)]),qO,e,qM,e,q12,e,t70,(layer 5 [(12,qk),(1,qO)]),(layer 8 [(6,q2A),(1,qB)]),(layer 7 [(1,qS),(16,q19),(2,q8)]),t71,t72]
-def t75 : Plan := .split [qS,q8,q18,qO,qf,qO,qs,qu,e,qO,e,qO,e,e,e,e]
-def t73 : Plan := .split [qo,qO,qi,q15,qi,q15,qO,qA,q15,q15,t75,q15,qM,qM,qM,(layer 13 [(16,qS),(10,qE),(512,qr)]),(layer 3 [(2,qS),(1,qE)]),e,e,e,qM,e,q15]
-def t78 : Plan := .split [qO,qo,qO,qq,qO,qO,qO,qO,qM,e,e,qK,qK,qO,qO,e,e,qO,qO]
-def t79 : Plan := .split [qq,qS,q1H,q0,q0,qA,e,(u 9 5 qO),e,q1H,e,q0,q0,e,e,(u 6 3 q1J),e,e]
-def t80 : Plan := .split [qd,qE,qS,qO,q2g,qd,q2g,qO,qO,qk,e,qd,e,qf,e,e,e,q1a,e,qd,qd]
-def t77 : Plan := .split [(layer 14 [(8913,qO),(40,q0),(1024,q2e)]),e,qO,q3,q9,(layer 3 [(2,qA),(4,qd)]),t78,(layer 11 [(1036,qC),(18,q9),(128,qQ)]),qO,qC,t79,(layer 8 [(32,qQ),(3,qS)]),t80,(layer 8 [(65,qw),(2,qC)]),q12,(layer 14 [(2,qO),(5120,qC),(192,qQ)])]
-def t82 : Plan := .split [q2X,q2u,q2u,e,q2u,e,q2u,q2u,e,e,e,q2u]
-def t83 : Plan := .split [qd,e,qO,e,qO,e,e,e,e,e,e,e,e,e,q1P,e,e,qd]
-def t84 : Plan := .split [q1p,q1v,qd,e,e,e,e,e,e,q1v,q1v,q1v,e,e,e,e,qO,e,q1v]
-def t85 : Plan := .split [qs,e,e,qO,e,q11,e,e,q8,e,e,q1v,e,q1v,e,e,e,e,e,e,e,e,e,qd]
-def t81 : Plan := .split [q2t,qq,q2X,qN,e,qn,qr,e,(layer 5 [(1,qN),(2,qd),(4,qE)]),q2h,e,q0,e,q2t,e,t82,t83,e,e,e,(layer 13 [(522,q2e),(1,qE)]),e,qA,t84,t85]
-def t86 : Plan := .split [qq,qA,q2g,qr,q2h,e,e,(layer 9 [(3,qE),(64,q2e)]),(u 3 1 qE),e,e,e,e,q2e,q1v,e]
+def t5 : Plan := .split [q13,q9,e,e,q4,q4,q4,q7,q4,q8,q4,q9,e,qA,e,e]
+def t6 : Plan := .split [e,e,qS,q9,qU,qA,e,q4,q4,q4,e,q4,e,e,e]
+def t7 : Plan := .split [ql,q8,qU,q8,qH,q8,q8,q8,e,q8,q8]
+def t8 : Plan := .split [q1,qW,q9,q8,q8,q4,q9,e,qU,e,qB,q8,e]
+def t9 : Plan := .split [q1O,qU,q1L,q7,q1L,q4,qJ,q4,qh,q4,q7,q4,q1k,q4,e,q1O,q1L,e,e,e,e,e,q1L,q1L,e,e,q4,q4,q1J,e,e]
+def t4 : Plan := .split [qp,t5,qp,(.split [q1i,e,e,qE,q7,e]),qC,t6,qh,q4,qW,(.split [qS,q9,e,qA,e,q4,e,q4,q6,e,e]),t7,q4,q9,t8,(.split [q7,qA,q4,qA,q4,qS,e,qU,q1j,qA,e,e,e,e,qA]),(.split [e,qB,e,q8,q4,e,qB,qS,qB,e,qB,qU,e,e,qB]),t9,q4]
+def t13 : Plan := .split [q7,qK,q7,qK,qS,qU,qK,q7,q7,qE,q1l,q7,q1l,e,q7,q4,e,e,q7]
+def t14 : Plan := .split [qC,qC,q1j,q6,q4,q1j,q1i,qS,q4,q4,q1i,q1j,q1i,e,q1i,e,e,q1i]
+def t15 : Plan := .split [qK,q1l,q1j,q8,e,q4,q1j,e,qS,q4,e,q1i,e,e,e]
+def t16 : Plan := .split [q1j,e,q4,q1j,e,q1j,e,e,e,e,e,e,(u 7 72 q8),q4,e,e,e,e]
+def t17 : Plan := .split [qS,q4,qS,q18,qE,qK,q4,qS,q4,qJ,qE,q7,e,q1O,q1L,q4,q1L,e,q1L,e,q1O,q1L,e,q1L,e,e,qU,q1L,q1O,q1L]
+def t11 : Plan := .split [qp,e,qC,(.split [qU,q1j,e,qU,q4,e,e,e]),d5,q4,t13,(u 6 6 q1j),d6,q4,t14,(.split [qC,q1j,q1j]),t15,(.split [qK,e,e,q1j]),(.split [qU,e,q4,qU,e,e]),(.split [qU,q8,e,q4,qU]),e,t16,(.split [q7,q4,e,e,q1j]),(.split [e,qU,q1i,e,qU,e]),t17,q4]
+def t19 : Plan := .split [(.split [q4,e,qC,q7,e,e,e,e,qY,q1m,q1L]),qI,qI,qC,qC,(.split [qR,qz,e,e,e,q1L]),(.split [qR,qR,e,qU]),qc,q1n,qC,(.split [q8,e,q3])]
+def t22 : Plan := .split [qC,qr,e,e,e,qC,qC,q4,q7,q1i,q1i,qC,e,e,q1B]
+def t25 : Plan := .split [qr,qr,qE,qr,e,q1i,qr,q13,qr,q13,qS,q1i,e,q12,e,qR,e,qY,e,qr]
+def t27 : Plan := .split [e,e,e,q8,q8,qE,qC,e,qC,qE,e,e,qE,q6,e,(.split [q8,qE,e,qC,e,e,e,e,e])]
+def t28 : Plan := .split [q1d,qU,q7,q1i,qS,qh,q1i,q7,qh,q1i,e,q1d,qE,e,e,e,e,qE,qE,e,e,e,qC,q1o,q1B,e,e]
+def t20 : Plan := .split [qp,t22,qC,qC,qK,qC,qM,t25,qh,q1i,(.split [q7,q1,q7,q7,ql,q7,qV,qW,q7,e,e,q7,e,q7,q7]),(.split [e,qE,qC,e,qr,e,e,q1i,q1i,e,e,e]),qh,q1i,(.split [q1,q6,e,qE,e,qr]),qC,t27,t28,q1i]
+def t31 : Plan := .split [q0,qC,qS,qC,qS,qU,qS,q3,q1j,qS,q1j,e,qR,qr,qs,e,qR,e,qY,qS,qS]
+def t32 : Plan := .split [qj,q1l,qC,q6,q1M,qC,e,qC,qC,e,qr,e,q1M,e,e]
+def t29 : Plan := .split [qp,(.split [e,qC,q7,q1i,e,qC]),qK,qC,t31,(.split [qC,qE,q13,qS,q1i,e,e,e]),d5,(.split [q7,qj,q7,qj,q7,qK,q7,qS,e,q1l,q7,e,e,e,q1i,q7]),(u 3 3 qC),q1W,t32,(.split [qj,e,qC]),qC,(.split [e,qE,qE,e,qC,qE]),(.split [qi,e,e,q1W,e,q1i,e,q1d,q1d,qE,e,qE,q18])]
+def t33 : Plan := .split [qV,qW,q1,qj,d7,q1,e,(u 4 8 q7),q1p,e,q1]
+def t35 : Plan := .split [q1q,q1q,q1q,e,e,(u 5 2 q1l),(u 4 8 q1l),e,e]
+def t34 : Plan := .split [(.split [q4,e,q8,qC,e,e,e,e,e,q1L]),(.split [qC,q1q,qS,e,e,e,e]),(.split [q1l,e,e,q1n,qU,qU]),(.split [e,e,qF,e,q1n,q1l,qU]),e,(.split [q1q,qs,e]),e,e,t35]
+def t39 : Plan := .split [q7,ql,e,ql,qU,ql,e,e,e,e,e,e,e,e,e,e,e]
+def t40 : Plan := .split [qU,qU,qU,q7,qU,qS,e,qf,e,qS,e,q1n,e,qU,qU,e,e,e,q1T,e,qU,qU,e,e,ql,e,q1r,e,e,e,e,q1o,e]
+def t41 : Plan := .split [qU,qU,qU,q7,q1k,e,(u 3 3 qE),q1n,qU,e,e,e,e,qU,e,e,e,e,q1o]
+def t36 : Plan := .split [ql,ql,qM,e,t7,e,qI,t39,qh,q1W,q1W,q1W,t40,t41]
+def t43 : Plan := .split [q0,qK,qS,qK,qS,qU,qK,qS,qS,qE,q1j,qS,q1j,q3,qF,e,qR,qr,qS,qR,qY,qS]
+def t45 : Plan := .split [q7,e,q7,qU,qE,q7,qU,qS,e,qS,e,qS,qE,qU,qU,e,qU,e,qU,e,e,q1s,qU,qU,e,e,qU,qU,qU,qU,q1O,q1o]
+def t42 : Plan := .split [qK,e,t43,e,d6,e,qI,(layer 8 [(5,qU),(2,q1l)]),q1W,q1W,e,q1W,q1W,t45,(.split [q7,qE,q7,q1t,e,qU])]
+def t47 : Plan := .split [qC,qK,qK,qC,qK,e,qI,e,qC,qC,(.split [qU,qc,qC,e,e,e]),qp,qe,(.split [e,qR,q1l,e,e,q1u]),e,qi]
+def t46 : Plan := .split [qp,qe,qp,qe,qe,qp,qe,(.split [qK,qC,qR,e,e,e,e,e]),(.split [qC,e,e,e,q1d]),e,t47,e,(.split [qK,qC,qC,qR,qI,e,e,qR,qI,e]),e,e,(.split [q1l,e,qR,qR,e,q1u,q1u,qU]),(.split [qU,e,e,qR,qE,e,q3,q3,e,e]),qe]
+def t48 : Plan := .split [qe,qC,(.split [qK,qE,q4,e,q7,e,e,qY,e,q1L]),qI,qC,qC,qC,qE,qI,qE,(.split [q4,e,qR,qE,e,e,q9,e,q1L]),(.split [ql,e,qR,qE,qS,e,ql,ql,qE,qU]),(.split [q8,e,q3])]
+def t49 : Plan := .split [q1,ql,(.split [q8,q4,e,qH,qE,e,e,q1N,q1L]),qI,ql,ql,e,qE,(.split [q4,e,e,qC,qE,q9,e,q1L]),qC,qC,qE]
+def t51 : Plan := .split [q3,q13,q1l,q13,q13,qR,q3,q13,e,q13,qR,e,e,qR,q13,qR,qr,qr,qC,q13]
+def t50 : Plan := .split [t51,qp,qI]
+def t56 : Plan := .split [qC,e,qC,qY,qY,qY,q1j,e,e,qY,qY,q1N,e,qY,e,(.split [e,e,q14,e,e,e,qY,e]),e,qY,e,e,q1m,e,qY]
+def t58 : Plan := .split [qH,qY,qY,qC,qY,qC,qE,qc,qY,qY,qY,qp,qY,e,qH,qH,qY,qY,qY]
+def t59 : Plan := .split [e,e,e,qY,qc,e,qY,e,(u 7 72 q8),e,e,e,e,e,e]
+def t62 : Plan := .split [qE,q1N,q8,q1N,qC,qt,qY,qE,qE,e,(u 7 72 q8),q8,(layer 14 [(16,qE),(256,q1N),(2,q3)]),e,qE,q1N,e,q1N,qn]
+def t63 : Plan := .split [qc,qU,qc,qS,qc,qY,qc,qc,qS,e,e,qi,e,qY,qY,e,e,qi,qc,qY,e,qc,qL,qc,q1v,qY]
+def t53 : Plan := .split [qc,qK,qC,qK,qC,qc,qC,qc,t56,(.split [qC,qY,qY,e,qi,qY,q1N,e,e,qY,e,e,qY,qY]),qc,qI,(.split [qY,e,qc,qc,qY,q1N,e]),qC,qC,qC,(.split [qi,qE,qY,e,qY]),t58,(.split [e,qE,qY]),t59,qC,t62,t63,qc]
+def t65 : Plan := .split [q1m,qY,qc,qK,qh,qK,e,qt,e,e,e,qY,e,e,e]
+def t64 : Plan := .split [qi,qQ,qU,qh,q6,d5,qi,(.split [qE,q6,e,e,e,e,qR,e,qE]),qU,qE,t65,(.split [qY,q6,e,q6,qY,qY]),(.split [qS,qj,q7,q7,q1l,e,q1n,q7,qK,e,e,e,e,e,q7]),e,q1W,(.split [qj,qE,e,qE,e,e,qE]),(.split [q0,q6,qM,e,q14,qE,q1A,e,e]),(.split [e,e,e,q8,q1M,e,e,qR,qE,q1M,e]),e,e,(.split [qJ,qU,e,qK,qS,e,q9,qE,e,e,e,qE])]
+def t68 : Plan := .split [qU,qU,q3,qU,ql,qU,qU,qU,qE,q8,q9,qU,qE,ql,qU,e,qE,e,qE,(layer 11 [(16,q1N),(512,q3)]),qU]
+def t70 : Plan := .split [q0,ql,qF,q8,e,q8,qF,e,qS,q8,q8,q3,q6,e,q1M,e]
+def t66 : Plan := .split [q1,d4,qU,e,t7,q8,d6,q8,t68,(layer 16 [(92,q8),(1024,qE),(1,q13),(2,q3)]),qU,e,qI,qt,q1W,q8,t70,(.split [qU,q8,q3,q1N,e]),(u 8 23 q3),(.split [qH,qE,q3,e,q6,e,e]),qn,q8]
+def t75 : Plan := .split [qH,qE,q8,qU,qR,qE,q4,e,q4,qU,qR,qE,e,e,e,e]
+def t73 : Plan := .split [qj,qU,qC,qj,qC,qj,qU,qK,qI,qK,t75,qj,qI,qI,qI,(.split [e,q7,e,q7,qH,e,qS,e,e,qC,e,e,e]),(.split [q7,qH,qC]),(.split [qR,e,qR,qY,e,e]),(.split [qR,e,q7,qS,e,e,e]),e,qI,e,qj]
+def t78 : Plan := .split [qU,qI,qU,ql,qU,qU,qU,qU,qI,e,(.split [e,e,qH,e,e,q3]),ql,ql,qU,qU,e,e,qU,qU]
+def t79 : Plan := .split [qc,qH,qp,qK,qD,qK,q1q,qt,(u 4 4 qE),qp,e,qD,qD,q1W,q1W,q1q,e,e]
+def t80 : Plan := .split [qS,qS,qH,q0,q1j,qS,q1j,qU,qS,q3,e,qS,e,qR,qr,qR,qY,qs,q1W,qS,qS]
+def t77 : Plan := .split [(.split [qU,q1,e,ql,qU,ql,qU,q0,q9,qU,q1n,e,e,qU]),q1W,qU,qh,q6,q1W,t78,q1W,qU,qE,t79,q1W,t80,q1W,q1W,q1W]
+def t82 : Plan := .split [q1x,qL,qL,(layer 9 [(1,qU),(128,q17)]),q17,e,qL,qL,q17,(.split [e,q17,q1y,q17,e,e,e]),e,qL]
+def t83 : Plan := .split [qS,e,qU,e,qU,e,e,e,e,e,e,q16,e,q17,qx,e,e,qS]
+def t84 : Plan := .split [q1J,q1O,qS,e,e,e,q18,e,e,q1O,q1O,q1O,e,e,e,q18,qU,q1L,q1O]
+def t85 : Plan := .split [q4,e,q1L,q0,e,q2,e,q1z,qE,e,e,q1O,q1L,q1O,e,q18,e,q1Q,q1L,q1L,q1L,e,q17,qS]
+def t81 : Plan := .split [q1w,q3,q1x,q0,(.split [e,e,e,qR,qF,e,e,q17,q1L,q1L]),q9,qC,(.split [q1x,e,q1n,e,qL,e,q18]),(.split [q0,q0,q7,e,e]),q1l,e,ql,q1w,q1w,e,t82,t83,(.split [qQ,qU,qU,qL,q1n,e]),(.split [qV,e,qU,e,e,e,e,qE,e,e,e,e,e,e,q16,q17,e,qS]),e,(layer 13 [(522,q1n),(1,q7),(4,qU)]),e,qK,t84,t85]
+def t86 : Plan := .split [q3,qK,q1j,qC,q1l,(.split [q0,e,e,e,e,e,e,q1L]),(.split [qe,e,e,q1n,e]),(.split [q7,q7,e,e,e,e,q1n,e,qU]),(u 3 1 q7),e,e,e,e,q1n,q1O,q1L]
 def s1 := mv rb 3105
-def s2 := mv s1 2096
-def s3 := mv s1 3120
 def s4 := mv s1 2352
 def s11 := mv s1 3376
-def s18 := mv s1 2112
 def s19 := mv s1 3136
 def s20 := mv s1 2368
 def s29 := mv s1 3392
@@ -5976,15 +5841,9 @@ def s77 := mv s1 3412
 def s81 := mv s1 512
 def s86 := mv s1 1536
 set_option maxHeartbeats 1200000 in
-theorem h2 : Safe ct 10 s2 := viaPlan t2
-set_option maxHeartbeats 1200000 in
-theorem h3 : Safe ct 10 s3 := viaPlan t3
-set_option maxHeartbeats 1200000 in
 theorem h4 : Safe ct 10 s4 := viaPlan t4
 set_option maxHeartbeats 1200000 in
 theorem h11 : Safe ct 10 s11 := viaPlan t11
-set_option maxHeartbeats 1200000 in
-theorem h18 : Safe ct 10 s18 := viaPlan t18
 set_option maxHeartbeats 1200000 in
 theorem h19 : Safe ct 10 s19 := viaPlan t19
 set_option maxHeartbeats 1200000 in
@@ -6022,7 +5881,7 @@ theorem h81 : Safe ct 10 s81 := viaPlan t81
 set_option maxHeartbeats 1200000 in
 theorem h86 : Safe ct 10 s86 := viaPlan t86
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h3 (one h4 (one h11 (one h18 (one h19 (one h20 (one h29 (one h33 (one h34 (one h36 (one h42 (one h46 (one h48 (one h49 (one h50 (one h53 (one h64 (one h66 (one h73 (one h77 (one h81 (one h86 done)))))))))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (group [q0,q1h] (one h4 (one h11 (group [qN] (one h19 (one h20 (one h29 (one h33 (one h34 (one h36 (one h42 (one h46 (one h48 (one h49 (one h50 (one h53 (one h64 (one h66 (one h73 (one h77 (one h81 (one h86 done))))))))))))))))))))))
 end A.Pivot.R7
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6030,33 +5889,22 @@ theorem part7 : FrontPlan.Safe ct 11 (rk.getD 7 blank) := R7.h1
 end A.Pivot
 namespace A.Pivot.R8
 open FrontPlan
-def t4 : Plan := .split [q1v,qO,qO,q1B,qd,qd,q2v,q1B,qE,q1B,qa,q1v,q2w,e,e,e,e,e,qo,q1p,q1E]
-def t3 : Plan := .split [q5,q5,qA,e,q3,q1B,e,e,q7,e,(layer 11 [(520,qF),(64,q0),(1024,qG)]),q1B,q1B,e,qz,e,(u 11 1090 qQ),e,t4,q1B]
-def t5 : Plan := .split [qA,q1h,qo,q16,q16,q16,(layer 12 [(2048,q2x),(96,q16)]),qo,q16,qj,qQ,qo,e]
-def t6 : Plan := .split [qN,e,qo,qo,q0,qo,q0,qo,qz,(u 6 50 qS),qQ,q16,qo]
-def t7 : Plan := .split [qN,e,qo,qo,q0,qo,qE,qQ,q16,qE,q7,qo,qo]
-def t11 : Plan := .split [qT,qO,qV,qO,qS,qd,qV,qE,e,qd,e,q1W,e,q0,e,qT,qS,qS,qS,qS,e,e,e,e,qS,qS,qS,e,qS,q2y,e,e,e,qK,qS,qS,qS,qS,q2x,q2x,e,e,e]
-def t12 : Plan := .split [qO,qV,qO,qO,qV,e,qa,e,q1M,qS,qS,qS,e,e,e,qS,qS,e,qS,e,qS,qS,q2x,e,e]
-def t8 : Plan := .split [qK,qK,qA,qM,q3,qM,qN,q1X,(layer 11 [(520,qF),(64,q0),(1024,qG)]),(layer 6 [(2,qS),(16,q2B)]),q0,q1H,qM,t11,t12]
-def t13 : Plan := .split [qA,qM,qQ,qQ,q16,q16,q16,q16,qo,qo,qQ,q2x,q2x]
-def t15 : Plan := .split [qo,qK,qM,qM,e,qK,qK,qM,qC,e,e,qC]
-def t16 : Plan := .split [qO,e,e,qQ,qC,e,qC,e,e,q1h,q1h]
-def t17 : Plan := .split [qo,ql,qA,qq,qA,qA,qi,qp,e,q2z,qM,e,qi,(layer 5 [(12,qS),(2,qr)]),e,q1H,qo,e,e]
-def t18 : Plan := .split [qo,qE,qO,qA,qM,qA,qO,qA,qM,q14,e,q2z,qo,e,qM,qM,qM,qM,qM,e,qM,qM,qM,qM,e,(layer 11 [(26,qO),(128,q30),(1,qC)])]
-def t19 : Plan := .split [qO,qC,q16,qQ,qQ,qC,(layer 12 [(1040,q1J),(10,qO),(4,qS)]),qQ,qQ,qC]
-def t22 : Plan := .split [qN,qK,qN,q16,q16,q16,qd,q31,q16,e,qH,qH,e,qH,e,e]
-def t23 : Plan := .split [qN,qK,qN,qF,q16,qG,qN,q16,qd,qG,q1C,qk,q19,e,qH,qQ,e]
-def t24 : Plan := .split [e,e,q2L,qd,qO,qG,qO,e,e,q2J,qO,qf,qC,qe,q2O,e,q2J,e,e,q2J,e,e,q2J,q2J,qU,e,qk,e,q2O,q2J,qU,e,e]
-def t21 : Plan := .split [qo,q16,qO,q16,(layer 11 [(520,qF),(64,q0),(1024,qG)]),qF,q16,q16,qO,e,qM,e,qQ,e,(layer 14 [(21,qO),(8,qp),(512,qf)]),e,t22,t23,q16,q16,e,t24,(layer 7 [(36,qG),(16,q2J)])]
-def t25 : Plan := .split [qo,qE,q1H,q2z,qo,q2z,(layer 6 [(4,qd),(16,q1J)]),q2z,qp,(layer 12 [(5,qO),(128,qf),(16,q1B)]),q2z,q1H,qo,e,e,e,e,e,q2z]
-def t26 : Plan := .split [qo,(layer 13 [(1104,q8),(2,qn),(4,qK)]),qo,qA,qo,qN,qo,qo,qo,(layer 25 [(7941555,qE),(8388608,q1V),(131072,q14)]),qo,qK,qj,qo,q14,q1h,qo,e,qQ,qo,q16,q16,qo,qA,q32,e]
+def t4 : Plan := .split [q5,qU,qU,qY,qS,qS,qB,qR,q7,q5,qS,q5,q5,q5,q1L,q1L,e,e,q5,q5,qk]
+def t3 : Plan := .split [qi,q5,qK,q5,qh,q9,qQ,q5,qW,q5,qt,(.split [qU,e,e,q5]),q9,(.split [q5,e,q8,e,e,qU,e,e,e,q5]),qQ,(.split [q7,qq,qq,qe,e,e]),(.split [qK,q1M,q8,e,e,q5,q1M,e,qU,e,q1M]),(.split [q7,e,q8,e,e,e,e,qR,e,e,qE,qe]),t4,q5]
+def t8 : Plan := .split [ql,ql,qK,qI,qI,qI,qM,q11,qt,(.split [qU,qH,e,q3,q12,q12]),qD,qp,qI,qN,qN]
+def t15 : Plan := .split [qI,ql,qI,qI,(.split [qK,q5,qO,e,qR,e,e,e,q1L]),ql,ql,qI,qE,e,(.split [qO,e,q7,e,qK,qE,q9,e,q1L]),qE]
+def t16 : Plan := .split [qU,(.split [qU,q14,e,e]),e,q1M,qE,e,qE,(u 3 6 q11),(.split [qK,e,q8,e,e,qq,e,qE,q11,qE,qE,e,e]),e,(layer 7 [(110,qE),(1,qS)])]
+def t17 : Plan := .split [qe,qc,qK,qC,qK,qK,qC,q5,(.split [qU,qU,q14,q1N,e]),(u 4 6 qK),qI,e,qC,(.split [qU,qc,qH,qH,q3]),qE,qp,qe,(.split [q1N,q8,q3]),qi]
+def t18 : Plan := .split [qI,q7,qU,qK,qI,qK,qU,qK,qI,qK,(.split [q5,qU,qq,e,e]),(u 4 6 qK),qe,(u 3 6 q3),qI,qI,qI,qI,qI,e,qI,qI,qI,qI,e,(.split [qE,qS,e,qU,qE,e,e,e,e,e,qY])]
+def t19 : Plan := .split [qU,qE,q5,q1M,q1M,qE,(.split [e,qE,qH,qU,q3,e,e,qS,e,e,q3,qE]),qE,q1M,qE]
+def t22 : Plan := .split [q0,ql,q3,q3,q12,q3,qS,qS,q12,q12,q3,q12,q3,q12,e,q12]
+def t23 : Plan := .split [q0,ql,q3,q8,q12,q8,q3,q3,qS,q8,e,q3,q6,q3,q12,q12,e]
+def t24 : Plan := .split [e,q5,qR,qS,qS,q5,qS,e,e,q5,qE,qS,qE,qE,qR,q5,q5,q5,q5,q7,e,e,q5,q5,qG,e,q5,q5,q5,q5,qG,e,e]
+def t21 : Plan := .split [qI,(.split [qS,e,q7,q3,e,q3,q5,q8,q5,e,qE,e,q5]),qU,q5,qt,q8,e,e,qU,(.split [q5,q8,e,e,e]),qI,(.split [q5,q5,q8,qq,e,e,q8,e,q3]),q1M,e,(.split [qS,e,qE,q5,qU,qE,q8,e,e,qE,e,q3,qE,qE]),(.split [q5,q8,e,q3]),t22,t23,(.split [qU,qU,q5,e,e,q5]),(.split [qU,e,q5,e]),(u 3 5 q5),t24,(.split [e,qS,qS,e,q5,q8,e])]
+def t25 : Plan := .split [qj,q7,qp,qp,qe,(.split [q7,qK,qK,qR,e]),(.split [qU,e,qS,e,q3,qE]),qE,qK,(.split [qU,q5,qU,e,q8,e,e,qR,e,q3,e,e]),e,qp,qe,(.split [qU,q3,e,e,e,e]),qE,(.split [qE,e,q3]),e,qE,qe]
 def s1 := mv rb 3121
 def s3 := mv s1 2352
-def s5 := mv s1 3376
-def s6 := mv s1 2112
-def s7 := mv s1 2128
 def s8 := mv s1 2384
-def s13 := mv s1 3408
 def s15 := mv s1 3153
 def s16 := mv s1 3378
 def s17 := mv s1 3138
@@ -6064,19 +5912,10 @@ def s18 := mv s1 3154
 def s19 := mv s1 3410
 def s21 := mv s1 3411
 def s25 := mv s1 3156
-def s26 := mv s1 512
 set_option maxHeartbeats 1200000 in
 theorem h3 : Safe ct 10 s3 := viaPlan t3
 set_option maxHeartbeats 1200000 in
-theorem h5 : Safe ct 10 s5 := viaPlan t5
-set_option maxHeartbeats 1200000 in
-theorem h6 : Safe ct 10 s6 := viaPlan t6
-set_option maxHeartbeats 1200000 in
-theorem h7 : Safe ct 10 s7 := viaPlan t7
-set_option maxHeartbeats 1200000 in
 theorem h8 : Safe ct 10 s8 := viaPlan t8
-set_option maxHeartbeats 1200000 in
-theorem h13 : Safe ct 10 s13 := viaPlan t13
 set_option maxHeartbeats 1200000 in
 theorem h15 : Safe ct 10 s15 := viaPlan t15
 set_option maxHeartbeats 1200000 in
@@ -6092,9 +5931,7 @@ theorem h21 : Safe ct 10 s21 := viaPlan t21
 set_option maxHeartbeats 1200000 in
 theorem h25 : Safe ct 10 s25 := viaPlan t25
 set_option maxHeartbeats 1200000 in
-theorem h26 : Safe ct 10 s26 := viaPlan t26
-set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (group [(.cut 8070573679429316608),qo] (one h3 (one h5 (one h6 (group [qo] (one h7 (group [qo] (one h8 (one h13 (group [(.cut 3472487244377407680)] (one h15 (one h16 (one h17 (one h18 (one h19 (one h21 (one h25 (one h26 (group [qo] done)))))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (group [q0,qe] (one h3 (group [qN,qN,qe,q1C,qe] (one h8 (group [qN,q20] (one h15 (one h16 (one h17 (one h18 (one h19 (one h21 (one h25 (group [qN,qe] done)))))))))))))
 end A.Pivot.R8
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6102,23 +5939,22 @@ theorem part8 : FrontPlan.Safe ct 11 (rk.getD 8 blank) := R8.h1
 end A.Pivot
 namespace A.Pivot.R9
 open FrontPlan
-def t2 : Plan := .split [qN,q6,qN,qN,qN,(layer 12 [(1024,qU),(64,q0)]),qN,q6,qN,(u 7 32 qU),qN,qi,qM,q2,qJ,qN]
-def t5 : Plan := .split [q2j,e,qr,e,qr,e,q4,e,e,e,e,e,e,e,e,e,e,e,e,e,e]
-def t6 : Plan := .split [qS,e,q2k,e,qd,e,e,e,e,e,e]
-def t8 : Plan := .split [e,e,e,e,q6,e,qS,e,qS,e,q4,q1w,e,e,qU,e]
-def t9 : Plan := .split [e,e,e,e,e,e,e,e,e,e,e,e,e,e,qA,e,e,e]
-def t10 : Plan := .split [qr,e,qd,e,e,q33,e,q2q,q2u,e,q2u,e,e,e,e,e,e,e,e,e,e,e,e,e]
-def t3 : Plan := .split [qi,qi,qp,t5,e,t6,q12,qM,qM,t8,t9,t10]
-def t12 : Plan := .split [qA,q2g,qq,qs,qq,qs,qq,qs,q9,qt,qE,qs,qF,qt,qy,e,e,e,qs,qt]
-def t13 : Plan := .split [qA,q2g,q2j,e,qr,e,qr,e,e,e,e,e]
-def t15 : Plan := .split [e,q0,q0,qA,q1k,e,qd,e,e,q0,e,e,e,e,e,e,e]
-def t16 : Plan := .split [q1e,q23,q8,qF,qG,e,e,e,q6,e,qS,e,qS,e,q8,e,qU]
-def t11 : Plan := .split [qq,qi,qi,qi,qN,qp,t12,t13,q10,e,q0,e,t15,q12,qM,qM,t16,e,(u 6 3 qd)]
-def t18 : Plan := .split [qE,qE,qN,qG,qS,qF,q9,qG,q18,q18,qG,q19,qF,qG]
-def t19 : Plan := .split [qE,qE,qE,qV,qE,qE,qd,qE,qE,qE,q2N,qE,q34,qE,e,q35,qE,qE,qE,q2C,q36,q1V,e,qE]
-def t17 : Plan := .split [q15,qE,qM,qM,qN,qE,t18,(layer 9 [(256,qU),(8,qS)]),q10,qE,qM,qM,(u 6 16 qU),(layer 5 [(1,qS),(16,qU)]),t19,qE]
-def t23 : Plan := .split [q18,qk,qE,qk,qN,qk,qS,e,q4,q1w,q1e,e,qk,e,qU,e]
-def t22 : Plan := .split [t23,(layer 12 [(10,qk),(256,q1w),(65,qN)]),q6,e,qS,e,qS,e,q4,q1w,(layer 9 [(352,q8),(8,q1e),(1,q20)]),e,(layer 5 [(5,qd),(8,q1c)]),qU,(layer 10 [(4,qG),(1,q20)])]
+def t2 : Plan := .split [qM,q0,qM,q1,qV,(.split [q8,e,qH,q3,q6,e,qD,e,e,q6,qG,e]),qM,q9,qM,(.split [qM,q1A,e,e,qo,qG,e]),qM,qC,qI,qI,qa,qM]
+def t5 : Plan := .split [q9,e,qC,e,qC,(u 6 3 qS),q1A,e,e,e,d8,e,(layer 9 [(5,qS),(16,q4)]),e,e,e,e,e,e,e,e]
+def t6 : Plan := .split [qH,e,q1i,e,qS,e,d8,e,e,e,e]
+def t8 : Plan := .split [e,e,d8,e,q9,e,qH,e,qH,e,q1A,q1P,e,e,qG,e]
+def t9 : Plan := .split [e,e,e,e,e,e,e,e,e,e,(u 7 80 q17),e,e,e,qK,e,e,e]
+def t10 : Plan := .split [qC,e,qS,e,e,e,e,q1t,qL,e,qL,e,e,e,e,e,e,e,e,e,e,e,e,e]
+def t3 : Plan := .split [qC,qC,qg,t5,e,t6,q9,qI,qI,t8,t9,t10]
+def t12 : Plan := .split [qK,q4,q3,q4,q3,q4,q3,q4,q6,q4,q7,q4,q8,q4,e,e,e,qB,q4,q4]
+def t13 : Plan := .split [qK,q1j,q9,e,qC,e,qC,e,e,e,e,e]
+def t15 : Plan := .split [q1q,qK,qD,qK,qc,(.split [q1i,q1t,qS,e]),qS,(.split [e,qS,e,e,e,qC,e,qY,e]),e,qD,e,e,e,e,e,e,e]
+def t16 : Plan := .split [qF,qF,qE,q8,q8,e,e,e,q9,e,qH,e,qH,e,qE,e,qG]
+def t11 : Plan := .split [qC,qC,qC,qC,q1,qg,t12,t13,q1,e,qD,(.split [qK,e,qH,qS,e,e]),t15,q9,qI,qI,t16,(.split [q1x,q7,qU,qS,e,e,q7,e,e,qL,qL,e,e,e,e,e,e,e,qK,e,e]),(u 6 3 qS)]
+def t19 : Plan := .split [q7,qS,q7,qS,q7,q7,qV,q7,q7,q7,qH,q7,qX,q7,e,q1A,q7,q7,q7,q1F,q1S,q7,q7,q7]
+def t17 : Plan := .split [qI,q7,qI,qI,qV,q7,qW,(.split [q1N,e,e,qH,q1A,q7,e,e,q7]),q1,q7,qI,qI,(.split [e,q1A,e,e,qG,e]),(.split [qH,e,q7,e,q7]),t19,q7]
+def t23 : Plan := .split [qW,q1N,q7,q1N,q3,q1N,qH,e,q1A,q1P,qF,e,q1N,e,qG,e]
+def t22 : Plan := .split [t23,(.split [e,q1N,qb,q1N,e,q7,q3,q8,q1P,e,e,e]),q9,e,qH,e,qH,(u 6 9 qS),q1A,q1P,(.split [e,e,qS,qF,e,qE,qE,q7,qE]),e,(u 5 7 qS),qG,(.split [e,qS,q8,q1P,e,e,e,e,e,e])]
 def s1 := mv rb 3377
 def s2 := mv s1 2096
 def s3 := mv s1 64
@@ -6136,7 +5972,7 @@ theorem h17 : Safe ct 10 s17 := viaPlan t17
 set_option maxHeartbeats 1200000 in
 theorem h22 : Safe ct 10 s22 := viaPlan t22
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h3 (one h11 (one h17 (group [qM] (one h22 done))))))
+theorem h1 : Safe ct 11 s1 := branch (one h2 (one h3 (one h11 (one h17 (group [qI] (one h22 done))))))
 end A.Pivot.R9
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6144,29 +5980,30 @@ theorem part9 : FrontPlan.Safe ct 11 (rk.getD 9 blank) := R9.h1
 end A.Pivot
 namespace A.Pivot.R10
 open FrontPlan
-def t4 : Plan := .split [qc,e,qd,q18,qO,qE,qk,q37,q18,e,qF,qG,qF,qS,qF,e,e,e,e]
-def t5 : Plan := .split [q1V,qE,qF,qO,qG,qE,qG,qd,qF,q2v,qG,q13,qG,qW,qF,q1v,qU,q1V,q1A,qG,q1A,e,q1A,e,qU,qU,qU,q10,q2G,e,e,q18,qG,q2M,q1A,qU]
-def t2 : Plan := .split [qK,(layer 6 [(1,qk),(2,q4)]),qA,e,(layer 11 [(544,qF),(16,qS),(4,q0)]),qF,q1F,q1F,qM,t4,q3,qF,qF,qb,q10,(u 7 5 q18),(layer 13 [(3,qS),(4224,q19),(68,qk)]),(layer 11 [(4,qF),(1032,q37),(512,q18)]),t5,qF]
-def t7 : Plan := .split [e,e,q1F,q1F,qM,e,e,e,(layer 16 [(3,qS),(32768,q1t),(68,qk)]),q10,e,e,e,q1t,q37,q10,q10]
-def t9 : Plan := .split [qN,(layer 11 [(1536,q10),(4,q14),(256,q19)]),q10,qo,(layer 11 [(512,q1t),(4,qd)]),q10,e,e,q1t,(layer 11 [(1410,q8),(1,qE)]),q10]
-def t10 : Plan := .split [qN,(layer 14 [(4096,q10),(1,qS),(10242,qf)]),qo,qo,q0,qo,qQ,q7,qo,q16,qo]
-def t12 : Plan := .split [q2l,qE,q8,qO,q8,qE,q8,qV,qV,qd,q8,q1W,e,q2q,q8,q2l,qC,q2C,qS,q8,e,q8,q8,qC,qS,qC,q8,e,e,q8,q8,qS,q8,q2E,q8,qS,q38,e,e]
-def t13 : Plan := .split [qE,q8,qE,qO,qE,qV,q8,e,q8,qC,qS,q8,e,q8,q8,qC,qS,qS,q8,qC,q38,q8]
-def t11 : Plan := .split [qK,qM,qA,qM,q3,qM,qN,q1c,q3,(layer 7 [(88,q8),(2,qE)]),(layer 13 [(4224,q37),(2,q10),(8,q0)]),(layer 9 [(264,q8),(4,qS)]),qM,qM,(layer 16 [(325,qS),(2,qk),(4096,q19)]),t12,t13]
-def t14 : Plan := .split [qM,qC,qc,e,e,qC,q37,q37,qC,qM,e,q1t,qC]
-def t17 : Plan := .split [e,qd,q1V,qE,qd,e,qd,qO,qe,qV,qC,q1V,e,qU,qU,q2G,e,qG,e,e,q2J,e,qE,e,q1V,e,qU,e,e]
-def t16 : Plan := .split [qO,e,(layer 8 [(4,q0),(144,qe),(3,qE)]),e,qM,(layer 8 [(21,qE),(8,qk)]),e,e,e,e,e,t17,(layer 5 [(5,qd),(2,qE)])]
-def t18 : Plan := .split [qo,qA,qA,e,qi,qM,e,qM,qM,e]
-def t19 : Plan := .split [qO,qC,qc,e,e,qC,(layer 8 [(4,q0),(3,qE)]),e,q1t,qC]
-def t22 : Plan := .split [qC,q39,qC,qd,qE,q8,qE,e,qf,qC,qO,qE,e,qe,e,qC,qf,q4,qf,q8,q8,q1o,qC,e,qC,qC,qC,e]
-def t21 : Plan := .split [q10,q7,qE,qC,q3,q9,e,qC,qO,qC,qE,e,e,qC,(layer 13 [(21,qE),(1056,q8),(8,qC)]),e,e,(layer 17 [(77956,q8),(65,qN),(8,q9)]),qC,qC,e,t22,qC]
-def t23 : Plan := .split [qo,ql,qM,q37,qM,qM,q37,qp,(layer 13 [(21,qE),(64,qF)]),q37,(layer 6 [(2,qf),(8,qS)]),q37,e,e,qi,e,q37]
-def t24 : Plan := .split [q10,qK,qS,qA,qN,q10,q18,e,qS,qS,q10,(u 1 1 qK),(u 6 3 qd),q1t,qp,e,(layer 9 [(1,q7),(288,qC)]),q37,qA,q10,q10]
+def t4 : Plan := .split [qZ,e,qS,q1,qU,q7,qZ,qF,e,e,e,qb,e,qH,q5,e,e,qz,e]
+def t5 : Plan := .split [q7,q7,q7,qU,q1L,qS,q7,qS,e,q1,q1,qS,qb,qw,e,q1O,q1L,q7,q7,qb,q1,e,e,e,q7,q1L,q1L,q7,q7,e,e,q1,q1,q1,q1,qG]
+def t6 : Plan := .split [q7,q7,q7,qU,qS,qS,q1,qS,q9,q1L,q7,qb,q1,e,qb,q1L,q7,e,q1,q1I]
+def t2 : Plan := .split [ql,(.split [qZ,q9,ql,e,e,e]),ql,qW,qW,qW,q1,q1,qI,t4,qh,q9,qW,q9,q1,(.split [qW,e,qW,q1N,e,e,e]),(.split [qH,qH,qZ,q8,e,e,qZ,q6,e,e,qU,e,q6]),(.split [q5,e,q1N,qz,qb,e,e,q1N,e,q8,qz]),t5,t6]
+def t7 : Plan := .split [(.split [qH,e,e,q7]),e,qF,qF,qI,(.split [q7,qZ,qZ,e,e,e]),(u 4 10 qE),e,(.split [qH,qH,qZ,q6,e,e,qZ,e,e,e,q6,q21,e,e,e,e]),q1,e,e,e,e,q21,q1,q1]
+def t9 : Plan := .split [qV,qW,q1,qj,(.split [qH,e,qS,e,q6,e,e,e,e,q1p,qE]),q1,e,(u 4 8 q7),q1p,(.split [q7,qE,q6,e,e,e,e,qE,qE,e,qE]),q1]
+def t12 : Plan := .split [q1F,q7,qE,qU,qE,qS,qE,qS,qH,qS,qE,qz,q12,q1t,qE,qH,qE,q1F,qH,qE,q12,qE,qE,qE,qH,qE,qE,q1S,e,qE,qE,qH,qE,q1F,qE,qH,q22,q12,q1U]
+def t13 : Plan := .split [q7,qE,q7,qE,qS,qS,qS,q12,qE,qE,qH,qE,q12,qE,qE,qE,qH,qH,qE,qE,q18,qE]
+def t11 : Plan := .split [ql,qI,ql,qI,qI,qI,qM,(layer 19 [(265773,qS),(16,qH),(8192,qE)]),qh,(layer 7 [(89,qE),(2,q7)]),(.split [qc,q1,e,qD,e,qS,e,q21,e,qE,e,e,q21]),(.split [e,e,qH,qS,e,e,e,e,qE]),qI,qI,(.split [qH,e,qH,q8,e,e,qH,e,qH,e,qE,qE,q6,e,e,e]),t12,t13]
+def t15 : Plan := .split [qS,qE,qS,qE,q7,qS,qS,q23,qE,q1F,qE,qE,qE,e,qE,qH,q7,qE,qE,qE,q18,qE]
+def t14 : Plan := .split [qI,qE,qZ,e,(u 4 10 qE),qE,q21,qE,qE,qI,e,t15,qE]
+def t17 : Plan := .split [e,qS,q7,q7,qS,e,qS,qE,q7,qS,qE,q7,q7,qG,q7,q7,q7,qb,e,q7,q7,e,q7,q7,q7,q7,qG,q7,e]
+def t16 : Plan := .split [qU,e,qF,qF,qI,(layer 8 [(21,q7),(2,qZ)]),d9,e,e,e,(.split [qH,e,qZ]),t17,(.split [qS,q7,qS,q7,e])]
+def t18 : Plan := .split [qI,ql,ql,(.split [qH,qE,qW,e,qE,e,q7]),qC,qI,e,qI,qI,e]
+def t20 : Plan := .split [qE,qS,qE,q7,qS,qE,qS,qE,qS,q23,qE,qE,qH,qE,qE,qE,q6,qE,q7,q1s,qE,qE,qE,q18,qE]
+def t19 : Plan := .split [qU,qE,qZ,(.split [e,qH,e,q6]),d9,qE,(.split [q7,q7,qD,e,qS,e,qE,qE]),qE,t20,qE]
+def t22 : Plan := .split [qE,q23,qE,qS,q7,qE,q7,qS,qE,qS,qE,q7,qS,qE,e,qE,qE,q6,qE,qE,qE,e,qE,q18,qE,qE,qE,qE]
+def t21 : Plan := .split [qi,(layer 8 [(220,qE),(2,qR)]),q7,qE,qh,q6,(u 4 10 qE),qE,qU,qE,q7,(u 5 18 q6),d9,qE,(.split [qS,q21,q7,qE,q7,qE,e,e,e,e,qE,e,qE]),qE,e,(.split [qV,e,qE,q6,e,e,qM,qE,e,e,qE,q1A,qE,qE,e,e,qE]),qE,qE,e,t22,qE]
+def t23 : Plan := .split [qj,qc,qI,q21,qI,qI,q21,qF,(.split [q7,e,q7,qE,q7,qR,q1N,e,q21,q1N,e,q1m,e]),q21,(.split [e,qR,e,qH,e,qE]),qE,qE,qE,qC,(.split [qE,q1N,qC,q1N]),q21]
+def t24 : Plan := .split [q1,ql,qH,ql,qV,q1,q1,(.split [qS,qS,e,qE,q7,q7]),qH,qH,q1,(u 1 1 ql),(.split [qS,qS,qH,qE,e,q7]),(.split [qS,e,e,qE,e]),qF,(.split [qS,e,q7,e,qH,e,e,e,e,qE,e,e,qw,e,e,e,qS]),(layer 9 [(1,qS),(352,qE)]),q21,ql,q1,q1]
 def s1 := mv rb 3137
 def s2 := mv s1 2352
 def s7 := mv s1 3376
 def s9 := mv s1 2112
-def s10 := mv s1 2128
 def s11 := mv s1 2384
 def s14 := mv s1 3408
 def s16 := mv s1 3378
@@ -6181,8 +6018,6 @@ set_option maxHeartbeats 1200000 in
 theorem h7 : Safe ct 10 s7 := viaPlan t7
 set_option maxHeartbeats 1200000 in
 theorem h9 : Safe ct 10 s9 := viaPlan t9
-set_option maxHeartbeats 1200000 in
-theorem h10 : Safe ct 10 s10 := viaPlan t10
 set_option maxHeartbeats 1200000 in
 theorem h11 : Safe ct 10 s11 := viaPlan t11
 set_option maxHeartbeats 1200000 in
@@ -6200,7 +6035,7 @@ theorem h23 : Safe ct 10 s23 := viaPlan t23
 set_option maxHeartbeats 1200000 in
 theorem h24 : Safe ct 10 s24 := viaPlan t24
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (group [(layer 9 [(315,qN),(128,qB),(64,q2)]),q10] (one h2 (one h7 (one h9 (group [q10] (one h10 (group [q10] (one h11 (one h14 (group [(u 1 1 qM)] (one h16 (group [q10] (one h18 (one h19 (one h21 (one h23 (one h24 (group [q10] done))))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (group [qV,qK] (one h2 (one h7 (one h9 (group [q1,q1C,q1] (one h11 (one h14 (group [(u 1 1 qI)] (one h16 (group [q1] (one h18 (one h19 (one h21 (one h23 (one h24 (group [q1] done))))))))))))))))
 end A.Pivot.R10
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6208,14 +6043,14 @@ theorem part10 : FrontPlan.Safe ct 11 (rk.getD 10 blank) := R10.h1
 end A.Pivot
 namespace A.Pivot.R11
 open FrontPlan
-def t4 : Plan := .split [q2h,q1Z,e,q1Z,e,e,qi,qi,qi,qi,qB,q1Z,q1Z,q2A,q1Z,q1Z,qM,qM,e,e]
-def t2 : Plan := .split [qN,qK,qN,qN,qN,q3,qN,(layer 7 [(32,qU),(24,q2),(2,qH)]),qN,qN,t4,qJ,qM,q2,qi,qN]
-def t6 : Plan := .split [qq,qs,qE,qs,qF,qt,qr,qs,q9,qt,q1y,qy,e,e,qs,qt]
-def t5 : Plan := .split [q0,q0,q0,q0,qN,qp,t6,e,qz,qi,qi,qi,(layer 12 [(64,q2r),(8,qF),(512,q8)]),qM,qM,q12,e,(layer 8 [(5,qd),(72,q8)])]
-def t10 : Plan := .split [qS,qH,qf,qF,qG,qH,qf,qH,qH,qH,e,q16,q16,qH,qH,qH,qH,qU]
-def t11 : Plan := .split [q26,qd,qf,(layer 13 [(2692,qf),(1,q26),(4104,q1b)]),qE,e,qO,qf,qd,qf,q13,qf,qz,q1b,qf,q17,e,qf,e,qf,(u 8 193 qf),qf,e,qf,e,e,qf,qA,qf,q3A,qf,q1S]
-def t12 : Plan := .split [qd,qf,qd,(layer 17 [(59648,qf),(44,qd),(65600,q1b)]),qf,e,qf,qd,qf,q1b,qf,e,qf,qf,qf,e,qf,qf,q1b,qf,q1b]
-def t8 : Plan := .split [q15,qM,qK,qM,qN,q1T,(layer 15 [(8192,q1B),(16418,qf),(1,qA)]),(u 11 1104 qf),qz,qi,qM,qM,e,(layer 6 [(37,qf),(16,q1h)]),t10,t11,t12]
+def t4 : Plan := .split [q1l,q13,e,q13,e,e,qR,qr,qr,qC,q3,q13,qR,q3,q13,qR,qR,q13,e,e]
+def t2 : Plan := .split [qV,q0,qM,q1,qM,qh,qM,(.split [q3,q3,e,q3,q3,qG,e]),qM,qM,t4,qa,qI,qI,qC,qM]
+def t6 : Plan := .split [q3,q8,q7,q8,q8,q8,q3,q8,q8,q8,q8,e,e,qB,q8,q8]
+def t5 : Plan := .split [qD,qD,ql,qD,q1,qg,t6,(.split [q1l,e,q7,e,qC,qE,e,e,e]),qC,qC,qC,qC,(.split [qD,e,e,q8,q8,e,q1u,e,qH,qE,e,qG]),qI,qI,(.split [qQ,e,e,q8,qE,qE,e,qE,q7,qE,qE,e,qE]),(.split [q1x,q7,e,e,e,e,e,q13,e,q1n,e,e,e,e,qE,e,qE,qK,e,e]),(.split [qS,q7,qS,qE,e,e,qE,e])]
+def t10 : Plan := .split [qH,q3,qR,q8,q8,q3,qR,q3,q3,q3,q3,q3,q3,q3,q3,q3,q3,qG]
+def t11 : Plan := .split [q1f,qS,qR,(layer 13 [(2700,qR),(1,q1f)]),q7,e,qS,qR,qS,qR,qJ,qR,qQ,qR,qR,qT,e,qR,e,qR,(u 8 193 qR),qR,(.split [qR,e,e,e,qR,e,qR,e,qT,e,q16,qR]),qR,e,e,qR,qK,qR,q24,qR,qy]
+def t12 : Plan := .split [qS,qR,qS,(layer 17 [(108864,qR),(12,qS)]),qR,e,qS,qS,qR,qR,qR,e,qR,qR,qR,e,qR,qR,qR,qR,qR]
+def t8 : Plan := .split [qI,qI,ql,qI,qM,qq,(.split [qK,qR,q6,e,q7,qR,q8,e,qQ,e,e,e,e,e,qR]),(.split [e,qq,e,e,qR,q3,qR,e,e,e,qR]),qC,qC,qI,qI,e,(.split [qR,e,qR,e,q11,qR]),t10,t11,t12]
 def s1 := mv rb 3393
 def s2 := mv s1 2096
 def s5 := mv s1 2112
@@ -6227,7 +6062,7 @@ theorem h5 : Safe ct 10 s5 := viaPlan t5
 set_option maxHeartbeats 1200000 in
 theorem h8 : Safe ct 10 s8 := viaPlan t8
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h5 (one h8 (group [qM] done))))
+theorem h1 : Safe ct 11 s1 := branch (one h2 (one h5 (one h8 (group [qI] done))))
 end A.Pivot.R11
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6235,33 +6070,23 @@ theorem part11 : FrontPlan.Safe ct 11 (rk.getD 11 blank) := R11.h1
 end A.Pivot
 namespace A.Pivot.R12
 open FrontPlan
-def t2 : Plan := .split [qN,qA,qd,qN,q0,qN,qN,qd,qN,qp,qd,q1,q2,qp,qd,qN]
-def t4 : Plan := .split [qq,qF,qq,qF,q9,qG,qO,qF,qd,qG,qH,qF,qG]
-def t5 : Plan := .split [q3C,q13,qE,e,qd,qO,e,qd,qE,e,qa,e,q2w,e,e,q2i,q3D,e,e,e,qz,q2w,q1E,e]
-def t3 : Plan := .split [qq,(layer 12 [(2048,q1g),(36,q3B),(16,qr)]),qq,e,q3,e,q5,e,qA,q1j,q7,e,t4,e,e,(layer 12 [(4,qF),(512,q1j),(1032,qG)]),q1j,(layer 6 [(12,q1j),(2,qz)]),(layer 10 [(514,q1G),(17,q2s),(256,q1j)]),q1j,t5,(layer 9 [(8,q1W),(256,q1E),(3,q13)])]
-def t6 : Plan := .split [qq,qz,qq,qz,e,qr,e,q1u,(layer 6 [(8,qO),(32,q2K)]),e,q1j,qz,(layer 13 [(97,q1u),(4,qF),(1024,q1j)]),qz,e,q3D,q1G,q3E,q2i]
-def t7 : Plan := .split [qN,e,qo,qo,q0,qo,q0,qo,qz,(u 6 50 qS),qQ,q16,qo]
-def t13 : Plan := .split [qq,qF,qq,qF,q9,qG,qO,qF,qd,qG,qH,qF,qG]
-def t15 : Plan := .split [qV,q0,qV,qE,qV,qE,e,qd,e,q1W,e,qO,qS,qd,qV,qS,qS,qS,e,e,e,qS,qV,qV,qS,e,e,qS,qV,qS,qV,q0,qS,qS,qS,e,e,e,e,qS,qV]
-def t16 : Plan := .split [q0,qV,q0,qE,qE,qa,q1z,qS,qV,qS,qS,e,e,qS,qV,qS,e,qV,qS,qS,e,e,qS]
-def t12 : Plan := .split [qq,qM,q3,qM,qN,(layer 17 [(65577,q1u),(8320,qH),(64,qV)]),t13,(layer 9 [(5,qS),(64,qH)]),qK,qM,qA,qS,qM,t15,t16]
-def t18 : Plan := .split [qE,e,qE,ql,q8,qE,qE,qf,q1z,qO,q1I,ql,ql,ql,qS,ql,e,ql,qV,e,e,e,e,ql,ql,ql,ql,q27,q3C,q3F]
-def t17 : Plan := .split [qq,q1H,q1G,q1G,q1u,q1u,(layer 6 [(8,qO),(32,q2K)]),e,q37,q37,qr,q3E,q1G,t18,e]
-def t19 : Plan := .split [e,qr,e,q1G,e,(layer 9 [(32,qC),(64,qd)]),qz,(layer 5 [(3,qf),(12,q8)]),qy]
-def t21 : Plan := .split [q15,ql,qq,q15,qq,q15,qz,qo,qi,q15,qr,q1I,q1H,q1H,q1H,q1I,qM,qM,q1H,q1H,e,q1I,q15]
-def t23 : Plan := .split [qO,qE,qo,qO,qS,qO,qe,qO,qn,q2r,qS,qe,e,e,qe,qS,e,qO]
-def t22 : Plan := .split [(layer 10 [(72,q2s),(260,qd),(1,q1Z)]),q1G,q1G,t23,q1G,qr,q1G]
-def t25 : Plan := .split [qq,qF,qq,qF,q9,qG,qO,qF,qd,qG,qH,qF,qG]
-def t26 : Plan := .split [qO,q18,qE,qB,qO,qO,e,qO,qe,qO,q8,qn,q2r,qk,qe,e,e,qe,e,qO]
-def t27 : Plan := .split [q1V,qE,e,qf,q0,qG,q8,e,e,q2K,qf,q1G,e,q8,qO,q1I,e,q1V,q2K,e,e,e,e,q2K,e,q2J,qU,e,q18,e,e,q2K,e,e]
-def t28 : Plan := .split [qE,qf,qG,e,e,q2K,qG,e,e]
-def t24 : Plan := .split [qz,e,ql,q1z,t25,qF,(layer 6 [(8,qO),(32,q2K)]),e,qz,(layer 12 [(40,q18),(80,qF)]),qz,e,q1G,e,t26,e,qr,e,(layer 16 [(1,q0),(8,qF),(8192,qd)]),e,e,(layer 7 [(2,q2A),(1,qB),(4,q1z)]),t27,t28]
-def t33 : Plan := .split [qz,qz,qq,qz,qN,qz,qz,ql,(layer 22 [(788232,qO),(16,qn),(128,qK)]),qz,qA,ql,(layer 26 [(2099785,qE),(16777216,q2S),(16,q18)]),qz,q0,ql,q2i,qz,qz,qz,e,q3D,e,q1G,qD,e,q1u,e,q37,q3E,qq,ql,q2w,q2i,(layer 14 [(15358,q1E),(1,qO)]),(u 4 1 qO)]
+def t5 : Plan := .split [q1K,qJ,q7,e,qS,qU,qY,qS,q7,e,qS,e,q15,qY,e,e,qY,e,e,qY,q1m,q15,qk,qY]
+def t3 : Plan := .split [qC,(.split [q14,e,qY,e,q4,qY,q7,q8,e,e,qY,q19]),qC,(.split [q14,qY,e,q14,qY,q8,qY,e]),qh,e,qi,e,qK,q1m,qW,(u 4 9 qY),qt,e,e,(.split [qj,e,q8,q8,e,qQ,e,e,e,qY,q8,e]),q1m,(.split [q7,q14,q1m,qY,e,e]),(.split [q14,qB,q8,e,q14,e,e,e,qY,qB]),q1m,t5,(.split [qJ,e,qY,qz,e,qY,e,qY,qY])]
+def t6 : Plan := .split [qC,qQ,qC,qQ,qi,qc,qY,(.split [q7,q14,qY,e,e,qY]),qt,e,q1m,qY,(.split [q14,e,q8,q3,e,q14,e,e,e,q21,qY,q3,qQ]),qQ,e,qY,e,qY,(.split [qS,e,qE,q7,e,qY,e,q1K,qY,qY])]
+def t15 : Plan := .split [qH,qS,qH,qS,qH,q7,q1S,qS,e,qz,e,qU,qH,qS,qH,qH,qH,qH,e,q1S,e,qH,qH,qH,qH,qQ,qQ,qH,qH,qH,qH,qD,qH,qH,qH,e,e,e,e,qH,qH]
+def t16 : Plan := .split [qS,qH,qS,qS,q7,qS,qz,qH,qS,qH,qH,e,e,qH,qH,qH,e,qH,qH,qH,e,e,qH]
+def t12 : Plan := .split [qI,qI,qI,qI,qM,(layer 17 [(120937,qS),(8320,q3)]),qt,(.split [qH,e,qH,e,q1N,qS,q3,qS,e]),ql,qI,qK,qH,qI,t15,t16]
+def t17 : Plan := .split [qC,qp,qp,qp,(.split [qS,q14,qc,qY,q14,q3,qS,qS,qY]),e,qt,e,q21,q21,qc,qc,qp,qQ,qQ]
+def t19 : Plan := .split [qi,qc,(.split [q7,q14,qY,e,e]),qt,e,d2,qQ,qY,e]
+def t21 : Plan := .split [qj,qc,qI,qI,qC,qj,qQ,qj,qC,qj,qc,qY,qp,qp,qp,qY,qI,qI,qp,qp,e,qY,qj]
+def t23 : Plan := .split [qE,q7,q3,qU,qH,qE,qE,qE,qz,q1u,qH,qE,e,e,qE,qH,e,qE]
+def t22 : Plan := .split [(.split [q13,q3,qS,q14,qY,q3,q14,qS,qS,qY]),(.split [q13,qB,e]),qt,t23,qE,qc,(.split [qR,q7,qz,e,q1S,e,qH,qB,e,e,e,e])]
+def t26 : Plan := .split [qE,qz,q7,q3,qU,qE,q1N,qE,qE,qE,qE,q1N,q1N,q1N,qE,qE,e,qE,q1N,qE]
+def t24 : Plan := .split [qC,qt,qc,qz,qt,q8,qt,q8,qC,qt,qC,qt,qt,q8,t26,(.split [q5,q1N,q8,qE,q8,e,q1N]),qc,q8,(.split [qD,e,qF,q8,q3,q8,qF,q3,e,q8,q8,e,q1N,qS,e,e]),(.split [qc,q8,q3,q3]),(u 3 5 q3),q1N,qn,q8]
+def t33 : Plan := .split [qQ,qi,q3,qi,qM,qQ,qQ,qc,qN,qc,qK,qc,q1C,qQ,qD,qc,(.split [qc,qS,e,e,e,e,qi,qc,qS,qY,e,qL,qc]),qQ,qQ,qQ,qi,qc,(.split [q7,qS,qc,qY,e]),(.split [q7,qE]),qi,qc,(.split [qV,qc,qY,e,qY]),(.split [e,e,qz,qS,qS,e,qz,qE,qE,qY,e]),q21,qc,qC,qc,q15,(.split [e,qS,e,qE,q1S,q1K,q1K,qY,e,qY]),(.split [qU,qk,qS,qk,qY,qE,qY,qE,qY,qk,e,qk,qk,qY]),qc]
 def s1 := mv rb 3122
-def s2 := mv s1 2096
 def s3 := mv s1 2352
 def s6 := mv s1 3376
-def s7 := mv s1 2112
 def s12 := mv s1 2384
 def s17 := mv s1 3408
 def s19 := mv s1 3378
@@ -6270,13 +6095,9 @@ def s22 := mv s1 3410
 def s24 := mv s1 3411
 def s33 := mv s1 512
 set_option maxHeartbeats 1200000 in
-theorem h2 : Safe ct 10 s2 := viaPlan t2
-set_option maxHeartbeats 1200000 in
 theorem h3 : Safe ct 10 s3 := viaPlan t3
 set_option maxHeartbeats 1200000 in
 theorem h6 : Safe ct 10 s6 := viaPlan t6
-set_option maxHeartbeats 1200000 in
-theorem h7 : Safe ct 10 s7 := viaPlan t7
 set_option maxHeartbeats 1200000 in
 theorem h12 : Safe ct 10 s12 := viaPlan t12
 set_option maxHeartbeats 1200000 in
@@ -6292,7 +6113,7 @@ theorem h24 : Safe ct 10 s24 := viaPlan t24
 set_option maxHeartbeats 1200000 in
 theorem h33 : Safe ct 10 s33 := viaPlan t33
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (group [qz] (one h3 (one h6 (one h7 (group [qz,qA,qi,(layer 14 [(8228,q15),(80,qA),(1024,q30)]),qz] (one h12 (one h17 (one h19 (group [qi] (one h21 (one h22 (one h24 (group [qi] (one h33 (group [qz] done))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (group [qg,qQ] (one h3 (one h6 (group [qN,qQ,qK,qC,q1C,qQ] (one h12 (one h17 (one h19 (group [qC] (one h21 (one h22 (one h24 (group [qC] (one h33 (group [qQ] done))))))))))))))
 end A.Pivot.R12
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6300,30 +6121,24 @@ theorem part12 : FrontPlan.Safe ct 11 (rk.getD 12 blank) := R12.h1
 end A.Pivot
 namespace A.Pivot.R13
 open FrontPlan
-def t3 : Plan := .split [qO,qF,qd,qd,qS,qF,q9,qG,qd,q19,qF,qG]
-def t5 : Plan := .split [q1V,qE,q1e,qE,q1y,qd,q1d,qO,q1y,qd,e,q13,q1y,qW,e,q1V,q1l,q1y,q1d,e,e,q1d,e,q10,e,e,e,e,e,q18,q1y,q10,q10,e,e]
-def t6 : Plan := .split [qE,q1e,qE,qE,q1Z,q1y,qZ,q1W,q1a,q1l,q1y,e,q1y,e,q1y,q1l,e,q10,e]
-def t2 : Plan := .split [q0,e,t3,(layer 5 [(16,q1y),(1,qu)]),(layer 17 [(65893,qO),(2176,q4),(40960,qC)]),e,qA,e,q1H,e,q3,(layer 6 [(56,q19),(4,qu)]),(layer 5 [(16,q1y),(1,qu)]),(layer 11 [(1280,q19),(1,q18),(512,qN)]),(layer 5 [(1,qB),(6,qJ)]),(u 7 5 q18),(layer 12 [(3,q1J),(3072,q19),(36,qJ)]),e,t5,t6]
-def t7 : Plan := .split [(layer 6 [(32,q1l),(1,qO)]),e,qP,qP,e,e,q1H,e,e,e,e,q10,(layer 14 [(3,q1J),(36,qJ),(2048,q20)]),q10,e,e,e,e,e,q10,q10]
-def t9 : Plan := .split [qN,(layer 11 [(1536,q10),(4,q14)]),q10,qo,(layer 7 [(2,qd),(64,q1t)]),q10,e,e,q1t,e,q10]
-def t11 : Plan := .split [qN,(layer 17 [(32768,q10),(20,qN),(65666,qf)]),q15,qo,qA,q15,qA,q15,q1G,qz,q3G,e,q30,q15]
-def t13 : Plan := .split [q1J,q2A,q1J,q9,qG,q8,q1J,e,q1J,q8,qC,e,q19,e,e]
-def t14 : Plan := .split [q2l,qE,qE,qV,q21,qd,q1W,q21,qO,qd,qC,q2C,q1t,e,qC,e,e,qC,e,qC,e,q1J,q2E,e,e,q1i,qC]
-def t12 : Plan := .split [q0,q1H,q3,q21,qN,qL,q3,q21,(layer 17 [(65889,qO),(16,qK),(128,qn)]),(layer 13 [(4104,qC),(4,q1J),(64,qO)]),qA,q21,q21,t13,(layer 6 [(1,qo),(6,q1J),(16,q3H)]),t14,q21]
-def t15 : Plan := .split [q1H,qJ,e,e,q2z,q2z,e,e,e,e]
-def t17 : Plan := .split [e,q1Z,q1V,qE,q1Z,e,q1Z,q0,e,qO,e,q13,q8,q1l,e,e,q1l,q1y,e,e,qU,q2K,e,qE,e,q1V,e,e,e]
-def t16 : Plan := .split [(layer 20 [(524936,qO),(8256,qK),(262144,qC)]),e,e,e,q1H,(u 6 5 qE),(layer 3 [(6,q8),(1,qO)]),e,e,e,e,t17,(layer 4 [(5,q1Z),(8,q23)])]
-def t18 : Plan := .split [qJ,q1H,e]
-def t19 : Plan := .split [q15,q0,(layer 8 [(4,q18),(128,q1l)]),e,e,q1H,e,q1H,q1H,e,e]
-def t20 : Plan := .split [qJ,e,e,(layer 16 [(32850,qO),(8,qK)]),e,e,e]
-def t21 : Plan := .split [q10,q7,qE,q3,q9,e,qE,e,e,(layer 14 [(8197,qO),(16,q2r),(136,qE)]),e,e,e,(u 6 5 qN),e,(layer 10 [(2,qE),(1,q13)])]
-def t22 : Plan := .split [q10,qE,e,qE,qJ,e,e]
-def t23 : Plan := .split [q10,q3I,q0,qN,q10,q18,q2r,q10,qA,q1J,q10,q10,(u 8 1 q1Z),(layer 3 [(1,qO),(2,q1d)]),e,qB,e,e,e,q2z,e,q0,q10,q10,q2V,e]
+def t2 : Plan := .split [qD,qW,qW,q8,(.split [q0,q1,qU,e,q0,qU,qU,q1A,qE,e,e,q9,e,qE,e,qE,qU]),e,qK,q8,qC,qt,qh,q8,q8,(.split [qj,qR,e,q8,e,q7,e,e,q6,q6,q6]),(u 5 23 q3),(.split [q8,e,qW,e,e,e,e]),(layer 12 [(37,q3),(3074,q6),(8,q8)]),(.split [e,e,qa,e,e,q7,qS]),qn,q8]
+def t7 : Plan := .split [qt,q8,(.split [q7,q3,q7,q3,e,qE,q1u,e,e,qE,q8,qE]),e,q1q,q8,qp,qt,qt,q8,(.split [q3,e,e,e,q3,qS,qE]),q1,(.split [q3,q3,q3,q8,e,q3,e,e,e,q6,e,e,q3,q1p]),q1,q8,e,e,q1p,e,q1,q8]
+def t9 : Plan := .split [qV,qW,q1,qj,d7,q1,e,(u 4 8 q7),q1p,e,q1]
+def t13 : Plan := .split [q3,q3,q3,q8,q8,qE,q3,q3,q3,qE,qE,e,q6,e,e]
+def t14 : Plan := .split [q1F,q7,q7,qS,e,qS,qz,e,qU,qS,qE,q1F,q1S,e,qE,q1S,e,qE,e,qE,e,q3,q1F,e,e,q1B,qE]
+def t12 : Plan := .split [qD,qp,qI,qp,qM,(.split [e,e,q3,qE,e,e,e,q13,e,e,qS,q3,q13,q13]),qh,e,(.split [qU,q1,e,q7,ql,qU,q0,q9,qU,e,e,e,e,e,e,e,qU]),(layer 13 [(4104,qE),(4,q3),(64,qU)]),qK,e,qp,t13,(.split [q3,q3,q3,e,q13,qS]),t14,(.split [q7,q13,e,qE,q1S,e,qE,q1S,q18,qE])]
+def t15 : Plan := .split [qp,qa,e,qt,(.split [q7,q3,e,qd,e,e,e,e,e]),qE,q1q,e,e,q1p]
+def t16 : Plan := .split [(layer 20 [(952200,qE),(8256,ql),(48,q7),(65536,q8),(1,q3)]),(.split [q3,q7,e,e,e,e]),q1q,q8,qp,qt,qt,q8,(u 5 23 q3),e,e,qn,q8]
+def t18 : Plan := .split [qa,qp,e]
+def t19 : Plan := .split [qj,qD,(.split [q3,qE,q8,e,qE,e,e,q7]),(.split [q1q,q1q,e,e,q1a]),q1q,qp,e,qp,qp,e,e]
+def t20 : Plan := .split [qa,e,qt,(layer 16 [(45138,qE),(8,ql),(128,qd),(4,q7)]),qE,q1q,q1p]
+def t21 : Plan := .split [q1,qQ,q7,qh,q6,qt,q7,e,qt,qi,qE,q1q,e,(.split [qV,q8,qM,e,e,qE]),e,(.split [qJ,q7,q13,e,e,e,q6,e,q18,qE])]
+def t22 : Plan := .split [q1,q7,e,q7,qa,(.split [q1,e,e,qS]),(u 3 2 qE)]
+def t23 : Plan := .split [q1,qe,qD,qV,q1,q1,q1u,q1,ql,q3,q1,q1,(.split [q13,e,qE,e,e,qE,e,q7]),(u 3 1 qU),q1p,q1h,e,(.split [qS,e,q7,e,e,qE,e,e,e,e,qw,qS,e,q13]),(.split [q13,q7,qE]),qe,e,qD,q1,q1,q1a,e]
 def s1 := mv rb 3138
 def s2 := mv s1 2352
 def s7 := mv s1 3376
 def s9 := mv s1 2112
-def s11 := mv s1 2128
 def s12 := mv s1 2384
 def s15 := mv s1 3408
 def s16 := mv s1 3378
@@ -6339,8 +6154,6 @@ set_option maxHeartbeats 1200000 in
 theorem h7 : Safe ct 10 s7 := viaPlan t7
 set_option maxHeartbeats 1200000 in
 theorem h9 : Safe ct 10 s9 := viaPlan t9
-set_option maxHeartbeats 1200000 in
-theorem h11 : Safe ct 10 s11 := viaPlan t11
 set_option maxHeartbeats 1200000 in
 theorem h12 : Safe ct 10 s12 := viaPlan t12
 set_option maxHeartbeats 1200000 in
@@ -6360,7 +6173,7 @@ theorem h22 : Safe ct 10 s22 := viaPlan t22
 set_option maxHeartbeats 1200000 in
 theorem h23 : Safe ct 10 s23 := viaPlan t23
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (group [(layer 14 [(8521,qN),(4740,qd),(2,qA)]),q10] (one h2 (one h7 (one h9 (group [q10,qA,(layer 7 [(1,qJ),(2,q2z)])] (one h11 (group [q10] (one h12 (one h15 (one h16 (one h18 (one h19 (one h20 (one h21 (one h22 (one h23 (group [q10] done)))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (group [qV,q1] (one h2 (one h7 (one h9 (group [q1,qK,(.split [qa,qp,e,e,e,qE,qE]),q1C,q1] (one h12 (one h15 (one h16 (one h18 (one h19 (one h20 (one h21 (one h22 (one h23 (group [q1] done)))))))))))))))
 end A.Pivot.R13
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6368,52 +6181,34 @@ theorem part13 : FrontPlan.Safe ct 11 (rk.getD 13 blank) := R13.h1
 end A.Pivot
 namespace A.Pivot.R14
 open FrontPlan
-def t2 : Plan := .split [qN,qA,qN,qA,qd,qN,q0,qN,qN,q1K,qN,qd,q2,q14,qd,q15,qd,q15,qN]
-def t4 : Plan := .split [qS,qF,q9,qG,qO,qF,qd,qd,q0,q18,q19,qd,qF,qG]
-def t5 : Plan := .split [q1V,qE,q13,qd,qE,q1m,qd,qO,e,qd,q2v,e,q2w,q1V,q1l,e,e,e,e,e,q1l,e,q18,q3J,e,q1E,e,q1S]
-def t3 : Plan := .split [qM,e,q3,e,q7,q7,t4,(layer 5 [(16,q1l),(2,qu)]),q5,e,qA,e,(layer 14 [(8196,ql),(16,q0),(3072,q8)]),e,e,(layer 5 [(16,q1l),(2,qu)]),(layer 12 [(2626,q19),(4,q9),(33,q7)]),e,e,t5,(layer 8 [(3,qE),(4,qv)])]
-def t6 : Plan := .split [qM,q7,(layer 5 [(2,qv),(16,q2G)]),e,e,qS,q1D,q15,(layer 9 [(256,q1E),(4,q15),(8,qk)]),q15,e,q15,e,q15,e,q3K,q3L,e,q3G,q30,(layer 10 [(2,qv),(256,q1E),(512,q1S)])]
-def t9 : Plan := .split [qK,qk,qS,e,qj,e,e,e,e,e,qU,e]
-def t7 : Plan := .split [qA,qA,qA,qA,qM,t9,qA]
-def t10 : Plan := .split [qM,qM,q15,qi,q15,qM,qM,qM,e,q2V]
-def t14 : Plan := .split [qN,(layer 12 [(1,q1J),(4,qN)]),q15,qo,qA,q15,qA,q15,q1G,qz,q3G,e,q30,q15]
-def t16 : Plan := .split [q3K,q3K,qM,qS,q3K,q3K,q3K]
-def t18 : Plan := .split [q3L,q3L,qM,qS,q3L,q2E,q3L]
-def t22 : Plan := .split [q2C,qE,qV,qf,e,e,e,qf,e,qS,qV,q1M,qS,e,e,qS,qV,e,e,e,qC,qV,q3M,q19,qC,qS,qS,qV,e,e,qE,q2C,qS,e,e,qS,e]
-def t20 : Plan := .split [q7,(layer 11 [(272,q19),(512,qj)]),(u 4 1 qv),e,qM,qM,qS,qS,q1H,q1H,t22,e]
-def t23 : Plan := .split [qE,(u 4 1 qv),e,e,qS,e,e,e,e,e,e,e,e,q7,e,q7,e,q7,e,(layer 10 [(2,qE),(4,qv),(256,q1E)])]
-def t27 : Plan := .split [qH,qf,qE,qE,qO,qK,qK,qv,qf,e,q2e,e,qv,qK,qv,e,e,qC,qu,qe,qO,qv,e]
-def t28 : Plan := .split [q1r,qf,q1V,qE,e,e,q2G,qf,qW,qv,qV,q1M,e,e,e,q2G,e,q1V,q2G,q1l,e,q2J,qU,q2G,qU,q2K,q1l,q2G,qE,e,q1V,q2G,e,e,e]
-def t26 : Plan := .split [qM,e,(u 4 1 qv),e,t27,(layer 6 [(3,qE),(4,qk)]),qS,e,(layer 13 [(4,q0),(3,qE),(16,qf)]),e,e,e,e,e,t28,(layer 6 [(2,qE),(1,qf)])]
-def t31 : Plan := .split [qO,q3G,q30,qO,q1D,qO,qQ,q14,q7,qo,q16,qo,q2V,qO,q2E,q1t,q3J,q10,qo]
-def t32 : Plan := .split [qO,qO,qd,qO,qd,qO,qO,qO,qn,qO,qO,qO,qO,qO,q3G,q30,qO,qO,q1D,qO,qO,qC,q1I,qC,qO,q16,qO,qO,qO,qO,q2l,qC,q1v,q10,qO]
-def t33 : Plan := .split [ql,ql,q15,q1G,qz,qz,q2z,q3G,e,q30,qP,q1D,q15,q2E,e,q3J,q10,q2V,e]
-def t30 : Plan := .split [q17,qS,q15,q15,q1t,qN,q15,q18,t31,q15,t32,q15,qA,t33,q15,q15,q3K,q3L,e,q7,q7,e,q3G,q15,e,q30,e,q1D,q15,q15,q15,q3J,e,q2V,(layer 12 [(48,q1E),(1,qE),(386,q1I)]),q15]
+def t5 : Plan := .split [q7,q7,qS,qS,q7,q7,qS,qU,qY,qS,q1,qR,q15,q7,e,qY,e,qY,q7,qY,q7,e,qj,q25,e,qk,qY,qy]
+def t3 : Plan := .split [qI,(.split [qM,qM,e,qj,qM,q8,qS,e,qS]),qh,(.split [e,qS,q6,e]),qW,qW,qW,qW,qi,e,qK,(.split [q7,e,qS]),q1,qQ,(.split [e,qS,q6,e]),qW,(.split [qM,q6,q8,e,e,qM,q6,e,e,qS,e,q6]),e,(.split [qM,qR,qM,e,qR,e,qS]),t5,(.split [q7,q7,qY,qR,e,qY,qY,qR])]
+def t9 : Plan := .split [ql,q1N,qH,e,e,e,qF,qF,e,e,qG,e]
+def t7 : Plan := .split [qK,ql,qK,qK,qI,t9,qK]
+def t15 : Plan := .split [qp,qt,qC]
+def t16 : Plan := .split [q26,q26,qI,qH,qp,q26,q26]
+def t18 : Plan := .split [q27,q27,qI,qH,qp,q1F,q27]
+def t22 : Plan := .split [q1F,q7,qR,qS,dA,e,q1S,qS,e,qH,qS,q1S,qH,e,e,qH,qH,q1S,qR,e,qE,qH,q1S,q6,qE,qH,qH,qH,e,q1S,q7,q1F,qH,q1S,q1e,qH,q1S]
+def t20 : Plan := .split [qM,(.split [qS,e,e,qS,q6,e,e,e,q6,qS,q13]),dB,e,qI,qI,qH,qH,qp,qp,t22,(.split [q7,qS,e,qH,e])]
+def t23 : Plan := .split [q7,dB,e,(.split [e,qq,e,qq,e,qU]),qH,qY,(.split [q7,q14,e,qS,e,e,qY]),e,e,e,qY,e,(layer 9 [(256,qk),(131,qq)]),e,(.split [qq,qq,q1A,qE,qS]),qY,(.split [q8,e,e,e,qY]),e,qY,(.split [qS,q7,qY,qR,e,e,qY,e,qY,qR])]
+def t27 : Plan := .split [q3,qS,q7,q7,qE,ql,ql,qA,qR,e,qF,e,qA,ql,qA,e,e,qE,e,qE,qU,qA,e]
+def t28 : Plan := .split [qR,qS,q7,q7,e,e,q7,qS,qw,qA,qS,q7,q7,q7,e,q7,q7,q7,q7,e,e,q7,qG,q7,qG,q7,q8,q7,q7,q7,q7,q7,e,e,q7]
+def t26 : Plan := .split [qI,(.split [e,qM,q7,e,e,e,q8]),dB,e,t27,(.split [q7,q7,q1N,e,e,q8]),qH,e,qF,qF,e,(layer 9 [(80,q3),(1,qH)]),(.split [qH,e,q3,e]),e,t28,(.split [qS,q7,e,q7,e,q8])]
 def s1 := mv rb 3139
-def s2 := mv s1 2096
 def s3 := mv s1 2352
-def s6 := mv s1 3376
 def s7 := mv s1 320
-def s10 := mv s1 1344
-def s14 := mv s1 2128
+def s15 := mv s1 336
 def s16 := mv s1 1313
 def s18 := mv s1 2337
 def s20 := mv s1 3361
 def s23 := mv s1 3377
 def s26 := mv s1 3378
-def s30 := mv s1 512
-set_option maxHeartbeats 1200000 in
-theorem h2 : Safe ct 10 s2 := viaPlan t2
 set_option maxHeartbeats 1200000 in
 theorem h3 : Safe ct 10 s3 := viaPlan t3
 set_option maxHeartbeats 1200000 in
-theorem h6 : Safe ct 10 s6 := viaPlan t6
-set_option maxHeartbeats 1200000 in
 theorem h7 : Safe ct 10 s7 := viaPlan t7
 set_option maxHeartbeats 1200000 in
-theorem h10 : Safe ct 10 s10 := viaPlan t10
-set_option maxHeartbeats 1200000 in
-theorem h14 : Safe ct 10 s14 := viaPlan t14
+theorem h15 : Safe ct 10 s15 := viaPlan t15
 set_option maxHeartbeats 1200000 in
 theorem h16 : Safe ct 10 s16 := viaPlan t16
 set_option maxHeartbeats 1200000 in
@@ -6425,9 +6220,7 @@ theorem h23 : Safe ct 10 s23 := viaPlan t23
 set_option maxHeartbeats 1200000 in
 theorem h26 : Safe ct 10 s26 := viaPlan t26
 set_option maxHeartbeats 1200000 in
-theorem h30 : Safe ct 10 s30 := viaPlan t30
-set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (group [q15] (one h3 (one h6 (group [(layer 12 [(2572,qo),(16,q0),(128,qQ)]),q15] (one h7 (one h10 (group [qA,qM] (one h14 (group [q15,qq,(layer 5 [(1,q3K),(2,q3L),(4,q1H)])] (one h16 (one h18 (one h20 (one h23 (group [qM] (one h26 (group [qM] (one h30 (group [q15] done)))))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (group [qV,qj] (one h3 (group [q1C,q1C,qj] (one h7 (group [q1C,qK,qI,q1C,qj] (one h15 (group [q1C] (one h16 (one h18 (one h20 (one h23 (group [qI] (one h26 (group [qI,q1C,qj] done))))))))))))))
 end A.Pivot.R14
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6435,24 +6228,23 @@ theorem part14 : FrontPlan.Safe ct 11 (rk.getD 14 blank) := R14.h1
 end A.Pivot
 namespace A.Pivot.R15
 open FrontPlan
-def t2 : Plan := .split [qN,q3,qN,qN,qM,qN,qN,qA,qd,qN,q3,qN,(u 10 768 qI),qN,qd,q7,q2,q16,qd,(layer 7 [(6,q2s),(17,qd)]),qc,qd,qJ,(layer 17 [(6,q2g),(16384,qS),(4168,qd)]),qN]
-def t4 : Plan := .split [q2,q9,q9,q2,qM,q2,q2,qS,q2,q2,q3,q9,q2,q9,q1C,q3,qd,q9,qR,q3,q9,q9,e,q2,q2,q3K,q3L,(layer 10 [(6,q19),(8,qj)]),qQ,e,q1G,e,e,e,e,q2]
-def t6 : Plan := .split [qK,q3,qA,q9,q0,q3,q3,q9]
-def t12 : Plan := .split [qO,qO,qA,qF,q9,qG,qE,qF,qF,qG,qn,qF,q4,qG,qv,q2B,qn,qn,qF,qG]
-def t14 : Plan := .split [qO,qk,qO,qF,qG,q2B,qO,qS,e,qS,qC,qe,q16,q16,e,e,e,e]
-def t15 : Plan := .split [qO,qO,qd,qO,qE,qE,qO,qO,qd,qO,qO,qO,qS,qS,qS,qO,qS,qC,e,qC,qO,e,e,qO,qO,qO,q1v,e]
-def t10 : Plan := .split [qA,qO,qM,qM,qA,qO,qK,qK,qN,qO,t12,(layer 13 [(4128,q2B),(5,qS),(16,qK)]),(layer 14 [(8913,qO),(40,q0),(2048,q2e)]),qO,qM,qK,qM,qM,q3,q3,(layer 14 [(146,qS),(8512,qe),(2048,qo)]),t14,(layer 13 [(4416,qe),(2,qK)]),t15,qO]
-def t17 : Plan := .split [qd,qC,qC,qC,q8,qC,qE,qE,qC,q2,qC,q8,qS,qC,e,qC,qe,qC,qS,qS,qC,qC,qS,qC,e]
-def t16 : Plan := .split [qQ,qC,qM,qC,qM,qC,qM,qM,q2,qC,q2B,q2B,e,qC,q3,q9,q3,qC,(layer 16 [(530,qS),(321,qO),(33800,qe)]),q3,qM,qM,qM,qM,qM,qM,qC,q1G,(layer 9 [(36,qS),(9,qC),(2,q2B)]),e,t17,qC]
-def t22 : Plan := .split [qq,e,qq,e,q9,q1y,qE,e,qF,q1y,qO,e,qd,q1y,qR,q1y,e,e,e,e,e,q1y]
-def t23 : Plan := .split [q3P,qE,qE,qE,q3N,q0,qd,q3N,q2v,qO,qe,qd,e,q3N,e,qe,e,e,qe,e,qe,e,q0,e,e,e,qe]
-def t20 : Plan := .split [qq,q3N,q1H,q1H,q0,q0,q0,q0,qN,q3N,t22,(layer 11 [(5,q1J),(32,qe)]),(layer 14 [(8913,qO),(40,q0),(2048,q2e)]),q3N,qA,(layer 6 [(10,qe),(1,q0)]),q1H,q3,q3,e,(layer 15 [(8,qF),(1,q0),(320,q1J)]),(layer 9 [(7,q0),(24,q1J),(32,q3O)]),t23,q3N]
-def t24 : Plan := .split [q1G,q21,q1H,qM,q1H,q2,(layer 17 [(37,q1J),(1024,qC),(512,qH)]),e,e,qS,e,q3,q3,q3K,q3L,q1H,(layer 5 [(2,qH),(4,q1J)]),(layer 5 [(10,q1J),(5,q8)]),(u 9 3 qE)]
-def t30 : Plan := .split [qd,q1W,qE,q9,qE,q1W,q13,q1W,qO,q1W,qd,q1W,e,q1W,q9,q9,q1W,q1W,qF,e,q9,qQ,q4,q1G,q39,e,e,q12,q1W,q1W]
-def t33 : Plan := .split [e,e,e,q3M,q19,qC,qS,qS,qV,e,e,qS,qE,q2C,e,qV,qf,qV,e,qV,e,qE]
-def t35 : Plan := .split [qd,qd,q8,q13,qG,qV,qS,e,qS,q8,qC,qV,q8,e,q2F,q19]
-def t39 : Plan := .split [qV,q2C,q8,q3M,q19,qC,qV,q8,qV,qV,qV,q2C,qS,q2N,e,q2D,qS,qV,e,q2C,qE,qb,qV,qE,q2C,e,qS,e]
-def t25 : Plan := .split [q2E,q1t,q3,qS,qS,qS,qN,q9,t30,q3,qK,q9,qA,qS,q0,q9,q3K,q2E,t33,q9,qm,q9,qQ,qS,q1G,q1R,t35,q1t,qS,e,qm,qS,qm,(layer 9 [(1,qO),(12,qQ),(32,qA)]),q3,q9,q3,q3,q2p,t39,q3Q,qm,q3R,qS,q2Y]
+def t2 : Plan := .split [qM,qV,qM,qV,qI,qM,q0,qK,qS,q1,qh,qM,e,qM,qS,qM,qh,q5,qS,(.split [qS,q14,q14,qS,qS,q3,q3]),qZ,qS,qa,(.split [e,q1j,q1j,qS,e,e,qS,qR,e,e,q1W,qR,qS,qY,qH,e,e]),qM]
+def t5 : Plan := .split [q0,qS,qH,qH,qS,qO,q12,qS,qS,qS,qS,qS,q1W,qH,qS,qS,qS,qS,qE,qH,qE,e,q12]
+def t4 : Plan := .split [qo,q6,q6,qo,qI,qo,qo,qH,qS,qo,qh,q6,qh,q12,t5,q12,qS,qS,(.split [qS,q3,q3,q13,q3,e,q13,qR,q13,q13,qS,q1W,qS,q3,q3,e,e]),qh,q6,q6,(layer 9 [(192,qS),(2,q6)]),qo,qS,q26,q27,(.split [qS,q6,q6,qS,q13,e,e,e,e,e]),q1M,qS,e,(.split [e,qH,q6,e]),qS,e,q1W,qo]
+def t6 : Plan := .split [ql,qh,qK,q8,qD,q8,qh,q8]
+def t12 : Plan := .split [qU,qU,qK,qO,q6,q12,q7,qO,q8,q12,q2,q2,q9,qb,qA,q12,qz,qd,qO,q12]
+def t14 : Plan := .split [qU,qZ,qE,q8,q8,q12,qE,qH,e,qH,qE,qE,q3,q3,q12,e,e,(.split [e,qS,qE,e,e])]
+def t15 : Plan := .split [qU,qU,qS,qE,q7,qS,qU,qS,q0,qU,qU,qU,qH,qH,qH,qU,qH,qE,q12,qE,qE,q12,e,qE,qE,qU,q1O,q12]
+def t10 : Plan := .split [qK,qU,qI,qI,ql,qU,ql,ql,q0,qU,t12,(layer 13 [(5536,q12),(5,qH),(72,qE),(16,ql)]),dC,qU,qI,ql,qI,qI,qI,qh,(.split [qU,qH,e,qE,qH,e,qE,qH,qS,e,e,q3,q1u,qE]),t14,(.split [q7,ql,e,qE,e,e,qE,qE,qS,e,e,e,qE]),t15,qU]
+def t17 : Plan := .split [qS,qE,qS,qE,qE,qS,q7,qS,qS,qS,qE,qE,qH,qE,q12,qE,qE,qE,qH,qH,qE,qE,qH,qE,q18]
+def t16 : Plan := .split [qI,qE,qI,qE,qI,qE,qI,qI,qo,qE,qO,q12,q1W,qE,qI,qI,qh,qE,(.split [qU,qH,e,qE,qH,e,qE,qE,qE,qH,qS,e,q3,e,e,qE]),qE,qI,qI,qI,qI,qI,qI,qE,qE,(.split [qE,q12,qH,qE,e,qH,q12,e,q6]),qE,t17,qE]
+def t23 : Plan := .split [q29,q7,q7,q7,q1S,qS,qS,q28,qz,qU,qE,qS,e,q1S,e,qE,q1S,e,qE,e,qE,e,qD,e,e,q2A,qE]
+def t20 : Plan := .split [qC,qp,qp,qp,qD,qD,qD,qD,q1,q28,qt,(.split [q3,e,q3,q7,q3,qE,qO,q3,q3,e,e]),dC,q28,qK,q1q,qp,qp,qh,q1q,(.split [qD,e,e,q8,q8,q3,q3,q3,q3,e,qE,qO,q3,e,e]),q1q,t23,q28]
+def t24 : Plan := .split [qp,qp,qp,qI,qp,qo,(.split [q3,q3,q3,q8,e,q3,q3,e,e,q3,qE,qS,e,qB,e,e,e]),e,q1W,qH,qE,qh,qh,qp,qp,qp,(u 5 6 q3),(.split [qE,q3,qE,q3,qS]),(.split [q7,q7,qS,qE,e,qE,e,e,e])]
+def t30 : Plan := .split [qS,q12,q7,q6,qV,q12,qS,q8,qU,q12,qS,q12,e,q12,q6,q6,q8,q8,q12,e,q12,q1M,q12,qz,q23,q12,e,q1W,qz,q12]
+def t33 : Plan := .split [dA,q1S,e,q1S,q6,qE,qH,qH,qH,e,q1S,qH,q7,q1F,e,qH,qS,qR,e,qH,q1S,q7]
+def t35 : Plan := .split [qS,qS,qE,qS,qS,qH,qH,e,qH,qE,qE,qH,qE,q12,e,q6]
+def t25 : Plan := .split [q1F,q1p,qh,qH,qH,qH,q3,q6,t30,qh,ql,q6,qK,qH,qD,q6,q26,q1F,t33,q6,qm,q6,q1M,qH,(.split [q7,qH,qB,e,q1S,qR]),qm,t35,(layer 16 [(2236,qE),(1,qS),(8192,q7),(64,q6)]),qH,q1p,qm,qH,qm,q1W,qI,q6,qh,qh,q1r,q1Y,q1W,qm,q2B,qH,q29]
 def s1 := mv rb 3395
 def s2 := mv s1 2096
 def s4 := mv s1 3120
@@ -6479,7 +6271,7 @@ theorem h24 : Safe ct 10 s24 := viaPlan t24
 set_option maxHeartbeats 1200000 in
 theorem h25 : Safe ct 10 s25 := viaPlan t25
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h4 (one h6 (group [q3] (one h10 (one h16 (group [qA,q3] (one h20 (one h24 (one h25 (group [q3] done)))))))))))
+theorem h1 : Safe ct 11 s1 := branch (one h2 (one h4 (one h6 (group [qh] (one h10 (one h16 (group [qK,qI] (one h20 (one h24 (one h25 (group [qh] done)))))))))))
 end A.Pivot.R15
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6487,32 +6279,33 @@ theorem part15 : FrontPlan.Safe ct 11 (rk.getD 15 blank) := R15.h1
 end A.Pivot
 namespace A.Pivot.R16
 open FrontPlan
-def t2 : Plan := .split [q1p,q1v,q1p,q1v,(layer 3 [(1,q3S),(2,q1V)]),q10,q1v,(layer 3 [(1,q3S),(2,q1T)]),e,q1p,e,q1v,q1v,q1v,q3T,e,e,(layer 11 [(321,q1v),(1024,qm),(512,qR)]),q1p,qn]
-def t6 : Plan := .split [q1v,qN,q3V,q1v,q3S,q1v,e,e,q1e,q1v,e,q32,q1v,q1v,q3S,e,q3J,e,e,q1v]
-def t4 : Plan := .split [q1p,q3U,q3V,q2w,q3U,(layer 5 [(1,q1v),(2,q1V)]),q10,q3U,(layer 6 [(2,q1v),(48,q3U),(1,qN)]),e,(u 7 85 q1V),t6,(layer 18 [(65572,q1e),(139584,q1V),(2,qN)]),q32,q3S,(layer 14 [(11465,q1V),(32,q1e),(256,q1c)]),q3S,q3J,q3U,e,(layer 6 [(1,qp),(2,q1e)])]
-def t9 : Plan := .split [q2,q2,qN,q2,q1f,q2,q1v,e,qd,e,qR,e,q2,e,qm,e]
-def t10 : Plan := .split [q1v,q1v,qf,q3V,q3V,e,q3W,qN,e,qf,e,q3X,e,e,q3V,e,e,e,e,e,q13,e,e]
-def t7 : Plan := .split [q1p,q3C,q3T,q2w,q3V,q2w,q2w,q3C,q3J,q3C,t9,q2w,q13,q1U,e,(u 6 16 q3V),e,q3C,e,(layer 7 [(8,q1C),(32,qR),(64,qm)]),t10,(layer 19 [(1064,q1c),(264208,q3X),(516,qf)]),(layer 5 [(1,q3C),(4,q1T)]),(layer 17 [(1064,qL),(67584,q3X),(3,q1V)]),q2w,q3C,qz]
-def t12 : Plan := .split [(layer 8 [(139,q1v),(4,q1V)]),(layer 6 [(2,q1v),(4,q1V)]),(layer 12 [(3163,q1V),(260,q1f)]),q1f]
-def t14 : Plan := .split [q2,q1f,qN,q1V,q1f,q1f,q1v,q1f,qd,q1f,qR,q1f,q1f,e,e,q1f,q1f]
-def t15 : Plan := .split [q1V,q1V,e,e,q1V,e,q1V,e,e,q3V,q1V,q1V,e,e,e,q1V,e]
-def t13 : Plan := .split [q10,q1V,q3V,q3Y,q10,q1V,q3J,q1V,t14,q1l,e,q1V,q3Y,q1V,q1V,e,t15,(layer 17 [(148,q1X),(67,q1V),(32,q1U)]),q3Y,e,q1l,q1V,q18]
-def t17 : Plan := .split [(layer 7 [(14,q1v),(1,q1V)]),(layer 6 [(2,q3S),(32,q1L),(1,q1e)]),(layer 5 [(2,q1v),(9,q1V)]),e,q2]
-def t20 : Plan := .split [q1v,q1v,e,e,qd,e,q3V,e,q1f,e,e,e,e,e]
-def t23 : Plan := .split [q1v,q3Z,q1v,q1f,q1f,q3Z,q1v,q3Z,q1v,e,q3Z,e,qd,q3Z]
-def t24 : Plan := .split [q1v,q1Z,q1v,q1p,q1v,qd,q3V,q1v,q1v,q1V,q1v,q1v,e,q1v,e,e,e,e,e,e,e,e,e,q1v,qO,e]
-def t18 : Plan := .split [q1p,q1v,qN,(layer 6 [(3,q3V),(4,q1V)]),q2w,q1v,q3T,q3T,q10,q1v,t20,e,q3T,q32,q1v,q1v,q3T,q3T,(layer 7 [(5,q1v),(8,q3S)]),(layer 5 [(1,q1v),(4,q3S)]),q3J,t23,t24,q1v]
-def t30 : Plan := .split [q1v,q1v,q1V,q1V,q1f,q38,q1U,q38,qd,q38,e,q38,q38,e,q1c,q38,q38]
-def t29 : Plan := .split [q10,q1V,qN,q10,q10,q1V,q3J,q1V,t30,q10,q3T,qc,q1V,q1V,e,qc,q3T,q10,q1V]
-def t34 : Plan := .split [q3V,e,q1f,e,q1U,e,qd,e,q1v,e,qd,e,e,e,e]
-def t33 : Plan := .split [q2w,q3C,qN,q2w,q2w,q3C,q3V,q3V,q3J,q3C,t34,q2w,e,e,q3V,q3J,e,e,q3V,q2w,q3C]
-def t35 : Plan := .split [q10,q1V,qN,qJ,q10,q1V,q3V,q10,q3J,q1V,(layer 17 [(16,q1U),(256,q1v),(1088,qd)]),q10,qJ,e,q1V,e,qJ,e,q10,q1V]
-def t40 : Plan := .split [qN,q2,q1f,q1f,qN,q2,q2,q2,q1v,q3W,qd,q1U,q1U,q1U,q1f,q2,e,q1f,e,q38,e,e,e,e,e,q1U,q1U,q1W]
-def t41 : Plan := .split [q1v,q1v,q10,q1v,q1V,q1v,q32,q1v,q1v,q1v,qd,q1v,q1v,q1v,q38,e,e,q1f,q1f,q1v,q3a,q1v,q1v,q1v]
-def t42 : Plan := .split [q3C,e,q10,e,q1V,q1V,q2w,e,q1U,q3U,qd,q3O,q1v,e,qd,e,q1V,q1f,q1f,q38,q3O,e,e,e]
-def t39 : Plan := .split [t40,q3Q,qN,q1f,t41,q3Q,q3V,q1f,t42,q3Q,q3Q,q1f]
-def t48 : Plan := .split [qE,q1v,q2M,q1e,q2M,q2w,q2M,q3W,q2,q2,q2M,q2M]
-def t47 : Plan := .split [q3V,q1p,t48,(layer 13 [(12,qO),(1024,q3b),(512,q3D)]),e,q10,q2i,qJ,e,q2]
+def t2 : Plan := .split [q1J,q1O,q1J,q1O,(.split [q2C,q7,qS]),q1,q1O,(.split [q2C,qq,qS]),q2D,q1J,(.split [q7,e,q18,qS,qS,e]),q1O,q1O,q1O,q2D,q2D,(layer 17 [(28862,qS),(65792,qY),(512,q1O)]),(layer 11 [(65,q1O),(1664,q18),(312,qS)]),q1J,q0]
+def t6 : Plan := .split [q18,q1,q2F,q18,q2D,q18,e,q18,q1,q18,e,q2D,q18,q18,q2C,q25,q25,q18,e,q18]
+def t4 : Plan := .split [q1J,q2D,q2F,q15,(.split [qR,qr,qR,qS,q7,q13,e,q13,q18,q18,q18,qR]),(.split [q1O,q7,q18,q18,e]),q1,q1,q25,(.split [q1K,e,qr,e,q7,q13,e,qa,qR]),q25,t6,q1,q2D,q2C,q1,q2C,q25,(.split [q10,q18,q18,q13,q18,q13,e,q18,q18,qS,q18]),(.split [qS,q1J,q1V,e,e,qR,q18,q7,e,q7,q18]),qg]
+def t9 : Plan := .split [q10,q12,qM,qo,qo,q12,q1O,q12,qS,qS,e,e,q12,qS,qm,q12]
+def t10 : Plan := .split [q5,q18,qR,q2F,q2F,e,q1J,qM,e,qR,e,e,e,e,q2F,e,qR,e,qY,e,q18,e,e]
+def t7 : Plan := .split [q1J,q1K,q2E,q15,q2F,q15,q15,q1K,q25,q1K,t9,q15,qJ,q10,e,(.split [q5,q2F,e,q11,q2F,e]),e,q1K,(.split [q7,qM,e,qq,e,e,e,e,e]),(.split [q10,e,e,e,qS,e,qm]),t10,(layer 19 [(516,qR),(3,q7),(64,q10),(8192,q2F)]),(.split [q1K,e,qq,qR,e]),(layer 17 [(3,q7),(516,qR),(64,q10),(4096,qS)]),q15,q1K,qQ]
+def t12 : Plan := .split [q2D,(.split [q1K,q1O,q7,q1,qR,q18]),q25,qo]
+def t14 : Plan := .split [q10,q12,q7,q7,qo,q18,q1O,q18,qS,qS,e,q18,q18,qS,qS,qm,q18]
+def t16 : Plan := .split [q7,q1V,q7,q7,qS,q1O,q7,qS,q7,qS,q7,q7,q7,q7,q7,q7,q5,e,q7,q7]
+def t13 : Plan := .split [q1,q7,q2F,(.split [q7,qq,qS]),q1,q7,q25,q7,t14,(.split [q10,e,e,qS,q7,e,q1e]),q25,q7,(.split [q7,qq,qS]),q7,q7,(.split [q10,e,qS,q7,q1e]),q25,(layer 17 [(66600,q5),(148,q11),(66,q7)]),(u 6 13 q7),q25,t16,q7,qV]
+def t17 : Plan := .split [q2D,(.split [q1,q2C,e,qM,qo,qv]),q25,(.split [q7,qo,qo,q5,e,e,q1K,qo,e,e]),qo]
+def t19 : Plan := .split [q25,(.split [e,qR,e,q2F,e,qR,q7,e,e,e]),q1O,q18,q2F,q2F,q1J,e,qS,q18,q7,e,q22,q18,q18,q2F,qr,e,q18]
+def t20 : Plan := .split [q1O,q1O,e,e,qS,e,q2F,e,q22,q1W,q1W,q1W,e,e]
+def t22 : Plan := .split [qY,q2F,q2F,q2F,q18,qY,q2F,q1v,qY,qY,qY,e,q1v,q2F,q2F,q18,e,qY,qY,q18,e,q2F,qY,q1v,qY]
+def t24 : Plan := .split [q1O,q7,q1O,q1J,q1O,qS,q2F,q18,q1O,q7,q1O,q1O,e,q1O,e,e,e,e,q18,e,e,e,q18,q1O,qU,q1L]
+def t18 : Plan := .split [q1J,q1O,qM,q2D,q2D,q1O,t19,(.split [q1O,q18,q2F,q18,e,qS,q7,q18,e,q2F,q18]),q1,q1O,t20,(.split [q2F,e,e,qS,q2F,q18,e,q18,q1O]),q2D,q2D,q1O,q1O,q2E,t22,(.split [q1O,e,q1O,q2C,q7,q18,e]),q25,q25,q1W,t24,q1O]
+def t30 : Plan := .split [q1O,q18,q7,q7,qo,q18,q10,q12,qS,qS,e,q18,q18,e,qS,q22,q18]
+def t29 : Plan := .split [q1,q7,qM,q1,q1,q7,q1,q7,t30,q1,q2E,qZ,q7,q7,(.split [q18,e,qS,q7,q18]),qZ,(.split [q7,e,e,e,e,e,q18,qS,e,e,q7,q18]),q1,q7]
+def t34 : Plan := .split [q2F,e,qo,e,q10,e,qS,qS,q1O,e,qS,qS,e,e,e]
+def t33 : Plan := .split [q15,q1K,qM,q15,q2D,q1K,q2F,q2F,q1,q1K,t34,q15,e,(.split [e,q7,q18,qS]),q2F,q25,(.split [e,q18,qY,q18]),q25,q2F,q15,q1K]
+def t35 : Plan := .split [q1,q7,qM,q1,q1,q7,q2F,q1,q1,q7,(.split [q7,q7,qo,e,q10,e,qS,q18,q1O,q18,qS,q18,e,e,e,e,q18]),q1,qa,e,q7,(u 5 30 q18),qa,(.split [q7,e,e,q7,e,q18]),q1,q7]
+def t40 : Plan := .split [q1K,q10,qo,q12,q7,q10,qo,q12,q1O,q12,qS,qS,q10,q10,qo,qo,e,q12,e,qS,e,e,qS,e,q1W,q10,q12,qz]
+def t41 : Plan := .split [q5,q18,q1,q18,q7,q18,q2D,q1O,q1O,q18,qS,qS,q1O,q18,q22,e,e,q18,qS,q18,qS,q18,q1O,q18]
+def t42 : Plan := .split [q1K,q18,q1,q18,q7,q7,q15,e,q10,q18,qS,q13,q1O,q18,qS,q18,q7,q18,q18,q18,q13,e,e,q18]
+def t39 : Plan := .split [t40,q1W,qM,qo,t41,q1W,q2F,q22,t42,q1W,q1W,q22]
+def t48 : Plan := .split [q7,q1O,q1V,q1V,q1V,qM,q1V,q1V,q1V,qo,q1V,q1V]
+def t47 : Plan := .split [q2F,q1J,t48,q2E,q5,q1,(.split [e,qJ,qS,q1V]),q1,qM,qo]
 def s1 := mv rb 512
 def s2 := mv s1 3088
 def s4 := mv s1 3104
@@ -6551,7 +6344,7 @@ theorem h39 : Safe ct 10 s39 := viaPlan t39
 set_option maxHeartbeats 1200000 in
 theorem h47 : Safe ct 10 s47 := viaPlan t47
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (group [q3T] (one h4 (one h7 (one h12 (one h13 (one h17 (one h18 (group [(.cut 3459028397416574976),q3T] (one h29 (group [q3T] (one h33 (one h35 (group [(.cut 263886817259520)] (one h39 (group [qq] (one h47 done)))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (one h2 (group [q2E] (one h4 (one h7 (one h12 (one h13 (one h17 (one h18 (group [q2D,q2E] (one h29 (group [q2E] (one h33 (one h35 (group [q25] (one h39 (group [qV] (one h47 done)))))))))))))))))
 end A.Pivot.R16
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6559,66 +6352,59 @@ theorem part16 : FrontPlan.Safe ct 11 (rk.getD 16 blank) := R16.h1
 end A.Pivot
 namespace A.Pivot.R17
 open FrontPlan
-def t2 : Plan := .split [q3V,qA,qn,qO,qo,qO,(layer 3 [(1,qp),(2,qE)]),q18,qO,qK,qO,qO,qO,q4,qu,qn,qn,qv,qw,qA,q1p]
-def t3 : Plan := .split [q3V,e,(layer 5 [(2,q31),(8,q1W)]),q10,e,e,q2o,q3W,e,e,qJ,e,q2]
-def t7 : Plan := .split [q8,qA,qA,q11,q11,q8,e,q8,q1e,q8,q11,e,qe,qe,qp,q1v,qO,q2A,q8,e,e,q8,q11,q8]
-def t5 : Plan := .split [q3J,qq,qn,q2v,qA,qz,q2v,q2s,q18,q2v,q0,t7,(layer 22 [(2883905,q8),(1048616,q1e),(2054,q0)]),qp,qy,(layer 8 [(1,qE),(4,q2v)]),(layer 14 [(12320,qe),(64,q1X),(1025,qO)]),qp,q1F,qp,e,(layer 11 [(1238,q8),(1,q2v),(32,qR)]),qq,(layer 6 [(1,q3S),(24,q1V)])]
-def t8 : Plan := .split [q3J,e,q2i,qJ,(layer 12 [(2080,ql),(1,q13)]),e,e,qJ,q3S,(u 7 1 q3C),(layer 9 [(1,q1V),(8,q1e)]),e,qc,e,q2]
-def t12 : Plan := .split [qE,q1W,q3W,q1W,q1W,q1W,q3W,q1W,e,e,e,e,e,q1U,e]
-def t13 : Plan := .split [qO,qO,qf,qr,qr,q13,qf,e,e,e,e,q3d,e,e,qA,q13,q1b,e,q1I,q13,q8,qS,q13,e,e]
-def t14 : Plan := .split [qE,qE,qf,qS,qS,q1c,qf,q1c,q1W,q3d,q1W,q3d,e,qA,e,qS,e,e,qC,e,q3d]
-def t15 : Plan := .split [qE,qE,qf,q1J,q1J,q13,qf,qL,q1W,e,q1W,q3d,qd,q1J,e,q13,q8,q13,e]
-def t9 : Plan := .split [qz,q3,qz,qo,q13,qA,qz,qA,qz,qz,q13,q18,q13,qM,qz,qz,qz,(u 7 18 qA),q3B,ql,q3c,(layer 7 [(8,q1C),(32,qR),(64,qm)]),q3B,t12,(layer 11 [(3,qE),(256,qc),(512,qJ)]),t13,t14,(layer 5 [(4,q1T),(1,q13),(10,qf)]),t15,qz,q13,q2w]
-def t17 : Plan := .split [q1p,q1p,(layer 5 [(2,q31),(8,q1W)]),(u 4 4 q2M),e,q2i,q1l,q2,q2,q1W,q1p,q2,e,(layer 12 [(2048,q1U),(32,q1W),(4,q3W)]),(layer 5 [(16,q3b),(4,q3e)]),qc,qJ,(layer 7 [(1,q9),(16,q1l)])]
-def t19 : Plan := .split [(layer 8 [(139,qO),(4,qE)]),q2s,(layer 12 [(3163,qE),(4,q18)]),q2]
-def t21 : Plan := .split [qE,qE,qS,q8,q9,q8,qO,qC,qd,q8,q18,q8,q8,q9,q8,q8,q18,e,q3,q8]
-def t20 : Plan := .split [q18,(layer 11 [(544,qF),(1,qO),(4,q0)]),q18,q18,qE,qA,q18,q18,qE,q18,qE,t21,q18,q18,q18,qE,q1q,qE,qE,q19,q1q,q19,q18,(layer 19 [(84,q1X),(35,qE),(1024,q1u)]),q1q,q18,q18,qE,q1l]
-def t24 : Plan := .split [(layer 12 [(3136,q2M),(2,q1v),(768,q2)]),q1l,q10,qc,qJ,qJ,q1l,q1m,q2,q2,q1l,qc,qJ,e,q2,q3Y,(layer 12 [(67,q1V),(12,q3W),(32,q1W)]),e,e,e,q1l,q1m]
-def t25 : Plan := .split [qK,q0,q0,qM,q2]
-def t28 : Plan := .split [qn,e,e,qc,e,q2M,e,qJ,e,q2]
-def t29 : Plan := .split [q3V,e,e,q3S,qc,e,q2]
-def t30 : Plan := .split [q3V,q3T,(layer 11 [(16,q1v),(64,q1e)]),e,q2w,q2w,e,q2,e,qc,qJ]
-def t31 : Plan := .split [qz,q2w,q1p,(layer 12 [(3341,q1v),(32,q1X)]),q1p,q3V,q3W,e,q1p,(u 12 2117 q1V),q1p,q1p,q3W,e,(layer 13 [(180,q3W),(4160,q1f),(256,q1C)]),(u 6 5 q1T),q1p,q3W]
-def t33 : Plan := .split [qz,qz,e,(u 4 2 q13),e,q2,q2,(layer 13 [(660,q3W),(2056,q2),(3,q1l)]),q2,e]
-def t35 : Plan := .split [q1V,q1v,qN,q1v,q1V,q1v,q1v,q1v,q1v,q1v,q38,q1v,e,e,q1v,e,e,q1v,q1v,q1v]
-def t36 : Plan := .split [q1V,q1e,qN,q1e,q1V,q1e,q1v,q1e,qd,q1e,q3C,q1e,qL,q1e,e,e,q3U,e,q1e,q1e]
-def t38 : Plan := .split [qN,q2,qN,q3W,q1f,q2,q1W,e,q2,q1C,qd,qR,q1f,qm]
-def t39 : Plan := .split [q2M,qd,q2M,q1v,q2M,qd,q2M,q2M,q2M,q3C,q1U,q1p,q2M,q1V,q1V,q1V,e,q1V,q1V,e,q2M,e,q1U,q1U,e,e,e,e,qN,q2M,q2P,q1V,qF,q2W,e,q1L,qY,e]
-def t34 : Plan := .split [q18,q1l,q1l,t35,e,q3V,q2M,t36,e,e,e,q1p,q2M,(layer 7 [(3,qN),(16,q1T),(4,q2M)]),t38,t39,q2M]
-def t43 : Plan := .split [q1V,q1V,e,qd,e,e,qf,e,q2M,q2M,e,q1m,e,e,e,qd,e,e,qg,qh]
-def t41 : Plan := .split [q18,q18,qc,qc,qJ,qJ,e,e,q2,q2,q2,t43,(u 3 5 q1m)]
-def t45 : Plan := .split [q3J,e,q1v,e,qO,q1v,e,q3V,e,q3W,e,q1V,e,q2M,e,e,e,q1p,e]
-def t46 : Plan := .split [q1Z,e,q1Z,qd,e,e,e,e,qd,q8,qd,e,q3W,e,e,e,q3f,e,e,e,e]
-def t47 : Plan := .split [q1Z,q2o,e,e,qd,q1s,qd,e,q2M,e,e,qf,q3f,e,e]
-def t49 : Plan := .split [q1v,qf,q1v,q3W,q3W,q3b,q1v,q3b,q1v,e,q3b,q13,e,q1V,q3b,e,e,e,q3b]
-def t50 : Plan := .split [q1v,e,q1v,q2M,q2M,e,q1v,e,q1v,qE,q1V,e,q3b,e,e,e]
-def t51 : Plan := .split [e,q1Z,e,qs,e,e,qO,qd,e,q1v,e,qf,e,q10,e,e,q1v,e,e,q11,e,e,e,q8,e,e,e,e,e,e,qd]
-def t44 : Plan := .split [qn,qO,e,e,qN,q2g,qN,q1v,t45,(layer 13 [(4097,q1v),(16,q3V),(64,q1V)]),(layer 11 [(12,qO),(1,q1Z),(16,qf)]),e,q2i,q2i,t46,(layer 6 [(26,qd),(1,q1Z)]),q10,e,t47,(u 5 13 qd),qA,(layer 17 [(45,q1Z),(16384,qk)]),e,e,(u 2 1 q1Z),q2i,q2s,qk,t49,e,t50,e,e,(layer 8 [(2,q3f),(128,q3b),(96,qd)]),t51,(layer 8 [(10,qd),(128,q8),(1,q1Z)])]
-def t52 : Plan := .split [qo,qO,(layer 5 [(2,q31),(8,q1W)]),qN,e,qN,q1v,(layer 12 [(128,q2M),(2048,q1p)]),e,e,q2i,q10,q1X,e,e,e,e,e,e,qk,(layer 14 [(33,q1v),(3072,q1X),(12,q2M)]),(layer 3 [(5,q31),(2,q1q)]),(layer 6 [(24,qd),(4,qe)]),e]
-def t55 : Plan := .split [q3D,e,qp,e,e,e,e,e,e,e,e,e]
-def t54 : Plan := .split [(layer 9 [(2,q2v),(4,qE),(128,q2M)]),qN,t55,e,(layer 11 [(12,qE),(16,q2M),(1,qf)]),e,e]
-def t57 : Plan := .split [q1v,q2M,q1V,q2M,qN,q2M,qE,q1V,q2M,q1e,q2M,q2w,q2M,q3W,q2M,q10,e,e,e,q2M,q2M]
-def t56 : Plan := .split [q18,qE,q10,q10,qN,qk,qN,q1V,t57,q10,qc,q10,q10,q10,q10,q10,q1c,q10,e,qk,e,qc,q10,(layer 8 [(6,qd),(1,qf)]),(layer 4 [(6,qd),(1,q3d)]),qc,(layer 15 [(129,q1V),(24,q3W),(64,q1v)]),qc,(layer 7 [(4,qe),(24,qd)]),q10,q10]
-def t60 : Plan := .split [qu,qN,e,q1T,e]
-def t63 : Plan := .split [q2,q1W,q1z,e,qd,qa,qd,e,q2M,e,e,e,qd,e]
-def t61 : Plan := .split [qz,ql,q2i,qN,q2s,qN,q3C,(layer 16 [(5,q3V),(1024,q2M),(32,q3C)]),q2i,(u 4 2 q13),q2i,qd,q2i,q10,t63,q2i,q2s,q2s,e,q3D,e,q2A,(layer 14 [(12,q2M),(1024,q1v),(2048,q3V)]),e,(u 6 21 qf),q2i]
-def t65 : Plan := .split [q1V,qJ,qN,qJ,qE,q1V,q1e,q1v,e,qd,e,q2w,e,q3W,e,e,e,e,e,q10,q10]
-def t64 : Plan := .split [q18,qE,qJ,q1e,qN,qJ,qN,q1V,t65,q10,qJ,qJ,q10,q1e,qd,q10,q10,q1e,qL,q10,qJ,(layer 8 [(130,q1V),(4,q1v)]),qJ,e,(layer 7 [(6,q1Z),(1,qf)]),e,qJ,(layer 14 [(65,q1V),(24,q3W),(512,qJ)]),qJ,e,q10,q1e]
-def t68 : Plan := .split [q18,qE,q1l,qN,e,qN,q1V,(layer 15 [(10,qN),(16384,q3J),(1,q2w)]),e,e,q10,(u 9 431 qd),(u 5 16 q1E),qd,e,q10,(layer 5 [(4,q1l),(10,q1Z)]),e,e,e,e,q7,e,e,qH,(layer 9 [(260,q1V),(2,qE)]),e,e,(layer 16 [(480,q10),(16384,q1E),(2,q1l)])]
-def t70 : Plan := .split [qN,q1W,q18,q1W,qE,q1W,qS,q1W,q3W,q9,q1W,qO,q1W,qd,q1W,q2v,q1W,e,q2,q3W,q1W,e,e,e,q1W,q1W,q3d,e,e,q2,e,q1W,q1W,q2]
-def t69 : Plan := .split [t70,e,q2,q2,qN,q9,qN,q2,q1p,q1f,q2,q2,q1C,e,qd,q3f,qR,e,qm,q3f]
+def t3 : Plan := .split [q2F,dD,q5,q1,(.split [qU,qE,qE,e]),(.split [qU,e,qE,qS,qS,e,e,qY]),qf,q1J,(.split [q7,e,e,q1O,e,q18,qS,qS,e]),qY,qa,qS,qS]
+def t5 : Plan := .split [q25,q3,q1h,qB,qK,qQ,qB,q14,q1,q1,qD,qg,q1,qg,(.split [qJ,e,e,e,qE,qE]),(.split [q7,e,qF,e,qE,e,qE,e]),qg,qg,q1,qg,(.split [q7,q7,q13,q7,e,q7,qq,e,qS,e,e,qR,q7,q7]),qB,qp,q25]
+def t8 : Plan := .split [q25,dD,dE,q1,qQ,(layer 9 [(297,q7),(16,qE)]),(.split [qE,e,qr,q1,qR,q1O,q18,e,e]),q1,q2C,(.split [q1K,e,e,e,e,q18,qR]),(.split [q7,e,e,q1,e,q18,e,q18,q1V]),qR,q1,qR,q13]
+def t12 : Plan := .split [q7,qz,qz,qz,qz,qz,qz,qz,e,e,e,e,e,q10,e]
+def t13 : Plan := .split [qU,qE,qR,qC,qC,qJ,qR,e,e,q1z,e,q2H,e,q1z,qK,qJ,qR,e,qY,q18,qE,qH,q18,e,q1z]
+def t14 : Plan := .split [q7,q7,qR,qH,qH,e,qR,e,qz,q2H,qz,q2H,q2H,qK,e,qH,q2H,q18,qE,q18,q2H]
+def t15 : Plan := .split [q7,q7,qR,q3,q3,qJ,qR,e,qz,q2H,qz,q2H,qS,q3,q2H,q18,qE,q18,q2H]
+def t9 : Plan := .split [q1J,qh,qQ,qe,qJ,qK,qQ,qK,qQ,qQ,qJ,qj,qJ,qI,qQ,q1J,qQ,(.split [qU,qK,qJ,q11,qK,qH,e]),q2G,qz,(.split [q7,qH,qJ,qq,e,qJ,e,qH,qH,e]),(.split [qz,e,e,q1z,qS,e,qm]),q2G,t12,(.split [q7,q7,q8,e,e,qJ,qz,e,qZ,qa,e]),t13,t14,(.split [qJ,qR,qq,qR,e]),t15,qQ,qJ,q15]
+def t17 : Plan := .split [q1J,q1J,q5,q2E,(u 3 2 qS),(.split [e,qS,qS,qS,qY,qz,qY,e]),qM,qo,qo,qz,q1J,qo,(.split [q5,q5,e,q10,qS]),(.split [q7,q7,q1V,q1V,e,qz,e,qM,e,qZ,e,q10]),(.split [qR,qr,q1z,e,q18]),qZ,qa,dF]
+def t19 : Plan := .split [q0,q14,qV,qh]
+def t24 : Plan := .split [(.split [q7,q1O,e,q1V,e,qM,q1V,q1V,q1V,qo,q1V,q1V]),(.split [qZ,q7,q10,e,q7]),q1,q7,q1,q7,qM,q7,qo,qo,(.split [qZ,q7,q10,e,q7]),q7,q7,q7,qo,(.split [q7,e,q7,q7,e,q5,qS]),(.split [q7,q7,q1V,q18,e,qz,q7,e,e,q5,e,q10]),(.split [q7,e,qf,e,q1V]),q5,(.split [qS,qz,e,e,q1V]),dG,q7]
+def t25 : Plan := .split [q0,qD,qD,qI,q3]
+def t29 : Plan := .split [q2F,(.split [q5,e,q1V,e,q18,e]),(.split [q1O,e,qM,q1V,q1V,e,qo,q1V,q1V]),q5,q1,qM,qo]
+def t30 : Plan := .split [q2F,q25,(.split [qM,qM,qo,e,q1O,qZ,q1,e,e,e,e]),q5,q15,q15,qM,qo,(.split [q2F,q2F,qR,qr,e,e,e,qR,e,qY,e,e]),qZ,qa]
+def t31 : Plan := .split [q1J,q15,q1J,q2D,q1J,q2F,q1J,(.split [q1K,q1,q1K,e,qS,qY,e,q1V,e,qY,q18,qY,e]),q1J,q25,q1J,q1J,q1J,(.split [qM,q1J,e,q18,e,qS]),(.split [qM,e,q1V,e,q18,qz,q18,qo,q18,qS,q18,e,q18]),(.split [qq,qR,qq,e,q18,qS]),q1J,q1J]
+def t33 : Plan := .split [qQ,qQ,q5,(.split [e,qJ,qS,e]),qM,qo,qo,(layer 13 [(1680,q18),(2060,q1V),(99,qM),(256,q6)]),qo,(.split [q1K,qY,qR,q7,qY,e,qE,qE,q6,qY,qR])]
+def t35 : Plan := .split [q7,q18,qM,q1O,q7,q18,q1O,q18,q5,q18,q22,q18,e,e,q18,e,q18,q18,q1O,q18]
+def t38 : Plan := .split [qM,qo,qM,q1V,q18,q1V,q1V,e,q1V,q1Q,qS,e,q18,qm]
+def t39 : Plan := .split [q5,qS,q5,q1O,q1V,qS,q1V,q1V,q1V,qS,q1V,q1J,q1V,q7,q7,q7,e,q7,q7,e,e,q1V,q10,q10,q1V,q5,e,q1V,q1V,q1V,e,q7,q8,q1Z,e,q1V,qu,e]
+def t34 : Plan := .split [qW,q25,(.split [e,e,q7,qo,qZ,q7,q10,e,q7]),t35,(.split [q7,qM,e,e,q5,e,q1V,q1V,q18,e,q18,e,e,q1Q]),q2F,q1V,q1,q1V,(.split [q7,qM,qM,q7,q5,qS,qS,q1K,q2F,e,e,e,qS,qS,qS,e]),(.split [q7,qM,q7,qz,q7,q5,qS,e,q1V,q1V,q1V,q1V,e,e,e,qS,e]),q1J,q1V,(.split [qM,qM,q1V,e,qq,qS,qS]),t38,t39,q1V]
+def t43 : Plan := .split [q7,q7,qR,qS,q1L,q1,qS,q1W,q1V,e,e,q7,e,e,e,qS,q5,q1I,qv,q1G]
+def t41 : Plan := .split [qV,qW,qZ,qZ,q1,qa,qM,qM,qo,qo,qo,t43,(.split [q7,qS,q7])]
+def t45 : Plan := .split [q1J,e,q1O,q1L,qU,q1O,q1L,q5,e,q1J,e,q7,e,q1V,e,e,e,q1J,e]
+def t46 : Plan := .split [q13,qr,q13,qS,e,e,e,qr,qS,qE,qS,qr,q1J,q18,qr,q7,q12,e,qr,e,e]
+def t47 : Plan := .split [q13,qf,e,e,qS,q1k,qS,e,q1V,e,e,qS,q12,q1W,e]
+def t48 : Plan := .split [qS,qY,qS,qY,qc,qE,qY,qY,qY,e,qY,qY,qS,qY,e,q14,qE,qY,e,qY,qY,e,qY]
+def t49 : Plan := .split [q5,qR,q18,q1J,q18,q18,q1O,qR,q18,e,qY,q18,e,q7,q18,q18,e,e,q18]
+def t50 : Plan := .split [q1O,q1V,q18,q1V,q1V,q1V,q1O,q1V,q18,q7,q7,e,q18,e,e,q1V]
+def t51 : Plan := .split [q1L,q7,q1L,q4,q1L,e,q0,qS,q1L,q1O,q1L,qR,q1L,q7,q1L,e,q1O,q1L,e,q2,e,q17,q1z,qE,e,e,e,q18,e,q1Q,qS]
+def t44 : Plan := .split [q1h,qU,dD,q1L,qM,q1j,q1,q1O,t45,(.split [q1O,e,e,e,q2F,q18,q7,q1V,e,e,e,e,q1O]),(.split [q13,e,qU,qU,qR,qr,q7,e,e,e,e]),e,q5,q1L,t46,(.split [q13,qS,q1z,qS,qS,q18]),q1,q1L,t47,(.split [qS,e,qS,qS,q1V]),qK,(.split [q13,qR,q13,q13,qR,q1O,e,q13,qR,e,qE,qR,qR,q1L,qR,q1Q,qR]),q1L,q1L,q2E,t48,q14,q3,t49,(.split [qR,qr,qR,qY,qJ]),t50,(.split [q1L,e,q1L,q7]),(layer 7 [(52,qS),(9,q7)]),q1W,t51,q1L]
+def t52 : Plan := .split [qe,qU,q5,qM,q5,qM,q5,(layer 12 [(2355,q5),(128,q1V),(4,qM)]),q5,q5,q5,q5,q11,q5,q2E,q1L,q5,e,e,q5,(.split [q5,q5,q1V,q1V,e,q18,e,e,q5,q18,q11,q11,q5,q5]),q5,(.split [q7,q13,qE,qS,qS,q1Q]),q5]
+def t57 : Plan := .split [q1O,q1L,q7,q7,q1V,qZ,q7,q7,q7,q1,q1,q5,e,q1J,e,q7,q7,e,e,q1,q1]
+def t58 : Plan := .split [qS,qS,qS,qz,q12,qS,qS,qS,qS,qS,q1J,q18,qS,e,qS,qS,e,q12]
+def t56 : Plan := .split [qK,q7,q1,q7,qM,q1,q1,q7,t57,q1,qZ,q1,q1,q7,q5,q7,t58,q1,q2E,qZ,(layer 9 [(270,q7),(1,q18)]),qZ,q7,q7,(.split [q2H,qS,qS,e]),qZ,(layer 15 [(23120,q18),(129,q7),(8,q1J),(1024,qZ)]),qZ,(.split [q7,qS,qE,qS,qS,e,e]),q1,q7]
+def t63 : Plan := .split [qS,qz,qz,qS,qS,qS,qS,qS,q1V,e,qS,qS,qS,e]
+def t61 : Plan := .split [qQ,qc,dE,qM,q14,q1,q1K,(.split [q2F,e,q2F,e,e,q1K,e,qS,qY,e,q1V,e,qY,e,qY,q15]),(.split [q1K,qY,e,qY,e]),(.split [q13,qJ,qS,e]),q5,qS,qY,q1,t63,(u 2 1 qz),q14,q14,e,qY,e,q3,(.split [q1K,e,q1V,q1V,e,q1K,q1V,e,e,q7,q18,qY,e,q1V]),(.split [qS,q7]),qY,(.split [e,qS,qS,q1K,qY,q7,qY,e,q1K,qE,q1S,qY,e,qY])]
+def t65 : Plan := .split [q7,q7,q1V,q1V,q7,q7,q7,q1O,q1V,qS,q1V,q15,q1V,q1V,q1V,e,q7,e,e,q1V,q1V]
+def t66 : Plan := .split [q7,qS,qz,e,q13,qS,qE,qS,q13,q1V,q18,q13,q1L,qS,q13,e,e]
+def t64 : Plan := .split [q1,q7,q1,q7,q3,q3,q1,q7,t65,q1,qa,q1,q1,q7,qS,q1,q1,q7,t66,q1,q3,(.split [e,q7,q18,e,e,e,e,q7]),qa,e,q7,(.split [q2H,qE,q13,e]),qa,(layer 14 [(15632,q18),(65,q7),(8,q1V),(512,qa)]),qa,e,q1,q7]
+def t68 : Plan := .split [qj,q7,qM,qM,qM,qM,q7,(.split [qM,qM,q7,q1V,qM,q7,q7,e,qS,qS,q1,e,qS,qS,q25]),(u 6 10 qS),qM,q5,q2E,(u 5 17 qS),qS,qS,q1,(.split [q13,q13,q1V,q13,qY]),e,e,e,(u 2 1 q2H),qM,(.split [e,qS,e,qq,e,e]),qS,q3,(u 9 294 q7),qM,qS,(.split [q7,e,qV,qS,q7,q5,qY,q1,q7,q7,q7,qY,q7,qY,qY,e])]
+def t70 : Plan := .split [qJ,qz,qh,q12,qV,qz,qH,q12,q1V,q8,q12,qU,q12,qS,qS,qz,qz,q2H,q12,qz,qz,e,qS,qz,q1V,qz,q2H,qS,q2H,qS,q1W,qz,q12,q10]
+def t71 : Plan := .split [qS,qS,qS,qS,qU,qE,qS,qS,qS,qS,qS,e,q12,qS,q1L,qS,qS,e,qS,qS,q18,qS,q1Q,q12]
+def t72 : Plan := .split [qR,q13,q7,qS,qz,qE,q13,qS,q13,qS,q18,q1V,e,q13,q1L,qS,qE,q18,q13,e,e]
+def t69 : Plan := .split [t70,q1W,qo,q12,q3,q6,qM,qo,q1J,q22,qo,q12,t71,q12,qS,qS,t72,q1W,qm,q12]
 def s1 := mv rb 1536
-def s2 := mv s1 2080
 def s3 := mv s1 3104
 def s5 := mv s1 2096
 def s8 := mv s1 3120
 def s9 := mv s1 2112
 def s17 := mv s1 3136
 def s19 := mv s1 2368
-def s20 := mv s1 2128
 def s24 := mv s1 3152
 def s25 := mv s1 2384
-def s28 := mv s1 3361
 def s29 := mv s1 2097
 def s30 := mv s1 2113
 def s31 := mv s1 2369
@@ -6627,15 +6413,11 @@ def s34 := mv s1 2385
 def s41 := mv s1 3409
 def s44 := mv s1 3122
 def s52 := mv s1 3138
-def s54 := mv s1 3394
 def s56 := mv s1 3154
-def s60 := mv s1 3410
 def s61 := mv s1 3139
 def s64 := mv s1 3155
 def s68 := mv s1 3156
 def s69 := mv s1 3412
-set_option maxHeartbeats 1200000 in
-theorem h2 : Safe ct 10 s2 := viaPlan t2
 set_option maxHeartbeats 1200000 in
 theorem h3 : Safe ct 10 s3 := viaPlan t3
 set_option maxHeartbeats 1200000 in
@@ -6649,13 +6431,9 @@ theorem h17 : Safe ct 10 s17 := viaPlan t17
 set_option maxHeartbeats 1200000 in
 theorem h19 : Safe ct 10 s19 := viaPlan t19
 set_option maxHeartbeats 1200000 in
-theorem h20 : Safe ct 10 s20 := viaPlan t20
-set_option maxHeartbeats 1200000 in
 theorem h24 : Safe ct 10 s24 := viaPlan t24
 set_option maxHeartbeats 1200000 in
 theorem h25 : Safe ct 10 s25 := viaPlan t25
-set_option maxHeartbeats 1200000 in
-theorem h28 : Safe ct 10 s28 := viaPlan t28
 set_option maxHeartbeats 1200000 in
 theorem h29 : Safe ct 10 s29 := viaPlan t29
 set_option maxHeartbeats 1200000 in
@@ -6673,11 +6451,7 @@ theorem h44 : Safe ct 10 s44 := viaPlan t44
 set_option maxHeartbeats 1200000 in
 theorem h52 : Safe ct 10 s52 := viaPlan t52
 set_option maxHeartbeats 1200000 in
-theorem h54 : Safe ct 10 s54 := viaPlan t54
-set_option maxHeartbeats 1200000 in
 theorem h56 : Safe ct 10 s56 := viaPlan t56
-set_option maxHeartbeats 1200000 in
-theorem h60 : Safe ct 10 s60 := viaPlan t60
 set_option maxHeartbeats 1200000 in
 theorem h61 : Safe ct 10 s61 := viaPlan t61
 set_option maxHeartbeats 1200000 in
@@ -6687,7 +6461,7 @@ theorem h68 : Safe ct 10 s68 := viaPlan t68
 set_option maxHeartbeats 1200000 in
 theorem h69 : Safe ct 10 s69 := viaPlan t69
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h3 (group [qA] (one h5 (one h8 (one h9 (one h17 (one h19 (one h20 (one h24 (one h25 (group [(.cut 8070573679429316608),q3T] (one h28 (one h29 (one h30 (one h31 (one h33 (group [(.cut 4629771063792812224)] (one h34 (one h41 (one h44 (one h52 (one h54 (one h56 (one h60 (one h61 (one h64 (one h68 (one h69 done)))))))))))))))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (group [q0] (one h3 (group [qK] (one h5 (one h8 (one h9 (one h17 (one h19 (group [qV] (one h24 (one h25 (group [q2D,q2E,q2E] (one h29 (one h30 (one h31 (one h33 (group [q25] (one h34 (one h41 (one h44 (one h52 (group [q2E] (one h56 (group [q2E] (one h61 (one h64 (one h68 (one h69 done))))))))))))))))))))))))))))
 end A.Pivot.R17
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6695,39 +6469,36 @@ theorem part17 : FrontPlan.Safe ct 11 (rk.getD 17 blank) := R17.h1
 end A.Pivot
 namespace A.Pivot.R18
 open FrontPlan
-def t2 : Plan := .split [qp,(layer 7 [(30,q1E),(1,qS)]),q2f,q2V,q2f,(layer 8 [(136,q1E),(80,qC)]),e,qi,q2f,qM,qM,q2f]
-def t5 : Plan := .split [qd,q2f,qV,q1I,qC,q1I,qC,e,e,q2l,qC,q1v,e]
-def t3 : Plan := .split [q3g,e,q2f,qi,q2V,qM,qM,(u 5 6 q1E),q1i,q1i,(layer 10 [(1,qS),(512,qU)]),t5]
-def t6 : Plan := .split [q1q,q1q,q2f,e,qM,qM,qM,(layer 11 [(64,qS),(1024,qU),(1,qA)]),qM,(layer 15 [(16704,qC),(4,q1i),(2,q2f)])]
-def t8 : Plan := .split [qp,qp,(u 14 13873 q1E),q1E,q2V,(layer 12 [(3072,qp),(48,q1E)]),qp,q1E,q3g,qp,qp,q1E,e,qp,qN]
-def t9 : Plan := .split [(layer 7 [(7,qO),(16,q1E)]),qp,qi,q3g,q2V,qM,q3g,q3g,(u 10 864 q1E),q1E,e,q3g,(u 9 259 q1I),(layer 16 [(51134,q1E),(1,qr)]),q1E,q1E,(u 6 33 q1i),(u 9 10 q1E),q3h,q3g,qN]
-def t13 : Plan := .split [q1E,q1E,q1E,q1E,qd,q1E,qO,q1E,q1i,q1E,q2S,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,qC,e,q1E,q1E,q1E,q1E,q1E,q1E,q9,e]
-def t11 : Plan := .split [q2f,q1i,(layer 22 [(1475676,q1E),(2689058,qe)]),q1E,q2V,q1E,q3R,q1i,(layer 14 [(455,q1E),(1024,qC)]),q1i,(layer 11 [(1696,qC),(65,q1E)]),t13,q1E]
-def t16 : Plan := .split [qd,qe,q2V,q24,q2S,qe,qp,q24,qO,qe,q1E,qe,q1i,q24,q2T,q3h,qe,q2S,e,qe,q24,qe]
-def t18 : Plan := .split [q2R,q2S,q2T,q2U,qd,q2T,qO,qU,q2T,q1x,q1E,q1x,q1i,q2T,q2U,q2R,e,q1x,qU,e,e,e,e,qU,e,e,e,qU,e,q2V,q1x,q2W,e,q2Q,e,qF,e,e,e]
-def t15 : Plan := .split [q2f,q2T,t16,e,qM,(layer 17 [(82458,q1E),(1,q3g),(9216,q2T)]),q3R,q2T,(layer 14 [(3,qS),(68,qk)]),t18,q2T]
-def t21 : Plan := .split [qr,q1E,q1E,q1E,q1E,q1E,qO,q1E,q1E,q1E,q2T,q1E,q1E,q1E,q1E,q1E,q1E,q1j,q1E,q1E]
-def t22 : Plan := .split [q1E,q1E,qO,q1E,qO,qd,q1E,q1E,q2S,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,ql,q1E,q1E]
-def t20 : Plan := .split [qi,qi,qp,q1E,t21,q1E,q2V,q1E,qM,(u 5 12 q1E),qi,q1E,q1E,(u 4 2 q1E),qi,(layer 13 [(481,q1E),(8,q2T)]),t22,q1E]
-def t24 : Plan := .split [q2S,q2S,q2V,q2V,qO,e,q1E,e,q1i,e,q2V,q3h,q2V,q2S,q2V,e,e,e]
-def t23 : Plan := .split [(layer 7 [(4,q1E),(96,qC)]),q2V,q2V,q2S,t24,q2V,q2V,q2S,(layer 15 [(8576,q1i),(64,qd),(3,q2S)]),q2V,q2V,q2V,q2S,q2V,e,(layer 11 [(1,q1E),(8,q1i),(512,qC)]),q2V,q2S]
-def t26 : Plan := .split [q1E,qO,q2S,qO,q1E,qO,qO,q2V,q1E,q2V,qo,qO]
-def t27 : Plan := .split [q1E,q1E,q1E,q1E,q1E,q1E,q2V,q1E,qO,q1E,q1E,q1E,q1E,q1E,q1E,q2V,q1E,q1E]
-def t25 : Plan := .split [t26,q2V,qM,q2V,q2V,q1E,t27,q1E,q2V,q1E,qi,q2V,qM,q2V,q2V,qM,q1E,q2V,q2V,q2V,q1E]
-def t30 : Plan := .split [q1E,qe,q1i,q1i,q2S,qe,qS,e,qO,qe,qd,qe,e,e,q2S,q1i,qe,q1i,qe,e,e,qe]
-def t29 : Plan := .split [qM,q1i,q3g,q3R,q3R,q1i,t30,q3R,q3R,q1i]
-def t35 : Plan := .split [e,q1E,q1v,q1E,q1E,q1E,q1E,q1E,e,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,e,q3h,q1E,q1E,q1E,qN]
-def t38 : Plan := .split [e,q3i,qd,q1E,q1v,q3i,e,q3i,q3i,q3i]
-def t34 : Plan := .split [q3g,(layer 17 [(4230,q1E),(3073,q1v),(16,q2R)]),t35,q3g,q2W,q3g,q3T,q3T,q3T,q2W,q2W,t38,qA,q3g,q3T]
-def t40 : Plan := .split [q1E,q1E,q1E,q2t,q1E,qO,q1E,q1E,q1E,q1E,q1E,qS,q1E,q1E,q1E,q1E,q1E,q1E,q1E,e,q1E,e,q3h,q1E,q1E,q1E,qN]
-def t42 : Plan := .split [q1E,q1E,q1E,q1v,q1E,q1E,q1E,q1E,q1E,q3i,q1E,q1E,e,q1E,q1E]
-def t43 : Plan := .split [q2S,q2R,q3g,q1v,e,q3h,q3h,q1E,q1E,q3i,e,e,q2W,e]
-def t39 : Plan := .split [q3g,(layer 19 [(17416,q1E),(12432,qe),(64,q2S)]),q3g,t40,q1E,q3g,q2V,q3g,qk,(layer 6 [(3,q1v),(16,q1E)]),q3g,q3g,t42,q1E,q3g,t43,q3g,e,(layer 8 [(1,q1q),(16,q1E)]),q1E,q3h,q1E,(layer 13 [(532,q1E),(40,qd),(128,q3i)]),qN]
+def t2 : Plan := .split [q1w,q1w,q1w,qK,(.split [qH,qH,qE]),(.split [qU,e,e,qS,qS,e,qE,qE]),(.split [qU,q1I,e,qS,qS,q1I,q1I]),qC,q1w,qI,qI,q2E]
+def t5 : Plan := .split [qS,e,qS,qY,qE,qY,qE,qY,e,q1d,qE,q1O,qY]
+def t3 : Plan := .split [q2I,q1w,q1w,qC,q1a,qI,qI,(.split [q1a,qk,qK,qE,e]),q1B,qI,(.split [qH,e,e,e,e,qY,qE,qE,e,qG]),t5]
+def t6 : Plan := .split [qK,qK,(.split [qH,qH,qE]),(.split [q1a,qS,qk,e,e,qE,qE]),qI,qI,qI,(.split [qK,e,e,qU,q1I,qE,qH,qE,q1I,e,qG]),qI,(.split [qS,e,q1B,e,e,e,qE,e,qE,qU,qU,q1O,e,q1d,qE])]
+def t9 : Plan := .split [q1w,q2I,qC,q2I,qK,qI,q2I,q2I,(.split [e,e,e,q1B,e,qE,qk,e,qk,qE]),qk,e,q2I,(.split [qY,qS,e,e,qS,e,qH,e,qY]),(layer 16 [(17974,qk),(33160,qY),(1,qC)]),qk,qk,(.split [q1B,e,e,e,e,q12]),(.split [qU,qS,qS,qS,e,e,qH,e,e]),e,q2I,qM]
+def t13 : Plan := .split [qk,qk,qY,qk,qS,qE,qU,qE,q1B,qE,q1a,qE,qS,qY,qk,qk,qY,qE,qE,qE,qY,qk,qE,qE,qY,qE,qE,qE,qk,qE,qk,qY,qk,qE,q6,e]
+def t11 : Plan := .split [q1w,q1B,(layer 22 [(1082452,qk),(2951202,qE),(131080,qY),(1,qS),(256,qU)]),qk,q1a,qk,q2B,q1B,(.split [qk,qk,qY,q1B,e,e,qk,qk,qY,e,qE,qE,e,q1I]),q1B,(layer 11 [(2016,qE),(1,qk)]),t13,qk]
+def t16 : Plan := .split [qS,qE,q1a,q1I,q1a,qE,q2I,q1I,qU,qE,qk,qE,q1B,qE,q1I,qE,qE,q1y,qE,qE,q2A,qE]
+def t18 : Plan := .split [q1Z,q1a,q1I,q1b,qS,q1c,qU,qG,q2A,q1I,qS,q1I,q1B,q1c,q1b,q1Z,e,q1I,q1I,q1I,e,e,q1I,qG,e,e,e,qG,e,q1a,q1I,q1Z,q1I,q1b,e,q8,e,e,e]
+def t15 : Plan := .split [(.split [qU,qH,qU,qH,e,e,qE,qU]),q1c,t16,(layer 11 [(1112,q1I),(2,q1a),(128,qE)]),qI,(layer 17 [(82458,qk),(33,q2I),(9216,q1c),(4,qS)]),q2B,q1c,(layer 14 [(3,qH),(68,q2I),(8,q1B)]),t18,q1c]
+def t21 : Plan := .split [qC,qk,qk,qY,qk,qY,qU,qY,qk,qY,q1c,qk,qY,qk,qY,qY,qk,q1m,qk,qY]
+def t22 : Plan := .split [qk,qk,qU,qE,qU,qS,qY,qk,q1a,qk,qS,qk,qY,qE,qY,qE,qY,qk,qk,qc,qk,qY]
+def t20 : Plan := .split [qC,qc,q2I,qk,t21,qk,q1a,qk,qI,(.split [e,e,qY,qk,q2J]),qC,qk,qk,(.split [e,qY,e,qE]),qC,(.split [qk,e,e,q1c,q1I,qk,qk,qk,qY,e,qE,q1N,e]),t22,qk]
+def t24 : Plan := .split [q1a,q1a,q1a,q1a,qU,q1I,qk,e,q1B,q1I,q1a,q1I,q1a,q1a,q1a,e,e,q1I]
+def t23 : Plan := .split [(.split [q1a,qS,qk,q1a,e,qE,qE]),q1a,qK,q1a,t24,q1a,q1a,q1a,(.split [q1a,q1a,qH,e,qU,e,qS,q1B,q1B,e,e,qE,q1a,q1B,qE]),q1a,q1a,q1a,q1a,q1a,q1w,(.split [qk,e,e,q1B,e,e,q1a,e,qE,qE,qE]),q1a,q1a]
+def t27 : Plan := .split [qH,qY,qk,qY,qk,qY,q1a,qk,qU,qY,qk,qY,qY,qk,qk,q1a,qk,qY]
+def t25 : Plan := .split [q1w,q1a,qI,q1a,qK,qk,t27,qk,q1a,qk,qC,q1a,qI,q1a,q1a,qI,qk,q1a,q1a,q1a,qk]
+def t30 : Plan := .split [qk,qE,q1a,qE,q1a,qE,qH,q2A,qU,qE,qS,qE,e,q2A,q1y,qE,qE,qE,qE,e,q2A,qE]
+def t29 : Plan := .split [qI,qI,q2I,q2B,q2B,q1B,t30,q2B,q2B,q1B]
+def t35 : Plan := .split [e,qk,q1O,qY,qk,qY,qk,qY,e,qk,qk,qk,qk,qY,qY,qY,qk,e,e,qk,qY,qk,q1K]
+def t38 : Plan := .split [e,q12,qS,qS,q1O,q18,e,q18,e,q18]
+def t34 : Plan := .split [q2I,(.split [q1O,qk,qk,e,q1Z,e,e,qk,q1I,e,q18,q18,qk,q18,e,e,q13]),t35,q2I,q1Z,q2I,q2E,q2E,(.split [qk,qY,qS,e,q1O,e,qk,qY,e,e,e,e,e,qY,e,qY,q18,qk,qY]),q1Z,q1Z,t38,qK,q2I,q25]
+def t40 : Plan := .split [qk,qk,qY,q1w,qk,qU,qY,qk,qY,qk,qY,qH,qk,qk,qY,qY,qY,qY,qk,e,qk,q1z,e,qk,qY,qk,qJ]
+def t42 : Plan := .split [qk,qk,qY,q1O,qY,qk,qY,qk,qY,e,qk,qk,q18,qk,qY]
+def t43 : Plan := .split [q1a,q2I,q1I,q1O,q1I,e,q1I,qk,qk,e,q1I,e,q1Z,q1I]
+def t39 : Plan := .split [q2I,qg,q2I,t40,qk,q2I,qK,q2I,q2I,q2E,q2I,q2I,t42,qk,q2I,t43,q2I,q2E,q2E,qk,(.split [q1a,qE,q1I,qS,e,qS,e,e,e,q1I,e,qY,e,e,e,qE,q18,e]),qk,(layer 13 [(1596,qS),(4098,q12)]),qM]
 def s1 := mv rb 529
 def s2 := mv s1 3344
 def s3 := mv s1 3376
 def s6 := mv s1 3392
-def s8 := mv s1 3105
 def s9 := mv s1 3121
 def s11 := mv s1 3377
 def s15 := mv s1 3393
@@ -6743,8 +6514,6 @@ set_option maxHeartbeats 1200000 in
 theorem h3 : Safe ct 10 s3 := viaPlan t3
 set_option maxHeartbeats 1200000 in
 theorem h6 : Safe ct 10 s6 := viaPlan t6
-set_option maxHeartbeats 1200000 in
-theorem h8 : Safe ct 10 s8 := viaPlan t8
 set_option maxHeartbeats 1200000 in
 theorem h9 : Safe ct 10 s9 := viaPlan t9
 set_option maxHeartbeats 1200000 in
@@ -6764,7 +6533,7 @@ theorem h34 : Safe ct 10 s34 := viaPlan t34
 set_option maxHeartbeats 1200000 in
 theorem h39 : Safe ct 10 s39 := viaPlan t39
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h3 (one h6 (one h8 (one h9 (one h11 (group [(.cut 5764695487991050240)] (one h15 (one h20 (one h23 (one h25 (one h29 (group [qq] (one h34 (one h39 done)))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (one h2 (one h3 (one h6 (group [qg] (one h9 (one h11 (group [qK] (one h15 (one h20 (one h23 (one h25 (one h29 (group [qV] (one h34 (one h39 done)))))))))))))))
 end A.Pivot.R18
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6772,19 +6541,17 @@ theorem part18 : FrontPlan.Safe ct 11 (rk.getD 18 blank) := R18.h1
 end A.Pivot
 namespace A.Pivot.R19
 open FrontPlan
-def t2 : Plan := .split [qn,qp,(layer 7 [(8,qv),(1,qS),(20,qf)]),qn,q1q,qK,q4,qu,qn,qn,qv,qM,qn]
-def t3 : Plan := .split [q2t,qN,e,qn,qi,qM,qM,qK,q6,qM,(layer 12 [(1,qS),(576,q8),(2048,qU)]),(layer 13 [(2,qn),(1104,q8),(1,qd)])]
-def t9 : Plan := .split [q1E,e,q1i,e,q2S,e,q2T,e,e,e,e,e,e,e]
-def t8 : Plan := .split [qq,qp,t9,e,qi,qi,qi,q2V,(layer 12 [(896,qj),(16,q1E),(64,q1i)]),(layer 6 [(24,qC),(4,qS)]),qi,q2r,(layer 13 [(7000,qC),(4,q1i)]),(layer 9 [(256,qU),(32,qS),(64,qC)]),qM,qM,(layer 12 [(260,q2S),(2,q1E),(544,qC)])]
-def t14 : Plan := .split [qA,q2S,q2V,q2V,q2f,q2T,q1E,q2T,q1i,q1x,q2V,e,q2S,q2S,q2V,q2f,qU,q1x]
-def t13 : Plan := .split [qK,q2V,t14,q2V,q2V,q2V,qM,q2V,qK,q2V,q2S,q2S,q2V,(layer 12 [(2304,qC),(4,q1i),(32,q2S)]),qi,q2V]
-def t15 : Plan := .split [(u 7 7 qO),q2t,qr,qS,e,e,(layer 9 [(262,q1I),(64,qS)]),q1E,(layer 8 [(16,q1E),(1,qO),(136,q1I)]),q1I,q1I,e,(layer 10 [(2,q14),(548,q1P),(128,qS)]),e,(layer 15 [(3,qS),(16,q1E)]),e]
-def t17 : Plan := .split [qC,q1I,qC,qd,qO,qf,qO,qC,qe,qC,e,qC,qC,q1E,q8,q1E,qC,qC,qC,qd,e,qC,e]
-def t16 : Plan := .split [qn,q9,(layer 18 [(52233,q1E),(209092,qO)]),q1E,(layer 12 [(42,qO),(3200,qe),(1,q1j)]),e,(layer 12 [(40,qO),(2,qV)]),e,(layer 6 [(5,qO),(40,qC)]),qC,(u 5 26 qC),qC,q1o,t17,qC]
-def t18 : Plan := .split [qK,qF,(layer 19 [(467140,qO),(1032,qk),(34816,qC)]),e,(layer 12 [(2688,qe),(42,qO)]),e,qS,e,(layer 6 [(5,qO),(40,qC)]),e,(layer 5 [(1,qd),(8,q19)]),qU,e]
-def t21 : Plan := .split [q2r,q2r,q2V,q2S,qd,(layer 11 [(21,qO),(64,q1I)]),e,e,(layer 10 [(898,qC),(21,qO),(64,qd)]),e,q2r,e,e,e,e,e,e]
-def t29 : Plan := .split [q1I,qO,q1I,qO,q1E,qe,q1I,qV,q1I,q1I,q1E,e,e,e,e,q1I]
-def t28 : Plan := .split [qN,q2f,qp,t29,q1q,q1p,q3g,(layer 10 [(24,q1E),(2,q1v)]),(u 9 10 q1v),(layer 10 [(1,q3B),(32,q10)]),e,e,q1E,e,(u 4 1 qe),e,(layer 5 [(8,q1E),(1,q1I)]),e]
+def t2 : Plan := .split [q2I,qg,qN,qh,qK,ql,q9,(.split [qU,q8,e,e,e,qS,qS,q8,qG]),qC,qd,qI,qI,q0]
+def t3 : Plan := .split [q1w,q0,(.split [e,qH,qS,e,e]),qh,qC,qI,qI,ql,q9,qI,(.split [qH,e,e,e,e,qY,qE,qU,e,qE,q6,qG]),qN]
+def t9 : Plan := .split [qk,e,q1B,q1I,q1a,e,q1c,q1I,q1I,q1I,e,e,e,q1I]
+def t8 : Plan := .split [q3,q2I,t9,(.split [qC,qE,e,e,e,e,q2A,q1L]),qC,qC,qC,q1a,(.split [qS,e,q1c,e,qH,e,q1B,e,e,e,e,e]),(.split [qS,e,qH,qE,qE,qU]),qC,q1u,(.split [qU,e,q1B,qE,qE,q2A,qE,e,qE,qE,e,qE,qE]),(.split [qU,e,q1c,e,e,qH,qE,e,qG]),qI,qI,q1w]
+def t14 : Plan := .split [qK,q1a,q1a,q1a,q2,q2,qH,q1c,q1B,q1I,q1a,q1I,q1a,q1a,q1a,q1N,qG,q1I]
+def t13 : Plan := .split [ql,qK,t14,q1a,q1a,q1a,qI,q1a,ql,q1a,q1a,q1a,q1a,(.split [qU,e,q1B,e,e,q1a,e,qE,qE,e,e,qE]),qC,q1a]
+def t15 : Plan := .split [(layer 7 [(7,qU),(48,qS)]),q2I,qC,qH,e,e,(.split [e,qY,qS,e,e,qS,qH,e,qY]),qk,(layer 8 [(152,qY),(1,qU)]),qY,qS,qS,(.split [qU,qS,qS,qS,e,qx,e,qH,e,qx]),(.split [qC,qC,e,e,qY,q1B,qR,e,e,e,e,qY,qH,qE,e,e,e]),(.split [qH,qH,e,e,qS,qS,e,e,e,e,e,qU,qE,e,e]),e]
+def t17 : Plan := .split [qE,qY,qE,qS,qU,qE,qU,qE,qE,qE,qS,qE,qE,qE,qE,qE,qE,qE,qE,qS,qY,qE,qE]
+def t16 : Plan := .split [qh,q6,q1w,qk,(.split [qY,qE,qS,qU,e,qU,e,qE,qS,qE,qE,qE]),qE,(.split [qS,qS,qS,qU,e,qU,qY,qE,e,e,e,qY]),qY,dH,qE,(.split [qS,qS,e,qE,qE]),qE,(layer 12 [(3744,qE),(1,q11)]),t17,qE]
+def t18 : Plan := .split [ql,q8,(.split [q1a,e,qU,q2I,e,e,qU,qU,q1B,e,q1N,qE,e,qE,e,qE,qU,qE,qU]),(.split [q1a,e,q2I,e,e,qk,e,e,e,qE,e,qE,e,e,q1c]),(layer 12 [(3970,qE),(40,qU),(4,qS)]),(.split [q8,e,qE]),qH,(.split [e,e,qk,e,e,q8]),dH,e,(.split [qS,qS,e,q6,e]),qG,(.split [e,qS,e,q1I,q8,e])]
+def t21 : Plan := .split [q1u,q1u,q1a,q1a,qS,(.split [qU,qS,qU,q8,qU,e,qY,qE,e,qd,e]),e,qc,(.split [qU,qS,qU,e,qU,e,qS,qE,qE,qE]),qE,q1u,e,(.split [qE,qU,e,e]),qE,qd,qE,(.split [e,q7,qU,e,e,e])]
 def s1 := mv rb 1553
 def s2 := mv s1 2336
 def s3 := mv s1 2368
@@ -6794,7 +6561,6 @@ def s15 := mv s1 3138
 def s16 := mv s1 3394
 def s18 := mv s1 3410
 def s21 := mv s1 3155
-def s28 := mv s1 1570
 set_option maxHeartbeats 1200000 in
 theorem h2 : Safe ct 10 s2 := viaPlan t2
 set_option maxHeartbeats 1200000 in
@@ -6812,9 +6578,7 @@ theorem h18 : Safe ct 10 s18 := viaPlan t18
 set_option maxHeartbeats 1200000 in
 theorem h21 : Safe ct 10 s21 := viaPlan t21
 set_option maxHeartbeats 1200000 in
-theorem h28 : Safe ct 10 s28 := viaPlan t28
-set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h3 (group [qK,(.cut 8070573679429316608)] (one h8 (group [(.cut 3459028397416574976)] (one h13 (group [qp] (one h15 (one h16 (group [q1q] (one h18 (group [qi] (one h21 (group [qM,qM,q3T] (one h28 done)))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (one h2 (one h3 (group [ql,q1w] (one h8 (group [q1w] (one h13 (group [qg] (one h15 (one h16 (group [qK] (one h18 (group [qC] (one h21 (group [qI,qI,q2E,q2E] done))))))))))))))
 end A.Pivot.R19
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6822,28 +6586,26 @@ theorem part19 : FrontPlan.Safe ct 11 (rk.getD 19 blank) := R19.h1
 end A.Pivot
 namespace A.Pivot.R20
 open FrontPlan
-def t3 : Plan := .split [(layer 16 [(24972,q1S),(33826,q1b),(16,qE)]),q3j,(u 7 87 q1S),(u 7 3 q18),(u 8 132 q1S),e]
-def t4 : Plan := .split [(layer 13 [(328,q1S),(48,q1L)]),q1L,qo,q2X,q1L,q15,q1H,q1L,q1L,(u 6 40 q1S),q1S,q1L,(u 9 384 q1L),q1L,q1S,e,q1S,e,e,(layer 2 [(1,q1Z),(2,q1b)]),q1L]
-def t6 : Plan := .split [q1S,q13,q1S,q1S,q13,qO,q1S,q1S,qE,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,e,e,q1S,q1S,q1S,q1S,e,e]
-def t5 : Plan := .split [q3k,q1S,q2X,q3l,q3j,q1S,q2Y,q3l,(layer 14 [(455,q1S),(8192,q1L),(1024,q3l)]),e,(u 5 5 q1S),(u 6 11 q1S),t6,q1S]
-def t7 : Plan := .split [qB,q2X,q3j,q15,(layer 15 [(10273,q1S),(16,qO),(17408,q8)]),q1S,q1L,q3j,q3j,q1L,q1S,q3j,q3j,q1S,e,q3j]
-def t10 : Plan := .split [q1V,qE,q1L,qg,q1Z,qg,qO,q25,q2X,e,q13,q25,q2Y,e,qg,q1V,qg,q1L,qg,q1L,q1L,qg,q1L,e,e,e,e,e,e,q18,q1L,q1L,qg,q1L,q1L,e,e,e,e]
-def t11 : Plan := .split [qE,q25,qE,q1Z,qg,q1Z,q25,e,q1S,e,e,q25,e,q25,qg,q1L,q1L,q1L,q1L,e,e]
-def t8 : Plan := .split [q3k,e,q2X,e,q1H,(layer 18 [(147850,q1S),(33,q1L)]),q2Y,(u 3 4 q25),(layer 7 [(16,q1S),(1,qB),(6,q1L)]),(layer 14 [(3,q1J),(68,q1L)]),t10,t11]
-def t12 : Plan := .split [qo,(layer 14 [(15911,q1S),(16,qE)]),q1S,qo,q1H,qo,e,q1S,q1S,e,(layer 11 [(32,q1b),(1,qO),(514,q1S)]),qo]
-def t13 : Plan := .split [q1L,q3j,e,e]
-def t14 : Plan := .split [qB,(layer 11 [(4,q1S),(144,q3l),(1,q18)]),q3j,qo,e,q3j,q3j,q3j,q3j,e,q3j]
-def t15 : Plan := .split [q1L,q1H,e]
-def t16 : Plan := .split [(layer 9 [(262,q15),(200,q3j)]),q15,q15,(layer 17 [(110727,q1S),(64,qO),(16,q18)]),q1S,qo,(layer 5 [(12,q3j),(3,q1S),(16,q2X)]),q15,q2X,q15,q1H,q3j,q3j,q1S,e,q3j,q3j,q15]
-def t17 : Plan := .split [q1L,q2Y,q2Y,q3P,q3k,q2Y,q2X,q3P,q2Y,q3P]
-def t20 : Plan := .split [q1S,q1S,e,q1S,e,q1S,q1V,q1S,e,q1S,q13,q1S,q1S,q1S,q1S,q1S,q1S,e,e,q1S,q1S,q13]
-def t19 : Plan := .split [(u 10 81 q1S),q1L,t20,q1L,(layer 13 [(2057,q1V),(512,q1S),(4096,qE)]),q1L,q32,(u 3 2 q1V),e,(u 3 2 q1S),q3J,(layer 10 [(866,q3P),(16,q1v)]),qq,q1L]
-def t22 : Plan := .split [q13,q1S,q13,qO,q13,q2X,q13,q2X,q13,qE,q13,q1J,q13,q13,q13,q1b,q1S,q1b,q1S,q1S,e,q1S,e,e,q13,q13,q1S]
-def t23 : Plan := .split [qE,q1V,q1L,q1v,e,e,e,q1S,q1S,q3P,e,e,e,q1L,q1L]
-def t21 : Plan := .split [qn,q1L,q1L,t22,q1S,q1L,q18,q1L,q1L,q1L,(layer 5 [(10,q1S),(4,q1V)]),q1L,q1L,(layer 16 [(56670,q1S),(128,q1V),(512,q3P)]),q1S,q1L,t23,q1L,q1S,e,e,e,q1S,(layer 13 [(6274,q3P),(516,q1S)])]
-def t25 : Plan := .split [qO,e,e,e,q2S,e,e,q1v,e,e,e,e,e,e,e,e,e,e,q1Z]
-def t24 : Plan := .split [q2f,q3k,q3k,e,e,q3m,e,q3m,e,qq,e,t25]
-def t26 : Plan := .split [qn,q3k,q2r,q3k,q2t,q3m,e,e,e,e,e,e,(layer 11 [(240,q1v),(1024,qO)]),e]
+def t3 : Plan := .split [(layer 16 [(24965,qy),(33834,qR),(16,q7),(64,q3)]),q1U,(.split [qy,qR,qy,e,qy,q2K,qy]),(.split [q2L,q1U,q2L,e,qy,q2K,qv]),(layer 8 [(134,qy),(1,q7)]),e]
+def t4 : Plan := .split [(layer 13 [(328,qy),(50,qv),(4096,q1)]),qv,qe,q1x,qv,qj,qp,qv,qv,(u 6 40 qy),qy,qv,(layer 9 [(384,qv),(1,qy)]),qv,qy,e,qy,e,e,(.split [qy,qR]),qv]
+def t6 : Plan := .split [qy,qy,qR,qy,qy,qU,qy,qE,q7,qy,qR,qy,qy,qR,qE,qy,qR,qy,qE,qR,qE,q17,qy,qy,qR,qy,e,qE]
+def t5 : Plan := .split [qi,qy,q1x,q2K,q1U,qy,q29,q2K,(.split [qy,qy,qR,q8,e,e,qy,qy,qR,e,qE,q17,e,qv]),(u 4 3 qy),(.split [qy,q8,qy,e,qE]),(.split [qy,qR,e,qy,e,e]),t6,qy]
+def t7 : Plan := .split [qi,q1x,qv,qj,(.split [qy,e,q3,e,qU,qE,e,e,e,e,qE,qy,q17,qy,qE]),qy,qv,q1U,qv,qv,qy,q1U,q1U,qy,e,qv]
+def t8 : Plan := .split [q2L,e,q1x,q8,qp,qt,q29,q8,(.split [q3,q3,q3,e,qy,e,e]),(layer 14 [(199,q3),(8192,q1U),(8,q8)]),qn,q8]
+def t12 : Plan := .split [qe,(.split [qy,qR,qy,e,q7,qR,q8,e,e,qy,qR,qy,qy,qR]),qy,qj,qp,qe,(u 3 4 qy),qy,qy,(.split [qR,e,qE]),(.split [qU,qy,q8,e,e,qR,e,q3,q3,qy,e]),qe]
+def t13 : Plan := .split [qv,q1U,(.split [q2L,q2L,qy]),(.split [e,e,q2L,e,e,e,qy,qE,e])]
+def t14 : Plan := .split [qi,(.split [q8,e,qy,e,q2K,e,e,q2K,q1U,e,e]),q2L,qj,(.split [q3,e,qy,e,q2K,e,e,e,q1U,q1U,qE]),q2L,q1U,q1U,q1U,(.split [q7,e,q2K,e,e,e,qE,e,qE]),q2L]
+def t15 : Plan := .split [qv,qp,(.split [q3,q3,q2L,e,q17,e,q1U])]
+def t16 : Plan := .split [(.split [e,qj,qj,qp,qy,e,q1U,q1U,qj]),qj,qj,(.split [qy,qR,qy,e,q8,e,qU,qR,q4,e,e,e,qy,qy,q17,qy,qR]),qy,qj,(.split [qy,qy,q1U,qv,q1x]),qj,q1x,qj,qp,qp,qp,qy,(u 2 1 qR),q1U,q1U,qj]
+def t17 : Plan := .split [qv,q29,q29,q29,q2L,q29,q1x,q29,q29,q29]
+def t20 : Plan := .split [q1O,qR,e,qy,e,qy,q7,qR,e,qy,qy,qy,qy,qR,qy,qR,qy,e,q17,qy,qR,qy]
+def t19 : Plan := .split [q2D,qv,t20,qv,q25,qv,q2D,(.split [e,q7,q18]),(.split [q7,qy,e,q7,e,e,e,e,e,q18,q7]),(u 3 2 qy),q25,(.split [e,e,qy,q18,q1O,q18,e,e,e,q18]),qp,qv]
+def t22 : Plan := .split [qy,qy,qR,qU,qR,q1x,qy,q1x,qy,q7,qR,q3,qy,qy,qR,qR,qy,qR,qy,qy,e,qy,q2H,q17,qy,qR,qy]
+def t23 : Plan := .split [q7,q7,q7,q1O,q1V,q1V,q1V,qy,qy,q1V,q1V,e,e,q1V,q1V]
+def t21 : Plan := .split [q2L,qv,qv,t22,qy,qv,q1U,qv,q3,qv,(.split [q1O,qy,q7,qy,e]),qv,qv,(.split [qy,qy,qR,q1O,qR,e,q18,q7,qR,q1V,q18,q18,q18,e,qy,qR]),qy,qv,t23,qv,qy,(.split [e,qy,q7,e]),(.split [q7,q7,qy,e,q7,e,e,e,q7,e,e,e,q7,qE,q18,q7]),(.split [e,qy,qR]),qy,(.split [e,e,qy,qy,qE,qy,e,q1V,e,qy,q1L,q17,e])]
+def t25 : Plan := .split [qU,e,q1I,e,q1y,q1I,e,q1O,e,e,q1I,e,e,q1I,q1L,q1L,q17,e,qy]
+def t24 : Plan := .split [q2L,q2L,q2L,e,(.split [qU,e,q1y,q17,e,e,q1I,qE,qE,e,qE]),q2M,e,q2M,e,qp,e,t25]
+def t26 : Plan := .split [q2L,q2L,q2L,q2L,q2L,q2L,e,(.split [qU,e,qU,e,q17,qE,qE,qE]),(.split [e,qU,qE,e,e,e,q17]),(.split [qU,q8,qU,e,q17,qE,e]),(layer 12 [(2160,q17),(5,qU)]),(.split [qU,e,qU,e,q17,qE,qE]),(.split [q1O,e,q17,e,q1O,q1O,q1O,q1O,q17,q18,qU]),(.split [qU,e,q17,e,e,q1O,q18,q1Q,q1L,q1L,q1L,q1L])]
 def s1 := mv rb 546
 def s3 := mv s1 3361
 def s4 := mv s1 3121
@@ -6891,7 +6653,7 @@ theorem h24 : Safe ct 10 s24 := viaPlan t24
 set_option maxHeartbeats 1200000 in
 theorem h26 : Safe ct 10 s26 := viaPlan t26
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (group [(.cut 8070573679429316608)] (one h3 (one h4 (one h5 (one h7 (one h8 (one h12 (one h13 (one h14 (one h15 (one h16 (one h17 (one h19 (one h21 (one h24 (one h26 done))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (group [q1h] (one h3 (one h4 (one h5 (one h7 (one h8 (one h12 (one h13 (one h14 (one h15 (one h16 (one h17 (one h19 (one h21 (one h24 (one h26 done))))))))))))))))
 end A.Pivot.R20
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -6899,117 +6661,9 @@ theorem part20 : FrontPlan.Safe ct 11 (rk.getD 20 blank) := R20.h1
 end A.Pivot
 namespace A.Pivot.R21
 open FrontPlan
-def t3 : Plan := .split [q2b,q2b,q26,q3,q1Q,q1Q,q2l,e,q26,e,q2l,e,q3,q1Q,e,qY,qY]
-def t2 : Plan := .split [q1Q,q17,q1Q,q1Q,q1Q,t3,q1Q,e,q13,q1Q,(layer 12 [(28,q3),(2,q17)]),e,(layer 19 [(5,q3),(131072,q1i)]),e,q2b,e,q1Q,q1Q,e,(layer 18 [(100360,qC),(288,q8)]),(layer 3 [(1,qh),(6,q8)]),e,q1Q,qN,e,q1Q,(.cut 5787213827046133840),(layer 8 [(28,qC),(1,q2l)]),q3n]
-def t5 : Plan := .split [q2l,q2m,q2l,q2m,q2l,q2l,q2m,q27,e,q2l,q3o,e,q2l,q2m,q2l,qo,q2x]
-def t10 : Plan := .split [q2E,q2E,q3,q3q,q3q,e,q3,e,q3q,e,e,e,q3q,e,e,e]
-def t11 : Plan := .split [q2E,q2E,q3,q26,q28,q3,e,q3,q3r,q1I,e,q28,qY]
-def t12 : Plan := .split [q2l,e,q27,e,e,qf,q3r,e,q3r,q3s,e,e,e,q26,e,e,q13]
-def t13 : Plan := .split [q2l,qC,e,q26,q26,qf,e,qf,qf,q3r,e,q3r,q3s,e,q26,e,e,q39]
-def t4 : Plan := .split [t5,q1g,q2m,q1g,q17,q27,(layer 15 [(6517,q2l),(8,q3)]),q1g,q2E,q1g,q17,q27,e,(u 5 5 q1Q),q3p,t10,t11,t12,t13,(layer 6 [(4,q3),(10,q1I)]),(layer 15 [(10906,q3s),(1,q2l),(4,q27)]),q1g,q27,qz,(layer 5 [(10,q2Z),(1,qh)])]
-def t16 : Plan := .split [q17,q1I,q1Q,q1I,q2m,q2m,q2l,q2l,q2l,q2l,q2C,q3p,q26,q1I,q1I,e,e,q1I,q2l,q2l,q2l,q3p,q1I,qn,q1I]
-def t20 : Plan := .split [q2l,e,q8,q26,q28,q1I,q8,q1I,q2l,e,qC,q8,e,e]
-def t22 : Plan := .split [q2l,q3o,q8,qh,q1I,q8,q1I,qC,q17,q8,e,q3o,e,q3o,e,e,q3u,q3u,q3o,q3o,e,e,e,e,e]
-def t15 : Plan := .split [q1Q,q2l,t16,q2m,q2m,q2l,q2E,q2l,q17,q17,e,(layer 11 [(1488,q1I),(1,q2l)]),q2l,(layer 14 [(1408,q3),(6144,qC),(6,q17)]),q17,q2m,q2l,q2l,q2l,(u 1 1 q3o),q2l,e,t20,q2l,q2m,q2l,(layer 12 [(2190,qO),(48,q1I),(64,qK)]),(layer 8 [(216,q1I),(1,q26)]),q2m,q3t,t22,(.cut 3472328296227680304)]
-def t23 : Plan := .split [q1Q,(layer 9 [(149,q2l),(8,q3r)]),q2E,q26,e,e,qA,q36]
-def t25 : Plan := .split [q3,q3,q3,q1Q,q2m,q3r,q2l,q2l,q26,q2C,e,q29,q3r,q3r,e,e,q2l,e,e,q13]
-def t28 : Plan := .split [q2l,e,q8,q29,q28,q1b,e,e,q8,q1b,qC,e,e,e,e,e]
-def t29 : Plan := .split [q3v,e,qh,e,e,e,e,e,e,e,e,e,q3A,e,e,e,e,e,e,e,q2l,e,e,e,q2w,e]
-def t30 : Plan := .split [q2l,e,q8,qh,q1b,q8,q1g,q1b,q2l,e,qC,e,q2C,e,(layer 15 [(160,q3u),(8196,q3v)]),e,e,q3w,e,e,e,e,e,e,e,q2i]
-def t31 : Plan := .split [q2l,qC,q1E,qC,qC,e,q2l,e,q2l,q1E,q1E,q1E,e,q2l,q2l,qC,q1i,q1E,e,q1E]
-def t24 : Plan := .split [q1Q,q2l,t25,(u 6 18 q2l),q2m,q2l,q17,q2l,q2E,q2l,(layer 11 [(32,q2l),(4,qh),(130,q26)]),e,q1g,e,(layer 12 [(1,q2l),(258,q3)]),e,q2l,(layer 9 [(129,q2l),(10,q8)]),e,t28,q2l,(layer 5 [(1,q2l),(10,q8)]),(layer 12 [(3444,q2l),(130,q2C),(8,qh)]),q2l,e,e,t29,t30,t31,q2l]
-def t33 : Plan := .split [q2b,q3,q2C,q2E,q3r,q3r,e,q2E,e,q2C,q2E,q2C,e,q3x,e,q18,q3]
-def t34 : Plan := .split [q2b,q2b,q1Q,q3,q2C,q2C,q1Q,q2E,q2l,q3r,q26,q3r,q2l,e,q3,q3,q2E,q2E,q3r,q3r,q2E,e,q2C,q2E,q2C,e,e,e,q18,q3]
-def t36 : Plan := .split [q2l,q8,e,qC,qC,q8,qC,qC,e,qC,e,q8,e,q3r,q3r,qC,qC,e,qC,qC,qC]
-def t39 : Plan := .split [q2C,q3y,q8,qh,q3y,q8,e,q2C,e,qC,e,q8,e,e,q3y,e,q2a,e,e,e,e,e,e,q3y,e]
-def t41 : Plan := .split [q2l,qC,qC,qC,qC,qC,q1E,qC,e,qC,e,qC,e,qC,qC,e]
-def t32 : Plan := .split [q1Q,q2C,t33,q2E,t34,q2E,q2E,q2C,q17,q2E,q2E,q2C,(u 2 2 q2N),q2E,q2E,(layer 12 [(16,qC),(2112,q3),(1,q2C)]),(u 5 19 qC),q2C,q2E,q2C,q2E,q2C,t36,(layer 9 [(9,q2C),(22,q8)]),e,e,q2E,q2C,q1t,q1t,q3x,t39,q3z,t41,(.cut 4042322160)]
-def t43 : Plan := .split [q1Q,q17,q17,q26,q17,q26,q17,q26,(layer 12 [(1749,q2l),(32,q29)]),q17,(layer 14 [(164,q3),(3,q1Q),(2064,q28)]),q26,q17,q26]
-def t57 : Plan := .split [qh,q8,q2E,q2b,q2E,q2b,q2C,q8,q1Q,q2b,q2l,q8,q26,qC,q2l,q8,q3,q3,q3,q3,q3,e,qC,e,q29,qC,q3r,q8,qC,e,q8,q8,q2b,q8,qW,q8,e,e,q1i,qC,e]
-def t58 : Plan := .split [qh,q2E,e,q2E,q2C,q1Q,e,e,e,q29,q28,q29,qC,q29,q8,e,e,e,e,e,e,e,e,e,e,e,e]
-def t60 : Plan := .split [q2l,q8,q2E,q2l,q2l,q8,q1Q,q2l,q2l,q8,q1g,q8,q2l,q8,q2l,q2l,q29,e,q2l,q2l,q8,q0,q8]
-def t61 : Plan := .split [q2a,q2C,qY,qh,qh,qh,q2Z,q28,q17,q29,q2l,q28,q26,q29,q2l,q28,qh,q2a,qh,q28,qh,e,qY,qh,qY,qh,e,e,e,e,e,e,e,e,e,q1Q,q28,qY,qh,qY,qY,qF,e,e,e,e]
-def t56 : Plan := .split [t57,t58,q17,q29,q2m,e,q17,q29,t60,e,(u 6 7 q1Q),t61,q29]
-def t65 : Plan := .split [q2m,q2m,q2l,q2l,q3,q3r,q27,q3r,q2C,e,q29,e,e,e,e,e,qn,e]
-def t66 : Plan := .split [q2l,e,q8,q29,q28,e,q2l,e,qC,q8,q26,e,e,e]
-def t63 : Plan := .split [q2m,q2l,e,q2m,q1Q,q2l,t65,q2m,q2E,q2l,(layer 12 [(4,q3),(256,q29),(64,qh)]),q2m,e,q2l,e,q17,t66,q2m,q2l,qA,(layer 10 [(21,q2l),(2,q40)])]
-def t70 : Plan := .split [q2l,q2l,q2C,q2C,q1Q,q2E,q2b,q3r,q26,q3r,q2l,q2l,q2E,q2E,q2l,e,e,q18,q1t]
-def t68 : Plan := .split [q2E,q2l,q17,q2E,q1Q,q2l,t70,q2E,q2E,q2l,q2E,q2E,q2E,q2l,q2E,q2l,qA,q1t]
-def t78 : Plan := .split [q2C,q2C,q1Q,q2E,q2b,q29,q27,q28,q2l,q2l,q26,q28,q2E,q2E,q2E,q29,q28,q18,q2d]
-def t76 : Plan := .split [q2E,q2l,(layer 10 [(34,q26),(64,q2E),(16,q2l)]),q2E,q1Q,q2l,t78,q2E,q2E,q2l,q17,q2l,q2E,q2E,q2E,q2E,q2l,q0,(u 6 17 q2l)]
-def t84 : Plan := .split [e,e,q2Z,q28,q8,qW,e,q8,q13,qG,qC,q1I,q8,q41,e]
-def t83 : Plan := .split [q1Q,(layer 8 [(1,q13),(34,q1I)]),q3,q3,q2m,q2x,q17,q36,q1g,e,q2E,(u 7 68 q1I),q3,q3,qS,e,t84,q36]
-def t86 : Plan := .split [q3u,q3v,q3A,q3v,q3v,q2a,q3v,e,q1Q,q1Q,q1Q,q1Q,e,e,q3v,e,e,e,e,q3v,q2Z,q3W,q1E,e,q1S]
-def t91 : Plan := .split [q1Q,q26,q1Q,q26,q26,q2l,q2l,q26,q2l,q1Q,q0,q3]
-def t85 : Plan := .split [t86,q1Q,q3t,q1Q,e,q3x,q1Q,q3A,e,q3t,q3x,q3A,q3x,t91,q1Q,q3T,(layer 11 [(1048,q3A),(33,q3w),(128,q3v)])]
-def t95 : Plan := .split [q2l,q2C,q2l,q8,q1g,q2l,q8,q2l,q2l,q8,e,q2l,q2l,q1Q,q2l,q1Q,q2l,e,q2l,q2l,q2l,q1Q,qN,q8]
-def t97 : Plan := .split [q2Z,q1Q,q3t,q3w,q3u,q3w,q3A,e,q3w,q2a,q3w,q3w,q1Q,e,e,e,e,q3w,q3C]
-def t98 : Plan := .split [q2C,q2a,q1Q,e,e,q3w,e,q3u,e,q3A,e,e,e,e,qY,qY]
-def t99 : Plan := .split [q2l,q8,e,qh,e,qh,q3u,e,e,e,e,qf,q3y,e,q17,e,e,e,e,e,qd]
-def t100 : Plan := .split [q2l,q8,q42,qh,q42,qh,q2a,e,e,q42,q3y,qf,q3y,e,q42,e,e,q1Z]
-def t92 : Plan := .split [q3,q1Q,q1Q,q2m,q1Q,q1Q,t95,q1Q,q2E,q1Q,q1Q,t97,q1Q,q1Q,q3A,q1Q,q1Q,q1Q,t98,q1Q,e,e,t99,(layer 18 [(70676,q3y),(40,qh),(1,q2l)]),e,t100,qN,(layer 7 [(6,qh),(1,q27)])]
-def t102 : Plan := .split [q17,q1E,q1E,q1E,q2l,q1E,q43,q1E,q1E,q1E,q1E,q1E,e,q1E,e,e,q1E,q1E,q1E,q1E,q1Q]
-def t103 : Plan := .split [q2l,e,q1i,e,q1E,q1E,q2l,e,e,e]
-def t105 : Plan := .split [q2l,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1i,q1E,q1E,q1E,qC,q1E]
-def t106 : Plan := .split [q1E,q1E,q1E,e,e,q1E,q3u,q1E,e,q17,q1E,q1Q,q3V,q1E]
-def t107 : Plan := .split [q1E,q1E,q1E,q1E,q2l,q1E,q43,q1E,q1E,q3u,q1E,q1E,q1E,q1E,e,q1E,e,q1E,e,qh,qd,q1E]
-def t101 : Plan := .split [q2m,q2m,q2m,t102,q17,(layer 15 [(19478,q1E),(4097,q2l),(8192,qd)]),q3z,t103,q3z,(layer 5 [(8,q0),(16,q3),(4,q2l)]),qA,t105,t106,t107]
-def t110 : Plan := .split [e,q1S,q2l,q1S,q1S,q2C,q1S,q1S,q1S,e,q1S,e,e,q1S,q13]
-def t111 : Plan := .split [e,e,q1S,q1S,q2l,e,q2X,e,e,e,e]
-def t112 : Plan := .split [q1S,q1S,q3n,q1S,q3n,q1S,q1S,q1S,e,e,q2X,q1S,q3J,q1S]
-def t114 : Plan := .split [q2l,q2l,q2l,e,e,e,e,q2X,q2X,q2X,e,e]
-def t109 : Plan := .split [t110,q2X,(layer 9 [(357,q1S),(8,q2l)]),qD,q2X,q3n,t111,(.cut 4042322160),q2X,qq,(layer 9 [(195,q1S),(264,q2X),(16,q2C)]),t112,q3n,t114,q2X]
 def s1 := mv rb 563
-def s2 := mv s1 3088
-def s4 := mv s1 3344
-def s15 := mv s1 3104
-def s23 := mv s1 3360
-def s24 := mv s1 3120
-def s32 := mv s1 3136
-def s43 := mv s1 3392
-def s56 := mv s1 3393
-def s63 := mv s1 3122
-def s68 := mv s1 3138
-def s76 := mv s1 3139
-def s83 := mv s1 1536
-def s85 := mv s1 529
-def s92 := mv s1 1553
-def s101 := mv s1 546
-def s109 := mv s1 563
 set_option maxHeartbeats 1200000 in
-theorem h2 : Safe ct 10 s2 := viaPlan t2
-set_option maxHeartbeats 1200000 in
-theorem h4 : Safe ct 10 s4 := viaPlan t4
-set_option maxHeartbeats 1200000 in
-theorem h15 : Safe ct 10 s15 := viaPlan t15
-set_option maxHeartbeats 1200000 in
-theorem h23 : Safe ct 10 s23 := viaPlan t23
-set_option maxHeartbeats 1200000 in
-theorem h24 : Safe ct 10 s24 := viaPlan t24
-set_option maxHeartbeats 1200000 in
-theorem h32 : Safe ct 10 s32 := viaPlan t32
-set_option maxHeartbeats 1200000 in
-theorem h43 : Safe ct 10 s43 := viaPlan t43
-set_option maxHeartbeats 1200000 in
-theorem h56 : Safe ct 10 s56 := viaPlan t56
-set_option maxHeartbeats 1200000 in
-theorem h63 : Safe ct 10 s63 := viaPlan t63
-set_option maxHeartbeats 1200000 in
-theorem h68 : Safe ct 10 s68 := viaPlan t68
-set_option maxHeartbeats 1200000 in
-theorem h76 : Safe ct 10 s76 := viaPlan t76
-set_option maxHeartbeats 1200000 in
-theorem h83 : Safe ct 10 s83 := viaPlan t83
-set_option maxHeartbeats 1200000 in
-theorem h85 : Safe ct 10 s85 := viaPlan t85
-set_option maxHeartbeats 1200000 in
-theorem h92 : Safe ct 10 s92 := viaPlan t92
-set_option maxHeartbeats 1200000 in
-theorem h101 : Safe ct 10 s101 := viaPlan t101
-set_option maxHeartbeats 1200000 in
-theorem h109 : Safe ct 10 s109 := viaPlan t109
-set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h4 (one h15 (one h23 (one h24 (one h32 (one h43 (group [(.cut 8070573679429316608),(.cut 4665800408420073664),(.cut 4665800408420073664),(.cut 4629771063792812224)] (one h56 (one h63 (one h68 (group [(.cut 4629771063792812224)] (one h76 (group [qq] (one h83 (one h85 (one h92 (one h101 (group [(.cut 4629771063792812224)] (one h109 done))))))))))))))))))))
+theorem h1 : Safe ct 11 s1 := viaPlan q2N
 end A.Pivot.R21
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -7017,139 +6671,132 @@ theorem part21 : FrontPlan.Safe ct 11 (rk.getD 21 blank) := R21.h1
 end A.Pivot
 namespace A.Pivot.R22
 open FrontPlan
-def t3 : Plan := .split [qN,qN,qE,q7,q9,q9,qO,qk,qd,qd,q0,qJ,qN,q9,q9,qd,qI,qI]
-def t2 : Plan := .split [qN,q3,qN,qN,qA,qd,qN,qN,t3,qN,qN,qN,qN,qd,qN,e,qd,q2s,q2s,q7,q2,q2s,qc,qd,qJ,qN,qN,q1Q,e,q3g,qd,q1L]
-def t4 : Plan := .split [q3,q3,q3,qD,q36,qC,e,q1t,(layer 15 [(3,qW),(12416,q2Z),(512,qC)]),e,q13,e,q13,(u 10 30 q3),qd,e,qW,e,q1Q,e,q3,e,e,e,e,e,e,q3,qC,(u 3 3 q8),e,e,q1E,qC,q1S]
-def t6 : Plan := .split [qO,qn,qO,q4,qO,qO,e,q14,q4,ql,q16,q16,ql,qv,qQ,qo,q2t,qO]
-def t8 : Plan := .split [qO,qO,qn,qO,qO,qO,qd,qO,qO,qO,qE,qO,qK,qO,qn,qO,qO,q4,qO,qO,qO,qO,e,q1I,qC,qO,q16,q16,qO,q1I,qC,qO,qO,qO]
-def t10 : Plan := .split [qE,qE,q18,qE,q18,qE,qE,qE,qS,qE,qE,qE,qd,qE,qE,qE,qE,q18,qE,qE,qE,qE,qE,qE,qE,q19,q3B,e,q3B,qE,qE,qE,qE]
-def t12 : Plan := .split [q18,q18,q1W,q1W,q1W,q1W,q1W,q9,q1W,e,e,e,q1W,q19,e,q1U,e]
-def t13 : Plan := .split [q18,q18,q1W,q13,qG,q13,q1W,q9,qb,q1I,e,qG,e]
-def t14 : Plan := .split [qO,q13,q13,q13,qf,qb,e,qb,e,q39,e,e,e,q1I,q13,e,e]
-def t15 : Plan := .split [qE,qE,q39,q13,qV,qf,qf,q1W,q39,q1W,qf,e,q39,e,qV,e,qC,q39]
-def t5 : Plan := .split [q1Q,qN,qz,t6,qz,t8,qz,qA,q13,(layer 16 [(514,q13),(37,qd),(72,qE)]),q13,t10,qz,qS,q13,q3,q3,q3B,t12,t13,e,q3B,ql,q3c,q3,t14,t15,e,(layer 14 [(160,q1W),(2062,q13),(512,q39)]),qz,q13]
-def t18 : Plan := .split [qO,qC,q2x,q1I,q2l,q44,qC,qC,qC,q1I,q13,e,q3o,q1g,e,q2l,e,q44,qC,e,q1E,qC]
-def t19 : Plan := .split [qO,qO,q8,qD,qC,q1I,q2l,qC,q26,qC,q8,q8,qC,q1I,q2x,q1I,q2l,qC,q44,qC,qC,qC,q1I,q13,q1I,q1I,qC,q2l,q1I,qC,qC]
-def t20 : Plan := .split [qE,qE,q8,e,e,q3,q2d,q3,q2C,q2C,q2Z,q3L,q8,qC,q1I,q8,e,e,q2d,q2d,q2C,q2C,q3L,q13,q30,q1g,e,q3p,q27,e]
-def t21 : Plan := .split [q3,q2d,q3,q3,e,q8,q1W,e,q2Z,q3q,q8,q41,e]
-def t17 : Plan := .split [q1Q,q1Q,(layer 8 [(1,q13),(34,q1I)]),t18,e,t19,q1I,q36,(layer 5 [(20,q2l),(8,q2C)]),t20,(layer 5 [(3,q3),(4,q2Z),(16,q27)]),(layer 4 [(4,qC),(2,q2x)]),e,e,q3,q3,q3,q1I,t21,(u 3 3 q3),e,q3p,q1I,q27,e,q3,q3,e,(layer 8 [(42,qf),(129,qC)]),q1I,e,(layer 8 [(68,q1I),(2,q36),(1,qd)])]
-def t23 : Plan := .split [qo,qn,qO,qO,qd,q1I,qd,q1I,qn,qn,qE,q3B,qV,q1I,q9,q9,qu,qu,qO,qO,qO,q1I,q1I,q9,qn,q3B,q1I]
-def t24 : Plan := .split [qO,qr,qO,qn,qO,qn,qO,qE,q0,qO,q1k,qO,qO,e,e,q2e,e,e,qO,qO,q2l,q1v,q2i]
-def t27 : Plan := .split [q3B,q1I,q1I,qO,qO,qO,q1I,q1I,q16,e,qd,q1I,q1I,e,q1I,e,q1I,q1I,q1I,qd]
-def t28 : Plan := .split [qO,e,qO,qV,qG,q1I,qO,e,qO,q1I,q8,q8,e,e]
-def t29 : Plan := .split [qO,qO,qO,qd,qO,q2f,qO,qV,qO,q1I,qC,qO,q1I,qC,qO,e,e,qO,qO,q1v,e]
-def t31 : Plan := .split [q1v,q1v,qd,q1v,q1v,q3A,e,e,q1v,e,e,q1v,qd,q1v,q3Q,q1v,q1v,q1v,q1v,q1v,q3A,q1v,e,e,q1v,qO,e,q1v,q1v]
-def t32 : Plan := .split [qO,e,qO,qd,q1I,qO,q36,q1I,q8,q8,e,q16,e,e,e,q1v,q1v,e,e,e,e,e,e,qd,e,e,qd]
-def t22 : Plan := .split [q17,qA,q36,qN,qO,t23,(layer 13 [(3284,q1I),(4609,qO)]),t24,qO,q10,qO,qK,(layer 7 [(84,q1I),(8,q16),(1,q36)]),qo,qO,q5,qO,qO,qO,e,t27,e,(layer 6 [(56,q1I),(1,q2j)]),(layer 18 [(200804,q1I),(18434,qV),(1,qK)]),(layer 5 [(12,qO),(1,qE)]),e,(layer 20 [(655360,qd),(272,q1I),(1536,q8)]),t28,e,qA,qO,t29,q2m,(layer 13 [(1986,q1I),(2080,qC),(8,q26)]),t31,t32,q3k]
-def t36 : Plan := .split [q3,q1I,q13,q1I,q2x,q1I,qC,qh,q1I,q26,q1I,q2d,q1I,q1I,q2Z,q2Z,e,q1I,q2l,q2l,q1I,q2Z,q1I]
-def t37 : Plan := .split [q3,q1I,qV,qV,qf,qC,q2C,q1I,qf,q26,q1I,qf,q1I,qV,q26,q26,q1I]
-def t38 : Plan := .split [q3p,q1I,q1I,q1I,q1I,q2l,qC,e,q1I,q1I,q17,q1I,q1I,e,q1I,q1I,q1I,q1I,q1I,q1I]
-def t34 : Plan := .split [q17,q17,q36,qD,t36,q1I,(layer 15 [(14,q3),(8704,qC),(272,q2l)]),q1t,t37,q1I,e,e,(layer 15 [(32336,q1I),(5,qO)]),q1I,e,(layer 12 [(290,q3),(1536,qC),(1,qE)]),(layer 8 [(236,q1I),(16,q16)]),q1I,q2m,q2l,q2x,qC,(layer 10 [(5,q2x),(64,q17),(162,qC)]),qC,qC,(u 4 6 qf),t38,q1I,e,q2l,(layer 18 [(233862,q1I),(1,q26),(32,qC)]),q1I,(u 5 5 q2l),(layer 7 [(25,q1I),(34,q8)]),(layer 7 [(69,q8),(42,q1I),(16,qC)]),(layer 6 [(1,qd),(6,qf),(40,q1I)]),q1i,(layer 19 [(271072,q3A),(6144,q3u)]),(layer 10 [(19,q8),(12,q1I)]),(layer 13 [(5786,q1S),(2305,q2X)])]
-def t41 : Plan := .split [q2m,q2x,e,e,q1t,qV,e,e,q45,q17,qC,(u 3 7 qC),e]
-def t43 : Plan := .split [q13,qd,qE,qo,q13,qO,q13,qd,qE,q13,q13,q13,q13,q1B,q1B,e,e,q4,q9,e,e,q13]
-def t44 : Plan := .split [qO,qr,qO,qn,qO,qn,qO,qE,q0,qO,qO,qO,e,q1k,e,q2e,e,e,qO,qO,q2l,q1v,q2i]
-def t46 : Plan := .split [qW,q23,q8,q13,qG,q1b,qz,e,q1b,q8,qe,e,q3E,e,e,e]
-def t47 : Plan := .split [q3W,e,qd,e,e,q3C,e,e,e,e,e,e,q46,q1Z,q46,qd,q2i,q3Q,e,q3C,e,q47,e,e,e,e,qz,q2i,q3J,e]
-def t48 : Plan := .split [q2v,e,q8,qd,q1b,qy,e,q1b,e,q8,qe,e,q1z,e,e,e,e,q2w,q2w,e,e,e,e,e,e,q1Z,qd,e,q1Z]
-def t49 : Plan := .split [qO,qe,qe,qe,qe,q1i,qO,qC,e,q1i,q3R,q1i,q1E,e,q1E,q1E,q1E,qC,q1E,e,qz,q1i,qe,e,q1E]
-def t42 : Plan := .split [qD,qq,qD,qN,e,t43,e,t44,e,qA,e,q10,e,q0,e,qz,e,(layer 8 [(1,q13),(16,ql)]),e,e,q2i,e,(layer 5 [(3,qE),(4,q3N)]),qD,(layer 11 [(1,q11),(4,qz),(2,q8)]),e,t46,(layer 16 [(36865,qE),(24736,qe),(66,q8)]),(u 5 1 q2e),qq,e,(layer 16 [(16932,q2l),(10,q3),(33040,qC)]),(layer 4 [(8,q1E),(1,q2C)]),t47,t48,t49,(layer 17 [(4344,qe),(33281,qO)])]
-def t50 : Plan := .split [qD,qD,qD,e,(layer 13 [(32,qC),(4480,q2Z),(2,q13)]),(layer 15 [(14,q3),(8256,qC),(1056,q2l)]),q36,q1t,(layer 8 [(12,q2C),(32,qC),(192,q2Z)]),qz,e,(layer 13 [(1,qE),(130,q3)]),e,q1g,e,e,(layer 7 [(34,q2C),(9,q2l)]),q2l,(u 6 3 q2l),q48,(layer 5 [(5,q2l),(2,q2C)]),qC,(u 5 3 q8),(layer 6 [(9,q1b),(18,q8)]),(layer 6 [(37,q8),(26,q1b)]),qC,(u 3 3 q8),(u 1 1 qE),(layer 20 [(448,q46),(8208,q3w)]),(layer 11 [(43,q8),(20,q1b)]),q1i,qC]
-def t54 : Plan := .split [qE,q18,e,q9,qb,q1B,q18,qE,q9,qE,e,qE,q1h,q4,q18,q18,q1p,q1l]
-def t55 : Plan := .split [qE,qE,qN,q18,qd,e,q9,q9,qO,qb,qd,q1B,q18,q18,q18,q18,q9,q9,q1B,q1B,qE,q9,qE,e,qE,q1h,q4,q18,q18,q1l,q1l]
-def t58 : Plan := .split [q3,e,qW,qE,e,qC,e,qE,e,qW,q2,qW,qW,e,e,e,e,qW,e,qd,e,qW]
-def t59 : Plan := .split [qE,qE,q6,qC,qC,qE,e,qC,e,qC,q8,q8,e,qb,qb,qC,qC,qC,qC,qC,qC,qC,qC]
-def t61 : Plan := .split [q1V,q1V,qN,qd,q1V,q1V,q1V,q1V,e,e,e,e,q1V,q1V,q1f,q1V,qd,q1V,q1V,q1V,q1V,q1V,q1V,q1V,q1V,e,e,q1V,q1V,qE,e,q1V,q1V]
-def t62 : Plan := .split [qE,q1m,qE,qd,e,qE,e,q3c,q8,qC,e,q8,q1l,q1l,e,q1V,e,e,e,e,e,e,e,q2,qd,e,e]
-def t64 : Plan := .split [qO,qC,qC,q8,qC,qC,q1E,q1E,qC,qC,qC,e,qC,e,qC,qC,qC,e]
-def t53 : Plan := .split [q3,q3,q3,qN,qE,t54,q1t,t55,q1t,q10,qE,qA,q1t,q10,qE,q15,qE,q3,q3,qE,(layer 10 [(4,qC),(1,q7),(256,q19)]),qE,e,qE,t58,q3,(layer 15 [(24610,qC),(1,qK)]),(u 5 3 qE),q3N,t59,(u 10 7 qE),(u 7 18 q18),q2e,q1t,qE,q2E,q1t,t61,t62,q2V,t64,q3j]
-def t67 : Plan := .split [qW,q1W,q3,q2d,q2d,e,e,q2Z,qC,e,q3,q3,q6,qC,q2C,q1t,q2Z,qC,e,e,qC,q49,q3q,e,e]
-def t68 : Plan := .split [qW,qW,q13,q1W,q2d,q2d,qh,e,q2Z,q2Z,qC,q1I,q1W,q1W,q3,q2d,q2Z,q2Z,e,q3,q6,q2C,q2Z,e,q49,e,e]
-def t69 : Plan := .split [q3,e,q2b,q3c,q3,q2C,e,qC,e,q2C,e,e,e,q2b,q3c,e,q1I,e,e,e,q2b,qW]
-def t66 : Plan := .split [q3,q3,q3,q1t,t67,q1t,t68,q1t,q1t,q36,qC,q1t,(u 6 32 q2N),e,(layer 13 [(4098,qE),(16,qC),(4,q7)]),e,(layer 16 [(16422,q3c),(64,qC),(8,qW)]),e,(u 7 86 qC),qC,q2E,q2C,q1t,q1t,q3,e,(layer 5 [(1,q8),(16,q41)]),qC,e,t69,e,q3,(layer 13 [(3232,qC),(1,q17)]),qC,(layer 6 [(6,q2C),(1,q2l)]),e,qC,(u 6 3 q8),q1t,e,e,q1i,qC,(u 13 3652 q1S)]
-def t75 : Plan := .split [qO,qO,q8,qV,qC,qC,q1I,q2l,qC,q26,qC,q8,q1I,q8,qV,q1I,qV,q1I,qC,qC,q2l,qC]
-def t74 : Plan := .split [q2E,q2E,(u 7 68 q1I),(layer 10 [(4,q3),(8,q2C),(1,qd)]),(layer 4 [(4,qC),(2,q2x)]),t75,q1I,q36,e,q17,q17,q3,q3,(u 4 3 q3),q1I,(layer 11 [(584,q2N),(17,qE),(292,q1I)])]
-def t78 : Plan := .split [q1Q,q1Q,q2C,e,q26,q26,q2l,q17,q26,q26,q2l,e,q1Q,q26,q26,qY,qY]
-def t79 : Plan := .split [q2l,qC,q17,q17,e,e,e,e,q2b,qf,e,e,q17,e,q2C,e,e,qd]
-def t76 : Plan := .split [q1Q,q1g,q1Q,q1Q,q17,q1Q,q1Q,(layer 5 [(8,qN),(1,q1Q)]),q1Q,q1Q,t78,q1Q,q1Q,q1Q,q1Q,(layer 9 [(384,qY),(1,q2b)]),q1Q,e,(layer 7 [(50,q26),(1,q2C)]),e,t79,(layer 3 [(1,qh),(2,q1I)]),e,q1Q,qN,e]
-def t82 : Plan := .split [e,e,q2Z,q17,q8,q2d,qE,e,q8,q13,qV,qC,q1I,q8,q17,q1I,e]
-def t80 : Plan := .split [qz,qz,(layer 8 [(4,qC),(2,q2x),(8,q2d)]),qD,q36,q1I,e,e,e,e,t82,e,e,e,e,e,e,q1I,e,e,e,e,qz,q1I,(layer 10 [(16,qW),(72,q8)]),e,qd,(layer 7 [(1,qE),(16,qV)]),e,(layer 9 [(69,qf),(32,qW)]),q1I,e,e]
-def t83 : Plan := .split [qN,q1Q,q3,q2m,q3,q17,q2Z,(u 14 6325 q2l),q3,q2E,q3,q3,q2Z,(layer 13 [(36,q2Z),(1168,q8),(256,qC)]),q3,(layer 7 [(48,q8),(8,q2Z)]),q3,q2Z]
-def t84 : Plan := .split [qN,qN,e,e,q3,e,e,q3,q49,q2Z,(u 3 7 q8),q3,(layer 3 [(4,q8),(1,qf)]),q3]
-def t87 : Plan := .split [qA,qA,q36,qD,e,q2x,q1t,(layer 15 [(64,qE),(16384,q2x),(4368,q8)]),q2x,q44,e,e,q2l,e,q44,qC,qC,qS,e,e,q2x]
-def t91 : Plan := .split [q2l,q40,q2i,qr,e,e,q49,q45,q1I,q17,qV,q1I,e,q2X]
-def t90 : Plan := .split [(layer 20 [(561716,qO),(8,qn),(24576,q16)]),(u 9 206 q1I),e,t91,e,(layer 17 [(3,q2C),(65536,q36),(1540,qf)]),q17,qV,q1I,(layer 6 [(20,q8),(8,qC),(32,qV)])]
-def t93 : Plan := .split [q2C,e,q2C,q26,qh,e,q29,e,q2l,q2l,q26,q26,e,e]
-def t92 : Plan := .split [qq,qD,qD,q1Q,q2l,(layer 13 [(128,q29),(68,q2C),(16,q26)]),q1g,q2m,q2l,q17,q2l,q2E,q2l,t93,q1g,(layer 6 [(13,q2l),(48,q26)]),(layer 12 [(257,q2l),(4,q29),(512,q1I)]),(layer 9 [(261,q2l),(32,qf),(192,q26)]),q1g,q2l,qq,e]
-def t94 : Plan := .split [qq,qq,qD,e,e,q2x,q36,q1I,e,(layer 13 [(112,qE),(512,qC),(1024,q1I)]),e,q1g,e,e,e,q1J,(u 3 6 q8),q1I,e]
-def t97 : Plan := .split [qS,qS,e,e,e,q1t,(layer 10 [(23,q36),(512,q1E),(32,q17)]),(layer 6 [(32,q1E),(8,q3L)]),q36,q1I,e,(layer 5 [(1,q3L),(16,q1I)]),e,q3L,e,q3L,(u 1 1 qE),e,q45,q1I,qS,(u 3 2 qW),q1I,(layer 9 [(32,q2N),(8,qC),(1,q26)])]
-def t98 : Plan := .split [q3,q2E,q3,q1Q,q3,q3,q2Z,q2m,q3,q17,q2Z,(layer 16 [(25385,q2l),(64,q29),(2,q17)]),q3,q3,q2Z]
-def t104 : Plan := .split [q2l,qC,qf,q17,qC,qC,q2x,qE,qO,qd,qC,qf,qf,e,q17,e,e,q3L,qC,qC,q2l,qV,qC]
-def t102 : Plan := .split [q1t,q3,q1t,(layer 10 [(16,q13),(1,qh)]),q3,q3,t104,qC,q3,(layer 9 [(8,qE),(128,q3L)]),q3]
-def t107 : Plan := .split [q13,qo,q2x,qO,qC,q2l,qO,qz,q1b,qE,qC,qV,e,q2l,q4,qD,qC,qC,qC,qD,qN]
-def t108 : Plan := .split [q2d,qC,qW,e,q8,qV,qa,e,e,q2Z,q44,q8,q8,q44,q44,qC,e]
-def t106 : Plan := .split [qN,qD,t107,qD,(layer 8 [(146,qC),(4,q2l),(32,q44)]),q1Q,qD,(layer 10 [(65,q2Z),(26,q2l),(512,q1Q)]),qD,e,qD,qD,t108,qD,e,(layer 7 [(3,qO),(8,qu),(4,qe)]),q3r,(u 2 1 qC),q2l,(layer 6 [(5,q2l),(8,q44)]),(u 5 1 qO),qD,qC,qC,qS,q2l,e,(layer 11 [(1474,qC),(513,q2l),(4,q2Z)]),qC,qD,qD]
-def t110 : Plan := .split [qd,q8,qn,q1I,q26,qd,q8,q11,q8,qE,q8,qV,q1I,e,q1I,q2Z,q8,q8,e,e,e,q8,q1I,q2Z,q8,q8,qA,q8,q3A,e,q17,q8,q2X]
-def t111 : Plan := .split [q8,e,q11,q8,q8,q13,q8,q8,q2l,q8,q8,q40,q8,q8,q8,e,q2l,q8,q8,qV,q45,q8,q8]
-def t112 : Plan := .split [qf,q1t,qE,qE,q8,qV,qV,qf,q2C,q2C,qf,q2Z,q17,q8,q8,q2d,qV,q2C,q17,e,e,q36]
-def t109 : Plan := .split [t110,(layer 19 [(373564,q8),(19649,q1I),(2,q26)]),e,e,t111,t112,q3r,e,e,qV,q1I,e,q1I,q45,q1I,q17,e,e]
-def t113 : Plan := .split [qN,e,(layer 12 [(65,q13),(1152,q1I),(20,qd)]),e,e,q1Q,e,e,e,e,qD,q36,e,e,(layer 13 [(2,qW),(512,qC)]),e,ql,e,e,e,qd,q1J,q2l,e,q48,e,(layer 7 [(33,q8),(24,qf)]),(u 3 3 q8),e]
-def t115 : Plan := .split [q13,qE,e,qV,q2C,qE,qO,q1I,qd,qz,q1b,e,e,q1I,q2C,q19,e,q1I,e,q1I,e,qN]
-def t114 : Plan := .split [qN,q1t,t115,e,e,q1Q,e,q3,e,q3,qD,q36,e,e,e,e,e,(u 6 6 q16),e,e,qH,q2C,(u 7 68 q2C),e,(layer 8 [(9,qf),(66,q36)]),e,e,qd,e,q4A,e,e,(layer 11 [(1025,q8),(24,qf),(64,q36)]),e]
-def t117 : Plan := .split [qd,q8,q18,qW,q18,qW,qE,q8,qN,qW,q2Z,q9,q8,qO,q8,qd,qC,qW,q8,q7,e,qW,qW,q2Z,q8,qC,e,q8,qW,q2Z,q8,qC,e,q8,qC,q44,q8,e,q8,q8,qW,q8,e,e,q2b,q8,q1i,qC,e]
-def t118 : Plan := .split [qd,q18,e,q18,qE,qN,q28,qG,e,qd,q23,q7,q2Z,q28,q8,qC,e,q8,e,e,e,q41,q41,e,e,qF,e,q29,e,e]
-def t119 : Plan := .split [q3,q8,q3,q8,q3,q2Z,q8,q8,q8,qC,q8,q3,q8,q3,q3,qC,q2b,q2b,q8,q8,q2b,q8,qC,q8,q8,q8,e,q1E,q8]
-def t122 : Plan := .split [qf,q1t,qC,qD,qO,qO,q8,qV,qC,qf,q2l,qC,qf,q44,qC,q8,q8,e,e,q44,qC,qC,e,e,qC,q2l,qC]
-def t123 : Plan := .split [q8,q2d,q8,e,qW,q8,q8,q13,q8,q8,q2l,q8,q8,e,q8,q8,q8,q1I,q8,q1M,q2C,q8,q8,q8]
-def t124 : Plan := .split [q1Q,q17,q1Q,q2Z,q8,q28,q1Q,q41,qh,q28,qE,q2C,e,q41,e,q2E]
-def t125 : Plan := .split [e,q2c,e,qf,q9,qG,q8,e,e,qf,q26,q28,qf,q2b,e,q8,qC,q1I,q8,e,e,e,q1U,e,e,qY,qh,e,e,e,e,e,e,e,qU,e,e,e,e,q2d,e,e,e,e]
-def t126 : Plan := .split [q2c,qf,qG,e,q28,e,e,qG,e,q28,e,qY]
-def t116 : Plan := .split [t117,t118,t119,e,qS,qF,(layer 5 [(4,qC),(2,q2x)]),e,(layer 18 [(8,q1Q),(65536,q17),(320,q26)]),(layer 19 [(33,q1Q),(131072,q29),(16,q2C)]),(layer 6 [(36,q1I),(2,q13)]),e,q3,q29,q3,e,t122,e,q36,e,t123,e,t124,e,e,t125,t126]
-def t128 : Plan := .split [qO,qr,qO,qn,qO,qn,qO,qE,q0,qO,qO,qO,e,q1k,e,q2e,e,e,qO,qO,q2l,q1v,q2i]
-def t129 : Plan := .split [q2m,q40,q2l,qC,q17,q40,qO,q2l,qh,q40,q2Z,q2C,q40,q2Z,e,e,e,q2m]
-def t130 : Plan := .split [qD,e,qC,q3,e,q13,qt,qf,e,e,qf,q2Z,q3r,q2d,e,q3r,e,e,e,e]
-def t131 : Plan := .split [qC,q2e,q2e,qV,q1M,qf,(u 14 8785 qf),e,qf,q2Z,q44,qf,e,q44,q44,e]
-def t127 : Plan := .split [t128,qO,(layer 15 [(14,q3),(8448,qC),(1152,q2l)]),qr,qr,e,q2m,q2l,q2x,t129,(layer 6 [(3,q2l),(8,q2C)]),(layer 8 [(8,qO),(1,qD),(4,q36)]),qD,t130,(layer 6 [(1,qC),(32,q2l)]),q1t,t131,e,qA,e,q2m,q2l,e,qC,qC,e,(layer 16 [(17934,q2l),(257,q17),(32768,qq)]),(layer 8 [(224,q1I),(1,q36),(2,qO)]),qS,e,(layer 8 [(21,q2l),(2,q2Z)]),q48,e,(layer 6 [(21,q2l),(2,q2Z)]),(layer 8 [(145,q8),(8,qC),(32,q13)]),(layer 17 [(2320,q2l),(2,q2k),(32,qf)])]
-def t136 : Plan := .split [q2l,qC,q2C,q17,q2Z,q8,qE,q2l,q8,qh,q44,q2Z,q8,q2l,q8,q17,q26,e,q2E,q8]
-def t137 : Plan := .split [qC,q36,q2d,qW,e,q8,q13,qG,qf,(u 13 2125 qf),e,qf,q2Z,q3r,q8,q8,q3r,e,q2C,q1t,q2l,e]
-def t132 : Plan := .split [q10,qE,q1t,qC,qS,qS,(layer 15 [(30452,qf),(8,q2l),(2051,qC)]),qC,q2E,q2l,q1t,qC,t136,q1t,(layer 13 [(24,qE),(5028,q8),(64,qf)]),qC,qD,qC,t137,q1t,q1t,qC,e,qS,(u 2 1 q2C),q2C,q1t,q1t,qC,(u 5 1 qC),(layer 6 [(33,q8),(6,q36)]),(layer 14 [(9280,qC),(2049,q2l),(8,q2Z)]),qC,q2l,e,q1t,qC]
-def t140 : Plan := .split [qE,q8,qK,q1I,q26,qd,q8,qd,q8,q3,q1I,q2e,q8,q1I,q2Z,q8,e,e,q8,q1I,q2Z,q8,e,q8,q8,qA,q8,q17,q8,q3A,e,q2X]
-def t141 : Plan := .split [q8,q1I,q26,q8,q8,q8,q1I,q8,q1I,q1I,q1I,q8,q1I,q8,q8,q8,q3A,q8]
-def t142 : Plan := .split [q2C,qf,q17,e,qd,q26,qf,qh,qf,q1g,qf,q2l,qf,qV,qf,e,q17,qf,qA,qf]
-def t143 : Plan := .split [qf,qD,qd,q8,e,qf,qf,qh,qf,q2Z,qf,q8,q8,e,qf,qf,e,qf,qf,q17,qf,qf]
-def t144 : Plan := .split [q8,(u 5 25 q8),q2e,q8,q8,qr,q8,q8,q2l,q8,q8,q40,q8,q8,q8,e,qV,q2C,q8,q8,q8]
-def t139 : Plan := .split [t140,t141,t142,(layer 12 [(3185,qf),(4,qd),(2,q2x)]),t143,t144,q17,e]
-def t147 : Plan := .split [qD,q2d,qW,q1a,q13,q1W,qf,(u 11 612 qf),e,qf,q2Z,q28,qC,q1I,e,e,q2C,e,e,e]
-def t145 : Plan := .split [q10,qE,q1t,q1J,q1J,e,q2E,q2l,e,(layer 15 [(272,q2l),(32,qh),(132,q2Z)]),e,(u 5 2 qE),e,t147,e,q1t,q36,e,q1J,e,q2C,e,e,(u 4 1 q8),e,e,(u 4 3 q2l),(layer 14 [(4,qE),(2064,q2l),(32,qf)])]
-def t150 : Plan := .split [qd,qh,q3u,q3A,q3w,q3A,q3w,q3w,q2a,e,q3w,e,e,e,e,e,e,q1Q,q27,qN]
-def t151 : Plan := .split [q3W,q4B,e,q1Z,q3w,e,e,e,e,q3A,q4C,e,e,e,e,qd,q3U,e,e,e,e,e,q8]
-def t152 : Plan := .split [q1V,q1V,e,e,e,q2a,q2a,e,e,e,q4C,q3A,q4C,e,e,q2a,e,qd,e,e,e,e,q2c]
-def t153 : Plan := .split [e,q3v,qh,q3v,q1V,q2a,q3v,q3u,q3v,q3v,q3v,e,q3v,q3v,q3v]
-def t154 : Plan := .split [e,qf,q1v,q1v,e,q3V,q3V,qf,q3u,q3u,qf,e,e,e,q4C,e,q3A,q3V,q3A,q3u,q3u,e,q3A,e,e,e,e,e,e,e]
-def t155 : Plan := .split [q4C,qf,q1V,q1V,q4C,e,q4C,qf,q2a,q2a,qf,e,q4C,e,q4C,q3A,e,q2a,e,e,e,q4C]
-def t156 : Plan := .split [q4C,qf,q1V,q1V,q4C,e,q4C,qf,q2a,q2a,qf,e,q4C,e,q4C,q3A,e,q2a,e,q42,e,q4C]
-def t157 : Plan := .split [q13,q2Z,q1I,q2d,qd,qV,q2l,q26,q8,q2l,q2C,q2Z,q8,q8,qC,q1I,q8,q3A]
-def t148 : Plan := .split [q1p,(layer 13 [(1056,q3v),(2048,q1E),(4096,q1S)]),qN,e,t150,(layer 7 [(6,q3A),(1,qd)]),q1Q,e,e,q3A,t151,t152,e,q3V,q3A,(layer 13 [(129,q2w),(16,q1v),(4096,q3J)]),(u 5 24 q3v),q3t,e,q3A,q3A,(layer 13 [(2113,q3w),(32,q3A)]),e,q3x,e,t153,(u 8 6 q1V),t154,t155,q3A,t156,t157,e]
-def t161 : Plan := .split [qC,q1I,qO,qO,q8,qd,q2l,qC,q3,q8,q8,qC,e,qC,q4,qC,qw,q2l,e,qC,qC,q3A]
-def t162 : Plan := .split [q8,q1b,q2v,q8,q8,q1Z,q2l,q8,q3,q8,q8,q1I,q8,e,q8,q8,ql,q8,qd,e,q2l,q8,e,q8,q8,e]
-def t165 : Plan := .split [q2c,e,e,e,e,q3C,q2M,e,e,q3v,e,e,e,q3A,e,e,e]
-def t166 : Plan := .split [e,e,e,qh,q8,qh,e,q3v,q3v,e,e,q3y,e,e,e,e]
-def t158 : Plan := .split [q3,e,q3,qN,e,q1g,e,(layer 8 [(1,qd),(36,q1I),(2,q36)]),q1Q,(layer 5 [(1,q9),(8,q1t),(20,q8)]),t161,e,q36,t162,e,q2d,(u 5 8 q1U),(u 6 1 q3),q2w,(layer 7 [(1,q9),(16,q1l)]),e,q1Q,e,(layer 13 [(1632,q3v),(8,qh),(4096,q1Q)]),e,e,e,q3A,e,e,e,t165,e,qd,(layer 7 [(6,qd),(1,q19),(8,q3C)]),(u 6 6 qh),e,e,(layer 7 [(1,q2l),(6,qh)]),(layer 8 [(6,qh),(1,q2C)]),t166,e,(layer 14 [(102,qf),(16,q2i),(4097,q8)]),(layer 10 [(102,qf),(257,qC),(16,q10)]),(u 4 10 qf),(layer 10 [(102,qf),(257,q8),(16,q1e)])]
-def t168 : Plan := .split [qA,q1E,qO,q1E,q1E,qd,q1E,e,q1E,q2S,q1E,q1E,q1E,q1E,q1E,q1E,e,q1E,q1E,e,q1E,q1E,q1E,e,q1E,q1E,q13]
-def t173 : Plan := .split [q2l,q1E,qd,q1E,q1E,q1E,q1E,q1E,q1E,q1i,q1E,q1E,qC,q1E,q1E,q1E]
-def t175 : Plan := .split [q2l,qC,q2S,q1i,qC,q1E,q1E,q1i,qC,q2l,q1i,q1i,qC]
-def t177 : Plan := .split [qC,q1i,e,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1i,e,q1E,e,e,e]
-def t178 : Plan := .split [q1E,q1E,q1E,qd,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q1E,q3u,q1E,q3A,q1E,q1E,q1E,q1E,q1E,q1E,e,q1E,e,q1E,q1E,q3A]
-def t167 : Plan := .split [q2t,q1E,q2m,q1i,(layer 17 [(30906,q1E),(1,qd),(33792,qC)]),(layer 15 [(1200,q1E),(1,q1i),(27140,qC)]),t168,q1E,qS,q1E,(.cut 5787213827046133840),q1E,t173,q1E,(layer 20 [(509928,q1E),(2048,q17),(8193,q2l)]),q1E,q3z,q1E,t175,q1i,q1E,q1E,t177,(layer 21 [(8912,q1E),(2,q2S),(4105,qC)]),(layer 12 [(260,q2Z),(2600,q8),(64,q2C)]),t178,q1E]
-def t182 : Plan := .split [qC,q3,qC,q8,qO,qf,q2x,qC,qf,q2l,q8,qf,qC,q8,qC,qC]
-def t183 : Plan := .split [q1b,qO,qC,q1E,qC,q1E,q1E,q1E,q1i,qC,qC,q1E,e,qC,e,q2l,qC,qC,qV,qC,q45,qC,qC]
-def t184 : Plan := .split [qC,qO,qC,q1E,qC,q1E,q1E,q1E,q1i,qC,qC,q1E,e,qC,qC,qV,q43,qC,qC,q2l,qC]
-def t185 : Plan := .split [qO,qf,qO,q1I,q1I,qd,qe,e,qV,q4,qC,e,q1I,q1o,q1E,e,e,qd]
-def t180 : Plan := .split [qo,q2x,q2m,(layer 13 [(5993,q8),(6,qd),(128,q1I)]),(layer 18 [(71680,qC),(2,qd),(80,qf)]),t182,q2m,q1E,q1E,t183,t184,t185,q1I,qV,q1I,e,q1I,(layer 11 [(1824,qC),(12,q1E),(65,q2l)]),qC,q2l,q1I,q45,q1I,q17,qC,e,(layer 6 [(9,qC),(34,q1E)]),(layer 6 [(39,qC),(16,q1I),(8,qV)]),(layer 7 [(35,qC),(4,qe)]),q3A,(layer 10 [(544,q1E),(6,qC)])]
-def t188 : Plan := .split [q13,q1Z,qo,q13,qO,q13,q13,qE,q13,q13,q13,q13,q1S,e,q1S,q1S,q1S,e,e,q13]
-def t189 : Plan := .split [e,e,q8,q13,q1S,q1b,q1S,q1S,q1b,e,e,q8,e,q2X,e,e]
-def t190 : Plan := .split [q1S,q1S,q1Z,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,q1S,e,q1S,q1S,q1S,e,q1S,e,e,q1S,q1S]
-def t192 : Plan := .split [qO,q2X,q2l,q2X,q2X,q2X,e,e,e,e,e,e,e,e,e,e,e,e,e,e,q1S,e,e]
-def t187 : Plan := .split [t188,q1S,q2X,q1S,q1J,q1S,q3n,q1S,(layer 12 [(2818,q1S),(4,q2l),(32,q2C)]),q1S,(layer 11 [(266,q1S),(548,q2l)]),q1S,q2X,q2X,q48,q1S,(layer 9 [(32,q2l),(4,q1S),(2,q2C)]),(u 3 1 qE),q1S,q2X,q1S,t189,(layer 17 [(1028,q1S),(1,qE),(514,q8)]),q2X,t190,q1S,t192,q2X]
+def t3 : Plan := .split [q8,q3,q7,q3,q8,q6,qU,qZ,qS,qS,qD,q3,q3,q6,q6,qS,q1Y,q1Y]
+def t2 : Plan := .split [qM,qh,qM,q0,qK,qS,q1,qV,t3,qM,qM,qM,qM,qS,qM,q5,qS,q14,q14,qM,qh,q14,qZ,qS,qa,qM,qM,qu,(.split [qJ,e,q1g,e,e,qE]),q2I,qS,qv]
+def t4 : Plan := .split [qh,qh,qh,qi,q2O,qE,e,q1p,(.split [qw,qw,e,e,e,q1F,q27,q1d,e,qE,qY,e,q1d,q1d,e]),e,qJ,e,qJ,(.split [q0,q2O,qh,qY,qS,e,e,e,qE,qY]),qS,(.split [qS,qi,qJ,qR,e,e,e,e,e,e,e,qR,e,qE]),qw,qS,qu,e,qh,qY,e,qP,q2P,(u 4 8 q1d),e,qh,qE,qY,e,(.split [e,e,qY,e,q18]),qk,qE,qy]
+def t12 : Plan := .split [qh,qW,qz,qz,qz,qz,qz,q6,q6,e,e,e,qz,q6,e,q10,e]
+def t13 : Plan := .split [qh,qW,qz,qS,qS,qJ,qz,q6,q9,qY,e,qS,e]
+def t14 : Plan := .split [qU,qJ,qJ,qJ,qR,q9,e,q9,e,q23,e,e,e,qY,qS,e,e]
+def t15 : Plan := .split [q7,q7,q23,qS,qS,qR,qR,qz,q23,qz,qR,e,q23,e,qS,e,qE,q23]
+def t5 : Plan := .split [qu,qM,qQ,qN,qQ,qN,qQ,qK,qJ,(.split [qS,qJ,qS,q7,qU,qS,q7,e,qc,qJ,qc,e,e,qE,qc,e]),qJ,q1C,qQ,qH,qJ,qh,qh,q2G,t12,t13,(.split [q0,qS,qJ,e,e]),q2G,qz,(.split [qV,qS,qJ,e,qY,qJ,e,e]),qh,t14,t15,e,(.split [q7,qJ,q8,q8,e,qz,e,qz,e,q23,qY,q8,e,e]),qQ,qJ]
+def t18 : Plan := .split [qU,qE,qi,qY,q1d,q2Q,qE,qE,qE,qY,qJ,e,qP,q19,e,q1d,e,q1d,qE,qE,qk,qE]
+def t19 : Plan := .split [qU,qE,qE,qi,qE,qY,q1d,qE,q1f,qE,qE,qE,qE,qY,qi,qY,q1d,qE,q2Q,qE,qE,qE,qY,qY,qY,qY,qE,qE,qY,qE,qE]
+def t20 : Plan := .split [q7,q7,qE,e,q1S,qh,q1S,qh,q1F,q1F,q1d,q1S,qE,qE,qY,qE,e,q1S,q1S,e,q1F,q1F,q1S,qJ,e,q19,e,q2R,q1S,q1S]
+def t21 : Plan := .split [qh,e,qh,qh,e,qE,qz,e,qh,q1G,qE,e,e]
+def t17 : Plan := .split [qu,qu,(.split [qJ,qY,qi,e,e,qY,e,e]),t18,(.split [e,qY,qP,e,q1R,e,e,qY]),t19,qY,q2O,dI,t20,(.split [qh,qh,qh,e,q1R]),(.split [e,qi,qE,qT]),(.split [qi,q9,q23,e]),(.split [e,qS,e,qY,e]),qh,qh,qh,qY,t21,(.split [qh,qh,q1G]),qP,q2P,qY,q1R,(.split [q1F,q1R,q1R,e,qY,e,e]),qh,qh,e,(.split [qE,qR,q23,qR,e,qR,e,qE]),qY,(u 3 1 q23),(.split [qS,q2O,qY,e,q1R,e,qY,e])]
+def t23 : Plan := .split [qe,q2G,qU,qU,qS,qY,qS,qY,q2,q2,q7,q2G,qS,qY,q6,qY,e,e,qU,qU,qU,qY,qY,q6,qd,q2G,qY]
+def t24 : Plan := .split [qU,qC,q0,qh,qU,qh,qU,q7,ql,qU,qc,qU,qU,e,e,q1n,q2S,e,qU,qU,q1d,q1O,q1L]
+def t27 : Plan := .split [q2G,qY,qY,qU,qE,qU,qY,qY,e,qY,qS,qY,qY,e,qY,e,qS,qY,qY,qS]
+def t28 : Plan := .split [qU,e,qE,qS,qS,qY,qU,e,qE,qY,qE,qE,e,e]
+def t29 : Plan := .split [qU,qU,qU,qS,qE,e,qU,qS,qU,qY,qE,qE,qY,qE,qE,qY,e,qE,qU,q1O,qY]
+def t32 : Plan := .split [qU,qY,qE,qS,qY,qE,q5,qY,qE,qE,q2S,qY,e,qY,qY,q5,qY,qY,qY,qY,qY,q1Q,qY,qS,qS,qY,qS]
+def t22 : Plan := .split [q1f,qK,q2O,q0,qU,t23,(layer 13 [(3284,qY),(4609,qU),(8,q2S)]),t24,qU,q1,qU,ql,(.split [q2O,e,qY,qY,qY,e,qU]),qe,qU,qi,qU,qU,qU,(.split [e,q5,q1M]),t27,(.split [q0,qS,qU,e,qY,qS,qY]),(.split [qC,qY,e,qY,qY,qY]),(.split [qS,qS,qY,qE,q2O,qY,qY,qY,qU,e,e,qS,qY,qY,qS,e,qY,qY]),(.split [q7,qS,qU,qE,qY]),q2,(.split [qV,qE,e,e,qY,qE,q2O,e,qY,qE,qE,e,e,qY,e,e,e,qS,qY,qS]),t28,qd,qK,qU,t29,q1f,(.split [e,qY,e,q1f,q1d,qE,qY,qY,qY,qY,qY,qE,qY]),q2D,t32,q2L]
+def t36 : Plan := .split [q2O,qY,qJ,qY,qi,qY,qE,qu,qY,q1f,qY,q1S,qY,qY,qh,qY,e,qY,qY,qY,qY,q1d,qY]
+def t37 : Plan := .split [q2O,qY,qS,qS,qR,qE,q1F,qY,qR,q1d,qY,qR,qY,qS,q1d,q1d,qY]
+def t34 : Plan := .split [q1f,q1f,q2O,qi,t36,qY,(.split [q2T,qh,qh,qh,q1d,qi,e,e,q1d,qE,e,e,e,qE,q18]),q1p,t37,qY,(.split [qU,q5,e,qS,e,e,qK]),(.split [q1d,q1f]),(layer 15 [(32336,qY),(1,qU),(32,q2S),(4,qE)]),qY,(.split [qU,qi,qi,e,e,e,e,qE,e,e,e,e,e,q18]),(.split [q7,q2O,q2O,e,e,qh,e,e,qh,qE,qE,q18]),(layer 8 [(252,qY),(1,qE)]),qY,qi,q1d,qi,qE,qi,qE,qE,(.split [e,qR,qR,q1d]),qP,qY,q2P,q1d,(.split [qT,qY,qY,e,e,qE,q1f,qY,qY,qY,qi,e,qY,e,e,qY,qY,qY]),qY,q1d,qY,(layer 7 [(85,qE),(42,qY)]),(.split [qS,qE,qR,qY,qS,qY]),q1B,(.split [qY,qY,qY,qY,qY,q24,qY,qY,qY,q24,e,qP,qY,qY,qY,qY,q18,qE,qY]),qY,(.split [q1x,qy,q17,qy,qy,e,q1d,qE,q17,qy,qy,qE,q18])]
+def t41 : Plan := .split [qi,qi,(.split [qS,qi,q1d,qh,e,e,qu,qE,qE]),dI,(layer 20 [(920132,qE),(3,q7),(128,q1d),(49152,q1F),(8,qS)]),qS,q2P,(.split [q1d,qT]),e,qT,qE,d9,qE]
+def t43 : Plan := .split [qJ,qS,q7,qe,qJ,qU,qJ,qS,q7,qJ,q8,qJ,qR,q9,q9,e,e,q1A,q6,e,e,qJ]
+def t44 : Plan := .split [qU,qC,q0,qh,qU,qh,qU,q7,ql,qU,qU,qU,e,qc,e,q1n,q2S,e,qU,qU,q1d,q1O,q1L]
+def t46 : Plan := .split [qF,qF,qE,q8,q8,qR,qQ,e,qR,qE,qE,e,qc,e,e,e]
+def t47 : Plan := .split [q1J,qR,qS,qR,e,qR,e,qR,q18,qR,q1e,qR,q1e,q7,qR,qS,qR,q13,qR,q1K,qR,q18,qR,q18,q18,e,qi,qR,q25,qR]
+def t48 : Plan := .split [q6,qR,qE,qS,qR,qQ,qR,qR,e,qE,qE,qR,q1S,qR,e,qR,qR,q15,qR,qR,qR,e,qR,e,qR,q7,qS,qR,qR]
+def t49 : Plan := .split [qU,qE,qE,qE,qE,q1B,qU,qE,e,q1B,q2B,q1B,qk,e,qk,qE,qk,qE,qk,e,qi,q1B,qE,e,qk]
+def t42 : Plan := .split [qi,q3,qi,q1,qQ,t43,(.split [qQ,qi,qE,q1S,e,e]),t44,e,qK,e,q1,e,qD,e,qQ,e,(.split [qJ,qc,e,e,qz,e,e,e]),(.split [qS,q7,qQ,qE,qR,qR]),qi,(.split [qU,e,qR,q1S,e,e]),(.split [qD,e,e,qc,e]),(.split [q7,q7,q28,qR,qE]),qi,(.split [q2,qE,qQ,e,q1S,e,e,qU,e,e,q4]),(.split [qV,qE,e,e,e,qR,qE,qE,qc,e,e,qR,e,e,q7,qS,qR,q7]),t46,(.split [q7,qE,qi,e,e,qE,qE,qE,e,e,q1S,e,q7,qE,qE,q7]),(.split [q1n,qE,e,qR,qR]),qp,(.split [qc,q7]),q2U,(.split [q1S,q1d,qR,qE]),t47,t48,t49,(layer 17 [(37628,qE),(1,qU)])]
+def t50 : Plan := .split [qi,qi,qi,e,(.split [qi,qJ,e,q1S,qi,qE,q1S,e,e,e,e,q2P,q1d]),(.split [q2T,qh,qh,qh,qi,q1d,qE,e,e,e,q1d,e,e,qE,q18]),q2O,q1p,(.split [qi,qS,q1F,q1d,qR,qE,q1d,q1d]),qQ,e,(.split [q7,qi,e,e,e,e,e,qh,e,e,e,q18,qE]),e,q19,(u 4 8 qi),e,(.split [q1d,q1S,e,q1d,qE,qR,qR]),q1d,(.split [q1d,q1d,qR,q1S,q2Q,e]),q2V,q1d,qE,(.split [qE,qE,qR,q1G,qY]),qR,(.split [qE,qR,qE,qR,qR,qE]),qE,(.split [qE,qE,qR]),(u 1 1 q7),(layer 20 [(608191,qR),(64,q1e),(163840,q18),(8192,q2W),(262144,qE)]),qR,q1B,qE]
+def t58 : Plan := .split [qh,e,qw,q7,e,qE,e,q7,e,qw,qS,qw,qw,e,e,e,e,qw,e,qS,e,qw]
+def t59 : Plan := .split [qV,q7,q9,qE,qE,q7,e,qE,e,qE,qE,qE,e,q9,q9,qE,qE,qE,qE,qS,qE,qE,qE]
+def t62 : Plan := .split [q7,q7,q7,qS,q7,q7,q7,q2H,qE,qE,e,q7,e,e,q7,q7,q7,e,q18,q18,e,q7,q7,qS,qS,q7,q7]
+def t64 : Plan := .split [qU,qE,qE,qE,qE,qE,qE,qE,qE,qE,qS,e,qE,e,qE,qE,qE,q18]
+def t53 : Plan := .split [qh,qI,qh,qV,q7,qW,q1p,qW,q1p,q1,q7,ql,q1p,q1,q7,qj,q7,qh,qh,q7,(.split [e,e,qE,e,q7,e,e,e,q6,q7]),q7,e,q7,t58,qh,(.split [ql,qE,e,q7,e,qE,e,q2Q,e,e,e,e,qE,qE,qE]),(.split [q7,q7,e,qw,e]),q28,t59,(.split [q7,q7,q7,e,qE,e,qS,qY,e,qO]),qF,q1n,q1p,q7,q1F,q1p,q25,t62,q1a,t64,q1U]
+def t67 : Plan := .split [qw,qz,qh,q1S,e,e,e,qh,qE,e,qh,qh,q9,qE,q1F,q1S,qh,qE,e,e,qE,q2P,e,e,e]
+def t68 : Plan := .split [qw,qw,qJ,qz,q1S,e,qu,e,q1d,q1G,qE,qY,qz,qz,qh,e,qh,q1G,e,qh,q9,q1F,qh,e,q2P,e,e]
+def t69 : Plan := .split [qh,e,q1g,e,qh,q1F,e,qE,q2R,q1S,e,e,e,q1g,e,e,qY,e,e,e,q1g,qw]
+def t66 : Plan := .split [qh,qh,qh,q1p,t67,q1p,t68,q1p,q1p,q2O,qE,q1p,(.split [q1F,q7,e,q1d,qS,q1E]),e,(.split [q1F,q7,e,e,qE,e,q1d,e,e,qY,e,e,q7]),(.split [q1F,q1d]),(.split [q7,e,e,qw,e,e,qE,e,e,e,q6,e,e,e,q2H,qh]),(.split [q1g,qE,qh]),(.split [q7,qE,qE,e,qS,e,qE]),qE,q1F,q1F,q1p,q1S,qh,q1S,e,qE,(.split [qE,e,q1d]),t69,(.split [qh,qh,q1S,e,e]),qh,(layer 13 [(3232,qE),(1,qT),(512,q1d)]),qE,(layer 6 [(7,q1F),(8,q1g)]),e,qE,(.split [qE,qE,e,q1d,e,qY]),q1p,(layer 22 [(3015245,q18),(53248,q1e),(128,q2X),(1024,qY),(1048576,qE)]),(layer 10 [(19,qE),(256,q18)]),q1B,qE,q1U]
+def t75 : Plan := .split [qU,qE,qE,qS,qS,qE,qY,q1F,qE,q1f,qE,qE,qY,qE,qS,qY,qS,qY,qE,qE,qE,qE]
+def t74 : Plan := .split [q1F,q1F,(.split [qS,q2O,qY,qi,e,e,qY]),(.split [qS,e,qh,q1F,qh,qY,e,e,qT,qY]),(.split [e,qi,qE,qT]),t75,qY,q2O,(.split [qi,e,q1F,q1S]),qh,qh,qh,qh,(.split [qh,qh,q1d,e]),qY,(.split [q7,qE,qY,q1E,q7,qY,q1E,qT,qY,qR,qY])]
+def t78 : Plan := .split [q1F,qu,q1F,e,q1R,qT,q1d,qT,q1f,qT,q1d,e,qu,qT,qT,qu,qu]
+def t79 : Plan := .split [q1F,qE,qT,qT,e,e,e,e,q1g,qR,e,e,qT,e,q1S,e,e,qS]
+def t76 : Plan := .split [qu,q19,qu,qi,q1f,qu,qu,q2U,qu,q1F,t78,qu,qu,qu,qu,(layer 9 [(384,qu),(1,q1g)]),qu,qP,(.split [q1F,q1R,qu,qY,qT,qT,e]),e,t79,(.split [qu,qY,e]),e,qu,qM,e]
+def t82 : Plan := .split [e,e,q1d,qT,qE,e,q7,e,qE,qS,qS,qE,qY,qE,qT,qY,e]
+def t80 : Plan := .split [qQ,qQ,(.split [qu,qi,qE,q1S,e,qY,qh,e]),qi,q2O,qY,e,(.split [e,e,qY,q1S,e,e,e,qS,qY]),e,dJ,t82,(u 3 4 qw),(.split [qS,q1g,e,e,e,qu]),e,e,qP,e,qY,(.split [q1d,qi,e,qY,e,e,e]),e,(.split [e,e,qw,q1g,e,qY,e,e]),e,qQ,qY,(.split [e,e,e,qE,qw,e,qE,qS,e,e]),(u 2 2 qw),qS,qS,e,(.split [qE,e,qR,e,e,qw,qS,q1S,qE]),qY,(u 4 8 qw),(.split [q1R,qE,e,q1S,q19,e,e])]
+def t83 : Plan := .split [qM,qu,qh,qi,qh,q1f,qh,(.split [q1d,q19,q1d,e,q1d,q1d,e,q1F,e,e,q1G,qY,q1d,qh]),qh,q1F,qh,qh,qh,(.split [q1F,e,q1d,e,qE,qw,q1G,qE,qE,qY,qE,e,q1G]),qh,(.split [e,qR,e,qh,qE,qE,q1d]),qh,qh]
+def t84 : Plan := .split [qM,qM,(.split [e,e,e,qJ,q1g,qE]),qi,q2O,(.split [q1d,e,qS,e,e,e]),(.split [q1F,e,qV,qS,qY,e,e,qY]),qh,q2P,qh,d9,qh,qY,qh]
+def t87 : Plan := .split [qK,qK,q2O,qi,(.split [q2O,qh,qS,qS,e,q1d]),qi,qi,(layer 15 [(64,q7),(4400,qE),(4,q1d),(1,q2O)]),qi,q2Q,(u 3 1 qU),e,q1d,(.split [e,q2O,q2O,qi,e,e]),q1d,qE,qE,qH,(u 4 4 qE),qE,qi]
+def t91 : Plan := .split [q1d,q2T,e,qC,(.split [e,qE,qU,e,e]),e,q2P,e,qY,q1d,qS,qY,(.split [e,e,qE,qE,qE,qS]),q1x]
+def t90 : Plan := .split [qN,(.split [q1f,qY,qY,qY,e,q1d,qY,qY,qY]),(.split [qu,e,q0,qJ,e,e,e,e]),t91,e,(.split [q1F,q1F,qR,qT,e,q7,q7,qS,e,qR,qR,e,e,e,e,e,q1S]),qT,qS,qY,(.split [e,qY,qE,qE,qE,qS])]
+def t93 : Plan := .split [q1F,q1S,q1S,q1S,qu,e,e,e,q1d,q1d,q1f,qT,e,e]
+def t92 : Plan := .split [q3,qi,qi,qu,q1d,(.split [q13,q1g,q1S,e,q1f,qY,e,e,q1G,q1G,qY,e,e]),q19,qi,q1d,q1f,q1d,q1F,q1d,t93,q19,(.split [q1F,q1S,q1d,qE,qT,qT]),(.split [q1d,e,e,e,e,q1d,e,qE,qE,qY,e,e]),(.split [q1d,qE,q1d,q1d,qE,qR,qT,qT,qY]),q2U,q1d,qC,e]
+def t94 : Plan := .split [q3,q3,qi,e,(.split [qi,e,qS,q7,qY,e,qY,e]),qi,q2O,qE,q1p,(.split [qi,e,q1d,e,q7,q7,qS,e,e,qE,qY,e,e]),e,q19,(.split [q1d,q1S,qT]),(.split [q1F,qi,e,qY,e,e]),q1d,q3,(u 3 6 qE),qY,e]
+def t97 : Plan := .split [qH,qH,(.split [q1F,qE,q1d,q1d]),(.split [e,q2O,qY,qi,e,e,qY]),(.split [e,qh,e,qS,qS,qY,q27,qY]),qi,(.split [q2O,q1S,q2O,qY,q2O,qT,e,qS,e,qk]),(.split [qY,qS,e,q27,e,qY]),q2O,qY,q1p,(.split [q27,e,q13,e,qY]),(.split [q13,q27,e]),q27,e,q27,(u 1 1 q7),(u 5 2 qY),(layer 9 [(162,qY),(1,q1F)]),qY,qH,(u 3 2 qw),qY,(.split [qT,qE,qi,qE,q1p,q1E,e,qY,qY])]
+def t98 : Plan := .split [qh,q1F,qh,qu,qh,qh,q1d,q1o,q1d,q1f,q1d,(layer 16 [(27424,q1d),(9,q1F),(2,qT),(32768,qD)]),q1d,qh,q1d]
+def t104 : Plan := .split [q1d,qE,qE,qT,qE,qE,qi,q7,qE,qS,qS,qE,qE,e,qT,e,e,q27,qE,qE,qE,qS,qE]
+def t102 : Plan := .split [q1C,qh,q1p,(.split [qu,e,e,qV,qJ,qY,e,e,e,qY]),qh,qh,t104,qE,q2O,(.split [q1d,q1p,e,q7,e,e,qE,q1S,q13]),qh]
+def t107 : Plan := .split [qJ,qe,qi,qU,qE,q1d,q0,qi,qE,q7,qE,qS,e,q1d,q2G,qi,qE,qE,qE,qE,q0]
+def t108 : Plan := .split [e,qE,qw,e,qE,qS,qS,e,e,q1d,q1d,qE,qE,q1d,q1d,qE,e]
+def t106 : Plan := .split [q0,qi,t107,qi,(.split [qi,qE,q1d,qE,qE,q2Q,qE,qE]),qi,qi,q2P,qi,(.split [q0,qE,qE]),qi,qi,t108,qi,(.split [q5,qE,e]),(.split [qU,qE,qE,e,e,e,qR]),(u 3 1 q1f),d1,q1d,q1f,(.split [qU,e,qE,e,e]),qi,qE,qE,qS,q1d,(.split [e,e,q1f,qi,e]),q1d,qE,qE,qi]
+def t110 : Plan := .split [qS,qE,qh,qY,q1f,qS,qE,q2,qE,q7,qE,qS,qY,q5,qY,qh,qE,qE,qY,e,e,qE,qY,qh,qE,qE,qK,qE,q24,qY,q1f,qE,q1x]
+def t111 : Plan := .split [qE,e,q2,qE,qE,qJ,qE,qE,q1d,qE,qE,q2T,qE,qE,qE,e,q1d,qE,qE,qS,e,qE,qE]
+def t112 : Plan := .split [qR,e,q7,q7,qE,qS,qS,qR,q1F,q1F,qR,qh,q1S,qE,qE,e,qS,q1F,q1S,e,q1S,q1S]
+def t109 : Plan := .split [t110,(layer 19 [(373564,qE),(150721,qY),(2,q1f)]),qP,e,t111,t112,(.split [qi,q1o,e,e,e,e,q1d,qY]),qY,(.split [e,e,e,qS,qY,q1d]),qS,qY,(.split [q1d,e,e,qU,qY,e,qT,qY,e]),qY,(layer 11 [(530,qY),(1024,qS)]),qY,qT,e,(.split [qE,qd,qY,qY,e])]
+def t113 : Plan := .split [q1,e,(.split [qJ,e,qS,qU,qS,q7,qS,qY,e,qE,qY,e]),e,e,qu,e,(.split [e,qS,q1d,q1d,q1f,q1F,q1d,q1G,qY,e]),e,e,qi,q2O,qE,q1p,(.split [e,qF,qF,qS,e,e,e,q1d,e,qE,qY,q1d,e]),e,qQ,e,qY,d1,qS,qS,q1d,(.split [q1d,q1d,q1S,e]),q2V,q1d,qE,qY,e]
+def t115 : Plan := .split [qJ,q7,q1S,qS,q1F,qV,qU,qY,qS,qQ,qR,e,e,qY,q1F,q6,q1S,qY,q1S,qY,e,qV]
+def t114 : Plan := .split [qV,q1p,t115,(.split [qY,qR,qY,e]),(.split [q1S,q1F,qE,qE,e,q27,qY]),q1F,dJ,qh,e,qh,qi,q2O,qY,q1p,e,(.split [e,qS,e,e,e,q1e]),e,(.split [q7,q5,qY,qR,qz,qY]),e,qY,qS,q1F,(.split [e,e,q1F,e,qY,q1S,q1F]),e,q1S,qY,q1S,qS,qP,(.split [q1F,q1F,qY,e,e,e]),qY,(.split [q1F,e,e,e,qY,e]),(.split [qE,e,q2S,qR,qR,e,q2O,e,qR,qY,qE]),(.split [q1S,q6,e,qE,qE,q1S,q1S])]
+def t117 : Plan := .split [qS,qE,qh,qw,qh,qw,q7,qE,q3,qw,q1d,q8,qE,qU,qE,qS,qE,qF,qE,e,e,qw,qw,qw,qE,qE,e,qE,qw,q1d,qE,qE,e,qE,qE,q2Q,qE,q1d,qE,qE,qw,qE,e,e,q1g,qE,q1B,qE,e]
+def t118 : Plan := .split [qS,qW,e,qW,q7,q3,q1G,q8,e,qS,qF,e,q1d,q1G,qE,qE,e,qE,e,e,e,q1G,e,e,e,q8,e,e,e,e]
+def t119 : Plan := .split [qh,qE,qh,qE,qh,q1d,qE,qE,qE,qE,qE,qh,qE,qh,qh,qE,q1g,q1g,qE,qE,q1g,qE,qE,qE,qE,qE,q18,qE,qE]
+def t122 : Plan := .split [qE,e,qE,qi,qU,qE,qE,qS,qS,qE,q1d,qE,qE,q2Q,qE,qE,qE,e,e,q2Q,qE,qE,qS,e,qE,qE,qE]
+def t123 : Plan := .split [qE,q1p,qE,e,qF,qE,qE,q8,qE,qE,q1d,qE,qE,e,qE,qE,qE,qE,qE,q13,q1S,qE,qE,qE]
+def t124 : Plan := .split [qu,qT,qu,q1d,qE,q1G,qu,e,qu,q1G,q7,q1F,e,e,e,q1F]
+def t125 : Plan := .split [q1e,q1S,qR,qR,q8,q8,qE,e,e,qR,q1R,q1G,qR,q1g,e,qE,qE,qY,qE,qR,q1e,q5,q10,e,e,qu,qu,e,q1G,q7,e,e,e,e,qG,e,e,e,e,e,e,e,e,e]
+def t126 : Plan := .split [q1S,qR,q8,e,q1G,e,e,q8,e,q1G,e,qu]
+def t116 : Plan := .split [t117,t118,t119,e,qH,q8,(.split [e,qi,qE,qE,qT]),e,(.split [qu,q1F,q1F,qu,e,e,e,q1d,e,qY,q1d,e,e,e,e,qY,qT,qH]),(.split [qu,e,qu,e,q1F,qu,e,q1G,qP,e,e,e,e,qS,e,e,e,e,q8]),(.split [e,qS,qY,qi,e,qY]),e,qh,(u 6 56 q1G),qh,e,t122,(.split [e,qS,qP,e,e,qS,e,qE,e]),q2O,e,t123,(.split [qF,q8,e,q1G,q8,e,e]),t124,(.split [e,qE,e,q7,qE]),e,t125,t126]
+def t129 : Plan := .split [qi,q2T,q1d,qE,q1f,q2T,qU,q1d,qu,q2T,qh,q1F,q2T,q1d,e,e,e,q1o]
+def t130 : Plan := .split [qi,e,qE,qh,e,qJ,q4,qR,qP,e,qR,qh,q1G,q1S,e,q1G,qS,e,q1d,e]
+def t131 : Plan := .split [qE,q1n,q1n,qS,q1W,qR,e,e,qR,q1d,q1d,qR,e,q1d,q1d,e]
+def t127 : Plan := .split [t44,qU,(.split [q2T,qh,qh,qh,qi,e,e,q1d,qE,e,q1d,e,e,qE,q18]),qC,qC,e,qi,q1d,qi,t129,(.split [q1d,q1d,e,q1S,e,e]),(.split [qi,qE,q2O,qU,qR,q1S,e,e]),qi,t130,(.split [qE,qJ,e,e,e,q1d]),q1p,t131,(.split [q2O,qS,e,e]),qK,(.split [q1d,qE,q2T,e]),qi,q1d,qi,qE,qE,(.split [e,qR,qR,q1d]),(.split [q1f,q1d,q1d,q1d,e,qi,e,e,qT,q1d,q1d,e,qY,e,q1d,qc]),(.split [q2O,qU,qY,e,e,qY,qY,qY]),qH,e,(.split [q1d,qh,q1d,qE,q1d,q1S,e,e]),q2V,e,q1d,(layer 8 [(153,qE),(32,qS)]),(.split [qE,q1i,qU,e,q1d,qR,e,e,q1d,qE,e,q1d,e,e,e,e,q18])]
+def t136 : Plan := .split [q1d,qE,q1F,q1S,q1d,qE,q7,q1F,qE,qu,q2Q,qh,qE,q1d,qE,qT,qT,e,q1F,qE]
+def t137 : Plan := .split [qE,q1S,e,qw,e,qE,qS,qS,qR,qP,e,qR,qh,q1G,qE,qE,q1G,qS,q1F,q1d,q1d,e]
+def t138 : Plan := .split [qE,qE,qE,qY,qH,qE,qE,q7,qE,qi,qE,qE,q1F,qE,qR,qE,qE,q1S,qH,qE,q23,e,qE,qE,qE,q18]
+def t132 : Plan := .split [q1,q7,q1p,qE,qH,qH,(layer 15 [(31091,qE),(1156,qR),(8,q1F),(512,qS)]),qE,q1F,q1F,qi,qE,t136,(u 8 164 qE),(.split [qE,q1S,qE,q7,q7,qE,qR,qE,qE,qE,e,qS,qE]),qE,qi,qE,t137,(.split [qE,qS,e,e,e]),q1p,qE,e,qH,(.split [q1F,qE]),q1F,q1S,q1d,qE,(.split [qE,qS,e,e,e]),qE,(layer 14 [(11344,qE),(129,q1F),(8,qh)]),qE,q1d,qE,t138,qE]
+def t140 : Plan := .split [q7,qE,qS,qY,q1d,qS,qE,qS,qE,qh,qY,q1n,qE,qY,q1d,qE,qY,e,qE,qY,qh,qE,q1d,qE,qE,qK,qE,q1f,qE,q24,qY,q1x]
+def t141 : Plan := .split [qE,qY,q1d,qE,qE,qE,qY,qE,qY,qY,qY,qE,qY,qE,qE,qE,qY,qE]
+def t142 : Plan := .split [q1F,qR,qi,e,qS,q1f,qR,qu,qR,q19,qR,q1d,qR,qS,qR,e,q1f,qR,qK,qR]
+def t143 : Plan := .split [qR,qi,qS,qE,e,qR,qR,qu,qR,qh,qR,qE,qE,e,qR,qR,qR,qS,qR,qT,qR,qR]
+def t144 : Plan := .split [qE,(u 5 24 qE),q1n,qE,qE,q13,qE,qE,q1d,qE,qE,q2T,qE,qE,qE,e,qS,q1S,qE,qE,qE]
+def t139 : Plan := .split [t140,t141,t142,(.split [qR,qi,qS,e,qR,qR,qR,qE,e,e,qS,qR]),t143,t144,qT,(.split [qi,e,q7])]
+def t147 : Plan := .split [q1S,e,qw,qs,q8,q8,qR,e,e,qR,qh,q1G,qE,qY,q1G,q13,q1F,q1d,e,e]
+def t145 : Plan := .split [q1,q7,q1p,q3,q3,e,q1F,q1F,q1p,(.split [q1F,e,q1d,q7,q1F,qu,e,qh,q1d,e,q1f,e,e,e,q1F]),q1p,(.split [q1S,q7,qR,qE,q13]),q1p,t147,q1p,q1p,q2O,qE,q3,e,q1F,q1S,q1d,(.split [qE,q8,e,e]),d1,(.split [q1F,qh,q1F,qE]),(.split [q1F,q1d,q1F,e]),q1p]
+def t150 : Plan := .split [qS,qu,qP,q24,q2W,q24,qY,q2W,q1e,e,q2W,q1G,e,e,e,qY,e,qu,q1R,q1K]
+def t151 : Plan := .split [q1J,qR,qR,q13,q2W,qR,e,qR,q18,qR,q18,qR,qR,q18,q18,qS,qS,qR,q18,qR,q18,qR,qE]
+def t152 : Plan := .split [q7,q7,q18,qS,qS,q1e,q1e,e,q1e,q18,q18,qY,q18,q1e,qS,q1e,q1e,qS,qP,e,q1e,q1e,q1S]
+def t153 : Plan := .split [e,q2X,qu,q18,q7,q1e,q18,e,q18,q24,q18,e,q18,q2X,q18]
+def t154 : Plan := .split [q18,qR,q1O,q18,q18,q2F,q18,qR,qP,q18,qR,(.split [q1e,e,e,q24,e,e,qR,e,e,e,q18,e,e]),q18,q18,q18,(.split [e,e,qR,q18,q18]),qR,q2F,qR,e,q18,qR,q24,(layer 11 [(1,q24),(16,qY)]),qY,q18,qS,q1e,q18,q18]
+def t155 : Plan := .split [q18,qR,q7,q7,q18,qS,qS,qR,q1e,q18,qR,e,q18,q18,q18,q1e,qS,q1e,q18,q18,q18,q18]
+def t156 : Plan := .split [q18,qR,q7,q7,q18,q13,q18,qR,q1e,q18,qR,e,q18,q18,q18,qY,q13,q1e,q18,q18,q18,q18]
+def t157 : Plan := .split [qJ,qh,qY,e,qS,qS,q1d,q1f,qE,q1d,q1F,q1d,qE,qE,qE,qY,qE,q24]
+def t148 : Plan := .split [q1J,(.split [qu,qY,qR,q18,e,e,qY,qR,q18,qY,q18,qY,qR]),qM,(.split [q2W,qY,e,qR,q1e,e]),t150,(.split [qS,q24,qY,e,e,qY,e]),qu,(.split [q1J,qY,qR,q1e,q18]),(layer 19 [(181380,qY),(66304,q18),(1,q1O),(8200,qS),(16,qP)]),q24,t151,t152,e,q2F,q24,(layer 13 [(6739,qS),(128,q13),(8,q7)]),(.split [q1e,qY,qR,q2X,q2X]),qP,(.split [qS,e,q24,e]),q24,q24,(.split [q2W,qu,e,q1e,qP,q24,qY,q1e,e,e,qY,q2W,e]),(.split [q7,qY,e,qY,e]),(.cut 4042322160),(.split [qS,q24,qY,e,e,e,qY]),t153,(.split [e,q7,q7,q18,q18,qY,q18,q18]),t154,t155,q24,t156,t157,(.split [q1K,e,qY,e,e])]
+def t161 : Plan := .split [qE,qY,qU,qE,qE,qS,q1d,qE,qh,qE,qE,qE,qY,qE,qY,qE,qS,qE,qY,qE,qE,qY]
+def t162 : Plan := .split [qE,qR,q6,qE,qE,q13,q1d,qE,qh,qE,qE,qE,qE,qR,qE,qE,qR,qE,qS,qS,qE,qE,qR,qE,qE,qR]
+def t163 : Plan := .split [q1S,e,q7,q7,qE,qS,qS,q1F,q1F,qh,q1S,qE,qE,qY,qE,q1S,qS,q1F,q1S,q6,q1G,qS,qP,q2R,q1S,q1S,q1e]
+def t165 : Plan := .split [q1S,q1e,e,e,q18,qS,qS,e,e,q2X,q1G,q18,q18,qY,q18,e,e]
+def t166 : Plan := .split [e,e,q1G,q1d,qE,qu,e,q2X,q18,q1G,q7,e,e,qY,e,e]
+def t158 : Plan := .split [qh,(.split [q1K,qY,qR,q7,qE,qE,q6,qY,e,qY,qR]),qh,qM,(.split [q1R,qE,e,qE,q1S,q19,e,e]),q19,(.split [e,e,e,q1G,qY,q1G]),(.split [qS,q2O,qY,e,q1R,qY,e,e]),qu,(.split [q6,qE,qE,q1S,qE]),t161,qY,q2O,t162,qR,t163,(.split [e,q7,e,q10,q1G]),(.split [qh,e,qE,e,qE,e]),q15,dF,(.split [qu,e,qY,qR,q1e,e,qY,e]),qu,(.split [q1K,qY,e,e,e]),(.split [e,e,qS,qu,e,q24,qY,e,e,q2X,q18,qY,qu]),(.split [q1R,q1G,q1G]),(.split [qS,qY,q18,qY,q18]),e,q24,qY,(.split [e,e,qY,e,q18]),e,t165,(.split [q1S,e,q1G]),qS,qS,qP,e,qY,(.split [q1d,qu,qu,e,qY,e,e]),(.split [q1F,qu,q1e,e,e,qY,e,e]),t166,(.split [e,q18,q7]),(.split [qE,qR,qR,e,q1L,qR,qR,e,qR,qS,qR,qY,qE,q18]),(.split [qE,qR,qR,e,q7,qS,qR,e,qE,q18]),qY,(.split [qE,qR,qR,e,q7,qR,qR,e,qE,q18])]
+def t168 : Plan := .split [qK,qk,qU,qY,qk,qS,qY,q2A,qk,q1a,qk,qS,qY,qY,qk,qY,e,qk,qY,e,qY,qY,qk,e,qk,qY,qJ]
+def t173 : Plan := .split [q1d,qE,qS,qk,qE,qk,qE,qk,qY,q1d,qE,qk,qE,qY,qk,qE]
+def t175 : Plan := .split [q1d,qE,q1d,q1B,qE,qk,qk,q1d,qE,q1d,qE,q1d,qE]
+def t177 : Plan := .split [qE,q1B,e,qE,qS,qS,qY,qk,qk,qY,q1d,e,qE,qE,e,e]
+def t178 : Plan := .split [qY,qk,qY,qS,qY,qk,qY,qk,qY,qk,qk,qY,q24,qY,q18,qS,qY,qk,qY,qk,qY,e,qk,q18,qk,qY,q24]
+def t167 : Plan := .split [q1w,qk,q1o,q1B,(.split [qS,qE,qU,qE,qk,qE,q1d,qE,e,qY,qE,qE,qS,qE,qY,qE,e]),(.split [q1B,e,qE,qS,qE,qk,e,qE,q1d,qE,qY,qE,qE,qE,qE]),t168,qk,qH,qk,(.cut 5787213827046133840),qk,t173,qk,(.split [q1d,e,qU,qk,e,qk,qE,qk,qY,qk,qE,qT,e,qE,qY,qk,qk,qE,qk,e]),qk,(.cut 4042322160),qk,t175,q1B,qk,qk,t177,(layer 21 [(1848141,qE),(144,qk),(2,q1a),(1024,q1B),(65536,q1y)]),(.split [qS,qR,qh,qE,q1d,qE,q1F,qR,q1d,qE,e,qE]),t178,qk]
+def t182 : Plan := .split [qE,qh,qE,qE,qS,qE,qi,qE,qE,q1d,qE,qR,qE,qE,qE,qE]
+def t183 : Plan := .split [qE,qU,qE,qk,qE,qE,qk,qE,q1B,qE,qE,qE,e,qE,e,q1d,qE,qE,qS,qE,e,qE,qE]
+def t184 : Plan := .split [qE,qU,qE,qS,qS,qE,qk,qE,q1B,qE,qE,qE,e,qE,qE,qS,q1y,qE,qE,qE,qE]
+def t185 : Plan := .split [qU,qR,qU,qY,qY,qS,qE,e,qS,qY,qE,e,qY,e,qY,e,e,qS]
+def t180 : Plan := .split [qe,qi,q1o,(.split [qE,qS,qS,qE,qR,qE,qE,qY,qE,qE,qE,qS,qE]),(.split [e,qS,qE,qU,qE,qi,qE,q1d,qE,e,qY,qE,qE,qS,qE,qY,qE,e]),t182,q1o,qk,qk,t183,t184,t185,qY,qS,qY,(.split [q1d,qk,qY,e,qT,e,e,e,e,e]),qY,(.split [q1d,qE,qk,qE,e,qE,qE,qY,qE,qE,qE]),qE,q1d,qE,(.split [q1d,qY,qk,qY,e,qY,qY,qY,qE,e,e,e,e,qY,qS]),qY,q1d,qE,qE,qY,(.split [qE,qE,qE,qS,qY,qE]),qE,q24,qY]
+def t188 : Plan := .split [qy,qy,qe,qy,qU,qy,qy,q7,qy,q8,qy,qR,qy,e,qy,qy,qy,e,q17,qy]
+def t189 : Plan := .split [e,e,qE,q8,q8,qR,qy,qy,qR,q1d,q1G,qE,qE,q17,q1U,e]
+def t190 : Plan := .split [qy,qR,qy,qR,qy,qR,qy,qR,q18,qR,qy,qR,qy,qR,qy,qR,qy,qR,e,q18,qy,qR,e,q18,q18,q17,qy,qR]
+def t192 : Plan := .split [qU,qE,q1d,qE,qE,qE,e,q17,e,q17,e,q17,e,qE,q1y,q1y,q1d,qE,q1y,e,qy,e,q17]
+def t187 : Plan := .split [t188,qy,q1x,qy,q3,qy,(.cut 5787213827046133840),qy,(.split [qy,qy,q1d,e,q1x,qy,e,q1d,qy,qR,q17,qy]),qy,qi,qy,q1x,q1x,q1U,qy,(.split [q7,q1S,qy,e,q1d,q1d,e,q1d,q1d]),(.split [q7,qR,qE]),qy,q1x,qy,t189,q1U,q1x,t190,qy,t192,q1x]
 def s1 := mv rb 1587
 def s2 := mv s1 2080
 def s4 := mv s1 3104
@@ -7263,7 +6910,7 @@ theorem h180 : Safe ct 10 s180 := viaPlan t180
 set_option maxHeartbeats 1200000 in
 theorem h187 : Safe ct 10 s187 := viaPlan t187
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h4 (one h5 (one h17 (one h22 (one h34 (group [qA] (one h41 (one h42 (one h50 (one h53 (one h66 (group [qM] (one h74 (one h76 (one h80 (one h83 (one h84 (group [(.cut 3459028397416574976)] (one h87 (group [(.cut 4665800408420073664)] (one h90 (one h92 (one h94 (group [(.cut 263886817259520)] (one h97 (one h98 (one h102 (one h106 (one h109 (one h113 (one h114 (one h116 (one h127 (one h132 (one h139 (one h145 (one h148 (one h158 (one h167 (one h180 (one h187 done))))))))))))))))))))))))))))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (one h2 (one h4 (one h5 (one h17 (one h22 (one h34 (group [qK] (one h41 (one h42 (one h50 (one h53 (one h66 (group [qI] (one h74 (one h76 (one h80 (one h83 (one h84 (group [q2Y] (one h87 (group [q1f] (one h90 (one h92 (one h94 (group [q2V] (one h97 (one h98 (one h102 (one h106 (one h109 (one h113 (one h114 (one h116 (one h127 (one h132 (one h139 (one h145 (one h148 (one h158 (one h167 (one h180 (one h187 done))))))))))))))))))))))))))))))))))))))))))
 end A.Pivot.R22
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -7271,97 +6918,87 @@ theorem part22 : FrontPlan.Safe ct 11 (rk.getD 22 blank) := R22.h1
 end A.Pivot
 namespace A.Pivot.R23
 open FrontPlan
-def t3 : Plan := .split [q1r,q2N,qE,q2N,q4D,q2N,q2N,q2N,qT,q2N,qV,q2N,ql,q2N,q2N,q2N,q2N,q2N,q2N,qN,qI]
-def t4 : Plan := .split [qT,qT,qS,qS,e,e,qX,e,qX,q1r,e,e,qS,e,e,e,qT,e,qX,e,qX,q1s,e,e,e,q3j,q2E]
-def t6 : Plan := .split [qT,qT,e,e,e,qX,e,q2L,e,e,e,e,e,e,qd]
-def t8 : Plan := .split [q2N,q2N,e,e,e,q2D,qE,e,e,e,q2O,e,e,q2N,q2N,e,q2C,qh,e,e,e,e,e,q36,e,e,e,e,e,qf,e,e,e]
-def t2 : Plan := .split [qB,qS,qI,qp,e,qI,qS,t3,qI,e,e,e,t4,e,(layer 11 [(1,ql),(2,qX),(4,q1r)]),q1r,e,e,e,e,t6,q2O,e,e,qI,qN,qI,e,q2Q,e,q1L,qY,t8]
-def t14 : Plan := .split [qS,q4E,qE,q4E,qT,qT,q4F,q4E,q1O,q4E,q2N,q4G,q4E,q4G,q2p,qT,qT,e,q4E,q4E,qK,qb]
-def t17 : Plan := .split [qS,q2N,qE,q2N,qT,qT,e,q2N,q2N,q2N,e,q2N,q2N,q2N,q2N,q2N,qK,e]
-def t19 : Plan := .split [qT,qT,e,e,e,qV,qE,qT,qS,e,qp,qT,e,e,e,e,e,q2N,e,e,e,q4H,e,e,e,q1P]
-def t22 : Plan := .split [qT,q4K,qT,e,q4K,e,qE,qT,qp,e,e,e,e,q4K,q1V,q4I,e,e,e,e,q4L,e,q4L,q4K,q10]
-def t24 : Plan := .split [qT,q2N,qT,q2x,q2x,e,qS,qE,qT,e,qT,e,e,e,q2N,q2N,e,q2C,q4M,q36,q36,e,e,e,e,q36,e,q36,qC,q36,e,e]
-def t12 : Plan := .split [qB,qT,t14,q2p,q2p,qT,qS,qT,t17,q2p,(layer 5 [(8,qS),(1,q4H)]),e,(layer 12 [(273,qT),(4,qV),(2,qp)]),qS,q2p,qT,(layer 13 [(3406,qT),(1,q3I)]),qT,qT,e,qp,t19,(layer 14 [(257,qT),(8,q2N),(64,qX)]),(layer 15 [(8211,qT),(32,qV),(64,qS)]),q2p,qT,qK,(layer 5 [(1,qV),(24,qS),(4,q34)]),(layer 18 [(12804,qT),(65536,q4I),(3,qE)]),q4J,t22,(.cut 3472328296227680304),(.cut 3472328296227680304),t24]
-def t25 : Plan := .split [(layer 10 [(36,q1O),(8,q2N),(256,q4L)]),(layer 5 [(8,q3j),(2,q4N)]),(layer 4 [(3,ql),(4,q4N)]),(layer 13 [(3072,q36),(16,q4O),(1,qV)]),e,q4P,qA]
-def t28 : Plan := .split [q4S,q1V,q1V,q1V,q4S,q4S,e,e,q1V,q1V,e,e,e,qE,e,q1V,q1V]
-def t29 : Plan := .split [q2D,e,q4Q,qE,e,qT,e,e,e,q1V,e,e,q4S,e,e,q4L,e,e,e,q10]
-def t30 : Plan := .split [q2N,q2C,q2C,q2C,e,e,e,e,e,q2C,q2C,e,e,e,qE,e,q2C,q2l,q3x,e,q3z,e]
-def t31 : Plan := .split [q2N,q2N,q4Q,qE,e,e,e,e,e,e,qT,e,q2C,q2N,e,e,e,e,e,q36,e,e,q8,e,e]
-def t26 : Plan := .split [qp,q4Q,q4R,q2p,q4Q,qS,qS,q4Q,(layer 4 [(1,q4D),(2,qT),(12,q2N)]),e,(layer 17 [(18592,qT),(6,qS)]),qB,(u 8 9 q4Q),e,(u 11 1 ql),(u 12 561 qT),(u 7 9 q4Q),(layer 3 [(4,q2N),(1,q2D)]),q0,t28,t29,(layer 12 [(280,q2S),(7,qT),(1024,q2W)]),e,t30,t31]
-def t34 : Plan := .split [q1r,q1r,qE,q4T,q3I,q4U,q2N,q4U,qT,qS,qV,qV,ql,ql,q4T,q4U,qV,e,qV,qS,qV,ql,qS,q4T,q4T,qS,qS]
-def t38 : Plan := .split [qV,qV,q3I,q4U,q3I,qV,q3I,e,qE,e,qV,e,q3I,e,q2N,e,q2N,e,e,e,q4U,q4U,e,e,e,e,qf]
-def t41 : Plan := .split [q2C,qE,q4X,q2N,q2N,qE,q4X,q2N,e,q2N,e,q2N,e,q4W,q36,q4W,e,e,e,e,e,e,qV,q2N,q2E,q4W,q26,e,e,e,e,e,e]
-def t42 : Plan := .split [qE,q2N,qE,qV,q2N,qV,qE,q2N,e,q2N,qV,q2N,q2N,q2N,q2N,e,q2N,e,q2N,q4W,e,q36,q4W,qf,e,e,e]
-def t43 : Plan := .split [q3C,q4Y,e,q4Y,e,q1V,q4Z,q4Z,e,e,e,q4a,q4Y,q1V,q4Z,q1V,q1V,q4Y,q4Y,e,e,qV,e,q4Y,q4Y,q3J,q1V]
-def t44 : Plan := .split [qV,q4b,qV,e,e,q2D,qE,e,q2N,e,qV,e,e,e,e,q1V,e,q4c,e,e,e,q4L,e,e,e,qf]
-def t32 : Plan := .split [qS,qV,t34,qS,qS,qV,qS,qV,qS,qV,e,(layer 8 [(49,q2N),(64,q3)]),(layer 6 [(3,q4V),(24,q2N)]),e,qV,t38,e,qS,qV,(layer 17 [(4097,qV),(168,q3I),(49152,q4W)]),qS,qV,e,qS,qS,qV,qS,qS,t41,t42,t43,t44,qS,qV,e]
-def t47 : Plan := .split [qT,qT,qT,qT,q2N,qT,qT,qT,q4O,qT,qT,qT,q2N,q2N,qT,qT,qT,qO]
-def t46 : Plan := .split [(layer 14 [(1633,q4D),(260,q2N),(128,q4V)]),(layer 9 [(98,q2N),(128,q1V)]),(layer 20 [(33804,q2N),(197120,q4D),(16384,q4V)]),e,q4R,t47,(u 6 19 q2N),qS,(layer 5 [(3,ql),(4,qT),(24,q2N)]),q2N,q2N,(layer 16 [(2289,q2N),(6,q4R),(1024,q2C)]),q1t]
-def t50 : Plan := .split [q1r,e,qb,q4E,q4Q,e,qV,qV,q2N,e,q4E,q4E,e,qV,e,qp,e,q4O,q4P,qS,qS,qS,qS,q4a,q4L,e,q36,q36]
-def t51 : Plan := .split [ql,qp,qb,q4F,q4Q,q4Q,qE,q4F,ql,q4N,q2N,q4F,q4N,q4O,e,q4F,q4F,qA,qS]
-def t52 : Plan := .split [q1O,q1O,q4O,q1O,qV,qV,qE,q1O,ql,ql,q4O,q4O,e,ql,ql,q1O,q1O,qA,qS]
-def t49 : Plan := .split [t50,t51,t52,q4O,e,q4P,qA,qS]
-def t53 : Plan := .split [qp,q4R,qp,qp,qS,qp,qp,(layer 16 [(15017,q2N),(4,q1r),(64,qT)]),qp,q4R,qp,e,qp,e,qp,qp,qp,qN,qp]
-def t55 : Plan := .split [qT,qT,(u 11 129 qE),e,e,e,e,e,ql,q2N,e,q4H,e,e,e,e,e,e,e,qd]
-def t54 : Plan := .split [qS,(layer 19 [(493494,qE),(8,q3I),(64,qT)]),e,qB,qS,e,qp,(layer 5 [(18,qE),(8,qN)]),e,(u 9 32 qh),(u 11 464 q2N),(layer 6 [(8,ql),(4,q1O)]),e,e,(layer 11 [(976,q2N),(40,q4H)]),q1O,e,q4U,q4U,(layer 10 [(48,q4H),(3,q1O)]),t55,(layer 13 [(24,qp),(1,ql),(2,qS)]),qN,(layer 12 [(6,qS),(2560,q4H)])]
-def t57 : Plan := .split [q1r,q1r,qS,q1r,qV,q1r,q2N,q2N,qT,q1r,qV,q1r,ql,q1r,q4T,q4T,q2N,q2N,e,e,e,q2N,qb,q4O,e,e,q2N,e,e,q1r,q1r,qa,qb,q4Z,e,e,q2N,e,e,e]
-def t58 : Plan := .split [qT,qT,q4O,qT,qT,qT,q2N,qT,qT,qT,qE,qT,qT,qT,q4O,q2N,q2N,q2N,qT,qT,qT,qO,qb]
-def t59 : Plan := .split [ql,ql,q4U,ql,ql,ql,q2N,q2N,ql,ql,qE,ql,qT,ql,qV,ql,q2N,q2N,q2N,ql,ql,ql,ql]
-def t56 : Plan := .split [t57,qb,q4R,q2N,t58,qb,qS,q2N,t59,qb,q2N,qb,q2N,q3,qb]
-def t63 : Plan := .split [q3I,qb,qT,qT,e,e,qE,e,q1O,e,q2N,q4G,q4G,e,e,e,qn,qb]
-def t64 : Plan := .split [q3I,q2N,qT,qT,qS,q2N,q2p,q2N,qE,q2N,e,q2N,q2N,q2N,q2N,q2N,qr,e]
-def t65 : Plan := .split [q3I,qT,qT,qT,qT,qT,qT,q2N,qT,qT,e,e,e,qT,qT,qO,e]
-def t66 : Plan := .split [qT,qS,q4N,qS,q4N,qT,q4N,qV,q4N,q4N,q4N,e,q4N,q2N,e,e,e,e,q4N,q4N,qq,e]
-def t67 : Plan := .split [qT,qE,qT,q2p,qT,qE,qp,qT,qT,q4U,qT,qT,qT,qT,e,e,e,e,e,qT,qO,e,q4I,e]
-def t62 : Plan := .split [q2p,qT,(layer 7 [(17,q3I),(8,q4D)]),(layer 8 [(2,qS),(8,q3I),(65,qT)]),qp,qT,t63,e,q4U,qT,t64,(layer 10 [(4,qS),(3,qT),(32,qE)]),t65,qT,t66,(layer 8 [(96,q4D),(13,qT),(128,q2N)]),(layer 16 [(321,qT),(8216,q2N),(17568,q4d)]),t67,qT,qA,(layer 5 [(20,qS),(8,q4R)])]
-def t70 : Plan := .split [qT,qT,qS,q1O,q2N,q4G,q1r,q4O,qE,q4O,ql,ql,q4G,e,ql,q4O,q4O,qo,qb]
-def t68 : Plan := .split [qS,qT,(layer 13 [(7576,qE),(32,q4D),(4,qS)]),q2x,qB,qT,t70,q2x,q4U,qT,(.cut 3472487244377407680),(layer 11 [(10,q4V),(964,q2N)]),e,(layer 15 [(36,qS),(19,qT),(128,qV)]),q2x,qT,qA,q2x]
-def t73 : Plan := .split [qV,qV,q2N,q2N,q1r,e,q4E,e,q4Q,e,q2N,q2N,e,e,e,q2N,q4P,qp,qS,qS,qS,qS,q36,q2N,q4a,q4L,e]
-def t74 : Plan := .split [q4N,q2N,q4Q,e,qp,e,q2N,q2N,e,e,qA,qS]
-def t75 : Plan := .split [ql,q4N,q2N,q2N,q4Q,q4Q,qE,e,ql,qp,(u 12 532 qE),e,q2N,q2N,e,e,qA,qS]
-def t72 : Plan := .split [t73,(layer 15 [(1158,q2N),(16,qE),(8,q1r)]),t74,t75,qA,qS]
-def t78 : Plan := .split [q3I,q4U,q3I,q4U,q2N,q4U,q1r,e,qE,e,qT,e,qV,e,q4U,e,e,e,e,qz,e]
-def t76 : Plan := .split [qS,ql,(layer 5 [(2,q4D),(4,qT),(1,q3I)]),q4U,qp,ql,t78,q4U,q4U,ql,qS,q4P,(layer 3 [(3,q4D),(4,qT)]),q4U,q4P,q4U,ql,qq,(layer 5 [(1,qS),(8,q4R),(16,q4P)])]
-def t86 : Plan := .split [qd,q1r,q2D,qT,q2D,qV,q2D,q4R,q2D,qS,q2D,q2N,q2D,q2D,q2D]
-def t85 : Plan := .split [q4D,t86,(layer 9 [(1,qd),(4,qb),(16,qS)]),q4H,qS,qS,q4H,q3I,q2p,(layer 7 [(33,qV),(80,qS),(4,qI)])]
-def t89 : Plan := .split [q4I,e,q4a,e,q4S,e,q3C,e,q4Z,e,q1V,e,e,e,e,e,q1V,q1V,e,q1V,e,e,e,e,e,e,q2D,q2M,q1V,q2Q,e,q1L,qY,e]
-def t90 : Plan := .split [q4S,e,q1V,q4I,e,q4a,q3C,e,q4Z,e,e,q1V,q1V,e,e,e,qp,qN,q1V]
-def t91 : Plan := .split [q3C,q3C,q1V,q3C,q4I,q3C,q4a,q3C,q4a,q3C,q3C,q3C,q4Z,q4Z,e,e,q3C,e,e,q3C,q3C,ql,qN,q3C]
-def t92 : Plan := .split [q4Z,q1V,q4Z,q1V,q1V,q4I,q1V,q1V,q1V,q4Z,e,q1V,q1V]
-def t95 : Plan := .split [q3C,q3C,e,q3C,q3C,q3C,q1V,q1V,q4I,q3C,q4a,q3C,e,e,q1V,e,q3C,q3C,q3C,q1V]
-def t96 : Plan := .split [qE,qV,q2N,qE,qE,qT,qT,qV,ql,q4a,q0,qE]
-def t88 : Plan := .split [t89,(layer 7 [(42,q1V),(1,q4I)]),q4J,q4a,t90,t91,(layer 5 [(1,q4Z),(2,q4I)]),q4a,t92,q4J,q4J,q4a,t95,t96,(layer 9 [(1,q1V),(4,q4c),(48,q4L)]),q3T,(layer 10 [(749,q1V),(256,q4c),(16,q4a)])]
-def t98 : Plan := .split [q1V,qE,q2D,qT,q2D,qV,q2D,q2D,q2D,qV,q2D,q2N,q2D,q1V,q2D,e,e,e,q2D,q2D,e,e,e,e,q2O,e,e,q2D,q2D,qF,qI,q2P,q2Q,e,q1L,qY,e]
-def t99 : Plan := .split [q1V,q1V,q4K,e,q4b,e,e,e,e,q1V,e,e,e,q1l,q2U,qg,qh]
-def t101 : Plan := .split [q1V,qE,q2D,e,qE,qT,qp,qV,ql,ql,q2N,qp,e,qp,e,qp,e,qp,qp,q3I,e,qN,qp]
-def t105 : Plan := .split [e,q4e,e,qE,e,q4e,q1V,q4e,q4K,q4L,e,q2N,q4c,q4e,e]
-def t106 : Plan := .split [qT,qT,e,e,e,q4I,q4I,e,e,e,q4K,e,q4b,e,qS,e,e,e,e,e,qd]
-def t107 : Plan := .split [ql,ql,q4b,e,q4b,q3C,q3C,e,q4b,e,q4b,e,q4b,q4L,e,q2N,q4b,q4b,qf]
-def t97 : Plan := .split [t98,t99,q4D,qb,e,qS,t101,(layer 10 [(65,q1V),(8,q4b),(16,ql)]),q4U,(layer 13 [(2260,q4b),(1,q4c)]),(layer 5 [(1,q2p),(2,qT),(4,qp)]),q2P,e,q4J,q4a,q4L,e,(layer 10 [(1,q1V),(96,q3C),(2,q4a)]),q4Z,(u 8 3 ql),q4L,t105,t106,(layer 18 [(66560,q4K),(3,qT),(96,q4I)]),q4L,t107,qN,e]
-def t109 : Plan := .split [qT,q4f,e,q4f,q2S,q4f,e,q4f,q4f,q4f,q1E,q4f]
-def t110 : Plan := .split [q4I,q2Q,q2R,q2Q,q2Q,q2U,q4I,q2R,e,qS,q2U,q4a,q3V,q2R]
-def t108 : Plan := .split [q2V,(layer 11 [(406,qT),(512,qO)]),(layer 11 [(356,qT),(1,qV),(512,qO)]),q2V,q2V,qp,q2Q,t109,(layer 17 [(25224,q3F),(4,qV),(67600,q2S)]),(layer 5 [(17,qE),(8,q0),(4,ql)]),qA,q2V,t110,q2Q]
-def t112 : Plan := .split [q4H,qb,(layer 12 [(705,qT),(2,qV),(16,qB)]),q2Q,(layer 16 [(8858,qT),(1024,q4P),(1,qE)]),(layer 15 [(6547,qT),(4,q2S),(8192,qO)]),e,(layer 11 [(2,qT),(256,q2N)]),qp,(u 10 11 qT),(u 9 5 qT),q4P,qA,qS,q4a,q4L]
-def t115 : Plan := .split [q1L,q1V,q1L,qg,q1L,qg,q1V,q1V,e,e,q3I,qg,q3J,q1V]
-def t114 : Plan := .split [q3j,q3j,q3j,qB,e,q1L,(layer 13 [(1634,q3l),(16,qT)]),(u 12 521 qT),(u 4 2 qg),qq,q3j,t115,q1L,(layer 12 [(7,qT),(536,q2S),(256,q2X)]),(layer 13 [(30,qT),(1,qE)])]
-def t139 : Plan := .split [q4W,q4X,q2N,e,q4X,q2x,q4X,q2x,q36,e,q4X,e,e,e,q2C,q2N,e,q2N,e,q2N,e,q4X,qf,e,e,e]
-def t140 : Plan := .split [q2N,q2N,q2N,q2N,qE,q2N,qT,qV,q2N,q2N,q2N,q2N,q2N,e,e,q2N,q2N,q2N,e,q2N,e,e,q2N,e,q2N,q2N,qd,e,q2U,e,qg]
-def t143 : Plan := .split [qh,qh,q2N,e,q4X,q2x,e,q2x,q36,e,e,q2N,q2N,q2N,q2N,e,q2N,q27,e,qf]
-def t144 : Plan := .split [qT,qV,qT,qT,qT,qE,qT,qT,qT,qb,qT,qT,qT,qT,qT,qT,qT,qT,q2N,q2N,q2N,qT,e,qT,qT,qT,qT,q2N,q2N,qO,q36,q4I,e,qT]
-def t146 : Plan := .split [q2C,qE,q2N,q2N,q2N,qE,q2N,q2N,q2N,qb,q2N,qT,q2N,qV,q2N,q2N,q2N,q4U,q2N,q2N,q2N,q2N,e,e,e,e,q2N,q2N,q2N,q2N,qz,e,e,e,e,e]
-def t149 : Plan := .split [ql,ql,q2N,q4W,e,q2x,q36,e,e,e,q2N,q2N,q2N,q2N,e,q2N,e,ql,e,e,qf]
-def t150 : Plan := .split [q2N,q2N,q2N,e,q2N,q2C,q2N,q4M,q2N,q2N,q2N,e,q2N,q2N,q2N,q2Z,q49]
-def t152 : Plan := .split [qE,q2C,q27,q27,q27,q2C,q27,qh,q27,e,q27,q27,q27,q36,q27,q27,q27,ql,q2N,q2l,q27]
-def t153 : Plan := .split [q2N,e,q2N,qE,q4X,e,e,e,q2C,q2N,e,q36,e,q4T,e,e,e,e,e,e,q2c]
-def t154 : Plan := .split [qT,q2N,q2x,e,q2x,qh,q2x,q2N,e,q2N,e,e,e,q36,qb,e,q4M,q36,q36,e,e,e,e,qf]
-def t155 : Plan := .split [qT,qT,q2N,q2x,e,q2x,q27,q4M,q2x,q2N,e,q2N,e,e,e,e,qS,q36,q4M,q4M,e,e,e,q2C,e,e,q8]
-def t156 : Plan := .split [qE,q8,qV,qf,q2C,qf,q2Z,q8,qf,q2d,qC,q1I,q8,q2N,q36]
-def t157 : Plan := .split [qE,q2N,qV,qV,q4W,q2C,q4X,q2N,e,q2N,q4X,e,q36,q36,e]
-def t158 : Plan := .split [q4c,e,e,e,e,e,qh,e,e,e,e,e,e,q4a,e,q2a,e,e,e,e,e,e,e,e,e,q2N,e,q3A,e]
-def t159 : Plan := .split [q2N,e,q2N,q1O,e,q27,e,e,q2N,q2N,e,q4X,e,q36,e,q3C,q4b,e,qh,e,e,e,e,e,e,e,e,q4L,e,e,e,e,qf]
-def t160 : Plan := .split [qT,q36,q4M,q36,q36,q36,q3F,e,q43,e,e,e,e,e,e,e,e,e,q2N,q1E,q36,e,e]
-def t162 : Plan := .split [e,e,e,e,q2C,e,e,e,e,e,e,e,e,e,e,e,e,e,q1S,e,e,e,e,e]
-def t135 : Plan := .split [q2p,q2N,q3I,t139,t140,q2N,q4U,t143,t144,q2N,qS,q36,t146,q2N,q2E,q2N,qY,t149,t150,q2N,q2x,q2x,q36,q2N,t152,(layer 14 [(1,qE),(3588,q2N),(8,q4W)]),t153,q36,t154,q36,(layer 22 [(643,q2N),(32,qh)]),t155,t156,t157,t158,t159,t160,q36,t162]
+def t3 : Plan := .split [q1X,qR,q7,q1s,q2Z,q1E,q1E,qR,qU,qR,qH,q1s,qQ,qR,q1s,qR,q1s,q1E,qR,q3,q1Y]
+def t4 : Plan := .split [qU,qU,qH,qH,q1X,q1X,e,q1X,q1T,qR,e,e,qH,e,e,e,qU,e,q1s,e,e,q1k,e,e,e,q1U,q1F]
+def t8 : Plan := .split [q5,qR,e,qR,qR,q1T,q7,e,qR,qR,q5,qR,qR,q1E,qR,qR,q1F,qu,qR,qR,qR,e,qR,q2c,e,qR,q1S,qR,qR,qR,qR,q16,qR]
+def t2 : Plan := .split [q1r,qH,(.split [q1X,e,qR,e,e,e]),q2Z,q2Z,q2Z,qH,t3,(u 6 29 qR),q2Z,q2Z,q2Z,t4,e,q2Z,q2Z,q2Z,(.split [q1X,e,qR,e,e,e]),(.split [q2Z,q7,q1E,e,qR,e,qR,e,qS,q5]),(u 6 29 qR),q2Z,q5,(u 6 5 q5),q2Z,dK,qV,(.split [q1X,e,e,e,q1T,q7]),(.split [e,q2b,e,q2a,q7,e,qR,qR,qS,q7]),q1b,(.split [qU,e,e,e,q16,qU,q1s,e,e]),qv,qu,t8]
+def t14 : Plan := .split [qH,q1X,q7,q1H,qU,qU,q1X,q1H,q5,e,q1E,q1H,q1H,q1H,q1r,qU,qU,q1X,e,q1H,ql,e]
+def t17 : Plan := .split [qH,q1E,q7,q1s,qU,qU,q5,q1E,q1E,q1s,e,q1s,q1s,q1s,q1E,q1s,ql,q1Y]
+def t19 : Plan := .split [qU,qU,e,e,e,qH,q7,qU,qH,e,q1s,qU,e,e,q1s,e,e,q1E,e,e,e,q2d,e,e,e,qx]
+def t22 : Plan := .split [qU,q1H,qU,q5,e,e,q7,qU,q1s,e,q1s,e,q1H,e,q7,q1O,e,e,e,e,q7,e,q2e,e,q1L]
+def t24 : Plan := .split [qU,q1s,qU,(layer 19 [(24,q7),(2048,qR)]),qR,q1s,q1s,q7,qU,q1s,qU,q1s,e,q1s,q1E,q1s,q1s,q1F,q1s,q2g,q1s,e,q1s,q1s,e,q1S,q1s,q1s,qE,q1s,e,q1s]
+def t12 : Plan := .split [q1r,qU,t14,q1r,q1r,qU,qH,qU,t17,q1r,(.split [q2d,e,e,qH,qU]),e,(.split [qU,q1s,q1s,e,qU,q1X,q1s,q1s,qU,e,q7,q1F]),qH,q1r,qU,(layer 13 [(7502,qU),(1,qe),(512,q1s)]),qU,qU,(.split [e,e,qH,qU,qH,qH]),(layer 13 [(1904,q1s),(2,q1X),(2049,qU)]),t19,(layer 14 [(257,qU),(7680,q1s),(8,q1E),(64,q1r)]),(layer 15 [(6560,q1s),(8211,qU),(64,qH)]),q1r,qU,ql,(.split [qH,e,qX,q1s,qU]),(.split [q7,q7,qU,e,e,e,e,e,q1s,qU,e,q1s,qU,qU,qU,qU,q1O,q2e]),q2f,t22,(.cut 3472328296227680304),q1o,t24]
+def t25 : Plan := .split [q2Z,(.split [qF,q2h,e,q1U,e]),(.split [q5,q2Z,q2h,q1s]),q2Z,e,(.split [q2Z,e,qF,e,q1S]),ql]
+def t28 : Plan := .split [q2k,q7,q7,q7,q1O,q2f,e,e,q7,q7,q2f,q1O,q2f,q7,q7,q7,q7]
+def t29 : Plan := .split [q1X,q1H,q7,q7,q7,qU,e,q2H,q1s,q7,q7,q1O,q2k,e,e,q7,q7,e,q7,q7]
+def t31 : Plan := .split [q1E,q1s,q1s,q7,qR,q1s,e,q1s,q1s,e,qU,q1s,q1E,q1s,e,q1s,q1s,q1s,q1S,q1s,q1s,q1s,qE,q1e,q1s]
+def t26 : Plan := .split [q2Z,q2Z,q2Z,q1r,q2i,qH,qH,q2j,q2Z,q2j,(.split [e,qH,qH,e,e,qU,e,qU,e,q1s,qe,qU,q1s,e,qU,q2i,q1h]),q1h,(layer 8 [(5,q1X),(8,q2i)]),(.split [q5,e,q7,e,e,qU,e,e,e,e,q1E,q2c,e,e,e,e]),(.split [q1X,e,e,q7,e,q1X,qU,q1s,q1s,q1s,e]),qe,(u 7 9 q2i),q1h,qD,t28,t29,(.split [qU,qU,qU,q1y,q1y,e,q1s,q7,q1y,e,q2f,e]),(.split [q7,qU,qU,e,qU,qU,e,q1s,qU,e,q1O]),q2U,t31]
+def t34 : Plan := .split [q1X,qR,q7,q1H,q2Z,qR,q1E,qR,qU,qR,qH,qH,q1X,qR,q1H,qR,qH,e,qH,qR,qH,qR,qH,e,qR,qS,qH]
+def t38 : Plan := .split [q5,qR,q2Z,qR,qR,qR,q2Z,qR,q7,qR,qH,qR,q2j,qR,qR,qR,qR,e,qR,qR,qQ,qR,qR,q2c,qR,qR,qS]
+def t41 : Plan := .split [q1F,q7,qR,q1E,q1E,q7,qR,qR,qR,q1E,qR,qR,e,qR,q2g,q2c,q1S,q1S,qR,q2c,qR,e,qH,qR,q1F,qR,qT,q1S,e,qR,e,q2c,q1U]
+def t42 : Plan := .split [q7,qR,q7,qH,qR,qH,q7,qR,qR,q1E,qR,qR,q1E,qR,q1E,qR,qR,qR,q1E,qR,qR,q2c,qR,qR,qR,q2c,qR]
+def t43 : Plan := .split [q1K,qR,q5,qR,e,q7,qR,qR,e,qR,qR,q2b,e,q7,q2a,q7,q7,qR,e,qR,e,qH,qR,e,qR,qS,q7]
+def t44 : Plan := .split [qH,qR,qR,q5,qR,q1T,q7,qR,qR,e,qR,qR,e,qR,qR,q7,qR,qR,qR,e,qR,q2e,q7,qR,qR,qS]
+def t32 : Plan := .split [qH,qH,t34,qH,qH,qH,qH,qH,qH,qH,q2Z,q2Z,q2Z,q2Z,qH,t38,(layer 8 [(117,qR),(8,qH)]),qH,qH,q2j,qH,qH,q2j,qH,qH,qH,qH,qH,t41,t42,t43,t44,qH,qH,q2j]
+def t47 : Plan := .split [qU,qU,qU,qU,q1E,qU,qU,qU,q2l,qU,qU,qU,q1E,q1s,qU,qU,qU,qU]
+def t46 : Plan := .split [q2Z,q2Z,q2Z,q2Z,q2Z,t47,(u 6 55 q1s),qH,q2Z,q1E,q1E,(.split [qH,q2l,q2l,qH,e,q1s,q1s,q1s,q1s,e,q1F,q1s,q7,q7,q1a,q1s]),q1p]
+def t50 : Plan := .split [q5,q1X,q1X,q1X,q1X,q1X,q5,qH,q1E,e,q1X,q1X,q1X,qH,e,q1X,e,e,q1X,qH,qH,qH,qH,q2b,q2e,q1X,q2g,q2g]
+def t51 : Plan := .split [q5,q1s,q2l,q1H,q1X,q1s,q7,q1H,q5,q1s,q1E,q1s,q2h,q1s,q1s,e,q1s,qK,qH]
+def t52 : Plan := .split [q5,qR,q5,qR,q5,qR,q7,q5,q5,qR,q5,qR,e,qQ,qR,q5,qR,qK,q5]
+def t49 : Plan := .split [t50,t51,t52,q2l,e,(.split [q5,e,e,q1H,qH,e,q2c,e]),qK,qH]
+def t53 : Plan := .split [q2Z,q2Z,qF,q1h,qH,q2m,qQ,(.split [q1E,e,q1X,qR,e,q1s,qU,qR,qH,q1s,e,q1s,q1E,qR,e,e]),qQ,qF,q2m,qQ,qF,qF,q5,q2m,qQ,q1,qF]
+def t55 : Plan := .split [qU,qU,(layer 11 [(129,q7),(32,qU)]),e,e,e,e,e,qR,q1E,e,q2d,e,qR,(u 9 4 qU),q2c,e,q1s,e,qS]
+def t54 : Plan := .split [qH,q2Z,dL,qe,qH,e,qQ,q2Z,(.split [e,e,qS,q5]),(.split [e,e,e,qQ,e,qu,qR,qS,e]),(.split [e,e,e,e,q1s,e,q1s,q1E,qR,qM,qQ]),(u 6 29 qR),dL,(.split [qR,e,e,q2c,e,q2c,e]),(.split [q5,e,e,q2d,q1E,q2d,q1s,q1E,q1E,q1E,e]),q5,e,qQ,qQ,(.split [q5,q5,e,qR,q2d,q2d,e,q2c,q2c,qS]),t55,(.split [qQ,qH,qU,qQ,qQ,e,e,qR,q1R,qR,e,qS,e]),qM,(.split [q7,qH,qH,q5,e,e,e,qR,e,q2d,q2c,q2d])]
+def t57 : Plan := .split [q5,qR,qH,qR,qH,qR,q1E,qR,qU,qR,qH,e,q1X,qR,q1X,q1X,q1E,q1E,e,e,qR,qR,qR,q2l,qR,qR,q1E,qR,q1X,q1Y,qR,qS,q1Y,q2a,qR,q2P,qR,e,e,q1X]
+def t58 : Plan := .split [qU,qU,q5,qU,qU,qU,q1E,qU,qU,qU,q7,qU,qU,qU,q5,q1E,qR,q1s,qU,qU,qU,qU,qU]
+def t56 : Plan := .split [t57,q2l,q2Z,q1E,t58,q2l,qH,q1E,qQ,q2l,q1E,q2l,q1E,qh,(.split [q7,e,q1E,q1A,e,e,q1H,qR,q1s,q1s,e,q1s])]
+def t63 : Plan := .split [qe,q2l,qU,qU,q1X,e,q7,q1H,q5,e,q1E,q1H,q1H,e,e,q1H,q4,e]
+def t64 : Plan := .split [qe,q1E,qU,qU,qH,q1E,q1r,q1E,q7,q1s,q5,q1E,q1E,q1s,q1E,q1s,qC,e]
+def t66 : Plan := .split [qU,qH,q2h,qH,q1s,qU,q2h,qH,q1s,q2Z,q1s,e,q2h,q1E,e,q1s,q1s,q1s,q2h,q1s,qc,q1h]
+def t67 : Plan := .split [qU,q7,qU,q1r,qU,q7,q5,qU,qU,qe,qU,qU,qU,qU,e,e,q1s,e,q1s,qU,qU,qU,q1O,e]
+def t62 : Plan := .split [q1r,qU,(.split [qe,qU,qH,q5,q2Z,e,e]),(.split [qU,qH,q2Z,q2Z,e,e,qU,e]),q1h,qU,t63,(.split [qU,e,q1X,q7,e,q1s,e,e,e,e]),qe,qU,t64,(.split [qU,qU,qH,q1s,e,q7,e,q1s,q1s,e]),qe,qU,t66,q2Z,(.split [qU,e,e,q1E,q1s,q1s,qU,qR,qU,e,q1s,q1X,q7,q1s,q1s,e]),t67,qU,qK,q1h]
+def t73 : Plan := .split [qH,qH,q1E,q1E,q5,e,q1X,e,q2i,e,q1E,q1E,e,e,e,q1E,e,q2m,qH,qH,qH,qH,q2g,q1E,q2b,q2e,e]
+def t74 : Plan := .split [q2h,q1E,q2i,e,q2m,e,q1E,q1E,e,e,qK,qH]
+def t75 : Plan := .split [qe,q1s,q1E,q1s,q2i,q1s,q7,e,q5,q1s,(.split [qH,e,q7,q1H,q7,e,e,q1s,q1X,q7,e,e]),e,q1s,q1s,e,q1s,qK,qH]
+def t72 : Plan := .split [t73,(.split [q5,q1E,qR,q5,q7,e,q5,q1E,e,e,q1E,qR,q5,qS,q5]),t74,t75,qK,qH]
+def t78 : Plan := .split [qe,qQ,qe,qR,q1E,qR,q1X,qR,q7,q1H,qU,qR,qH,q1H,qR,e,e,e,qR,q1m,qQ]
+def t76 : Plan := .split [qH,q2j,q2Z,q2Z,qQ,q2h,t78,qQ,qe,qe,qH,qQ,q2Z,qQ,(.split [q2h,e,qR,e]),qQ,q2h,qC,q1h]
+def t85 : Plan := .split [q2Z,q1X,dM,q2d,qH,qH,q1h,q2Z,q1r,q1Y]
+def t89 : Plan := .split [q1O,q1H,q2b,e,q2k,q1H,q1K,q1H,q2a,e,q7,q1H,q1H,e,q1H,e,q7,q7,e,q7,e,q5,e,e,e,q1H,q1X,q1V,q7,q1b,e,qv,qu,e]
+def t90 : Plan := .split [q2k,q1H,q7,q1O,q1O,q2b,q1K,qR,q2a,qR,e,q7,q7,qR,e,e,qQ,q13,q7]
+def t91 : Plan := .split [q1K,qR,q7,q1K,q5,qR,q2b,q1K,q2b,q1K,q1K,qR,q2a,q2a,qR,e,qR,e,e,q1K,qR,qQ,q1K,q1K]
+def t92 : Plan := .split [q2a,q7,q2a,q7,q7,q1O,q7,q7,q7,q2a,e,q7,q7]
+def t95 : Plan := .split [q1K,qR,q5,qR,q1K,qR,q7,q7,q5,qR,q2b,q1K,e,qR,q7,e,q1K,qR,q1K,q7]
+def t88 : Plan := .split [t89,(.split [q1O,q7,e,q7,qR,q7,e]),q2f,q2b,t90,t91,(.split [q2a,q1O,e,qS,q5]),q2b,t92,q2f,q2f,q2b,t95,q2Z,(.split [q7,q2b,q2a,q7,q2e,qR,qR,qS,q7]),q25,(.split [q7,q5,q7,q7,q2b,q7,q7,q7,q2a,q7])]
+def t99 : Plan := .split [q7,q7,q1H,q1H,qR,e,q1H,q1H,q1H,q7,q1H,q1H,q5,q5,q1I,q1H,q1H]
+def t101 : Plan := .split [q7,q7,q1X,q1s,q7,qU,q1s,qH,q2h,qR,q1E,e,q7,q1H,qR,q7,q7,qR,q1s,qe,e,q13,q7]
+def t103 : Plan := .split [q7,e,q7,q1O,q7,q7,q7,e,q7,q7,q7,q5,e,q7,q7,q7]
+def t105 : Plan := .split [e,q7,q1H,q7,q5,q7,q7,q7,e,q7,q7,q1s,q2a,q7,q7]
+def t106 : Plan := .split [qU,qU,q1H,q5,e,q5,q1O,(layer 11 [(65,q7),(256,q1H)]),e,q1H,e,q7,qR,(.split [e,e,e,qR,e,q1H]),qH,qR,e,q1s,e,e,qS]
+def t107 : Plan := .split [q2h,qR,qR,q5,qR,q5,qR,(.split [q7,e,e,e,e,qR,e,e,e,q1H,e,e]),qR,qR,qR,q7,qR,q2e,e,qR,qR,qR,qR]
+def t97 : Plan := .split [q1X,t99,q2Z,q2l,(.split [q2b,q1H,q1H,qR,q1s,q1H,q1H,q1H,e]),qH,t101,(.split [q7,q1H,q1H,qR,qR,e,q7,q1H,qR,e]),qQ,(.split [q2a,e,qR,q7,qR,q2e,qR,qR,e,q1H,q1H,qR,e]),(.split [q1r,qU,qQ,qS,q5]),t103,(.split [q1X,e,e,q7,qR,q7,q1H,q1H,q7,e]),q2f,q2b,q2e,(.split [q7,q2b,e,q7,qR,qS,q7]),(.split [q7,q2b,e,e,qR,q1K,qR,e,qS,q5]),q2a,(.split [qQ,qR,qR,q7,qR,qR,qR,e]),q2e,t105,t106,q5,q2e,t107,qM,(layer 13 [(3419,q7),(132,q5),(512,q2e)])]
+def t109 : Plan := .split [qU,q1s,e,q2n,q1a,q1s,e,q1s,e,q1s,qk,q2n]
+def t110 : Plan := .split [q1O,q1b,q1b,q1b,q1b,q1b,q1O,q1Z,e,qH,q1b,q2f,q2I,q2b]
+def t108 : Plan := .split [q1a,(layer 11 [(1430,qU),(96,q1s),(512,qS)]),(.split [qH,e,qU,q1b,e,qU,qU,q1s,qU,qU,qU]),q1a,q1a,q1b,q1b,t109,(.split [qU,e,qH,q1s,q1a,e,q1b,q1s,e,e,e,q1s,e,q2J,q1s,e,e]),q2Z,qK,q1a,t110,q1b]
+def t112 : Plan := .split [q2d,q2l,(.split [qU,qH,e,q7,q5,e,qU,qU,q1s,qU,qU,qU]),q1b,(layer 16 [(58010,qU),(6144,q1s),(1,q7),(4,q1a)]),(layer 15 [(31123,qU),(4,q1a),(512,q1s)]),(.split [q7,qU,e,q1s,q2c,q1s,q1H,e,e,e,e,e]),(layer 11 [(976,q1s),(2,qU),(1,q7)]),q2m,(layer 10 [(11,qU),(192,q2c)]),(layer 9 [(5,qU),(232,q1s)]),(layer 11 [(592,q1s),(13,qU)]),qK,qH,q2f,q2e]
+def t115 : Plan := .split [qv,q7,q1O,qv,qv,qv,q7,q7,q1O,e,qe,qv,qv,q7]
+def t114 : Plan := .split [q2Z,q1U,q2Z,qv,(.split [q1X,e,q1H,e,q4,e]),qv,(.split [q1X,qR,e,e,qU,qR,q2K,e,q1s,q2K,qR,qy,e]),qe,(.split [e,qv,q2L,e]),qp,q1U,t115,qv,(.split [qU,qU,qU,q1y,q1y,e,e,qe,q2L,q1y,e,e]),(.split [q7,qU,qU,qU,qU,e,q1s,e,q1s,qU,qU,q1O,e])]
+def t139 : Plan := .split [e,qR,qR,qR,qR,e,qR,q1s,qR,e,qR,qR,qR,qR,q1F,qR,qR,qR,qR,q1E,qR,qR,qR,qR,q2c,qR]
+def t140 : Plan := .split [q5,q1E,qR,q5,q7,q5,qU,qH,q5,q5,q5,q5,qR,q5,q5,q1s,qR,q1s,e,qR,e,q1s,q5,q5,q1E,qR,qS,q5,q1b,q1s,qv]
+def t143 : Plan := .split [qu,qR,qR,e,qR,e,qR,q1s,qR,qR,qR,q1E,qR,qR,q1E,qR,q1E,qR,qR,qR]
+def t146 : Plan := .split [q1E,q7,qR,q1E,q1s,q7,qR,q5,qR,q2l,qR,qU,q1s,qH,qR,q1E,q1s,qQ,qR,qR,qR,q1s,q1S,q1S,qR,e,q1E,qR,q1E,qR,qi,q1S,e,qR,e,q1s]
+def t149 : Plan := .split [q2l,qR,qR,qR,q1S,qR,q2c,qR,e,qR,q1E,qR,qR,q1E,qR,q1E,qR,qR,qR,qR,qR]
+def t152 : Plan := .split [q7,q1S,qR,q1R,qR,q1F,q1S,qu,qR,e,qR,q1o,qR,q2g,q1s,q2U,qR,qe,qR,q1d,q1S]
+def t153 : Plan := .split [q1E,q1S,q1s,q7,qR,e,q1S,qR,q1F,q1s,q1s,q1S,q1s,q1H,q1H,e,e,q2R,q1S,q1S,q1S]
+def t154 : Plan := .split [qU,qR,(layer 14 [(34,qU),(128,q7),(1024,qR)]),qR,qR,qu,qR,q1E,qR,qR,qR,q1S,qR,qR,qR,qR,qR,q2g,qR,qR,q1s,qR,qR,qE]
+def t155 : Plan := .split [qU,qU,q1s,e,q1s,qR,q1o,q1s,qR,q1E,q1s,q1s,q1s,q1S,qR,e,qH,qR,q1o,q1s,qR,e,q1s,q1s,q1s,q1s,qE]
+def t156 : Plan := .split [q7,qE,qS,qR,q1F,qR,q1d,qE,qR,e,qE,qY,qE,q1E,q1S]
+def t157 : Plan := .split [q7,q1s,qH,qH,qR,q1F,qR,q1E,q1S,q1s,qR,e,q1s,q2c,q1s]
+def t158 : Plan := .split [q2a,qR,q5,qR,e,qR,qu,qR,e,qR,e,qR,qR,q2b,qR,q1e,q1e,e,qR,e,e,e,qR,q1e,e,q1E,qR,q24,q1e]
+def t159 : Plan := .split [q1E,qR,qR,q5,qR,q1R,qR,qR,q1E,qR,e,qR,q1s,qR,qR,q1K,qR,qR,qu,qR,e,qR,qR,q1e,qR,e,qR,qR,e,qR,e,qR,qR]
+def t160 : Plan := .split [qU,q1s,q1o,q1s,q1s,q1s,q2J,q2c,q1y,q1s,e,q2c,e,q1s,e,q1s,q1y,q1s,q1E,qk,q1y,e,q16]
+def t162 : Plan := .split [e,qR,e,qR,q1S,q1s,e,qR,e,qR,e,qR,e,q1s,q1S,q1S,qR,e,qy,q1S,e,qR,e,q1s]
+def t135 : Plan := .split [q1r,q1E,q2Z,t139,t140,q1E,qQ,t143,qN,q1E,qH,q2g,t146,q1E,q1F,q1E,qu,t149,q2P,q1E,q1o,(.split [qH,qR,qR,qR,q1S,qR,qR,qR,q1E,qR,q1s,e,qR,qR,e]),q2g,q1E,t152,(layer 14 [(5356,qR),(1,q7),(2816,q1s),(16,q1S)]),t153,q2g,t154,q2g,(.split [q5,qR,e,e,qR,qu,qR,q1E,e,qR,qR,q1S,qR,q1s,qR,e,qR,q1s,qR,q1s,qR,e]),t155,t156,t157,t158,t159,t160,q2g,t162]
 def s1 := mv rb 580
 def s2 := mv s1 3088
 def s12 := mv s1 3104
@@ -7374,7 +7011,6 @@ def s53 := mv s1 3121
 def s54 := mv s1 3137
 def s56 := mv s1 3393
 def s62 := mv s1 3122
-def s68 := mv s1 3138
 def s72 := mv s1 3394
 def s76 := mv s1 3139
 def s85 := mv s1 1536
@@ -7407,8 +7043,6 @@ theorem h56 : Safe ct 10 s56 := viaPlan t56
 set_option maxHeartbeats 1200000 in
 theorem h62 : Safe ct 10 s62 := viaPlan t62
 set_option maxHeartbeats 1200000 in
-theorem h68 : Safe ct 10 s68 := viaPlan t68
-set_option maxHeartbeats 1200000 in
 theorem h72 : Safe ct 10 s72 := viaPlan t72
 set_option maxHeartbeats 1200000 in
 theorem h76 : Safe ct 10 s76 := viaPlan t76
@@ -7427,7 +7061,7 @@ theorem h114 : Safe ct 10 s114 := viaPlan t114
 set_option maxHeartbeats 1200000 in
 theorem h135 : Safe ct 10 s135 := viaPlan t135
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (group [(.cut 11529390971955507200)] (one h12 (one h25 (one h26 (one h32 (one h46 (group [(.cut 8070573679429316608)] (one h49 (one h53 (one h54 (one h56 (one h62 (one h68 (one h72 (one h76 (group [qq] (one h85 (one h88 (one h97 (one h108 (one h112 (one h114 (group [(.cut 17294086455919964160)] (one h135 done)))))))))))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (one h2 (group [q1D] (one h12 (one h25 (one h26 (one h32 (one h46 (group [q1h] (one h49 (one h53 (one h54 (one h56 (one h62 (group [qN] (one h72 (one h76 (group [qV] (one h85 (one h88 (one h97 (one h108 (one h112 (one h114 (group [q2o] (one h135 done)))))))))))))))))))))))))
 end A.Pivot.R23
 namespace A.Pivot
 set_option maxRecDepth 100000 in
@@ -7435,170 +7069,130 @@ theorem part23 : FrontPlan.Safe ct 11 (rk.getD 23 blank) := R23.h1
 end A.Pivot
 namespace A.Pivot.R24
 open FrontPlan
-def t3 : Plan := .split [qO,qF,qd,qd,q0,q18,qS,qF,q9,qG,qd,q19,qF,qG]
-def t5 : Plan := .split [qN,qN,qN,q8,qE,qf,q9,q8,qO,qf,qd,qd,ql,q8,q8,q9,q8,qd,qN,qd,q3,q8]
-def t10 : Plan := .split [qd,q8,q3c,qf,qf,e,qf,qf,qE,qf,q16,qd,e,q3,q8,qf,qh,qf,qf,qf,e,qf,q4A,qf,qf,q2d,q1I,qD,qf,qf,qf,qf,qf,q1E,q1S]
-def t2 : Plan := .split [qN,t3,qN,qN,qA,qd,q0,qq,qN,qN,t5,qN,qN,qN,qN,qd,qN,qN,qk,qd,qJ,q7,q2,qk,qk,qd,q2A,qN,qN,qI,qI,qk,qd,q1L,q1Q,t10]
-def t12 : Plan := .split [qd,q1r,q2D,qT,q2D,qV,q2D,q4R,q2D,qS,q2D,q2N,q2D,q2D,q2D]
-def t13 : Plan := .split [qa,qf,qb,qE,q8,qE,e,q4G,qE,q3K,q2N,q2N,q4G,q2n,qV,ql,q8,q2N,q2N,e,q2D,e,e]
-def t17 : Plan := .split [q2H,e,q3M,qE,e,qE,q1r,e,q2C,qh,q2C,e,e,e,e,q4X]
-def t11 : Plan := .split [t12,qI,(layer 9 [(1,qd),(4,qb),(16,qS)]),qI,qB,qS,qI,qp,e,qI,qS,t13,qI,(u 7 1 q7),e,q1s,(layer 6 [(18,qS),(32,q34)]),qd,(layer 13 [(4,qf),(1,qd),(2,q1s)]),qa,(u 6 40 q2D),e,q4D,qI,qI,e,e,(layer 5 [(1,qf),(16,q4T)]),(layer 6 [(1,q34),(16,q2p)]),(layer 5 [(1,qT),(20,q1r)]),e,e,q4V,(layer 14 [(10496,q2D),(3,qV),(12,q2N)]),e,e,(layer 10 [(4,qf),(24,qE)]),e,(layer 5 [(16,q4R),(4,qf)]),qI,e,q2V,e,q3j,q2E,t17]
-def t19 : Plan := .split [qO,qO,qK,qO,qd,qO,qO,qO,qO,qO,q4,qO,qn,qO,qO,qO,q4,q18,qO,e,qC,qC,qO,qO,qO]
-def t20 : Plan := .split [qd,qf,qS,qf,qS,q19,qO,qf,qd,q1I,ql,qf,q19,qf,q19,e,qf,q1I,ql,qf,q18,q18,q1I,q1I,q18,q2d,qf]
-def t18 : Plan := .split [q18,qN,t19,q18,qA,q18,t20,q18,q18,q18,q18,qu,q19,e,q19,q18,(layer 15 [(3,qO),(64,q1W),(8,qE)]),q20,q18,q18]
-def t21 : Plan := .split [q4D,(layer 13 [(3,qO),(16,qV),(8,qb)]),(layer 15 [(129,qV),(6144,q4R),(16,q2N)]),q4R,q4R,e,e,e,(layer 8 [(82,q2D),(1,q4V)]),e,e]
-def t43 : Plan := .split [qS,q1s,qS,qE,q2o,qE,qE,e,qV,q2D,qV,e,q2y,q4G,q2o,q2D,q2D,e,e,qT,e,e,q2D,e]
-def t45 : Plan := .split [qS,e,qS,qE,q8,qE,qE,q3K,qV,q2N,qV,e,q4G,e,q8,q2N,q2N,e,q2D,e]
-def t47 : Plan := .split [qE,(layer 13 [(896,qV),(4192,qS)]),e,qS,qV,qV,qV,q34,qS]
-def t48 : Plan := .split [qT,q2H,qT,qV,q2D,qV,q1s,qX,qT,q4g,qT,e,qS,qX,e]
-def t50 : Plan := .split [qd,qd,qV,q2S,qE,qB,q4G,e,qS,qS,q4g,qS,qE]
-def t51 : Plan := .split [q4h,e,e,q1V,q1V,e,q4a,q4a,q1V,e,q1V,q1V,q1V,q1V,q1V,q4i,q1V,q1V,e,qE,q4i]
-def t53 : Plan := .split [qS,q2x,qC,qE,q2n,qE,qV,e,qC,q36,q2C,e,q36,q36,e]
-def t40 : Plan := .split [qS,qS,qS,qS,qB,q2n,t43,e,(layer 13 [(256,qX),(8,qb),(128,q4g)]),q2n,qS,qS,t45,(layer 7 [(5,qS),(10,qE),(64,qX)]),qK,e,(layer 13 [(534,qe),(1,qO)]),qS,qS,q1t,q4H,qT,e,(layer 12 [(7,qE),(64,qS)]),e,q2n,t47,e,t48,(layer 5 [(4,q1s),(16,q34)]),q4H,e,qX,(layer 4 [(7,qV),(8,q2n)]),qp,(layer 13 [(80,qS),(168,qE),(5,qV)]),(layer 7 [(2,q4G),(32,qX)]),(layer 6 [(24,qS),(32,q4P),(4,qe)]),t50,q2n,(layer 17 [(40,qV),(57344,qS),(3,qE)]),t51,e,q3j,q2E,t53]
-def t55 : Plan := .split [q4H,(layer 9 [(72,q2y),(128,qS),(2,q2D)]),(layer 3 [(1,q34),(2,qS)]),(layer 9 [(1,qV),(128,q34),(4,q2N)]),q34,qS,e]
-def t64 : Plan := .split [q3I,qp,(layer 13 [(256,qX),(8,qb),(128,q4g)]),qS,q1M,q4H,e,e,(u 4 1 qT),(u 10 1 qV),qB,e,e,e,e,e,q1V,e,q2S,e,q2C,e]
-def t87 : Plan := .split [qa,qf,qb,qE,q1W,qE,q4G,qE,e,q2N,q2D,q4G,qS,qV,ql,q1W,q2D,q2D,e,q19,qV,qS,qS,qS,qV,e,e]
-def t89 : Plan := .split [qV,q2D,qV,q2N,q2D,q2N,qf,q1r,qV,q2D,qV,q2N,q2p,qV,e,q2D]
-def t91 : Plan := .split [q2C,qE,e,qE,qf,qE,q2N,q4W,q2N,q2N,e,e,q36,e,q1I,q4X,e,e,e,e,qE,q2C,e,e,e]
-def t92 : Plan := .split [q3C,e,e,qf,q1V,e,q4c,q4c,q1V,q4i,q1V,q1V,q1V,q1V,q1V,q4c,q1V,q4Y,q1V,qE,e]
-def t84 : Plan := .split [q2p,qS,(layer 7 [(33,qV),(80,qS),(4,qI)]),qS,qS,qV,t87,qS,qS,qV,qS,qV,qS,qV,e,(layer 11 [(1,q7),(2,qf)]),e,qV,qS,qS,qS,qS,(layer 12 [(90,qE),(33,qV),(4,qf)]),e,qS,qV,(layer 5 [(3,qE),(8,qV)]),q4V,t89,(layer 5 [(9,qV),(4,qf),(16,q2D)]),qS,qV,qV,e,qS,qV,e,qS,qS,qV,t91,(layer 9 [(13,qE),(18,qV),(384,q2N)]),t92,e,qS,qV,q3j]
-def t95 : Plan := .split [qO,qO,qK,qO,qd,qO,qO,qO,qn,qO,qO,qO,qj,qC,qC,qO,e,qO,qO]
-def t93 : Plan := .split [q3I,q15,(layer 15 [(19001,qd),(8262,qN),(256,q1q)]),q1t,qN,q1t,q18,t95,q1t,qA,(layer 5 [(1,qq),(4,qO),(2,qd)]),q3,q3,q3,q4j,(u 8 1 q7),q4j,q1t]
-def t97 : Plan := .split [q3I,(layer 12 [(64,q2N),(1024,q1V),(1,qd)]),(layer 14 [(8,q2D),(4,qI),(2048,q2N)]),(layer 12 [(3,qO),(16,qV),(512,q2N)]),q2p,q2N,(layer 4 [(12,q2N),(1,qI)]),e,(layer 8 [(1,q4V),(198,q2D)]),e]
-def t98 : Plan := .split [q18,qS,(layer 11 [(72,qV),(1,q2N)]),(layer 7 [(32,q1V),(1,qd)]),e,e,e,e,e,e,e]
-def t103 : Plan := .split [qT,qT,q4R,qT,qT,qT,qE,qT,qT,qT,qT,qT,q2N,qT,q34,q34,q4G,q2p,qT,qT,qT,qO,qb]
-def t104 : Plan := .split [ql,q4R,q4R,q4R,ql,q4Q,qT,q4k,qV,q4k,ql,q4k,q2N,q4k,e,e,q4k,q4k,q0]
-def t105 : Plan := .split [q1O,q4U,q3I,q4U,qV,qV,qE,e,qT,qS,qV,qV,ql,ql,q3I,e,q4U,q4U,e,qV,qV,(layer 19 [(16514,qV),(40,qE)]),e,qS,qS]
-def t106 : Plan := .split [e,e,e,q4R,q2D,qE,q4g,q34,e,q4R,e,q2D,q2D,q2D,qV,e,e,e,qF]
-def t108 : Plan := .split [q1V,qE,q2D,qT,q2D,qV,q2D,q2D,q2D,qV,q2D,q2N,q2D,q2D,q2D,q1V,q2D,e,e,e,e,e,e,e,e,e,q2D,q2D,e,q2O,e,e,q2D,q2D,q2P,e,qF,qI,q2Q,e,q1L,qY,e]
-def t99 : Plan := .split [qN,qI,qI,t103,e,qS,q2D,t104,e,t105,t106,qb,q2D,t108,q2D]
-def t113 : Plan := .split [qE,qT,qB,q34,qB,qS,qE,qO,qO,qB,qE,qd,e,qS,q35,q34,e,qb,e,q2D,e,e,q2D,qC,e]
-def t114 : Plan := .split [qE,qS,qS,qS,qS,q2y,qE,qd,qf,qV,qE,e,qS,qV,ql,qE,e,qS,qS,qS,e,e,qV,q2D,qV,e]
-def t116 : Plan := .split [q1r,q1r,q2H,q1V,qE,q4G,qV,e,qV,qb,q1V,qI,q2D,e,e,e,e,q2D,q2H,q1V,qF,e,e,qU,e,e,e,qE,q1V,e,q1L,qY]
-def t110 : Plan := .split [qN,qN,qI,qI,t113,e,qS,(u 1 1 q1s),(layer 14 [(16,qd),(1,qp),(12,qE)]),e,t114,(layer 8 [(17,qE),(130,q2D)]),qb,(u 1 1 qa),q34,(u 3 4 q1s),q2D,(u 4 8 qa),t116,(u 5 5 q2H)]
-def t117 : Plan := .split [qA,qS,qB,(layer 15 [(64,qS),(4,q1r),(2064,q4R)]),q4H,q4H,q3I,(layer 13 [(3168,q2N),(16,q4H),(4,qV)]),q4H,(layer 11 [(260,q2N),(32,qT)]),(u 6 1 qS),q4H,qA]
-def t118 : Plan := .split [qA,(layer 10 [(24,qd),(1,q2D),(32,qS)]),(layer 11 [(24,qV),(1028,qS),(1,q2N)]),e,e,q2p,e]
-def t121 : Plan := .split [qT,qV,qE,q4V,q1O,e,q4O,e,ql,q4P,q4V,e,e,q36,q36,qA,qS]
-def t119 : Plan := .split [q2p,(layer 15 [(16,q1O),(1,qT),(32,q2N)]),(layer 14 [(256,q2N),(68,ql),(1,qT)]),t121]
-def t124 : Plan := .split [qE,qS,qS,qS,qS,qO,qf,qV,qE,q4j,q2y,e,ql,qS,qS,qS,q4j,e,q34,q36]
-def t122 : Plan := .split [qK,(layer 12 [(81,qV),(768,qS),(8,qb)]),(layer 21 [(42,qB),(16,qO),(196608,qS)]),(layer 11 [(12,qO),(512,qS),(80,ql)]),t124,qS,qS]
-def t126 : Plan := .split [q1r,e,qT,e,qV,q4E,q4H,q4H,q2N,q4T,q4T,e,e,e,q18]
-def t125 : Plan := .split [q0,q3I,qp,t126,q4H,q4H,qS,q4H,q3I,(layer 13 [(3736,q2N),(257,qV),(64,qT)]),q4H,e,e,q4H,q0]
-def t127 : Plan := .split [q0,(layer 12 [(4,qd),(1,q2D),(16,qb)]),qS,(layer 12 [(132,qV),(1,q2N)]),e,e,e,e,e]
-def t129 : Plan := .split [q1t,(layer 12 [(16,qd),(1,q2D),(4,qS)]),(layer 6 [(45,qS),(2,qK),(16,q34)]),qS,(layer 3 [(1,q3K),(2,q4R)]),q3K,q3K,e,qS,(u 5 2 qf),qS]
-def t132 : Plan := .split [qT,qT,q2N,qT,qT,qT,qE,qT,qT,qT,q4O,qT,qT,qT,q2N,qS,q2N,q2N,qT,qT,qT,qO,qS]
-def t133 : Plan := .split [ql,q4l,q2N,q2N,qV,q4Q,ql,q4l,e,q4l,qT,q4l,qV,q4l,q2N,q2N,q4l,q4l,q0]
-def t130 : Plan := .split [qS,qS,qS,(layer 23 [(82950,q2N),(136,qV),(1,q1O)]),q2p,qb,q2N,t132,q2p,qS,q2N,t133,q2p,q2p,q2N]
-def t139 : Plan := .split [qE,qS,q2D,qS,q2y,qE,qd,qV,qE,q19,qB,qV,ql,q2D,q2D,qI,e,q19,q3K,q2N,q2p,e,e,qW,qd,e]
-def t140 : Plan := .split [qE,qT,qS,qS,qS,qS,qE,qO,qO,qV,qE,qK,qB,qb,e,qS,qS,qS,qS,qS,q2N,q2D,e,qC,qS]
-def t141 : Plan := .split [qV,qV,qV,q2C,qE,q2H,qb,qS,qV,e,q2C,qS,q2N,e,q2D,qS,qV,e,qV,q2C,q8,q3M,q19,qC,qV,q8,qE,q2C,e,qS,e]
-def t136 : Plan := .split [qS,qS,qS,qS,t139,e,qb,(u 1 1 qa),t140,(layer 8 [(82,qS),(128,qC)]),qS,qS,(layer 14 [(48,q0),(1,qS),(12,qE)]),e,t141,(u 5 5 qV)]
-def t143 : Plan := .split [q2D,q34,qT,q34,qO,qT,qB,qB,qB,qS,e,q2N,e,qB,qB]
-def t144 : Plan := .split [q4G,qb,qa,qf,e,qE,q8,qE,qE,q35,qE,q2N,q2N,q35,ql,q2N,e,q35]
-def t142 : Plan := .split [qN,qB,(layer 19 [(478137,qE),(64,q15)]),qB,qE,qB,qB,qE,t143,qB,(layer 11 [(12,qO),(64,qS),(1072,qB)]),qB,qp,qB,t144,qB,e,qu,e,e,e,qb,qT,e,qB,qB,e,e,(layer 18 [(143650,qC),(129,qO),(16,qd)]),e,qB,qB,e,e,(layer 11 [(65,qT),(12,q2N),(256,qV)]),e,qB,qB]
-def t146 : Plan := .split [qd,q1s,qK,q1s,qV,qd,qV,q0,q1s,qV,qV,q3,q1s,q1s,q2D,q1s,qp,e,e,e,qS,qS,e,qA,qS,q4i,e,qS,qS,e,q36,q36]
-def t147 : Plan := .split [qE,qb,qV,qV,qV,e,qV,e,e,e,qV,e,e,q2D,e,qS,qS,qS,q4i,e,q36]
-def t148 : Plan := .split [qE,qb,q0,q8,e,qE,e,qE,q4F,e,e,e,ql,e,e,q34,q8,qS,qS,e]
-def t149 : Plan := .split [q2y,qb,qV,qf,qV,qE,q2y,qE,qE,qS,qE,qS,qS,qS,ql,e,q4j,qS,qS,qS,qS,ql,q34,e,q36]
-def t145 : Plan := .split [t146,t147,(layer 13 [(7281,qE),(2,q4R),(128,q2N)]),qE,t148,t149,q34,(u 3 1 qE),qb,q4j,e,e,e,qS,qS,qS,qS,(layer 5 [(2,q4m),(1,ql)])]
-def t150 : Plan := .split [q0,qp,q18,q18,qp,(layer 15 [(24896,qp),(8,ql),(512,qS)]),qp,(layer 11 [(2,qd),(1288,qp),(32,qS)]),qp,qp,qS,qp,qp,(layer 17 [(2,qa),(8448,q2N),(34816,qp)]),qp,q18,e,e,qp,e,qd,(u 4 3 qd),qp,qp,qp,q3I,(layer 11 [(12,q2N),(256,qT)]),e,qp,qp,qp]
-def t152 : Plan := .split [qN,qE,qE,q18,qE,qE,qE,qE,qO,qE,qE,qE,q19,qE,qE,e,qE,qE,q2y,e,qE,e,qE,qE,qE]
-def t153 : Plan := .split [q2D,q2D,qS,qS,q2N,qS,qd,qV,qV,qT,qS,qV,qV,q4l,q2D,qS,qS]
-def t154 : Plan := .split [e,q2N,e,qd,e,e,e,e,e,e,e]
-def t155 : Plan := .split [ql,qS,qS,qE,qE,qB,qp,qp,e,e,e,e,e,e,q27,e,e]
-def t151 : Plan := .split [qN,qS,t152,e,qE,e,q3I,qE,t153,e,(layer 13 [(5186,qS),(24,qd),(2208,qV)]),e,qB,qS,e,qp,(layer 10 [(604,qE),(2,q4R)]),e,e,(layer 12 [(1,q7),(288,q2N)]),e,(layer 13 [(4104,qd),(192,q1W)]),e,t154,e,(u 7 6 qd),(u 1 1 qd),e,(layer 15 [(65,qd),(17920,qW),(16,qf)]),e,(layer 22 [(6,qS),(88,q4U),(512,q1O)]),e,(u 9 323 q2N),(u 2 2 qf),q2y,e,(layer 15 [(16840,ql),(3,qE),(32,qf)]),(layer 12 [(2,qE),(33,ql),(8,qf)]),qd,e,q4H,(layer 6 [(4,qd),(1,qS)]),(layer 4 [(1,q1O),(4,q4H)]),(layer 2 [(1,q2y),(2,q1P)]),q4H,(u 5 4 q13),e,t155]
-def t158 : Plan := .split [qE,qS,qE,qI,q2N,q2N,q4G,q2n,qV,ql,e,e,e,e,q1r,q2D,q1r,q2N,q2p,e,e,qb,e,e,e,e]
-def t160 : Plan := .split [qS,qb,qS,qB,qO,qO,q2n,qE,e,qE,qE,qT,qE,e,e,e,ql,qb,q35,qT,e,qC,e,q2N,e,e]
-def t161 : Plan := .split [qE,e,qE,qp,q0,q8,ql,qE,ql,qE,ql,e,ql,e,ql,qV,e,q8,e,q2N,e,ql]
-def t156 : Plan := .split [qH,qb,t158,qb,q18,q9,qE,q4G,q4V,qb,qE,qb,qb,q2N,qb,q4G,t160,qb,qS,q4G,t161,qb,(layer 16 [(1,q3I),(324,q4U),(8,q2N)]),e,q2N,e,q35,e,e,qb,q4G]
-def t165 : Plan := .split [qT,e,qO,qT,q2n,qI,e,q2D,e,qS,e,q2N,e,q2p,e]
-def t166 : Plan := .split [qE,qb,qE,q1s,e,e,qE,qt,qE,e,q2D,e,e,q2y,q4G,e,q2e,e,e,e]
-def t167 : Plan := .split [qE,e,qE,qS,e,q1M,e,e,qE,q8,qE,e,q2N,q2N,e,e,q4G,q2N,e,e,e,e]
-def t168 : Plan := .split [qE,e,qE,qO,qS,e,e,e,e,qB,e,e,e,q8,e,e,e,e,e]
-def t169 : Plan := .split [qS,e,qS,e,qV,q8,qV,e,q3I,qS,e,qS,e,e,e,q8,q3I,e,e,q4P,e,e,e]
-def t170 : Plan := .split [qT,e,qT,q2D,q2D,e,qT,e,qT,qd,q4D,qS,q4d,e]
-def t171 : Plan := .split [q2S,qE,e,e,e,e,qE,qE,e,qT,q2n,qp,q4G,q2x,e,e,e,e,e,e,e,q8,e,e,e,e,qE,e]
-def t163 : Plan := .split [q0,qO,(layer 13 [(256,qX),(8,qb),(128,q4g)]),e,q2h,q2h,q4H,qT,t165,(layer 9 [(65,qS),(256,qT)]),(layer 9 [(2,qO),(32,qS),(8,qI)]),e,qp,qp,t166,e,q2x,e,t167,(layer 8 [(25,qE),(2,qS)]),qT,e,(layer 4 [(1,qO),(8,qS)]),t168,(u 6 6 qE),t169,q2e,t170,e,q3I,(layer 16 [(325,qT),(24,q2N),(6144,qV)]),e,(layer 10 [(2,q4G),(96,qE),(128,q4d)]),t171,(layer 7 [(9,qE),(2,qV)])]
-def t174 : Plan := .split [qT,qS,qS,qS,q2N,qS,qO,qT,qV,qI,e,q2D,e,q4l,e,qS,qS]
-def t176 : Plan := .split [qb,qS,q4G,qa,qf,e,qE,q1W,qE,qE,e,qE,q2D,q4O,e,ql,e,e,e,e,e,e]
-def t172 : Plan := .split [qK,qO,qS,qS,(layer 19 [(442224,qE),(128,qd),(4,qA)]),q2x,qE,q2x,q3I,qT,qE,q2n,t174,q2x,(layer 11 [(1539,qS),(8,qO),(64,qI)]),q2x,qB,q2n,t176,q2x,q2x,q2n,e,qT,e,(layer 14 [(8,q1q),(11282,qC),(32,qd)]),e,q4V,(u 7 99 qS),(layer 7 [(4,qV),(8,q2O)]),e,(u 5 1 qf),(layer 10 [(68,qS),(2,qE),(8,qf)]),(layer 13 [(69,qT),(24,q2D),(128,qS)]),(layer 4 [(1,qS),(4,qd)]),e,e,q2x,q2n]
-def t179 : Plan := .split [qV,qV,qK,e,qV,qd,qV,qd,e,q19,e,q0,e,qS,q2N,qS,e,q35,e,e,q2D,e,e,qp,qA,qS,q36,q36,qS,qS,q4i,e,e]
-def t180 : Plan := .split [qE,e,qV,qV,qV,q2H,e,e,e,e,qS,q2N,e,q2D,e,qS,q36,q4i,e]
-def t181 : Plan := .split [q2y,qB,qd,q2H,qE,qZ,qE,qE,qE,q2D,q34,qI,ql,q35,qZ,q34,q34,e,qW,qS,q2N,e,e]
-def t182 : Plan := .split [e,e,q2q,e,q33,e,e,e,e,e,qp,e,q4j,e,qS,qS,q2N,qS,q35,q34,e,e,e]
-def t183 : Plan := .split [qE,e,q0,q8,e,qE,q33,qE,e,e,e,e,ql,e,e,e,q8,qS,q2N,q34,e]
-def t178 : Plan := .split [t179,t180,(layer 11 [(1841,qE),(64,q4R),(2,q2N)]),qE,t181,t182,t183,q2N,qS,q34,(u 4 8 qd)]
-def t186 : Plan := .split [qS,qS,q2N,qS,q0,qV,qV,qI,e,q2D,e,qT,qS,qV,qV,qS,qS]
-def t187 : Plan := .split [qE,e,qE,q4G,qa,qf,e,qE,q1W,qE,e,q2D,e,e,qb,qV,e,q3N,e,e,e,e]
-def t188 : Plan := .split [ql,q2C,qE,qS,ql,qS,qE,q8,qE,ql,qV,ql,qV,qp,ql,q2x,qV,e,q8,e,e,ql,q1z,q1I,e,e,e,e,qE,q3C,q3F]
-def t184 : Plan := .split [q0,ql,qS,ql,(layer 6 [(2,qd),(4,qO),(1,q0)]),(layer 6 [(2,qf),(4,qO)]),q3I,ql,t186,e,(layer 10 [(4,q0),(832,qS),(3,qE)]),e,qp,ql,t187,(layer 6 [(13,qE),(2,qf)]),q2x,ql,qS,e,q3N,q3I,(layer 7 [(16,qT),(96,q2N)]),e,e,e,(layer 15 [(321,ql),(24,q2D),(4096,qT)]),(layer 5 [(5,ql),(8,qf)]),q4P,e,t188,ql]
-def t190 : Plan := .split [q2M,qd,q2M,q1v,q2M,qd,q2M,q2M,q2M,q3C,q1U,q1p,q2M,q1V,q1V,q2M,e,q1U,q1U,q1V,e,q1V,q1V,e,e,e,e,e,qN,q2M,qF,q2P,q1V,q2W,e,q1L,qY,e]
-def t191 : Plan := .split [e,e,q1V,q4h,q4i,q1V,q3C,e,q1V,q1V,q1V,e,e,q1V,q1V,e,q1V,q1V,e,q1V,q1V,e,e,qI,q2R,q1V,q2a]
-def t192 : Plan := .split [q1v,q1v,q4h,qd,q1V,q1V,q4I,q1V,e,e,q4h,q3C,e,e,q4I,e,e,e,e,q4h,qB]
-def t193 : Plan := .split [q2M,q4B,q1V,q1Z,q1V,q1V,e,q1V,q4h,q4i,q3C,e,q1V,e,q1V,e,qd,q1V,q1V,e,q1V,e,e,qp]
-def t194 : Plan := .split [q3C,qf,q3C,q1V,q3C,q1V,q1V,q3C,q1V,e,q3C,e,q3C,q4i,q3C,q4i,q3C,e,e,e,e,e,e,q4c,qd,e,e,e,q3C,ql]
-def t195 : Plan := .split [q1p,q1V,q1p,q1V,qd,q1V,q1V,q1v,q1V,qd,q1V,q1f,q1V,q1V,q38,q1V,q1V,q1V]
-def t197 : Plan := .split [q4h,e,q1v,q1v,q1V,q1V,q1V,q1V,q1V,e,e,q1V,q3C,e,q4i,q1V,q4a,q1V,e,e,e,q1V,q1V,e,e]
-def t198 : Plan := .split [q3C,e,q1v,qf,e,q1V,e,q1V,q1V,q4I,q1V,e,e,e,q3C,q4i,q4I,e,e,e,e,e,e]
-def t199 : Plan := .split [q3C,e,q3C,qf,q1V,q1V,q1V,q1V,q1V,e,q3C,q1V,q3C,q4i,e,q1V,q1V,e,e,e,q3C]
-def t200 : Plan := .split [qE,qE,q2D,qE,qV,q4G,qE,qE,qE,qE,qE,qE,qV,qE,qE,qE,qE,qE,q2N,qE,qE,qS,qV,qE,q1V]
-def t189 : Plan := .split [t190,t191,qN,q1V,q2P,q1V,(layer 5 [(1,q2P),(2,q4I)]),(layer 7 [(1,q2M),(18,q1V)]),t192,q4i,t193,t194,e,q3V,q1V,t195,q1V,q4J,q1V,q4a,q4i,(layer 15 [(8501,q1V),(64,q4a)]),q1V,(layer 18 [(198325,q1V),(320,q4a)]),q1V,q4Z,(layer 9 [(4,q3J),(144,q1V)]),t197,t198,q4i,t199,t200,e]
-def t202 : Plan := .split [q1V,qE,qF,qF,qd,qF,qO,qG,qd,qF,q0,qG,q13,qG,qW,qF,q1V,qG,qG,q1N,q1n,qU,qU,q1l,q2G,q2F,qU,qU,qU,q2K,qN,qG,q2M,q2D,qI,qU,qU,q1L,qY,e]
-def t203 : Plan := .split [q1V,q1V,e,qd,e,e,qf,e,q1m,e,e,e,q2M,q2M,e,qd,e,e,qg,qh]
-def t204 : Plan := .split [q1V,qE,q1r,q1r,q2H,q4G,qV,e,qV,qb,q1V,qF,e,qU,e,e,e,q1V,q2D,e,e,e,e,e,q2D,qE,q1V,e,q1L,qY]
-def t206 : Plan := .split [q1V,qE,q0,q8,e,qE,qE,q4k,e,e,qp,qV,ql,qb,q4k,e,qp,q23,e,qd,q8,qp,qp,e,e,qE,q1V]
-def t207 : Plan := .split [ql,q4G,q13,qf,qV,qE,ql,qE,qE,ql,qE,qS,ql,qS,ql,qS,ql,qV,ql,ql,q3d,e,e,q1W,e,e,e,qd,e,e,e,ql,q3C]
-def t209 : Plan := .split [qE,q1V,e,qd,e,e,q4I,e,q4a,e,e,e,e,e,q4c,e,q2P,e]
-def t210 : Plan := .split [qE,q1V,qd,qd,e,e,q4i,e,e,q4h,e,e,q1V]
-def t211 : Plan := .split [ql,q3C,e,qf,e,q1V,q3W,q1V,q1V,q4h,q1V,q4c,q4c,q4h,e,q4i,e,q4c,e,q4h]
-def t212 : Plan := .split [e,e,e,q2N,q2N,e,e,q4c,q4c,e,qf,e,e,q4L,e,e]
-def t201 : Plan := .split [t202,t203,t204,(u 5 9 q1V),qN,qE,q4R,e,qE,e,qI,qI,qb,e,qS,t206,(u 7 33 q1V),t207,(layer 9 [(128,q1U),(1,q4h),(8,q4b)]),(layer 7 [(3,qI),(12,qE),(16,qB)]),q1l,q1l,q1V,e,(layer 7 [(41,q1V),(4,q4c),(2,q4a)]),q1V,t209,(u 9 3 qE),t210,e,e,q4i,e,e,(u 12 35 q1V),t211,(layer 6 [(1,ql),(2,qf)]),qd,e,(layer 19 [(5,q1l),(5120,q10),(2064,qd)]),e,e,e,q4L,e,e,e,e,e,t212,(layer 5 [(16,qf),(2,q2H)]),e,(layer 10 [(64,q4e),(16,qf),(1,ql)]),e,(layer 11 [(1,ql),(16,qf),(64,q4b)])]
-def t214 : Plan := .split [qT,q34,qd,q2V,q2V,e,e,qS,e,q4f,e,q2Q,e]
-def t215 : Plan := .split [qT,qS,q1E,qV,qV,q2U,e,q4f,e,e,e,qS,qS]
-def t216 : Plan := .split [e,qd,qV,q2S,e,q2S,q2S,q2S,qS,e,qS,qp,q2S,e,e,e,e,e,e,e,q1i,e,e,q3F,e,e,e,q2y]
-def t217 : Plan := .split [q4f,q1E,q1E,e,q2S,qC,q2S,q2S,q4f,q2S,q4f,q4f,q4f,e,e,e,e,q4f]
-def t219 : Plan := .split [e,qU,e,e,qd,q2S,q2S,e,q2S,q2U,e,qp,q3F,e,e,q2R,e,q2R,q2R,q2R,e,e,e,e,e,e,e,e,e,e,e,e]
-def t213 : Plan := .split [q2V,q2S,(layer 11 [(1632,qT),(128,qS),(2,qV)]),q2V,(layer 17 [(49152,qS),(56,q2S),(1,qd)]),(layer 18 [(33440,qS),(5,qV),(8448,qT)]),q2V,q2S,q2V,q2S,q2V,q2S,t214,q2V,q2V,q2S,q2V,q2S,t215,q2V,qp,t216,t217,(layer 19 [(24784,q2S),(1280,qS),(2,q1E)]),(layer 12 [(2811,qE),(4,q2D),(256,q2N)]),q2W,t219]
-def t221 : Plan := .split [qE,qO,q4n,q2S,e,qT,e,e,e,qp,e,q3F,e,e,qT,e,qC,q34,qS,qS,q2S]
-def t222 : Plan := .split [q4n,qO,qV,q2S,q4j,q2S,qT,qS,qS,qS,qS,q4n,e,q3F,q4n,qC,qS,qS,q34,e,q36]
-def t220 : Plan := .split [q10,qE,q2p,(layer 12 [(6,qd),(1408,qS),(512,q4g)]),qb,(layer 17 [(368,qE),(10,qV),(2048,qB)]),q2V,q2S,(layer 23 [(168,q2S),(3145728,qS),(256,q34)]),t221,t222,(layer 15 [(2,qO),(64,q1I),(16400,qd)]),e,q4j,e,e,e,q34,e,(u 12 1045 qT),e,qS,qS,qS,qS,qp,e,e,e,q4i,e]
-def t224 : Plan := .split [q1Z,qg,qg,qT,e,e,e,e,e,q4o,e,q1L,q1L]
-def t226 : Plan := .split [q1L,q1V,q1Z,q1V,qg,q1V,q1L,qg,q1L,qg,q1V,q1V,q1V,e,q1V,q1V,e,q1V,e,e,qE,qg]
-def t223 : Plan := .split [q18,q3j,q3j,q3j,t224,q3j,q3j,(layer 3 [(1,qT),(2,qg)]),q3j,q3I,(layer 13 [(8048,q4o),(8,qg),(128,qT)]),q3j,qB,e,q1L,(layer 16 [(3,q1S),(35328,q3l),(40,qE)]),e,e,t226,q1L,q3m,e]
-def t234 : Plan := .split [q2Z,q2N,q2E,qh,q4W,q27,q4W,q4M,q4W,q36,q4W,e,q4W,q4W,q4W]
-def t236 : Plan := .split [e,q27,e,q2C,qf,q2C,q2C,q27,q2C,q27,q27,q27,q2x,q27,q2x,q27,e,e,e,qY,e,q1I,e,e,e,q27,ql]
-def t237 : Plan := .split [q2l,q8,e,q2C,q1I,q2C,q2C,q2N,q2C,e,e,e,qh,e,e,q36,q1I,q2N,e,q4M,q36,q36,e,e,e,e,e,q36,q36,q36,e,e]
-def t238 : Plan := .split [q2l,q8,q2C,q2C,q1b,q2C,q2C,e,e,q2C,qh,e,e,q36,q1b,q2C,e,q2C,q2C,q2C,e,q2C,e,e,e,e,e]
-def t240 : Plan := .split [q2N,e,q27,e,qh,qh,qh,q4M,e,q36,e,e,e,qY,qY]
-def t243 : Plan := .split [e,q2x,q2l,q8,q2C,q2C,q2C,q2C,q2C,e,e,q2C,qh,e,q36,q2C,q36,q2C,e,e,e,qE]
-def t244 : Plan := .split [qV,qE,qE,qE,qE,qE,q2N,qE,q2y,q4G,qS,qV,qE,q2D,qE,qV,qE,q2C,q36]
-def t245 : Plan := .split [q26,qf,e,q2C,q8,q2C,q2C,q4X,q2C,q2N,q2N,e,qh,q49,q36,q36,q27,qV,q4W,qV,e,q36]
-def t229 : Plan := .split [q3,q2E,q2E,q2C,q2E,q2C,t234,q2E,qY,t236,t237,q36,t238,q2E,q2C,q2E,q2C,q2E,q2C,t240,q2E,q2E,q2C,q36,q2E,q2E,q2C,qY,q36,qY,t243,t244,t245,q3x,qY,q3z,q36,(.cut 4042322160)]
-def t254 : Plan := .split [q2C,qE,qV,qV,qV,q2H,qb,qS,qV,e,qV,q2C,q8,q3M,q19,qC,qV,q8,q2C,qS,q2N,e,q2D,qS,qV,e,qE,q2C,e,qS,e]
-def t256 : Plan := .split [q26,qf,qf,qf,q8,qf,qf,q1t,qf,qC,qf,e,qf,q8,qf,qf,qf,q2N,qf,q17,qf,qf,qf,q1I,qf,qf,qf,q1E,q1b]
-def t257 : Plan := .split [qE,q2N,qE,qE,qE,qE,q4R,qE,q4R,qE,qE,qV,qE,qE,q2N,q2N,q2N,q2N,qE,e,e,qE,qE,qE,q2C,q2N,qE,q1V,q4e,q2S,e,qE]
-def t261 : Plan := .split [q49,q4G,qd,q2H,qE,e,qE,qE,qE,qI,e,qI,qB,qV,ql,q2y,q49,e,e,q8,e,q2N,e,qd,e,e,e,qb,e,qh,e,qg]
-def t262 : Plan := .split [qh,q2y,qS,ql,qS,qE,qf,qE,qE,ql,qE,qV,ql,qV,qb,ql,qb,qV,e,ql,e,e,e,q3,e,q2N,q1I,e,e,e,ql]
-def t263 : Plan := .split [qh,e,qf,e,q4W,q2x,e,q27,e,q3,e,q2N]
-def t264 : Plan := .split [q36,qV,qO,qO,qS,qE,q1I,qE,qE,qT,qE,qV,e,qV,qB,qb,e,q2n,qT,q36,q36,e,q8,e,q2N,e,e,e,e,qS,q36,q36,e,e]
-def t265 : Plan := .split [q36,q8,q1I,q2N,e,q36,q1I,q2N,e,q2x,q36,q8,e,q2N]
-def t266 : Plan := .split [q2C,qE,q0,q8,e,qE,q1b,qE,q2N,e,e,e,ql,qb,e,qV,ql,q8,e,q2N,e,q1z,e,e,e,e,e,qE,q2C,e,e]
-def t269 : Plan := .split [qE,q2C,q2N,q2N,q4W,q2N,qh,q2N,q2N,q2N,q4M,q2N,q2N,q2N,e,q2N,q2N,q2N]
-def t270 : Plan := .split [qE,q2C,q26,q26,e,qh,q49,e,q36,e,q2C]
-def t272 : Plan := .split [q49,qh,e,qf,e,q2C,q8,q2C,q2C,q49,q2C,q2N,q2N,q49,e,q36,e,e,e,e,qY]
-def t275 : Plan := .split [qE,q2C,q2l,q8,q27,q2C,q27,q2C,q27,e,q27,e,qh,e,q27,q36,q4W,e,e,q2C,qE]
-def t277 : Plan := .split [q2N,e,q2N,qV,q2D,q4W,e,e,e,q2N,e,q2N,qf,e,e,q36,e,e]
-def t278 : Plan := .split [qB,q2x,qh,q49,qf,e,q4X,e,q36,qV,qC,e,e]
-def t279 : Plan := .split [e,q2x,q27,e,q8,e,e,e,qS,e,q36,e,qV,q8,q2C,e]
-def t280 : Plan := .split [q4h,e,e,qh,e,qf,e,e,q4Y,e,e,q4i,q2a,e,q2a,q2a,e,q2a,e,e,e,e,e,e,q3A,e,e,e,q36]
-def t281 : Plan := .split [q4G,q2y,q27,qh,e,qf,e,e,q3C,qh,e,e,e,e,e,q3y,e,e]
-def t282 : Plan := .split [q36,q36,qC,q36,qV,e,qV,q3F,q1i,qC,q43,q43,e,q43,e,e,e,e,e,e,e,e,e,e,q36,e]
-def t283 : Plan := .split [e,e,e,e,e,q2C,q8,q2C,e,e,e,e,e,e,e,e,e,q2X,e,e,e,e,e,e]
-def t251 : Plan := .split [q3,q3,t254,(layer 9 [(129,q2C),(264,q2N),(64,q8)]),q15,t256,qE,e,t257,q2N,qE,e,qS,(layer 11 [(3,q2C),(1040,q2N),(128,q2x)]),qS,(layer 3 [(1,q2C),(2,q8)]),t261,(layer 13 [(1026,q8),(4232,q2N),(1,q49)]),t262,t263,t264,t265,qS,q36,t266,(layer 12 [(2120,q2N),(1025,q2C),(36,q1b)]),q2E,q1t,q2C,e,q2E,(layer 20 [(10912,q4X),(3,qV),(32776,q8)]),q2C,(layer 6 [(33,qV),(2,q8)]),t269,q2N,t270,(layer 2 [(2,qf),(1,qE)]),qY,e,t272,(layer 7 [(2,qf),(48,q2N),(8,q4X)]),q2x,q2x,q36,q36,t275,(layer 9 [(34,q8),(1,qE),(256,q4W)]),q2d,e,q36,q36,(layer 24 [(642,q2N),(4214848,q4X),(32,q2C)]),e,t277,e,(layer 19 [(642,q2N),(4,qV),(1,qE)]),e,q36,q36,(layer 20 [(2068,q4W),(642,q2N),(1,qE)]),e,t278,q36,e,t279,t280,t281,t282,q36,t283]
+def t13 : Plan := .split [qS,qS,q1Y,q7,qE,q7,e,q1A,q7,qR,q1E,q1s,q1A,qU,qH,qQ,qE,q1E,q1s,q1Y,q1T,e,e]
+def t17 : Plan := .split [q5,e,q12,q7,e,q7,qR,e,q1F,qu,qR,e,e,q1S,q1S,qR]
+def t11 : Plan := .split [q1X,q1X,dM,e,q1h,qH,(.split [q1k,q7,qX,e]),qF,q1h,(u 3 1 q1X),qH,t13,(.split [qS,e,q7,e,q1T,q1T]),(.split [qS,q1X,e,e,e,e,q7]),(.split [e,qS,q1X,e,e,e,q6,e]),q1k,(.split [qU,qH,e,e,qH,qX]),qS,(.split [qS,q1k,qS,e,e,e,qE,e,e,q7,e,e,e]),qS,(.split [q5,q1Y,e,q1T,q1Y,q1T]),(.split [qV,e,e,e,q7]),q2Z,q1X,e,(.split [q1k,q7,q1H,e]),(layer 11 [(3,q7),(16,qR)]),(.split [qS,e,q7,e,q1H]),(.split [qX,e,e,e,q1s,q7]),(.split [qU,e,q5,e,qR]),(.split [qU,q1k,q5]),(.split [q1X,e,e,e,e,q1s,q7]),q2Z,(.split [q5,qH,q1E,e,e,qS,qR,q5,q1T,e,e,q1T,e,q1T]),(.split [q5,q1A,qS,q5]),(.split [qU,e,q1k,e,e,q1X]),q5,(.split [q5,e,q5,q7,e,qX]),(.split [q5,e,qS,e,q1X]),dN,(layer 12 [(1961,q7),(2,q2H),(16,q2b)]),q1a,(.split [qU,e,e,q1a,qX,qU,e]),qv,q1F,t17]
+def t21 : Plan := .split [q2Z,(.split [qU,qE,qU,e,qH,e,qU,q1A,e,e,q2p,q1s,qU]),(.split [qS,qS,q5,qH,qH,e,e,qH,e,e,e,q1D,q1D,q2c,q1S]),q1X,q1X,e,(.split [qH,e,q1H,q1H]),e,(.split [q2Z,q1T,e,e,q1H,e,q1T,e]),(.split [qU,q5,e,e]),e]
+def t43 : Plan := .split [qH,q1k,qH,q7,qf,q7,q7,e,qH,q1H,qH,e,q5,q1A,qf,q1X,q1H,e,e,qU,e,e,q1T,e]
+def t45 : Plan := .split [qH,q1Y,qH,q7,qE,q7,q7,q26,qH,q1s,qH,q5,q1A,e,qE,q1E,q1s,q1Y,q1T,e]
+def t47 : Plan := .split [q7,(layer 13 [(672,qH),(1024,qX)]),e,q1s,qH,qH,qH,qX,qH]
+def t48 : Plan := .split [qU,q5,qU,qH,q1H,qH,q1k,e,qU,q2p,qU,q1s,qH,q1s,e]
+def t50 : Plan := .split [qS,qS,qH,qU,q7,q5,qU,qU,qH,qU,q2p,q1s,q7]
+def t51 : Plan := .split [q1O,q5,e,q7,q7,e,q2b,q1O,q7,(.split [e,e,q7,e,q2a]),q7,q7,q7,q7,q7,q2b,q7,q7,e,q7,q1O]
+def t53 : Plan := .split [qU,e,qE,q7,qU,q7,qH,q2R,qE,q2R,q1F,q1s,q2c,q1S,q1s]
+def t40 : Plan := .split [qH,qH,qH,qH,q1h,qU,t43,(.split [qH,e,q7,e,e,q2p,ql,qU]),dO,qU,qH,qU,t45,(.split [qH,q7,qH,q7,q1s,e,q1s]),ql,e,q1t,qH,qH,(.split [qE,qx,qx,qE,e,qE]),q1r,qU,qU,(.split [q7,q7,q7,qU,e,e,qH,e,q2p,q1s,qU,qU]),qU,qU,t47,e,t48,(.split [qU,qH,q1k,qU,qX]),q2d,(.split [e,e,qH,e,qU,q26,qH,e]),q1r,(.split [qU,qH,qH,qU]),qF,(.split [qU,e,qH,q7,qH,q7,qH,q7,e,e,q2c,e,q2d]),(.split [qU,q1A,e,e,q7,q1s,e]),(.split [qU,e,qE,qH,qH,q2c]),t50,qU,(.split [q7,q7,qU,qH,e,qH,e,q2n,e,e,e,qX,qU,qH,q1s,qU,e]),t51,(.split [qU,q5,e,q7,q7,e,e,e,q7,e,q2e,q7,q7]),q1U,q1F,t53]
+def t55 : Plan := .split [q2d,(.split [qV,q1X,e,q5,q1A,e,q5,qH,q7]),(.split [qX,qH,e]),(.split [qS,qS,qH,e,q5,qQ,e,qX,q1S]),qX,qH,e]
+def t64 : Plan := .split [qe,qF,dO,qH,(layer 14 [(3,qS),(32,qE),(1024,q1S)]),q2d,(.split [qE,e,e,e,qe,qU,q1X,q1s,e]),q1X,(.split [qU,q2i,e,q2j]),(.split [qH,e,e,q2i,e,e,q1s,qU,q1s,q1s]),q1h,e,(.split [q5,e,e,e,qR,q2d]),(.split [qQ,e,q1s,qR]),qe,e,q7,q7,q1a,(.split [qU,e,qU,q1s]),q1F,q1S]
+def t87 : Plan := .split [qS,qS,q1Y,q7,q6,q7,q1A,q7,qR,q1E,q1H,q1A,qU,qH,qQ,q6,q1X,q1H,e,q6,qS,qR,qH,qH,qH,e,e]
+def t89 : Plan := .split [q5,q5,qR,q1E,q1H,q1E,qS,qR,qH,q1T,qR,q1E,q1r,qH,qF,q1T]
+def t91 : Plan := .split [q1F,q7,e,q7,qR,q7,q1E,qR,q1E,q1E,q1S,e,q2R,q1S,qY,qR,e,q1S,q2c,q1S,q7,q1F,q1e,q1y,q1S]
+def t92 : Plan := .split [q1K,q5,e,qS,q7,qR,q2a,q2a,q7,q2b,q7,q7,qS,q7,q7,q2a,q7,e,q7,q7,q1e]
+def t84 : Plan := .split [q1r,qH,q1Y,qH,qH,qH,t87,qH,qH,qH,qH,qH,qH,qH,(.split [q1E,q1F,q1S]),(.split [qS,qS,e,q1E,e,e,e,e,q1T,q2c,q1S]),e,qS,qH,qH,qH,qH,(.split [q5,q7,qS,q7,q7,qH,q7,e,qR,qQ,e,e]),(.split [qS,e,q7,e,q1s]),qH,qH,(.split [q7,q7,qS,qH,e]),q2Z,t89,(.split [q5,q1A,qS,qH,q1T]),qH,qH,qH,e,qH,qH,qF,qH,qH,qH,t91,(.split [q7,qH,q7,q7,qR,q1S,qR,q1E,q1s]),t92,(.split [qH,q5,e,e,q7,qR,e,e,q7,e,e,e,q7]),qH,qH,q1U]
+def t95 : Plan := .split [qU,qE,ql,qE,qS,qU,q0,qE,q9,qU,qU,qE,q2q,qE,qE,qE,e,qU,qE]
+def t93 : Plan := .split [q2Z,qI,qV,q1p,qV,q1p,qh,t95,q1p,ql,(.split [qc,qS,qU,qE,qE]),qh,qh,qh,q2q,(.split [q3,q3,e,qE,qE,qO,e,q7]),q2q,q1C]
+def t97 : Plan := .split [q2Z,(.split [qV,q5,e,e,q5,e,q1E,q5,e,e,q7,q7]),(.split [qV,q5,q1Y,q1X,e,e,e,e,e,e,e,q1E,e,q7]),(.split [qU,qE,qU,q1Y,qH,e,qU,e,e,q1s,q2p,qU]),q1r,q1E,(.split [q1Y,q1Y,q1s,q1s]),(.split [q1Y,q1Y,e,q1s]),(.split [q2Z,q1T,q1T,e,q1s,q1s,q1T,q7]),e]
+def t98 : Plan := .split [qW,qH,(.split [qH,e,q1A,qS,qS,qU,qH,e,e,e,q1S]),(.split [qS,e,e,e,e,q7,q7]),(.split [e,e,qR,e,q7]),e,e,e,e,q5,e]
+def t103 : Plan := .split [qU,qU,qX,qU,qU,qU,q7,qU,qU,qU,qU,qU,q1E,qU,qX,qX,q1s,q1s,qU,qU,qU,qU,qU]
+def t105 : Plan := .split [q5,qR,q2Z,qR,q5,qR,q7,e,qU,qR,qH,qH,qF,qR,qe,q1X,qQ,qR,e,qH,qH,e,qR,qH,qH]
+def t99 : Plan := .split [q3,q2Z,q1X,t103,q1X,qH,q1X,q1X,q1X,t105,q1X,q1X,q1X,q1X,q1X]
+def t113 : Plan := .split [q7,qU,qX,qU,q1h,qU,q7,q0,qS,qU,qS,qS,qU,qU,q1A,qX,e,e,e,q1X,qU,e,q1s,qE,qU]
+def t114 : Plan := .split [q7,qR,qH,qH,qH,q5,q7,qS,qS,q5,q7,e,qU,qH,qF,q7,e,qH,qH,qH,qQ,e,qH,q1X,qH,e]
+def t116 : Plan := .split [q5,q5,q7,q7,q7,qU,qH,q7,qH,q1Y,q7,q7,q1H,q7,e,q7,q7,q1T,q5,q7,q7,e,e,q7,q7,e,q7,q7,q7,e,q7,qu]
+def t110 : Plan := .split [qV,q3,(.split [q1X,e,e,e,q5,q1Y,q1k,qS,e,e,e,q5,q7,q7,e,e]),e,t113,(.split [e,qX,qS,qS,e,e]),qH,(u 1 1 q1k),qF,qF,t114,(.split [q7,q1T,e,qS,q7,e,e,q1T]),q1Y,(u 1 1 qS),qX,(.split [q1h,e,q1k]),q1T,(.split [qH,q1A,e,qS]),t116,(.split [q5,q7,q5,q7,q7])]
+def t117 : Plan := .split [ql,qH,q2Z,q1D,q2d,q2d,qe,(.split [qU,e,qH,e,q5,q1E,q1E,e,e,e,qH,q1s,e]),q2d,(.split [q7,e,q1E,e,e,qU,q1r,q1s,q1s,q1s,e]),(.split [qH,e,q1s,e,e,q1s]),q2d,ql]
+def t118 : Plan := .split [ql,(.split [q1X,e,qU,qV,e,q5,q1A,e,e,q7]),(.split [qH,e,qU,qS,qS,q5,q1A,e,e,e,qH]),e,(.split [e,e,qH,e,q7]),q1r,(.split [q1A,e,qS,e])]
+def t121 : Plan := .split [qU,qR,q7,e,q5,qR,qQ,qR,q2j,qR,e,e,qR,q2g,qR,qK,qH]
+def t119 : Plan := .split [q1r,(.split [qU,q7,e,q5,q5,q1E,e,e,e,e,e,qR,q5,qS,q5]),(.split [qU,e,q5,q1s,q1X,e,q2j,q1s,q1E,q1s,q1s,e,q1s,e]),t121]
+def t124 : Plan := .split [q7,qR,qH,qH,qH,qS,qS,qU,q7,q2q,q5,qQ,qQ,qH,qH,qH,q2q,e,qX,e]
+def t122 : Plan := .split [ql,(.split [qH,e,qU,e,qU,q1Y,qH,qX,q1s,qU,q7,e]),(.split [e,qX,q5,e,q0,e,e,e,q5,q5,q1A,qX,e,e,e,e,qR,e,e,q2q,q5]),(.split [e,e,qU,qE,q5,e,qQ,e,qX,q1s,e]),t124,qH,qH]
+def t125 : Plan := .split [qD,qe,q2Z,q1X,q2d,q2d,qH,q2d,q2Z,(.split [qH,e,q5,q1E,q1E,e,qU,q1s,qH,q1s,q1E,q1s,e]),q2d,(.split [q7,e,q1E,e,e,e,qU,q1s,q1s,q1s,e]),e,q2Z,qD]
+def t127 : Plan := .split [qD,(.split [q1X,e,qV,e,qU,e,qQ,q1A,e,e,e,q7]),qH,(.split [qH,e,qS,e,q5,q1A,qU,qH,e,e,e,q1S]),(.split [e,qU,e,e,e,q7]),e,(.split [e,e,e,qU,q1s,q1s]),(.split [q1A,e,q13]),e]
+def t129 : Plan := .split [q1p,(.split [q1X,e,qH,q1A,qV,e,e,qH,e,q26,e,q7]),(.split [qH,ql,qH,qH,qX,qH]),qH,q1h,q26,q26,(.split [qR,e,qS,e,e,q7]),qH,(u 5 2 qS),qH]
+def t132 : Plan := .split [qU,qU,qH,qU,qU,qU,q7,qU,qU,qU,q2l,qU,qU,qU,qH,qH,q1s,q1s,qU,qU,qU,qU,qU]
+def t133 : Plan := .split [qe,q1s,q1E,q1s,qH,q1s,q5,q1s,q1X,e,qU,q1s,qH,q1s,q1s,q1s,q2j,q1s,qD]
+def t130 : Plan := .split [qH,qH,qH,(.split [q5,q1E,qR,q5,e,e,qU,qH,e,q5,q1E,e,e,e,q1E,qR,q1E,qR,e,e,q5,qS,q5]),q1r,q1X,q1E,t132,q1r,qH,qH,t133,q1r,q1r,q1E]
+def t139 : Plan := .split [q7,qH,q5,qH,q5,q7,qS,q5,q7,q5,qU,qH,q5,q1T,q5,e,e,q5,qR,q1E,q1r,e,e,qw,qS,q5]
+def t140 : Plan := .split [q7,qU,qH,qU,qH,qU,q7,qS,qS,qU,qS,qS,qU,e,qU,qH,qH,qH,qH,qH,q1s,q1T,qU,qE,qU]
+def t136 : Plan := .split [qH,qH,qH,qH,t139,q1Y,q1Y,q1Y,t140,q1Y,qH,qH,(.split [qH,e,q7,q7,qS,e,q5,e,qU,qH,e,q1T,e,e]),q1Y,q1Y,q1Y]
+def t146 : Plan := .split [qV,q1k,ql,q1k,qH,qS,qH,qD,q1k,qS,qH,qh,q1k,q1k,q1X,q1k,q2m,e,e,e,qH,qH,e,qK,qH,q2b,e,qH,qH,e,e,e]
+def t147 : Plan := .split [q7,e,qH,qH,qH,e,q5,q1Y,e,e,qH,e,e,q1X,e,qH,qH,qH,q2b,e,q2R]
+def t148 : Plan := .split [q7,e,qD,qE,e,q7,q4,q7,q1s,q1X,q1H,e,q5,(.split [e,e,e,q7,e,q1s]),e,q1H,qE,qH,q1s,e]
+def t149 : Plan := .split [q5,q5,qS,qS,q5,q7,q5,q7,q7,qR,q7,qH,q5,qH,q5,q5,q2q,qR,qH,qH,qH,qQ,q5,e,q5]
+def t145 : Plan := .split [t146,t147,(layer 13 [(7281,q7),(2,qX),(128,qH)]),q7,t148,t149,qX,(.split [q7,e,qS]),(.split [q5,e,qS,qf,e,q1H]),q2q,e,(.split [q7,e,q1H,e,qU,e,e,e,e]),e,qH,qH,qH,qH,(.split [q5,qS,e,e,qH])]
+def t150 : Plan := .split [qD,qF,(.split [qU,qS,q2m,qQ,q5,q2m]),qF,q2Z,q1X,qF,qF,qF,qF,qH,qF,qF,(.split [q1A,qS,qS,qF,q7,e,q7,e,q1E,e,qF,qU,e,e,e,e,e]),qF,qF,q1X,qF,q2m,qQ,qS,qF,qF,q2m,qF,qF,(.split [q5,e,q1E,q1s,e,e,e,qR,qU,q1s,q1s]),qF,q5,q2m,qF]
+def t152 : Plan := .split [qV,q7,q7,qS,q7,q7,q7,qV,qU,q7,qS,q7,q6,q7,q7,e,q7,q7,q5,e,q7,e,q7,q7,qV]
+def t153 : Plan := .split [q1X,q1T,qH,qH,qH,qH,qS,q5,q5,qU,qH,qH,qH,qF,q1T,qH,qH]
+def t154 : Plan := .split [e,q1E,e,qS,q5,q5,e,e,e,e,e]
+def t155 : Plan := .split [q2H,qH,qH,q7,q7,qU,qF,qF,e,e,e,e,qR,e,q1R,e,e]
+def t151 : Plan := .split [qH,qH,t152,(layer 14 [(8201,qS),(2052,qR)]),q7,e,q2Z,q7,t153,(.split [e,e,qR,q1E,qS,qR,e,e,q5]),(.split [q7,qH,q7,qS,qS,q5,qU,qH,qF,e,qH,qH,qH]),(u 3 2 qS),qe,qH,e,qF,q1h,e,e,(.split [qS,qS,e,e,e,q1E,e,e,q1s,e,e,e]),(.split [qS,e,qR,e,e,q1E,e]),(.split [qS,e,e,qS,e,e,qz,qz,q6,e,e,qz,qS]),(.split [qR,e,q1T]),t154,(.split [qR,e,qS,qR,e,e,q5]),(.split [e,qS,qS,q5,e,e,e]),(u 1 1 qS),e,(.split [qS,e,e,e,qS,e,qS,e,qE,qw,q12,q12,e,e,qw]),(.split [q5,qR,q1E,q1T,e]),(layer 22 [(1256044,qR),(2,qH),(528384,q2c),(16,qQ),(1,q7),(256,q1E)]),(.split [qH,qQ,qw,e,e,e,qH,e]),(.split [q1E,q1s,e,qS,qR,e,q1E,e,q1E]),(u 2 2 qS),q5,e,qQ,qQ,qS,(.split [q5,q5,e,q2d,e,qH,e]),q2d,(.split [qH,e,qS,e,e,e]),(.split [q5,qR,q2d,e]),(.split [q5,qx]),q2d,(u 5 4 qR),e,t155]
+def t158 : Plan := .split [q7,qH,q7,q1Y,q1E,q1E,q1A,qU,qH,qQ,e,q1Y,qS,e,qR,q1X,qR,q1E,q1r,e,e,q1Y,e,q2P,q2n,e]
+def t160 : Plan := .split [qU,q5,qU,q1A,qS,qS,qU,q7,qU,q7,q7,qU,q7,e,qU,e,qU,q5,q1A,qU,q5,qE,qR,q1s,qU,qU]
+def t162 : Plan := .split [q1K,qQ,q1A,q5,q8,qE,q1A,q7,qR,q7,q7,q1s,q7,q1Y,qR,q1Y,qU,qH,q1A,qu,e,q6,qR,q1H,qE,qR,q1s,qY,q1s,e,q1s,q1A,e,qu,q2n,q2K]
+def t156 : Plan := .split [q3,(layer 27 [(39741059,qS),(94404608,qR),(8,qE)]),t158,e,qh,q6,q7,q1A,q2Z,(layer 14 [(12302,qR),(2048,q1A)]),q7,e,q1X,q1E,q1Y,q1A,t160,e,qH,q1A,qQ,qQ,(.split [q2Z,q1H,qR,q1E,q1H,e,qQ,q1H,qR,e,e,qR,q1s,q1H,q1s,q1H]),(.split [q7,q1A,qQ,qS,q1H]),q1E,(.split [q7,q1A,e,e,q1s]),q1A,(.split [e,qR,e,e,e,q1s,q1s]),e,t162,q1A]
+def t165 : Plan := .split [qU,qU,qU,qU,qU,q5,e,q1X,e,qH,e,q1E,e,q1r,e]
+def t166 : Plan := .split [q7,e,q7,q1k,e,e,q7,q4,q7,e,q1X,q1H,e,q5,q1A,q1H,q1n,e,e,e]
+def t167 : Plan := .split [q7,e,q7,qH,e,q1Y,e,q1Y,q7,qE,q7,e,q1E,q1s,q1Y,q5,q1A,q1s,e,e,e,e]
+def t169 : Plan := .split [qH,e,qH,e,qS,qE,qH,e,q1s,qH,e,qH,e,e,e,qE,q2c,q1s,e,(.split [q2j,e,e,qR]),e,q1X,e]
+def t171 : Plan := .split [qU,q7,qU,e,qU,e,q7,q7,qU,qU,qU,q5,qU,qe,qU,e,e,qU,qU,e,e,qE,e,q2p,e,q1s,q7,q1O]
+def t163 : Plan := .split [ql,qU,dO,qU,q1l,q1l,q2d,qU,t165,(.split [qH,e,e,e,e,q1X,qH,q1s,qU]),(.split [q7,qU,e,q5,e,qH,q1Y,e,e]),(.split [q7,qE,e]),qF,qU,t166,(layer 8 [(13,q7),(16,q1X)]),qe,qU,t167,(.split [q7,qH,e,q7,q7,q1s,e,e]),qU,(.split [qU,e,q2j]),(.split [qU,e,e,qH]),qe,qU,t169,q1n,q1X,(.split [qU,e,qU,qS,e,qX]),q2Z,(layer 16 [(50354,q1s),(325,qU),(8,q1E),(4096,qH),(2048,qS)]),(.split [qU,q1Y,qU,e,qS]),(.split [qU,q1A,qU,e,qS,q7,q7,q1s,e,e]),t171,qU]
+def t179 : Plan := .split [qS,qH,ql,q1Y,qH,qS,qH,qS,e,q6,e,qD,e,qH,qH,qH,e,q1A,e,e,qX,e,e,q2m,qK,qH,q2P,e,qH,qH,q2b,e,e]
+def t180 : Plan := .split [q7,q1Y,qH,qH,qH,q5,e,e,q1Y,e,qH,qH,e,qX,e,qH,q2R,q2b,e]
+def t181 : Plan := .split [q5,q1A,qS,q5,q7,q5,q7,q7,q7,qX,q5,e,q5,q1A,q5,qX,q5,e,qw,qR,qH,e,q5]
+def t182 : Plan := .split [e,e,q1t,e,(.split [q1t,e,e,qE,e,e,qS,e,e,e,e]),e,e,e,e,e,q2m,e,q2q,e,qH,qH,qH,qH,q1A,qX,e,e,e]
+def t183 : Plan := .split [q7,(.split [e,e,e,q7,e,q1s]),qD,qE,e,q7,e,q7,q1s,(.split [qH,e,e,q1s,e,e,e,q1H,e]),e,e,q5,(.split [e,e,e,e,q7,e,q1H]),e,e,qE,qH,q1s,qX,e]
+def t178 : Plan := .split [t179,t180,(layer 11 [(1841,q7),(64,qX),(2,qH)]),q7,t181,t182,t183,qH,qH,qX,(u 4 8 qS)]
+def t186 : Plan := .split [qH,qH,qH,qH,qS,qH,qH,q5,e,q1X,e,qU,qH,qH,qH,qH,qH]
+def t187 : Plan := .split [q7,qQ,q7,q1A,qS,qR,e,q7,qz,q7,qR,q1X,q1H,e,qU,qH,q1H,q28,qR,e,e,e]
+def t184 : Plan := .split [qD,qc,qH,qQ,(.split [qD,qV,qU,qQ,e,e]),qQ,q2Z,q2Z,t186,qQ,(.split [q7,q7,qS,e,q5,e,qU,qH,qH,qH]),qQ,qF,qQ,t187,qQ,qe,qe,qH,qQ,q28,q2Z,(.split [e,qR,qR,e,qU,q1s,q1s]),e,qQ,(.split [e,e,q7,qH]),q1X,(.split [qF,e,qQ,qR,e]),(.split [q2j,qR,q2h,q2j,qR,qU,qR]),(.split [qQ,e,e,qE,qH]),qQ,qQ]
+def t190 : Plan := .split [q5,qS,q5,q1O,q1V,qS,q1V,q1V,q1V,qS,q1V,q1J,q1V,q7,q7,e,q1V,q10,q10,q7,e,q7,q7,e,q1V,q5,e,q1V,q1V,q1V,q8,e,q7,q1Z,e,q1V,qu,e]
+def t191 : Plan := .split [q5,q5,q7,q1O,q2b,q7,q1K,(.split [e,e,e,q7,qR,e]),q7,q7,q7,e,e,q7,q7,e,q7,q7,e,q7,q7,e,q7,q7,q1Z,q7,q1e]
+def t192 : Plan := .split [q1O,q18,q1O,qS,q7,q7,q1O,q7,e,e,q1O,q5,e,q1H,q1O,q18,q1O,e,e,q1O,qU]
+def t193 : Plan := .split [q1V,q18,q7,q7,q7,q7,e,q7,q1O,q2b,q1K,e,q7,e,q7,e,qS,q7,q7,e,q7,e,q7,q7]
+def t194 : Plan := .split [qS,qS,q1K,q7,q1K,q7,q7,qR,q7,e,q1K,e,q5,q2b,q1K,q2b,q1K,e,q1H,e,e,e,qR,q2a,qS,e,e,e,q1K,q2H]
+def t195 : Plan := .split [q1J,q7,q1J,q7,qS,q7,q7,q1O,q7,qS,q7,q18,q7,q7,q18,q7,q7,q7]
+def t197 : Plan := .split [q1O,q5,q1O,q18,q7,q7,q7,q7,q7,e,q1O,q7,q5,(.split [e,q2b,e,q7,e,q2a,e]),q2b,q7,q2b,q7,q1O,e,e,q7,q7,e,q1O]
+def t198 : Plan := .split [q5,q5,qS,qS,q5,q7,q5,q7,q7,qR,q7,(u 9 18 qR),q5,e,q5,q2b,q1O,q18,qR,e,qR,q1O,q5]
+def t199 : Plan := .split [q1K,q5,qS,qR,q7,q7,q7,q7,q7,e,q1K,q7,q5,q2b,e,q7,q7,e,qR,e,q1e]
+def t189 : Plan := .split [t190,t191,qM,q7,(.split [qS,q7,q7,q2b,e,q7,q7,q2a,e,q7,q5,e,q7,q7,q7,e]),q7,e,(.split [q1V,q7,q1O,e,q7,e,e]),t192,q2b,t193,t194,(.split [e,e,q7,q7,q1O,e,q2a]),q2F,q7,t195,q7,q2f,q7,q2b,q2b,q2f,q7,(layer 18 [(198325,q7),(320,q2b),(2,q5),(8192,qR)]),q7,q2a,(.split [e,q5,qS,qS,q7,q1O,q2b,q7,q1e]),t197,t198,q2b,t199,qN,(layer 11 [(971,q7),(16,q2b)])]
+def t203 : Plan := .split [q7,q7,qR,qS,q1L,q1,qS,q1W,q7,e,e,e,q1V,e,e,qS,q5,q1I,qv,q1G]
+def t204 : Plan := .split [q7,q7,q5,q5,q7,qU,qH,q7,qH,q1Y,q7,q7,e,q7,q7,e,q7,q7,q1H,e,q7,e,q7,q7,q1T,q7,q7,e,q7,qu]
+def t206 : Plan := .split [q7,q7,qD,qE,q7,q7,q7,q7,e,q7,qU,qH,q2H,e,qF,q7,e,q7,q1H,qS,q7,q7,q2m,q7,q1s,q7,q7]
+def t208 : Plan := .split [q7,q1V,q7,q7,qS,q1O,q7,qS,q7,qS,q7,q7,q7,q7,q7,q7,q5,e,q7,q7]
+def t209 : Plan := .split [q7,q7,q7,qS,q5,q5,q1O,e,q2b,q1H,e,q1H,e,e,q2a,q1H,e,q1H]
+def t210 : Plan := .split [q7,q7,qS,qS,q7,q1O,q2b,q7,e,e,e,e,q7]
+def t211 : Plan := .split [qQ,q1K,qS,qS,e,q7,q18,q7,q7,qR,q7,q2a,q1H,e,q5,q2b,e,q2a,e,e]
+def t212 : Plan := .split [e,e,q1H,q5,q1s,q5,e,q2a,q2a,q1H,qS,qR,e,q2e,e,e]
+def t201 : Plan := .split [qn,t203,t204,(.split [q7,qR,q7,q7,q1H]),qV,q7,q1D,(layer 12 [(1138,q7),(768,q1H),(2052,qS)]),q7,q7,dK,dN,q1h,(.split [q2b,q1L,q7,q1H,e,q1H]),qH,t206,(.split [q7,q1,q7,e,e,q7,q1H]),qQ,(.split [e,qS,q7,q7,e,e,q1H,q10,q1H]),(.split [q1Y,q1Y,q7,q7,qU,qF,q1s]),t208,dG,q7,q7,(.split [q7,q2b,q2a,q7,qR,q7,e]),q7,t209,(.split [q7,q7,qS,qR,e,q1H,qR,q1H,q5]),t210,(.split [q7,qS]),(.split [q7,q7,e,e,e,q1O,q1O,e,q18,q1O,qR,e]),q2b,(.split [qU,e,q7,q1H]),(layer 9 [(229,q7),(8,q2b)]),(.split [q7,q7,e,e,q2b,q7,e,qR,e,q1K,e,e]),t211,(.split [q2H,qS,q7,q7,q1H,q1H]),qS,q7,(.split [e,q7,e,qV,qS,e,q7,q7,e,qS,q1L,qS,q7,qE,q18,q7,q7,q7,q7]),q7,(layer 17 [(36379,q7),(4,q5),(8192,q1s),(128,q1H)]),q7,q2e,(.split [e,q5,q1L]),(.split [q7,q7,q5,q7,q7,e,e,q1H,e,q7,q7,q2e,q7,e,q1s,e,q7,e]),q7,(layer 22 [(1070683,q7),(393344,qR),(10240,q2e),(4,q5)]),q7,t212,(.split [q2H,q5,q5,e,qS]),(.split [qU,q5,q5,e,q1L,q7,q7,e,qH,q2e,e,e]),q5,e,(.split [q2H,q5,q5,e,qS,q7,q7,e,e,qR,e])]
+def t214 : Plan := .split [qU,q1I,qS,q1a,q1a,e,q1I,qH,e,e,q1I,q1b,q1I]
+def t215 : Plan := .split [qU,q1s,qS,qH,qH,q1b,e,e,q1s,e,q1s,qH,q1s]
+def t216 : Plan := .split [qU,qS,qH,q1a,e,q1a,q1a,q1a,qH,e,qH,q2m,q1y,e,e,q2n,e,e,e,e,q1B,q2c,e,q2J,e,e,e,q5]
+def t217 : Plan := .split [qU,qS,qS,q2n,q1a,qE,q1a,q1a,q2n,q1a,e,q1s,q2n,e,q1I,q1s,q1s,q2n]
+def t219 : Plan := .split [qU,qG,q1I,e,qS,q1a,q1a,q1I,q1a,q1b,e,e,q2J,q2n,q1O,q1Z,q1I,q1Z,q1b,q1Z,e,q1I,e,e,e,e,e,e,e,q16,e,q7]
+def t213 : Plan := .split [q1a,q1a,(.split [qS,qH,e,q1b,e,qU,qU,qH,e,qU,qU]),q1a,(.split [qS,e,qU,qU,q1a,q1a,qU,qU,e,e,qU,e,qE,qU,qH,q1s,e]),(.split [qS,e,qH,qU,qU,qH,e,qH,qU,qU,e,qU,qU,qU,qU,q1s,qX,qU]),q1a,q1a,q1a,q1a,q1a,q1a,t214,q1a,q1a,q1a,q1a,q1a,t215,q1a,(.split [e,qS,q1y,q1a,e,q1a,e,e,q1y,q2m,q2n,e,e,e,qE,q1y,e,q2m,e]),t216,t217,(.split [qU,qS,e,qH,q1a,e,q1a,e,qH,e,qH,q2m,e,e,e,e,qU,e,q1y]),qN,q1Z,t219]
+def t221 : Plan := .split [q7,qU,qU,q1a,qU,qU,e,qU,e,qU,e,qU,q2n,e,qU,qU,qE,qX,qH,q1s,qU]
+def t222 : Plan := .split [qU,qS,qU,q1a,qU,q1a,qU,qU,qH,qU,qH,qU,e,qU,qU,qE,qH,q1s,qX,qU,qU]
+def t220 : Plan := .split [q1,q7,q1r,(.split [qU,qS,qS,qH,q5,qU,qU,qH,qU,q2p,q1s,e]),(.split [e,qS,e,q7,q7,q7,q7,qU,qU,e,qe,qU,e,qE,qU,qH,e,e]),(.split [qU,qS,e,e,q7,q7,q7,e,q7,qU,qU,q5,qU,qU,q1s,qX,qU]),q1a,q1a,(.split [e,qS,qU,q1a,e,q1a,qU,qU,qX,e,e,qU,qU,e,e,e,e,qU,qE,qU,qH,e,qU]),t221,t222,(.split [q7,qU,e,e,qS,qE,qS,qE,qf,e,e,e,e,e,qS]),e,q2q,(.split [qU,qH,e,q1s,q1s]),(.split [qU,qU,e,q1s,e,e,q16,e]),e,qX,(.split [qU,qU,qS]),(layer 12 [(1557,qU),(416,q1s),(64,q2p)]),(u 3 3 qU),qH,qH,qH,qH,q2m,(layer 8 [(19,qU),(8,qH)]),(.split [qU,qU,qS,qE,e,q1s,q1s]),(.split [qU,qU,qS,e,q1s,qH,qU]),q2b,(.split [qU,qU,qG,e,q1O,q1O,e,e,e,e])]
+def t226 : Plan := .split [q1V,q7,q7,q7,qv,q7,q1O,qv,qv,qv,q7,q7,q7,e,q7,q7,e,q7,q1O,e,q7,q7]
+def t223 : Plan := .split [q1U,q1x,q1U,qv,q1X,q1U,q1U,(.split [qU,qv,q2j]),q1U,q2Z,(.split [qy,q2j,e,qv,e,q1X,q1s,qU,q1s,e,q1s,q2j,q1s]),q1U,qv,e,qv,(.split [qy,e,e,q7,e,q7,e,q1X,e,q2K,qU,q2K,q1H,e,e,q2K]),qe,(.split [e,e,q7,qv,q1s,e]),t226,qv,q2M,(.split [q7,qU,qU,qU,qU,qU,qU,qU,e,qE,e,q2p,e,q1s,q1O])]
+def t256 : Plan := .split [qT,qR,qR,qR,qE,qR,qR,qi,qR,qE,qR,q1p,qR,qE,qR,qR,qR,q1E,qR,q1S,qR,qR,qR,qY,qR,qR,qR,qY,qR]
+def t257 : Plan := .split [q7,qH,q7,q7,q7,q7,q2l,q7,q2l,q7,q7,qH,q7,q7,q1E,q1s,q1s,q1s,q7,q1s,e,q7,q7,q7,q1F,q1s,q7,q7,q7,q1a,q1s,q7]
+def t261 : Plan := .split [q5,q1A,qS,q5,q7,q5,q7,q7,q7,q1Y,q5,q1Y,qU,qH,q5,q5,q5,q5,q5,qE,qR,q1s,e,qS,q1s,e,q1s,q5,q5,qu,q2n,qv]
+def t263 : Plan := .split [qu,e,qR,q1S,qR,e,qR,q1R,e,qh,qR,q1E]
+def t265 : Plan := .split [q2R,qE,qY,q1s,q2c,e,qY,q1s,q2c,q1o,q2c,qE,q2c,q1s]
+def t266 : Plan := .split [q1S,q7,qD,qE,q1S,q7,qR,q7,q1s,q2j,qR,q1S,q5,e,qU,qH,qQ,qE,qR,q1s,qQ,q1S,q1S,qR,e,q1s,e,q7,q1S,q1e,q1y]
+def t269 : Plan := .split [q7,q1F,q1s,q1E,e,q1E,qu,q1E,q1E,q1s,q1o,q1s,q1E,q1s,e,q1s,q1F,q1s]
+def t270 : Plan := .split [q7,q1F,qT,qT,q1S,qu,q2P,q1o,q2R,q1S,q1F]
+def t275 : Plan := .split [q7,q1S,q1d,qE,q1S,q1F,q1S,q1F,qR,e,q1R,q1S,qu,e,q1o,q2R,qR,e,q2c,q1S,q7]
+def t276 : Plan := .split [qh,q1S,qE,q7,qR,e,q1S,qR,q1F,qE,qR,qR,qE,qY,qE,q6,q1G,q1S,q1S,e,q1S,e,q2R,q1S,q1S]
+def t277 : Plan := .split [q1E,e,q1s,qH,q1H,qR,e,e,qR,q1E,q1H,q1s,qR,qR,q1s,q2c,q1s,e]
+def t278 : Plan := .split [qU,e,qu,q2P,qE,q1S,qR,e,e,qR,qE,qR,q1s]
+def t279 : Plan := .split [qU,e,q1o,(.split [e,e,e,qE,e,q1s,e]),qE,q1S,q1s,e,qH,q1o,q2g,e,qH,qE,q1S,q1s]
+def t280 : Plan := .split [e,q5,e,qu,e,qR,q1e,qR,e,qR,q1e,q2b,q1e,q18,q1e,q1e,qR,q1e,e,e,q1e,e,e,q1e,qY,q1e,e,q1e,q1S]
+def t281 : Plan := .split [q1A,q5,q1R,qu,e,qR,q1S,qR,q1K,qu,e,q1e,qR,e,qR,e,qR,e]
+def t282 : Plan := .split [qU,q1o,qE,q1s,qH,q2c,qH,q2J,q1B,qE,q1y,q1y,q2c,q1y,e,q1s,q1y,e,q2n,q1y,q1y,q1y,e,q1s,q1S,e]
+def t251 : Plan := .split [qh,qh,q1Y,(.split [q1F,qR,q1S,q1s,qH,e,qE,q1F,q1s]),qj,t256,q7,q1S,t257,q1E,q7,q1S,qH,(.split [q1F,qR,qR,qE,q1s,qR,qR,q1s,qR,qR,qR]),qH,(.split [q1F,qE,e]),t261,(.split [q2P,qE,q1S,qR,e,e,qR,q1s,e,qu,qE,qR,q1s]),qQ,t263,qN,t265,qH,(.split [q1o,qE,q1s,qR,qE,qR,q1s]),t266,(.split [q1S,qE,qR,q1s,qR,qR,q1s,e,q1R,qE,qR,q1s]),q1F,q1p,q1F,q1S,q1F,(.split [qH,qR,qR,qE,e,qR,qR,qR,q2g,qR,q2c,qR,e,qR,q1F,qE,qR,q2c,qR,qR]),q1F,q1S,t269,q1E,t270,(.split [q7,qR]),qu,(.split [qQ,qR,q1S,qR,e,q1S,e,q1g,qR,q1E,e,qR]),q2P,(.split [q5,qR,qE,qR,q1s,q1s,qR]),q1o,(.split [qH,qE,q1S,qR,e,e,qE,qR,e,qR]),q2P,(.split [qU,e,q1S,e,q1s,qH]),t275,(.split [q7,qE,q1S,qR,e,qE,qR,e,qR]),t276,q1S,q2O,q1S,(layer 24 [(7131730,qR),(128,q1E),(32,q1F),(1,q7),(2048,q1S),(8192,q2c)]),q1S,t277,(.split [e,qH,e,q2P,qR,e]),(.split [q7,q1s,qH,e,qR,q1F,qR,q1E,e,q1s,e,e,qR,e,q1s,q1s,q1s,q1s,e]),q1S,q2g,(.split [q2S,e,qE,e]),(layer 20 [(508418,q1s),(6224,qR),(4,q2j),(128,q1E),(1,q7),(32,q1F)]),q1S,t278,(.split [e,e,e,q1S,qH,q2R,q2c,e]),(.split [q5,e,qu,e,qE,q1S,qR,e,qR,qE,qR,q1s]),t279,t280,t281,t282,(.split [qU,q1o,qE,q1s,q1o,q1s,qH,qE,q2c,q1s]),q1U]
 def s1 := mv rb 1604
-def s2 := mv s1 2080
 def s11 := mv s1 3104
-def s18 := mv s1 2336
 def s21 := mv s1 3360
 def s40 := mv s1 3120
 def s55 := mv s1 3376
@@ -7618,13 +7212,11 @@ def s127 := mv s1 3137
 def s129 := mv s1 3153
 def s130 := mv s1 2385
 def s136 := mv s1 3409
-def s142 := mv s1 3122
 def s145 := mv s1 3378
 def s150 := mv s1 3138
 def s151 := mv s1 3154
 def s156 := mv s1 3410
 def s163 := mv s1 3139
-def s172 := mv s1 3155
 def s178 := mv s1 3411
 def s184 := mv s1 3156
 def s189 := mv s1 546
@@ -7632,14 +7224,9 @@ def s201 := mv s1 1570
 def s213 := mv s1 563
 def s220 := mv s1 1587
 def s223 := mv s1 580
-def s229 := mv s1 597
 def s251 := mv s1 1621
 set_option maxHeartbeats 1200000 in
-theorem h2 : Safe ct 10 s2 := viaPlan t2
-set_option maxHeartbeats 1200000 in
 theorem h11 : Safe ct 10 s11 := viaPlan t11
-set_option maxHeartbeats 1200000 in
-theorem h18 : Safe ct 10 s18 := viaPlan t18
 set_option maxHeartbeats 1200000 in
 theorem h21 : Safe ct 10 s21 := viaPlan t21
 set_option maxHeartbeats 1200000 in
@@ -7679,8 +7266,6 @@ theorem h130 : Safe ct 10 s130 := viaPlan t130
 set_option maxHeartbeats 1200000 in
 theorem h136 : Safe ct 10 s136 := viaPlan t136
 set_option maxHeartbeats 1200000 in
-theorem h142 : Safe ct 10 s142 := viaPlan t142
-set_option maxHeartbeats 1200000 in
 theorem h145 : Safe ct 10 s145 := viaPlan t145
 set_option maxHeartbeats 1200000 in
 theorem h150 : Safe ct 10 s150 := viaPlan t150
@@ -7690,8 +7275,6 @@ set_option maxHeartbeats 1200000 in
 theorem h156 : Safe ct 10 s156 := viaPlan t156
 set_option maxHeartbeats 1200000 in
 theorem h163 : Safe ct 10 s163 := viaPlan t163
-set_option maxHeartbeats 1200000 in
-theorem h172 : Safe ct 10 s172 := viaPlan t172
 set_option maxHeartbeats 1200000 in
 theorem h178 : Safe ct 10 s178 := viaPlan t178
 set_option maxHeartbeats 1200000 in
@@ -7707,11 +7290,9 @@ theorem h220 : Safe ct 10 s220 := viaPlan t220
 set_option maxHeartbeats 1200000 in
 theorem h223 : Safe ct 10 s223 := viaPlan t223
 set_option maxHeartbeats 1200000 in
-theorem h229 : Safe ct 10 s229 := viaPlan t229
-set_option maxHeartbeats 1200000 in
 theorem h251 : Safe ct 10 s251 := viaPlan t251
 set_option maxHeartbeats 1200000 in
-theorem h1 : Safe ct 11 s1 := branch (one h2 (one h11 (one h18 (one h21 (group [qK] (one h40 (group [qA] (one h55 (group [q0] (one h64 (group [qM] (one h84 (one h93 (one h97 (group [(.cut 5764695487991050240)] (one h98 (one h99 (one h110 (one h117 (one h118 (one h119 (one h122 (one h125 (one h127 (group [(.cut 263886817259520)] (one h129 (one h130 (one h136 (one h142 (one h145 (one h150 (one h151 (one h156 (one h163 (one h172 (one h178 (one h184 (one h189 (one h201 (one h213 (one h220 (one h223 (one h229 (one h251 done))))))))))))))))))))))))))))))))))))))))))))
+theorem h1 : Safe ct 11 s1 := branch (group [qV] (one h11 (group [qW] (one h21 (group [ql] (one h40 (group [ql] (one h55 (group [qD] (one h64 (group [qI] (one h84 (one h93 (one h97 (group [q2Z] (one h98 (one h99 (one h110 (one h117 (one h118 (one h119 (one h122 (one h125 (one h127 (group [q2Z] (one h129 (one h130 (one h136 (group [q1h] (one h145 (one h150 (one h151 (one h156 (one h163 (group [qN] (one h178 (one h184 (one h189 (one h201 (one h213 (one h220 (one h223 (group [q2o] (one h251 done))))))))))))))))))))))))))))))))))))))))))))
 end A.Pivot.R24
 namespace A.Pivot
 set_option maxRecDepth 100000 in
