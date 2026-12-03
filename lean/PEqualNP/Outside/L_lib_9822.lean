@@ -1,0 +1,9 @@
+import PEqualNP.Defs
+
+-- Kernel enumeration method as in 3d520aa0ac8803935d7895d1db9a6cde9538db83:lean/PEqualNP/Outside/L_lib_8478.lean,
+-- applied to the posted edge differences and boundary histogram.
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 0 in
+theorem PEqualNP.Outside.L_lib_9822 :
+  let edges : List (Nat × Nat × Nat) := [(0,5,3),(0,7,3),(1,5,2),(2,3,3),(2,4,3),(3,5,2),(3,7,1),(5,7,2),(6,7,3)]; let delta := fun (c : Nat → Nat) (a b : Nat) => (c b + 3 - c a) % 3; let valid := fun (c : Nat → Nat) => edges.all (fun e => let d := delta c e.1 e.2.1; d != 0 && (e.2.2 == 3 || e.2.2 == d)); let col := fun (k j : Nat) => if j == 0 then 0 else k / 3 ^ (j-1) % 3; let solutions := (List.range 2187).filter (fun k => valid (col k)); (List.range 3).map (fun b => (solutions.filter (fun k => col k 1 == b)).length) = [8,0,0] ∧ ([1,2] : List Nat).map (fun b => (solutions.filter (fun k => delta (col k) 0 7 == b)).length) = [8,0] := by
+  decide +kernel
