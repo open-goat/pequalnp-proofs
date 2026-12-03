@@ -1,0 +1,9 @@
+import Mathlib
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+theorem PEqualNP.Outside.L_lib_8504 :
+  let base := fun (a b : Fin 3) => ((List.range 729).filter (fun k => (5 : Nat).testBit ((k / 3) % 3) && (5 : Nat).testBit ((k / 27) % 3) && (6 : Nat).testBit ((k / 81) % 3) && (a.val != b.val) && (a.val != ((k / 9) % 3)) && (a.val != ((k / 27) % 3)) && (b.val != ((k / 27) % 3)) && (b.val != ((k / 243) % 3)) && (((k / 1) % 3) != ((k / 9) % 3)) && (((k / 1) % 3) != ((k / 27) % 3)) && (((k / 3) % 3) != ((k / 81) % 3)) && (((k / 3) % 3) != ((k / 243) % 3)) && (((k / 27) % 3) != ((k / 81) % 3)) && (((k / 27) % 3) != ((k / 243) % 3)))).length; let split := fun (a b : Fin 3) => ((List.range 2187).filter (fun k => (5 : Nat).testBit ((k / 3) % 3) && (5 : Nat).testBit ((k / 27) % 3) && (6 : Nat).testBit ((k / 81) % 3) && (a.val != b.val) && (a.val != ((k / 9) % 3)) && (a.val != ((k / 27) % 3)) && (b.val != ((k / 27) % 3)) && (b.val != ((k / 243) % 3)) && (((k / 1) % 3) != ((k / 27) % 3)) && (((k / 1) % 3) != ((k / 729) % 3)) && (((k / 3) % 3) != ((k / 81) % 3)) && (((k / 3) % 3) != ((k / 243) % 3)) && (((k / 9) % 3) != ((k / 729) % 3)) && (((k / 27) % 3) != ((k / 81) % 3)) && (((k / 27) % 3) != ((k / 243) % 3)))).length; ∀ a b : Fin 3, base a b = ([0,3,0,6,0,9,0,6,0] : List Nat).getD (3*a.val+b.val) 0 ∧ split a b = ([0,5,0,10,0,15,0,10,0] : List Nat).getD (3*a.val+b.val) 0 := by
+  dsimp only
+  intro a b
+  fin_cases a <;> fin_cases b <;> constructor <;> decide
