@@ -264,7 +264,15 @@ private def Cov (need : ℕ) (L : List ℕ) : Prop := ∀ b, need.testBit b = tr
 
 private def dfs (cands : List ℕ) : ℕ → ℕ → Bool
   | 0, need => need == 0
-  | d + 1, need => need == 0 || cands.any fun c => dfs cands d (need ^^^ (need &&& c))
+  | d + 1, need => need == 0 || cands.any fun c => c.testBit need.log2 &&
+      (if d = 0 then (need ^^^ (need &&& c)) == 0 else dfs cands d (need ^^^ (need &&& c)))
+
+private lemma dfs_succ (cands : List ℕ) (d need : ℕ) :
+    dfs cands (d + 1) need = (need == 0 || cands.any fun c => c.testBit need.log2 &&
+      dfs cands d (need ^^^ (need &&& c))) := by
+  rcases d with _ | d
+  · simp [dfs]
+  · simp [dfs]
 
 private lemma clear_bit (need c : ℕ) (b : ℕ) :
     (need ^^^ (need &&& c)).testBit b = (need.testBit b && !c.testBit b) := by
@@ -273,6 +281,24 @@ private lemma clear_bit (need c : ℕ) (b : ℕ) :
 
 private lemma zero_of_no_bits (need : ℕ) (h : ∀ b, need.testBit b = false) : need = 0 :=
   Nat.eq_of_testBit_eq (fun i => by rw [h i, Nat.zero_testBit])
+
+private lemma cov_remove (need c y : ℕ) (s t : List ℕ) (hyc : y &&& c = y)
+    (hcov : Cov need (s ++ y :: t)) : Cov (need ^^^ (need &&& c)) (s ++ t) := by
+  intro b hb
+  rw [clear_bit] at hb
+  have hb1 : need.testBit b = true := by
+    cases h1 : need.testBit b <;> simp_all
+  have hb2 : c.testBit b = false := by
+    cases h2 : c.testBit b <;> simp_all
+  obtain ⟨z, hz, hzb⟩ := hcov b hb1
+  rcases List.mem_append.mp hz with h | h
+  · exact ⟨z, List.mem_append_left _ h, hzb⟩
+  · rcases List.mem_cons.mp h with rfl | h'
+    · exfalso
+      have : (z &&& c).testBit b = true := by rw [hyc]; exact hzb
+      rw [Nat.testBit_and, hb2] at this
+      simp at this
+    · exact ⟨z, List.mem_append_right _ h', hzb⟩
 
 private lemma dfs_sound (cands R : List ℕ) (hdom : ∀ x ∈ R, ∃ c ∈ cands, x &&& c = x) :
     ∀ (d need : ℕ), dfs cands d need = false → ∀ L : List ℕ, L.length ≤ d →
@@ -294,35 +320,29 @@ private lemma dfs_sound (cands R : List ℕ) (hdom : ∀ x ∈ R, ∃ c ∈ cand
     exact absurd hx (List.not_mem_nil)
   | succ d ih =>
     intro need h L hL hR hcov
-    simp only [dfs, Bool.or_eq_false_iff, beq_eq_false_iff_ne, List.any_eq_false] at h
+    rw [dfs_succ] at h
+    simp only [Bool.or_eq_false_iff, beq_eq_false_iff_ne, List.any_eq_false] at h
     obtain ⟨hne, hany⟩ := h
-    cases L with
-    | nil =>
-      apply hne
-      apply zero_of_no_bits
-      intro b
-      by_contra hb
-      have hb' : need.testBit b = true := by simpa using hb
-      obtain ⟨x, hx, _⟩ := hcov b hb'
-      exact absurd hx (List.not_mem_nil)
-    | cons x L' =>
-      obtain ⟨c, hc, hxc⟩ := hdom x (hR x List.mem_cons_self)
-      have hd := hany c hc
-      have hd' : dfs cands d (need ^^^ (need &&& c)) = false := by simpa using hd
-      refine ih _ hd' L' (by simpa using hL) (fun y hy => hR y (List.mem_cons_of_mem _ hy)) ?_
-      intro b hb
-      rw [clear_bit] at hb
-      have hb1 : need.testBit b = true := by
-        cases h1 : need.testBit b <;> simp_all
-      have hb2 : c.testBit b = false := by
-        cases h2 : c.testBit b <;> simp_all
-      obtain ⟨y, hy, hyb⟩ := hcov b hb1
-      rcases List.mem_cons.mp hy with rfl | hy'
-      · exfalso
-        have : (y &&& c).testBit b = true := by rw [hxc]; exact hyb
-        rw [Nat.testBit_and, hb2] at this
-        simp at this
-      · exact ⟨y, hy', hyb⟩
+    have hb : need.testBit need.log2 = true := Nat.testBit_log2 hne
+    obtain ⟨y, hy, hyb⟩ := hcov _ hb
+    obtain ⟨s, t, hst⟩ := List.append_of_mem hy
+    obtain ⟨c, hc, hyc⟩ := hdom y (hR y hy)
+    have hcb : c.testBit need.log2 = true := by
+      have : (y &&& c).testBit need.log2 = true := by rw [hyc]; exact hyb
+      rw [Nat.testBit_and] at this
+      exact ((Bool.and_eq_true _ _).mp this).2
+    have hd := hany c hc
+    have hd' : dfs cands d (need ^^^ (need &&& c)) = false := by simpa [hcb] using hd
+    refine ih _ hd' (s ++ t) ?_ ?_ (cov_remove need c y s t hyc (by rw [hst] at hcov; exact hcov))
+    · have := congrArg List.length hst
+      simp only [List.length_append, List.length_cons] at this ⊢
+      omega
+    · intro z hz
+      apply hR
+      rw [hst]
+      rcases List.mem_append.mp hz with h | h
+      · exact List.mem_append_left _ h
+      · exact List.mem_append_right _ (List.mem_cons_of_mem _ h)
 
 private lemma final_no (R RF cands candsF : List ℕ) (need d : ℕ)
     (hdom : R.all (fun x => cands.any (fun c => x &&& c == x)) = true)
@@ -342,9 +362,9 @@ private lemma final_no (R RF cands candsF : List ℕ) (need d : ℕ)
   have hno0 := List.all_eq_true.mp hno c0 hc0
   have hno0' : dfs cands d (need ^^^ (need &&& c0)) = false := by simpa using hno0
   obtain ⟨s, t, hst⟩ := List.append_of_mem hx0
-  refine dfs_sound cands R hdom' d _ hno0' (s ++ t) ?_ ?_ ?_
+  refine dfs_sound cands R hdom' d _ hno0' (s ++ t) ?_ ?_ (cov_remove need c0 x0 s t hxc0 (by rw [hst] at hcov; exact hcov))
   · have := congrArg List.length hst
-    simp at this hL ⊢
+    simp only [List.length_append, List.length_cons] at this ⊢
     omega
   · intro y hy
     apply hR
@@ -352,22 +372,6 @@ private lemma final_no (R RF cands candsF : List ℕ) (need d : ℕ)
     rcases List.mem_append.mp hy with h | h
     · exact List.mem_append_left _ h
     · exact List.mem_append_right _ (List.mem_cons_of_mem _ h)
-  · intro b hb
-    rw [clear_bit] at hb
-    have hb1 : need.testBit b = true := by
-      cases h1 : need.testBit b <;> simp_all
-    have hb2 : c0.testBit b = false := by
-      cases h2 : c0.testBit b <;> simp_all
-    obtain ⟨y, hy, hyb⟩ := hcov b hb1
-    rw [hst] at hy
-    rcases List.mem_append.mp hy with h | h
-    · exact ⟨y, List.mem_append_left _ h, hyb⟩
-    · rcases List.mem_cons.mp h with rfl | h'
-      · exfalso
-        have : (y &&& c0).testBit b = true := by rw [hxc0]; exact hyb
-        rw [Nat.testBit_and, hb2] at this
-        simp at this
-      · exact ⟨y, List.mem_append_right _ h', hyb⟩
 
 -- the data of this graph
 
@@ -436,9 +440,6 @@ private lemma testBit_pack : ∀ (l : List ℕ), (∀ x ∈ l, x < 2 ^ 8) → �
       have h2 : b % 8 = (b - 8) % 8 := by omega
       rw [ih hl (b - 8), h1, h2]; simp
 
-private lemma contribK_lt : ∀ v ∈ allV MM, ∀ k < MM, contribK v k < 2 ^ 8 := by
-  decide +kernel
-
 private lemma cm_lt : ∀ x ∈ cm, x < 2 ^ 7 := by
   decide +kernel
 
@@ -448,12 +449,33 @@ private lemma cm_len : cm.length = MM := by
 private lemma cm_sub : ∀ k < MM, cm.getD k 0 ∈ mcs := by
   decide +kernel
 
+private lemma foldl_le (g : ℕ → ℕ → ℕ) (hg : ∀ a x, g a x ≤ a) :
+    ∀ (l : List ℕ) (init : ℕ), l.foldl g init ≤ init := by
+  intro l
+  induction l with
+  | nil => intro init; exact le_refl _
+  | cons x l ih => intro init; exact le_trans (ih _) (hg _ _)
+
+private lemma contribK_lt (v : List ℕ) (k : ℕ) (hk : k < MM) : contribK v k < 2 ^ 8 := by
+  have hcm : cm.getD k 0 < 2 ^ 8 := by
+    have hmem : cm.getD k 0 ∈ cm := by
+      rw [List.getD_eq_getElem cm 0 (by rw [cm_len]; exact hk)]
+      exact List.getElem_mem _
+    exact lt_of_lt_of_le (cm_lt _ hmem) (Nat.pow_le_pow_right (by norm_num) (by decide))
+  unfold contribK
+  split_ifs with h
+  · exact by norm_num
+  · refine lt_of_le_of_lt (foldl_le _ (fun a x => ?_) _ _) hcm
+    split_ifs
+    · exact Nat.and_le_left
+    · exact le_refl _
+
 private lemma testBit_contribP (v : List ℕ) (hv : v ∈ allV MM) (k w : ℕ) (hk : k < MM) (hw : w < 8) :
     (contribP v).testBit (8 * k + w) = (contribK v k).testBit w := by
   have hb : ∀ x ∈ (List.range MM).map (contribK v), x < 2 ^ 8 := by
     intro x hx
     obtain ⟨k', hk', rfl⟩ := List.mem_map.mp hx
-    exact contribK_lt v hv k' (List.mem_range.mp hk')
+    exact contribK_lt v k' (List.mem_range.mp hk')
   rw [contribP, testBit_pack _ hb]
   have h1 : (8 * k + w) / 8 = k := by omega
   have h2 : (8 * k + w) % 8 = w := by omega
@@ -502,6 +524,42 @@ private lemma dOf_inj (a b : Option Bool) (ha : a ≠ none) (h : dOf a = dOf b) 
   | some x => cases b with
     | none => cases x <;> simp [dOf] at h
     | some y => cases x <;> cases y <;> simp [dOf] at h ⊢
+
+-- one kernel call per top candidate (the kernel's memory grows with the work of a single call)
+private lemma hno_0 : (!(dfs cands (SG - 1) (needP ^^^ (needP &&& 1010843712)))) = true := by
+  decide +kernel
+
+private lemma hno_1 : (!(dfs cands (SG - 1) (needP ^^^ (needP &&& 542253088)))) = true := by
+  decide +kernel
+
+private lemma hno_2 : (!(dfs cands (SG - 1) (needP ^^^ (needP &&& 269508704)))) = true := by
+  decide +kernel
+
+private lemma hno_3 : (!(dfs cands (SG - 1) (needP ^^^ (needP &&& 269508880)))) = true := by
+  decide +kernel
+
+private lemma hno_4 : (!(dfs cands (SG - 1) (needP ^^^ (needP &&& 542122064)))) = true := by
+  decide +kernel
+
+private lemma hno_5 : (!(dfs cands (SG - 1) (needP ^^^ (needP &&& 809517104)))) = true := by
+  decide +kernel
+
+private lemma hno_6 : (!(dfs cands (SG - 1) (needP ^^^ (needP &&& 112)))) = true := by
+  decide +kernel
+
+private lemma hno_all : candsF.all (fun c => !(dfs cands (SG - 1) (needP ^^^ (needP &&& c)))) = true := by
+  rw [List.all_eq_true]
+  intro c hc
+  simp only [candsF, List.mem_cons, List.mem_nil_iff, or_false] at hc
+  rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact hno_0
+  · exact hno_1
+  · exact hno_2
+  · exact hno_3
+  · exact hno_4
+  · exact hno_5
+  · exact hno_6
+
 
 private lemma main_proof : ∀ G : SimpleGraph (Fin 7), G.edgeSet = {s(0, 4), s(1, 5), s(2, 6), s(3, 6), s(4, 5), s(4, 6), s(5, 6)} → ∀ C : PEqualNP.AndCount.AndCountCircuit 7, C.WellFormed → (∀ I : Finset (Fin 7), (∀ v ∈ I, ∀ w ∈ I, ¬ G.Adj v w) → (∀ u, u ∉ I → ∃ v ∈ I, G.Adj u v) → C.eval I = false ∧ ∀ u, u ∉ I → C.eval (insert u I) = true) → 3 ≤ C.size := by
   intro G hG C _ hC
@@ -593,8 +651,7 @@ private lemma main_proof : ∀ G : SimpleGraph (Fin 7), G.edgeSet = {s(0, 4), s(
       exact hF1'.2 this.symm hmem
   have hdomR : Rall.all (fun x => cands.any (fun c => x &&& c == x)) = true := by decide +kernel
   have hdomF : Rfull.all (fun x => candsF.any (fun c => x &&& c == x)) = true := by decide +kernel
-  have hno : candsF.all (fun c => !(dfs cands (SG - 1) (needP ^^^ (needP &&& c)))) = true := by
-    decide +kernel
+  have hno := hno_all
   refine final_no Rall Rfull cands candsF needP (SG - 1) hdomR hdomF hno L ?_ ?_ ?_ hcov
   · simp only [L, List.length_ofFn]
     have : SG - 1 + 1 = SG := by simp [SG]
