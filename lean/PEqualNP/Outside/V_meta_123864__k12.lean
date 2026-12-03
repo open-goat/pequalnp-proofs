@@ -1,4 +1,6 @@
-import PEqualNP.Defs
+import PEqualNP.Defs.MetaComplexity
+import PEqualNP.Defs.NestedCoverCircuit
+import PEqualNP.Defs.Represents
 
 namespace PEqualNP.Outside.V_meta_123864__k12_aux
 variable {R : ℕ → ℕ}
@@ -1366,7 +1368,7 @@ lemma pk_guard {n : ℕ} {f : ℕ → ℕ} (h : ∀ j < n, 16 ≤ f j ∧ f j < 
     have h3 : f n &&& 16 = 16 := by
       obtain ⟨a, b⟩ := h n (by omega)
       generalize f n = x at *
-      interval_cases x <;> rfl
+      rcases (by omega : x=16∨x=17∨x=18∨x=19∨x=20∨x=21∨x=22∨x=23∨x=24∨x=25∨x=26∨x=27∨x=28∨x=29∨x=30∨x=31) with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rfl
     rw [pk_succ, pk_succ]
     apply Nat.eq_of_testBit_eq; intro i
     rw [Nat.testBit_and, Nat.testBit_two_pow_mul_add _ h1, Nat.testBit_two_pow_mul_add _ h2]
@@ -1755,7 +1757,7 @@ lemma bi_st {k k' t z : ℕ} {v r : List W} {S S' : Finset ℕ} {d' : Bool} {a c
     have q5 := hsh.cnt j; have q6 := fl_le a j; have q7 := fl_le c j; have q8 := fl_le (opW d' a c) j
     simp only [b'] at q2 ⊢
     generalize fl a j = fa at *; generalize fl c j = fc at *; generalize fl (opW d' a c) j = fo at *
-    interval_cases fa <;> interval_cases fc <;> cases ka <;> cases kc <;> simp at q2 q3 q5 ⊢ <;> omega
+    rcases (by omega : fa = 0 ∨ fa = 1) with rfl | rfl <;> rcases (by omega : fc = 0 ∨ fc = 1) with rfl | rfl <;> cases ka <;> cases kc <;> simp at q2 q3 q5 ⊢ <;> omega
   have e1 : z + (a.c &&& c.c) - (opW d' a c).c = pk P.length (fun j => 16 + b j - cnt v j + fl a j * fl c j - fl (opW d' a c) j) := by
     rw [hz, fl_and wa, fl_pk wo, pk_add, pk_sub]
     intro j hj; have := num j hj; omega
@@ -3259,7 +3261,7 @@ lemma pL_bit {L : List ℕ} (h : ∀ d ∈ L, d ≤ 1) : ∀ i, (pL L).testBit i
     · have : i / 5 = 0 := by omega
       rw [this]
       rcases Nat.eq_zero_or_pos i with rfl | hp
-      · interval_cases d <;> simp
+      · rcases (by omega : d = 0 ∨ d = 1) with rfl | rfl <;> simp
       · constructor
         · intro hb
           have : d.testBit i = false := Nat.testBit_lt_two_pow (lt_of_le_of_lt hd (Nat.one_lt_two_pow (by omega)))
@@ -4065,3436 +4067,1873 @@ lemma components {Q : List (ℕ × ℕ)} {Z K t H ph n : ℕ} (hn : 0 < n)
     rw [eq] at test
     contradiction
 
+
+lemma aN {α : Type} {P : α → Prop} : ∀ x ∈ ([] : List α), P x := fun _ h => nomatch h
+lemma aC {α : Type} {P : α → Prop} {a : α} {l : List α} (ha : P a) (hl : ∀ x ∈ l, P x) : ∀ x ∈ a :: l, P x :=
+  fun _ h => (List.mem_cons.mp h).elim (fun e => e ▸ ha) (hl _)
+lemma ltN {P : ℕ → Prop} : ∀ t < 0, P t := fun _ h => absurd h (Nat.not_lt_zero _)
+lemma ltS {P : ℕ → Prop} {n : ℕ} (hl : ∀ t < n, P t) (hn : P n) : ∀ t < n + 1, P t :=
+  fun t ht => (Nat.lt_succ_iff_lt_or_eq.mp ht).elim (hl t) (fun e => e ▸ hn)
+
+def foldOr1 (M : List (ℕ × ℕ)) : ℕ :=
+  M.foldl (fun acc p => acc ||| p.1) 0
+
+def mFullFast (M : List (ℕ × ℕ)) : Bool :=
+  let u := foldOr1 M
+  (List.range MM).all (fun r => hb u r) && M.any (fun p => Nat.beq p.2 1)
+
+lemma hb_eq_tb (x k : ℕ) : hb x k = x.testBit (k % MM) := by
+  change ((x >>> (k % MM) &&& 1) == 1) = x.testBit (k % MM)
+  rw [Nat.testBit, Nat.and_comm 1 (x >>> (k % MM)), Nat.and_one_is_mod]
+  have hlt : (x >>> (k % MM)) % 2 < 2 := Nat.mod_lt _ (by omega)
+  rcases (by omega : (x >>> (k % MM)) % 2 = 0 ∨ (x >>> (k % MM)) % 2 = 1) with h0 | h1
+  · simp [h0]
+  · simp [h1]
+
+lemma foldl_or1_mem (M : List (ℕ × ℕ)) (acc r : ℕ)
+    (h : hb (M.foldl (fun a p => a ||| p.1) acc) r = true) :
+    hb acc r = true ∨ ∃ p ∈ M, hb p.1 r = true := by
+  induction M generalizing acc with
+  | nil => exact Or.inl h
+  | cons p tl ih =>
+    simp only [List.foldl_cons] at h
+    rcases ih _ h with hacc | ⟨q, hq, h1⟩
+    · rw [hb_eq_tb, Nat.testBit_or, Bool.or_eq_true, ← hb_eq_tb, ← hb_eq_tb] at hacc
+      rcases hacc with ha | hp
+      · exact Or.inl ha
+      · exact Or.inr ⟨p, List.mem_cons_self, hp⟩
+    · exact Or.inr ⟨q, List.mem_cons_of_mem _ hq, h1⟩
+
+lemma mFull_of_fast (M : List (ℕ × ℕ)) (hf : mFullFast M = true) : mFull M = true := by
+  simp only [mFullFast, mFull, Bool.and_eq_true, List.all_eq_true, List.any_eq_true] at hf ⊢
+  refine ⟨fun r hr => ?_, hf.2⟩
+  rcases foldl_or1_mem M 0 r (hf.1 r hr) with h0 | ⟨p, hp, h1⟩
+  · rw [hb_eq_tb] at h0; simp at h0
+  · exact ⟨p, hp, h1⟩
+
 def q_563 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_563 : Imp [] 563 4 :=
-  imp_okE (e := (563,4)) (E := []) (Q := q_563) (Or.inl rfl) (by decide +kernel) (by simp [q_563])
+  imp_okE (e := (563,4)) (E := []) (Q := q_563) (Or.inl rfl) (by decide +kernel) aN
 def q_595 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_595 : Imp [] 595 4 :=
-  imp_okE (e := (595,4)) (E := []) (Q := q_595) (Or.inl rfl) (by decide +kernel) (by simp [q_595])
+  imp_okE (e := (595,4)) (E := []) (Q := q_595) (Or.inl rfl) (by decide +kernel) aN
 def q_597 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_597 : Imp [] 597 4 :=
-  imp_okE (e := (597,4)) (E := []) (Q := q_597) (Or.inl rfl) (by decide +kernel) (by simp [q_597])
+  imp_okE (e := (597,4)) (E := []) (Q := q_597) (Or.inl rfl) (by decide +kernel) aN
 def q_611 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_611 : Imp [] 611 4 :=
-  imp_okE (e := (611,4)) (E := []) (Q := q_611) (Or.inl rfl) (by decide +kernel) (by simp [q_611])
+  imp_okE (e := (611,4)) (E := []) (Q := q_611) (Or.inl rfl) (by decide +kernel) aN
 def q_613 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_613 : Imp [] 613 4 :=
-  imp_okE (e := (613,4)) (E := []) (Q := q_613) (Or.inl rfl) (by decide +kernel) (by simp [q_613])
+  imp_okE (e := (613,4)) (E := []) (Q := q_613) (Or.inl rfl) (by decide +kernel) aN
 def q_625 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_625 : Imp [] 625 4 :=
-  imp_okE (e := (625,4)) (E := []) (Q := q_625) (Or.inl rfl) (by decide +kernel) (by simp [q_625])
+  imp_okE (e := (625,4)) (E := []) (Q := q_625) (Or.inl rfl) (by decide +kernel) aN
 def q_659 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_659 : Imp [] 659 4 :=
-  imp_okE (e := (659,4)) (E := []) (Q := q_659) (Or.inl rfl) (by decide +kernel) (by simp [q_659])
+  imp_okE (e := (659,4)) (E := []) (Q := q_659) (Or.inl rfl) (by decide +kernel) aN
 def q_662 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_662 : Imp [] 662 4 :=
-  imp_okE (e := (662,4)) (E := []) (Q := q_662) (Or.inl rfl) (by decide +kernel) (by simp [q_662])
+  imp_okE (e := (662,4)) (E := []) (Q := q_662) (Or.inl rfl) (by decide +kernel) aN
 def q_675 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_675 : Imp [] 675 4 :=
-  imp_okE (e := (675,4)) (E := []) (Q := q_675) (Or.inl rfl) (by decide +kernel) (by simp [q_675])
+  imp_okE (e := (675,4)) (E := []) (Q := q_675) (Or.inl rfl) (by decide +kernel) aN
 def q_678 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_678 : Imp [] 678 4 :=
-  imp_okE (e := (678,4)) (E := []) (Q := q_678) (Or.inl rfl) (by decide +kernel) (by simp [q_678])
+  imp_okE (e := (678,4)) (E := []) (Q := q_678) (Or.inl rfl) (by decide +kernel) aN
 def q_690 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_690 : Imp [] 690 4 :=
-  imp_okE (e := (690,4)) (E := []) (Q := q_690) (Or.inl rfl) (by decide +kernel) (by simp [q_690])
+  imp_okE (e := (690,4)) (E := []) (Q := q_690) (Or.inl rfl) (by decide +kernel) aN
 def q_812 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_812 : Imp [] 812 4 :=
-  imp_okE (e := (812,4)) (E := []) (Q := q_812) (Or.inl rfl) (by decide +kernel) (by simp [q_812])
+  imp_okE (e := (812,4)) (E := []) (Q := q_812) (Or.inl rfl) (by decide +kernel) aN
 def q_824 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_824 : Imp [] 824 4 :=
-  imp_okE (e := (824,4)) (E := []) (Q := q_824) (Or.inl rfl) (by decide +kernel) (by simp [q_824])
+  imp_okE (e := (824,4)) (E := []) (Q := q_824) (Or.inl rfl) (by decide +kernel) aN
 def q_837 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_837 : Imp [] 837 4 :=
-  imp_okE (e := (837,4)) (E := []) (Q := q_837) (Or.inl rfl) (by decide +kernel) (by simp [q_837])
+  imp_okE (e := (837,4)) (E := []) (Q := q_837) (Or.inl rfl) (by decide +kernel) aN
 def q_849 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_849 : Imp [] 849 4 :=
-  imp_okE (e := (849,4)) (E := []) (Q := q_849) (Or.inl rfl) (by decide +kernel) (by simp [q_849])
+  imp_okE (e := (849,4)) (E := []) (Q := q_849) (Or.inl rfl) (by decide +kernel) aN
 def q_902 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_902 : Imp [] 902 4 :=
-  imp_okE (e := (902,4)) (E := []) (Q := q_902) (Or.inl rfl) (by decide +kernel) (by simp [q_902])
+  imp_okE (e := (902,4)) (E := []) (Q := q_902) (Or.inl rfl) (by decide +kernel) aN
 def q_914 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_914 : Imp [] 914 4 :=
-  imp_okE (e := (914,4)) (E := []) (Q := q_914) (Or.inl rfl) (by decide +kernel) (by simp [q_914])
-def q_99 : List (ℕ × ℕ) := [(611, 4)]
+  imp_okE (e := (914,4)) (E := []) (Q := q_914) (Or.inl rfl) (by decide +kernel) aN
+def q_99 : List (ℕ × ℕ) := [(611,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_99 : Imp [] 99 5 :=
-  imp_okE (e := (99,5)) (E := []) (Q := q_99) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_99, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_611
-  )
-def q_101 : List (ℕ × ℕ) := [(613, 4)]
+  imp_okE (e := (99,5)) (E := []) (Q := q_99) (Or.inl rfl) (by decide +kernel) (aC rect_611 aN)
+def q_101 : List (ℕ × ℕ) := [(613,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_101 : Imp [] 101 5 :=
-  imp_okE (e := (101,5)) (E := []) (Q := q_101) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_101, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_613
-  )
+  imp_okE (e := (101,5)) (E := []) (Q := q_101) (Or.inl rfl) (by decide +kernel) (aC rect_613 aN)
 def q_102 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_102 : Imp [] 102 4 :=
-  imp_okE (e := (102,4)) (E := []) (Q := q_102) (Or.inl rfl) (by decide +kernel) (by simp [q_102])
+  imp_okE (e := (102,4)) (E := []) (Q := q_102) (Or.inl rfl) (by decide +kernel) aN
 def q_106 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_106 : Imp [] 106 4 :=
-  imp_okE (e := (106,4)) (E := []) (Q := q_106) (Or.inl rfl) (by decide +kernel) (by simp [q_106])
+  imp_okE (e := (106,4)) (E := []) (Q := q_106) (Or.inl rfl) (by decide +kernel) aN
 def q_108 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_108 : Imp [] 108 4 :=
-  imp_okE (e := (108,4)) (E := []) (Q := q_108) (Or.inl rfl) (by decide +kernel) (by simp [q_108])
-def q_163 : List (ℕ × ℕ) := [(675, 4)]
+  imp_okE (e := (108,4)) (E := []) (Q := q_108) (Or.inl rfl) (by decide +kernel) aN
+def q_163 : List (ℕ × ℕ) := [(675,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_163 : Imp [] 163 5 :=
-  imp_okE (e := (163,5)) (E := []) (Q := q_163) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_163, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_675
-  )
+  imp_okE (e := (163,5)) (E := []) (Q := q_163) (Or.inl rfl) (by decide +kernel) (aC rect_675 aN)
 def q_165 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_165 : Imp [] 165 4 :=
-  imp_okE (e := (165,4)) (E := []) (Q := q_165) (Or.inl rfl) (by decide +kernel) (by simp [q_165])
-def q_166 : List (ℕ × ℕ) := [(678, 4)]
+  imp_okE (e := (165,4)) (E := []) (Q := q_165) (Or.inl rfl) (by decide +kernel) aN
+def q_166 : List (ℕ × ℕ) := [(678,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_166 : Imp [] 166 5 :=
-  imp_okE (e := (166,5)) (E := []) (Q := q_166) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_166, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_678
-  )
+  imp_okE (e := (166,5)) (E := []) (Q := q_166) (Or.inl rfl) (by decide +kernel) (aC rect_678 aN)
 def q_169 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_169 : Imp [] 169 4 :=
-  imp_okE (e := (169,4)) (E := []) (Q := q_169) (Or.inl rfl) (by decide +kernel) (by simp [q_169])
+  imp_okE (e := (169,4)) (E := []) (Q := q_169) (Or.inl rfl) (by decide +kernel) aN
 def q_172 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_172 : Imp [] 172 4 :=
-  imp_okE (e := (172,4)) (E := []) (Q := q_172) (Or.inl rfl) (by decide +kernel) (by simp [q_172])
+  imp_okE (e := (172,4)) (E := []) (Q := q_172) (Or.inl rfl) (by decide +kernel) aN
 def q_201 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_201 : Imp [] 201 4 :=
-  imp_okE (e := (201,4)) (E := []) (Q := q_201) (Or.inl rfl) (by decide +kernel) (by simp [q_201])
+  imp_okE (e := (201,4)) (E := []) (Q := q_201) (Or.inl rfl) (by decide +kernel) aN
 def q_202 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_202 : Imp [] 202 4 :=
-  imp_okE (e := (202,4)) (E := []) (Q := q_202) (Or.inl rfl) (by decide +kernel) (by simp [q_202])
+  imp_okE (e := (202,4)) (E := []) (Q := q_202) (Or.inl rfl) (by decide +kernel) aN
 def q_209 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_209 : Imp [] 209 4 :=
-  imp_okE (e := (209,4)) (E := []) (Q := q_209) (Or.inl rfl) (by decide +kernel) (by simp [q_209])
+  imp_okE (e := (209,4)) (E := []) (Q := q_209) (Or.inl rfl) (by decide +kernel) aN
 def q_210 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_210 : Imp [] 210 4 :=
-  imp_okE (e := (210,4)) (E := []) (Q := q_210) (Or.inl rfl) (by decide +kernel) (by simp [q_210])
+  imp_okE (e := (210,4)) (E := []) (Q := q_210) (Or.inl rfl) (by decide +kernel) aN
 def q_293 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_293 : Imp [] 293 4 :=
-  imp_okE (e := (293,4)) (E := []) (Q := q_293) (Or.inl rfl) (by decide +kernel) (by simp [q_293])
+  imp_okE (e := (293,4)) (E := []) (Q := q_293) (Or.inl rfl) (by decide +kernel) aN
 def q_294 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_294 : Imp [] 294 4 :=
-  imp_okE (e := (294,4)) (E := []) (Q := q_294) (Or.inl rfl) (by decide +kernel) (by simp [q_294])
-def q_300 : List (ℕ × ℕ) := [(812, 4)]
+  imp_okE (e := (294,4)) (E := []) (Q := q_294) (Or.inl rfl) (by decide +kernel) aN
+def q_300 : List (ℕ × ℕ) := [(812,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_300 : Imp [] 300 5 :=
-  imp_okE (e := (300,5)) (E := []) (Q := q_300) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_300, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_812
-  )
+  imp_okE (e := (300,5)) (E := []) (Q := q_300) (Or.inl rfl) (by decide +kernel) (aC rect_812 aN)
 def q_305 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_305 : Imp [] 305 4 :=
-  imp_okE (e := (305,4)) (E := []) (Q := q_305) (Or.inl rfl) (by decide +kernel) (by simp [q_305])
+  imp_okE (e := (305,4)) (E := []) (Q := q_305) (Or.inl rfl) (by decide +kernel) aN
 def q_306 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_306 : Imp [] 306 4 :=
-  imp_okE (e := (306,4)) (E := []) (Q := q_306) (Or.inl rfl) (by decide +kernel) (by simp [q_306])
-def q_312 : List (ℕ × ℕ) := [(824, 4)]
+  imp_okE (e := (306,4)) (E := []) (Q := q_306) (Or.inl rfl) (by decide +kernel) aN
+def q_312 : List (ℕ × ℕ) := [(824,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_312 : Imp [] 312 5 :=
-  imp_okE (e := (312,5)) (E := []) (Q := q_312) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_312, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_824
-  )
-def q_325 : List (ℕ × ℕ) := [(837, 4)]
+  imp_okE (e := (312,5)) (E := []) (Q := q_312) (Or.inl rfl) (by decide +kernel) (aC rect_824 aN)
+def q_325 : List (ℕ × ℕ) := [(837,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_325 : Imp [] 325 5 :=
-  imp_okE (e := (325,5)) (E := []) (Q := q_325) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_325, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_837
-  )
+  imp_okE (e := (325,5)) (E := []) (Q := q_325) (Or.inl rfl) (by decide +kernel) (aC rect_837 aN)
 def q_326 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_326 : Imp [] 326 4 :=
-  imp_okE (e := (326,4)) (E := []) (Q := q_326) (Or.inl rfl) (by decide +kernel) (by simp [q_326])
+  imp_okE (e := (326,4)) (E := []) (Q := q_326) (Or.inl rfl) (by decide +kernel) aN
 def q_332 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_332 : Imp [] 332 4 :=
-  imp_okE (e := (332,4)) (E := []) (Q := q_332) (Or.inl rfl) (by decide +kernel) (by simp [q_332])
-def q_337 : List (ℕ × ℕ) := [(849, 4)]
+  imp_okE (e := (332,4)) (E := []) (Q := q_332) (Or.inl rfl) (by decide +kernel) aN
+def q_337 : List (ℕ × ℕ) := [(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_337 : Imp [] 337 5 :=
-  imp_okE (e := (337,5)) (E := []) (Q := q_337) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_337, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_849
-  )
+  imp_okE (e := (337,5)) (E := []) (Q := q_337) (Or.inl rfl) (by decide +kernel) (aC rect_849 aN)
 def q_338 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_338 : Imp [] 338 4 :=
-  imp_okE (e := (338,4)) (E := []) (Q := q_338) (Or.inl rfl) (by decide +kernel) (by simp [q_338])
+  imp_okE (e := (338,4)) (E := []) (Q := q_338) (Or.inl rfl) (by decide +kernel) aN
 def q_344 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_344 : Imp [] 344 4 :=
-  imp_okE (e := (344,4)) (E := []) (Q := q_344) (Or.inl rfl) (by decide +kernel) (by simp [q_344])
+  imp_okE (e := (344,4)) (E := []) (Q := q_344) (Or.inl rfl) (by decide +kernel) aN
 def q_389 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_389 : Imp [] 389 4 :=
-  imp_okE (e := (389,4)) (E := []) (Q := q_389) (Or.inl rfl) (by decide +kernel) (by simp [q_389])
-def q_390 : List (ℕ × ℕ) := [(902, 4)]
+  imp_okE (e := (389,4)) (E := []) (Q := q_389) (Or.inl rfl) (by decide +kernel) aN
+def q_390 : List (ℕ × ℕ) := [(902,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_390 : Imp [] 390 5 :=
-  imp_okE (e := (390,5)) (E := []) (Q := q_390) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_390, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_902
-  )
+  imp_okE (e := (390,5)) (E := []) (Q := q_390) (Or.inl rfl) (by decide +kernel) (aC rect_902 aN)
 def q_396 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_396 : Imp [] 396 4 :=
-  imp_okE (e := (396,4)) (E := []) (Q := q_396) (Or.inl rfl) (by decide +kernel) (by simp [q_396])
+  imp_okE (e := (396,4)) (E := []) (Q := q_396) (Or.inl rfl) (by decide +kernel) aN
 def q_401 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_401 : Imp [] 401 4 :=
-  imp_okE (e := (401,4)) (E := []) (Q := q_401) (Or.inl rfl) (by decide +kernel) (by simp [q_401])
-def q_402 : List (ℕ × ℕ) := [(914, 4)]
+  imp_okE (e := (401,4)) (E := []) (Q := q_401) (Or.inl rfl) (by decide +kernel) aN
+def q_402 : List (ℕ × ℕ) := [(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_402 : Imp [] 402 5 :=
-  imp_okE (e := (402,5)) (E := []) (Q := q_402) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_402, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_914
-  )
+  imp_okE (e := (402,5)) (E := []) (Q := q_402) (Or.inl rfl) (by decide +kernel) (aC rect_914 aN)
 def q_408 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_408 : Imp [] 408 4 :=
-  imp_okE (e := (408,4)) (E := []) (Q := q_408) (Or.inl rfl) (by decide +kernel) (by simp [q_408])
-def q_531 : List (ℕ × ℕ) := [(563, 4), (595, 4), (659, 4)]
+  imp_okE (e := (408,4)) (E := []) (Q := q_408) (Or.inl rfl) (by decide +kernel) aN
+def q_531 : List (ℕ × ℕ) := [(563,4),(595,4),(659,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_531 : Imp [] 531 5 :=
-  imp_okE (e := (531,5)) (E := []) (Q := q_531) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_531, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl
-    · exact rect_563
-    · exact rect_595
-    · exact rect_659
-  )
-def q_547 : List (ℕ × ℕ) := [(563, 4), (611, 4), (675, 4)]
+  imp_okE (e := (531,5)) (E := []) (Q := q_531) (Or.inl rfl) (by decide +kernel) (aC rect_563 (aC rect_595 (aC rect_659 aN)))
+def q_547 : List (ℕ × ℕ) := [(563,4),(611,4),(675,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_547 : Imp [] 547 5 :=
-  imp_okE (e := (547,5)) (E := []) (Q := q_547) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_547, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl
-    · exact rect_563
-    · exact rect_611
-    · exact rect_675
-  )
-def q_561 : List (ℕ × ℕ) := [(563, 4), (625, 4)]
+  imp_okE (e := (547,5)) (E := []) (Q := q_547) (Or.inl rfl) (by decide +kernel) (aC rect_563 (aC rect_611 (aC rect_675 aN)))
+def q_561 : List (ℕ × ℕ) := [(563,4),(625,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_561 : Imp [] 561 6 :=
-  imp_okE (e := (561,6)) (E := []) (Q := q_561) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_561, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl
-    · exact rect_563
-    · exact rect_625
-  )
-def q_562 : List (ℕ × ℕ) := [(563, 4), (690, 4)]
+  imp_okE (e := (561,6)) (E := []) (Q := q_561) (Or.inl rfl) (by decide +kernel) (aC rect_563 (aC rect_625 aN))
+def q_562 : List (ℕ × ℕ) := [(563,4),(690,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_562 : Imp [] 562 6 :=
-  imp_okE (e := (562,6)) (E := []) (Q := q_562) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_562, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl
-    · exact rect_563
-    · exact rect_690
-  )
+  imp_okE (e := (562,6)) (E := []) (Q := q_562) (Or.inl rfl) (by decide +kernel) (aC rect_563 (aC rect_690 aN))
 def q_564 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_564 : Imp [] 564 5 :=
-  imp_okE (e := (564,5)) (E := []) (Q := q_564) (Or.inl rfl) (by decide +kernel) (by simp [q_564])
-def q_568 : List (ℕ × ℕ) := [(824, 4)]
+  imp_okE (e := (564,5)) (E := []) (Q := q_564) (Or.inl rfl) (by decide +kernel) aN
+def q_568 : List (ℕ × ℕ) := [(824,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_568 : Imp [] 568 5 :=
-  imp_okE (e := (568,5)) (E := []) (Q := q_568) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_568, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_824
-  )
-def q_581 : List (ℕ × ℕ) := [(597, 4), (613, 4), (837, 4)]
+  imp_okE (e := (568,5)) (E := []) (Q := q_568) (Or.inl rfl) (by decide +kernel) (aC rect_824 aN)
+def q_581 : List (ℕ × ℕ) := [(597,4),(613,4),(837,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_581 : Imp [] 581 5 :=
-  imp_okE (e := (581,5)) (E := []) (Q := q_581) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_581, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl
-    · exact rect_597
-    · exact rect_613
-    · exact rect_837
-  )
-def q_593 : List (ℕ × ℕ) := [(595, 4), (597, 4), (625, 4), (849, 4)]
+  imp_okE (e := (581,5)) (E := []) (Q := q_581) (Or.inl rfl) (by decide +kernel) (aC rect_597 (aC rect_613 (aC rect_837 aN)))
+def q_593 : List (ℕ × ℕ) := [(595,4),(597,4),(625,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_593 : Imp [] 593 6 :=
-  imp_okE (e := (593,6)) (E := []) (Q := q_593) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_593, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_595
-    · exact rect_597
-    · exact rect_625
-    · exact rect_849
-  )
-def q_594 : List (ℕ × ℕ) := [(595, 4)]
+  imp_okE (e := (593,6)) (E := []) (Q := q_593) (Or.inl rfl) (by decide +kernel) (aC rect_595 (aC rect_597 (aC rect_625 (aC rect_849 aN))))
+def q_594 : List (ℕ × ℕ) := [(595,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_594 : Imp [] 594 5 :=
-  imp_okE (e := (594,5)) (E := []) (Q := q_594) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_594, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_595
-  )
+  imp_okE (e := (594,5)) (E := []) (Q := q_594) (Or.inl rfl) (by decide +kernel) (aC rect_595 aN)
 def q_600 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_600 : Imp [] 600 4 :=
-  imp_okE (e := (600,4)) (E := []) (Q := q_600) (Or.inl rfl) (by decide +kernel) (by simp [q_600])
-def q_609 : List (ℕ × ℕ) := [(611, 4), (613, 4), (625, 4)]
+  imp_okE (e := (600,4)) (E := []) (Q := q_600) (Or.inl rfl) (by decide +kernel) aN
+def q_609 : List (ℕ × ℕ) := [(611,4),(613,4),(625,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_609 : Imp [] 609 5 :=
-  imp_okE (e := (609,5)) (E := []) (Q := q_609) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_609, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl
-    · exact rect_611
-    · exact rect_613
-    · exact rect_625
-  )
-def q_646 : List (ℕ × ℕ) := [(662, 4), (678, 4), (902, 4)]
+  imp_okE (e := (609,5)) (E := []) (Q := q_609) (Or.inl rfl) (by decide +kernel) (aC rect_611 (aC rect_613 (aC rect_625 aN)))
+def q_646 : List (ℕ × ℕ) := [(662,4),(678,4),(902,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_646 : Imp [] 646 5 :=
-  imp_okE (e := (646,5)) (E := []) (Q := q_646) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_646, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl
-    · exact rect_662
-    · exact rect_678
-    · exact rect_902
-  )
-def q_657 : List (ℕ × ℕ) := [(659, 4)]
+  imp_okE (e := (646,5)) (E := []) (Q := q_646) (Or.inl rfl) (by decide +kernel) (aC rect_662 (aC rect_678 (aC rect_902 aN)))
+def q_657 : List (ℕ × ℕ) := [(659,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_657 : Imp [] 657 5 :=
-  imp_okE (e := (657,5)) (E := []) (Q := q_657) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_657, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_659
-  )
-def q_658 : List (ℕ × ℕ) := [(659, 4), (662, 4), (690, 4), (914, 4)]
+  imp_okE (e := (657,5)) (E := []) (Q := q_657) (Or.inl rfl) (by decide +kernel) (aC rect_659 aN)
+def q_658 : List (ℕ × ℕ) := [(659,4),(662,4),(690,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_658 : Imp [] 658 6 :=
-  imp_okE (e := (658,6)) (E := []) (Q := q_658) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_658, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_659
-    · exact rect_662
-    · exact rect_690
-    · exact rect_914
-  )
+  imp_okE (e := (658,6)) (E := []) (Q := q_658) (Or.inl rfl) (by decide +kernel) (aC rect_659 (aC rect_662 (aC rect_690 (aC rect_914 aN))))
 def q_664 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_664 : Imp [] 664 4 :=
-  imp_okE (e := (664,4)) (E := []) (Q := q_664) (Or.inl rfl) (by decide +kernel) (by simp [q_664])
-def q_674 : List (ℕ × ℕ) := [(675, 4), (678, 4), (690, 4)]
+  imp_okE (e := (664,4)) (E := []) (Q := q_664) (Or.inl rfl) (by decide +kernel) aN
+def q_674 : List (ℕ × ℕ) := [(675,4),(678,4),(690,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_674 : Imp [] 674 5 :=
-  imp_okE (e := (674,5)) (E := []) (Q := q_674) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_674, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl
-    · exact rect_675
-    · exact rect_678
-    · exact rect_690
-  )
+  imp_okE (e := (674,5)) (E := []) (Q := q_674) (Or.inl rfl) (by decide +kernel) (aC rect_675 (aC rect_678 (aC rect_690 aN)))
 def q_788 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_788 : Imp [] 788 5 :=
-  imp_okE (e := (788,5)) (E := []) (Q := q_788) (Or.inl rfl) (by decide +kernel) (by simp [q_788])
-def q_7 : List (ℕ × ℕ) := []
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma rect_7 : Imp [] 7 4 :=
-  imp_okE (e := (7,4)) (E := []) (Q := q_7) (Or.inl rfl) (by decide +kernel) (by simp [q_7])
-def q_35 : List (ℕ × ℕ) := [(99, 5), (163, 5), (547, 5), (563, 4), (611, 4), (675, 4)]
+  imp_okE (e := (788,5)) (E := []) (Q := q_788) (Or.inl rfl) (by decide +kernel) aN
+def q_35 : List (ℕ × ℕ) := [(99,5),(163,5),(547,5),(563,4),(611,4),(675,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_35 : Imp [] 35 6 :=
-  imp_okE (e := (35,6)) (E := []) (Q := q_35) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_35, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_99
-    · exact rect_163
-    · exact rect_547
-    · exact rect_563
-    · exact rect_611
-    · exact rect_675
-  )
-def q_37 : List (ℕ × ℕ) := [(101, 5), (165, 4), (293, 4), (613, 4)]
+  imp_okE (e := (35,6)) (E := []) (Q := q_35) (Or.inl rfl) (by decide +kernel) (aC rect_99 (aC rect_163 (aC rect_547 (aC rect_563 (aC rect_611 (aC rect_675 aN))))))
+def q_37 : List (ℕ × ℕ) := [(101,5),(165,4),(293,4),(613,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_37 : Imp [] 37 6 :=
-  imp_okE (e := (37,6)) (E := []) (Q := q_37) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_37, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_101
-    · exact rect_165
-    · exact rect_293
-    · exact rect_613
-  )
-def q_38 : List (ℕ × ℕ) := [(166, 5), (102, 4), (294, 4), (678, 4)]
+  imp_okE (e := (37,6)) (E := []) (Q := q_37) (Or.inl rfl) (by decide +kernel) (aC rect_101 (aC rect_165 (aC rect_293 (aC rect_613 aN))))
+def q_38 : List (ℕ × ℕ) := [(166,5),(102,4),(294,4),(678,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_38 : Imp [] 38 6 :=
-  imp_okE (e := (38,6)) (E := []) (Q := q_38) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_38, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_166
-    · exact rect_102
-    · exact rect_294
-    · exact rect_678
-  )
-def q_41 : List (ℕ × ℕ) := [(169, 4)]
+  imp_okE (e := (38,6)) (E := []) (Q := q_38) (Or.inl rfl) (by decide +kernel) (aC rect_166 (aC rect_102 (aC rect_294 (aC rect_678 aN))))
+def q_41 : List (ℕ × ℕ) := [(169,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_41 : Imp [] 41 5 :=
-  imp_okE (e := (41,5)) (E := []) (Q := q_41) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_41, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_169
-  )
-def q_42 : List (ℕ × ℕ) := [(106, 4)]
+  imp_okE (e := (41,5)) (E := []) (Q := q_41) (Or.inl rfl) (by decide +kernel) (aC rect_169 aN)
+def q_42 : List (ℕ × ℕ) := [(106,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_42 : Imp [] 42 5 :=
-  imp_okE (e := (42,5)) (E := []) (Q := q_42) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_42, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_106
-  )
-def q_44 : List (ℕ × ℕ) := [(300, 5), (108, 4), (172, 4), (812, 4)]
+  imp_okE (e := (42,5)) (E := []) (Q := q_42) (Or.inl rfl) (by decide +kernel) (aC rect_106 aN)
+def q_44 : List (ℕ × ℕ) := [(300,5),(108,4),(172,4),(812,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_44 : Imp [] 44 6 :=
-  imp_okE (e := (44,6)) (E := []) (Q := q_44) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_44, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_300
-    · exact rect_108
-    · exact rect_172
-    · exact rect_812
-  )
-def q_69 : List (ℕ × ℕ) := [(101, 5), (325, 5), (581, 5), (597, 4), (613, 4), (837, 4)]
+  imp_okE (e := (44,6)) (E := []) (Q := q_44) (Or.inl rfl) (by decide +kernel) (aC rect_300 (aC rect_108 (aC rect_172 (aC rect_812 aN))))
+def q_69 : List (ℕ × ℕ) := [(101,5),(325,5),(581,5),(597,4),(613,4),(837,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_69 : Imp [] 69 6 :=
-  imp_okE (e := (69,6)) (E := []) (Q := q_69) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_69, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_101
-    · exact rect_325
-    · exact rect_581
-    · exact rect_597
-    · exact rect_613
-    · exact rect_837
-  )
-def q_73 : List (ℕ × ℕ) := [(201, 4)]
+  imp_okE (e := (69,6)) (E := []) (Q := q_69) (Or.inl rfl) (by decide +kernel) (aC rect_101 (aC rect_325 (aC rect_581 (aC rect_597 (aC rect_613 (aC rect_837 aN))))))
+def q_73 : List (ℕ × ℕ) := [(201,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_73 : Imp [] 73 5 :=
-  imp_okE (e := (73,5)) (E := []) (Q := q_73) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_73, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_201
-  )
-def q_81 : List (ℕ × ℕ) := [(593, 6), (337, 5), (209, 4), (595, 4), (597, 4), (625, 4), (849, 4)]
+  imp_okE (e := (73,5)) (E := []) (Q := q_73) (Or.inl rfl) (by decide +kernel) (aC rect_201 aN)
+def q_81 : List (ℕ × ℕ) := [(593,6),(337,5),(209,4),(595,4),(597,4),(625,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_81 : Imp [] 81 7 :=
-  imp_okE (e := (81,7)) (E := []) (Q := q_81) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_81, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_593
-    · exact rect_337
-    · exact rect_209
-    · exact rect_595
-    · exact rect_597
-    · exact rect_625
-    · exact rect_849
-  )
-def q_134 : List (ℕ × ℕ) := [(166, 5), (390, 5), (646, 5), (662, 4), (678, 4), (902, 4)]
+  imp_okE (e := (81,7)) (E := []) (Q := q_81) (Or.inl rfl) (by decide +kernel) (aC rect_593 (aC rect_337 (aC rect_209 (aC rect_595 (aC rect_597 (aC rect_625 (aC rect_849 aN)))))))
+def q_134 : List (ℕ × ℕ) := [(166,5),(390,5),(646,5),(662,4),(678,4),(902,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_134 : Imp [] 134 6 :=
-  imp_okE (e := (134,6)) (E := []) (Q := q_134) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_134, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_166
-    · exact rect_390
-    · exact rect_646
-    · exact rect_662
-    · exact rect_678
-    · exact rect_902
-  )
-def q_138 : List (ℕ × ℕ) := [(202, 4)]
+  imp_okE (e := (134,6)) (E := []) (Q := q_134) (Or.inl rfl) (by decide +kernel) (aC rect_166 (aC rect_390 (aC rect_646 (aC rect_662 (aC rect_678 (aC rect_902 aN))))))
+def q_138 : List (ℕ × ℕ) := [(202,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_138 : Imp [] 138 5 :=
-  imp_okE (e := (138,5)) (E := []) (Q := q_138) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_138, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_202
-  )
-def q_146 : List (ℕ × ℕ) := [(658, 6), (402, 5), (210, 4), (659, 4), (662, 4), (690, 4), (914, 4)]
+  imp_okE (e := (138,5)) (E := []) (Q := q_138) (Or.inl rfl) (by decide +kernel) (aC rect_202 aN)
+def q_146 : List (ℕ × ℕ) := [(658,6),(402,5),(210,4),(659,4),(662,4),(690,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_146 : Imp [] 146 7 :=
-  imp_okE (e := (146,7)) (E := []) (Q := q_146) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_146, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_658
-    · exact rect_402
-    · exact rect_210
-    · exact rect_659
-    · exact rect_662
-    · exact rect_690
-    · exact rect_914
-  )
-def q_261 : List (ℕ × ℕ) := [(325, 5), (293, 4), (389, 4), (837, 4)]
+  imp_okE (e := (146,7)) (E := []) (Q := q_146) (Or.inl rfl) (by decide +kernel) (aC rect_658 (aC rect_402 (aC rect_210 (aC rect_659 (aC rect_662 (aC rect_690 (aC rect_914 aN)))))))
+def q_261 : List (ℕ × ℕ) := [(325,5),(293,4),(389,4),(837,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_261 : Imp [] 261 6 :=
-  imp_okE (e := (261,6)) (E := []) (Q := q_261) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_261, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_325
-    · exact rect_293
-    · exact rect_389
-    · exact rect_837
-  )
-def q_262 : List (ℕ × ℕ) := [(390, 5), (294, 4), (326, 4), (902, 4)]
+  imp_okE (e := (261,6)) (E := []) (Q := q_261) (Or.inl rfl) (by decide +kernel) (aC rect_325 (aC rect_293 (aC rect_389 (aC rect_837 aN))))
+def q_262 : List (ℕ × ℕ) := [(390,5),(294,4),(326,4),(902,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_262 : Imp [] 262 6 :=
-  imp_okE (e := (262,6)) (E := []) (Q := q_262) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_262, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_390
-    · exact rect_294
-    · exact rect_326
-    · exact rect_902
-  )
-def q_268 : List (ℕ × ℕ) := [(300, 5), (332, 4), (396, 4), (812, 4)]
+  imp_okE (e := (262,6)) (E := []) (Q := q_262) (Or.inl rfl) (by decide +kernel) (aC rect_390 (aC rect_294 (aC rect_326 (aC rect_902 aN))))
+def q_268 : List (ℕ × ℕ) := [(300,5),(332,4),(396,4),(812,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_268 : Imp [] 268 6 :=
-  imp_okE (e := (268,6)) (E := []) (Q := q_268) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_268, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_300
-    · exact rect_332
-    · exact rect_396
-    · exact rect_812
-  )
-def q_273 : List (ℕ × ℕ) := [(337, 5), (305, 4), (401, 4), (849, 4)]
+  imp_okE (e := (268,6)) (E := []) (Q := q_268) (Or.inl rfl) (by decide +kernel) (aC rect_300 (aC rect_332 (aC rect_396 (aC rect_812 aN))))
+def q_273 : List (ℕ × ℕ) := [(337,5),(305,4),(401,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_273 : Imp [] 273 6 :=
-  imp_okE (e := (273,6)) (E := []) (Q := q_273) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_273, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_337
-    · exact rect_305
-    · exact rect_401
-    · exact rect_849
-  )
-def q_274 : List (ℕ × ℕ) := [(402, 5), (306, 4), (338, 4), (914, 4)]
+  imp_okE (e := (273,6)) (E := []) (Q := q_273) (Or.inl rfl) (by decide +kernel) (aC rect_337 (aC rect_305 (aC rect_401 (aC rect_849 aN))))
+def q_274 : List (ℕ × ℕ) := [(402,5),(306,4),(338,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_274 : Imp [] 274 6 :=
-  imp_okE (e := (274,6)) (E := []) (Q := q_274) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_274, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_402
-    · exact rect_306
-    · exact rect_338
-    · exact rect_914
-  )
-def q_280 : List (ℕ × ℕ) := [(312, 5), (344, 4), (408, 4), (824, 4)]
+  imp_okE (e := (274,6)) (E := []) (Q := q_274) (Or.inl rfl) (by decide +kernel) (aC rect_402 (aC rect_306 (aC rect_338 (aC rect_914 aN))))
+def q_280 : List (ℕ × ℕ) := [(312,5),(344,4),(408,4),(824,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_280 : Imp [] 280 6 :=
-  imp_okE (e := (280,6)) (E := []) (Q := q_280) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_280, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_312
-    · exact rect_344
-    · exact rect_408
-    · exact rect_824
-  )
+  imp_okE (e := (280,6)) (E := []) (Q := q_280) (Or.inl rfl) (by decide +kernel) (aC rect_312 (aC rect_344 (aC rect_408 (aC rect_824 aN))))
 def q_521 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_521 : Imp [] 521 4 :=
-  imp_okE (e := (521,4)) (E := []) (Q := q_521) (Or.inl rfl) (by decide +kernel) (by simp [q_521])
+  imp_okE (e := (521,4)) (E := []) (Q := q_521) (Or.inl rfl) (by decide +kernel) aN
 def q_522 : List (ℕ × ℕ) := []
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_522 : Imp [] 522 4 :=
-  imp_okE (e := (522,4)) (E := []) (Q := q_522) (Or.inl rfl) (by decide +kernel) (by simp [q_522])
-def q_529 : List (ℕ × ℕ) := [(561, 6), (593, 6), (531, 5), (657, 5), (563, 4), (595, 4), (597, 4), (625, 4), (659, 4), (849, 4)]
+  imp_okE (e := (522,4)) (E := []) (Q := q_522) (Or.inl rfl) (by decide +kernel) aN
+def q_529 : List (ℕ × ℕ) := [(561,6),(593,6),(531,5),(657,5),(563,4),(595,4),(597,4),(625,4),(659,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_529 : Imp [] 529 7 :=
-  imp_okE (e := (529,7)) (E := []) (Q := q_529) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_529, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_561
-    · exact rect_593
-    · exact rect_531
-    · exact rect_657
-    · exact rect_563
-    · exact rect_595
-    · exact rect_597
-    · exact rect_625
-    · exact rect_659
-    · exact rect_849
-  )
-def q_530 : List (ℕ × ℕ) := [(562, 6), (658, 6), (531, 5), (594, 5), (563, 4), (595, 4), (659, 4), (662, 4), (690, 4), (914, 4)]
+  imp_okE (e := (529,7)) (E := []) (Q := q_529) (Or.inl rfl) (by decide +kernel) (aC rect_561 (aC rect_593 (aC rect_531 (aC rect_657 (aC rect_563 (aC rect_595 (aC rect_597 (aC rect_625 (aC rect_659 (aC rect_849 aN))))))))))
+def q_530 : List (ℕ × ℕ) := [(562,6),(658,6),(531,5),(594,5),(563,4),(595,4),(659,4),(662,4),(690,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_530 : Imp [] 530 7 :=
-  imp_okE (e := (530,7)) (E := []) (Q := q_530) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_530, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_562
-    · exact rect_658
-    · exact rect_531
-    · exact rect_594
-    · exact rect_563
-    · exact rect_595
-    · exact rect_659
-    · exact rect_662
-    · exact rect_690
-    · exact rect_914
-  )
-def q_532 : List (ℕ × ℕ) := [(564, 5), (788, 5), (597, 4), (662, 4)]
+  imp_okE (e := (530,7)) (E := []) (Q := q_530) (Or.inl rfl) (by decide +kernel) (aC rect_562 (aC rect_658 (aC rect_531 (aC rect_594 (aC rect_563 (aC rect_595 (aC rect_659 (aC rect_662 (aC rect_690 (aC rect_914 aN))))))))))
+def q_532 : List (ℕ × ℕ) := [(564,5),(788,5),(597,4),(662,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_532 : Imp [] 532 6 :=
-  imp_okE (e := (532,6)) (E := []) (Q := q_532) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_532, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_564
-    · exact rect_788
-    · exact rect_597
-    · exact rect_662
-  )
-def q_536 : List (ℕ × ℕ) := [(568, 5), (600, 4), (664, 4), (824, 4)]
+  imp_okE (e := (532,6)) (E := []) (Q := q_532) (Or.inl rfl) (by decide +kernel) (aC rect_564 (aC rect_788 (aC rect_597 (aC rect_662 aN))))
+def q_536 : List (ℕ × ℕ) := [(568,5),(600,4),(664,4),(824,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_536 : Imp [] 536 6 :=
-  imp_okE (e := (536,6)) (E := []) (Q := q_536) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_536, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_568
-    · exact rect_600
-    · exact rect_664
-    · exact rect_824
-  )
-def q_545 : List (ℕ × ℕ) := [(561, 6), (547, 5), (609, 5), (563, 4), (611, 4), (613, 4), (625, 4), (675, 4)]
+  imp_okE (e := (536,6)) (E := []) (Q := q_536) (Or.inl rfl) (by decide +kernel) (aC rect_568 (aC rect_600 (aC rect_664 (aC rect_824 aN))))
+def q_545 : List (ℕ × ℕ) := [(561,6),(547,5),(609,5),(563,4),(611,4),(613,4),(625,4),(675,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_545 : Imp [] 545 7 :=
-  imp_okE (e := (545,7)) (E := []) (Q := q_545) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_545, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_561
-    · exact rect_547
-    · exact rect_609
-    · exact rect_563
-    · exact rect_611
-    · exact rect_613
-    · exact rect_625
-    · exact rect_675
-  )
-def q_546 : List (ℕ × ℕ) := [(562, 6), (547, 5), (674, 5), (563, 4), (611, 4), (675, 4), (678, 4), (690, 4)]
+  imp_okE (e := (545,7)) (E := []) (Q := q_545) (Or.inl rfl) (by decide +kernel) (aC rect_561 (aC rect_547 (aC rect_609 (aC rect_563 (aC rect_611 (aC rect_613 (aC rect_625 (aC rect_675 aN))))))))
+def q_546 : List (ℕ × ℕ) := [(562,6),(547,5),(674,5),(563,4),(611,4),(675,4),(678,4),(690,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_546 : Imp [] 546 7 :=
-  imp_okE (e := (546,7)) (E := []) (Q := q_546) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_546, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_562
-    · exact rect_547
-    · exact rect_674
-    · exact rect_563
-    · exact rect_611
-    · exact rect_675
-    · exact rect_678
-    · exact rect_690
-  )
-def q_548 : List (ℕ × ℕ) := [(564, 5), (613, 4), (678, 4), (812, 4)]
+  imp_okE (e := (546,7)) (E := []) (Q := q_546) (Or.inl rfl) (by decide +kernel) (aC rect_562 (aC rect_547 (aC rect_674 (aC rect_563 (aC rect_611 (aC rect_675 (aC rect_678 (aC rect_690 aN))))))))
+def q_548 : List (ℕ × ℕ) := [(564,5),(613,4),(678,4),(812,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_548 : Imp [] 548 6 :=
-  imp_okE (e := (548,6)) (E := []) (Q := q_548) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_548, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_564
-    · exact rect_613
-    · exact rect_678
-    · exact rect_812
-  )
-def q_552 : List (ℕ × ℕ) := [(568, 5), (812, 4), (824, 4)]
+  imp_okE (e := (548,6)) (E := []) (Q := q_548) (Or.inl rfl) (by decide +kernel) (aC rect_564 (aC rect_613 (aC rect_678 (aC rect_812 aN))))
+def q_552 : List (ℕ × ℕ) := [(568,5),(812,4),(824,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_552 : Imp [] 552 6 :=
-  imp_okE (e := (552,6)) (E := []) (Q := q_552) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_552, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl
-    · exact rect_568
-    · exact rect_812
-    · exact rect_824
-  )
-def q_560 : List (ℕ × ℕ) := [(561, 6), (562, 6), (564, 5), (568, 5), (563, 4), (625, 4), (690, 4), (824, 4)]
+  imp_okE (e := (552,6)) (E := []) (Q := q_552) (Or.inl rfl) (by decide +kernel) (aC rect_568 (aC rect_812 (aC rect_824 aN)))
+def q_560 : List (ℕ × ℕ) := [(561,6),(562,6),(564,5),(568,5),(563,4),(625,4),(690,4),(824,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_560 : Imp [] 560 7 :=
-  imp_okE (e := (560,7)) (E := []) (Q := q_560) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_560, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_561
-    · exact rect_562
-    · exact rect_564
-    · exact rect_568
-    · exact rect_563
-    · exact rect_625
-    · exact rect_690
-    · exact rect_824
-  )
-def q_577 : List (ℕ × ℕ) := [(593, 6), (581, 5), (609, 5), (595, 4), (597, 4), (611, 4), (613, 4), (625, 4), (837, 4), (849, 4)]
+  imp_okE (e := (560,7)) (E := []) (Q := q_560) (Or.inl rfl) (by decide +kernel) (aC rect_561 (aC rect_562 (aC rect_564 (aC rect_568 (aC rect_563 (aC rect_625 (aC rect_690 (aC rect_824 aN))))))))
+def q_577 : List (ℕ × ℕ) := [(593,6),(581,5),(609,5),(595,4),(597,4),(611,4),(613,4),(625,4),(837,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_577 : Imp [] 577 7 :=
-  imp_okE (e := (577,7)) (E := []) (Q := q_577) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_577, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_593
-    · exact rect_581
-    · exact rect_609
-    · exact rect_595
-    · exact rect_597
-    · exact rect_611
-    · exact rect_613
-    · exact rect_625
-    · exact rect_837
-    · exact rect_849
-  )
-def q_584 : List (ℕ × ℕ) := [(600, 4)]
+  imp_okE (e := (577,7)) (E := []) (Q := q_577) (Or.inl rfl) (by decide +kernel) (aC rect_593 (aC rect_581 (aC rect_609 (aC rect_595 (aC rect_597 (aC rect_611 (aC rect_613 (aC rect_625 (aC rect_837 (aC rect_849 aN))))))))))
+def q_584 : List (ℕ × ℕ) := [(600,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_584 : Imp [] 584 5 :=
-  imp_okE (e := (584,5)) (E := []) (Q := q_584) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_584, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_600
-  )
-def q_592 : List (ℕ × ℕ) := [(593, 6), (594, 5), (600, 4), (595, 4), (597, 4), (625, 4), (849, 4)]
+  imp_okE (e := (584,5)) (E := []) (Q := q_584) (Or.inl rfl) (by decide +kernel) (aC rect_600 aN)
+def q_592 : List (ℕ × ℕ) := [(593,6),(594,5),(600,4),(595,4),(597,4),(625,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_592 : Imp [] 592 7 :=
-  imp_okE (e := (592,7)) (E := []) (Q := q_592) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_592, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_593
-    · exact rect_594
-    · exact rect_600
-    · exact rect_595
-    · exact rect_597
-    · exact rect_625
-    · exact rect_849
-  )
-def q_642 : List (ℕ × ℕ) := [(658, 6), (646, 5), (674, 5), (659, 4), (662, 4), (675, 4), (678, 4), (690, 4), (902, 4), (914, 4)]
+  imp_okE (e := (592,7)) (E := []) (Q := q_592) (Or.inl rfl) (by decide +kernel) (aC rect_593 (aC rect_594 (aC rect_600 (aC rect_595 (aC rect_597 (aC rect_625 (aC rect_849 aN)))))))
+def q_642 : List (ℕ × ℕ) := [(658,6),(646,5),(674,5),(659,4),(662,4),(675,4),(678,4),(690,4),(902,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_642 : Imp [] 642 7 :=
-  imp_okE (e := (642,7)) (E := []) (Q := q_642) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_642, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_658
-    · exact rect_646
-    · exact rect_674
-    · exact rect_659
-    · exact rect_662
-    · exact rect_675
-    · exact rect_678
-    · exact rect_690
-    · exact rect_902
-    · exact rect_914
-  )
-def q_648 : List (ℕ × ℕ) := [(664, 4)]
+  imp_okE (e := (642,7)) (E := []) (Q := q_642) (Or.inl rfl) (by decide +kernel) (aC rect_658 (aC rect_646 (aC rect_674 (aC rect_659 (aC rect_662 (aC rect_675 (aC rect_678 (aC rect_690 (aC rect_902 (aC rect_914 aN))))))))))
+def q_648 : List (ℕ × ℕ) := [(664,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_648 : Imp [] 648 5 :=
-  imp_okE (e := (648,5)) (E := []) (Q := q_648) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_648, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl
-    · exact rect_664
-  )
-def q_656 : List (ℕ × ℕ) := [(658, 6), (657, 5), (664, 4), (659, 4), (662, 4), (690, 4), (914, 4)]
+  imp_okE (e := (648,5)) (E := []) (Q := q_648) (Or.inl rfl) (by decide +kernel) (aC rect_664 aN)
+def q_656 : List (ℕ × ℕ) := [(658,6),(657,5),(664,4),(659,4),(662,4),(690,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_656 : Imp [] 656 7 :=
-  imp_okE (e := (656,7)) (E := []) (Q := q_656) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_656, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_658
-    · exact rect_657
-    · exact rect_664
-    · exact rect_659
-    · exact rect_662
-    · exact rect_690
-    · exact rect_914
-  )
-def q_769 : List (ℕ × ℕ) := [(837, 4), (849, 4)]
+  imp_okE (e := (656,7)) (E := []) (Q := q_656) (Or.inl rfl) (by decide +kernel) (aC rect_658 (aC rect_657 (aC rect_664 (aC rect_659 (aC rect_662 (aC rect_690 (aC rect_914 aN)))))))
+def q_769 : List (ℕ × ℕ) := [(837,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_769 : Imp [] 769 5 :=
-  imp_okE (e := (769,5)) (E := []) (Q := q_769) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_769, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl
-    · exact rect_837
-    · exact rect_849
-  )
-def q_770 : List (ℕ × ℕ) := [(902, 4), (914, 4)]
+  imp_okE (e := (769,5)) (E := []) (Q := q_769) (Or.inl rfl) (by decide +kernel) (aC rect_837 (aC rect_849 aN))
+def q_770 : List (ℕ × ℕ) := [(902,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_770 : Imp [] 770 5 :=
-  imp_okE (e := (770,5)) (E := []) (Q := q_770) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_770, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl
-    · exact rect_902
-    · exact rect_914
-  )
-def q_772 : List (ℕ × ℕ) := [(788, 5), (812, 4), (837, 4), (902, 4)]
+  imp_okE (e := (770,5)) (E := []) (Q := q_770) (Or.inl rfl) (by decide +kernel) (aC rect_902 (aC rect_914 aN))
+def q_772 : List (ℕ × ℕ) := [(788,5),(812,4),(837,4),(902,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_772 : Imp [] 772 6 :=
-  imp_okE (e := (772,6)) (E := []) (Q := q_772) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_772, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_788
-    · exact rect_812
-    · exact rect_837
-    · exact rect_902
-  )
-def q_776 : List (ℕ × ℕ) := [(812, 4), (824, 4)]
+  imp_okE (e := (772,6)) (E := []) (Q := q_772) (Or.inl rfl) (by decide +kernel) (aC rect_788 (aC rect_812 (aC rect_837 (aC rect_902 aN))))
+def q_776 : List (ℕ × ℕ) := [(812,4),(824,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_776 : Imp [] 776 5 :=
-  imp_okE (e := (776,5)) (E := []) (Q := q_776) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_776, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl
-    · exact rect_812
-    · exact rect_824
-  )
-def q_784 : List (ℕ × ℕ) := [(788, 5), (824, 4), (849, 4), (914, 4)]
+  imp_okE (e := (776,5)) (E := []) (Q := q_776) (Or.inl rfl) (by decide +kernel) (aC rect_812 (aC rect_824 aN))
+def q_784 : List (ℕ × ℕ) := [(788,5),(824,4),(849,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_784 : Imp [] 784 6 :=
-  imp_okE (e := (784,6)) (E := []) (Q := q_784) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_784, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_788
-    · exact rect_824
-    · exact rect_849
-    · exact rect_914
-  )
-def q_800 : List (ℕ × ℕ) := [(812, 4), (824, 4)]
+  imp_okE (e := (784,6)) (E := []) (Q := q_784) (Or.inl rfl) (by decide +kernel) (aC rect_788 (aC rect_824 (aC rect_849 (aC rect_914 aN))))
+def q_800 : List (ℕ × ℕ) := [(812,4),(824,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_800 : Imp [] 800 5 :=
-  imp_okE (e := (800,5)) (E := []) (Q := q_800) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_800, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl
-    · exact rect_812
-    · exact rect_824
-  )
-def q_832 : List (ℕ × ℕ) := [(837, 4), (849, 4)]
+  imp_okE (e := (800,5)) (E := []) (Q := q_800) (Or.inl rfl) (by decide +kernel) (aC rect_812 (aC rect_824 aN))
+def q_832 : List (ℕ × ℕ) := [(837,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_832 : Imp [] 832 5 :=
-  imp_okE (e := (832,5)) (E := []) (Q := q_832) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_832, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl
-    · exact rect_837
-    · exact rect_849
-  )
-def q_896 : List (ℕ × ℕ) := [(902, 4), (914, 4)]
+  imp_okE (e := (832,5)) (E := []) (Q := q_832) (Or.inl rfl) (by decide +kernel) (aC rect_837 (aC rect_849 aN))
+def q_896 : List (ℕ × ℕ) := [(902,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_896 : Imp [] 896 5 :=
-  imp_okE (e := (896,5)) (E := []) (Q := q_896) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_896, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl
-    · exact rect_902
-    · exact rect_914
-  )
-def q_5 : List (ℕ × ℕ) := [(37, 6), (69, 6), (261, 6), (101, 5), (325, 5), (581, 5), (7, 4), (165, 4), (293, 4), (389, 4), (597, 4), (613, 4), (837, 4)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma rect_5 : Imp [] 5 7 :=
-  imp_okE (e := (5,7)) (E := []) (Q := q_5) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_5, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_37
-    · exact rect_69
-    · exact rect_261
-    · exact rect_101
-    · exact rect_325
-    · exact rect_581
-    · exact rect_7
-    · exact rect_165
-    · exact rect_293
-    · exact rect_389
-    · exact rect_597
-    · exact rect_613
-    · exact rect_837
-  )
-def q_6 : List (ℕ × ℕ) := [(38, 6), (134, 6), (262, 6), (166, 5), (390, 5), (646, 5), (7, 4), (102, 4), (294, 4), (326, 4), (662, 4), (678, 4), (902, 4)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma rect_6 : Imp [] 6 7 :=
-  imp_okE (e := (6,7)) (E := []) (Q := q_6) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_6, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_38
-    · exact rect_134
-    · exact rect_262
-    · exact rect_166
-    · exact rect_390
-    · exact rect_646
-    · exact rect_7
-    · exact rect_102
-    · exact rect_294
-    · exact rect_326
-    · exact rect_662
-    · exact rect_678
-    · exact rect_902
-  )
-def q_17 : List (ℕ × ℕ) := [(81, 7), (529, 7), (273, 6), (561, 6), (593, 6), (337, 5), (531, 5), (657, 5), (209, 4), (305, 4), (401, 4), (563, 4), (595, 4), (597, 4), (625, 4), (659, 4), (849, 4)]
+  imp_okE (e := (896,5)) (E := []) (Q := q_896) (Or.inl rfl) (by decide +kernel) (aC rect_902 (aC rect_914 aN))
+def q_17 : List (ℕ × ℕ) := [(81,7),(529,7),(273,6),(561,6),(593,6),(337,5),(531,5),(657,5),(209,4),(305,4),(401,4),(563,4),(595,4),(597,4),(625,4),(659,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_17 : Imp [] 17 8 :=
-  imp_okE (e := (17,8)) (E := []) (Q := q_17) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_17, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_81
-    · exact rect_529
-    · exact rect_273
-    · exact rect_561
-    · exact rect_593
-    · exact rect_337
-    · exact rect_531
-    · exact rect_657
-    · exact rect_209
-    · exact rect_305
-    · exact rect_401
-    · exact rect_563
-    · exact rect_595
-    · exact rect_597
-    · exact rect_625
-    · exact rect_659
-    · exact rect_849
-  )
-def q_18 : List (ℕ × ℕ) := [(146, 7), (530, 7), (274, 6), (562, 6), (658, 6), (402, 5), (531, 5), (594, 5), (210, 4), (306, 4), (338, 4), (563, 4), (595, 4), (659, 4), (662, 4), (690, 4), (914, 4)]
+  imp_okE (e := (17,8)) (E := []) (Q := q_17) (Or.inl rfl) (by decide +kernel) (aC rect_81 (aC rect_529 (aC rect_273 (aC rect_561 (aC rect_593 (aC rect_337 (aC rect_531 (aC rect_657 (aC rect_209 (aC rect_305 (aC rect_401 (aC rect_563 (aC rect_595 (aC rect_597 (aC rect_625 (aC rect_659 (aC rect_849 aN)))))))))))))))))
+def q_18 : List (ℕ × ℕ) := [(146,7),(530,7),(274,6),(562,6),(658,6),(402,5),(531,5),(594,5),(210,4),(306,4),(338,4),(563,4),(595,4),(659,4),(662,4),(690,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_18 : Imp [] 18 8 :=
-  imp_okE (e := (18,8)) (E := []) (Q := q_18) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_18, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_146
-    · exact rect_530
-    · exact rect_274
-    · exact rect_562
-    · exact rect_658
-    · exact rect_402
-    · exact rect_531
-    · exact rect_594
-    · exact rect_210
-    · exact rect_306
-    · exact rect_338
-    · exact rect_563
-    · exact rect_595
-    · exact rect_659
-    · exact rect_662
-    · exact rect_690
-    · exact rect_914
-  )
-def q_24 : List (ℕ × ℕ) := [(280, 6), (536, 6), (312, 5), (568, 5), (344, 4), (408, 4), (600, 4), (664, 4), (824, 4)]
+  imp_okE (e := (18,8)) (E := []) (Q := q_18) (Or.inl rfl) (by decide +kernel) (aC rect_146 (aC rect_530 (aC rect_274 (aC rect_562 (aC rect_658 (aC rect_402 (aC rect_531 (aC rect_594 (aC rect_210 (aC rect_306 (aC rect_338 (aC rect_563 (aC rect_595 (aC rect_659 (aC rect_662 (aC rect_690 (aC rect_914 aN)))))))))))))))))
+def q_24 : List (ℕ × ℕ) := [(280,6),(536,6),(312,5),(568,5),(344,4),(408,4),(600,4),(664,4),(824,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_24 : Imp [] 24 7 :=
-  imp_okE (e := (24,7)) (E := []) (Q := q_24) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_24, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_280
-    · exact rect_536
-    · exact rect_312
-    · exact rect_568
-    · exact rect_344
-    · exact rect_408
-    · exact rect_600
-    · exact rect_664
-    · exact rect_824
-  )
-def q_33 : List (ℕ × ℕ) := [(545, 7), (35, 6), (37, 6), (561, 6), (41, 5), (99, 5), (101, 5), (163, 5), (547, 5), (609, 5), (165, 4), (169, 4), (293, 4), (305, 4), (563, 4), (611, 4), (613, 4), (625, 4), (675, 4)]
+  imp_okE (e := (24,7)) (E := []) (Q := q_24) (Or.inl rfl) (by decide +kernel) (aC rect_280 (aC rect_536 (aC rect_312 (aC rect_568 (aC rect_344 (aC rect_408 (aC rect_600 (aC rect_664 (aC rect_824 aN)))))))))
+def q_33 : List (ℕ × ℕ) := [(545,7),(35,6),(37,6),(561,6),(41,5),(99,5),(101,5),(163,5),(547,5),(609,5),(165,4),(169,4),(293,4),(305,4),(563,4),(611,4),(613,4),(625,4),(675,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_33 : Imp [] 33 8 :=
-  imp_okE (e := (33,8)) (E := []) (Q := q_33) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_33, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_545
-    · exact rect_35
-    · exact rect_37
-    · exact rect_561
-    · exact rect_41
-    · exact rect_99
-    · exact rect_101
-    · exact rect_163
-    · exact rect_547
-    · exact rect_609
-    · exact rect_165
-    · exact rect_169
-    · exact rect_293
-    · exact rect_305
-    · exact rect_563
-    · exact rect_611
-    · exact rect_613
-    · exact rect_625
-    · exact rect_675
-  )
-def q_34 : List (ℕ × ℕ) := [(546, 7), (35, 6), (38, 6), (562, 6), (42, 5), (99, 5), (163, 5), (166, 5), (547, 5), (674, 5), (102, 4), (106, 4), (294, 4), (306, 4), (563, 4), (611, 4), (675, 4), (678, 4), (690, 4)]
+  imp_okE (e := (33,8)) (E := []) (Q := q_33) (Or.inl rfl) (by decide +kernel) (aC rect_545 (aC rect_35 (aC rect_37 (aC rect_561 (aC rect_41 (aC rect_99 (aC rect_101 (aC rect_163 (aC rect_547 (aC rect_609 (aC rect_165 (aC rect_169 (aC rect_293 (aC rect_305 (aC rect_563 (aC rect_611 (aC rect_613 (aC rect_625 (aC rect_675 aN)))))))))))))))))))
+def q_34 : List (ℕ × ℕ) := [(546,7),(35,6),(38,6),(562,6),(42,5),(99,5),(163,5),(166,5),(547,5),(674,5),(102,4),(106,4),(294,4),(306,4),(563,4),(611,4),(675,4),(678,4),(690,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_34 : Imp [] 34 8 :=
-  imp_okE (e := (34,8)) (E := []) (Q := q_34) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_34, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_546
-    · exact rect_35
-    · exact rect_38
-    · exact rect_562
-    · exact rect_42
-    · exact rect_99
-    · exact rect_163
-    · exact rect_166
-    · exact rect_547
-    · exact rect_674
-    · exact rect_102
-    · exact rect_106
-    · exact rect_294
-    · exact rect_306
-    · exact rect_563
-    · exact rect_611
-    · exact rect_675
-    · exact rect_678
-    · exact rect_690
-  )
-def q_36 : List (ℕ × ℕ) := [(37, 6), (38, 6), (44, 6), (548, 6), (101, 5), (166, 5), (300, 5), (564, 5), (102, 4), (108, 4), (165, 4), (172, 4), (293, 4), (294, 4), (613, 4), (678, 4), (812, 4)]
+  imp_okE (e := (34,8)) (E := []) (Q := q_34) (Or.inl rfl) (by decide +kernel) (aC rect_546 (aC rect_35 (aC rect_38 (aC rect_562 (aC rect_42 (aC rect_99 (aC rect_163 (aC rect_166 (aC rect_547 (aC rect_674 (aC rect_102 (aC rect_106 (aC rect_294 (aC rect_306 (aC rect_563 (aC rect_611 (aC rect_675 (aC rect_678 (aC rect_690 aN)))))))))))))))))))
+def q_36 : List (ℕ × ℕ) := [(37,6),(38,6),(44,6),(548,6),(101,5),(166,5),(300,5),(564,5),(102,4),(108,4),(165,4),(172,4),(293,4),(294,4),(613,4),(678,4),(812,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_36 : Imp [] 36 8 :=
-  imp_okE (e := (36,8)) (E := []) (Q := q_36) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_36, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_37
-    · exact rect_38
-    · exact rect_44
-    · exact rect_548
-    · exact rect_101
-    · exact rect_166
-    · exact rect_300
-    · exact rect_564
-    · exact rect_102
-    · exact rect_108
-    · exact rect_165
-    · exact rect_172
-    · exact rect_293
-    · exact rect_294
-    · exact rect_613
-    · exact rect_678
-    · exact rect_812
-  )
-def q_40 : List (ℕ × ℕ) := [(44, 6), (552, 6), (41, 5), (42, 5), (300, 5), (312, 5), (568, 5), (106, 4), (108, 4), (169, 4), (172, 4), (812, 4), (824, 4)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma rect_40 : Imp [] 40 7 :=
-  imp_okE (e := (40,7)) (E := []) (Q := q_40) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_40, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_44
-    · exact rect_552
-    · exact rect_41
-    · exact rect_42
-    · exact rect_300
-    · exact rect_312
-    · exact rect_568
-    · exact rect_106
-    · exact rect_108
-    · exact rect_169
-    · exact rect_172
-    · exact rect_812
-    · exact rect_824
-  )
-def q_65 : List (ℕ × ℕ) := [(81, 7), (577, 7), (69, 6), (593, 6), (73, 5), (99, 5), (101, 5), (325, 5), (337, 5), (581, 5), (609, 5), (201, 4), (209, 4), (595, 4), (597, 4), (611, 4), (613, 4), (625, 4), (837, 4), (849, 4)]
+  imp_okE (e := (36,8)) (E := []) (Q := q_36) (Or.inl rfl) (by decide +kernel) (aC rect_37 (aC rect_38 (aC rect_44 (aC rect_548 (aC rect_101 (aC rect_166 (aC rect_300 (aC rect_564 (aC rect_102 (aC rect_108 (aC rect_165 (aC rect_172 (aC rect_293 (aC rect_294 (aC rect_613 (aC rect_678 (aC rect_812 aN)))))))))))))))))
+def q_65 : List (ℕ × ℕ) := [(81,7),(577,7),(69,6),(593,6),(73,5),(99,5),(101,5),(325,5),(337,5),(581,5),(609,5),(201,4),(209,4),(595,4),(597,4),(611,4),(613,4),(625,4),(837,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_65 : Imp [] 65 8 :=
-  imp_okE (e := (65,8)) (E := []) (Q := q_65) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_65, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_81
-    · exact rect_577
-    · exact rect_69
-    · exact rect_593
-    · exact rect_73
-    · exact rect_99
-    · exact rect_101
-    · exact rect_325
-    · exact rect_337
-    · exact rect_581
-    · exact rect_609
-    · exact rect_201
-    · exact rect_209
-    · exact rect_595
-    · exact rect_597
-    · exact rect_611
-    · exact rect_613
-    · exact rect_625
-    · exact rect_837
-    · exact rect_849
-  )
-def q_66 : List (ℕ × ℕ) := [(99, 5), (594, 5), (102, 4), (106, 4), (202, 4), (210, 4), (326, 4), (338, 4), (595, 4), (611, 4)]
+  imp_okE (e := (65,8)) (E := []) (Q := q_65) (Or.inl rfl) (by decide +kernel) (aC rect_81 (aC rect_577 (aC rect_69 (aC rect_593 (aC rect_73 (aC rect_99 (aC rect_101 (aC rect_325 (aC rect_337 (aC rect_581 (aC rect_609 (aC rect_201 (aC rect_209 (aC rect_595 (aC rect_597 (aC rect_611 (aC rect_613 (aC rect_625 (aC rect_837 (aC rect_849 aN))))))))))))))))))))
+def q_66 : List (ℕ × ℕ) := [(99,5),(594,5),(102,4),(106,4),(202,4),(210,4),(326,4),(338,4),(595,4),(611,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_66 : Imp [] 66 6 :=
-  imp_okE (e := (66,6)) (E := []) (Q := q_66) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_66, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_99
-    · exact rect_594
-    · exact rect_102
-    · exact rect_106
-    · exact rect_202
-    · exact rect_210
-    · exact rect_326
-    · exact rect_338
-    · exact rect_595
-    · exact rect_611
-  )
-def q_72 : List (ℕ × ℕ) := [(73, 5), (584, 5), (106, 4), (108, 4), (201, 4), (202, 4), (332, 4), (344, 4), (600, 4)]
+  imp_okE (e := (66,6)) (E := []) (Q := q_66) (Or.inl rfl) (by decide +kernel) (aC rect_99 (aC rect_594 (aC rect_102 (aC rect_106 (aC rect_202 (aC rect_210 (aC rect_326 (aC rect_338 (aC rect_595 (aC rect_611 aN))))))))))
+def q_72 : List (ℕ × ℕ) := [(73,5),(584,5),(106,4),(108,4),(201,4),(202,4),(332,4),(344,4),(600,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_72 : Imp [] 72 6 :=
-  imp_okE (e := (72,6)) (E := []) (Q := q_72) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_72, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_73
-    · exact rect_584
-    · exact rect_106
-    · exact rect_108
-    · exact rect_201
-    · exact rect_202
-    · exact rect_332
-    · exact rect_344
-    · exact rect_600
-  )
-def q_96 : List (ℕ × ℕ) := [(99, 5), (101, 5), (609, 5), (102, 4), (106, 4), (108, 4), (611, 4), (613, 4), (625, 4)]
+  imp_okE (e := (72,6)) (E := []) (Q := q_72) (Or.inl rfl) (by decide +kernel) (aC rect_73 (aC rect_584 (aC rect_106 (aC rect_108 (aC rect_201 (aC rect_202 (aC rect_332 (aC rect_344 (aC rect_600 aN)))))))))
+def q_96 : List (ℕ × ℕ) := [(99,5),(101,5),(609,5),(102,4),(106,4),(108,4),(611,4),(613,4),(625,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_96 : Imp [] 96 6 :=
-  imp_okE (e := (96,6)) (E := []) (Q := q_96) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_96, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_99
-    · exact rect_101
-    · exact rect_609
-    · exact rect_102
-    · exact rect_106
-    · exact rect_108
-    · exact rect_611
-    · exact rect_613
-    · exact rect_625
-  )
-def q_129 : List (ℕ × ℕ) := [(163, 5), (657, 5), (165, 4), (169, 4), (201, 4), (209, 4), (389, 4), (401, 4), (659, 4), (675, 4)]
+  imp_okE (e := (96,6)) (E := []) (Q := q_96) (Or.inl rfl) (by decide +kernel) (aC rect_99 (aC rect_101 (aC rect_609 (aC rect_102 (aC rect_106 (aC rect_108 (aC rect_611 (aC rect_613 (aC rect_625 aN)))))))))
+def q_129 : List (ℕ × ℕ) := [(163,5),(657,5),(165,4),(169,4),(201,4),(209,4),(389,4),(401,4),(659,4),(675,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_129 : Imp [] 129 6 :=
-  imp_okE (e := (129,6)) (E := []) (Q := q_129) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_129, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_163
-    · exact rect_657
-    · exact rect_165
-    · exact rect_169
-    · exact rect_201
-    · exact rect_209
-    · exact rect_389
-    · exact rect_401
-    · exact rect_659
-    · exact rect_675
-  )
-def q_130 : List (ℕ × ℕ) := [(146, 7), (642, 7), (134, 6), (658, 6), (138, 5), (163, 5), (166, 5), (390, 5), (402, 5), (646, 5), (674, 5), (202, 4), (210, 4), (659, 4), (662, 4), (675, 4), (678, 4), (690, 4), (902, 4), (914, 4)]
+  imp_okE (e := (129,6)) (E := []) (Q := q_129) (Or.inl rfl) (by decide +kernel) (aC rect_163 (aC rect_657 (aC rect_165 (aC rect_169 (aC rect_201 (aC rect_209 (aC rect_389 (aC rect_401 (aC rect_659 (aC rect_675 aN))))))))))
+def q_130 : List (ℕ × ℕ) := [(146,7),(642,7),(134,6),(658,6),(138,5),(163,5),(166,5),(390,5),(402,5),(646,5),(674,5),(202,4),(210,4),(659,4),(662,4),(675,4),(678,4),(690,4),(902,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_130 : Imp [] 130 8 :=
-  imp_okE (e := (130,8)) (E := []) (Q := q_130) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_130, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_146
-    · exact rect_642
-    · exact rect_134
-    · exact rect_658
-    · exact rect_138
-    · exact rect_163
-    · exact rect_166
-    · exact rect_390
-    · exact rect_402
-    · exact rect_646
-    · exact rect_674
-    · exact rect_202
-    · exact rect_210
-    · exact rect_659
-    · exact rect_662
-    · exact rect_675
-    · exact rect_678
-    · exact rect_690
-    · exact rect_902
-    · exact rect_914
-  )
-def q_136 : List (ℕ × ℕ) := [(138, 5), (648, 5), (169, 4), (172, 4), (201, 4), (202, 4), (396, 4), (408, 4), (664, 4)]
+  imp_okE (e := (130,8)) (E := []) (Q := q_130) (Or.inl rfl) (by decide +kernel) (aC rect_146 (aC rect_642 (aC rect_134 (aC rect_658 (aC rect_138 (aC rect_163 (aC rect_166 (aC rect_390 (aC rect_402 (aC rect_646 (aC rect_674 (aC rect_202 (aC rect_210 (aC rect_659 (aC rect_662 (aC rect_675 (aC rect_678 (aC rect_690 (aC rect_902 (aC rect_914 aN))))))))))))))))))))
+def q_136 : List (ℕ × ℕ) := [(138,5),(648,5),(169,4),(172,4),(201,4),(202,4),(396,4),(408,4),(664,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_136 : Imp [] 136 6 :=
-  imp_okE (e := (136,6)) (E := []) (Q := q_136) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_136, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_138
-    · exact rect_648
-    · exact rect_169
-    · exact rect_172
-    · exact rect_201
-    · exact rect_202
-    · exact rect_396
-    · exact rect_408
-    · exact rect_664
-  )
-def q_160 : List (ℕ × ℕ) := [(163, 5), (166, 5), (674, 5), (165, 4), (169, 4), (172, 4), (675, 4), (678, 4), (690, 4)]
+  imp_okE (e := (136,6)) (E := []) (Q := q_136) (Or.inl rfl) (by decide +kernel) (aC rect_138 (aC rect_648 (aC rect_169 (aC rect_172 (aC rect_201 (aC rect_202 (aC rect_396 (aC rect_408 (aC rect_664 aN)))))))))
+def q_160 : List (ℕ × ℕ) := [(163,5),(166,5),(674,5),(165,4),(169,4),(172,4),(675,4),(678,4),(690,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_160 : Imp [] 160 6 :=
-  imp_okE (e := (160,6)) (E := []) (Q := q_160) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_160, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_163
-    · exact rect_166
-    · exact rect_674
-    · exact rect_165
-    · exact rect_169
-    · exact rect_172
-    · exact rect_675
-    · exact rect_678
-    · exact rect_690
-  )
-def q_192 : List (ℕ × ℕ) := [(201, 4), (202, 4), (209, 4), (210, 4)]
+  imp_okE (e := (160,6)) (E := []) (Q := q_160) (Or.inl rfl) (by decide +kernel) (aC rect_163 (aC rect_166 (aC rect_674 (aC rect_165 (aC rect_169 (aC rect_172 (aC rect_675 (aC rect_678 (aC rect_690 aN)))))))))
+def q_192 : List (ℕ × ℕ) := [(201,4),(202,4),(209,4),(210,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_192 : Imp [] 192 5 :=
-  imp_okE (e := (192,5)) (E := []) (Q := q_192) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_192, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl
-    · exact rect_201
-    · exact rect_202
-    · exact rect_209
-    · exact rect_210
-  )
-def q_260 : List (ℕ × ℕ) := [(261, 6), (262, 6), (268, 6), (772, 6), (300, 5), (325, 5), (390, 5), (788, 5), (293, 4), (294, 4), (326, 4), (332, 4), (389, 4), (396, 4), (812, 4), (837, 4), (902, 4)]
+  imp_okE (e := (192,5)) (E := []) (Q := q_192) (Or.inl rfl) (by decide +kernel) (aC rect_201 (aC rect_202 (aC rect_209 (aC rect_210 aN))))
+def q_260 : List (ℕ × ℕ) := [(261,6),(262,6),(268,6),(772,6),(300,5),(325,5),(390,5),(788,5),(293,4),(294,4),(326,4),(332,4),(389,4),(396,4),(812,4),(837,4),(902,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_260 : Imp [] 260 8 :=
-  imp_okE (e := (260,8)) (E := []) (Q := q_260) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_260, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_261
-    · exact rect_262
-    · exact rect_268
-    · exact rect_772
-    · exact rect_300
-    · exact rect_325
-    · exact rect_390
-    · exact rect_788
-    · exact rect_293
-    · exact rect_294
-    · exact rect_326
-    · exact rect_332
-    · exact rect_389
-    · exact rect_396
-    · exact rect_812
-    · exact rect_837
-    · exact rect_902
-  )
-def q_272 : List (ℕ × ℕ) := [(273, 6), (274, 6), (280, 6), (784, 6), (312, 5), (337, 5), (402, 5), (788, 5), (305, 4), (306, 4), (338, 4), (344, 4), (401, 4), (408, 4), (824, 4), (849, 4), (914, 4)]
+  imp_okE (e := (260,8)) (E := []) (Q := q_260) (Or.inl rfl) (by decide +kernel) (aC rect_261 (aC rect_262 (aC rect_268 (aC rect_772 (aC rect_300 (aC rect_325 (aC rect_390 (aC rect_788 (aC rect_293 (aC rect_294 (aC rect_326 (aC rect_332 (aC rect_389 (aC rect_396 (aC rect_812 (aC rect_837 (aC rect_902 aN)))))))))))))))))
+def q_272 : List (ℕ × ℕ) := [(273,6),(274,6),(280,6),(784,6),(312,5),(337,5),(402,5),(788,5),(305,4),(306,4),(338,4),(344,4),(401,4),(408,4),(824,4),(849,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_272 : Imp [] 272 8 :=
-  imp_okE (e := (272,8)) (E := []) (Q := q_272) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_272, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_273
-    · exact rect_274
-    · exact rect_280
-    · exact rect_784
-    · exact rect_312
-    · exact rect_337
-    · exact rect_402
-    · exact rect_788
-    · exact rect_305
-    · exact rect_306
-    · exact rect_338
-    · exact rect_344
-    · exact rect_401
-    · exact rect_408
-    · exact rect_824
-    · exact rect_849
-    · exact rect_914
-  )
-def q_288 : List (ℕ × ℕ) := [(800, 5), (300, 5), (312, 5), (293, 4), (294, 4), (305, 4), (306, 4), (812, 4), (824, 4)]
+  imp_okE (e := (272,8)) (E := []) (Q := q_272) (Or.inl rfl) (by decide +kernel) (aC rect_273 (aC rect_274 (aC rect_280 (aC rect_784 (aC rect_312 (aC rect_337 (aC rect_402 (aC rect_788 (aC rect_305 (aC rect_306 (aC rect_338 (aC rect_344 (aC rect_401 (aC rect_408 (aC rect_824 (aC rect_849 (aC rect_914 aN)))))))))))))))))
+def q_288 : List (ℕ × ℕ) := [(800,5),(300,5),(312,5),(293,4),(294,4),(305,4),(306,4),(812,4),(824,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_288 : Imp [] 288 6 :=
-  imp_okE (e := (288,6)) (E := []) (Q := q_288) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_288, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_800
-    · exact rect_300
-    · exact rect_312
-    · exact rect_293
-    · exact rect_294
-    · exact rect_305
-    · exact rect_306
-    · exact rect_812
-    · exact rect_824
-  )
-def q_320 : List (ℕ × ℕ) := [(832, 5), (325, 5), (337, 5), (326, 4), (332, 4), (338, 4), (344, 4), (837, 4), (849, 4)]
+  imp_okE (e := (288,6)) (E := []) (Q := q_288) (Or.inl rfl) (by decide +kernel) (aC rect_800 (aC rect_300 (aC rect_312 (aC rect_293 (aC rect_294 (aC rect_305 (aC rect_306 (aC rect_812 (aC rect_824 aN)))))))))
+def q_320 : List (ℕ × ℕ) := [(832,5),(325,5),(337,5),(326,4),(332,4),(338,4),(344,4),(837,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_320 : Imp [] 320 6 :=
-  imp_okE (e := (320,6)) (E := []) (Q := q_320) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_320, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_832
-    · exact rect_325
-    · exact rect_337
-    · exact rect_326
-    · exact rect_332
-    · exact rect_338
-    · exact rect_344
-    · exact rect_837
-    · exact rect_849
-  )
-def q_384 : List (ℕ × ℕ) := [(896, 5), (390, 5), (402, 5), (389, 4), (396, 4), (401, 4), (408, 4), (902, 4), (914, 4)]
+  imp_okE (e := (320,6)) (E := []) (Q := q_320) (Or.inl rfl) (by decide +kernel) (aC rect_832 (aC rect_325 (aC rect_337 (aC rect_326 (aC rect_332 (aC rect_338 (aC rect_344 (aC rect_837 (aC rect_849 aN)))))))))
+def q_384 : List (ℕ × ℕ) := [(896,5),(390,5),(402,5),(389,4),(396,4),(401,4),(408,4),(902,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_384 : Imp [] 384 6 :=
-  imp_okE (e := (384,6)) (E := []) (Q := q_384) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_384, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_896
-    · exact rect_390
-    · exact rect_402
-    · exact rect_389
-    · exact rect_396
-    · exact rect_401
-    · exact rect_408
-    · exact rect_902
-    · exact rect_914
-  )
-def q_513 : List (ℕ × ℕ) := [(529, 7), (545, 7), (577, 7), (561, 6), (593, 6), (769, 5), (531, 5), (547, 5), (581, 5), (609, 5), (657, 5), (521, 4), (563, 4), (595, 4), (597, 4), (611, 4), (613, 4), (625, 4), (659, 4), (675, 4), (837, 4), (849, 4)]
+  imp_okE (e := (384,6)) (E := []) (Q := q_384) (Or.inl rfl) (by decide +kernel) (aC rect_896 (aC rect_390 (aC rect_402 (aC rect_389 (aC rect_396 (aC rect_401 (aC rect_408 (aC rect_902 (aC rect_914 aN)))))))))
+def q_513 : List (ℕ × ℕ) := [(529,7),(545,7),(577,7),(561,6),(593,6),(769,5),(531,5),(547,5),(581,5),(609,5),(657,5),(521,4),(563,4),(595,4),(597,4),(611,4),(613,4),(625,4),(659,4),(675,4),(837,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_513 : Imp [] 513 8 :=
-  imp_okE (e := (513,8)) (E := []) (Q := q_513) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_513, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_529
-    · exact rect_545
-    · exact rect_577
-    · exact rect_561
-    · exact rect_593
-    · exact rect_769
-    · exact rect_531
-    · exact rect_547
-    · exact rect_581
-    · exact rect_609
-    · exact rect_657
-    · exact rect_521
-    · exact rect_563
-    · exact rect_595
-    · exact rect_597
-    · exact rect_611
-    · exact rect_613
-    · exact rect_625
-    · exact rect_659
-    · exact rect_675
-    · exact rect_837
-    · exact rect_849
-  )
-def q_514 : List (ℕ × ℕ) := [(530, 7), (546, 7), (642, 7), (562, 6), (658, 6), (770, 5), (531, 5), (547, 5), (594, 5), (646, 5), (674, 5), (522, 4), (563, 4), (595, 4), (611, 4), (659, 4), (662, 4), (675, 4), (678, 4), (690, 4), (902, 4), (914, 4)]
+  imp_okE (e := (513,8)) (E := []) (Q := q_513) (Or.inl rfl) (by decide +kernel) (aC rect_529 (aC rect_545 (aC rect_577 (aC rect_561 (aC rect_593 (aC rect_769 (aC rect_531 (aC rect_547 (aC rect_581 (aC rect_609 (aC rect_657 (aC rect_521 (aC rect_563 (aC rect_595 (aC rect_597 (aC rect_611 (aC rect_613 (aC rect_625 (aC rect_659 (aC rect_675 (aC rect_837 (aC rect_849 aN))))))))))))))))))))))
+def q_514 : List (ℕ × ℕ) := [(530,7),(546,7),(642,7),(562,6),(658,6),(770,5),(531,5),(547,5),(594,5),(646,5),(674,5),(522,4),(563,4),(595,4),(611,4),(659,4),(662,4),(675,4),(678,4),(690,4),(902,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_514 : Imp [] 514 8 :=
-  imp_okE (e := (514,8)) (E := []) (Q := q_514) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_514, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_530
-    · exact rect_546
-    · exact rect_642
-    · exact rect_562
-    · exact rect_658
-    · exact rect_770
-    · exact rect_531
-    · exact rect_547
-    · exact rect_594
-    · exact rect_646
-    · exact rect_674
-    · exact rect_522
-    · exact rect_563
-    · exact rect_595
-    · exact rect_611
-    · exact rect_659
-    · exact rect_662
-    · exact rect_675
-    · exact rect_678
-    · exact rect_690
-    · exact rect_902
-    · exact rect_914
-  )
-def q_516 : List (ℕ × ℕ) := [(532, 6), (548, 6), (772, 6), (564, 5), (581, 5), (646, 5), (788, 5), (597, 4), (613, 4), (662, 4), (678, 4), (812, 4), (837, 4), (902, 4)]
+  imp_okE (e := (514,8)) (E := []) (Q := q_514) (Or.inl rfl) (by decide +kernel) (aC rect_530 (aC rect_546 (aC rect_642 (aC rect_562 (aC rect_658 (aC rect_770 (aC rect_531 (aC rect_547 (aC rect_594 (aC rect_646 (aC rect_674 (aC rect_522 (aC rect_563 (aC rect_595 (aC rect_611 (aC rect_659 (aC rect_662 (aC rect_675 (aC rect_678 (aC rect_690 (aC rect_902 (aC rect_914 aN))))))))))))))))))))))
+def q_516 : List (ℕ × ℕ) := [(532,6),(548,6),(772,6),(564,5),(581,5),(646,5),(788,5),(597,4),(613,4),(662,4),(678,4),(812,4),(837,4),(902,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_516 : Imp [] 516 7 :=
-  imp_okE (e := (516,7)) (E := []) (Q := q_516) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_516, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_532
-    · exact rect_548
-    · exact rect_772
-    · exact rect_564
-    · exact rect_581
-    · exact rect_646
-    · exact rect_788
-    · exact rect_597
-    · exact rect_613
-    · exact rect_662
-    · exact rect_678
-    · exact rect_812
-    · exact rect_837
-    · exact rect_902
-  )
-def q_520 : List (ℕ × ℕ) := [(536, 6), (552, 6), (584, 5), (648, 5), (776, 5), (568, 5), (521, 4), (522, 4), (600, 4), (664, 4), (812, 4), (824, 4)]
+  imp_okE (e := (516,7)) (E := []) (Q := q_516) (Or.inl rfl) (by decide +kernel) (aC rect_532 (aC rect_548 (aC rect_772 (aC rect_564 (aC rect_581 (aC rect_646 (aC rect_788 (aC rect_597 (aC rect_613 (aC rect_662 (aC rect_678 (aC rect_812 (aC rect_837 (aC rect_902 aN))))))))))))))
+def q_520 : List (ℕ × ℕ) := [(536,6),(552,6),(584,5),(648,5),(776,5),(568,5),(521,4),(522,4),(600,4),(664,4),(812,4),(824,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_520 : Imp [] 520 7 :=
-  imp_okE (e := (520,7)) (E := []) (Q := q_520) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_520, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_536
-    · exact rect_552
-    · exact rect_584
-    · exact rect_648
-    · exact rect_776
-    · exact rect_568
-    · exact rect_521
-    · exact rect_522
-    · exact rect_600
-    · exact rect_664
-    · exact rect_812
-    · exact rect_824
-  )
-def q_528 : List (ℕ × ℕ) := [(529, 7), (530, 7), (560, 7), (592, 7), (656, 7), (532, 6), (536, 6), (784, 6), (561, 6), (562, 6), (593, 6), (658, 6), (531, 5), (564, 5), (568, 5), (594, 5), (657, 5), (788, 5), (600, 4), (664, 4), (563, 4), (595, 4), (597, 4), (625, 4)]
+  imp_okE (e := (520,7)) (E := []) (Q := q_520) (Or.inl rfl) (by decide +kernel) (aC rect_536 (aC rect_552 (aC rect_584 (aC rect_648 (aC rect_776 (aC rect_568 (aC rect_521 (aC rect_522 (aC rect_600 (aC rect_664 (aC rect_812 (aC rect_824 aN))))))))))))
+def q_528 : List (ℕ × ℕ) := [(529,7),(530,7),(560,7),(592,7),(656,7),(532,6),(536,6),(784,6),(561,6),(562,6),(593,6),(658,6),(531,5),(564,5),(568,5),(594,5),(657,5),(788,5),(600,4),(664,4),(563,4),(595,4),(597,4),(625,4)]
+set_option maxHeartbeats 0 in
+lemma chk_528_0_0 : chk [] q_528 528 8 0 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_528_0 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_528_0 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_528 528 8 0 p.1 p.2 = false :=
+  ⟨m_528_0, mFull_of_fast _ (by decide +kernel), (aC chk_528_0_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_528_1_0 : chk [] q_528 528 8 1 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_528_1 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_528_1 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_528 528 8 1 p.1 p.2 = false :=
+  ⟨m_528_1, mFull_of_fast _ (by decide +kernel), (aC chk_528_1_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_528_2_0 : chk [] q_528 528 8 2 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_528_2 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_528_2 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_528 528 8 2 p.1 p.2 = false :=
+  ⟨m_528_2, mFull_of_fast _ (by decide +kernel), (aC chk_528_2_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_528_3_0 : chk [] q_528 528 8 3 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_528_3 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_528_3 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_528 528 8 3 p.1 p.2 = false :=
+  ⟨m_528_3, mFull_of_fast _ (by decide +kernel), (aC chk_528_3_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_528_4_0 : chk [] q_528 528 8 4 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_528_4 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_528_4 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_528 528 8 4 p.1 p.2 = false :=
+  ⟨m_528_4, mFull_of_fast _ (by decide +kernel), (aC chk_528_4_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_528_5_0 : chk [] q_528 528 8 5 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_528_5 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_528_5 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_528 528 8 5 p.1 p.2 = false :=
+  ⟨m_528_5, mFull_of_fast _ (by decide +kernel), (aC chk_528_5_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_528_6_0 : chk [] q_528 528 8 6 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_528_6 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_528_6 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_528 528 8 6 p.1 p.2 = false :=
+  ⟨m_528_6, mFull_of_fast _ (by decide +kernel), (aC chk_528_6_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_528_7_0 : chk [] q_528 528 8 7 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_528_7 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_528_7 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_528 528 8 7 p.1 p.2 = false :=
+  ⟨m_528_7, mFull_of_fast _ (by decide +kernel), (aC chk_528_7_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_528_8_0 : chk [] q_528 528 8 8 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_528_8 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_528_8 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_528 528 8 8 p.1 p.2 = false :=
+  ⟨m_528_8, mFull_of_fast _ (by decide +kernel), (aC chk_528_8_0 aN)⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_528 : Imp [] 528 9 :=
-  imp_okE (e := (528,9)) (E := []) (Q := q_528) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_528, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_529
-    · exact rect_530
-    · exact rect_560
-    · exact rect_592
-    · exact rect_656
-    · exact rect_532
-    · exact rect_536
-    · exact rect_784
-    · exact rect_561
-    · exact rect_562
-    · exact rect_593
-    · exact rect_658
-    · exact rect_531
-    · exact rect_564
-    · exact rect_568
-    · exact rect_594
-    · exact rect_657
-    · exact rect_788
-    · exact rect_600
-    · exact rect_664
-    · exact rect_563
-    · exact rect_595
-    · exact rect_597
-    · exact rect_625
-  )
-def q_544 : List (ℕ × ℕ) := [(545, 7), (546, 7), (560, 7), (548, 6), (552, 6), (561, 6), (562, 6), (800, 5), (547, 5), (564, 5), (568, 5), (609, 5), (674, 5), (563, 4), (611, 4), (613, 4), (625, 4), (675, 4), (678, 4), (690, 4), (812, 4), (824, 4)]
+  imp_of (Q := q_528) (Or.inl rfl) (by decide +kernel) (by decide) (aC rect_529 (aC rect_530 (aC rect_560 (aC rect_592 (aC rect_656 (aC rect_532 (aC rect_536 (aC rect_784 (aC rect_561 (aC rect_562 (aC rect_593 (aC rect_658 (aC rect_531 (aC rect_564 (aC rect_568 (aC rect_594 (aC rect_657 (aC rect_788 (aC rect_600 (aC rect_664 (aC rect_563 (aC rect_595 (aC rect_597 (aC rect_625 aN)))))))))))))))))))))))) (Or.inr (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN grade_528_0) grade_528_1) grade_528_2) grade_528_3) grade_528_4) grade_528_5) grade_528_6) grade_528_7) grade_528_8))
+def q_544 : List (ℕ × ℕ) := [(545,7),(546,7),(560,7),(548,6),(552,6),(561,6),(562,6),(800,5),(547,5),(564,5),(568,5),(609,5),(674,5),(563,4),(611,4),(613,4),(625,4),(675,4),(678,4),(690,4),(812,4),(824,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_544 : Imp [] 544 8 :=
-  imp_okE (e := (544,8)) (E := []) (Q := q_544) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_544, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_545
-    · exact rect_546
-    · exact rect_560
-    · exact rect_548
-    · exact rect_552
-    · exact rect_561
-    · exact rect_562
-    · exact rect_800
-    · exact rect_547
-    · exact rect_564
-    · exact rect_568
-    · exact rect_609
-    · exact rect_674
-    · exact rect_563
-    · exact rect_611
-    · exact rect_613
-    · exact rect_625
-    · exact rect_675
-    · exact rect_678
-    · exact rect_690
-    · exact rect_812
-    · exact rect_824
-  )
-def q_576 : List (ℕ × ℕ) := [(577, 7), (592, 7), (593, 6), (584, 5), (832, 5), (581, 5), (594, 5), (609, 5), (600, 4), (595, 4), (597, 4), (611, 4), (613, 4), (625, 4), (837, 4), (849, 4)]
+  imp_okE (e := (544,8)) (E := []) (Q := q_544) (Or.inl rfl) (by decide +kernel) (aC rect_545 (aC rect_546 (aC rect_560 (aC rect_548 (aC rect_552 (aC rect_561 (aC rect_562 (aC rect_800 (aC rect_547 (aC rect_564 (aC rect_568 (aC rect_609 (aC rect_674 (aC rect_563 (aC rect_611 (aC rect_613 (aC rect_625 (aC rect_675 (aC rect_678 (aC rect_690 (aC rect_812 (aC rect_824 aN))))))))))))))))))))))
+def q_576 : List (ℕ × ℕ) := [(577,7),(592,7),(593,6),(584,5),(832,5),(581,5),(594,5),(609,5),(600,4),(595,4),(597,4),(611,4),(613,4),(625,4),(837,4),(849,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_576 : Imp [] 576 8 :=
-  imp_okE (e := (576,8)) (E := []) (Q := q_576) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_576, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_577
-    · exact rect_592
-    · exact rect_593
-    · exact rect_584
-    · exact rect_832
-    · exact rect_581
-    · exact rect_594
-    · exact rect_609
-    · exact rect_600
-    · exact rect_595
-    · exact rect_597
-    · exact rect_611
-    · exact rect_613
-    · exact rect_625
-    · exact rect_837
-    · exact rect_849
-  )
-def q_640 : List (ℕ × ℕ) := [(642, 7), (656, 7), (658, 6), (648, 5), (896, 5), (646, 5), (657, 5), (674, 5), (664, 4), (659, 4), (662, 4), (675, 4), (678, 4), (690, 4), (902, 4), (914, 4)]
+  imp_okE (e := (576,8)) (E := []) (Q := q_576) (Or.inl rfl) (by decide +kernel) (aC rect_577 (aC rect_592 (aC rect_593 (aC rect_584 (aC rect_832 (aC rect_581 (aC rect_594 (aC rect_609 (aC rect_600 (aC rect_595 (aC rect_597 (aC rect_611 (aC rect_613 (aC rect_625 (aC rect_837 (aC rect_849 aN))))))))))))))))
+def q_640 : List (ℕ × ℕ) := [(642,7),(656,7),(658,6),(648,5),(896,5),(646,5),(657,5),(674,5),(664,4),(659,4),(662,4),(675,4),(678,4),(690,4),(902,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_640 : Imp [] 640 8 :=
-  imp_okE (e := (640,8)) (E := []) (Q := q_640) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_640, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_642
-    · exact rect_656
-    · exact rect_658
-    · exact rect_648
-    · exact rect_896
-    · exact rect_646
-    · exact rect_657
-    · exact rect_674
-    · exact rect_664
-    · exact rect_659
-    · exact rect_662
-    · exact rect_675
-    · exact rect_678
-    · exact rect_690
-    · exact rect_902
-    · exact rect_914
-  )
-def q_768 : List (ℕ × ℕ) := [(772, 6), (784, 6), (769, 5), (770, 5), (776, 5), (800, 5), (832, 5), (896, 5), (788, 5), (812, 4), (824, 4), (837, 4), (849, 4), (902, 4), (914, 4)]
+  imp_okE (e := (640,8)) (E := []) (Q := q_640) (Or.inl rfl) (by decide +kernel) (aC rect_642 (aC rect_656 (aC rect_658 (aC rect_648 (aC rect_896 (aC rect_646 (aC rect_657 (aC rect_674 (aC rect_664 (aC rect_659 (aC rect_662 (aC rect_675 (aC rect_678 (aC rect_690 (aC rect_902 (aC rect_914 aN))))))))))))))))
+def q_768 : List (ℕ × ℕ) := [(772,6),(784,6),(769,5),(770,5),(776,5),(800,5),(832,5),(896,5),(788,5),(812,4),(824,4),(837,4),(849,4),(902,4),(914,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_768 : Imp [] 768 7 :=
-  imp_okE (e := (768,7)) (E := []) (Q := q_768) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_768, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_772
-    · exact rect_784
-    · exact rect_769
-    · exact rect_770
-    · exact rect_776
-    · exact rect_800
-    · exact rect_832
-    · exact rect_896
-    · exact rect_788
-    · exact rect_812
-    · exact rect_824
-    · exact rect_837
-    · exact rect_849
-    · exact rect_902
-    · exact rect_914
-  )
-def q_1 : List (ℕ × ℕ) := [(17, 8), (33, 8), (65, 8), (513, 8), (5, 7), (81, 7), (529, 7), (545, 7), (577, 7), (129, 6), (35, 6), (37, 6), (69, 6), (261, 6), (273, 6), (561, 6), (593, 6), (41, 5), (73, 5), (769, 5), (99, 5), (101, 5), (163, 5), (325, 5)]
+  imp_okE (e := (768,7)) (E := []) (Q := q_768) (Or.inl rfl) (by decide +kernel) (aC rect_772 (aC rect_784 (aC rect_769 (aC rect_770 (aC rect_776 (aC rect_800 (aC rect_832 (aC rect_896 (aC rect_788 (aC rect_812 (aC rect_824 (aC rect_837 (aC rect_849 (aC rect_902 (aC rect_914 aN)))))))))))))))
+def q_16 : List (ℕ × ℕ) := [(528,9),(17,8),(18,8),(272,8),(24,7),(81,7),(146,7),(529,7),(530,7),(560,7),(592,7),(656,7),(273,6),(274,6),(280,6),(532,6),(536,6),(784,6),(561,6),(562,6),(593,6),(658,6),(312,5),(337,5)]
+set_option maxHeartbeats 0 in
+lemma chk_16_0_0 : chk [] q_16 16 9 0 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_16_0 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma rect_1 : Imp [] 1 9 :=
-  imp_okE (e := (1,9)) (E := []) (Q := q_1) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_1, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_17
-    · exact rect_33
-    · exact rect_65
-    · exact rect_513
-    · exact rect_5
-    · exact rect_81
-    · exact rect_529
-    · exact rect_545
-    · exact rect_577
-    · exact rect_129
-    · exact rect_35
-    · exact rect_37
-    · exact rect_69
-    · exact rect_261
-    · exact rect_273
-    · exact rect_561
-    · exact rect_593
-    · exact rect_41
-    · exact rect_73
-    · exact rect_769
-    · exact rect_99
-    · exact rect_101
-    · exact rect_163
-    · exact rect_325
-  )
-def q_2 : List (ℕ × ℕ) := [(18, 8), (34, 8), (130, 8), (514, 8), (6, 7), (146, 7), (530, 7), (546, 7), (642, 7), (66, 6), (35, 6), (38, 6), (134, 6), (262, 6), (274, 6), (562, 6), (658, 6), (42, 5), (138, 5), (770, 5), (99, 5), (163, 5), (166, 5), (390, 5)]
+lemma grade_16_0 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_16 16 9 0 p.1 p.2 = false :=
+  ⟨m_16_0, mFull_of_fast _ (by decide +kernel), (aC chk_16_0_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_16_1_0 : chk [] q_16 16 9 1 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_16_1 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma rect_2 : Imp [] 2 9 :=
-  imp_okE (e := (2,9)) (E := []) (Q := q_2) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_2, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_18
-    · exact rect_34
-    · exact rect_130
-    · exact rect_514
-    · exact rect_6
-    · exact rect_146
-    · exact rect_530
-    · exact rect_546
-    · exact rect_642
-    · exact rect_66
-    · exact rect_35
-    · exact rect_38
-    · exact rect_134
-    · exact rect_262
-    · exact rect_274
-    · exact rect_562
-    · exact rect_658
-    · exact rect_42
-    · exact rect_138
-    · exact rect_770
-    · exact rect_99
-    · exact rect_163
-    · exact rect_166
-    · exact rect_390
-  )
-def q_4 : List (ℕ × ℕ) := [(36, 8), (260, 8), (5, 7), (6, 7), (516, 7), (37, 6), (38, 6), (44, 6), (69, 6), (134, 6), (261, 6), (262, 6), (268, 6), (532, 6), (548, 6), (772, 6), (101, 5), (166, 5), (300, 5), (325, 5), (390, 5), (564, 5), (581, 5), (646, 5)]
+lemma grade_16_1 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_16 16 9 1 p.1 p.2 = false :=
+  ⟨m_16_1, mFull_of_fast _ (by decide +kernel), (aC chk_16_1_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_16_2_0 : chk [] q_16 16 9 2 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_16_2 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma rect_4 : Imp [] 4 9 :=
-  imp_okE (e := (4,9)) (E := []) (Q := q_4) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_4, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_36
-    · exact rect_260
-    · exact rect_5
-    · exact rect_6
-    · exact rect_516
-    · exact rect_37
-    · exact rect_38
-    · exact rect_44
-    · exact rect_69
-    · exact rect_134
-    · exact rect_261
-    · exact rect_262
-    · exact rect_268
-    · exact rect_532
-    · exact rect_548
-    · exact rect_772
-    · exact rect_101
-    · exact rect_166
-    · exact rect_300
-    · exact rect_325
-    · exact rect_390
-    · exact rect_564
-    · exact rect_581
-    · exact rect_646
-  )
-def q_8 : List (ℕ × ℕ) := [(24, 7), (40, 7), (520, 7), (72, 6), (136, 6), (44, 6), (268, 6), (280, 6), (536, 6), (552, 6), (41, 5), (42, 5), (73, 5), (138, 5), (584, 5), (648, 5), (776, 5), (300, 5), (312, 5), (568, 5), (521, 4), (522, 4), (106, 4), (108, 4)]
+lemma grade_16_2 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_16 16 9 2 p.1 p.2 = false :=
+  ⟨m_16_2, mFull_of_fast _ (by decide +kernel), (aC chk_16_2_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_16_3_0 : chk [] q_16 16 9 3 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_16_3 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma rect_8 : Imp [] 8 8 :=
-  imp_okE (e := (8,8)) (E := []) (Q := q_8) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_8, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_24
-    · exact rect_40
-    · exact rect_520
-    · exact rect_72
-    · exact rect_136
-    · exact rect_44
-    · exact rect_268
-    · exact rect_280
-    · exact rect_536
-    · exact rect_552
-    · exact rect_41
-    · exact rect_42
-    · exact rect_73
-    · exact rect_138
-    · exact rect_584
-    · exact rect_648
-    · exact rect_776
-    · exact rect_300
-    · exact rect_312
-    · exact rect_568
-    · exact rect_521
-    · exact rect_522
-    · exact rect_106
-    · exact rect_108
-  )
-def q_16 : List (ℕ × ℕ) := [(528, 9), (17, 8), (18, 8), (272, 8), (24, 7), (81, 7), (146, 7), (529, 7), (530, 7), (560, 7), (592, 7), (656, 7), (273, 6), (274, 6), (280, 6), (532, 6), (536, 6), (784, 6), (561, 6), (562, 6), (593, 6), (658, 6), (312, 5), (337, 5)]
+lemma grade_16_3 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_16 16 9 3 p.1 p.2 = false :=
+  ⟨m_16_3, mFull_of_fast _ (by decide +kernel), (aC chk_16_3_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_16_4_0 : chk [] q_16 16 9 4 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_16_4 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_16_4 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_16 16 9 4 p.1 p.2 = false :=
+  ⟨m_16_4, mFull_of_fast _ (by decide +kernel), (aC chk_16_4_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_16_5_0 : chk [] q_16 16 9 5 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_16_5 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_16_5 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_16 16 9 5 p.1 p.2 = false :=
+  ⟨m_16_5, mFull_of_fast _ (by decide +kernel), (aC chk_16_5_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_16_6_0 : chk [] q_16 16 9 6 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_16_6 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_16_6 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_16 16 9 6 p.1 p.2 = false :=
+  ⟨m_16_6, mFull_of_fast _ (by decide +kernel), (aC chk_16_6_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_16_7_0 : chk [] q_16 16 9 7 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_16_7 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_16_7 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_16 16 9 7 p.1 p.2 = false :=
+  ⟨m_16_7, mFull_of_fast _ (by decide +kernel), (aC chk_16_7_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_16_8_0 : chk [] q_16 16 9 8 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_16_8 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_16_8 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_16 16 9 8 p.1 p.2 = false :=
+  ⟨m_16_8, mFull_of_fast _ (by decide +kernel), (aC chk_16_8_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_16_9_0 : chk [] q_16 16 9 9 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_16_9 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_16_9 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_16 16 9 9 p.1 p.2 = false :=
+  ⟨m_16_9, mFull_of_fast _ (by decide +kernel), (aC chk_16_9_0 aN)⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_16 : Imp [] 16 10 :=
-  imp_okE (e := (16,10)) (E := []) (Q := q_16) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_16, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_528
-    · exact rect_17
-    · exact rect_18
-    · exact rect_272
-    · exact rect_24
-    · exact rect_81
-    · exact rect_146
-    · exact rect_529
-    · exact rect_530
-    · exact rect_560
-    · exact rect_592
-    · exact rect_656
-    · exact rect_273
-    · exact rect_274
-    · exact rect_280
-    · exact rect_532
-    · exact rect_536
-    · exact rect_784
-    · exact rect_561
-    · exact rect_562
-    · exact rect_593
-    · exact rect_658
-    · exact rect_312
-    · exact rect_337
-  )
-def q_32 : List (ℕ × ℕ) := [(33, 8), (34, 8), (36, 8), (544, 8), (40, 7), (545, 7), (546, 7), (560, 7), (96, 6), (160, 6), (288, 6), (35, 6), (37, 6), (38, 6), (44, 6), (548, 6), (552, 6), (561, 6), (562, 6), (41, 5), (42, 5), (800, 5), (99, 5), (101, 5)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma rect_32 : Imp [] 32 9 :=
-  imp_okE (e := (32,9)) (E := []) (Q := q_32) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_32, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_33
-    · exact rect_34
-    · exact rect_36
-    · exact rect_544
-    · exact rect_40
-    · exact rect_545
-    · exact rect_546
-    · exact rect_560
-    · exact rect_96
-    · exact rect_160
-    · exact rect_288
-    · exact rect_35
-    · exact rect_37
-    · exact rect_38
-    · exact rect_44
-    · exact rect_548
-    · exact rect_552
-    · exact rect_561
-    · exact rect_562
-    · exact rect_41
-    · exact rect_42
-    · exact rect_800
-    · exact rect_99
-    · exact rect_101
-  )
-def q_64 : List (ℕ × ℕ) := [(65, 8), (576, 8), (81, 7), (577, 7), (592, 7), (66, 6), (72, 6), (96, 6), (320, 6), (69, 6), (593, 6), (192, 5), (73, 5), (584, 5), (832, 5), (99, 5), (101, 5), (325, 5), (337, 5), (581, 5), (594, 5), (609, 5), (102, 4), (106, 4)]
+  imp_of (Q := q_16) (Or.inl rfl) (by decide +kernel) (by decide) (aC rect_528 (aC rect_17 (aC rect_18 (aC rect_272 (aC rect_24 (aC rect_81 (aC rect_146 (aC rect_529 (aC rect_530 (aC rect_560 (aC rect_592 (aC rect_656 (aC rect_273 (aC rect_274 (aC rect_280 (aC rect_532 (aC rect_536 (aC rect_784 (aC rect_561 (aC rect_562 (aC rect_593 (aC rect_658 (aC rect_312 (aC rect_337 aN)))))))))))))))))))))))) (Or.inr (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN grade_16_0) grade_16_1) grade_16_2) grade_16_3) grade_16_4) grade_16_5) grade_16_6) grade_16_7) grade_16_8) grade_16_9))
+def q_64 : List (ℕ × ℕ) := [(65,8),(576,8),(81,7),(577,7),(592,7),(66,6),(72,6),(96,6),(320,6),(69,6),(593,6),(192,5),(73,5),(584,5),(832,5),(99,5),(101,5),(325,5),(337,5),(581,5),(594,5),(609,5),(102,4),(106,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_64 : Imp [] 64 9 :=
-  imp_okE (e := (64,9)) (E := []) (Q := q_64) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_64, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_65
-    · exact rect_576
-    · exact rect_81
-    · exact rect_577
-    · exact rect_592
-    · exact rect_66
-    · exact rect_72
-    · exact rect_96
-    · exact rect_320
-    · exact rect_69
-    · exact rect_593
-    · exact rect_192
-    · exact rect_73
-    · exact rect_584
-    · exact rect_832
-    · exact rect_99
-    · exact rect_101
-    · exact rect_325
-    · exact rect_337
-    · exact rect_581
-    · exact rect_594
-    · exact rect_609
-    · exact rect_102
-    · exact rect_106
-  )
-def q_128 : List (ℕ × ℕ) := [(130, 8), (640, 8), (146, 7), (642, 7), (656, 7), (129, 6), (136, 6), (160, 6), (384, 6), (134, 6), (658, 6), (192, 5), (138, 5), (648, 5), (896, 5), (163, 5), (166, 5), (390, 5), (402, 5), (646, 5), (657, 5), (674, 5), (165, 4), (169, 4)]
+  imp_okE (e := (64,9)) (E := []) (Q := q_64) (Or.inl rfl) (by decide +kernel) (aC rect_65 (aC rect_576 (aC rect_81 (aC rect_577 (aC rect_592 (aC rect_66 (aC rect_72 (aC rect_96 (aC rect_320 (aC rect_69 (aC rect_593 (aC rect_192 (aC rect_73 (aC rect_584 (aC rect_832 (aC rect_99 (aC rect_101 (aC rect_325 (aC rect_337 (aC rect_581 (aC rect_594 (aC rect_609 (aC rect_102 (aC rect_106 aN))))))))))))))))))))))))
+def q_128 : List (ℕ × ℕ) := [(130,8),(640,8),(146,7),(642,7),(656,7),(129,6),(136,6),(160,6),(384,6),(134,6),(658,6),(192,5),(138,5),(648,5),(896,5),(163,5),(166,5),(390,5),(402,5),(646,5),(657,5),(674,5),(165,4),(169,4)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_128 : Imp [] 128 9 :=
-  imp_okE (e := (128,9)) (E := []) (Q := q_128) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_128, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_130
-    · exact rect_640
-    · exact rect_146
-    · exact rect_642
-    · exact rect_656
-    · exact rect_129
-    · exact rect_136
-    · exact rect_160
-    · exact rect_384
-    · exact rect_134
-    · exact rect_658
-    · exact rect_192
-    · exact rect_138
-    · exact rect_648
-    · exact rect_896
-    · exact rect_163
-    · exact rect_166
-    · exact rect_390
-    · exact rect_402
-    · exact rect_646
-    · exact rect_657
-    · exact rect_674
-    · exact rect_165
-    · exact rect_169
-  )
-def q_256 : List (ℕ × ℕ) := [(260, 8), (272, 8), (768, 7), (288, 6), (320, 6), (384, 6), (261, 6), (262, 6), (268, 6), (273, 6), (274, 6), (280, 6), (772, 6), (784, 6), (769, 5), (770, 5), (776, 5), (800, 5), (832, 5), (896, 5), (300, 5), (312, 5), (325, 5), (337, 5)]
+  imp_okE (e := (128,9)) (E := []) (Q := q_128) (Or.inl rfl) (by decide +kernel) (aC rect_130 (aC rect_640 (aC rect_146 (aC rect_642 (aC rect_656 (aC rect_129 (aC rect_136 (aC rect_160 (aC rect_384 (aC rect_134 (aC rect_658 (aC rect_192 (aC rect_138 (aC rect_648 (aC rect_896 (aC rect_163 (aC rect_166 (aC rect_390 (aC rect_402 (aC rect_646 (aC rect_657 (aC rect_674 (aC rect_165 (aC rect_169 aN))))))))))))))))))))))))
+def q_256 : List (ℕ × ℕ) := [(260,8),(272,8),(768,7),(288,6),(320,6),(384,6),(261,6),(262,6),(268,6),(273,6),(274,6),(280,6),(772,6),(784,6),(769,5),(770,5),(776,5),(800,5),(832,5),(896,5),(300,5),(312,5),(325,5),(337,5)]
+set_option maxHeartbeats 0 in
+lemma chk_256_0_0 : chk [] q_256 256 8 0 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_256_0 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_256_0 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_256 256 8 0 p.1 p.2 = false :=
+  ⟨m_256_0, mFull_of_fast _ (by decide +kernel), (aC chk_256_0_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_256_1_0 : chk [] q_256 256 8 1 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_256_1 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_256_1 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_256 256 8 1 p.1 p.2 = false :=
+  ⟨m_256_1, mFull_of_fast _ (by decide +kernel), (aC chk_256_1_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_256_2_0 : chk [] q_256 256 8 2 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_256_2 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_256_2 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_256 256 8 2 p.1 p.2 = false :=
+  ⟨m_256_2, mFull_of_fast _ (by decide +kernel), (aC chk_256_2_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_256_3_0 : chk [] q_256 256 8 3 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_256_3 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_256_3 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_256 256 8 3 p.1 p.2 = false :=
+  ⟨m_256_3, mFull_of_fast _ (by decide +kernel), (aC chk_256_3_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_256_4_0 : chk [] q_256 256 8 4 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_256_4 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_256_4 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_256 256 8 4 p.1 p.2 = false :=
+  ⟨m_256_4, mFull_of_fast _ (by decide +kernel), (aC chk_256_4_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_256_5_0 : chk [] q_256 256 8 5 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_256_5 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_256_5 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_256 256 8 5 p.1 p.2 = false :=
+  ⟨m_256_5, mFull_of_fast _ (by decide +kernel), (aC chk_256_5_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_256_6_0 : chk [] q_256 256 8 6 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_256_6 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_256_6 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_256 256 8 6 p.1 p.2 = false :=
+  ⟨m_256_6, mFull_of_fast _ (by decide +kernel), (aC chk_256_6_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_256_7_0 : chk [] q_256 256 8 7 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_256_7 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_256_7 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_256 256 8 7 p.1 p.2 = false :=
+  ⟨m_256_7, mFull_of_fast _ (by decide +kernel), (aC chk_256_7_0 aN)⟩
+set_option maxHeartbeats 0 in
+lemma chk_256_8_0 : chk [] q_256 256 8 8 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
+def m_256_8 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+lemma grade_256_8 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_256 256 8 8 p.1 p.2 = false :=
+  ⟨m_256_8, mFull_of_fast _ (by decide +kernel), (aC chk_256_8_0 aN)⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_256 : Imp [] 256 9 :=
-  imp_okE (e := (256,9)) (E := []) (Q := q_256) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_256, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_260
-    · exact rect_272
-    · exact rect_768
-    · exact rect_288
-    · exact rect_320
-    · exact rect_384
-    · exact rect_261
-    · exact rect_262
-    · exact rect_268
-    · exact rect_273
-    · exact rect_274
-    · exact rect_280
-    · exact rect_772
-    · exact rect_784
-    · exact rect_769
-    · exact rect_770
-    · exact rect_776
-    · exact rect_800
-    · exact rect_832
-    · exact rect_896
-    · exact rect_300
-    · exact rect_312
-    · exact rect_325
-    · exact rect_337
-  )
-def q_512 : List (ℕ × ℕ) := [(528, 9), (513, 8), (514, 8), (544, 8), (576, 8), (640, 8), (516, 7), (520, 7), (768, 7), (529, 7), (530, 7), (545, 7), (546, 7), (560, 7), (577, 7), (592, 7), (642, 7), (656, 7), (532, 6), (536, 6), (548, 6), (552, 6), (772, 6), (784, 6)]
+  imp_of (Q := q_256) (Or.inl rfl) (by decide +kernel) (by decide) (aC rect_260 (aC rect_272 (aC rect_768 (aC rect_288 (aC rect_320 (aC rect_384 (aC rect_261 (aC rect_262 (aC rect_268 (aC rect_273 (aC rect_274 (aC rect_280 (aC rect_772 (aC rect_784 (aC rect_769 (aC rect_770 (aC rect_776 (aC rect_800 (aC rect_832 (aC rect_896 (aC rect_300 (aC rect_312 (aC rect_325 (aC rect_337 aN)))))))))))))))))))))))) (Or.inr (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN grade_256_0) grade_256_1) grade_256_2) grade_256_3) grade_256_4) grade_256_5) grade_256_6) grade_256_7) grade_256_8))
+def q_512 : List (ℕ × ℕ) := [(528,9),(513,8),(514,8),(544,8),(576,8),(640,8),(516,7),(520,7),(768,7),(529,7),(530,7),(545,7),(546,7),(560,7),(577,7),(592,7),(642,7),(656,7),(532,6),(536,6),(548,6),(552,6),(772,6),(784,6)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 lemma rect_512 : Imp [] 512 10 :=
-  imp_okE (e := (512,10)) (E := []) (Q := q_512) (Or.inl rfl) (by decide +kernel) (by
-    intro e he
-    simp only [q_512, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_528
-    · exact rect_513
-    · exact rect_514
-    · exact rect_544
-    · exact rect_576
-    · exact rect_640
-    · exact rect_516
-    · exact rect_520
-    · exact rect_768
-    · exact rect_529
-    · exact rect_530
-    · exact rect_545
-    · exact rect_546
-    · exact rect_560
-    · exact rect_577
-    · exact rect_592
-    · exact rect_642
-    · exact rect_656
-    · exact rect_532
-    · exact rect_536
-    · exact rect_548
-    · exact rect_552
-    · exact rect_772
-    · exact rect_784
-  )
-def q_0 : List (ℕ × ℕ) := [(16, 10), (512, 10), (1, 9), (2, 9), (4, 9), (32, 9), (64, 9), (128, 9), (256, 9), (528, 9), (8, 8), (17, 8), (18, 8), (33, 8), (34, 8), (36, 8), (65, 8), (130, 8), (260, 8), (272, 8), (513, 8), (514, 8), (544, 8), (576, 8)]
+  imp_okE (e := (512,10)) (E := []) (Q := q_512) (Or.inl rfl) (by decide +kernel) (aC rect_528 (aC rect_513 (aC rect_514 (aC rect_544 (aC rect_576 (aC rect_640 (aC rect_516 (aC rect_520 (aC rect_768 (aC rect_529 (aC rect_530 (aC rect_545 (aC rect_546 (aC rect_560 (aC rect_577 (aC rect_592 (aC rect_642 (aC rect_656 (aC rect_532 (aC rect_536 (aC rect_548 (aC rect_552 (aC rect_772 (aC rect_784 aN))))))))))))))))))))))))
+def q_0 : List (ℕ × ℕ) := [(16,10),(512,10),(64,9),(128,9),(256,9),(18,8),(33,8),(34,8),(36,8),(65,8),(130,8),(260,8),(272,8),(513,8),(514,8)]
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_0_0 : chk [] q_0 0 11 0 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
-def m_0_0 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383, 1)]
+def m_0_0 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma grade_0_0 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 0 p.1 p.2 = false := by
-  refine ⟨m_0_0, by decide +kernel, ?_⟩
-  intro p h
-  simp only [m_0_0, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl
-  · exact chk_0_0_0
+lemma grade_0_0 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 0 p.1 p.2 = false :=
+  ⟨m_0_0, mFull_of_fast _ (by decide +kernel), (aC chk_0_0_0 aN)⟩
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_0 : chk [] q_0 0 11 1 1073741823 0 = false := by decide +kernel
+lemma chk_0_1_0_0 : component q_0 0 11 1 131071 0 4 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_1_0 : component q_0 0 11 1 1073741824 0 6 0 = false := by decide +kernel
+lemma chk_0_1_0_1 : component q_0 0 11 1 131071 0 4 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_1_1 : component q_0 0 11 1 1073741824 0 6 1 = false := by decide +kernel
+lemma chk_0_1_0_2 : component q_0 0 11 1 131071 0 4 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_1_2 : component q_0 0 11 1 1073741824 0 6 2 = false := by decide +kernel
+lemma chk_0_1_0_3 : component q_0 0 11 1 131071 0 4 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_1_3 : component q_0 0 11 1 1073741824 0 6 3 = false := by decide +kernel
+lemma chk_0_1_0 : chk [] q_0 0 11 1 131071 0 = false :=
+  components (n := 4) (by decide) (ltS (ltS (ltS (ltS ltN chk_0_1_0_0) chk_0_1_0_1) chk_0_1_0_2) chk_0_1_0_3)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_1_4 : component q_0 0 11 1 1073741824 0 6 4 = false := by decide +kernel
+lemma chk_0_1_1_0 : component q_0 0 11 1 2147352576 0 16 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_1_5 : component q_0 0 11 1 1073741824 0 6 5 = false := by decide +kernel
+lemma chk_0_1_1_1 : component q_0 0 11 1 2147352576 0 16 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_1 : chk [] q_0 0 11 1 1073741824 0 = false := by
-  apply components (n := 6) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_1_0
-  · exact chk_0_1_1_1
-  · exact chk_0_1_1_2
-  · exact chk_0_1_1_3
-  · exact chk_0_1_1_4
-  · exact chk_0_1_1_5
+lemma chk_0_1_1_2 : component q_0 0 11 1 2147352576 0 16 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_2_0 : component q_0 0 11 1 8793945538560 0 7 0 = false := by decide +kernel
+lemma chk_0_1_1_3 : component q_0 0 11 1 2147352576 0 16 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_2_1 : component q_0 0 11 1 8793945538560 0 7 1 = false := by decide +kernel
+lemma chk_0_1_1_4 : component q_0 0 11 1 2147352576 0 16 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_2_2 : component q_0 0 11 1 8793945538560 0 7 2 = false := by decide +kernel
+lemma chk_0_1_1_5 : component q_0 0 11 1 2147352576 0 16 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_2_3 : component q_0 0 11 1 8793945538560 0 7 3 = false := by decide +kernel
+lemma chk_0_1_1_6 : component q_0 0 11 1 2147352576 0 16 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_2_4 : component q_0 0 11 1 8793945538560 0 7 4 = false := by decide +kernel
+lemma chk_0_1_1_7 : component q_0 0 11 1 2147352576 0 16 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_2_5 : component q_0 0 11 1 8793945538560 0 7 5 = false := by decide +kernel
+lemma chk_0_1_1_8 : component q_0 0 11 1 2147352576 0 16 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_2_6 : component q_0 0 11 1 8793945538560 0 7 6 = false := by decide +kernel
+lemma chk_0_1_1_9 : component q_0 0 11 1 2147352576 0 16 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_2 : chk [] q_0 0 11 1 8793945538560 0 = false := by
-  apply components (n := 7) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_2_0
-  · exact chk_0_1_2_1
-  · exact chk_0_1_2_2
-  · exact chk_0_1_2_3
-  · exact chk_0_1_2_4
-  · exact chk_0_1_2_5
-  · exact chk_0_1_2_6
+lemma chk_0_1_1_10 : component q_0 0 11 1 2147352576 0 16 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
+lemma chk_0_1_1_11 : component q_0 0 11 1 2147352576 0 16 11 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_1_12 : component q_0 0 11 1 2147352576 0 16 12 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_1_13 : component q_0 0 11 1 2147352576 0 16 13 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_1_14 : component q_0 0 11 1 2147352576 0 16 14 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_1_15 : component q_0 0 11 1 2147352576 0 16 15 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_1 : chk [] q_0 0 11 1 2147352576 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_1_0) chk_0_1_1_1) chk_0_1_1_2) chk_0_1_1_3) chk_0_1_1_4) chk_0_1_1_5) chk_0_1_1_6) chk_0_1_1_7) chk_0_1_1_8) chk_0_1_1_9) chk_0_1_1_10) chk_0_1_1_11) chk_0_1_1_12) chk_0_1_1_13) chk_0_1_1_14) chk_0_1_1_15)
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_0 : component q_0 0 11 1 8793945538560 0 14 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_1 : component q_0 0 11 1 8793945538560 0 14 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_2 : component q_0 0 11 1 8793945538560 0 14 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_3 : component q_0 0 11 1 8793945538560 0 14 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_4 : component q_0 0 11 1 8793945538560 0 14 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_5 : component q_0 0 11 1 8793945538560 0 14 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_6 : component q_0 0 11 1 8793945538560 0 14 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_7 : component q_0 0 11 1 8793945538560 0 14 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_8 : component q_0 0 11 1 8793945538560 0 14 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_9 : component q_0 0 11 1 8793945538560 0 14 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_10 : component q_0 0 11 1 8793945538560 0 14 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_11 : component q_0 0 11 1 8793945538560 0 14 11 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_12 : component q_0 0 11 1 8793945538560 0 14 12 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2_13 : component q_0 0 11 1 8793945538560 0 14 13 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_2 : chk [] q_0 0 11 1 8793945538560 0 = false :=
+  components (n := 14) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_2_0) chk_0_1_2_1) chk_0_1_2_2) chk_0_1_2_3) chk_0_1_2_4) chk_0_1_2_5) chk_0_1_2_6) chk_0_1_2_7) chk_0_1_2_8) chk_0_1_2_9) chk_0_1_2_10) chk_0_1_2_11) chk_0_1_2_12) chk_0_1_2_13)
+set_option maxHeartbeats 0 in
 lemma chk_0_1_3_0 : component q_0 0 11 1 26388279066624 0 4 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_3_1 : component q_0 0 11 1 26388279066624 0 4 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_3_2 : component q_0 0 11 1 26388279066624 0 4 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_3_3 : component q_0 0 11 1 26388279066624 0 4 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_3 : chk [] q_0 0 11 1 26388279066624 0 = false := by
-  apply components (n := 4) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_3_0
-  · exact chk_0_1_3_1
-  · exact chk_0_1_3_2
-  · exact chk_0_1_3_3
+lemma chk_0_1_3 : chk [] q_0 0 11 1 26388279066624 0 = false :=
+  components (n := 4) (by decide) (ltS (ltS (ltS (ltS ltN chk_0_1_3_0) chk_0_1_3_1) chk_0_1_3_2) chk_0_1_3_3)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_4 : chk [] q_0 0 11 1 9223336852482686976 0 = false := by decide +kernel
+lemma chk_0_1_4_0 : component q_0 0 11 1 9223336852482686976 0 4 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_5_0 : component q_0 0 11 1 9435509593702435651584 0 5 0 = false := by decide +kernel
+lemma chk_0_1_4_1 : component q_0 0 11 1 9223336852482686976 0 4 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_5_1 : component q_0 0 11 1 9435509593702435651584 0 5 1 = false := by decide +kernel
+lemma chk_0_1_4_2 : component q_0 0 11 1 9223336852482686976 0 4 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_5_2 : component q_0 0 11 1 9435509593702435651584 0 5 2 = false := by decide +kernel
+lemma chk_0_1_4_3 : component q_0 0 11 1 9223336852482686976 0 4 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_5_3 : component q_0 0 11 1 9435509593702435651584 0 5 3 = false := by decide +kernel
+lemma chk_0_1_4 : chk [] q_0 0 11 1 9223336852482686976 0 = false :=
+  components (n := 4) (by decide) (ltS (ltS (ltS (ltS ltN chk_0_1_4_0) chk_0_1_4_1) chk_0_1_4_2) chk_0_1_4_3)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_5_4 : component q_0 0 11 1 9435509593702435651584 0 5 4 = false := by decide +kernel
+lemma chk_0_1_5_0 : component q_0 0 11 1 9435509593702435651584 0 10 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_5 : chk [] q_0 0 11 1 9435509593702435651584 0 = false := by
-  apply components (n := 5) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_5_0
-  · exact chk_0_1_5_1
-  · exact chk_0_1_5_2
-  · exact chk_0_1_5_3
-  · exact chk_0_1_5_4
+lemma chk_0_1_5_1 : component q_0 0 11 1 9435509593702435651584 0 10 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
+lemma chk_0_1_5_2 : component q_0 0 11 1 9435509593702435651584 0 10 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_5_3 : component q_0 0 11 1 9435509593702435651584 0 10 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_5_4 : component q_0 0 11 1 9435509593702435651584 0 10 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_5_5 : component q_0 0 11 1 9435509593702435651584 0 10 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_5_6 : component q_0 0 11 1 9435509593702435651584 0 10 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_5_7 : component q_0 0 11 1 9435509593702435651584 0 10 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_5_8 : component q_0 0 11 1 9435509593702435651584 0 10 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_5_9 : component q_0 0 11 1 9435509593702435651584 0 10 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_5 : chk [] q_0 0 11 1 9435509593702435651584 0 = false :=
+  components (n := 10) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_5_0) chk_0_1_5_1) chk_0_1_5_2) chk_0_1_5_3) chk_0_1_5_4) chk_0_1_5_5) chk_0_1_5_6) chk_0_1_5_7) chk_0_1_5_8) chk_0_1_5_9)
+set_option maxHeartbeats 0 in
 lemma chk_0_1_6_0 : component q_0 0 11 1 141670994486089356410880 0 16 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_1 : component q_0 0 11 1 141670994486089356410880 0 16 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_2 : component q_0 0 11 1 141670994486089356410880 0 16 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_3 : component q_0 0 11 1 141670994486089356410880 0 16 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_4 : component q_0 0 11 1 141670994486089356410880 0 16 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_5 : component q_0 0 11 1 141670994486089356410880 0 16 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_6 : component q_0 0 11 1 141670994486089356410880 0 16 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_7 : component q_0 0 11 1 141670994486089356410880 0 16 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_8 : component q_0 0 11 1 141670994486089356410880 0 16 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_9 : component q_0 0 11 1 141670994486089356410880 0 16 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_10 : component q_0 0 11 1 141670994486089356410880 0 16 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_11 : component q_0 0 11 1 141670994486089356410880 0 16 11 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_12 : component q_0 0 11 1 141670994486089356410880 0 16 12 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_13 : component q_0 0 11 1 141670994486089356410880 0 16 13 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_14 : component q_0 0 11 1 141670994486089356410880 0 16 14 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_6_15 : component q_0 0 11 1 141670994486089356410880 0 16 15 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_6 : chk [] q_0 0 11 1 141670994486089356410880 0 = false := by
-  apply components (n := 16) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_6_0
-  · exact chk_0_1_6_1
-  · exact chk_0_1_6_2
-  · exact chk_0_1_6_3
-  · exact chk_0_1_6_4
-  · exact chk_0_1_6_5
-  · exact chk_0_1_6_6
-  · exact chk_0_1_6_7
-  · exact chk_0_1_6_8
-  · exact chk_0_1_6_9
-  · exact chk_0_1_6_10
-  · exact chk_0_1_6_11
-  · exact chk_0_1_6_12
-  · exact chk_0_1_6_13
-  · exact chk_0_1_6_14
-  · exact chk_0_1_6_15
+lemma chk_0_1_6 : chk [] q_0 0 11 1 141670994486089356410880 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_6_0) chk_0_1_6_1) chk_0_1_6_2) chk_0_1_6_3) chk_0_1_6_4) chk_0_1_6_5) chk_0_1_6_6) chk_0_1_6_7) chk_0_1_6_8) chk_0_1_6_9) chk_0_1_6_10) chk_0_1_6_11) chk_0_1_6_12) chk_0_1_6_13) chk_0_1_6_14) chk_0_1_6_15)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_7_0 : component q_0 0 11 1 618818903915238308802723840 0 5 0 = false := by decide +kernel
+lemma chk_0_1_7_0 : component q_0 0 11 1 618818903915238308802723840 0 10 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_7_1 : component q_0 0 11 1 618818903915238308802723840 0 5 1 = false := by decide +kernel
+lemma chk_0_1_7_1 : component q_0 0 11 1 618818903915238308802723840 0 10 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_7_2 : component q_0 0 11 1 618818903915238308802723840 0 5 2 = false := by decide +kernel
+lemma chk_0_1_7_2 : component q_0 0 11 1 618818903915238308802723840 0 10 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_7_3 : component q_0 0 11 1 618818903915238308802723840 0 5 3 = false := by decide +kernel
+lemma chk_0_1_7_3 : component q_0 0 11 1 618818903915238308802723840 0 10 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_7_4 : component q_0 0 11 1 618818903915238308802723840 0 5 4 = false := by decide +kernel
+lemma chk_0_1_7_4 : component q_0 0 11 1 618818903915238308802723840 0 10 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_7 : chk [] q_0 0 11 1 618818903915238308802723840 0 = false := by
-  apply components (n := 5) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_7_0
-  · exact chk_0_1_7_1
-  · exact chk_0_1_7_2
-  · exact chk_0_1_7_3
-  · exact chk_0_1_7_4
+lemma chk_0_1_7_5 : component q_0 0 11 1 618818903915238308802723840 0 10 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_8_0 : component q_0 0 11 1 1856910058928070412348686336 0 9 0 = false := by decide +kernel
+lemma chk_0_1_7_6 : component q_0 0 11 1 618818903915238308802723840 0 10 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_8_1 : component q_0 0 11 1 1856910058928070412348686336 0 9 1 = false := by decide +kernel
+lemma chk_0_1_7_7 : component q_0 0 11 1 618818903915238308802723840 0 10 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_8_2 : component q_0 0 11 1 1856910058928070412348686336 0 9 2 = false := by decide +kernel
+lemma chk_0_1_7_8 : component q_0 0 11 1 618818903915238308802723840 0 10 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_8_3 : component q_0 0 11 1 1856910058928070412348686336 0 9 3 = false := by decide +kernel
+lemma chk_0_1_7_9 : component q_0 0 11 1 618818903915238308802723840 0 10 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_8_4 : component q_0 0 11 1 1856910058928070412348686336 0 9 4 = false := by decide +kernel
+lemma chk_0_1_7 : chk [] q_0 0 11 1 618818903915238308802723840 0 = false :=
+  components (n := 10) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_7_0) chk_0_1_7_1) chk_0_1_7_2) chk_0_1_7_3) chk_0_1_7_4) chk_0_1_7_5) chk_0_1_7_6) chk_0_1_7_7) chk_0_1_7_8) chk_0_1_7_9)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_8_5 : component q_0 0 11 1 1856910058928070412348686336 0 9 5 = false := by decide +kernel
+lemma chk_0_1_8_0 : component q_0 0 11 1 1856910058928070412348686336 0 16 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_8_6 : component q_0 0 11 1 1856910058928070412348686336 0 9 6 = false := by decide +kernel
+lemma chk_0_1_8_1 : component q_0 0 11 1 1856910058928070412348686336 0 16 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_8_7 : component q_0 0 11 1 1856910058928070412348686336 0 9 7 = false := by decide +kernel
+lemma chk_0_1_8_2 : component q_0 0 11 1 1856910058928070412348686336 0 16 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_8_8 : component q_0 0 11 1 1856910058928070412348686336 0 9 8 = false := by decide +kernel
+lemma chk_0_1_8_3 : component q_0 0 11 1 1856910058928070412348686336 0 16 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_8 : chk [] q_0 0 11 1 1856910058928070412348686336 0 = false := by
-  apply components (n := 9) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_8_0
-  · exact chk_0_1_8_1
-  · exact chk_0_1_8_2
-  · exact chk_0_1_8_3
-  · exact chk_0_1_8_4
-  · exact chk_0_1_8_5
-  · exact chk_0_1_8_6
-  · exact chk_0_1_8_7
-  · exact chk_0_1_8_8
+lemma chk_0_1_8_4 : component q_0 0 11 1 1856910058928070412348686336 0 16 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
+lemma chk_0_1_8_5 : component q_0 0 11 1 1856910058928070412348686336 0 16 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_8_6 : component q_0 0 11 1 1856910058928070412348686336 0 16 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_8_7 : component q_0 0 11 1 1856910058928070412348686336 0 16 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_8_8 : component q_0 0 11 1 1856910058928070412348686336 0 16 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_8_9 : component q_0 0 11 1 1856910058928070412348686336 0 16 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_8_10 : component q_0 0 11 1 1856910058928070412348686336 0 16 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_8_11 : component q_0 0 11 1 1856910058928070412348686336 0 16 11 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_8_12 : component q_0 0 11 1 1856910058928070412348686336 0 16 12 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_8_13 : component q_0 0 11 1 1856910058928070412348686336 0 16 13 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_8_14 : component q_0 0 11 1 1856910058928070412348686336 0 16 14 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_8_15 : component q_0 0 11 1 1856910058928070412348686336 0 16 15 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_8 : chk [] q_0 0 11 1 1856910058928070412348686336 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_8_0) chk_0_1_8_1) chk_0_1_8_2) chk_0_1_8_3) chk_0_1_8_4) chk_0_1_8_5) chk_0_1_8_6) chk_0_1_8_7) chk_0_1_8_8) chk_0_1_8_9) chk_0_1_8_10) chk_0_1_8_11) chk_0_1_8_12) chk_0_1_8_13) chk_0_1_8_14) chk_0_1_8_15)
+set_option maxHeartbeats 0 in
 lemma chk_0_1_9_0 : component q_0 0 11 1 40562343327224770087344704323584 0 16 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_1 : component q_0 0 11 1 40562343327224770087344704323584 0 16 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_2 : component q_0 0 11 1 40562343327224770087344704323584 0 16 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_3 : component q_0 0 11 1 40562343327224770087344704323584 0 16 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_4 : component q_0 0 11 1 40562343327224770087344704323584 0 16 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_5 : component q_0 0 11 1 40562343327224770087344704323584 0 16 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_6 : component q_0 0 11 1 40562343327224770087344704323584 0 16 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_7 : component q_0 0 11 1 40562343327224770087344704323584 0 16 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_8 : component q_0 0 11 1 40562343327224770087344704323584 0 16 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_9 : component q_0 0 11 1 40562343327224770087344704323584 0 16 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_10 : component q_0 0 11 1 40562343327224770087344704323584 0 16 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_11 : component q_0 0 11 1 40562343327224770087344704323584 0 16 11 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_12 : component q_0 0 11 1 40562343327224770087344704323584 0 16 12 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_13 : component q_0 0 11 1 40562343327224770087344704323584 0 16 13 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_14 : component q_0 0 11 1 40562343327224770087344704323584 0 16 14 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_9_15 : component q_0 0 11 1 40562343327224770087344704323584 0 16 15 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_9 : chk [] q_0 0 11 1 40562343327224770087344704323584 0 = false := by
-  apply components (n := 16) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_9_0
-  · exact chk_0_1_9_1
-  · exact chk_0_1_9_2
-  · exact chk_0_1_9_3
-  · exact chk_0_1_9_4
-  · exact chk_0_1_9_5
-  · exact chk_0_1_9_6
-  · exact chk_0_1_9_7
-  · exact chk_0_1_9_8
-  · exact chk_0_1_9_9
-  · exact chk_0_1_9_10
-  · exact chk_0_1_9_11
-  · exact chk_0_1_9_12
-  · exact chk_0_1_9_13
-  · exact chk_0_1_9_14
-  · exact chk_0_1_9_15
+lemma chk_0_1_9 : chk [] q_0 0 11 1 40562343327224770087344704323584 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_9_0) chk_0_1_9_1) chk_0_1_9_2) chk_0_1_9_3) chk_0_1_9_4) chk_0_1_9_5) chk_0_1_9_6) chk_0_1_9_7) chk_0_1_9_8) chk_0_1_9_9) chk_0_1_9_10) chk_0_1_9_11) chk_0_1_9_12) chk_0_1_9_13) chk_0_1_9_14) chk_0_1_9_15)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_10_0 : component q_0 0 11 1 166112934653907180772127988032471040 0 4 0 = false := by decide +kernel
+lemma chk_0_1_10_0 : component q_0 0 11 1 166112934653907180772127988032471040 0 6 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_10_1 : component q_0 0 11 1 166112934653907180772127988032471040 0 4 1 = false := by decide +kernel
+lemma chk_0_1_10_1 : component q_0 0 11 1 166112934653907180772127988032471040 0 6 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_10_2 : component q_0 0 11 1 166112934653907180772127988032471040 0 4 2 = false := by decide +kernel
+lemma chk_0_1_10_2 : component q_0 0 11 1 166112934653907180772127988032471040 0 6 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_10_3 : component q_0 0 11 1 166112934653907180772127988032471040 0 4 3 = false := by decide +kernel
+lemma chk_0_1_10_3 : component q_0 0 11 1 166112934653907180772127988032471040 0 6 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_10 : chk [] q_0 0 11 1 166112934653907180772127988032471040 0 = false := by
-  apply components (n := 4) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_10_0
-  · exact chk_0_1_10_1
-  · exact chk_0_1_10_2
-  · exact chk_0_1_10_3
+lemma chk_0_1_10_4 : component q_0 0 11 1 166112934653907180772127988032471040 0 6 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
+lemma chk_0_1_10_5 : component q_0 0 11 1 166112934653907180772127988032471040 0 6 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_10 : chk [] q_0 0 11 1 166112934653907180772127988032471040 0 = false :=
+  components (n := 6) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_10_0) chk_0_1_10_1) chk_0_1_10_2) chk_0_1_10_3) chk_0_1_10_4) chk_0_1_10_5)
+set_option maxHeartbeats 0 in
 lemma chk_0_1_11_0 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_1 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_2 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_3 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_4 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_5 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_6 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_7 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_8 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_9 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_10 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_11 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 11 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_12 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 12 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_13 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 13 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_14 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 14 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_11_15 : component q_0 0 11 1 498460498419343452338927647605129216 0 16 15 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_11 : chk [] q_0 0 11 1 498460498419343452338927647605129216 0 = false := by
-  apply components (n := 16) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_11_0
-  · exact chk_0_1_11_1
-  · exact chk_0_1_11_2
-  · exact chk_0_1_11_3
-  · exact chk_0_1_11_4
-  · exact chk_0_1_11_5
-  · exact chk_0_1_11_6
-  · exact chk_0_1_11_7
-  · exact chk_0_1_11_8
-  · exact chk_0_1_11_9
-  · exact chk_0_1_11_10
-  · exact chk_0_1_11_11
-  · exact chk_0_1_11_12
-  · exact chk_0_1_11_13
-  · exact chk_0_1_11_14
-  · exact chk_0_1_11_15
+lemma chk_0_1_11 : chk [] q_0 0 11 1 498460498419343452338927647605129216 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_11_0) chk_0_1_11_1) chk_0_1_11_2) chk_0_1_11_3) chk_0_1_11_4) chk_0_1_11_5) chk_0_1_11_6) chk_0_1_11_7) chk_0_1_11_8) chk_0_1_11_9) chk_0_1_11_10) chk_0_1_11_11) chk_0_1_11_12) chk_0_1_11_13) chk_0_1_11_14) chk_0_1_11_15)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_0 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_1 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_2 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_3 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_4 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_5 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_6 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_7 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_8 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_9 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_10 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_11 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 11 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_12 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 12 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_13 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 13 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_14 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 14 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_12_15 : component q_0 0 11 1 2721594321369615249770544955924005519360 0 16 15 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_12 : chk [] q_0 0 11 1 2721594321369615249770544955924005519360 0 = false := by
-  apply components (n := 16) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_12_0
-  · exact chk_0_1_12_1
-  · exact chk_0_1_12_2
-  · exact chk_0_1_12_3
-  · exact chk_0_1_12_4
-  · exact chk_0_1_12_5
-  · exact chk_0_1_12_6
-  · exact chk_0_1_12_7
-  · exact chk_0_1_12_8
-  · exact chk_0_1_12_9
-  · exact chk_0_1_12_10
-  · exact chk_0_1_12_11
-  · exact chk_0_1_12_12
-  · exact chk_0_1_12_13
-  · exact chk_0_1_12_14
-  · exact chk_0_1_12_15
+lemma chk_0_1_12 : chk [] q_0 0 11 1 2721594321369615249770544955924005519360 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_12_0) chk_0_1_12_1) chk_0_1_12_2) chk_0_1_12_3) chk_0_1_12_4) chk_0_1_12_5) chk_0_1_12_6) chk_0_1_12_7) chk_0_1_12_8) chk_0_1_12_9) chk_0_1_12_10) chk_0_1_12_11) chk_0_1_12_12) chk_0_1_12_13) chk_0_1_12_14) chk_0_1_12_15)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_0 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_1 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_2 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_3 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_4 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_5 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_6 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_7 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_8 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_9 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_10 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_11 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 11 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_12 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 12 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_13 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 13 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_14 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 14 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_13_15 : component q_0 0 11 1 8166776806102523123120990578362437074944 0 16 15 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_13 : chk [] q_0 0 11 1 8166776806102523123120990578362437074944 0 = false := by
-  apply components (n := 16) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_13_0
-  · exact chk_0_1_13_1
-  · exact chk_0_1_13_2
-  · exact chk_0_1_13_3
-  · exact chk_0_1_13_4
-  · exact chk_0_1_13_5
-  · exact chk_0_1_13_6
-  · exact chk_0_1_13_7
-  · exact chk_0_1_13_8
-  · exact chk_0_1_13_9
-  · exact chk_0_1_13_10
-  · exact chk_0_1_13_11
-  · exact chk_0_1_13_12
-  · exact chk_0_1_13_13
-  · exact chk_0_1_13_14
-  · exact chk_0_1_13_15
+lemma chk_0_1_13 : chk [] q_0 0 11 1 8166776806102523123120990578362437074944 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_13_0) chk_0_1_13_1) chk_0_1_13_2) chk_0_1_13_3) chk_0_1_13_4) chk_0_1_13_5) chk_0_1_13_6) chk_0_1_13_7) chk_0_1_13_8) chk_0_1_13_9) chk_0_1_13_10) chk_0_1_13_11) chk_0_1_13_12) chk_0_1_13_13) chk_0_1_13_14) chk_0_1_13_15)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_14_0 : component q_0 0 11 1 11139483563523841539937031148886364170223616 0 4 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_14_1 : component q_0 0 11 1 11139483563523841539937031148886364170223616 0 4 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_14_2 : component q_0 0 11 1 11139483563523841539937031148886364170223616 0 4 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_14_3 : component q_0 0 11 1 11139483563523841539937031148886364170223616 0 4 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_14 : chk [] q_0 0 11 1 11139483563523841539937031148886364170223616 0 = false := by
-  apply components (n := 4) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_14_0
-  · exact chk_0_1_14_1
-  · exact chk_0_1_14_2
-  · exact chk_0_1_14_3
+lemma chk_0_1_14 : chk [] q_0 0 11 1 11139483563523841539937031148886364170223616 0 = false :=
+  components (n := 4) (by decide) (ltS (ltS (ltS (ltS ltN chk_0_1_14_0) chk_0_1_14_1) chk_0_1_14_2) chk_0_1_14_3)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15_0 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 12 0 = false := by decide +kernel
+lemma chk_0_1_15_0 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15_1 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 12 1 = false := by decide +kernel
+lemma chk_0_1_15_1 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15_2 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 12 2 = false := by decide +kernel
+lemma chk_0_1_15_2 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15_3 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 12 3 = false := by decide +kernel
+lemma chk_0_1_15_3 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15_4 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 12 4 = false := by decide +kernel
+lemma chk_0_1_15_4 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15_5 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 12 5 = false := by decide +kernel
+lemma chk_0_1_15_5 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15_6 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 12 6 = false := by decide +kernel
+lemma chk_0_1_15_6 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15_7 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 12 7 = false := by decide +kernel
+lemma chk_0_1_15_7 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15_8 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 12 8 = false := by decide +kernel
+lemma chk_0_1_15_8 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15_9 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 12 9 = false := by decide +kernel
+lemma chk_0_1_15_9 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15_10 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 12 10 = false := by decide +kernel
+lemma chk_0_1_15_10 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15_11 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 12 11 = false := by decide +kernel
+lemma chk_0_1_15_11 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 11 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_15 : chk [] q_0 0 11 1 33451117797795934712303577408972542258970624 0 = false := by
-  apply components (n := 12) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_15_0
-  · exact chk_0_1_15_1
-  · exact chk_0_1_15_2
-  · exact chk_0_1_15_3
-  · exact chk_0_1_15_4
-  · exact chk_0_1_15_5
-  · exact chk_0_1_15_6
-  · exact chk_0_1_15_7
-  · exact chk_0_1_15_8
-  · exact chk_0_1_15_9
-  · exact chk_0_1_15_10
-  · exact chk_0_1_15_11
+lemma chk_0_1_15_12 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 12 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_16_0 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 5 0 = false := by decide +kernel
+lemma chk_0_1_15_13 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 13 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_16_1 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 5 1 = false := by decide +kernel
+lemma chk_0_1_15_14 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 14 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_16_2 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 5 2 = false := by decide +kernel
+lemma chk_0_1_15_15 : component q_0 0 11 1 33451117797795934712303577408972542258970624 0 16 15 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_16_3 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 5 3 = false := by decide +kernel
+lemma chk_0_1_15 : chk [] q_0 0 11 1 33451117797795934712303577408972542258970624 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_15_0) chk_0_1_15_1) chk_0_1_15_2) chk_0_1_15_3) chk_0_1_15_4) chk_0_1_15_5) chk_0_1_15_6) chk_0_1_15_7) chk_0_1_15_8) chk_0_1_15_9) chk_0_1_15_10) chk_0_1_15_11) chk_0_1_15_12) chk_0_1_15_13) chk_0_1_15_14) chk_0_1_15_15)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_16_4 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 5 4 = false := by decide +kernel
+lemma chk_0_1_16_0 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 10 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_16 : chk [] q_0 0 11 1 133804471191183738849214309635890169035882496 0 = false := by
-  apply components (n := 5) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_16_0
-  · exact chk_0_1_16_1
-  · exact chk_0_1_16_2
-  · exact chk_0_1_16_3
-  · exact chk_0_1_16_4
+lemma chk_0_1_16_1 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 10 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
+lemma chk_0_1_16_2 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 10 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_16_3 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 10 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_16_4 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 10 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_16_5 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 10 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_16_6 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 10 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_16_7 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 10 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_16_8 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 10 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_16_9 : component q_0 0 11 1 133804471191183738849214309635890169035882496 0 10 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_16 : chk [] q_0 0 11 1 133804471191183738849214309635890169035882496 0 = false :=
+  components (n := 10) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_16_0) chk_0_1_16_1) chk_0_1_16_2) chk_0_1_16_3) chk_0_1_16_4) chk_0_1_16_5) chk_0_1_16_6) chk_0_1_16_7) chk_0_1_16_8) chk_0_1_16_9)
+set_option maxHeartbeats 0 in
 lemma chk_0_1_17_0 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_1 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_2 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_3 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_4 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_5 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_6 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_7 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_8 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_9 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_10 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_11 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 11 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_12 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 12 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_13 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 13 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_14 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 14 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_1_17_15 : component q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 16 15 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_17 : chk [] q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 = false := by
-  apply components (n := 16) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_17_0
-  · exact chk_0_1_17_1
-  · exact chk_0_1_17_2
-  · exact chk_0_1_17_3
-  · exact chk_0_1_17_4
-  · exact chk_0_1_17_5
-  · exact chk_0_1_17_6
-  · exact chk_0_1_17_7
-  · exact chk_0_1_17_8
-  · exact chk_0_1_17_9
-  · exact chk_0_1_17_10
-  · exact chk_0_1_17_11
-  · exact chk_0_1_17_12
-  · exact chk_0_1_17_13
-  · exact chk_0_1_17_14
-  · exact chk_0_1_17_15
+lemma chk_0_1_17 : chk [] q_0 0 11 1 2922824868700217591422237379686384852419817242624 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_17_0) chk_0_1_17_1) chk_0_1_17_2) chk_0_1_17_3) chk_0_1_17_4) chk_0_1_17_5) chk_0_1_17_6) chk_0_1_17_7) chk_0_1_17_8) chk_0_1_17_9) chk_0_1_17_10) chk_0_1_17_11) chk_0_1_17_12) chk_0_1_17_13) chk_0_1_17_14) chk_0_1_17_15)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_18_0 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 8 0 = false := by decide +kernel
+lemma chk_0_1_18_0 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_18_1 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 8 1 = false := by decide +kernel
+lemma chk_0_1_18_1 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_18_2 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 8 2 = false := by decide +kernel
+lemma chk_0_1_18_2 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_18_3 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 8 3 = false := by decide +kernel
+lemma chk_0_1_18_3 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_18_4 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 8 4 = false := by decide +kernel
+lemma chk_0_1_18_4 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_18_5 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 8 5 = false := by decide +kernel
+lemma chk_0_1_18_5 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_18_6 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 8 6 = false := by decide +kernel
+lemma chk_0_1_18_6 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_18_7 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 8 7 = false := by decide +kernel
+lemma chk_0_1_18_7 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_18 : chk [] q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 = false := by
-  apply components (n := 8) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_18_0
-  · exact chk_0_1_18_1
-  · exact chk_0_1_18_2
-  · exact chk_0_1_18_3
-  · exact chk_0_1_18_4
-  · exact chk_0_1_18_5
-  · exact chk_0_1_18_6
-  · exact chk_0_1_18_7
+lemma chk_0_1_18_8 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_0 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 0 = false := by decide +kernel
+lemma chk_0_1_18_9 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_1 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 1 = false := by decide +kernel
+lemma chk_0_1_18_10 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_2 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 2 = false := by decide +kernel
+lemma chk_0_1_18_11 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 11 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_3 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 3 = false := by decide +kernel
+lemma chk_0_1_18_12 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 12 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_4 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 4 = false := by decide +kernel
+lemma chk_0_1_18_13 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 13 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_5 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 5 = false := by decide +kernel
+lemma chk_0_1_18_14 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 14 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_6 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 6 = false := by decide +kernel
+lemma chk_0_1_18_15 : component q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 16 15 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_7 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 7 = false := by decide +kernel
+lemma chk_0_1_18 : chk [] q_0 0 11 1 11969698409740094900088178779946357930982087526973440 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_18_0) chk_0_1_18_1) chk_0_1_18_2) chk_0_1_18_3) chk_0_1_18_4) chk_0_1_18_5) chk_0_1_18_6) chk_0_1_18_7) chk_0_1_18_8) chk_0_1_18_9) chk_0_1_18_10) chk_0_1_18_11) chk_0_1_18_12) chk_0_1_18_13) chk_0_1_18_14) chk_0_1_18_15)
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_8 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 8 = false := by decide +kernel
+lemma chk_0_1_19_0 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_9 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 9 = false := by decide +kernel
+lemma chk_0_1_19_1 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_10 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 10 = false := by decide +kernel
+lemma chk_0_1_19_2 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_11 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 11 = false := by decide +kernel
+lemma chk_0_1_19_3 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_12 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 12 = false := by decide +kernel
+lemma chk_0_1_19_4 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_13 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 13 = false := by decide +kernel
+lemma chk_0_1_19_5 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19_14 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 15 14 = false := by decide +kernel
+lemma chk_0_1_19_6 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_19 : chk [] q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 = false := by
-  apply components (n := 15) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_19_0
-  · exact chk_0_1_19_1
-  · exact chk_0_1_19_2
-  · exact chk_0_1_19_3
-  · exact chk_0_1_19_4
-  · exact chk_0_1_19_5
-  · exact chk_0_1_19_6
-  · exact chk_0_1_19_7
-  · exact chk_0_1_19_8
-  · exact chk_0_1_19_9
-  · exact chk_0_1_19_10
-  · exact chk_0_1_19_11
-  · exact chk_0_1_19_12
-  · exact chk_0_1_19_13
-  · exact chk_0_1_19_14
+lemma chk_0_1_19_7 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_20_0 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 4 0 = false := by decide +kernel
+lemma chk_0_1_19_8 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_20_1 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 4 1 = false := by decide +kernel
+lemma chk_0_1_19_9 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_20_2 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 4 2 = false := by decide +kernel
+lemma chk_0_1_19_10 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_20_3 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 4 3 = false := by decide +kernel
+lemma chk_0_1_19_11 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 11 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_1_20 : chk [] q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 = false := by
-  apply components (n := 4) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_1_20_0
-  · exact chk_0_1_20_1
-  · exact chk_0_1_20_2
-  · exact chk_0_1_20_3
+lemma chk_0_1_19_12 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 12 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
+lemma chk_0_1_19_13 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 13 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_19_14 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 14 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_19_15 : component q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 16 15 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_19 : chk [] q_0 0 11 1 35917864239044270117773758448835371491064198176178176 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_19_0) chk_0_1_19_1) chk_0_1_19_2) chk_0_1_19_3) chk_0_1_19_4) chk_0_1_19_5) chk_0_1_19_6) chk_0_1_19_7) chk_0_1_19_8) chk_0_1_19_9) chk_0_1_19_10) chk_0_1_19_11) chk_0_1_19_12) chk_0_1_19_13) chk_0_1_19_14) chk_0_1_19_15)
+set_option maxHeartbeats 0 in
+lemma chk_0_1_20_0 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 9 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_20_1 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 9 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_20_2 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 9 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_20_3 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 9 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_20_4 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 9 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_20_5 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 9 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_20_6 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 9 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_20_7 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 9 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_20_8 : component q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 9 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_1_20 : chk [] q_0 0 11 1 12855504306181436552276669915030956221730461962176745114173440 0 = false :=
+  components (n := 9) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_1_20_0) chk_0_1_20_1) chk_0_1_20_2) chk_0_1_20_3) chk_0_1_20_4) chk_0_1_20_5) chk_0_1_20_6) chk_0_1_20_7) chk_0_1_20_8)
+set_option maxHeartbeats 0 in
 lemma chk_0_1_21 : chk [] q_0 0 11 1 26315217412785224752275171224178878778903596226187015470895333376 1 = false := by decide +kernel
-def m_0_1 : List (ℕ × ℕ) := [(1073741823, 0), (1073741824, 0), (8793945538560, 0), (26388279066624, 0), (9223336852482686976, 0), (9435509593702435651584, 0), (141670994486089356410880, 0), (618818903915238308802723840, 0), (1856910058928070412348686336, 0), (40562343327224770087344704323584, 0), (166112934653907180772127988032471040, 0), (498460498419343452338927647605129216, 0), (2721594321369615249770544955924005519360, 0), (8166776806102523123120990578362437074944, 0), (11139483563523841539937031148886364170223616, 0), (33451117797795934712303577408972542258970624, 0), (133804471191183738849214309635890169035882496, 0), (2922824868700217591422237379686384852419817242624, 0), (11969698409740094900088178779946357930982087526973440, 0), (35917864239044270117773758448835371491064198176178176, 0), (12855504306181436552276669915030956221730461962176745114173440, 0), (26315217412785224752275171224178878778903596226187015470895333376, 1)]
+def m_0_1 : List (ℕ × ℕ) := [(131071,0),(2147352576,0),(8793945538560,0),(26388279066624,0),(9223336852482686976,0),(9435509593702435651584,0),(141670994486089356410880,0),(618818903915238308802723840,0),(1856910058928070412348686336,0),(40562343327224770087344704323584,0),(166112934653907180772127988032471040,0),(498460498419343452338927647605129216,0),(2721594321369615249770544955924005519360,0),(8166776806102523123120990578362437074944,0),(11139483563523841539937031148886364170223616,0),(33451117797795934712303577408972542258970624,0),(133804471191183738849214309635890169035882496,0),(2922824868700217591422237379686384852419817242624,0),(11969698409740094900088178779946357930982087526973440,0),(35917864239044270117773758448835371491064198176178176,0),(12855504306181436552276669915030956221730461962176745114173440,0),(26315217412785224752275171224178878778903596226187015470895333376,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma grade_0_1 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 1 p.1 p.2 = false := by
-  refine ⟨m_0_1, by decide +kernel, ?_⟩
-  intro p h
-  simp only [m_0_1, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact chk_0_1_0
-  · exact chk_0_1_1
-  · exact chk_0_1_2
-  · exact chk_0_1_3
-  · exact chk_0_1_4
-  · exact chk_0_1_5
-  · exact chk_0_1_6
-  · exact chk_0_1_7
-  · exact chk_0_1_8
-  · exact chk_0_1_9
-  · exact chk_0_1_10
-  · exact chk_0_1_11
-  · exact chk_0_1_12
-  · exact chk_0_1_13
-  · exact chk_0_1_14
-  · exact chk_0_1_15
-  · exact chk_0_1_16
-  · exact chk_0_1_17
-  · exact chk_0_1_18
-  · exact chk_0_1_19
-  · exact chk_0_1_20
-  · exact chk_0_1_21
+lemma grade_0_1 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 1 p.1 p.2 = false :=
+  ⟨m_0_1, mFull_of_fast _ (by decide +kernel), (aC chk_0_1_0 (aC chk_0_1_1 (aC chk_0_1_2 (aC chk_0_1_3 (aC chk_0_1_4 (aC chk_0_1_5 (aC chk_0_1_6 (aC chk_0_1_7 (aC chk_0_1_8 (aC chk_0_1_9 (aC chk_0_1_10 (aC chk_0_1_11 (aC chk_0_1_12 (aC chk_0_1_13 (aC chk_0_1_14 (aC chk_0_1_15 (aC chk_0_1_16 (aC chk_0_1_17 (aC chk_0_1_18 (aC chk_0_1_19 (aC chk_0_1_20 (aC chk_0_1_21 aN))))))))))))))))))))))⟩
+set_option maxHeartbeats 0 in
+lemma chk_0_2_0 : chk [] q_0 0 11 2 1073741823 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_1_0 : component q_0 0 11 2 1073741824 0 4 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_1_1 : component q_0 0 11 2 1073741824 0 4 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_1_2 : component q_0 0 11 2 1073741824 0 4 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_1_3 : component q_0 0 11 2 1073741824 0 4 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_1 : chk [] q_0 0 11 2 1073741824 0 = false :=
+  components (n := 4) (by decide) (ltS (ltS (ltS (ltS ltN chk_0_2_1_0) chk_0_2_1_1) chk_0_2_1_2) chk_0_2_1_3)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_2_0 : component q_0 0 11 2 8793945538560 0 4 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_2_1 : component q_0 0 11 2 8793945538560 0 4 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_2_2 : component q_0 0 11 2 8793945538560 0 4 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_2_3 : component q_0 0 11 2 8793945538560 0 4 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_2 : chk [] q_0 0 11 2 8793945538560 0 = false :=
+  components (n := 4) (by decide) (ltS (ltS (ltS (ltS ltN chk_0_2_2_0) chk_0_2_2_1) chk_0_2_2_2) chk_0_2_2_3)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_3 : chk [] q_0 0 11 2 4722366474073552191488 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_4 : chk [] q_0 0 11 2 70835497243044678205440 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_5_0 : component q_0 0 11 2 75557863725914323419136 0 6 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_5_1 : component q_0 0 11 2 75557863725914323419136 0 6 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_5_2 : component q_0 0 11 2 75557863725914323419136 0 6 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_5_3 : component q_0 0 11 2 75557863725914323419136 0 6 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_5_4 : component q_0 0 11 2 75557863725914323419136 0 6 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_5_5 : component q_0 0 11 2 75557863725914323419136 0 6 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_5 : chk [] q_0 0 11 2 75557863725914323419136 0 = false :=
+  components (n := 6) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_2_5_0) chk_0_2_5_1) chk_0_2_5_2) chk_0_2_5_3) chk_0_2_5_4) chk_0_2_5_5)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_6_0 : component q_0 0 11 2 618818903915238308802723840 0 4 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_6_1 : component q_0 0 11 2 618818903915238308802723840 0 4 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_6_2 : component q_0 0 11 2 618818903915238308802723840 0 4 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_6_3 : component q_0 0 11 2 618818903915238308802723840 0 4 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_6 : chk [] q_0 0 11 2 618818903915238308802723840 0 = false :=
+  components (n := 4) (by decide) (ltS (ltS (ltS (ltS ltN chk_0_2_6_0) chk_0_2_6_1) chk_0_2_6_2) chk_0_2_6_3)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_7_0 : component q_0 0 11 2 1856910058928070412348686336 0 4 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_7_1 : component q_0 0 11 2 1856910058928070412348686336 0 4 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_7_2 : component q_0 0 11 2 1856910058928070412348686336 0 4 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_7_3 : component q_0 0 11 2 1856910058928070412348686336 0 4 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_7 : chk [] q_0 0 11 2 1856910058928070412348686336 0 = false :=
+  components (n := 4) (by decide) (ltS (ltS (ltS (ltS ltN chk_0_2_7_0) chk_0_2_7_1) chk_0_2_7_2) chk_0_2_7_3)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8_0 : component q_0 0 11 2 40562343327224770087344704323584 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8_1 : component q_0 0 11 2 40562343327224770087344704323584 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8_2 : component q_0 0 11 2 40562343327224770087344704323584 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8_3 : component q_0 0 11 2 40562343327224770087344704323584 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8_4 : component q_0 0 11 2 40562343327224770087344704323584 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8_5 : component q_0 0 11 2 40562343327224770087344704323584 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8_6 : component q_0 0 11 2 40562343327224770087344704323584 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8_7 : component q_0 0 11 2 40562343327224770087344704323584 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8_8 : component q_0 0 11 2 40562343327224770087344704323584 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8_9 : component q_0 0 11 2 40562343327224770087344704323584 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8_10 : component q_0 0 11 2 40562343327224770087344704323584 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8_11 : component q_0 0 11 2 40562343327224770087344704323584 0 12 11 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_8 : chk [] q_0 0 11 2 40562343327224770087344704323584 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_2_8_0) chk_0_2_8_1) chk_0_2_8_2) chk_0_2_8_3) chk_0_2_8_4) chk_0_2_8_5) chk_0_2_8_6) chk_0_2_8_7) chk_0_2_8_8) chk_0_2_8_9) chk_0_2_8_10) chk_0_2_8_11)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_9 : chk [] q_0 0 11 2 332266434127021664885103870567514112 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_0 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_1 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_2 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_3 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_4 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_5 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_6 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_7 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_8 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_9 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_10 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_11 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 11 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_12 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 12 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_13 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 13 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_14 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 14 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10_15 : component q_0 0 11 2 332306998946228968225951765070086144 0 16 15 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_10 : chk [] q_0 0 11 2 332306998946228968225951765070086144 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_2_10_0) chk_0_2_10_1) chk_0_2_10_2) chk_0_2_10_3) chk_0_2_10_4) chk_0_2_10_5) chk_0_2_10_6) chk_0_2_10_7) chk_0_2_10_8) chk_0_2_10_9) chk_0_2_10_10) chk_0_2_10_11) chk_0_2_10_12) chk_0_2_10_13) chk_0_2_10_14) chk_0_2_10_15)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_11_0 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 9 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_11_1 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 9 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_11_2 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 9 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_11_3 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 9 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_11_4 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 9 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_11_5 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 9 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_11_6 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 9 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_11_7 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 9 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_11_8 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 9 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_11 : chk [] q_0 0 11 2 2721594321369615249770544955924005519360 0 = false :=
+  components (n := 9) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_2_11_0) chk_0_2_11_1) chk_0_2_11_2) chk_0_2_11_3) chk_0_2_11_4) chk_0_2_11_5) chk_0_2_11_6) chk_0_2_11_7) chk_0_2_11_8)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_0 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_1 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_2 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_3 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_4 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_5 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_6 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_7 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_8 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_9 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_10 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_11 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 11 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_12 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 12 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_13 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 13 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_14 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 14 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12_15 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 16 15 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_12 : chk [] q_0 0 11 2 8166776806102523123120990578362437074944 0 = false :=
+  components (n := 16) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_2_12_0) chk_0_2_12_1) chk_0_2_12_2) chk_0_2_12_3) chk_0_2_12_4) chk_0_2_12_5) chk_0_2_12_6) chk_0_2_12_7) chk_0_2_12_8) chk_0_2_12_9) chk_0_2_12_10) chk_0_2_12_11) chk_0_2_12_12) chk_0_2_12_13) chk_0_2_12_14) chk_0_2_12_15)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_13 : chk [] q_0 0 11 2 22289856162789153110704890285210544923213824 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_14_0 : component q_0 0 11 2 22300745198530623141535718272648361505980416 0 4 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_14_1 : component q_0 0 11 2 22300745198530623141535718272648361505980416 0 4 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_14_2 : component q_0 0 11 2 22300745198530623141535718272648361505980416 0 4 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_14_3 : component q_0 0 11 2 22300745198530623141535718272648361505980416 0 4 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_14 : chk [] q_0 0 11 2 22300745198530623141535718272648361505980416 0 = false :=
+  components (n := 4) (by decide) (ltS (ltS (ltS (ltS ltN chk_0_2_14_0) chk_0_2_14_1) chk_0_2_14_2) chk_0_2_14_3)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_15 : chk [] q_0 0 11 2 1461457035840505856957401761279737722932920582144 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_16_0 : component q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 7 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_16_1 : component q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 7 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_16_2 : component q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 7 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_16_3 : component q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 7 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_16_4 : component q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 7 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_16_5 : component q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 7 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_16_6 : component q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 7 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_16 : chk [] q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 = false :=
+  components (n := 7) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN chk_0_2_16_0) chk_0_2_16_1) chk_0_2_16_2) chk_0_2_16_3) chk_0_2_16_4) chk_0_2_16_5) chk_0_2_16_6)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_17_0 : component q_0 0 11 2 11969698409740094900088178779946357930982087526973440 0 4 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_17_1 : component q_0 0 11 2 11969698409740094900088178779946357930982087526973440 0 4 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_17_2 : component q_0 0 11 2 11969698409740094900088178779946357930982087526973440 0 4 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_17_3 : component q_0 0 11 2 11969698409740094900088178779946357930982087526973440 0 4 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_17 : chk [] q_0 0 11 2 11969698409740094900088178779946357930982087526973440 0 = false :=
+  components (n := 4) (by decide) (ltS (ltS (ltS (ltS ltN chk_0_2_17_0) chk_0_2_17_1) chk_0_2_17_2) chk_0_2_17_3)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_18_0 : component q_0 0 11 2 35917864239044270117773758448835371491064198176178176 0 4 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_18_1 : component q_0 0 11 2 35917864239044270117773758448835371491064198176178176 0 4 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_18_2 : component q_0 0 11 2 35917864239044270117773758448835371491064198176178176 0 4 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_18_3 : component q_0 0 11 2 35917864239044270117773758448835371491064198176178176 0 4 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_18 : chk [] q_0 0 11 2 35917864239044270117773758448835371491064198176178176 0 = false :=
+  components (n := 4) (by decide) (ltS (ltS (ltS (ltS ltN chk_0_2_18_0) chk_0_2_18_1) chk_0_2_18_2) chk_0_2_18_3)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_19_0 : component q_0 0 11 2 12855504306181436552276669915030956221730461962176745114173440 0 4 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_19_1 : component q_0 0 11 2 12855504306181436552276669915030956221730461962176745114173440 0 4 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_19_2 : component q_0 0 11 2 12855504306181436552276669915030956221730461962176745114173440 0 4 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_19_3 : component q_0 0 11 2 12855504306181436552276669915030956221730461962176745114173440 0 4 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_2_19 : chk [] q_0 0 11 2 12855504306181436552276669915030956221730461962176745114173440 0 = false :=
+  components (n := 4) (by decide) (ltS (ltS (ltS (ltS ltN chk_0_2_19_0) chk_0_2_19_1) chk_0_2_19_2) chk_0_2_19_3)
+set_option maxHeartbeats 0 in
+lemma chk_0_2_20 : chk [] q_0 0 11 2 26315217412785224752275171224178878778903596226187015470895333376 1 = false := by decide +kernel
+def m_0_2 : List (ℕ × ℕ) := [(1073741823,0),(1073741824,0),(8793945538560,0),(4722366474073552191488,0),(70835497243044678205440,0),(75557863725914323419136,0),(618818903915238308802723840,0),(1856910058928070412348686336,0),(40562343327224770087344704323584,0),(332266434127021664885103870567514112,0),(332306998946228968225951765070086144,0),(2721594321369615249770544955924005519360,0),(8166776806102523123120990578362437074944,0),(22289856162789153110704890285210544923213824,0),(22300745198530623141535718272648361505980416,0),(1461457035840505856957401761279737722932920582144,0),(1461501637330902918203684832716283019655932542976,0),(11969698409740094900088178779946357930982087526973440,0),(35917864239044270117773758448835371491064198176178176,0),(12855504306181436552276669915030956221730461962176745114173440,0),(26315217412785224752275171224178878778903596226187015470895333376,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma chk_0_2_0 : chk [] q_0 0 11 2 4398046511103 0 = false := by decide +kernel
+lemma grade_0_2 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 2 p.1 p.2 = false :=
+  ⟨m_0_2, mFull_of_fast _ (by decide +kernel), (aC chk_0_2_0 (aC chk_0_2_1 (aC chk_0_2_2 (aC chk_0_2_3 (aC chk_0_2_4 (aC chk_0_2_5 (aC chk_0_2_6 (aC chk_0_2_7 (aC chk_0_2_8 (aC chk_0_2_9 (aC chk_0_2_10 (aC chk_0_2_11 (aC chk_0_2_12 (aC chk_0_2_13 (aC chk_0_2_14 (aC chk_0_2_15 (aC chk_0_2_16 (aC chk_0_2_17 (aC chk_0_2_18 (aC chk_0_2_19 (aC chk_0_2_20 aN)))))))))))))))))))))⟩
+set_option maxHeartbeats 0 in
+lemma chk_0_3_0 : chk [] q_0 0 11 3 20282409603651670423947251286015 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_3_1 : chk [] q_0 0 11 3 332286716536625316555527817818800128 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_3_2 : chk [] q_0 0 11 3 1360797160684807624885272477962002759680 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_3_3 : chk [] q_0 0 11 3 22299384069062939387681864774218634433134592 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+lemma chk_0_3_4 : chk [] q_0 0 11 3 26328072917139296674457206175719077456582238131864629452071763968 1 = false := by decide +kernel
+def m_0_3 : List (ℕ × ℕ) := [(20282409603651670423947251286015,0),(332286716536625316555527817818800128,0),(1360797160684807624885272477962002759680,0),(22299384069062939387681864774218634433134592,0),(26328072917139296674457206175719077456582238131864629452071763968,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma chk_0_2_1 : chk [] q_0 0 11 2 4398046511104 0 = false := by decide +kernel
+lemma grade_0_3 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 3 p.1 p.2 = false :=
+  ⟨m_0_3, mFull_of_fast _ (by decide +kernel), (aC chk_0_3_0 (aC chk_0_3_1 (aC chk_0_3_2 (aC chk_0_3_3 (aC chk_0_3_4 aN)))))⟩
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_2 : chk [] q_0 0 11 2 75557863717118230396928 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_3_0 : component q_0 0 11 2 75557863725914323419136 0 4 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_3_1 : component q_0 0 11 2 75557863725914323419136 0 4 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_3_2 : component q_0 0 11 2 75557863725914323419136 0 4 2 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_3_3 : component q_0 0 11 2 75557863725914323419136 0 4 3 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_3 : chk [] q_0 0 11 2 75557863725914323419136 0 = false := by
-  apply components (n := 4) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_2_3_0
-  · exact chk_0_2_3_1
-  · exact chk_0_2_3_2
-  · exact chk_0_2_3_3
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_4 : chk [] q_0 0 11 2 1237788923557928446252285952 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_5 : chk [] q_0 0 11 2 20281171663612385043672352161792 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_6_0 : component q_0 0 11 2 20282409603651670423947251286016 0 6 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_6_1 : component q_0 0 11 2 20282409603651670423947251286016 0 6 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_6_2 : component q_0 0 11 2 20282409603651670423947251286016 0 6 2 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_6_3 : component q_0 0 11 2 20282409603651670423947251286016 0 6 3 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_6_4 : component q_0 0 11 2 20282409603651670423947251286016 0 6 4 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_6_5 : component q_0 0 11 2 20282409603651670423947251286016 0 6 5 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_6 : chk [] q_0 0 11 2 20282409603651670423947251286016 0 = false := by
-  apply components (n := 6) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_2_6_0
-  · exact chk_0_2_6_1
-  · exact chk_0_2_6_2
-  · exact chk_0_2_6_3
-  · exact chk_0_2_6_4
-  · exact chk_0_2_6_5
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_7 : chk [] q_0 0 11 2 332266434127021664885103870567514112 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8_0 : component q_0 0 11 2 332306998946228968225951765070086144 0 12 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8_1 : component q_0 0 11 2 332306998946228968225951765070086144 0 12 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8_2 : component q_0 0 11 2 332306998946228968225951765070086144 0 12 2 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8_3 : component q_0 0 11 2 332306998946228968225951765070086144 0 12 3 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8_4 : component q_0 0 11 2 332306998946228968225951765070086144 0 12 4 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8_5 : component q_0 0 11 2 332306998946228968225951765070086144 0 12 5 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8_6 : component q_0 0 11 2 332306998946228968225951765070086144 0 12 6 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8_7 : component q_0 0 11 2 332306998946228968225951765070086144 0 12 7 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8_8 : component q_0 0 11 2 332306998946228968225951765070086144 0 12 8 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8_9 : component q_0 0 11 2 332306998946228968225951765070086144 0 12 9 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8_10 : component q_0 0 11 2 332306998946228968225951765070086144 0 12 10 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8_11 : component q_0 0 11 2 332306998946228968225951765070086144 0 12 11 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_8 : chk [] q_0 0 11 2 332306998946228968225951765070086144 0 = false := by
-  apply components (n := 12) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_2_8_0
-  · exact chk_0_2_8_1
-  · exact chk_0_2_8_2
-  · exact chk_0_2_8_3
-  · exact chk_0_2_8_4
-  · exact chk_0_2_8_5
-  · exact chk_0_2_8_6
-  · exact chk_0_2_8_7
-  · exact chk_0_2_8_8
-  · exact chk_0_2_8_9
-  · exact chk_0_2_8_10
-  · exact chk_0_2_8_11
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_9_0 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 4 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_9_1 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 4 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_9_2 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 4 2 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_9_3 : component q_0 0 11 2 2721594321369615249770544955924005519360 0 4 3 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_9 : chk [] q_0 0 11 2 2721594321369615249770544955924005519360 0 = false := by
-  apply components (n := 4) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_2_9_0
-  · exact chk_0_2_9_1
-  · exact chk_0_2_9_2
-  · exact chk_0_2_9_3
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_10_0 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 8 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_10_1 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 8 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_10_2 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 8 2 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_10_3 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 8 3 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_10_4 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 8 4 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_10_5 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 8 5 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_10_6 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 8 6 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_10_7 : component q_0 0 11 2 8166776806102523123120990578362437074944 0 8 7 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_10 : chk [] q_0 0 11 2 8166776806102523123120990578362437074944 0 = false := by
-  apply components (n := 8) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_2_10_0
-  · exact chk_0_2_10_1
-  · exact chk_0_2_10_2
-  · exact chk_0_2_10_3
-  · exact chk_0_2_10_4
-  · exact chk_0_2_10_5
-  · exact chk_0_2_10_6
-  · exact chk_0_2_10_7
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_11 : chk [] q_0 0 11 2 22289856162789153110704890285210544923213824 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_12 : chk [] q_0 0 11 2 22300745198530623141535718272648361505980416 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_13 : chk [] q_0 0 11 2 1461457035840505856957401761279737722932920582144 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_14_0 : component q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 4 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_14_1 : component q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 4 1 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_14_2 : component q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 4 2 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_14_3 : component q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 4 3 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_14 : chk [] q_0 0 11 2 1461501637330902918203684832716283019655932542976 0 = false := by
-  apply components (n := 4) (by decide)
-  intro i hi
-  interval_cases i
-  · exact chk_0_2_14_0
-  · exact chk_0_2_14_1
-  · exact chk_0_2_14_2
-  · exact chk_0_2_14_3
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_15 : chk [] q_0 0 11 2 23942319822754851606012764929558148428003486919032832 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_16 : chk [] q_0 0 11 2 6427752153090718276138334957515478110865230981088372557086720 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_2_17 : chk [] q_0 0 11 2 26321645164962260713377339072548243429313685038162146642236538880 1 = false := by decide +kernel
-def m_0_2 : List (ℕ × ℕ) := [(4398046511103, 0), (4398046511104, 0), (75557863717118230396928, 0), (75557863725914323419136, 0), (1237788923557928446252285952, 0), (20281171663612385043672352161792, 0), (20282409603651670423947251286016, 0), (332266434127021664885103870567514112, 0), (332306998946228968225951765070086144, 0), (2721594321369615249770544955924005519360, 0), (8166776806102523123120990578362437074944, 0), (22289856162789153110704890285210544923213824, 0), (22300745198530623141535718272648361505980416, 0), (1461457035840505856957401761279737722932920582144, 0), (1461501637330902918203684832716283019655932542976, 0), (23942319822754851606012764929558148428003486919032832, 0), (6427752153090718276138334957515478110865230981088372557086720, 0), (26321645164962260713377339072548243429313685038162146642236538880, 1)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma grade_0_2 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 2 p.1 p.2 = false := by
-  refine ⟨m_0_2, by decide +kernel, ?_⟩
-  intro p h
-  simp only [m_0_2, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact chk_0_2_0
-  · exact chk_0_2_1
-  · exact chk_0_2_2
-  · exact chk_0_2_3
-  · exact chk_0_2_4
-  · exact chk_0_2_5
-  · exact chk_0_2_6
-  · exact chk_0_2_7
-  · exact chk_0_2_8
-  · exact chk_0_2_9
-  · exact chk_0_2_10
-  · exact chk_0_2_11
-  · exact chk_0_2_12
-  · exact chk_0_2_13
-  · exact chk_0_2_14
-  · exact chk_0_2_15
-  · exact chk_0_2_16
-  · exact chk_0_2_17
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_3_0 : chk [] q_0 0 11 3 332306998946228968225951765070086143 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_3_1 : chk [] q_0 0 11 3 1461501637330570611204738603748057067890862456832 0 = false := by decide +kernel
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma chk_0_3_2 : chk [] q_0 0 11 3 26328072917139295212977869590014689876038941133854258157645201408 1 = false := by decide +kernel
-def m_0_3 : List (ℕ × ℕ) := [(332306998946228968225951765070086143, 0), (1461501637330570611204738603748057067890862456832, 0), (26328072917139295212977869590014689876038941133854258157645201408, 1)]
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
-lemma grade_0_3 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 3 p.1 p.2 = false := by
-  refine ⟨m_0_3, by decide +kernel, ?_⟩
-  intro p h
-  simp only [m_0_3, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl
-  · exact chk_0_3_0
-  · exact chk_0_3_1
-  · exact chk_0_3_2
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_4_0 : chk [] q_0 0 11 4 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
-def m_0_4 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383, 1)]
+def m_0_4 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma grade_0_4 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 4 p.1 p.2 = false := by
-  refine ⟨m_0_4, by decide +kernel, ?_⟩
-  intro p h
-  simp only [m_0_4, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl
-  · exact chk_0_4_0
+lemma grade_0_4 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 4 p.1 p.2 = false :=
+  ⟨m_0_4, mFull_of_fast _ (by decide +kernel), (aC chk_0_4_0 aN)⟩
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_5_0 : chk [] q_0 0 11 5 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
-def m_0_5 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383, 1)]
+def m_0_5 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma grade_0_5 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 5 p.1 p.2 = false := by
-  refine ⟨m_0_5, by decide +kernel, ?_⟩
-  intro p h
-  simp only [m_0_5, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl
-  · exact chk_0_5_0
+lemma grade_0_5 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 5 p.1 p.2 = false :=
+  ⟨m_0_5, mFull_of_fast _ (by decide +kernel), (aC chk_0_5_0 aN)⟩
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_6_0 : chk [] q_0 0 11 6 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
-def m_0_6 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383, 1)]
+def m_0_6 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma grade_0_6 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 6 p.1 p.2 = false := by
-  refine ⟨m_0_6, by decide +kernel, ?_⟩
-  intro p h
-  simp only [m_0_6, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl
-  · exact chk_0_6_0
+lemma grade_0_6 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 6 p.1 p.2 = false :=
+  ⟨m_0_6, mFull_of_fast _ (by decide +kernel), (aC chk_0_6_0 aN)⟩
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_7_0 : chk [] q_0 0 11 7 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
-def m_0_7 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383, 1)]
+def m_0_7 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma grade_0_7 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 7 p.1 p.2 = false := by
-  refine ⟨m_0_7, by decide +kernel, ?_⟩
-  intro p h
-  simp only [m_0_7, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl
-  · exact chk_0_7_0
+lemma grade_0_7 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 7 p.1 p.2 = false :=
+  ⟨m_0_7, mFull_of_fast _ (by decide +kernel), (aC chk_0_7_0 aN)⟩
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_8_0 : chk [] q_0 0 11 8 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
-def m_0_8 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383, 1)]
+def m_0_8 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma grade_0_8 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 8 p.1 p.2 = false := by
-  refine ⟨m_0_8, by decide +kernel, ?_⟩
-  intro p h
-  simp only [m_0_8, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl
-  · exact chk_0_8_0
+lemma grade_0_8 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 8 p.1 p.2 = false :=
+  ⟨m_0_8, mFull_of_fast _ (by decide +kernel), (aC chk_0_8_0 aN)⟩
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_9_0 : chk [] q_0 0 11 9 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
-def m_0_9 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383, 1)]
+def m_0_9 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma grade_0_9 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 9 p.1 p.2 = false := by
-  refine ⟨m_0_9, by decide +kernel, ?_⟩
-  intro p h
-  simp only [m_0_9, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl
-  · exact chk_0_9_0
+lemma grade_0_9 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 9 p.1 p.2 = false :=
+  ⟨m_0_9, mFull_of_fast _ (by decide +kernel), (aC chk_0_9_0 aN)⟩
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_10_0 : chk [] q_0 0 11 10 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
-def m_0_10 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383, 1)]
+def m_0_10 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma grade_0_10 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 10 p.1 p.2 = false := by
-  refine ⟨m_0_10, by decide +kernel, ?_⟩
-  intro p h
-  simp only [m_0_10, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl
-  · exact chk_0_10_0
+lemma grade_0_10 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 10 p.1 p.2 = false :=
+  ⟨m_0_10, mFull_of_fast _ (by decide +kernel), (aC chk_0_10_0 aN)⟩
 set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 lemma chk_0_11_0 : chk [] q_0 0 11 11 26328072917139296674479506920917608079723773850137277813577744383 1 = false := by decide +kernel
-def m_0_11 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383, 1)]
+def m_0_11 : List (ℕ × ℕ) := [(26328072917139296674479506920917608079723773850137277813577744383,1)]
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma grade_0_11 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 11 p.1 p.2 = false := by
-  refine ⟨m_0_11, by decide +kernel, ?_⟩
-  intro p h
-  simp only [m_0_11, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl
-  · exact chk_0_11_0
+lemma grade_0_11 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] q_0 0 11 11 p.1 p.2 = false :=
+  ⟨m_0_11, mFull_of_fast _ (by decide +kernel), (aC chk_0_11_0 aN)⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-lemma rect_0 : Imp [] 0 12 := by
-  apply imp_of (Q := q_0) (Or.inl rfl) (by decide +kernel) (by decide) (by
-    intro e he
-    simp only [q_0, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact rect_16
-    · exact rect_512
-    · exact rect_1
-    · exact rect_2
-    · exact rect_4
-    · exact rect_32
-    · exact rect_64
-    · exact rect_128
-    · exact rect_256
-    · exact rect_528
-    · exact rect_8
-    · exact rect_17
-    · exact rect_18
-    · exact rect_33
-    · exact rect_34
-    · exact rect_36
-    · exact rect_65
-    · exact rect_130
-    · exact rect_260
-    · exact rect_272
-    · exact rect_513
-    · exact rect_514
-    · exact rect_544
-    · exact rect_576
-  )
-  right
-  intro t ht
-  interval_cases t
-  · exact grade_0_0
-  · exact grade_0_1
-  · exact grade_0_2
-  · exact grade_0_3
-  · exact grade_0_4
-  · exact grade_0_5
-  · exact grade_0_6
-  · exact grade_0_7
-  · exact grade_0_8
-  · exact grade_0_9
-  · exact grade_0_10
-  · exact grade_0_11
+lemma rect_0 : Imp [] 0 12 :=
+  imp_of (Q := q_0) (Or.inl rfl) (by decide +kernel) (by decide) (aC rect_16 (aC rect_512 (aC rect_64 (aC rect_128 (aC rect_256 (aC rect_18 (aC rect_33 (aC rect_34 (aC rect_36 (aC rect_65 (aC rect_130 (aC rect_260 (aC rect_272 (aC rect_513 (aC rect_514 aN))))))))))))))) (Or.inr (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN grade_0_0) grade_0_1) grade_0_2) grade_0_3) grade_0_4) grade_0_5) grade_0_6) grade_0_7) grade_0_8) grade_0_9) grade_0_10) grade_0_11))
 
 lemma upper : ∃ C : PEqualNP.CircuitLowerBounds.Circuit,
   PEqualNP.MetaComplexity.FanInTwo C ∧
