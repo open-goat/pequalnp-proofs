@@ -743,7 +743,7 @@ theorem cp {w x:Nat} (l:List Nat):x∈f4 w l↔x=w\/x∈l:=by
   · simp [f4,le]
   · simp [f4,le,ih,or_comm,or_left_comm]
 def c9 (l:List Nat) (w a b:Nat) (ka kb:Bool):List Nat :=
- f4 w (l.filter (fun v=>((v!=a)||ka)&&((v!=b)||kb)))
+ f4 w (l.filter (fun v=>((v != a)||ka)&&((v != b)||kb)))
 theorem w9 {l w a b ka kb x}:x∈c9 l w a b ka kb↔x=w\/(x∈l/\(x≠a\/ka=true)/\(x≠b\/kb=true)):=by
  simp [c9,cp,Bool.and_eq_true,Bool.or_eq_true,and_assoc]
 theorem jd {S:Finset Nat} {l:List Nat} {a w:Nat} {keep:Bool} (eq:l.toFinset=insert a S) (missing:a∉S):(c9 l w a a keep keep).toFinset=insert w (b0.b3 S keep a):=by
@@ -757,7 +757,7 @@ theorem hy (l:List Nat) (w a b:Nat) (ka kb:Bool):c9 l w b a kb ka=c9 l w a b ka 
  simp only [c9,Bool.and_comm]
 theorem fn (d a b:Nat) (op:Bool):b5 d op b a=b5 d op a b:=by
  cases op <;> simp [b5,Nat.and_comm,Nat.or_comm]
-def d8 (d:Nat) (l:List Nat) (z:Nat):=z!=0&&z!=d && !l.contains z
+def d8 (d:Nat) (l:List Nat) (z:Nat):=z != 0&&z != d && !l.contains z
 theorem fy {d z} {l:List Nat} (nc:c6 d z) (new:z∉l.toFinset):d8 d l z=true:=by
  have h:z∉l:=by simpa using new
  simp [d8,h,nc.1,nc.2]
@@ -782,18 +782,18 @@ def m5 (a b:Nat) (ka kb:Bool):List Nat->List Nat
   match (ka || !Nat.beq v a)&&(kb || !Nat.beq v b) with
   | true=>v :: m5 a b ka kb vs
   | false=>m5 a b ka kb vs
-theorem cl (a b:Nat) (ka kb:Bool) (l:List Nat):m5 a b ka kb l=l.filter (fun v=>((v!=a)||ka)&&((v!=b)||kb)):=by
+theorem cl (a b:Nat) (ka kb:Bool) (l:List Nat):m5 a b ka kb l=l.filter (fun v=>((v != a)||ka)&&((v != b)||kb)):=by
  induction l with
  | nil=>rfl
  | cons v vs ih =>
-  have h1:(ka || !Nat.beq v a)=((v!=a)||ka):=by
-   have:(v!=a) = !Nat.beq v a:=rfl
+  have h1:(ka || !Nat.beq v a)=((v != a)||ka):=by
+   have:(v != a) = !Nat.beq v a:=rfl
    rw [this,Bool.or_comm]
-  have h2:(kb || !Nat.beq v b)=((v!=b)||kb):=by
-   have:(v!=b) = !Nat.beq v b:=rfl
+  have h2:(kb || !Nat.beq v b)=((v != b)||kb):=by
+   have:(v != b) = !Nat.beq v b:=rfl
    rw [this,Bool.or_comm]
   simp only [m5,List.filter_cons,h1,h2]
-  cases ((v!=a)||ka)&&((v!=b)||kb) <;> simp [ih]
+  cases ((v != a)||ka)&&((v != b)||kb) <;> simp [ih]
 def gl (l:List Nat) (w a b:Nat) (ka kb:Bool):List Nat :=
  m3 w (m5 a b ka kb l)
 theorem df (l:List Nat) (w a b:Nat) (ka kb:Bool):gl l w a b ka kb=c9 l w a b ka kb:=by
@@ -814,7 +814,7 @@ def l3 (d:Nat) (l:List Nat) (z:Nat):Bool :=
   | true=>false
   | false => !p1 z l
 theorem m6 (d:Nat) (l:List Nat) (z:Nat):l3 d l z=d8 d l z:=by
- have h0:(z!=0) = !Nat.beq z 0:=rfl;have hd:(z!=d) = !Nat.beq z d:=rfl;simp only [l3,d8,h0,hd,ck]
+ have h0:(z != 0) = !Nat.beq z 0:=rfl;have hd:(z != d) = !Nat.beq z d:=rfl;simp only [l3,d8,h0,hd,ck]
  cases Nat.beq z 0 <;> cases Nat.beq z d <;> rfl
 theorem bw {z x:Nat} {l:List Nat} (h:x∈f4 z l):x=z\/x∈l:=by
  induction l with
@@ -1064,7 +1064,7 @@ end b7
 namespace b7
 def p3 (scope w:Nat):Bool :=
  let yes:=scope&&&w
- yes!=0&&yes!=scope
+ yes != 0&&yes != scope
 theorem cm {w:Nat} (nz:w≠0):∃ r,w.testBit r=true:=by
  by_contra! no;apply nz
  exact Nat.eq_of_testBit_eq (fun i=>by simpa using no i)
@@ -1158,7 +1158,7 @@ theorem z6:c2=(rows b4&&&cols (full^^^b4)):=rfl
 def bad (mono:Bool):List Nat->Nat
  | []=>0
  | w::ws=>m4 mono (rows w) (cols w)|||bad mono ws
-def kf (mono:Bool) (ws:List Nat):Bool:=(c2&&&bad mono ws)!=c2
+def kf (mono:Bool) (ws:List Nat):Bool:=(c2&&&bad mono ws) != c2
 theorem rbit (w q p:Nat) (hq:q<64) (hp:p<66):(rows w).testBit (66*q+p)=(clip w).testBit p:=by
  rw [dl,n9 66 (fun _=>clip w) (by intro;exact lt_trans (s4 _) (by decide)) 64 q p hp]
  simp [hq]
@@ -1708,8 +1708,8 @@ def s3 (scope w:Nat):Bool :=
  | true=>false
  | false=>match Nat.beq yes scope with | true=>false | false=>true
 theorem bh (scope w:Nat):s3 scope w=p3 scope w:=by
- have h0:(Nat.land scope w!=0) = !Nat.beq (Nat.land scope w) 0:=rfl;have hs:(Nat.land scope w!=scope) = !Nat.beq (Nat.land scope w) scope:=rfl;simp only [s3,p3]
- change (match Nat.beq (Nat.land scope w) 0 with | true=>false | false=>match Nat.beq (Nat.land scope w) scope with | true=>false | false=>true)=((Nat.land scope w!=0)&&(Nat.land scope w!=scope))
+ have h0:(Nat.land scope w != 0) = !Nat.beq (Nat.land scope w) 0:=rfl;have hs:(Nat.land scope w != scope) = !Nat.beq (Nat.land scope w) scope:=rfl;simp only [s3,p3]
+ change (match Nat.beq (Nat.land scope w) 0 with | true=>false | false=>match Nat.beq (Nat.land scope w) scope with | true=>false | false=>true)=((Nat.land scope w != 0)&&(Nat.land scope w != scope))
  rw [h0,hs]
  cases Nat.beq (Nat.land scope w) 0 <;> cases Nat.beq (Nat.land scope w) scope <;> rfl
 def r5 (a b:Nat×Nat):Bool :=
@@ -1961,30 +1961,30 @@ open c3
 open b0
 def mask (mode:Bool) (w:Nat):=m4 mode (c4.rows w) (c4.cols w)
 def bank (mode:Bool) (ws:List Nat):=ws.map (fun w=>(w,mask mode w))
-def rest (ds:List (Nat×Nat)) (a b:Nat):=ds.filter (fun p=>p.1!=a&&p.1!=b)
+def rest (ds:List (Nat×Nat)) (a b:Nat):=ds.filter (fun p=>p.1 != a&&p.1 != b)
 def l1 (ds:List (Nat×Nat)):=ds.foldr (fun p r=>p.2|||r) 0
 def w6 (pred:Bool) (x:Nat):=if pred then x else 0
-def p0 (n:Nat) (a b:Nat) (ka kb:Bool):=n+1+(ka&&(a!=b||kb)).toNat+(kb&&a!=b).toNat
+def p0 (n:Nat) (a b:Nat) (ka kb:Bool):=n+1+(ka&&(a != b||kb)).toNat+(kb&&a != b).toNat
 theorem dt {s:State} (pos:b9 full b4 s):s.words.toFinset.card<=s.bin+1:=by
  obtain ⟨b,u,fit,_,run⟩:=pos;obtain ⟨m,⟨c,bounds,_⟩,total⟩:=run.binRun.color
  by_cases em:s.words.toFinset = ∅
  · simp [em]
  · obtain ⟨w,hw⟩:=Finset.nonempty_iff_ne_empty.mpr em
    have h:=bounds w hw;omega
-theorem gv (mode:Bool) (ws:List Nat) (a b:Nat):(rest (bank mode ws) a b).map Prod.fst=ws.filter (fun w=>w!=a&&w!=b):=by
+theorem gv (mode:Bool) (ws:List Nat) (a b:Nat):(rest (bank mode ws) a b).map Prod.fst=ws.filter (fun w=>w != a&&w != b):=by
  induction ws with
  | nil=>simp [rest,bank]
  | cons w ws ih =>
-  by_cases hit:w!=a&&w!=b
+  by_cases hit:w != a&&w != b
   · simpa [bank,rest,hit] using congrArg (List.cons w) ih
   · simpa [bank,rest,hit] using ih
 theorem jb {ws:List Nat} {z a b:Nat} (nd:ws.Nodup) (ha:a∈ws) (hb:b∈ws) (fresh:z∉ws) (ka kb:Bool) (mode:Bool):(c9 ws z a b ka kb).toFinset.card=p0 (rest (bank mode ws) a b).length a b ka kb:=by
- let tail:=ws.filter (fun v=>v!=a&&v!=b)
+ let tail:=ws.filter (fun v=>v != a&&v != b)
  let S:=tail.toFinset
  have lengthEq:(rest (bank mode ws) a b).length=tail.length:=by
   simpa [tail] using congrArg List.length (gv mode ws a b)
  rw [lengthEq];have seteq:(c9 ws z a b ka kb).toFinset =
-  insert z (b0.b3 (b0.b3 S (kb&&a!=b) b) (ka&&(a!=b||kb)) a):=by
+  insert z (b0.b3 (b0.b3 S (kb&&a != b) b) (ka&&(a != b||kb)) a):=by
   ext i
   by_cases ea:i=a <;> by_cases eb:i=b <;> cases ka <;> cases kb <;>
    by_cases eq:a=b <;> simp_all [List.mem_toFinset,w9,b0.b3,S,tail]
@@ -1998,7 +1998,7 @@ theorem jb {ws:List Nat} {z a b:Nat} (nd:ws.Nodup) (ha:a∈ws) (hb:b∈ws) (fres
  by_cases eq:a=b
  · subst b
    cases ka <;> cases kb <;> simp_all [b0.b3,p0,Finset.card_insert_of_notMem]
- · have neB:(a!=b)=true:=bne_iff_ne.mpr eq
+ · have neB:(a != b)=true:=bne_iff_ne.mpr eq
    simp only [p0,neB]
    cases ka <;> cases kb <;> simp_all [b0.b3,Finset.card_insert_of_notMem] <;> omega
 theorem gy {x:Nat×Nat} {ds:List (Nat×Nat)} {j:Nat} (mem:x∈ds) (high:x.2.testBit j=true):(l1 ds).testBit j=true:=by
@@ -2025,7 +2025,7 @@ theorem hf {ws:List Nat} {z a b j:Nat} {ka kb mode:Bool} {v:Nat} (mem:v∈c9 ws 
     apply List.mem_filter.mpr
     exact ⟨List.mem_map.mpr ⟨v,hw,rfl⟩,by simp [ea,eb]⟩
    exact Or.inl (Or.inl (Or.inl (gy hm high)))
-theorem jt {ws:List Nat} {z a b maskAll:Nat} {ka kb mode:Bool} (cover:∀ (v j:Nat),v∈c9 ws z a b ka kb->(mask mode v).testBit j=true->maskAll.testBit j=true) (cut:(c4.c2&&&maskAll)!=c4.c2):c4.kf mode (c9 ws z a b ka kb)=true:=by
+theorem jt {ws:List Nat} {z a b maskAll:Nat} {ka kb mode:Bool} (cover:∀ (v j:Nat),v∈c9 ws z a b ka kb->(mask mode v).testBit j=true->maskAll.testBit j=true) (cut:(c4.c2&&&maskAll) != c4.c2):c4.kf mode (c9 ws z a b ka kb)=true:=by
  apply bne_iff_ne.mpr;intro bad;apply bne_iff_ne.mp cut;apply Nat.eq_of_testBit_eq;intro j;rw [Nat.testBit_and]
  by_cases yes:c4.c2.testBit j=true
  · have eq:=congrArg (fun n:Nat=>n.testBit j) bad
@@ -2046,7 +2046,7 @@ def r3 (ws:List Nat) (bin inv:Nat) (ds:List (Nat×Nat)) (a b:Nat×Nat) (z:Nat) (
  let tail:=rest ds a.1 b.1;let base:=l1 tail;let zm:=mask (inv==0) z;let nd:=b2 ws
  pairs.filterMap fun k =>
   if nd&&Nat.blt (bin+1) (p0 tail.length a.1 b.1 k.1 k.2) then none
-  else if (c4.c2&&&k5 base zm a.2 b.2 k.1 k.2)!=c4.c2 then none
+  else if (c4.c2&&&k5 base zm a.2 b.2 k.1 k.2) != c4.c2 then none
   else some ⟨c9 ws z a.1 b.1 k.1 k.2,bin,inv⟩
 theorem km {ws:List Nat} {bin inv a b z:Nat} {ka kb:Bool} {ps:List (Bool×Bool)} (mem:(ka,kb)∈ps) (ha:a∈ws) (hb:b∈ws) (fresh:z∉ws) (pos:b9 full b4 ⟨c9 ws z a b ka kb,bin,inv⟩):(⟨c9 ws z a b ka kb,bin,inv⟩:State)∈r3 ws bin inv (bank (inv==0) ws) (a,mask (inv==0) a) (b,mask (inv==0) b) z ps:=by
  apply List.mem_filterMap.mpr;refine ⟨(ka,kb),mem,?_⟩;simp only [r3]
@@ -2135,7 +2135,7 @@ theorem br (a b:Nat) (ds:List (Nat×Nat)):k4 a b ds=((rest ds a b).length,l1 (re
  induction ds with
  | nil=>rfl
  | cons p ps ih =>
-  have ha:(p.1!=a) = !Nat.beq p.1 a:=rfl;have hb:(p.1!=b) = !Nat.beq p.1 b:=rfl;simp only [rest] at ih;simp only [k4,rest,List.filter_cons,ha,hb]
+  have ha:(p.1 != a) = !Nat.beq p.1 a:=rfl;have hb:(p.1 != b) = !Nat.beq p.1 b:=rfl;simp only [rest] at ih;simp only [k4,rest,List.filter_cons,ha,hb]
   cases Nat.beq p.1 a with
   | true=>simpa using ih
   | false =>
@@ -2173,7 +2173,7 @@ theorem dy (ws:List Nat) (bin inv:Nat) (ds:List (Nat×Nat)) (a b:Nat×Nat) (z:Na
   cases h1:(b2 ws&&Nat.blt (bin+1) (p0 (rest ds a.1 b.1).length a.1 b.1 k.1 k.2)) with
   | true=>simpa [h1] using ih
   | false =>
-   have hne:((c4.c2&&&k5 (l1 (rest ds a.1 b.1)) (mask (inv==0) z) a.2 b.2 k.1 k.2)!=c4.c2) =
+   have hne:((c4.c2&&&k5 (l1 (rest ds a.1 b.1)) (mask (inv==0) z) a.2 b.2 k.1 k.2) != c4.c2) =
     !Nat.beq (Nat.land c4.c2 (k5 (l1 (rest ds a.1 b.1)) (mask (inv==0) z) a.2 b.2 k.1 k.2)) c4.c2:=rfl
    cases h2:Nat.beq (Nat.land c4.c2 (k5 (l1 (rest ds a.1 b.1)) (mask (inv==0) z) a.2 b.2 k.1 k.2)) c4.c2 with
    | false =>
