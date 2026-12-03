@@ -3193,7 +3193,7 @@ lemma pL_bit {L : List ℕ} (h : ∀ d ∈ L, d ≤ 1) (i : ℕ) :
   split_ifs with hi
   · have := hlt (i / 6) hi
     generalize L.getD (i / 6) 0 = d at *
-    interval_cases d
+    rcases (by omega : d = 0 ∨ d = 1) with rfl | rfl
     · simp
     · simp [Nat.testBit_one_eq_true_iff_self_eq_zero, hi]
   · simp [hi]
@@ -3938,7 +3938,7 @@ lemma bi_st {k k' z : ℕ} {v r : List W} {S S' : Finset ℕ} {d' : Bool} {a c :
     have q5 := hsh.cnt j; have q6 := fl_le a j; have q7 := fl_le c j; have q8 := fl_le (opW mode dom d' a c) j
     simp only [b'] at q2 ⊢
     generalize fl a j = fa at *; generalize fl c j = fc at *; generalize fl (opW mode dom d' a c) j = fo at *
-    interval_cases fa <;> interval_cases fc <;> cases ka <;> cases kc <;> simp at q2 q3 q5 ⊢ <;> omega
+    rcases (by omega : fa = 0 ∨ fa = 1) with rfl | rfl <;> rcases (by omega : fc = 0 ∨ fc = 1) with rfl | rfl <;> cases ka <;> cases kc <;> simp at q2 q3 q5 ⊢ <;> omega
   have e1 : z + (a.c &&& c.c) - (opW mode dom d' a c).c = pk P.length (fun j => 32 + b j - cnt v j + fl a j * fl c j - fl (opW mode dom d' a c) j) := by
     rw [hz, fl_and wa, fl_pk wo, pk_add, pk_sub]
     intro j hj; have := num j hj; omega
