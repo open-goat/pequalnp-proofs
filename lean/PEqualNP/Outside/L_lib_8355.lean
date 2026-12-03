@@ -1,0 +1,12 @@
+import PEqualNP.Defs
+
+namespace PEqualNP.Outside
+
+set_option synthInstance.maxSize 2048 in
+set_option maxRecDepth 8192 in
+theorem L_lib_8355 :
+    let ways := fun (flip : Bool) (_ : Unit) => ((List.range 729).filter (fun k => (((k / 1) % 3) != (0 + (if flip then 0 else 2)) % 3) && (((k / 3) % 3) != (0 + 0) % 3) && (((k / 9) % 3) != (0 + 2) % 3) && (((k / 243) % 3) != (0 + 0) % 3) && (((k / 3) % 3) != (((k / 1) % 3) + 0) % 3) && (((k / 27) % 3) != (((k / 1) % 3) + 1) % 3) && (((k / 243) % 3) != (((k / 1) % 3) + 1) % 3) && (((k / 9) % 3) != (((k / 3) % 3) + 1) % 3) && (((k / 81) % 3) != (((k / 9) % 3) + 1) % 3) && (((k / 243) % 3) != (((k / 9) % 3) + 1) % 3) && (((k / 243) % 3) != (((k / 27) % 3) + 2) % 3))).length; ways false () = 6 ∧ ways true () = 10 := by
+  dsimp only
+  decide
+
+end PEqualNP.Outside
