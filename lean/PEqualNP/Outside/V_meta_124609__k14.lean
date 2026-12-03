@@ -485,7 +485,7 @@ lemma traceReach_reachAv {p : List ℕ} {nu0 nu1 : ℕ} {av0 s0 s : Finset ℕ}
 
 lemma suffix_por_of_min {t nu0 : ℕ} {av0 s0 : Finset ℕ} {full_zs : List ℕ} (hs0 : s0 ⊆ av0)
     (hmin_len : ∀ zs, zs.length < t → ∀ s ⊆ av0, ¬ liveTrace bop uop goal nu0 zs s)
-    (hmin_lex : ∀ ys, ys.length = t → (∃ s' ⊆ av0, liveTrace bop uop goal nu0 ys s') → ¬ listLex ys full_zs) :
+    (hmin_lex : ∀ ys, ys.length = t → liveTrace bop uop goal nu0 ys s0 → ¬ listLex ys full_zs) :
     ∀ (sfx : List ℕ) (pfx : List ℕ) (nu : ℕ) (s : Finset ℕ),
       pfx ++ sfx = full_zs →
       full_zs.length = t →
@@ -571,7 +571,7 @@ lemma suffix_por_of_min {t nu0 : ℕ} {av0 s0 : Finset ℕ} {full_zs : List ℕ}
           have hlex : listLex ys full_zs := by
             have heq : full_zs = prev_rev.reverse ++ (z1 :: z2 :: sfx) := by rw [← heq_full, hp]; simp
             rw [heq]; exact listLex_append_left prev_rev.reverse (Or.inl hlt)
-          exact hmin_lex ys hlen_ys ⟨s0, hs0, htr_ys⟩ hlex
+          exact hmin_lex ys hlen_ys htr_ys hlex
     have hreach' : traceReach bop uop (pfx ++ [z2]) nu0 s0 nu_tl s_next :=
       traceReach_snoc hreach hst2 (by cases u2 <;> simp at hnu2 ⊢ <;> omega)
     have heq' : (pfx ++ [z2]) ++ sfx = full_zs := by simpa [List.append_assoc] using heq_full
@@ -599,7 +599,7 @@ theorem exists_min_por {k nu : ℕ} {av0 : Finset ℕ} (h : build bop uop goal k
   obtain ⟨zs, hzs_len, ⟨s, hs, htr⟩, hlex_min⟩ :=
     exists_lex_min t (fun xs => ∃ s ⊆ av0, liveTrace bop uop goal nu xs s) ht_spec
   refine ⟨zs, hzs_len ▸ ht_le, s, hs, ?_⟩
-  have hpor := suffix_por_of_min hs hmin_len hlex_min zs [] nu s rfl hzs_len ⟨rfl, rfl⟩ htr
+  have hpor := suffix_por_of_min hs hmin_len (fun ys hy live => hlex_min ys hy ⟨s,hs,live⟩) zs [] nu s rfl hzs_len ⟨rfl, rfl⟩ htr
   simpa using hpor
 
 end Por
@@ -4462,9 +4462,6 @@ lemma hINP_cov : (List.range 12).all (fun i =>
 lemma hGOAL_eq : enc (allCells.map (fun p => (316578340 : ℕ).testBit (6 * p.1.val + p.2.val))) = TARGET_FULL := by decide +kernel
 
 end CircP
-end PEqualNP.Outside.V_meta_124609__k14.Search
-
-namespace PEqualNP.Outside.V_meta_124609__k14.Search
 
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 
@@ -4561,18 +4558,16 @@ theorem cutExact1 {m n a b k q r : ℕ}
 
 end OneRoot
 
-end PEqualNP.Outside.V_meta_124609__k14.Search
-namespace PEqualNP.Outside.V_meta_124609__k14.Search
-
 def roots1C (m a k r p g bi : Nat) (L : List (Nat × Nat)) : List St :=
   (((mkInpwA1 m (TARGET_FULL &&& m) L (inpA1 a)).sublists.filter
     (fun l => reqIn1 m (inpA1 r) l && okRoot p g bi k l)).map
     (fun l => ⟨0, bi-sumC l,l⟩))
 def reject1C (m p g k nu : Nat) (s : St) : Bool :=
   !noptF m (TARGET_FULL &&& m) (m ^^^ (TARGET_FULL &&& m)) p g k nu s.ls s.pz s.ws
+def copiedW (tt lo hi a b : Nat) : W :=
+  let s1 := Nat.xor lo hi
+  ⟨tt,lo,hi,Nat.land lo s1,s1,a,b,Nat.lor a b⟩
 theorem oneTrue {α : Type} {f : α → Bool} {x : α} (h : f x = true) : [x].all f = true := by simp [h]
-end PEqualNP.Outside.V_meta_124609__k14.Search
-namespace PEqualNP.Outside.V_meta_124609__k14.Search
 def checkNodeS (M target ngoal m60 guard binit K : ℕ) (lanes : List (ℕ × ℕ)) : Bool :=
   let pairs := mkPairs M target (List.range NM)
   Nat.beq (Nat.land M CELL_FULL) M &&
@@ -4695,8 +4690,6 @@ theorem checkNodeA_mk {M target ngoal m60 guard binit K : ℕ} {lanes : List (�
     obtain ⟨x, hx, rfl, _, _⟩ := mem_mkInpwA hw
     exact List.contains_iff_mem.mpr (List.mem_map.mpr ⟨x, hx, rfl⟩)
 
-end PEqualNP.Outside.V_meta_124609__k14.Search
-namespace PEqualNP.Outside.V_meta_124609__k14.Search
 namespace Sym
 def idx (i j r : Nat) := if r = i then j else if r = j then i else r
 def sw (i j a : Nat) := if a.testBit i = a.testBit j then a else a ^^^ ((2^i) ||| (2^j))
@@ -4890,9 +4883,6 @@ theorem sample_sound {M target : Nat} {c : Sample} (good : valid M target c)
   exact lower (build_mono_u (build_mono program (by omega)) (le_trans hu hh.1.1))
 
 end Projection
-end PEqualNP.Outside.V_meta_124609__k14.Search
-
-namespace PEqualNP.Outside.V_meta_124609__k14.Search
 namespace Projection
 def safe (M target : Nat) (extra : Nat → Nat → List W → Bool) : Prop :=
   ∀ {k nu last : Nat} {zs : List Nat} {ws : List W}, (ws.map W.tt).Nodup →
@@ -5216,9 +5206,6 @@ theorem certifiedSample {M t : Nat} {z : Sample} (p : Nat)
     (reject : (arbitraryRoots z.mask z.sources z.gates p).all (reject1C z.mask p 0 z.gates z.nots) = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel) : valid M t z :=
   ⟨sub,valn,ne0,ne1,smallBank shape reject⟩
 
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 theorem expandG (extra : Nat → Nat → List W → Bool) (cell target ngoal m60 guard k nu : ℕ) (L : List St)
     (h1 : L.all (fun s => !isGoalW target s.ws) = true)
     (hB : ((L.flatMap (if Nat.beq nu 0 then kidsL0 cell m60 guard (k + 2) else kidsLB cell m60 guard (k + 2))).all
@@ -5279,10 +5266,6 @@ theorem fromKidsG (extra : Nat → Nat → List W → Bool) {m p g k nu : Nat} (
       · simpa [h,rejectsG] using vu
       · simp)
   simpa [rejectsG] using v
-
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 
 def countFits (c : Sample) : List W → Nat → Bool
   | [], n => n == 0
@@ -5351,9 +5334,6 @@ theorem slots_true {cs : List Sample} {k nu : Nat} {ws : List W} (n w : Nat)
       · have no := Bool.eq_false_iff.mpr yes
         exact ih (w >>> 7) (by simpa [eq,no] using h)
 
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 theorem oneRootD {m a k r : Nat} (extra : Nat → Nat → List W → Bool)
     (good : safe m (TARGET_FULL &&& m) extra) (p g bi : Nat) (L : List (Nat × Nat))
     (s : St) (shape : checkNodeS m (TARGET_FULL &&& m) (m ^^^ (TARGET_FULL &&& m)) p g bi k L = true)
@@ -5361,9 +5341,6 @@ theorem oneRootD {m a k r : Nat} (extra : Nat → Nat → List W → Bool)
     (hs : ∀ j ∈ L, BankLB1 j.1 a (j.2-1)) : RF1 m a k r := by
   apply quickWith extra good p g bi L _ hs
   simp only [shape,Bool.true_and,root,List.all_cons,List.all_nil,Bool.and_true,done]
-
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 
 theorem restart {M t nu ls : Nat} {zs : List Nat} {s : Finset Nat}
     (h : livePor (bopM M) (uopM M) t nu ls zs s) :
@@ -5493,9 +5470,6 @@ theorem eachAppend {α : Type} {P : α → Prop} {x y : List α}
   · exact left z h
   · exact right z h
 
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 structure Job where
   m : Nat
   a : Nat
@@ -5561,6 +5535,14 @@ theorem quickAny_safe {m t : Nat} {cs : List Sample} (good : ∀ c ∈ cs, valid
 def onAxes (mask bank gates nots : Nat) (additional : List Nat) : Sample :=
   ⟨mask,additional ++ (inpA1 bank).map (· &&& mask),gates,nots⟩
 
+theorem addSample {M t : Nat} {z : Sample} {rest : List Sample} (n : Nat) (tail : ∀ c ∈ rest, valid M t c)
+    (sub : z.mask &&& M = z.mask := by decide)
+    (valn : t &&& z.mask = TARGET_FULL &&& z.mask := by decide)
+    (ne0 : t &&& z.mask ≠ 0 := by decide) (ne1 : t &&& z.mask ≠ z.mask := by decide)
+    (shape : checkNodeS z.mask (TARGET_FULL &&& z.mask) (z.mask ^^^ (TARGET_FULL &&& z.mask)) (2^n-1) 0 0 z.gates [] = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel)
+    (reject : (arbitraryRoots z.mask z.sources z.gates (2^n-1)).all (reject1C z.mask (2^n-1) 0 z.gates z.nots) = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel) : ∀ c ∈ z::rest, valid M t c :=
+  ball_cons (certifiedSample (2^n-1) sub valn ne0 ne1 shape reject) tail
+
 theorem certifiedCount {M t : Nat} {z : Sample} (n : Nat)
     (sub : z.mask &&& M = z.mask := by decide)
     (valn : t &&& z.mask = TARGET_FULL &&& z.mask := by decide)
@@ -5568,10 +5550,6 @@ theorem certifiedCount {M t : Nat} {z : Sample} (n : Nat)
     (shape : checkNodeS z.mask (TARGET_FULL &&& z.mask) (z.mask ^^^ (TARGET_FULL &&& z.mask)) (2^n-1) 0 0 z.gates [] = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel)
     (reject : (arbitraryRoots z.mask z.sources z.gates (2^n-1)).all (reject1C z.mask (2^n-1) 0 z.gates z.nots) = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel) : valid M t z :=
   certifiedSample (2^n-1) sub valn ne0 ne1 shape reject
-
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 
 def Job.child (j : Job) (i : Nat) : Nat × St := j.allCases.getD i (0,⟨0,0,[]⟩)
 def Job.grand (j : Job) (i : Nat) : List (Nat × St) :=
@@ -5631,313 +5609,847 @@ theorem Job.deepOne (j : Job) (f : Nat → Nat → List W → Bool) (i : Nat)
       exact List.all_eq_true.mp pass _ mem
     · rfl
 
+def poolView (t : Nat) (s : Finset Nat) := (s.image (fun w => w &&& t)).filter (fun x => x ≠ 0 ∧ x ≠ t)
+def flatTotal (t : Nat) (s : Finset Nat) := (s.filter (fun w => isFlatOn t w = true)).card
+
+theorem in_view {t x : Nat} {s : Finset Nat} : x ∈ poolView t s ↔ x ≠ 0 ∧ x ≠ t ∧ ∃ w ∈ s, w &&& t = x := by
+  simp only [poolView, Finset.mem_filter, Finset.mem_image]; tauto
+
+theorem view_mono {s r : Finset Nat} (t : Nat) (h : s ⊆ r) : poolView t s ⊆ poolView t r := by
+  rintro x hx
+  obtain ⟨h0,h1,w,hw,rfl⟩ := in_view.mp hx
+  exact in_view.mpr ⟨h0,h1,w,h hw,rfl⟩
+
+theorem view_of_wire {s : Finset Nat} {t a : Nat} (ha : a ∈ s) (nf : isFlatOn t a ≠ true) : a &&& t ∈ poolView t s := by
+  have f := (isFlatOn_iff t a).not.mp nf
+  exact in_view.mpr ⟨fun z => f (Or.inl z),fun z => f (Or.inr z),a,ha,rfl⟩
+
+theorem wire_of_view {z t : Nat} {r : Finset Nat} {x : Nat} (h : x ∈ poolView t (insert z r)) : x = z &&& t ∨ x ∈ poolView t r := by
+  obtain ⟨nz,nt,w,hw,rfl⟩ := in_view.mp h
+  rcases Finset.mem_insert.mp hw with rfl|hr
+  · exact Or.inl rfl
+  · exact Or.inr (in_view.mpr ⟨nz,nt,w,hr,rfl⟩)
+
+theorem previous_view {t z : Nat} {r before p : Finset Nat} (hr : r ⊆ before)
+    (sub : p ⊆ poolView t (insert z r)) (skip : z &&& t ∉ p ∨ z &&& t ∈ poolView t before) : p ⊆ poolView t before := by
+  intro x hx
+  rcases wire_of_view (sub hx) with rfl|old
+  · exact skip.elim (fun n => False.elim (n hx)) id
+  · exact view_mono t hr old
+
+theorem rest_view {t z : Nat} {r before p : Finset Nat} (hr : r ⊆ before)
+    (sub : p ⊆ poolView t (insert z r)) : p.erase (z &&& t) ⊆ poolView t before := by
+  intro x hx
+  obtain ⟨ne,hp⟩ := Finset.mem_erase.mp hx
+  exact (wire_of_view (sub hp)).elim (fun equ => False.elim (ne equ)) (fun h => view_mono t hr h)
+
+theorem count_insert {t w : Nat} {r : Finset Nat} (fresh : w ∉ r) :
+    flatTotal t (insert w r) = flatTotal t r + (if isFlatOn t w then 1 else 0) := by
+  unfold flatTotal
+  rw [Finset.filter_insert]
+  split_ifs
+  · exact Finset.card_insert_of_notMem (fun h => fresh (Finset.mem_filter.mp h).1)
+  · simp
+
+theorem count_union_bin (t a b : Nat) (r : Finset Nat) : flatTotal t ({a,b} ∪ r) ≤
+    flatTotal t r + (if isFlatOn t a then 1 else 0) + (if isFlatOn t b then 1 else 0) := by
+  unfold flatTotal
+  rw [Finset.filter_union]
+  have un := Finset.card_union_le (({a,b} : Finset Nat).filter (fun w => isFlatOn t w = true)) (r.filter (fun w => isFlatOn t w = true))
+  have pair : (({a,b} : Finset Nat).filter (fun w => isFlatOn t w = true)).card ≤
+      (if isFlatOn t a then 1 else 0) + (if isFlatOn t b then 1 else 0) := by
+    rw [Finset.filter_insert, Finset.filter_singleton]
+    split_ifs
+    · exact le_trans (Finset.card_insert_le _ _) (by simp)
+    · simp
+    · simp
+    · simp
+  omega
+
+theorem count_union_one (t a : Nat) (r : Finset Nat) : flatTotal t ({a} ∪ r) ≤
+    flatTotal t r + (if isFlatOn t a then 1 else 0) := by
+  unfold flatTotal
+  rw [Finset.filter_union, Finset.filter_singleton]
+  have h := Finset.card_union_le (if isFlatOn t a then {a} else ∅) (r.filter (fun w => isFlatOn t w = true))
+  split_ifs at h ⊢ <;> simp only [Finset.card_singleton,Finset.card_empty] at h <;> omega
+
+theorem flat_bin_left {m t a b z : Nat} (op : z ∈ bopM m a b) (flat : isFlatOn t a = true) :
+    isFlatOn t z = true ∨ z &&& t = b &&& t := by
+  rcases (isFlatOn_iff t a).mp flat with h0|hc
+  · rcases Finset.mem_insert.mp (Finset.mem_filter.mp op).1 with rfl|hz
+    · left; apply (isFlatOn_iff t _).mpr; left; simp [restrict_and,h0]
+    · have zEq := Finset.mem_singleton.mp hz; rw [zEq,restrict_or,h0,Nat.zero_or]; right; rfl
+  · rcases Finset.mem_insert.mp (Finset.mem_filter.mp op).1 with rfl|hz
+    · right; rw [restrict_and,hc,Nat.and_comm t,Nat.and_assoc,Nat.and_self]
+    · have zEq := Finset.mem_singleton.mp hz
+      left; apply (isFlatOn_iff t _).mpr; right
+      rw [zEq,restrict_or,hc,Nat.or_comm,lor_M_of_sub (by rw [Nat.and_assoc,Nat.and_self])]
+
+theorem flat_unary_iff {m t a z : Nat} (sub : t &&& m = t) (op : z ∈ uopM m a) : isFlatOn t z = isFlatOn t a := by
+  have hzeq := Finset.mem_singleton.mp (Finset.mem_filter.mp op).1
+  rw [hzeq, Bool.eq_iff_iff, isFlatOn_iff, isFlatOn_iff, restrict_xor sub]
+  constructor
+  · rintro (h0|h1)
+    · right; have := congrArg (t ^^^ ·) h0; simpa [← Nat.xor_assoc] using this
+    · left; have := congrArg (t ^^^ ·) h1; simpa [← Nat.xor_assoc] using this
+  · rintro (h0|h1)
+    · right; simp [h0]
+    · left; simp [h1]
+
+theorem solo_consumed {s r f : Nat} (u v k : Bool)
+    (cap : s ≤ r + (if u then 1 else 0) + (if v then 1 else 0))
+    (out : f = r + (if k then 1 else 0)) (eq : s = f+1) (hu : u = false) : v = true ∧ k = false := by
+  subst u; cases v <;> cases k <;> simp_all <;> omega
+
+theorem binary_balance {m t a b z : Nat} (rest : Finset Nat) (zr : z ∉ rest) (op : z ∈ bopM m a b) :
+    flatTotal t ({a,b} ∪ rest) ≤ flatTotal t (insert z rest)+1 ∧
+    (flatTotal t ({a,b} ∪ rest) = flatTotal t (insert z rest)+1 → poolView t ({a,b} ∪ rest) ⊆ poolView t (insert z rest)) := by
+  have up := count_union_bin t a b rest
+  have lo := count_insert (t := t) zr
+  have op' : z ∈ bopM m b a := by rw [bopM_comm]; exact op
+  have both (ha : isFlatOn t a = true) (hb : isFlatOn t b = true) : isFlatOn t z = true := by
+    rcases flat_bin_left op ha with h|h
+    · exact h
+    · apply (isFlatOn_iff t z).mpr; rw [h]; exact (isFlatOn_iff t b).mp hb
+  constructor
+  · cases ha : isFlatOn t a <;> cases hb : isFlatOn t b
+    all_goals try have hz := both ha hb
+    all_goals simp_all only [Bool.false_eq_true, ↓reduceIte] <;> omega
+  · intro eq x hx
+    obtain ⟨nz,nt,w,hw,rfl⟩ := in_view.mp hx
+    have nf : isFlatOn t w ≠ true := fun h => ((isFlatOn_iff t w).mp h).elim nz nt
+    rcases Finset.mem_union.mp hw with h|h
+    · rcases Finset.mem_insert.mp h with rfl|h
+      · have hf : isFlatOn t w = false := Bool.eq_false_iff.mpr nf
+        have hboth := solo_consumed _ _ _ up lo eq hf
+        have out := (flat_bin_left op' hboth.1).resolve_left (by simp [hboth.2])
+        exact in_view.mpr ⟨nz,nt,z,Finset.mem_insert_self _ _,out⟩
+      · have e := Finset.mem_singleton.mp h; subst w
+        have hf : isFlatOn t b = false := Bool.eq_false_iff.mpr nf
+        have upR : flatTotal t ({a,b} ∪ rest) ≤ flatTotal t rest + (if isFlatOn t b then 1 else 0) + (if isFlatOn t a then 1 else 0) := by omega
+        have hboth := solo_consumed _ _ _ upR lo eq hf
+        have out := (flat_bin_left op hboth.1).resolve_left (by simp [hboth.2])
+        exact in_view.mpr ⟨nz,nt,z,Finset.mem_insert_self _ _,out⟩
+    · exact in_view.mpr ⟨nz,nt,w,Finset.mem_insert_of_mem h,rfl⟩
+
+theorem binary_expand {m t a b z : Nat} {rest : Finset Nat} (op : z ∈ bopM m a b)
+    (nz : z &&& t ≠ 0) (nt : z &&& t ≠ t) (fresh : z &&& t ∉ poolView t ({a,b} ∪ rest)) :
+    isFlatOn t a = false ∧ isFlatOn t b = false ∧ a &&& t ≠ b &&& t ∧ z &&& t ∈ bopM t (a &&& t) (b &&& t) := by
+  have nf : isFlatOn t z ≠ true := fun hz => ((isFlatOn_iff t z).mp hz).elim nz nt
+  have op' : z ∈ bopM m b a := by rw [bopM_comm]; exact op
+  have ha : isFlatOn t a ≠ true := by
+    intro h; have e := (flat_bin_left op h).resolve_left nf
+    exact fresh (in_view.mpr ⟨nz,nt,b,by simp,e.symm⟩)
+  have hb : isFlatOn t b ≠ true := by
+    intro h; have e := (flat_bin_left op' h).resolve_left nf
+    exact fresh (in_view.mpr ⟨nz,nt,a,by simp,e.symm⟩)
+  have zop : z &&& t = (a &&& t) &&& (b &&& t) ∨ z &&& t = (a &&& t) ||| (b &&& t) := by
+    rcases Finset.mem_insert.mp (Finset.mem_filter.mp op).1 with rfl|e
+    · exact Or.inl (restrict_and t a b)
+    · rw [Finset.mem_singleton.mp e]; exact Or.inr (restrict_or t a b)
+  have diff : a &&& t ≠ b &&& t := by
+    intro e; rw [e,Nat.and_self,Nat.or_self] at zop
+    exact fresh (in_view.mpr ⟨nz,nt,b,by simp,(zop.elim id id).symm⟩)
+  refine ⟨Bool.eq_false_iff.mpr ha,Bool.eq_false_iff.mpr hb,diff, Finset.mem_filter.mpr ⟨?_,nz,nt⟩⟩
+  simpa only [Finset.mem_insert,Finset.mem_singleton] using zop
+
+theorem restore_view {t z : Nat} {ports rest p ports' : Finset Nat}
+    (fresh : z &&& t ∉ poolView t (ports ∪ rest)) (retain : poolView t (insert z rest) ⊆ p)
+    (wires : poolView t ports ⊆ ports') : poolView t (ports ∪ rest) ⊆ ports' ∪ p.erase (z &&& t) := by
+  intro x hx
+  obtain ⟨nz,nt,w,hw,rfl⟩ := in_view.mp hx
+  rcases Finset.mem_union.mp hw with h|h
+  · exact Finset.mem_union_left _ (wires (in_view.mpr ⟨nz,nt,w,h,rfl⟩))
+  · refine Finset.mem_union_right _ (Finset.mem_erase.mpr ⟨?_,retain (in_view.mpr ⟨nz,nt,w,Finset.mem_insert_of_mem h,rfl⟩)⟩)
+    exact fun e => fresh (e ▸ hx)
+
+theorem view_pair (t a b : Nat) : poolView t {a,b} ⊆ {a &&& t,b &&& t} := by
+  intro x hx
+  obtain ⟨_,_,w,hw,rfl⟩ := in_view.mp hx
+  rcases Finset.mem_insert.mp hw with rfl|h
+  · simp
+  · rw [Finset.mem_singleton.mp h]; simp
+
+theorem view_single (t a : Nat) : poolView t {a} ⊆ {a &&& t} := by
+  intro x hx
+  obtain ⟨_,_,w,hw,rfl⟩ := in_view.mp hx
+  rw [Finset.mem_singleton.mp hw]; simp
+
+theorem tight_projection {M t target : Nat} (sub : t &&& M = t) (nz : target &&& t ≠ 0) (nt : target &&& t ≠ t) :
+    ∀ {nu : Nat} (zs : List Nat) (s : Finset Nat), liveTrace (bopM M) (uopM M) target nu zs s →
+    ∃ (ys : List Nat) (p : Finset Nat) (u : Nat), u ≤ nu ∧ liveTrace (bopM t) (uopM t) (target &&& t) u ys p ∧
+      p ⊆ poolView t s ∧ ys.length + flatTotal t s ≤ zs.length ∧ (ys.length + flatTotal t s = zs.length → poolView t s ⊆ p) := by
+  intro nu zs
+  induction zs generalizing nu with
+  | nil =>
+    intro s tr
+    change s = {target} at tr; subst s
+    have nf : isFlatOn t target = false := Bool.eq_false_iff.mpr (fun f => ((isFlatOn_iff t target).mp f).elim nz nt)
+    refine ⟨[],{target &&& t},0,Nat.zero_le _,rfl,?_,?_,fun _ => view_single _ _⟩
+    · intro x h; rw [Finset.mem_singleton.mp h]
+      exact in_view.mpr ⟨nz,nt,target,Finset.mem_singleton_self _,rfl⟩
+    · simp [flatTotal,Finset.filter_singleton,nf]
+  | cons z zs ih =>
+    intro s tr
+    rcases tr with ⟨next,unary,⟨A,r,gate,fresh,rfl,rfl⟩,tail⟩
+    have zr : z ∉ r := fun inR => fresh (Finset.mem_union_right _ inR)
+    cases unary
+    · change ∃ a b, a ≠ b ∧ A = {a,b} ∧ z ∈ bopM M a b at gate
+      obtain ⟨a,b,_,rfl,op⟩ := gate
+      obtain ⟨ys,p,u,uc,trace,inside,budget,tight⟩ := ih (insert z r) tail
+      have source : r ⊆ ({a,b} : Finset Nat) ∪ r := fun _ h => Finset.mem_union_right _ h
+      have balance := binary_balance (t := t) r zr op
+      by_cases freshP : z &&& t ∈ p ∧ z &&& t ∉ poolView t ({a,b} ∪ r)
+      · have hz := in_view.mp (inside freshP.1)
+        obtain ⟨fa,fb,diff,zop⟩ := binary_expand op hz.1 hz.2.1 freshP.2
+        have hfz : isFlatOn t z = false := Bool.eq_false_iff.mpr (fun h => ((isFlatOn_iff t z).mp h).elim hz.1 hz.2.1)
+        let ports : Finset Nat := {a &&& t,b &&& t}
+        let newP := ports ∪ p.erase (z &&& t)
+        have old : newP ⊆ poolView t ({a,b} ∪ r) := by
+          intro x hx
+          rcases Finset.mem_union.mp hx with h|h
+          · rcases Finset.mem_insert.mp h with e|e
+            · rw [e]; exact view_of_wire (by simp : a ∈ ({a,b} : Finset Nat) ∪ r) (by simp [fa])
+            · rw [Finset.mem_singleton.mp e]; exact view_of_wire (by simp : b ∈ ({a,b} : Finset Nat) ∪ r) (by simp [fb])
+          · exact rest_view source inside h
+        have cap := count_union_bin t a b r
+        have after := count_insert (t := t) zr
+        simp only [fa,fb,hfz,Bool.false_eq_true,↓reduceIte,Nat.add_zero] at cap after
+        refine ⟨(z &&& t)::ys,newP,u,uc,?_,old,?_,?_⟩
+        · refine ⟨p,false,⟨ports,p.erase (z &&& t),?_,fun h => freshP.2 (old h),rfl,(Finset.insert_erase freshP.1).symm⟩,trace⟩
+          exact ⟨a &&& t,b &&& t,diff,rfl,zop⟩
+        · simp only [List.length_cons]; omega
+        · intro eq; simp only [List.length_cons] at eq
+          exact restore_view freshP.2 (tight (by omega)) (view_pair t a b)
+      · have skip : z &&& t ∉ p ∨ z &&& t ∈ poolView t ({a,b} ∪ r) := by tauto
+        refine ⟨ys,p,u,uc,trace,previous_view source inside skip,?_,?_⟩
+        · have lim := balance.1; simp only [List.length_cons]; omega
+        · intro eq; have lim := balance.1; simp only [List.length_cons] at eq
+          exact Finset.Subset.trans (balance.2 (by omega)) (tight (by omega))
+    · change ∃ a, A = {a} ∧ z ∈ uopM M a at gate
+      obtain ⟨a,rfl,op⟩ := gate
+      obtain ⟨v,rfl,tail'⟩ := tail
+      obtain ⟨ys,p,u,uc,trace,inside,budget,tight⟩ := ih (insert z r) tail'
+      have source : r ⊆ ({a} : Finset Nat) ∪ r := fun _ h => Finset.mem_union_right _ h
+      have eqFlat := flat_unary_iff sub op
+      have cap := count_union_one t a r
+      have after := count_insert (t := t) zr
+      rw [eqFlat] at after
+      by_cases freshP : z &&& t ∈ p ∧ z &&& t ∉ poolView t ({a} ∪ r)
+      · have hz := in_view.mp (inside freshP.1)
+        have nzf : isFlatOn t z ≠ true := fun h => ((isFlatOn_iff t z).mp h).elim hz.1 hz.2.1
+        have af : isFlatOn t a ≠ true := eqFlat ▸ nzf
+        have eqz := Finset.mem_singleton.mp (Finset.mem_filter.mp op).1
+        have zop : z &&& t ∈ uopM t (a &&& t) := Finset.mem_filter.mpr ⟨Finset.mem_singleton.mpr (by rw [eqz,restrict_xor sub]),hz.1,hz.2.1⟩
+        let ports : Finset Nat := {a &&& t}
+        let newP := ports ∪ p.erase (z &&& t)
+        have old : newP ⊆ poolView t ({a} ∪ r) := by
+          intro x hx; rcases Finset.mem_union.mp hx with h|h
+          · rw [Finset.mem_singleton.mp h]; exact view_of_wire (by simp : a ∈ ({a} : Finset Nat) ∪ r) af
+          · exact rest_view source inside h
+        refine ⟨(z &&& t)::ys,newP,u+1,Nat.succ_le_succ uc,?_,old,?_,?_⟩
+        · refine ⟨p,true,⟨ports,p.erase (z &&& t),?_,fun h => freshP.2 (old h),rfl,(Finset.insert_erase freshP.1).symm⟩,u,rfl,trace⟩
+          exact ⟨a &&& t,rfl,zop⟩
+        · simp only [List.length_cons]; omega
+        · intro eq; simp only [List.length_cons] at eq
+          exact restore_view freshP.2 (tight (by omega)) (view_single t a)
+      · have skip : z &&& t ∉ p ∨ z &&& t ∈ poolView t ({a} ∪ r) := by tauto
+        refine ⟨ys,p,u,Nat.le_trans uc (Nat.le_succ _),trace,previous_view source inside skip,?_,?_⟩
+        · simp only [List.length_cons]; omega
+        · intro eq; simp only [List.length_cons] at eq; omega
+
 end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
+
+namespace PEqualNP.Outside.V_meta_124609__k14.Search
+namespace Projection
+variable {bop : ℕ → ℕ → Finset ℕ} {uop : ℕ → Finset ℕ} {goal : ℕ}
+theorem fixed_por {nu : Nat} {av s : Finset Nat} {zs : List Nat}
+    (sub : s ⊆ av) (live : liveTrace bop uop goal nu zs s)
+    (prior : ∀ xs, xs.length < zs.length → ∀ a ⊆ av, ¬ liveTrace bop uop goal nu xs a) :
+    ∃ ys, ys.length = zs.length ∧ livePor bop uop goal nu 0 ys s := by
+  obtain ⟨ys,hlen,hy,lex⟩ := exists_lex_min zs.length (fun xs => liveTrace bop uop goal nu xs s) ⟨zs,rfl,live⟩
+  refine ⟨ys,hlen,?_⟩
+  simpa using suffix_por_of_min sub prior lex ys [] nu s rfl hlen ⟨rfl,rfl⟩ hy
+end Projection
+end PEqualNP.Outside.V_meta_124609__k14.Search
+
 namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
+
+structure RequiredRule where
+  base : Sample
+  required : List Nat
+
+def validRequired (m goal : Nat) (c : RequiredRule) : Prop :=
+  c.base.mask &&& m = c.base.mask ∧ goal &&& c.base.mask = TARGET_FULL &&& c.base.mask ∧
+  goal &&& c.base.mask ≠ 0 ∧ goal &&& c.base.mask ≠ c.base.mask ∧ 0 < c.base.gates ∧
+  (∀ r ∈ c.required, r &&& c.base.mask = r ∧ r ≠ 0 ∧ r ≠ c.base.mask) ∧
+  SubRefute1From c.base.mask c.base.sources (c.base.gates-1) c.base.nots ∧
+  RootFree1 c.base.mask c.base.sources c.base.gates c.base.nots c.required
+
+def fitFlats (c : Sample) : List W → Nat → Option Nat
+  | [], n => some n
+  | w::ws,n =>
+    let z := w.tt &&& c.mask
+    if z == 0 || z == c.mask then fitFlats c ws (n+1) else
+    if c.sources.contains z then fitFlats c ws n else none
+
+theorem fitFlats_ok {c : Sample} (ws : List W) (initial : Nat) {n : Nat} (ok : fitFlats c ws initial = some n) :
+    n = initial + (ws.filter (fun w => isFlatOn c.mask w.tt)).length ∧ ∀ w ∈ ws, acceptable c w.tt = true := by
+  induction ws generalizing initial with
+  | nil => simpa [fitFlats] using ok.symm
+  | cons w ws ih =>
+    by_cases flag : (w.tt &&& c.mask == 0 || w.tt &&& c.mask == c.mask) = true
+    · have fl : isFlatOn c.mask w.tt = true := by simpa [isFlatOn] using flag
+      obtain ⟨eq,cover⟩ := ih (initial+1) (by simpa [fitFlats,flag] using ok)
+      refine ⟨?_,?_⟩
+      · simp only [List.filter_cons,fl,↓reduceIte,List.length_cons]; omega
+      · intro x hx; rcases List.mem_cons.mp hx with rfl|h
+        · simp [acceptable,flag]
+        · exact cover _ h
+    · have fl : isFlatOn c.mask w.tt = false := Bool.eq_false_iff.mpr (by simpa [isFlatOn] using flag)
+      have off := Bool.eq_false_iff.mpr flag
+      by_cases member : c.sources.contains (w.tt &&& c.mask) = true
+      · obtain ⟨eq,cover⟩ := ih initial (by simpa only [fitFlats,off,member,Bool.false_eq_true,↓reduceIte] using ok)
+        refine ⟨by simpa only [List.filter_cons,fl,Bool.false_eq_true,↓reduceIte] using eq,?_⟩
+        intro x hx; rcases List.mem_cons.mp hx with rfl|h
+        · simp only [acceptable,off,member,Bool.false_or]
+        · exact cover _ h
+      · have offMember := Bool.eq_false_iff.mpr member
+        simp only [fitFlats,off,offMember,Bool.false_eq_true,↓reduceIte] at ok
+        contradiction
+
+def hasInputs (c : RequiredRule) (ws : List W) := c.required.all (fun r => ws.any (fun w => (w.tt &&& c.base.mask) == r))
+
+def testRequired (c : RequiredRule) (k nu : Nat) (ws : List W) : Bool :=
+  if nu ≤ c.base.nots then
+    match fitFlats c.base ws 0 with
+    | none => false
+    | some f => k < c.base.gates+f || (k == c.base.gates+f && hasInputs c ws)
+  else false
+
+theorem pool_acceptable {c : Sample} {ws : List W} (all : ∀ w ∈ ws, acceptable c w.tt = true) :
+    poolView c.mask (ws.map W.tt).toFinset ⊆ avMA1 c.mask c.sources := by
+  intro x hx
+  obtain ⟨nz,nt,z,zin,rfl⟩ := in_view.mp hx
+  obtain ⟨w,win,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp zin)
+  have h := all w win
+  simp only [acceptable,Bool.or_eq_true,beq_iff_eq,List.contains_iff_mem] at h
+  obtain good|inside := h
+  · rcases good with h|h
+    · exact False.elim (nz h)
+    · exact False.elim (nt h)
+  · exact Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr (List.mem_map.mpr ⟨_,inside,by simp [Nat.and_assoc]⟩),nz,nt⟩
+
+theorem required_sound {m goal : Nat} {c : RequiredRule} (cert : validRequired m goal c) : safe m goal (testRequired c) := by
+  intro k nu last zs ws nd live len hit
+  obtain ⟨mask,eqz,nz,nt,positive,proper,lower,condition⟩ := cert
+  unfold testRequired at hit
+  split at hit
+  next hn =>
+    cases ferr : fitFlats c.base ws 0 with
+    | none => simp [ferr] at hit
+    | some f =>
+      simp only [ferr,Bool.or_eq_true,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at hit
+      obtain ⟨feq,all⟩ := fitFlats_ok ws 0 ferr
+      simp only [Nat.zero_add] at feq
+      rw [flat_count _ nd] at feq
+      change f = flatTotal c.base.mask (ws.map W.tt).toFinset at feq
+      have can := pool_acceptable all
+      obtain ⟨ys,p,u,cap,trace,sub,budget,retain⟩ := tight_projection mask nz nt zs _ (livePor_to_trace live)
+      rw [eqz] at trace
+      have certified : p ⊆ avMA1 c.base.mask c.base.sources := fun _ h => can (sub h)
+      have hi := liveTrace_mono_u trace (le_trans cap hn)
+      have minimal (xs : List Nat) (low : xs.length < c.base.gates) (s : Finset Nat) (subS : s ⊆ avMA1 c.base.mask c.base.sources) :
+          ¬ liveTrace (bopM c.base.mask) (uopM c.base.mask) (TARGET_FULL &&& c.base.mask) c.base.nots xs s := by
+        intro other
+        exact lower (build_subset (build_mono (liveTrace_to_build other) (by omega)) subS)
+      by_cases loose : ys.length < c.base.gates
+      · exact minimal ys loose p certified hi
+      have clen : ys.length = c.base.gates := by rcases hit with h|h <;> omega
+      have eqIn : k = c.base.gates+f ∧ hasInputs c ws = true := by
+        rcases hit with h|h
+        · omega
+        · exact h
+      have exactLoss : ys.length + flatTotal c.base.mask (ws.map W.tt).toFinset = zs.length := by omega
+      have required (r : Nat) (h : r ∈ c.required) : r &&& c.base.mask ∈ p := by
+        obtain ⟨proj,r0,rm⟩ := proper r h
+        obtain ⟨w,win,wval⟩ := List.any_eq_true.mp (List.all_eq_true.mp eqIn.2 r h)
+        rw [proj]
+        exact retain exactLoss (in_view.mpr ⟨r0,rm,w.tt,List.mem_toFinset.mpr (List.mem_map.mpr ⟨w,win,rfl⟩),beq_iff_eq.mp wval⟩)
+      obtain ⟨ordered,zlen,por⟩ := fixed_por certified hi (fun xs xlen s h => minimal xs (by omega) s h)
+      exact condition ordered p (by omega) certified required por
+  next => simp at hit
+
+def mandatoryRoots (m : Nat) (A req : List Nat) (k p : Nat) : List St :=
+  ((mkInpwA1 m (TARGET_FULL &&& m) [] A).sublists.filter
+    (fun l => reqIn1 m req l && okRoot p 0 0 k l)).map (fun l => ⟨0, 0-sumC l,l⟩)
+
+theorem makeRequired {m goal : Nat} {c : RequiredRule} (p : Nat)
+    (sub : c.base.mask &&& m = c.base.mask := by decide) (eq : goal &&& c.base.mask = TARGET_FULL &&& c.base.mask := by decide)
+    (nz : goal &&& c.base.mask ≠ 0 := by decide) (nt : goal &&& c.base.mask ≠ c.base.mask := by decide) (pos : 0 < c.base.gates := by decide)
+    (rr : ∀ r ∈ c.required, r &&& c.base.mask = r ∧ r ≠ 0 ∧ r ≠ c.base.mask := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel)
+    (chkLo : checkNodeS c.base.mask (TARGET_FULL &&& c.base.mask) (c.base.mask ^^^ (TARGET_FULL &&& c.base.mask)) p 0 0 (c.base.gates-1) [] = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel)
+    (low : (arbitraryRoots c.base.mask c.base.sources (c.base.gates-1) p).all (reject1C c.base.mask p 0 (c.base.gates-1) c.base.nots) = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel)
+    (chkHi : checkNodeS c.base.mask (TARGET_FULL &&& c.base.mask) (c.base.mask ^^^ (TARGET_FULL &&& c.base.mask)) p 0 0 c.base.gates [] = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel)
+    (high : (mandatoryRoots c.base.mask c.base.sources c.required c.base.gates p).all (reject1C c.base.mask p 0 c.base.gates c.base.nots) = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel) : validRequired m goal c :=
+  ⟨sub,eq,nz,nt,pos,rr,smallBank chkLo low,prove_rootG (fun _ _ _ => false) noExtra (checkNodeA_mk chkHi) ball_nil high⟩
+
+inductive MixedRule where
+  | simple (r : Sample)
+  | required (r : RequiredRule)
+
+def MixedRule.good (m t : Nat) : MixedRule → Prop
+  | .simple c => valid m t c
+  | .required c => validRequired m t c
+
+def MixedRule.apply (c : MixedRule) (k nu : Nat) (ws : List W) : Bool :=
+  match c with
+  | .simple z => quickSample z k nu ws
+  | .required r => testRequired r k nu ws
+
+theorem MixedRule.sound {m t : Nat} {c : MixedRule} (ok : c.good m t) : safe m t c.apply := by
+  cases c with
+  | simple c =>
+    intro k nu ls zs ws nd tr len hit
+    exact sample_sound ok nd tr len (quickSample_true hit)
+  | required c => exact required_sound ok
+
+def mixedSlots (cs : List MixedRule) (k nu : Nat) (ws : List W) : Nat → Nat → Bool
+  | 0, _ => false
+  | n+1,w =>
+    let idx := w &&& 127
+    if idx == 0 then false else
+      (match cs[idx-1]? with | none => false | some c => c.apply k nu ws) || mixedSlots cs k nu ws n (w >>> 7)
+
+theorem mixedSlots_true {c : List MixedRule} {k nu : Nat} {ws : List W} (n w : Nat)
+    (h : mixedSlots c k nu ws n w = true) : ∃ x ∈ c, x.apply k nu ws = true := by
+  induction n generalizing w with
+  | zero => simp [mixedSlots] at h
+  | succ n ih =>
+    by_cases off : (w &&& 127) == 0
+    · simp [mixedSlots,off] at h
+    rw [mixedSlots,if_neg off] at h
+    cases eq : c[(w &&& 127)-1]? with
+    | none => exact ih _ (by simpa [eq] using h)
+    | some v =>
+      by_cases yes : v.apply k nu ws = true
+      · exact ⟨v,List.mem_of_getElem? eq,yes⟩
+      · exact ih _ (by simpa [eq,Bool.eq_false_iff.mpr yes] using h)
+
+def mixedLookup (cs : List MixedRule) (table size floor count mode k nu : Nat) (ws : List W) : Bool :=
+  if k < floor then false else
+    match ws with
+    | [] => false
+    | w::rest =>
+      let x := if mode == 0 then w.tt else match rest with
+        | [] => w.tt
+        | z::_ => w.tt ^^^ (z.tt <<< 5) ^^^ (lenW ws <<< 7)
+      let b := ((x ^^^ (x >>> 13) ^^^ (x >>> 23)) + k*37) % size
+      mixedSlots cs k nu ws count (table >>> (b*count*7))
+
+theorem mixed_safe {m t : Nat} {cs : List MixedRule} (all : ∀ c ∈ cs, c.good m t)
+    (table size floor count mode : Nat) : safe m t (mixedLookup cs table size floor count mode) := by
+  intro k nu ls zs ws nd live len hit
+  by_cases small : k < floor
+  · simp [mixedLookup,small] at hit
+  cases ws with
+  | nil => simp [mixedLookup,small] at hit
+  | cons w ws =>
+    simp only [mixedLookup,small,↓reduceIte] at hit
+    obtain ⟨x,mem,pass⟩ := mixedSlots_true _ _ hit
+    exact (all x mem |> MixedRule.sound) nd live len pass
+
+theorem simpleCert {m t : Nat} {s : Sample} (h : valid m t s) : (MixedRule.simple s).good m t := h
+theorem mandatoryCert {m t : Nat} {s : RequiredRule} (h : validRequired m t s) : (MixedRule.required s).good m t := h
+
+def frozenNext (j : Job) (v : Nat × St) : List (Nat × St) :=
+  if Nat.beq v.1 0 then (kidsL0 j.m j.p j.guard (j.k-2) v.2).map (fun s => (0,s))
+  else (kidsLB j.m j.p j.guard (j.k-2) v.2).map (fun s => (v.1,s)) ++
+    (kidsLU j.m j.p j.guard (j.k-2) v.2).map (fun s => (v.1-1,s))
+
+theorem frozenSlice {j : Job} {i off n : Nat} {f : Nat → Nat → List W → Bool} {v : Nat × St}
+    (same : j.child i = v) (result : ((((frozenNext j v).drop off).take n).all (j.subCheck f)) = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel) :
+    j.deepPart f i off n := by
+  change (((frozenNext j (j.child i)).drop off).take n).all (j.subCheck f) = true
+  rw [same]; exact result
+
+theorem frozenTail {j : Job} {i off : Nat} {f : Nat → Nat → List W → Bool} {v : Nat × St}
+    (same : j.child i = v) (result : (((frozenNext j v).drop off).all (j.subCheck f)) = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel) :
+    j.deepRest f i off := by
+  change ((frozenNext j (j.child i)).drop off).all (j.subCheck f) = true
+  rw [same]; exact result
+
+theorem firstFrozenSlice {j : Job} {off n : Nat} {f : Nat → Nat → List W → Bool} {ls : List (Nat × St)}
+    (same : j.allCases = ls) (result : (((ls.drop off).take n).all (j.checkCase f)) = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel) :
+    j.part f off n := by change (((j.allCases.drop off).take n).all (j.checkCase f)) = true; rw [same]; exact result
+
+theorem firstFrozenTail {j : Job} {off : Nat} {f : Nat → Nat → List W → Bool} {ls : List (Nat × St)}
+    (same : j.allCases = ls) (result : ((ls.drop off).all (j.checkCase f)) = true := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel) :
+    j.rest f off := by change ((j.allCases.drop off).all (j.checkCase f)) = true; rw [same]; exact result
+
 theorem closeBool {b : Bool} (h : b = true := by
     set_option maxRecDepth 100000 in
     set_option maxHeartbeats 0 in
       decide +kernel) : b = true := h
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace Fast681B
-
-def cutBits := 0xffffffffffffffffffffffffffffffffffffffffffffffffffffff
-def guard := 0x820820820820
-def init := 0x8e38e38e1861
-def lower : List (Nat × Nat) := [(62174531193,11),(62174761017,11),(62174764608,11),(29451204288,9),(46182349547,9),(62159822457,9),(63265546298,9),(63265549952,9)]
-def set0 : List Sample := [⟨55616683200,[208896,855638016,855641280,1090523200,34896742400],7,1⟩,⟨63265546240,[15204352,15441920,973078528,8726282240,34905128960],7,1⟩,⟨62713237178,[58,3712,436207616,8724152840,34359740448],6,1⟩,⟨34947143872,[2240,16781376,587202560,587204800,587403264,34896742400],7,1⟩,⟨62292233914,[58,15204352,15208064,8592032264,34368129056],7,1⟩,⟨29427349184,[1728,110592,436207616,1073745984,8724185600],6,1⟩,⟨28998108864,[1728,7077888,1074004032,9666036288],7,1⟩,⟨63250341946,[973078528,973078586,973316096,8724185096,34896740384],7,1⟩]
-theorem set0OK : ∀ c ∈ set0, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (ball_cons (certifiedSample 0x7fffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffffff) (ball_cons (certifiedSample 0x3ffffffffffff) (ball_cons (certifiedSample 0xffffff) (ball_cons (certifiedSample 0xfffffffffffffff) (ball_cons (certifiedSample 0x3ffffffffffff) (ball_cons (certifiedSample 0xffffffff) (ball_cons (certifiedSample 0x7fffffffffffff) ball_nil))))))))
-def set1 : List Sample := [⟨63250108090,[58,3770,973078528,8724152840,34896611360],7,1⟩,⟨55616679987,[208896,855638016,855638067,1090523137,34896740384],7,1⟩,⟨29451202560,[7188480,452984832,1097601024,8726282240],7,1⟩,⟨35299265208,[56,134218248,939524096,939524152,939526784,34896611360],7,1⟩,⟨28998219456,[1728,7077888,7188480,1074008128,8592065024],7,1⟩,⟨8596329984,[5632,6291456,6393856,8592065024],7,1⟩,⟨55630052544,[3264,208896,855638016,869007360,1090785344,34905131008],7,1⟩,⟨28998219456,[7077888,7079616,7188480,1074008128,8592065024],7,1⟩]
-theorem set1OK : ∀ c ∈ set1, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (ball_cons (certifiedSample 0x7fffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffffff) (ball_cons (certifiedSample 0xffffff) (ball_cons (certifiedSample 0xfffffffffffffff) (ball_cons (certifiedSample 0xffff) (ball_cons (certifiedSample 0x7ffffffffffffffffffffffff) (ball_cons (certifiedSample 0xfffffffffffffff) ball_nil))))))))
-def set2 : List Sample := [⟨62292233914,[15204410,15208064,8592032264,34368129056],7,1⟩,⟨34366032552,[2097672,2097704,6291456,6294144,34359740448],7,1⟩,⟨28998219456,[110592,7077888,7079616,1074008128,8592065024],7,1⟩,⟨28998219456,[1728,110592,7077888,1074008128,8592065024],6,1⟩,⟨35064610858,[42,134250504,704643072,704872448,34896740384,35064610848],7,1⟩,⟨587406336,[200704,16784384,537004032,587202560,587209728],6,1⟩,⟨63250341946,[237568,973078528,973078586,8724185096,34896740384],7,1⟩,⟨37463724065,[1,200704,16781313,134217728,134217761,956301312,34896740384],7,1⟩]
-theorem set2OK : ∀ c ∈ set2, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (ball_cons (certifiedSample 0xfffffffffffffff) (ball_cons (certifiedSample 0xffff) (ball_cons (certifiedSample 0xfffffffffffffff) (ball_cons (certifiedSample 0xfffffffffffffff) (ball_cons (certifiedSample 0xffffff) (ball_cons (certifiedSample 0xffff) (ball_cons (certifiedSample 0x7fffffffffffff) (ball_cons (certifiedSample 0xfffffff) ball_nil))))))))
-def set3 : List Sample := [⟨34410216512,[3136,143360,16781376,50331648,50475008,34359871488],6,1⟩,⟨63265312384,[3712,15204352,973078528,8726249984,8739357184,34904999936],7,1⟩,⟨60711206968,[56,229376,11010048,8592064520,9162489864,34905128992],8,1⟩,⟨29451202560,[110592,7077888,452984832,1090785280,8726282240,8731262976],7,1⟩,⟨55616679987,[208896,855638016,1090523137,1090523187,34896740384],6,1⟩,⟨63250341946,[58,237568,973078528,8724185096,43620925480],7,1⟩,⟨3257663488,[2097152,2883584,1076625408,1107558400],6,1⟩,⟨285282304,[16781312,285212672],3,1⟩]
-theorem set3OK : ∀ c ∈ set3, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (ball_cons (certifiedSample 0xfffff) (ball_cons (certifiedSample 0x7fffffffffffffff) (ball_cons (certifiedSample 0xffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffff) (ball_cons (certifiedSample 0x1ff) (ball_cons (certifiedSample 0xf) ball_nil))))))))
-def set4 : List Sample := [⟨29451204288,[110592,7077888,452984832,1090787008,8726282752],8,1⟩,⟨63265312442,[3712,15204352,973078528,8726250042,34904999968],8,1⟩,⟨64356335296,[3776,241664,15466496,1090785344,8726282752,9595290112,34905131008],9,1⟩,⟨64356093632,[3776,15466496,1090781248,2079064128,8726249984,34904999936],8,1⟩,⟨63250108090,[3712,973078528,8724152840,8724152890,34896611360],6,1⟩,⟨7190208,[266304,2130432,7077888,7079616],6,1⟩,⟨64356335296,[3776,241664,1005322240,1090785344,8726282752,8739652096,34905131008],9,1⟩,⟨63265546298,[58,237568,973078528,988282880,8726282248,34905128992],8,1⟩]
-theorem set4OK : ∀ c ∈ set4, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0x3ffffffffffffffffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffff) (ball_cons (certifiedSample 0xfffffffff) (ball_cons (certifiedSample 0x3ffffffffffffffffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) ball_nil))))))))
-def set5 : List Sample := [⟨855846963,[16781313,537002016,855638016,855638067],6,1⟩,⟨64356093632,[15466496,1005322240,1090781248,1090784960,8726249984,34904999936],8,1⟩,⟨29451204288,[7077888,7188480,7190208,452984832,1090785344,8726282752],8,1⟩,⟨55630049331,[51,208896,13369395,855638016,1090785281,34905128992],8,1⟩,⟨63265312442,[3712,15204352,8726250042,9565110792,34904999968],8,1⟩,⟨62292467770,[237568,15204352,8592064520,8592064570,34368258080],6,1⟩,⟨29451093696,[7077888,452984832,1097596992,1097598656,8726249984],7,1⟩,⟨63265312442,[3712,15204352,8726250042,9565110842,34904999968],8,1⟩]
-theorem set5OK : ∀ c ∈ set5, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (ball_cons (certifiedSample 0x7ffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0x7ffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0xfffffffffffffff) (ball_cons (certifiedSample 0xfffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) ball_nil))))))))
-def set6 : List Sample := [⟨64356093632,[3776,15466496,989855744,1105985600,8726249984,9830138432,34904999936],8,1⟩,⟨63265312442,[15204352,15208064,15208122,973078528,8726249992,34904999968],8,1⟩,⟨29451202560,[110592,452984832,1097601024,8726282240,8731262976],7,1⟩,⟨64356335296,[3776,241664,1090785344,8726282752,8739652096,9595290112,34905131008],9,1⟩,⟨855850176,[16781376,537004032,855638016,855641280],6,1⟩,⟨63265546298,[237568,973078528,8726282298,8739389448,34905128992],8,1⟩,⟨63265312442,[3712,973078528,988282880,8726250042,34904999968],8,1⟩,⟨29451204288,[110592,452984832,460062720,1090787008,8726282752],8,1⟩]
-theorem set6OK : ∀ c ∈ set6, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffffff) (ball_cons (certifiedSample 0x3ffffffffffffffffffffffffffffffffffffff) (ball_cons (certifiedSample 0x7ffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) ball_nil))))))))
-def set7 : List Sample := [⟨63265312442,[58,3712,8739357192,9565110792,34904999968],8,1⟩,⟨64356093632,[3776,15466496,1005322240,1090781248,8726249984,9817031232,34904999936],8,1⟩,⟨34947143744,[2112,200704,16781376,587206720,34896742400],6,1⟩,⟨55616683200,[3264,208896,855638016,1090523200,35987265600],7,1⟩,⟨29451204288,[1728,110592,7077888,460062720,1090785344,8726282752],8,1⟩,⟨28998219456,[1728,110592,7077888,1074008128,8592065024,19332146304],6,0⟩,⟨29451202560,[110592,7077888,452984832,1090785280,1097601024,8726282240],7,1⟩,⟨63265312384,[3712,15204352,973078528,8726249984,34904999936,35341207552],7,1⟩]
-theorem set7OK : ∀ c ∈ set7, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0xfffff) (ball_cons (certifiedSample 0x7fffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0xfffffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffffff) ball_nil))))))))
-def set8 : List Sample := [⟨43755151400,[40,172032,536870912,8589967368,9395273736,34896740384],6,1⟩,⟨64356093632,[3776,15466496,989855744,1090781248,8726249984,10655892032,34904999936],8,1⟩,⟨55630049331,[208896,855638016,869007360,1090785331,34905128992],7,1⟩,⟨11312037920,[536870944,8594128928,9160359968],6,1⟩,⟨64356335296,[3776,241664,989855744,1005322240,1105989696,8726282752,34905131008],9,1⟩,⟨29451093696,[7077888,7079616,452984832,8726249984,9817031232],7,1⟩,⟨63265546240,[15441920,988282880,8726282240,34905128960],7,1⟩,⟨64356331520,[241664,15466496,1090785280,34905128960,43631411200,43950178304],8,1⟩]
-theorem set8OK : ∀ c ∈ set8, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (ball_cons (certifiedSample 0xfffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0x7ffffffffffffffffffffffff) (ball_cons (certifiedSample 0x1ff) (ball_cons (certifiedSample 0x3ffffffffffffffffffffffffffffffffffffff) (ball_cons (certifiedSample 0xfffffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffffff) (ball_cons (certifiedSample 0x7ffffffffffffffffffffffff) ball_nil))))))))
-def set9 : List Sample := [⟨29451202560,[7077888,7188480,452984832,8726282240,9817067520],7,1⟩,⟨63265546240,[15441920,973078528,8726282240,34911944704],7,1⟩,⟨29451204288,[110592,7077888,1090787008,8726282752,9045049856],8,1⟩,⟨27252753088,[704,6553600,1074004032,1476657216,8726249984,10068689472],7,1⟩,⟨63265546240,[237568,973078528,8726282240,8739389440,34905128960],7,1⟩,⟨29451204288,[110592,452986560,460062720,1090785344,8726282752],8,1⟩,⟨63265546298,[58,973316096,988282880,8726282248,34905128992],8,1⟩,⟨29451202560,[110592,7077888,452984832,1090785280,1526992896,8726282240],7,1⟩]
-theorem set9OK : ∀ c ∈ set9, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (ball_cons (certifiedSample 0x7fffffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0xfffffff) (ball_cons (certifiedSample 0x7fffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0x7fffffffffffffff) ball_nil))))))))
-def set10 : List Sample := [⟨64356331520,[241664,15466496,8726282240,9817067520,34905128960,35358113792],8,1⟩,⟨64356093632,[15466496,1090784960,2063859776,8726249984,34904999936],8,1⟩,⟨64356331579,[241664,15466496,8726282248,8726282299,35358113824,35995914273],8,1⟩,⟨64340627195,[989855744,989859520,1090519163,8724152840,34896611360],8,1⟩,⟨64356331579,[241664,15466555,1090785281,8726282248,9581920264,34905128992,34912206880],8,1⟩,⟨63265312442,[58,3712,15204352,8726249992,9565110792,34911815712],8,1⟩,⟨45678764032,[172032,11010048,570425344,8592064512,34905128960,34907750400],7,1⟩,⟨36792580224,[143360,16781312,16783488,285212672,34359871488],6,1⟩]
-theorem set10OK : ∀ c ∈ set10, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (ball_cons (certifiedSample 0x7ffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0x3fffffffffffffffffffffffffffffffffffff) (ball_cons (certifiedSample 0x7ffffffffffffffffff) (ball_cons (certifiedSample 0x3fffffffffffffffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffffffffffffffffffffffff) (ball_cons (certifiedSample 0x3fffffff) (ball_cons (certifiedSample 0xfffff) ball_nil))))))))
-def set11 : List Sample := [⟨56987648,[102400,2129920,6553600,17043456,37814272,50331648],6,0⟩,⟨43914861120,[2624,233472,17043520,956301312,8724185600,9554919936,34905131008],9,1⟩,⟨19059118129,[49,200704,537002016,805306417,1073745921],7,1⟩,⟨64356335296,[3776,241664,989855744,8726282752,8739652096,9830175296,34905131008],9,1⟩,⟨34930364450,[4130,570425344,570626048,34896740384],7,1⟩]
-theorem set11OK : ∀ c ∈ set11, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (ball_cons (certifiedSample 0x7fff) (ball_cons (certifiedSample 0xffffffffffffff) (ball_cons (certifiedSample 0xffffff) (ball_cons (certifiedSample 0x3ffffffffffffffffffffffffffffffffffffff) (ball_cons (certifiedSample 0xffff) ball_nil)))))
-def samples : List Sample := set0++set1++set2++set3++set4++set5++set6++set7++set8++set9++set10++set11
-theorem validSet : ∀ c ∈ samples, valid 64356335355 (TARGET_FULL &&& 64356335355) c := (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend set0OK set1OK) set2OK) set3OK) set4OK) set5OK) set6OK) set7OK) set8OK) set9OK) set10OK) set11OK)
-def prune := dispatchedPlus samples 0xc8f0000000ae000000000000000c500000000000000194200000000000001057000000000000000000000000000000015c50000000030106b9a3200000296800000001802a0cd1900000413730f9d2604000014203f080450300000000000000000000000003041a0498a00000000600000006400c3258c000000f870000000000000082b80000000000000001600000002c0000000000007c82c80000000000000009c0000000280000002b8000020810000000000000018fc5252d5ce80000000000000005c00000015c0008488e800002b990000000980000000000000062d0000008b100000597a000000d48e86262c6008140d190105f872e0000000000003320b000000042000000028000000000000000000000000190000000780000084640000141e000000050000000000000000018000181c980000002500000091400000009400032089800000014000000000000003d1c000321ab964074cd70000019840000000000000000b004a8111e0000000000000000640000000080000000000000032c0000000800000149e800085299000000002000000e5c000000cb009720e190000000140000000000000000d951888bbc0000000180000000000572d69180000003c0000000000000000280000000000000168400000000000000007000000000000000000000000056000000074000000000000026020000000000002e8464000321de000000b31009461eae00000065c0000018500007570e0000016180000003640000000e0000000000000e02640005828640000000000ae84a060000000380000000000000000b008274c9e5c9601778000001858000000001d1e291da0000000b80000006bc0000068b0000fc3bc0000000000000000000000000000000000000000002c00017775c0000001180000004200000005c0000000500002a28b0000f210a0000000000000000000000000000000004300000000000000984c000000000000000000000000000005964640000000000000004cae5851d3c0000000000000058e8000000000000f1c3200031af3000000000000000017000001d440000632880000a6578000000500081fbc0e0000001040000000000015c5190000000140001632740000000c912c60e9900000004a0000001400000000a0000c65090000000000000000000000000180000000000000004a00000b264000000008000f0603000000aae00000010400000005000000000000000000ecf0d276000000000000074b19000000000000000070000000018000000000000000af6009a446400000752800030b2f0000000000000000000000000b800000000000000000000201a28000000000d444ca19000000000000000094000014028c265ebbc0000000180000000000000000000000000000000008400000000c00000000000000dab000000000000002c280000064e8000001990000000960001d402c914263478000000000000000ae0000000000000000000000109400000003a0000000000000094300000000000000000000000000c0000000004022ab8600000003a00000000c0000000000000000098fca1c0c000001404000005ab80285861c4b044ae340000000000000000480006509d00b8f416200000346400000012800000019000000006000000130000003cc80000018c000001e286c517967400000018802c48e57004d08d7e00000000000000000000000019000000006000008474059af41f800000ec3000000048000000000000000108000000570000b50ae0000030280000000f00000000000000000400000000000a755c080000005700017990600000000000000000000024e840000000400000098d400000000000002c99000003f9800000000dac33a907800016b9900000000000000005a1962864e800000005000002e4a00000015c000000100000000cc00000000000000015c00000245000000000000000006000000a64000000210000012af00000000000000001c0000000000000001e00000006200784022800000000000076ba00000000000000026f4000001e6000000014ae18a972c0000032300000065a93bb3ea1d09240a20600000a0b800000000000000bbb0000000180000000000005eba79c0cfe69d0f0c29d060000000000000002800000018a000002e980000000000169d08eae12318bf0000000000000000b8000925ec80000005700000180600000015c0000060180827868400000162a68a093a280000130a00000000000000000a00000a0900000000300000003c00000593a0000000500152c5c60d4204e2d00000540e8900f306400000c4ca102985570000000a00000001300000080480000001901366173a00000006c000000000000015021031d471400000013000000000000000e890000000000000000ac0000e9430000000000000000000000000600422c29380000000700000000800000ae8400026105000001757000000698000000018000000018000000000000000000000043300000000c800000b1988ee19c3a00000321c000000ea003a69e192c60e99ae0000000000254330c8000000090000000000000000500000000b00000000000000000000000012c00000000000000000005ce8984000000002813815cd0000000430000000840000032680000000c80285a819000000000000000000e4c2e69080000000400000002e0005b3b00000000000000012d0000000000000000000000000260000003190000000400000000300000001080000053d0000000000000076740000109e0000000160000000000000d0930000000cb000000c9d000002e06000009a4c0000000000000002000000003c0000000000000000c802e58f1c00000093000000015c00000641800000019000000062000000000000000000000000190000000420001c0d0069680bad80014052200000005c01e1b346400000006800066b5500000002c000000000000005860000000570000b8d4a00000005c00000742000081e1e000001cae00000062801e1a12600405a11700000003800000006000000009800000020000002e28000000000000001a5007760ea20054b1d380000001280000000c80000000700000507e00e8c326800000017000000c8c000000098f46cc7e8400000020000000e190d00bae7800000000000000f0f0000000060000000000000c58580000169180000003f420ce990a0000000880000000b00000000d000004c3c00000015c0000000c8000000000000003a00000000140000d08e80000000000000003a000000000000000000000000000000eae0e00000000142a2a08b8000000000000000000000000000000002600000000000000000000000015c020a019f8000000c00000b9a02000002ef001730368000001f9e00000090c0000000000d83878c800000b1900000000106605b80c00000012800000000000000000000003b5c00000018800001e0600000160c000000100000000018000000000000000340000000340000000e000076b860000003320002e3a4000000000002a08bd80000000000000000000000064f00000000001286c532000149810a030a1cc80000002e0000006040000001740000000000000004c0000f1c320000014c800000ecf000000b1c0002bd9a000000001000000b8c800000019000000034000003368000000000000c4d1900000000071f8d27000003b5cb800000000000000032124818c28000aef9f803a5840400000000000000000c000016c800000000000000003200000000000000192163874c9e0001f8d26000003b300000000100000dd1d0000034060000006640000000e80000001600000002c000003804000006590000000190000000320004a530000000943800c58cd700000000000000ae50000000d2800000000000000006000000095fd1381a013395de8d000000000000000000f0a3af0c800082bbf0000000080000a32740003c18c80000000f00000213a8ac0232fc000000000000000030000e1e2d5e41c0cfc000000000000000000000000000000000000193ab9280000000e0000000400001a365c00000000000000000000000000000020d5c0000000000366828700000004a00000743400000503000000c8d0000000060003cb8f40502665e000000040022831a3200000ae10000015280000f211e000004c320000001080000000000000001400000000000019a01c000ae05f8000000000000cae3a000002c3000000024000009fbc000002264000007c6400000021000000ec20000000000000001640000000000000000000020cc080000000680505c94c000000008740839a060000000000175408180000001d00000392200000005c0190c75e800001019000000000000000000000000c6800000b2400000000000000a064000015cc80000002000000000000000005800078543800000021000001406000000090c820a5c60000028487d5ca837e0000000000000064bd03819f87000034c420000000000000000c800140c81000018a2e000200c640000001e00000000000000008400000015c00000849803aa81b400000000000000013000000b680003052d7000000012000000000000003818000000000000003960000000000000000000000005700f0c86ae000003b4000000512800054e81088408a3c000002c500000081d954030b830000549780004c2c9400000000000000c970000007787108d7f440000001700000000000000000000000005c0000000c80005893c0002b846201dbf0cf00000028200000000a0000b1d32000000000000000260000026d000000000000000000c0000002b80000001600000007a00000445800028f0d80000082900000000000000015c0005c65284040428a000000000585193a780000000c800002bb90000000380020128f00003670c80000002100000163a0000000028060f01f80000003f00000592a000201274000330ce80000291f0001fbc5000019467400000fe6000000d29000000016000002cd800000ee6000001e5700000003a0000000000007c1de0000000000002130a0000007b080000000000000000300005142e000191a4c00000000000000000000000098000000000000000218000026bc0000000000000000700000064d00000001928706a17e5819ab064000000100000003ad00000062e000005d5c0000000000000283b0000000a60000000000000000b00000004c0000000320000000800000000180004e00c0001e57340002e70a80000000a3d1a4c3bc00520bc240005b33000000109d800000b190000016360000000000000edc6000000000000000000000000028000000030000000190000016080000000000000000000000c51b00000002c0000402480000074e00000001c00009c25a000000058000000000000000190000000780000000000000000000000000c1a0498a3c0000098500000000000000000000000003c00000327000000015003d400bf1b40e3f0c000007ef002e96641000000057000000000000000000000980c0965c9465000f020114000000140000002970000008cc00000006ca0a821814000000000000000503a28b4132000000164020b0b8c00000000700000002c00000000000000009800000000000001914000000000000005ad000000000000000302ec4d0b0740000000a0000000000002d233c000007c780000000a8d26760144e196017e0000000640000001f80000005a0000000000000000000000000500000004c8a9c51aa1052a0020c000000c300000000000000003a3571a30740002a3018000000000000038540000000b80000000500000000000000078400000010800000000000000007000000000017040228000015df80000003e00000002c0000000000000000b1504309970000000016811e327000000021000111d9d000001e80000000000000000000000000420000000b402cbf0c800002671e80b48ccd00000000a700e963464000010450000000060000000000000000000003884a00000000000000002c0000070a800001052800000b190000000ae0000027080000000000000000000000000e00000000000332805000000000000000000000000080000000060000000170000000800000000b819db0712803c643c100000002c000145c9400000000000000006000000f2c000000002bc330745000000000 1021 7 5 1
-theorem admissible : safe 64356335355 (TARGET_FULL &&& 64356335355) prune := plus_safe validSet _ _ _ _ _
-def roots := roots1C 64356335355 2655 12 2655 cutBits guard init lower
-def base : St := roots.getD 0 ⟨0,0,[]⟩
-def binary := kidsLB 64356335355 cutBits guard 11 base
-def unary := kidsLU 64356335355 cutBits guard 11 base
-abbrev bf := rejectsG prune 64356335355 cutBits guard 11 1
-abbrev uf := rejectsG prune 64356335355 cutBits guard 11 0
-theorem b0 : ((binary.drop 0).take 1).all bf = true := closeBool
-theorem b1 : ((binary.drop 1).take 1).all bf = true := closeBool
-theorem b2 : ((binary.drop 2).take 1).all bf = true := closeBool
-theorem b3 : ((binary.drop 3).take 1).all bf = true := closeBool
-theorem b4 : ((binary.drop 4).take 1).all bf = true := closeBool
-theorem b5 : ((binary.drop 5).take 1).all bf = true := closeBool
-theorem b6 : ((binary.drop 6).take 1).all bf = true := closeBool
-theorem b7 : ((binary.drop 7).take 1).all bf = true := closeBool
-theorem b8 : ((binary.drop 8).take 1).all bf = true := closeBool
-theorem b9 : ((binary.drop 9).take 1).all bf = true := closeBool
-theorem b10 : ((binary.drop 10).take 1).all bf = true := closeBool
-theorem b11 : ((binary.drop 11).take 1).all bf = true := closeBool
-theorem b12 : ((binary.drop 12).take 1).all bf = true := closeBool
-theorem b13 : ((binary.drop 13).take 1).all bf = true := closeBool
-theorem b14 : ((binary.drop 14).take 1).all bf = true := closeBool
-theorem b15 : ((binary.drop 15).take 1).all bf = true := closeBool
-theorem b16 : ((binary.drop 16).take 1).all bf = true := closeBool
-theorem b17 : ((binary.drop 17).take 1).all bf = true := closeBool
-theorem b18 : ((binary.drop 18).take 1).all bf = true := closeBool
-theorem b19 : ((binary.drop 19).take 1).all bf = true := closeBool
-theorem b20 : ((binary.drop 20).take 1).all bf = true := closeBool
-theorem b21 : ((binary.drop 21).take 1).all bf = true := closeBool
-theorem b22 : ((binary.drop 22).take 1).all bf = true := closeBool
-theorem b23 : ((binary.drop 23).take 1).all bf = true := closeBool
-theorem b24 : ((binary.drop 24).take 1).all bf = true := closeBool
-theorem b25 : ((binary.drop 25).take 1).all bf = true := closeBool
-theorem b26 : ((binary.drop 26).take 1).all bf = true := closeBool
-theorem b27 : ((binary.drop 27).take 1).all bf = true := closeBool
-theorem b28 : ((binary.drop 28).take 1).all bf = true := closeBool
-theorem b29 : ((binary.drop 29).take 1).all bf = true := closeBool
-theorem b30 : ((binary.drop 30).take 1).all bf = true := closeBool
-theorem b31 : ((binary.drop 31).take 1).all bf = true := closeBool
-theorem b32 : ((binary.drop 32).take 1).all bf = true := closeBool
-theorem b33 : ((binary.drop 33).take 1).all bf = true := closeBool
-theorem b34 : ((binary.drop 34).take 1).all bf = true := closeBool
-theorem b35 : ((binary.drop 35).take 1).all bf = true := closeBool
-theorem b36 : ((binary.drop 36).take 1).all bf = true := closeBool
-theorem b37 : (binary.drop 37).all bf = true := closeBool
+namespace FastNew681
+def job : Job := ⟨64356335355,2655,12,0xffffffffffffffffffffffffffffffffffffffffffffffffffffff,0x820820820820,0x8e38e38e1861,[(62174531193,11),(62174761017,11),(62174764608,11),(29451204288,9),(46182349547,9),(62159822457,9),(63265546298,9),(63265549952,9)]⟩
+def rules0 : List MixedRule := [.simple (onAxes 55616683200 2132 7 1 [855641280]),.simple (onAxes 63265546240 2584 7 1 [15441920]),.simple (onAxes 62713237178 2579 6 1 []),.simple (onAxes 34947143872 2130 7 1 [587204800,587403264]),.simple (onAxes 62292233914 2569 7 1 [15208064]),.simple (onAxes 29427349184 598 6 1 []),.simple (onAxes 28998108864 74 7 1 [9666036288]),.simple (onAxes 63250341946 2576 7 1 [973078586,973316096])]
+theorem rules0ok : ∀ c ∈ rules0, c.good 64356335355 (TARGET_FULL &&& 64356335355) := (ball_cons (simpleCert (certifiedSample 0x7fffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x3ffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffff)) (ball_cons (simpleCert (certifiedSample 0xfffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x3ffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffff)) ball_nil))))))))
+def rules1 : List MixedRule := [.simple (onAxes 63250108090 2577 7 1 [3770]),.simple (onAxes 55616679987 2132 7 1 [855638067]),.simple (onAxes 29451202560 528 7 1 [7188480,1097601024]),.simple (onAxes 35299265208 2577 7 1 [939524152,939526784]),.simple (onAxes 28998219456 586 7 1 [7188480]),.simple (onAxes 55630052544 2134 7 1 [869007360]),.simple (onAxes 28998219456 584 7 1 [7079616,7188480]),.simple (onAxes 28998219456 588 7 1 [7079616])]
+theorem rules1ok : ∀ c ∈ rules1, c.good 64356335355 (TARGET_FULL &&& 64356335355) := (ball_cons (simpleCert (certifiedSample 0x7fffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffff)) (ball_cons (simpleCert (certifiedSample 0xfffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7ffffffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xfffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xfffffffffffffff)) ball_nil))))))))
+def rules2 : List MixedRule := [.simple (onAxes 28998219456 590 6 1 []),.simple (onAxes 35064610858 2577 7 1 [704872448,35064610848]),.simple (onAxes 587406336 2068 6 1 [16784384,587209728]),.simple (onAxes 63250341946 2580 7 1 [973078586]),.simple (onAxes 37463724065 2644 7 1 [1,134217761]),.simple (onAxes 34410216512 2134 6 1 [50475008]),.simple (onAxes 63265312384 2586 7 1 [8739357184]),.simple (onAxes 60711206968 2573 8 1 [9162489864])]
+theorem rules2ok : ∀ c ∈ rules2, c.good 64356335355 (TARGET_FULL &&& 64356335355) := (ball_cons (simpleCert (certifiedSample 0xfffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffff)) (ball_cons (simpleCert (certifiedSample 0xffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xfffffff)) (ball_cons (simpleCert (certifiedSample 0xfffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffffffff)) ball_nil))))))))
+def rules3 : List MixedRule := [.simple (onAxes 29451202560 604 7 1 [8731262976]),.simple (onAxes 55616679987 2132 6 1 [1090523187]),.simple (onAxes 63250341946 533 7 1 [43620925480]),.simple (onAxes 285282304 80 3 1 []),.simple (onAxes 29451204288 540 8 1 [1090787008]),.simple (onAxes 64356335296 2638 9 1 [9595290112]),.simple (onAxes 64356093632 2634 8 1 [2079064128]),.simple (onAxes 63250108090 2578 6 1 [8724152890])]
+theorem rules3ok : ∀ c ∈ rules3, c.good 64356335355 (TARGET_FULL &&& 64356335355) := (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xf)) (ball_cons (simpleCert (certifiedSample 0xffffffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x3ffffffffffffffffffffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffff)) ball_nil))))))))
+def rules4 : List MixedRule := [.simple (onAxes 7190208 584 6 1 [7079616]),.simple (onAxes 64356335296 2630 9 1 [1005322240,8739652096]),.simple (onAxes 63265546298 2581 8 1 [988282880]),.simple (onAxes 855846963 2128 6 1 [855638067]),.simple (onAxes 29451204288 600 8 1 [7188480,7190208]),.simple (onAxes 62292467770 2572 6 1 [8592064570]),.simple (onAxes 64356093632 2586 8 1 [1105985600,9830138432]),.simple (onAxes 29451202560 532 7 1 [1097601024,8731262976])]
+theorem rules4ok : ∀ c ∈ rules4, c.good 64356335355 (TARGET_FULL &&& 64356335355) := (ball_cons (simpleCert (certifiedSample 0xfffffffff)) (ball_cons (simpleCert (certifiedSample 0x3ffffffffffffffffffffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7ffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xfffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) ball_nil))))))))
+def rules5 : List MixedRule := [.simple (onAxes 64356335296 2630 9 1 [8739652096,9595290112]),.simple (onAxes 855850176 2128 6 1 [855641280]),.simple (onAxes 34947143744 2118 6 1 [587206720]),.simple (onAxes 55616683200 86 7 1 [35987265600]),.simple (onAxes 29451204288 590 8 1 [460062720]),.simple (onAxes 28998219456 590 6 0 [19332146304]),.simple (onAxes 29451202560 604 7 1 [1097601024]),.simple (onAxes 63265312384 2586 7 1 [35341207552])]
+theorem rules5ok : ∀ c ∈ rules5, c.good 64356335355 (TARGET_FULL &&& 64356335355) := (ball_cons (simpleCert (certifiedSample 0x3ffffffffffffffffffffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7ffffffff)) (ball_cons (simpleCert (certifiedSample 0xfffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xfffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) ball_nil))))))))
+def rules6 : List MixedRule := [.simple (onAxes 55630049331 2068 7 1 [869007360,1090785331]),.simple ⟨11312037920,[536870944,8594128928,9160359968],6,1⟩,.simple (onAxes 29451093696 536 7 1 [7079616,9817031232]),.simple (onAxes 63265546240 2560 7 1 [15441920,988282880]),.simple (onAxes 29451202560 536 7 1 [7188480,9817067520]),.simple (onAxes 63265546240 528 7 1 [15441920,34911944704]),.simple (onAxes 63265546240 2580 7 1 [8739389440]),.simple (onAxes 29451202560 604 7 1 [1526992896])]
+theorem rules6ok : ∀ c ∈ rules6, c.good 64356335355 (TARGET_FULL &&& 64356335355) := (ball_cons (simpleCert (certifiedSample 0x7ffffffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x1ff)) (ball_cons (simpleCert (certifiedSample 0xfffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) ball_nil))))))))
+def rules7 : List MixedRule := [.simple (onAxes 45678764032 2588 7 1 [34907750400]),.simple (onAxes 36792580224 2132 6 1 [16783488]),.simple (onAxes 19059118129 2117 7 1 [805306417]),.required ⟨(onAxes 63250341946 2581 7 1 [9563045896]),[973078528,9563045896]⟩,.required ⟨(onAxes 63250341946 2068 7 1 [8724185146,9563045946]),[973078528,9563045946]⟩,.required ⟨(onAxes 63265546298 2588 8 1 [8726282298]),[8726282248]⟩,.required ⟨(onAxes 29444126400 532 7 1 [1090524864,9042952704]),[452984832,9042952704]⟩,.required ⟨(onAxes 55616679987 2068 7 1 [1090523187,1929383987]),[855638016,1929383987]⟩]
+theorem rules7ok : ∀ c ∈ rules7, c.good 64356335355 (TARGET_FULL &&& 64356335355) := (ball_cons (simpleCert (certifiedSample 0x3fffffff)) (ball_cons (simpleCert (certifiedSample 0xfffff)) (ball_cons (simpleCert (certifiedSample 0xffffff)) (ball_cons (mandatoryCert (makeRequired 0x7fffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7fffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0xffffffffffffffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7fffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7fffffffffffff)) ball_nil))))))))
+def rules8 : List MixedRule := [.required ⟨(onAxes 29451204288 606 8 1 [9045049856]),[452984832]⟩,.required ⟨(onAxes 63250341946 2068 7 1 [8724185146,9563045896]),[973078528,9563045896]⟩,.required ⟨(onAxes 29451204288 606 8 1 [9817068096]),[1090785344,9817068096]⟩,.required ⟨(onAxes 63265546240 2588 7 1 [988282880]),[15204352,973078528]⟩,.required ⟨(onAxes 63250341946 2068 7 1 [8724185146,35332948000]),[973078528,35332948000]⟩]
+theorem rules8ok : ∀ c ∈ rules8, c.good 64356335355 (TARGET_FULL &&& 64356335355) := (ball_cons (mandatoryCert (makeRequired 0xffffffffffffffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7fffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0xffffffffffffffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7fffffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7fffffffffffff)) ball_nil)))))
+def rules := rules0++rules1++rules2++rules3++rules4++rules5++rules6++rules7++rules8
+theorem good : ∀ c ∈ rules, c.good 64356335355 (TARGET_FULL &&& 64356335355) := (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend rules0ok rules1ok) rules2ok) rules3ok) rules4ok) rules5ok) rules6ok) rules7ok) rules8ok)
+def prune := mixedLookup rules 0x1c741073d00000000000000000000000f0500000000000000113a0000000000000001e80000000000000000000000000000000e4500000000078e5b922c0000000440000001d000048b9600000003001d400a0404426e182f24045030000000560000000700000019e00080453c000001a88000000108039260500000003c3000003a040000030e40000000000000003a0000000260000000000005c7218000000000000000000073d8028000000000000000010000000720000038fc0c2724e00000000000000000220002f86b00000104d00826dc9600000007c00000007000a8439e0000e8b2700000005a000002d04d060a2c60000e0b9600f17c3280000000e8000005898000000400000000220000000000000000000000001b000002b86000438258000011160000000380000000000000000e4000001c8000000042000000014000000080000007200000000110000000001008a26d00002c19c9c7469cbc00000168000000000000000021c23898dc300000000000000861800000000800000000000003a78000003900000000168000e8b45000000002000400e50000000dd0000fcb4100000001400000000000000e0c232430a2c000000018000000000041864cf00000002c000000026000000028000000000001080840000000000000000640000001c80000000000000004a0000000680000000e0000088380000000000000000540002ab21800001d1a006e2c37200000005000000185000000d3a000000c260000000040000000c8000000000000c823400000225800000000007445c8600000000000000000000000000000068dbc2098a3d5800000743000000000003c3853c0000000000000000f00000001d0000bc3ac00000003200000000000000001000000000000003a520001c57100000000f00000004100000008a0000000440232429d000000543000000000000000000000000000000000310000000000000080400000000e0000000000000000000002f38440000000000000000002e851a3600000010400000e8d00000001c0000d992cf61a772f000000000000000014000000084000412c980002215d000000038000179c0e000000000000000000024045160000000140003a526800000020800000f3c0000000840000000e00000000880009db09000000000000000000000000208000000000000000840000000f400000000800000e03000000a720000000000000000500000000000000002a7098d206c000000002b844e016000000000000000064000844cb000001ec200000005f09ba67a5800000fe100004c2ba0000000060000000000000100a0000000400000000000001c1a28000000002d1a4089600000000000000000000000e02857c51cac0000000180000000000000001e00000000a000000082000000644000000000000009a50000000000002326280000002180000018600000000001e9c842c8c22034700000000000000007200000010c0000002180000001100000003400000000000000003000000cbf00000000000000000c000000001c0229c860000000000000001040000000000000000020bc8990c000081430000004dc80004c6194c804bc3200000000000000004800000b1a0098dbc4e000000044000000210000000160000000060000000e00000038b00000003c0000d917a61f947468000000013e0265c931a41fbe5e0000000000000000000000001600000000600000804c000730d780000004200000003e0000000840000001d00000003900c89af72000002a280000000d80000000000000000400000000060a68e4080000003900000420600000000000000000000000d1c0000001380000000a80000000000000001600000388a0000000e954263007124615cbc0000000000000001118bf2258d000000005000131c400003f5ee40000000e0000000b80000000000000000e4000002450000000000000040220001606e4000000208000020c2000000000000000100000006a180000001b00000004e00712022800000020800001c9c0000000380003f20b40000001e0000000114648a06260000078300000259500000081a08d40b306000008ae00000000580000004400000001800000000000001157865ee8d370805e1a060000000000000001c00000054000000007000000010c0007504d0a19053890000000000000001000006acca00000000000002c206000007228000000ca808836184000003a2469e9112280000000880000000000000000a00000827c0457e1880000000390000000800000000462124651d0d74048190000000870930e2a58000009c89d028453900000008800000000000000704800000011270cb943400000004c0000000000000000210316b4140000000e000000fa2000000d3a0000000000000000940000108300000000000000000000000010800a82e91000000043000001c080000088740017228900000019a000034170000000018000000e20000000000000000000000001100000000e000001d3c56658b234000160f0c00000ea20000696167aea01672000000104000220cb00000000900000000000000000000000000000000000000000000000424ce8000000000000000005ef4a9a1200000000119060e4c800045fb1000000000000002cdc0000000b00225dd16000000000000000108eb8285df80000001c00000002869dbd7cc0000000000000010380000000020000089040000001d000000316000001c420000084300000002200003852d0000000000000084680000104d800000039000000078000001a480000001d00005a11a0000000820000074140000000000000001c0000000360000000000000001e00286c9990069d09840000000e400000581800000042000003c4e00000010c0000000000000003c00000003a00c8682c070474ede80000178a0000000706cc377c5800000fc680000001a000000074000000000000004c60000000390000a421a0000000500008268900007219b0000019720000386280003634200384ca1700000003200000851000000fc8000001d9c00000114c0000035080000105b00350e1072450d19260024502d80000000b00000004375061b85e69e1c2e5800000021800000b0c0000000047482f70fc000000180000b0c964714a2658000000000000726e180000004500000000000000184c03114fcf00000002f020cd160a0000001080000028a00000000d0000000360000038e40000000b000000042000000070000437ef000082f0d0000000000000000260000000000000002200000000034ddea6840000000005232408a000000000000000000000000104000000000000000000000000180000000e4e3f701978000000c30051bc1200212628b00008435c00000179b000003a0c0000000020ba326cb0000fdebc00000000000000740c000010a08000000000000000000000034e400000013800000dc100000130c0000000c0000000818000000000000000880000000340000000c8034e43410000042780213d343c00000000120510a3a0000000000000000000000044d8000000000001b0d2c0000022488850c1c1800000026000004104000000070000000058000000380000d992c0000014f00000000d8000ea21900f5cc57000000007163786e4b0000020c32464a3f2e0001e1cf400000f60007468b960000000006578d20c00000668a00000000000000002c11a81662802e82e579a72e84040000000000000001080000070780000000000000002c000000000000007e09c3268b1b000178d200000000680000000100401cd3c0000029060001a2cf80000000d00000003a000001c74000003204000000c80000000190000e0234000365470000000038036e8b43000000000000007244000000208000000000000042060000000008b00c657995a3609000000000000000000051a1cb0b1c84f5caf0000000080000a2c680002c18d80000000e00000133451d022cbc00000000000001f03330ce1b2641c990cbc000000000000000000000000000000000000164c69000000000000000003800039305000000020800000000000000000000020ce400000000186e15f070000000840002d1a400000044300000069600000003401f9b5a6800020e1f80000000002283172c0000072700000001c000001c9b00000002c000007b0000000000000000011000000000bcb430f1000002bdc800000000000003e3400013083000058fe08000097b90000041780000000b800000020000000d3c00000000000000000000000000000002144000003c0800000725c03c2c8130000020080480397780000000009148808d0000009bc000000000000000311fc50c696800110e3c00000003800000010400000e86800001c9f00000000000000000c00000e4b00000001c00000002c00000004d6232408380000002f00000110600000007c8020a5060000000385ce49035e0000000000000104a38321978700003453a0004578f8000000000000e0e01000018a280001c0c58000000220000000000000041840000001100000042200343dd290000000000000000000000109c0014f1039000000012000000000000000018000000000000000000000000000000000000000000300b0b06720000034e00000045e802410d01087408a3600000744400000720237910a030229ab35800000000000000000000000b1400003c3587469032bc00000e930000000000000000000000000500000002100000222c000221c34015af0cb00000028e0000000110001d1a2c00000010400000018000001bb800000000000000880c0000001c80000003a00000005ae009075080115804c00003d2030000000000000078e40000000b02021453c0000000003899a2c6c0000001f000001d39000000032ace018ab00002664b00390cec500020ba340000000022bf0c1d780000002f0000000247090112680bc62fa0000000000000002c4659d2b84680000001780000222400000001600000364c0007105c800109cc4242899a7e0000000000005d0cd80000000000009bc70000005a600000001d8000000031451e1188000161a1400000000000000000000003f8200000000000000c5d000000bac000001a740000084640003458b8000009163244eaf8a0419774580000000e000000000010831480000004ce4000006891a38e20260000000000000000000000016200000000000000002c000000070000000e200000000c000211978000004cfc00000008ad1a421ac000001172e1eb034ec00000f158000009bc000001330000000000000010c6000000000000000000000007a2800000003000000016000003908000000000000000000000f05180000000740218402f80007468c8000021990115f908400000804c0000041780000001600000013600000010c0000000000000090c1a0480a36000034c4400000edd000000000000000f360000036640000001d0036e00af86e0caf0c0001c5eb1bba7608a000001fb9000091426000000000000000c0934d0863800b0901140000000e00000029300000018c000003f848c902181400000000000000545746851678000000000e15749900000000070000013040000001080008a41f8000000000000043140000000e80000051e800000000000000302d9c2b746800000008800000000000004236000005c6c000000090d0a698110ce8c905e0000000f000032bdf804cfe131000000000000000000000000050000000005088537700d61c02f000007083000000000000002634100bf84f00002430d00000003e0000000000000000f4000010c500000000000003c3300000000f00000001300000000000000000000012022800000e5780000000000000002600000000000000d9c92043029400000000108dc02c640000000d800001c9a000181b8600000010800000021800000000000000084017900c722bf206568184f5e2f000000000e0d3a2e5800079085000000006000000000000000000000327488000000130000000260000000e80000081e0000e8b430000000720000020f00000000000000000000000000e000000069ec32c7050000000000000000000000000700000000000000001400000006000000004488c746610036583bc000000226008c32af800000000000000041000000e7400000000008a0909e000000000 1021 7 5 1
+theorem admissible : safe 64356335355 (TARGET_FULL &&& 64356335355) prune := mixed_safe good _ _ _ _ _
+def wfw0 : W := copiedW 0xec003b 0xffffffffffffffffff00000000000000000000003ffff 0x83c020f0083c020f0083c020f0083c020f0083c020f0083c020f 0x0 0x0
+def wfw1 : W := copiedW 0xec0000 0xffffffffffffffffff000000000000000000000000000 0x8000200008000200008000200008000200008000200008000200 0x40000000 0x0
+def wfw2 : W := copiedW 0xec0 0x3ffffffffc0000 0x1c00070001c00070001c00070001c00070001c00070001c00070 0x1000000040 0x0
+def wfw3 : W := copiedW 0x3b000 0xfffffffffffffc0000000000000 0x6000180006000180006000180006000180006000180006000180 0x1 0x0
+def wfw4 : W := copiedW 0x3b000000 0xfffffffff000000000000000000000000000000000000000000000 0x70001c00070001c00070001c00070001c00070001c00070001c00 0x1000000 0x0
+def wfw5 : W := copiedW 0x41041041 0x3ffff000000000ffffc0000000000000 0x90442411090442411090442411090442411090442411090442411 0x41000000000 0x0
+def wfw6 : W := copiedW 0x208208208 0x3ffff000000000ffffc0000 0x228108a04228108a04228108a04228108a04228108a04228108a04 0x0 0x0
+def wfw7 : W := copiedW 0x820820820 0xffffc0000000000000ffffc000000003ffff00003ffff 0x840021000840021000840021000840021000840021000840021000 0x40000 0x0
+def wfw8 : W := copiedW 0x3b00003b 0xfffffffff00000000000000000000000000000000000000003ffff 0x703c1c0f0703c1c0f0703c1c0f0703c1c0f0703c1c0f0703c1c0f 0x0 0x0
+def wfw9 : W := copiedW 0x4104107b 0x3ffff000000000ffffc000000003ffff 0x907c241f0907c241f0907c241f0907c241f0907c241f0907c241f 0x40000000000 0x0
+def wfw10 : W := copiedW 0x20820823b 0x3ffff000000000fffffffff 0x2283c8a0f2283c8a0f2283c8a0f2283c8a0f2283c8a0f2283c8a0f 0x0 0x0
+def wfw11 : W := copiedW 0xec0ec0 0xffffffffffffffffff00000000000003ffffffffc0000 0x9c00270009c00270009c00270009c00270009c00270009c00270 0x0 0x0
+def wfw12 : W := copiedW 0x3b 0x3ffff 0x3c000f0003c000f0003c000f0003c000f0003c000f0003c000f 0x40000041000 0x0
+def wfw13 : W := copiedW 0x3b000ec0 0xfffffffff00000000000000000000000000000003ffffffffc0000 0x71c01c70071c01c70071c01c70071c01c70071c01c70071c01c70 0x0 0x0
+def wfw14 : W := copiedW 0x41041ec1 0x3ffff000000000fffffffffffffc0000 0x91c42471091c42471091c42471091c42471091c42471091c42471 0x1000000000 0x0
+def wfw15 : W := copiedW 0xefb000 0xfffffffffffffffffffffffffffffffc0000000000000 0xe00038000e00038000e00038000e00038000e00038000e000380 0x0 0x0
+def wfw16 : W := copiedW 0x3b03b000 0xfffffffff000000000000000000fffffffffffffc0000000000000 0x76001d80076001d80076001d80076001d80076001d80076001d80 0x0 0x0
+def wfw17 : W := copiedW 0x3bec0000 0xfffffffffffffffffffffffffff000000000000000000000000000 0x78001e00078001e00078001e00078001e00078001e00078001e00 0x0 0x0
+def wfw18 : W := copiedW 0x41ec1041 0xffffffffffffffffff000000000ffffc0000000000000 0x98442611098442611098442611098442611098442611098442611 0x0 0x0
+def wfw19 : W := copiedW 0x200000 0x0 0x8000200008000200008000200008000200008000200008000200 0x40000000 0x0
+def wfw20 : W := copiedW 0x208ec8208 0xffffffffffffffffff00003ffff000000000ffffc0000 0x228108a04228108a04228108a04228108a04228108a04228108a04 0x0 0x0
+def wfw21 : W := copiedW 0x820ee0820 0xffffffffffffffffffffffc000000003ffff00003ffff 0x848021200848021200848021200848021200848021200848021200 0x0 0x0
+def wfw22 : W := copiedW 0x7b041041 0xfffffffff00000000000003ffff000000000ffffc0000000000000 0xf0443c110f0443c110f0443c110f0443c110f0443c110f0443c11 0x0 0x0
+def wfw23 : W := copiedW 0x8000000 0x0 0x20000800020000800020000800020000800020000800020000800 0x1000000 0x0
+def wfw24 : W := copiedW 0x23b208208 0xfffffffff00000000000000000000003ffff000000000ffffc0000 0x278109e04278109e04278109e04278109e04278109e04278109e04 0x0 0x0
+def wfw25 : W := copiedW 0x83b820820 0xfffffffffffffc0000000000000ffffc000000003ffff00003ffff 0x870021c00870021c00870021c00870021c00870021c00870021c00 0x0 0x0
+def wfw26 : W := copiedW 0x249249249 0x3ffff00003ffffffffc0000ffffc0000 0x2b854ae152b854ae152b854ae152b854ae152b854ae152b854ae15 0x0 0x0
+def wfw27 : W := copiedW 0x861861861 0xffffc000000003ffffffffc0000fffffffff00003ffff 0x8d04634118d04634118d04634118d04634118d04634118d0463411 0x0 0x0
+def wfw28 : W := copiedW 0xa28a28a28 0xffffc0000000000000fffffffff00003fffffffffffff 0xa68129a04a68129a04a68129a04a68129a04a68129a04a68129a04 0x0 0x0
+def wfw29 : W := copiedW 0xefb03befb 0xfffffffff000000000000000000fffffffffffffffffffffffffff 0xff7fffdffff7fffdffff7fffdffff7fffdffff7fffdffff7fffdff 0x0 0x40000000
+def wfw30 : W := copiedW 0xec0efbefb 0xfffffffffffffffffffffffffffffffffffffffffffff 0xf8fffe3fff8fffe3fff8fffe3fff8fffe3fff8fffe3fff8fffe3ff 0x0 0x1000000
+def wfw31 : W := copiedW 0xebaebaeba 0xffffffffffffffffffffffc0000fffffffff00003fffffffffffff 0xf6fbbdbeef6fbbdbeef6fbbdbeef6fbbdbeef6fbbdbeef6fbbdbee 0x0 0x41000000000
+def wfw32 : W := copiedW 0xcf3cf3cf3 0xfffffffffffffffffffffffffffffffc0000fffffffff00003ffff 0xdd7ef75fbdd7ef75fbdd7ef75fbdd7ef75fbdd7ef75fbdd7ef75fb 0x0 0x0
+def wfw33 : W := copiedW 0x6db6db6db 0xfffffffff00003fffffffffffff00003ffffffffc0000ffffc0000 0x7bffdefff7bffdefff7bffdefff7bffdefff7bffdefff7bffdefff 0x0 0x40000
+def casesFull : List (Nat × St) := [(1,⟨0xec003b,0x861862860820,[wfw0,wfw1,wfw2,wfw3,wfw4,wfw5,wfw6,wfw7]⟩),(1,⟨0x3b00003b,0x8618a1860820,[wfw8,wfw4,wfw2,wfw3,wfw1,wfw5,wfw6,wfw7]⟩),(1,⟨0x4104107b,0x8618a2860820,[wfw9,wfw2,wfw3,wfw1,wfw4,wfw6,wfw7]⟩),(1,⟨0x4104107b,0x8208a2860820,[wfw9,wfw5,wfw2,wfw3,wfw1,wfw4,wfw6,wfw7]⟩),(1,⟨0x20820823b,0x8618a2860820,[wfw10,wfw2,wfw3,wfw1,wfw4,wfw5,wfw7]⟩),(1,⟨0x20820823b,0x8618a2860820,[wfw10,wfw6,wfw2,wfw3,wfw1,wfw4,wfw5,wfw7]⟩),(1,⟨0xec0ec0,0x861862860820,[wfw11,wfw1,wfw12,wfw3,wfw4,wfw5,wfw6,wfw7]⟩),(1,⟨0x3b000ec0,0x8618a1860820,[wfw13,wfw4,wfw12,wfw3,wfw1,wfw5,wfw6,wfw7]⟩),(1,⟨0x41041ec1,0x8618a2860820,[wfw14,wfw12,wfw3,wfw1,wfw4,wfw6,wfw7]⟩),(1,⟨0x41041ec1,0x8208a2860820,[wfw14,wfw5,wfw12,wfw3,wfw1,wfw4,wfw6,wfw7]⟩),(1,⟨0xefb000,0x861862860820,[wfw15,wfw1,wfw12,wfw2,wfw4,wfw5,wfw6,wfw7]⟩),(1,⟨0x3b03b000,0x8618a1860820,[wfw16,wfw4,wfw12,wfw2,wfw1,wfw5,wfw6,wfw7]⟩),(1,⟨0x3bec0000,0x861862860820,[wfw17,wfw1,wfw12,wfw2,wfw3,wfw5,wfw6,wfw7]⟩),(1,⟨0x3bec0000,0x8618a1860820,[wfw17,wfw4,wfw12,wfw2,wfw3,wfw5,wfw6,wfw7]⟩),(1,⟨0x3bec0000,0x861861860820,[wfw17,wfw1,wfw4,wfw12,wfw2,wfw3,wfw5,wfw6,wfw7]⟩),(1,⟨0x41ec1041,0x861862860820,[wfw18,wfw1,wfw12,wfw2,wfw3,wfw4,wfw6,wfw7]⟩),(1,⟨0x41ec1041,0x820862860820,[wfw18,wfw1,wfw5,wfw12,wfw2,wfw3,wfw4,wfw6,wfw7]⟩),(1,⟨0x200000,0x861822860820,[wfw19,wfw1,wfw6,wfw12,wfw2,wfw3,wfw4,wfw5,wfw7]⟩),(1,⟨0x208ec8208,0x8618a2860820,[wfw20,wfw6,wfw12,wfw2,wfw3,wfw4,wfw5,wfw7]⟩),(1,⟨0x208ec8208,0x861862860820,[wfw20,wfw1,wfw6,wfw12,wfw2,wfw3,wfw4,wfw5,wfw7]⟩),(1,⟨0x820ee0820,0x861862860820,[wfw21,wfw1,wfw12,wfw2,wfw3,wfw4,wfw5,wfw6]⟩),(1,⟨0x820ee0820,0x861862820820,[wfw21,wfw1,wfw7,wfw12,wfw2,wfw3,wfw4,wfw5,wfw6]⟩),(1,⟨0x7b041041,0x8208a2860820,[wfw22,wfw5,wfw12,wfw2,wfw3,wfw1,wfw6,wfw7]⟩),(1,⟨0x7b041041,0x8208a1860820,[wfw22,wfw4,wfw5,wfw12,wfw2,wfw3,wfw1,wfw6,wfw7]⟩),(1,⟨0x8000000,0x8618a0860820,[wfw23,wfw4,wfw6,wfw12,wfw2,wfw3,wfw1,wfw5,wfw7]⟩),(1,⟨0x23b208208,0x8618a2860820,[wfw24,wfw6,wfw12,wfw2,wfw3,wfw1,wfw5,wfw7]⟩),(1,⟨0x23b208208,0x8618a1860820,[wfw24,wfw4,wfw6,wfw12,wfw2,wfw3,wfw1,wfw5,wfw7]⟩),(1,⟨0x83b820820,0x8618a2820820,[wfw25,wfw7,wfw12,wfw2,wfw3,wfw1,wfw5,wfw6]⟩),(1,⟨0x83b820820,0x8618a1820820,[wfw25,wfw4,wfw7,wfw12,wfw2,wfw3,wfw1,wfw5,wfw6]⟩),(1,⟨0x249249249,0x8208a2860820,[wfw26,wfw5,wfw12,wfw2,wfw3,wfw1,wfw4,wfw7]⟩),(1,⟨0x249249249,0x8618a2860820,[wfw26,wfw6,wfw12,wfw2,wfw3,wfw1,wfw4,wfw7]⟩),(1,⟨0x249249249,0x8208a2860820,[wfw26,wfw5,wfw6,wfw12,wfw2,wfw3,wfw1,wfw4,wfw7]⟩),(1,⟨0x861861861,0x8208a2860820,[wfw27,wfw5,wfw12,wfw2,wfw3,wfw1,wfw4,wfw6]⟩),(1,⟨0x861861861,0x8618a2820820,[wfw27,wfw7,wfw12,wfw2,wfw3,wfw1,wfw4,wfw6]⟩),(1,⟨0x861861861,0x8208a2820820,[wfw27,wfw5,wfw7,wfw12,wfw2,wfw3,wfw1,wfw4,wfw6]⟩),(1,⟨0xa28a28a28,0x8618a2860820,[wfw28,wfw6,wfw12,wfw2,wfw3,wfw1,wfw4,wfw5]⟩),(1,⟨0xa28a28a28,0x8618a2820820,[wfw28,wfw7,wfw12,wfw2,wfw3,wfw1,wfw4,wfw5]⟩),(1,⟨0xa28a28a28,0x8618a2820820,[wfw28,wfw6,wfw7,wfw12,wfw2,wfw3,wfw1,wfw4,wfw5]⟩),(0,⟨0xefb03befb,0x861862860820,[wfw29,wfw12,wfw2,wfw3,wfw4,wfw5,wfw6,wfw7]⟩),(0,⟨0xefb03befb,0x861822860820,[wfw29,wfw1,wfw12,wfw2,wfw3,wfw4,wfw5,wfw6,wfw7]⟩),(0,⟨0xec0efbefb,0x8618a1860820,[wfw30,wfw12,wfw2,wfw3,wfw1,wfw5,wfw6,wfw7]⟩),(0,⟨0xec0efbefb,0x8618a0860820,[wfw30,wfw4,wfw12,wfw2,wfw3,wfw1,wfw5,wfw6,wfw7]⟩),(0,⟨0xebaebaeba,0x8208a2860820,[wfw31,wfw12,wfw2,wfw3,wfw1,wfw4,wfw6,wfw7]⟩),(0,⟨0xcf3cf3cf3,0x8618a2860820,[wfw32,wfw12,wfw2,wfw3,wfw1,wfw4,wfw5,wfw7]⟩),(0,⟨0xcf3cf3cf3,0x8618a2860820,[wfw32,wfw6,wfw12,wfw2,wfw3,wfw1,wfw4,wfw5,wfw7]⟩),(0,⟨0x6db6db6db,0x8618a2820820,[wfw33,wfw12,wfw2,wfw3,wfw1,wfw4,wfw5,wfw6]⟩)]
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem bAll : binary.all bf = true := (all_next binary bf 0 1 b0 (all_next binary bf 1 1 b1 (all_next binary bf 2 1 b2 (all_next binary bf 3 1 b3 (all_next binary bf 4 1 b4 (all_next binary bf 5 1 b5 (all_next binary bf 6 1 b6 (all_next binary bf 7 1 b7 (all_next binary bf 8 1 b8 (all_next binary bf 9 1 b9 (all_next binary bf 10 1 b10 (all_next binary bf 11 1 b11 (all_next binary bf 12 1 b12 (all_next binary bf 13 1 b13 (all_next binary bf 14 1 b14 (all_next binary bf 15 1 b15 (all_next binary bf 16 1 b16 (all_next binary bf 17 1 b17 (all_next binary bf 18 1 b18 (all_next binary bf 19 1 b19 (all_next binary bf 20 1 b20 (all_next binary bf 21 1 b21 (all_next binary bf 22 1 b22 (all_next binary bf 23 1 b23 (all_next binary bf 24 1 b24 (all_next binary bf 25 1 b25 (all_next binary bf 26 1 b26 (all_next binary bf 27 1 b27 (all_next binary bf 28 1 b28 (all_next binary bf 29 1 b29 (all_next binary bf 30 1 b30 (all_next binary bf 31 1 b31 (all_next binary bf 32 1 b32 (all_next binary bf 33 1 b33 (all_next binary bf 34 1 b34 (all_next binary bf 35 1 b35 (all_next binary bf 36 1 b36 b37)))))))))))))))))))))))))))))))))))))
-theorem u0 : ((unary.drop 0).take 3).all uf = true := closeBool
-theorem u1 : ((unary.drop 3).take 3).all uf = true := closeBool
-theorem u2 : (unary.drop 6).all uf = true := closeBool
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem uAll : unary.all uf = true := (all_next unary uf 0 3 u0 (all_next unary uf 3 3 u1 u2))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem solution (h : ∀ j ∈ lower, BankLB1 j.1 2655 (j.2-1)) : RF1 64356335355 2655 12 2655 :=
-  oneRootD prune admissible cutBits guard init lower base (by decide +kernel) (by decide +kernel)
-    (fromKidsG prune (m := 64356335355) (p := cutBits) (g := guard) (k := 9) (nu := 1) base binary unary (by decide +kernel) rfl rfl bAll uAll) h
-end Fast681B
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace Deep536A
+theorem casesMatch : job.allCases = casesFull := by set_option maxRecDepth 100000 in decide +kernel
+theorem b0 : job.part prune 0 4 := firstFrozenSlice casesMatch
+theorem b1 : job.part prune 4 4 := firstFrozenSlice casesMatch
+theorem b2 : job.part prune 8 4 := firstFrozenSlice casesMatch
+theorem b3 : job.part prune 12 4 := firstFrozenSlice casesMatch
+theorem b4 : job.part prune 16 4 := firstFrozenSlice casesMatch
+theorem b5 : job.part prune 20 4 := firstFrozenSlice casesMatch
+theorem b6 : job.part prune 24 4 := firstFrozenSlice casesMatch
+theorem b7 : job.part prune 28 4 := firstFrozenSlice casesMatch
+theorem b8 : job.part prune 32 4 := firstFrozenSlice casesMatch
+theorem b9 : job.part prune 36 4 := firstFrozenSlice casesMatch
+theorem b10 : job.part prune 40 4 := firstFrozenSlice casesMatch
+theorem b11 : job.rest prune 44 := firstFrozenTail casesMatch
+theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 2655 (x.2-1)) : RF1 64356335355 2655 12 2655 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 (combine b7 (combine b8 (combine b9 (combine b10 b11))))))))))) h
+end FastNew681
+namespace FastNew536
 def job : Job := ⟨62174764665,3679,11,0xfffffffffffffffffffffffffffffffffff,0x820820820820820820820820,0x9249249249238e38e38e38a1,[(62174764608,10),(62159822457,9),(44722199145,8),(53448481905,8),(61218463296,8),(61083749944,8),(61083975736,8),(61083979264,8),(426088000,8),(61218459705,7),(62159822400,7),(62174531136,7),(62174760960,7),(26850203225,7),(27269632025,7),(44034333289,7)]⟩
-def s0 : List Sample := [onAxes 60144451640 3597 6 1 [],onAxes 44034165353 2635 6 1 [],onAxes 27269632000 1628 6 1 [],onAxes 51554517032 3596 6 1 [17184129064],onAxes 34374917696 2636 7 1 [4263488],onAxes 60144225848 3595 6 1 [],onAxes 61218459705 2628 7 1 [8604909576,17184129081],onAxes 62174764608 3590 8 1 [2030309440,8739127808]]
-theorem s0good : ∀ c ∈ s0, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 40) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 63) (ball_cons (certifiedCount 99) ball_nil))))))))
-def s1 : List Sample := [onAxes 61218463353 2633 7 1 [17184300624,17195045904],onAxes 34659893297 3161 6 1 [],onAxes 51554291240 3594 6 1 [17184064552],onAxes 61218459705 3141 7 1 [8604909576],onAxes 42960423521 2634 6 1 [8592032289],onAxes 42958326336 2626 4 1 [8598585856],onAxes 60815540280 2572 6 1 [8726282296],onAxes 61218459705 2633 7 1 [17184296976]]
-theorem s1good : ∀ c ∈ s1, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 99) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 63) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 45) (ball_cons (certifiedCount 63) ball_nil))))))))
-def s2 : List Sample := [onAxes 34370719777 3141 6 1 [10780672],onAxes 61218459705 3140 7 1 [8604909576,17184129081],onAxes 61218463353 2633 7 1 [15175680,17184300624],onAxes 61218463296 2632 7 1 [17184132672,17184300608],onAxes 61218459705 3588 7 1 [1074008121,8604909576],onAxes 35438071865 2112 6 1 [4329488,4456456,4456505],onAxes 61218459705 2124 7 1 [8604909576,17184129081],onAxes 61218463353 2634 8 1 [17184130105,17184298041]]
-theorem s2good : ∀ c ∈ s2, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 24) (ball_cons (certifiedCount 63) (ball_cons (certifiedCount 99) (ball_cons (certifiedCount 64) (ball_cons (certifiedCount 63) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 63) (ball_cons (certifiedCount 99) ball_nil))))))))
-def s3 : List Sample := [onAxes 9276202560 3596 7 1 [269888],onAxes 61218463296 3592 7 1 [1074011712,17184297984],onAxes 9670332992 1614 6 1 [1080299584],onAxes 60144455208 3594 7 1 [229416,14909440],onAxes 61218459705 2632 7 1 [8592064569,17184296976],onAxes 44034333289 2113 6 1 [170560,10915840,8600715784],onAxes 52359823416 1565 7 1 [34907258920],onAxes 35572390520 2631 8 1 [138707464]]
-theorem s3good : ∀ c ∈ s3, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 56) (ball_cons (certifiedCount 64) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 49) (ball_cons (certifiedCount 63) (ball_cons (certifiedCount 56) (ball_cons (certifiedCount 42) (ball_cons (certifiedCount 56) ball_nil))))))))
-def s4 : List Sample := [onAxes 61218430016 2120 5 1 [17184265216,17184267328],onAxes 34374647808 1548 5 1 [],onAxes 52349180993 1118 7 1 [],onAxes 61218463353 2638 8 1 [17194878009],onAxes 52357499952 3091 6 1 [12582960],onAxes 44034165353 2633 6 1 [2665],onAxes 61906325561 2572 7 1 [1090785337],onAxes 26850203200 1102 7 1 [8592066112]]
-theorem s4good : ∀ c ∈ s4, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 48) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 28) (ball_cons (certifiedCount 99) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 84) (ball_cons (certifiedCount 35) ball_nil))))))))
-def s5 : List Sample := [onAxes 35448659456 2632 7 1 [4428800,1074011648],onAxes 61218463296 2634 7 1 [17184297984,18258302016],onAxes 61218463353 2116 7 1 [14942265,8604910088,17184132688],onAxes 61218463296 2632 7 1 [17184132672,17184297984],onAxes 34359777913 2626 6 1 [36880,36921],onAxes 61625307192 3612 8 1 [1092882488],onAxes 34370588713 2124 6 1 [102441,10780680],onAxes 44034165353 523 5 1 [42960161320]]
-theorem s5good : ∀ c ∈ s5, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 40) (ball_cons (certifiedCount 64) (ball_cons (certifiedCount 99) (ball_cons (certifiedCount 64) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 60) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 35) ball_nil))))))))
-def s6 : List Sample := [onAxes 34370558561 2632 7 1 [69665,72256],onAxes 53435636800 3092 5 1 [1090526272],onAxes 61488864832 3606 8 1 [8590230016,9680753216],onAxes 61083975736 3604 7 1 [14680120,14909440],onAxes 62174761017 3140 7 1 [8739127353,9561210888],onAxes 34370488937 2634 6 1 [262249],onAxes 61218463353 3656 7 1 [237120,15175737]]
-theorem s6good : ∀ c ∈ s6, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 30) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 48) (ball_cons (certifiedCount 54) (ball_cons (certifiedCount 96) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 99) ball_nil)))))))
-def samples := s0++s1++s2++s3++s4++s5++s6
-theorem certified : ∀ c ∈ samples, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend s0good s1good) s2good) s3good) s4good) s5good) s6good)
-def prune := dispatchedPlus samples 0x2c08300000110a0000f0404000449c680000050100000001a0000000000000000c8000000000000000020000058d80000000f800000000000000000000000000000006d880000000c00000001600000229c0000000880000060b00006b6040000000000000000100000073200000011a0000052bc0000044100000060d0000b1e5e000000000000021068000003970000000000000000000002208680000010100000001600000006c0000000000000000d0000023040000320080000000d8006345b6000151f060000016040111614600000000500000002c00000002c000361068000008aa00000111a0000000c80004ec8d800000000000000000000005240000000000000115010000011020000000440152cbc1000000682000072d1800000006c0000045900000020d00008872e00681082c0000035b0000000220000091061808b087400032a82800000000000000006000000000000200cf80000001a000003604000000008000222d2861c0488302341030a000002c6c0000000000000000c00000105a00000000800000000000000000000000004000000004000046c6800000000644480154000000000001042c18000000000000001480000022340000000000000088b0000002340000000a800000648800001901000000002000000000006080ce80000000100000000a0000000000001840200000001b000000034000021c2c0000000000000002200000156000000000400000001000000028000088e3600000000000000000000000000000000000002010ac0000023410000000000000000020000000000111635b0000398830000001160000d220c0000000100000001600000000000000000150e1ad8100000000300000003c000364e300000000000000092a06a870d6c0000004a8000000001b644480100000000001b163cbc00000000000000002000002f060000000000000041b00000000d000000150386b616080000045400000000000000000000000181410d44042800000a81000000004000000000000000000d1c2db02000158502012811610000006db00000000100000002c0000000340000089b00000000000000001800000001000000445000000000004910a08006b61c08000000000000000360000033060000036040000000580006c13600000360c000004404000000c080000111b0000000000000000480000000d8000016010000000000000000080000065b0000002050000000006c70d2604000000cd80000002200000000a000000030000002c800003cab60000000000000000000000000000000000000000024c000000000000526c800000082e00000111e0001102300000000680000000000000001400000000000000000115240c9b0035b2204005203608000646c10000408810000000000000000000832410580007848600000ac6400000022c00000005800000032000000036017b2686c000007d900000000000000000c000000000000000000000000000000a0406000001a2c000000000000000000000000000002d6c08000000002954408ad00006b62000000003c0005480080000000d0000011360000012b400b6c341000000a83000000b02000000004000006c88000000000011b111a000000004000000000000007280000000080000044540000000b000000000000001b4400000000000000d1b00000000d0000015180000000300302240d80000000000000005a00000000000000001000044d99000000b50000000000000000150000000b60065b1108000001c14000006c100000150b00000000000000360c0000000000000058200000004e00190442c0000004180000000b000000000000001ad800000000800000002000000000000000044000003088416ac606000000006000111cc870602a8d800000e90000120308000001a540293a2880000000000000032040000000080000008080004428b00000000c0000002a00000288d80000000000000852200000002c00000000000001b0d000010b5e0000000040000000080000000000000003600022209c0320c89980008808400000003e00000000000000000000000bb1000020d5a0000000340000000080000088500015a21a0000000d80001ad828000000110075b112000d8b6410000000002a02b4e9b0000000440000000440006465100000000000000050800000004400000091195415102000000000000000a2c00000381000000002000001a36000000000000000068000000320000000000000000400000000a8000000010000000160000000000000001880000000000000005e00000003400000000000000010000028d2000002223400000001250cd868200000033600011142c000000010000006810000000060000000000000000000006409c0038d83020000000000000000000000000000000323a00000000000d16100800000005000000a640c8b3360400008a8d80003820200000000600000162800028d1b00000000b00000003e0000016040000034a0000000000000000000000000040006c44100000001600000191a0000000000000000d80000000d0000000040000000097824c64580000000000000000000000000000000000800000cb200008010a0000000003af2e186000001101000002b1a0000000000000000600000002b00000006c0000000000000000b11527551000000000000000000000000002000000804000000b020000000000000001900000020100000002200000002c00000005800001001000000002000001a08000000078000000000000088040000000000000000880000111900000002200000006c000002c1800000d83000002f14000320214000000000218bd68e000000022000005608000222c8000000008006ce8304000005a0c00e6c3410000bd696000000002010b61a0800062d868000000000000004160000000440000000080000058100000006400000022c00000a968000000000000082080000000340000000200000000c0000000200000000d80000000080000001100000000000000206c0000000d800001ba800000321600000000000000080800000000000001b6c00000006c00000c1b002240e960000000220000000d00000000000000000a00000003c0000036080000030280001cb810000032080001b161000000059800000803000000016000120c10000000458000000000000000620002a1834000000418000000000000101140000000885205420a8000000000000000220000000000000041b00000000b0000019040000000d80000000000000162300000001c0000000000000000d8e6435b02000000000000005e440000000000006c10100000033e0000000080000000d8000000111cb45b604000003604000000110000018af0000005161473216880000059680000000d000000e3a000000000000007888000008810000000000000014080005e586803ec841500000001a00000006c0000000000000000b00000000000000322c000006c5800000a010000032580000000000000000000000000100001030200000362c00008045800000001000000004000000098000002d780000000300597b0040000044d8000002c200000000b00895326c00000006c00000086800000000000002254000000000000000150000000110000000000000000000000000d800000000000010d6c0140d6c28000000000000000220000000360000000000000000000000000000041910c000006c2c00000000000001b3100000006400000000c0001c2c10000000220038603020000000000000000d800004882000000044017ad2c6c00000000000000026000000040000000000000000000000000000000000020000000080000029b2a1ad810100011111c0068f282c0000044100000149000000001800000006c08e1ad81000001102003910d6c000001610000000008d6c0d91100000326a00000002c00000000000000000000000062000000000022624c68c0835b0100000001a000000000000002c20000000000000000440000000940000000300000011c0000022320000020800000000000000000200000306800036022c000000000034341b60000b05080000036c80116c04a0000000020000010520000000bc000007c200000cb2f000001b6c0000000100000000000000001b0000000060000000100000001b00146c682000000000000000000000546c080000000d000000014000000054000000068000000000000000000000000000000000000000010100000110200019043000000459000000000000000d06000000000000002db0000000011ad871a0400000008c0001e042000000000000000014000001a0c02a360c10000011280abc0ad2c00000362c0000000000000000000000000000011163000000000000001881000000000000000428000001c5800000591000001b040000000000000000000000000d0000011160000000000001a893000000000000000006000000000000000000000c813500000001635b221c08000000008d04d93040000000000000002300000000d8044385820000000000000000000000000000000000000000224a0000000005b6046c3000000024000000d6000000000800000c9780000000100000000200000004400000007000000036000000066000001ebc00000001051a6c101000000016000001ad8000003810000000020000303360000000000000000000000001600000006a0000022080000001b00000000000000000200000540c0000000d80000000c000000000000003ac800000042000000b8736d868104000004408000002808000000000000024020000020c4682020cd8000298af00000002000000040c0000045b000030d85000088602000000000000003ca000035b11000c0ad140000b0404000006c222520480d0c045833600002322c0000000680000000a0000011160000006d80000058180003593600000020600007222c00d6c38100001469b18d8504020000000080000000100004408400000006c00000000000000008802080d8100000000000000000000000018800034781000cdb60400000203000e6c34100640550c000000e0200000000001b640cf800000a0500000000c0000106407116c05500001cb8400002a91a0000000080000000c80005c39b0000005040000000d800000008800000702000000004000001e0c0070c10880007470200000000400000000000000000000000000000000000000001a180000000d8000101810000d810400000006c0002c8c60000010ac000000206000002e6c0000048880000c50c000019102000004c6c00054d51000000201000000004000000c1000000000361a748020000000000000000cc0000000580000002f00000002000000006c00000298800000082000000000000000000000003cd8000000000079b0104000000000000000002a0a2c6b600000030200000000400000000000000003000001b04019031a8800000006800000d8b000000000015013e2c0000000000000090b00008a6080000052400001604300000150c00000000000000000c000000430000007022a3c60d6c00000000000000c80800001b1b00000000408e9362400002208080000000a0000882360000016080000000600000000b00000006c4021b027c0000000000002569b0c14702020000000000002204d80000488d00000023e00018360c000000000000008b6000000000008b20e5c2871608200000002d0000000000000008d881b020818000005a804b15110c0000000000032030200000009100006b60c2c082183400000b4200000000b00000001a000000000000008451b443818600343b22e00820360800000281000000002000000036000000010000000153620382820000000000000000d800b2034f800000022000053002000000000d0b3658c00000001b00006b6200000000340000651800000001b00000116400000000c000000000000000360000000000000000d8000006c080000000100000000000000000000000000000000202000000008000000000000000988000010810004f8b1a00007545c00000001800000000000003636000000404000005d10c2010181221469f060000000740031c41300000000000000000000000400400000000000000000000000004000006c2c0000028d800009b14 1021 5 5 1
-theorem admissible : safe 62174764665 (TARGET_FULL &&& 62174764665) prune := plus_safe certified _ _ _ _ _
-
-theorem g0_0 : job.deepPart prune 0 0 11 := closeBool
-theorem g0_11 : job.deepPart prune 0 11 11 := closeBool
-theorem g0_22 : job.deepPart prune 0 22 11 := closeBool
-theorem g0_33 : job.deepPart prune 0 33 11 := closeBool
-theorem g0_44 : job.deepPart prune 0 44 11 := closeBool
-theorem g0_55 : job.deepPart prune 0 55 11 := closeBool
-theorem g0_66 : job.deepPart prune 0 66 11 := closeBool
-theorem g0_77 : job.deepRest prune 0 77 := closeBool
+def rules0 : List MixedRule := [.simple (onAxes 60144451640 3597 6 1 []),.simple (onAxes 27269632000 1628 6 1 []),.simple (onAxes 51554517032 3596 6 1 [17184129064]),.simple (onAxes 34374917696 2636 7 1 [4263488]),.simple (onAxes 60144225848 3595 6 1 []),.simple (onAxes 61218459705 2628 7 1 [8604909576,17184129081]),.simple (onAxes 61218463353 2633 7 1 [17184300624,17195045904]),.simple (onAxes 34659893297 3161 6 1 [])]
+theorem rules0ok : ∀ c ∈ rules0, c.good 62174764665 (TARGET_FULL &&& 62174764665) := (ball_cons (simpleCert (certifiedSample 0x7ffffffff)) (ball_cons (simpleCert (certifiedSample 0x7ffffffff)) (ball_cons (simpleCert (certifiedSample 0x1ffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7ffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7ffffffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x1ffffff)) ball_nil))))))))
+def rules1 : List MixedRule := [.simple (onAxes 51554291240 3594 6 1 [17184064552]),.simple (onAxes 61218459705 3141 7 1 [8604909576]),.simple (onAxes 42960423521 2634 6 1 [8592032289]),.simple (onAxes 42958326336 2626 4 1 [8598585856]),.simple (onAxes 60815540280 2572 6 1 [8726282296]),.simple (onAxes 61218459705 2633 7 1 [17184296976]),.simple (onAxes 34370719777 3141 6 1 [10780672]),.simple (onAxes 61218463353 2633 7 1 [15175680,17184300624])]
+theorem rules1ok : ∀ c ∈ rules1, c.good 62174764665 (TARGET_FULL &&& 62174764665) := (ball_cons (simpleCert (certifiedSample 0x1ffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x1ffffff)) (ball_cons (simpleCert (certifiedSample 0xfff)) (ball_cons (simpleCert (certifiedSample 0x1fffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffff)) (ball_cons (simpleCert (certifiedSample 0x7ffffffffffffffffffffffff)) ball_nil))))))))
+def rules2 : List MixedRule := [.simple (onAxes 61218463296 2632 7 1 [17184132672,17184300608]),.simple (onAxes 35438071865 2112 6 1 [4329488,4456456,4456505]),.simple (onAxes 61218459705 2124 7 1 [8604909576,17184129081]),.simple (onAxes 9276202560 3596 7 1 [269888]),.simple (onAxes 61218463296 3592 7 1 [1074011712,17184297984]),.simple (onAxes 9670332992 1614 6 1 [1080299584]),.simple (onAxes 44034333289 2113 6 1 [170560,10915840,8600715784]),.simple (onAxes 52359823416 1565 7 1 [34907258920])]
+theorem rules2ok : ∀ c ∈ rules2, c.good 62174764665 (TARGET_FULL &&& 62174764665) := (ball_cons (simpleCert (certifiedSample 0xffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x1ffffff)) (ball_cons (simpleCert (certifiedSample 0x7fffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x1ffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x3ffffffffff)) ball_nil))))))))
+def rules3 : List MixedRule := [.simple (onAxes 35572390520 2631 8 1 [138707464]),.simple (onAxes 61218430016 2120 5 1 [17184265216,17184267328]),.simple (onAxes 34374647808 1548 5 1 []),.simple (onAxes 52349180993 1118 7 1 []),.simple (onAxes 52357499952 3091 6 1 [12582960]),.simple (onAxes 44034165353 2633 6 1 [2665]),.simple (onAxes 61906325561 2572 7 1 [1090785337]),.simple (onAxes 26850203200 1102 7 1 [8592066112])]
+theorem rules3ok : ∀ c ∈ rules3, c.good 62174764665 (TARGET_FULL &&& 62174764665) := (ball_cons (simpleCert (certifiedSample 0xffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffffffff)) (ball_cons (simpleCert (certifiedSample 0xfff)) (ball_cons (simpleCert (certifiedSample 0xfffffff)) (ball_cons (simpleCert (certifiedSample 0x1ffffff)) (ball_cons (simpleCert (certifiedSample 0x7ffffffff)) (ball_cons (simpleCert (certifiedSample 0xfffffffffffffffffffff)) (ball_cons (simpleCert (certifiedSample 0x7ffffffff)) ball_nil))))))))
+def rules4 : List MixedRule := [.simple (onAxes 34359777913 2626 6 1 [36880,36921]),.simple (onAxes 34370588713 2124 6 1 [102441,10780680]),.simple (onAxes 44034165353 523 5 1 [42960161320]),.simple (onAxes 34370558561 2632 7 1 [69665,72256]),.simple (onAxes 53435636800 3092 5 1 [1090526272]),.simple (onAxes 34370488937 2634 6 1 [262249]),.simple (onAxes 61218463353 3656 7 1 [237120,15175737]),.required ⟨(onAxes 26850203200 1550 7 1 [1080299584]),[17184130048]⟩]
+theorem rules4ok : ∀ c ∈ rules4, c.good 62174764665 (TARGET_FULL &&& 62174764665) := (ball_cons (simpleCert (certifiedSample 0x1ffffff)) (ball_cons (simpleCert (certifiedSample 0x1ffffff)) (ball_cons (simpleCert (certifiedSample 0x7ffffffff)) (ball_cons (simpleCert (certifiedSample 0x3fffffff)) (ball_cons (simpleCert (certifiedSample 0xffffffff)) (ball_cons (simpleCert (certifiedSample 0x1ffffff)) (ball_cons (simpleCert (certifiedSample 0x7ffffffffffffffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7ffffffff)) ball_nil))))))))
+def rules5 : List MixedRule := [.simple (onAxes 26850203200 1610 7 1 [6656000]),.required ⟨(onAxes 26850203200 1612 7 1 [6555200]),[1074008128]⟩,.required ⟨(onAxes 26850203200 590 7 1 [17186489344]),[1074008128,17186489344]⟩,.required ⟨(onAxes 27269632000 1564 7 1 [1090883584]),[8726282240]⟩,.required ⟨(onAxes 60144225848 2568 6 1 [17184064568,17184067128]),[8592032264]⟩,.required ⟨(onAxes 61218463296 2626 7 1 [8604910080,17184297984]),[8592065024]⟩,.required ⟨(onAxes 60144455168 3590 7 1 [14909440]),[8592065024,17184130048]⟩,.required ⟨(onAxes 61218463296 2628 7 1 [8604910080,17184132672]),[8592065024]⟩]
+theorem rules5ok : ∀ c ∈ rules5, c.good 62174764665 (TARGET_FULL &&& 62174764665) := (ball_cons (simpleCert (certifiedSample 0x7ffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7ffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7ffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7ffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7ffffffff)) (ball_cons (mandatoryCert (makeRequired 0xffffffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0xfffffffff)) (ball_cons (mandatoryCert (makeRequired 0xffffffffffffffff)) ball_nil))))))))
+def rules6 : List MixedRule := [.required ⟨(onAxes 61218459705 2636 7 1 [14942265,17184296976]),[233472]⟩,.required ⟨(onAxes 61203521145 3654 7 1 [233529]),[1073745985,8589967880,17179935760]⟩,.required ⟨(onAxes 44034165353 2568 6 1 [1074004073,1074006633]),[8592032264]⟩,.required ⟨(onAxes 61203521145 3655 7 1 []),[1073745985,8589967880,17179935760]⟩,.required ⟨(onAxes 60144451640 3076 6 1 [8592064568,8604647480]),[17184129040]⟩,.required ⟨(onAxes 44034165353 2635 7 1 [9666036297]),[9666036297,34368129056]⟩,.simple (onAxes 27269633600 1546 7 1 [104000,1493438528]),.required ⟨(onAxes 27269632000 1116 7 1 [8726351872]),[1090785280,8726351872]⟩]
+theorem rules6ok : ∀ c ∈ rules6, c.good 62174764665 (TARGET_FULL &&& 62174764665) := (ball_cons (mandatoryCert (makeRequired 0x7fffffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0xfffffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7ffffffff)) (ball_cons (mandatoryCert (makeRequired 0xfffffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7ffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7ffffffff)) (ball_cons (simpleCert (certifiedSample 0x3fffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7ffffffff)) ball_nil))))))))
+def rules7 : List MixedRule := [.simple (onAxes 61218463353 3079 8 1 [262144,8604910088]),.required ⟨(onAxes 61218459705 3596 7 1 [1074008121]),[17184129040]⟩]
+theorem rules7ok : ∀ c ∈ rules7, c.good 62174764665 (TARGET_FULL &&& 62174764665) := (ball_cons (simpleCert (certifiedSample 0x7ffffffffffffffffffffffff)) (ball_cons (mandatoryCert (makeRequired 0x7fffffffffffffff)) ball_nil))
+def rules := rules0++rules1++rules2++rules3++rules4++rules5++rules6++rules7
+theorem good : ∀ c ∈ rules, c.good 62174764665 (TARGET_FULL &&& 62174764665) := (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend rules0ok rules1ok) rules2ok) rules3ok) rules4ok) rules5ok) rules6ok) rules7ok)
+def prune := mixedLookup rules 0x24082000000c08000006c040000000000000040100000000000000000000000004800000000000002b020000000980000000c0000000000000000000000000dc0000001200000000a00000001200000147c0000000500000050900c05a66c0000000000000001b0000000250000001160000000880311815600000050b2488bba62000000000000022c180000031300000005c0000000d00001ed858000001810000000120000000ac0000000000000000b000001c6c000021cd80000001400042c4a60000009040000902d402e12e850000000040000000240000000240000058180000050e0000000160000000940000094b00000002a0000000000000000380000000000000c701000000a0200000003c000008848000e85b6000062114000000058000003d280000018b00007930c00581120c000002d300000001b000008a0400281062400018502000000000000000c040000000000001c08c00000001500000266c0000012e800a6a24e85603c60200005b6080000024ac0000000000000000a0000729620000000d8000000000000000000000000000000002d00006c5858000000000020736500000000000010a256000000000000002b02000001e2c0000000000000078900000342a00000003800000246000095c010000000020000000000000a0818000000010000000080000000d000a1c0dd000000009000061550000006c240000000000000001b0001b29460000000040000001b000000020002862b680000000000000000000000000000000005400181088c000022db00000003800000000200000000000f122d30016892020000001120000b140800000000000000012000000000000000000000182db00000000200000002e01d1f14d8000000000000000000431b8b4c0000000d800000000251ee870100000000000012445c000000000000000360000022040000000000000098700000000b00000ba40305a612d80000029d0000000000000000180000014e818b026c200000000100000000a00000000000000b5a0b18253360001a0402a8e81062400000593000000001000002e2400000002c000006d600000000000000001400000000c000003c400000000000c0da506005a618d800000000000000026000000004000002c04000000048000582a600000260a000003604000000808000d0d960000000000000000000000059c0000d5d010000000000000000d80000051d0000000030000000000060b200400000081800000da800000006000000002800000384800000026000000000000000000000000000000000000000f2d12000000000000002c700000072800005311a0000f14d0000000058000000000000000100000000b4000000000f1c30496002d31b6c000190a2c0004a2db00000070100000000000000000008c04241802e1c2ab00000014a0000000040000000480000062500000002c8860252580000001280000000000000000a0000000000000001900000000000008830400000162400000000000000000000000000000214cd00000001500003843100c05a61c0000000000001c640800001c0b000000856000000e840094c2db0000018020000009020000000040006224780000002e000d30f16000000004000000000000006200000000060000036d80000000900000000000000163600000000000000d1300000000b00000001400000002918f7438b00000000000000004200000000000000d16000000616000000040000000000000000048000000a6000130c060000c6210000002db000001709000000000000002c08000000000000004b600000003e0010e3624000000410000000090000000000000000000000001a000000036000000072000001ed0000003c50312c05050000032040000f4a31b0c0a04b000001d0e00015820600000002c02e1039400000000000000256c0000068b000000d8080002020900000000a0000002800013659d000000000000008f080000000000000000000000130b0031b09440000000040000000080000000000000002c0000036380250a6d900006c08300000000000000000000000000000000989000018b4200000002c0000000080003d8040000db0160000000980001698200000000800987b11c00b094a0c000000000136b98a8000000036000000028025126d480000000000000000600000003c00000d8d8436e82b20000000000000000240000031b00000003600000156800000000000000005800000025000000000000000038000000000000000ab000000000000000000000000048000000000000000440000000000000000000000000e000180b1c00036182c00000004854c2d8b600000022c0078856240000001a000000581000000004000000000000000000000240b20030b02020000000c80000000000000000000000004a0000000005b0120c080000000400000084a001252c0528c0638b0000301b6000000000000096c280000045d000000000000000030000001204000002c88000000000000000000000000040000099a0000000000000000160000000ac0000000480000000b00000316c0000000d110c6c5048000000000000000000000000c40000000080129593400007010800000000032226145000000d810000030160000000e80000000500000003000000004c00000000000000b8900000170e000000000000000000000000018000007030000009020000000000000001280000018100000006800000000000000004800000c810000001640000016d80000000000000000000000b50a0000000000000000600000001b000000014000002cac00000084800000b02000002210012b00804000000000a68d8622000000f700000000d80001e24700000000000581365e000004208626622db00000111200000000200d2616d8000489858000000330000009060000014d80000005600000000100000004a0000000040000000700000000000000b40600000002c0000000180000000a000003a1c0001d18980000000080000000f000000000000001c580000000b0000013a000000000000000000000068140800000000000000b4c0000000580005c8d3001e3893100000001e0000000000000000000000043100000002e00000002400014e9a0000189810000025060058906c00000005b000000702000002c1200000000c00000044800000000000000048000001628000020980000000000001b01100000000b80001064700000000000000004a00000000188e4ce990000000090000014680000000980000000000000001c0000000180000000ac000000058c4a2d33600000000000000443c00000000000000b3600000023000000000c000000158000007b01885d096c000005604000006d80000012220001c04120020c4a2400000849000001c0b0000000180000000d8000005c50000005010000000000000010d8000444970000612ab000000016000000058000000198000000000000000000000000240000058480000088100000004a000000000000000000000000010001b0202000002c240000604480000000100000000a000000078000008848000000005c491230a000004ce80000024180000000900d12b24c00000005800000145800000000000001b1c0000000000000000700000000f0000000000000000000000000b00000000000005a6560000b4c200000000000000001b00000006800000000000000000000000000000410a0a000004c24000000000000c132400000384a00000000800c12d1b000000000000060a0200000000000000000000001a360000000360001216d00000000000000001e000000032000000000000000000000000000000000020000000d8000000040b74d1b01006c7b4180058d2224000003db00000000e00000001400000002c08c4c2db0000d4db6000060b4c00000000c0000005b0b4c95a3800000004a0000000000000001a000000000000000048000000000da4624058a062dd0100000001600000000000000241800000000000001b5c0000000740000000280000022f000001b28000001c64000000000000000360000000460002602240000000015160932c00009040600000169400f4c04880000003600000311c0000000880000060180044912e00000164c00000000c00000000000001b1600000000400000000c000009998010ac28b000000000000006ed8000002c080000000b0000000100000000000000000580000000000000005600000000000000000000001b0100000080200000682800000312800000000000000b040000000000000025300000000116986156c000000070000000418000000000000000100000b04e80002c09b000000da008880ae24000002c24000000000000000000000000000000f1228000000000000cd201000000000000000a200000cd0480000048c00000006c0000000000000001a00000000b000000956000000000000002cf000000000000000004000000000000000000000001360000000122d31b6c3000000000b64cc4f030000000000000002280000000b0000304b600000006200000000000000000000000000000001b3a0000000004a66c58280000002b0001a0b460000000d800000951000000001000000002000005cc40000000580000003a0000000000000000340000001b0b6859b010000000120000b4cac0000031b0000000340000296040000000d0000000000000000120000000000000018d0000000000000000000000031020000000080000000b0000d053a000000000000006e940000004180000000674d05816c00000006c00000200800000000000002b02000001c91a050208b00002122200000006c000006c080000031d0014e9a360000785020000000d40000000880002da3100080885c0000902d8000005818a360470b0a044822c00036282400000005800001b0800000001e0000000080002409d0b4a99934000003604000065c240000031b00000059614201ba020000000d00000001a00002808300000007000000000000000000001c645810000000000000000000000001200002c68100001266c000001c2800c622db004a0470a00300b06c00000000002b4a08c00000000000000000a00001043800c140428000189830010631160000000d80000000000004c3160000004120000000e800000007800001b0c00000006c00000000832e0614780000063600000000a000000000000000000000000360000000000000b56140000000b00000c10100000016c00000002c0002470500000001a000003604000002658000000050210c452d0000602020000000580000000d800000181000000062000000a0c000000000b1cc9b340000000000000000000000000480000002200000001c000000058000002120000000b600000000000000000000000005800000000005d3016c000000000000000000e08245ba00006020200000000400000000000000002000002b6c01282166c00000005800000000000000000007013024000000000000000001e30f2d060000000380001204280000070a000000018000000008000000428044c1a38643450b740000000e80000094080000131600000006cd989048380001ed8080000043100005362c0000012d8000000050000004b600000004c3819602600000000000001d09608146016c0000000000000005a00000478b00000053000000045800000000000001a3a000000000000002619d0612d8180000182100000000000000009871602d810000004a016c46360a00000000010e140d600000008a002d3380a24085182c00042e81800000009000000000000000000000626840116d0105002c325260071916d800010d9880000003600000000400000000c00000004a61c302360000000000000000980093038580000001b0000423020000000006155648480000002b000003a1c00000000000004451800000000000000f4a0000070080000000000000002600000000000000009800000000800000036000000000000000000000000000000001b60000000120000000d000000d92000000d010004c0916000000c4c00000001000000000000002604000340a04000004cd8a1c0c101003cc0b040000000001221c7960000000000000000180001902d80000000000000002b000000a6c000004c2400010c4b000099b11 1021 5 5 1
+theorem admissible : safe 62174764665 (TARGET_FULL &&& 62174764665) prune := mixed_safe good _ _ _ _ _
+def wfw0 : W := copiedW 0xe79 0x3ffffffffff 0x7c01f007c01f007c01f007c01f007c01f 0x1000000000000000000 0x0
+def wfw1 : W := copiedW 0xe40 0x3ffffffc000 0x600180060018006001800600180060018 0x1001000040001000000000 0x0
+def wfw2 : W := copiedW 0x39000 0xffffffffffc0000000000 0x800200080020008002000800200080020 0x40000000040000000 0x0
+def wfw3 : W := copiedW 0xe40000 0x3ffffffffff000000000000000000000 0x1000400100040010004001000400100040 0x1000000000000040 0x0
+def wfw4 : W := copiedW 0x39000000 0xfffc0000000000000000000000000000000 0xe003800e003800e003800e003800e00380 0x40040000040000001000000 0x0
+def wfw5 : W := copiedW 0x41041041 0x3fff0000000fffc0000000000 0x12244891224489122448912244891224489 0x41040000000 0x0
+def wfw6 : W := copiedW 0x208208208 0x3fff0000000fffc000 0x25089422508942250894225089422508942 0x40000 0x0
+def wfw7 : W := copiedW 0x410410410 0xfffc000fffc000000000000000000000000 0x40d103440d103440d103440d103440d1034 0x40000000000000000001000 0x0
+def wfw8 : W := copiedW 0x820820820 0x3fff0000000fffc0000003fff0003fff 0x88022008802200880220088022008802200 0x1040000001000000000000 0x0
+def wfw9 : W := copiedW 0x39039 0xffffffffffc0000003fff 0x9c027009c027009c027009c027009c027 0x40000000000000000 0x0
+def wfw10 : W := copiedW 0xe40039 0x3ffffffffff000000000000000003fff 0x11c047011c047011c047011c047011c047 0x1000000000000000 0x0
+def wfw11 : W := copiedW 0x41041079 0x3fff0000000fffc0000003fff 0x123c48f123c48f123c48f123c48f123c48f 0x40000000000 0x0
+def wfw12 : W := copiedW 0x208208239 0x3fff0000000fffffff 0x251c947251c947251c947251c947251c947 0x0 0x0
+def wfw13 : W := copiedW 0x39e40 0xfffffffffffffffffc000 0xe003800e003800e003800e003800e0038 0x0 0x0
+def wfw14 : W := copiedW 0x39 0x3fff 0x1c007001c007001c007001c007001c007 0x1041001040001000001 0x0
+def wfw15 : W := copiedW 0x41041e41 0x3fff0000000ffffffffffc000 0x12644991264499126449912644991264499 0x1000000000 0x0
+def wfw16 : W := copiedW 0x410410e50 0xfffc000fffc00000000000003ffffffc000 0x40f103c40f103c40f103c40f103c40f103c 0x0 0x0
+def wfw17 : W := copiedW 0xe79000 0x3ffffffffffffffffffffc0000000000 0x1800600180060018006001800600180060 0x0 0x0
+def wfw18 : W := copiedW 0x410439410 0xfffc000fffc000ffffffffffc0000000000 0x40d103440d103440d103440d103440d1034 0x0 0x0
+def wfw19 : W := copiedW 0x39e40000 0xffffffffffffff000000000000000000000 0xf003c00f003c00f003c00f003c00f003c0 0x0 0x0
+def wfw20 : W := copiedW 0x208e48208 0x3ffffffffff0003fff0000000fffc000 0x25089422508942250894225089422508942 0x0 0x0
+def wfw21 : W := copiedW 0x79041041 0xfffc0000003fff0000000fffc0000000000 0x1e247891e247891e247891e247891e24789 0x0 0x0
+def wfw22 : W := copiedW 0x239208208 0xfffc00000000000003fff0000000fffc000 0x2f08bc22f08bc22f08bc22f08bc22f08bc2 0x0 0x0
+def v0 : Nat × St := (1,⟨0xe79,0x8a18a18a28618608618a2860,[wfw0,wfw1,wfw2,wfw3,wfw4,wfw5,wfw6,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row0 : job.child 0 = v0 := by set_option maxRecDepth 100000 in decide +kernel
+def v1 : Nat × St := (1,⟨0x39039,0x8a28a28628a18618218a2860,[wfw9,wfw2,wfw1,wfw3,wfw4,wfw5,wfw6,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row1 : job.child 1 = v1 := by set_option maxRecDepth 100000 in decide +kernel
+def v2 : Nat × St := (1,⟨0xe40039,0x8a28a28a18a18618618a2820,[wfw10,wfw3,wfw1,wfw2,wfw4,wfw5,wfw6,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row2 : job.child 2 = v2 := by set_option maxRecDepth 100000 in decide +kernel
+def v4 : Nat × St := (1,⟨0x41041079,0x8a28a28a28a18618618a2860,[wfw11,wfw1,wfw2,wfw3,wfw4,wfw6,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row4 : job.child 4 = v4 := by set_option maxRecDepth 100000 in decide +kernel
+def v5 : Nat × St := (1,⟨0x41041079,0x8a28a28a28a18208218a2860,[wfw11,wfw5,wfw1,wfw2,wfw3,wfw4,wfw6,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row5 : job.child 5 = v5 := by set_option maxRecDepth 100000 in decide +kernel
+def v7 : Nat × St := (1,⟨0x208208239,0x8a28a28a28a1861861862860,[wfw12,wfw6,wfw1,wfw2,wfw3,wfw4,wfw5,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row7 : job.child 7 = v7 := by set_option maxRecDepth 100000 in decide +kernel
+def v10 : Nat × St := (1,⟨0x39e40,0x8a18a18a28618608618a2860,[wfw13,wfw1,wfw14,wfw3,wfw4,wfw5,wfw6,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row10 : job.child 10 = v10 := by set_option maxRecDepth 100000 in decide +kernel
+def v11 : Nat × St := (1,⟨0x39e40,0x8a28a28628a18618218a2860,[wfw13,wfw2,wfw14,wfw3,wfw4,wfw5,wfw6,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row11 : job.child 11 = v11 := by set_option maxRecDepth 100000 in decide +kernel
+def v20 : Nat × St := (1,⟨0x41041e41,0x8a28a28a28a18618618a2860,[wfw15,wfw14,wfw2,wfw3,wfw4,wfw6,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row20 : job.child 20 = v20 := by set_option maxRecDepth 100000 in decide +kernel
+def v25 : Nat × St := (1,⟨0x410410e50,0x8a28a28a28a18618618a2860,[wfw16,wfw14,wfw2,wfw3,wfw4,wfw5,wfw6,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row25 : job.child 25 = v25 := by set_option maxRecDepth 100000 in decide +kernel
+def v33 : Nat × St := (1,⟨0xe79000,0x8a28a28618a18618218a2820,[wfw17,wfw2,wfw3,wfw14,wfw1,wfw4,wfw5,wfw6,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row33 : job.child 33 = v33 := by set_option maxRecDepth 100000 in decide +kernel
+def v41 : Nat × St := (1,⟨0x410439410,0x8a28a28a28a18618618a2860,[wfw18,wfw14,wfw1,wfw3,wfw4,wfw5,wfw6,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row41 : job.child 41 = v41 := by set_option maxRecDepth 100000 in decide +kernel
+def v47 : Nat × St := (1,⟨0x39e40000,0x8a28a28a18a18618618a2820,[wfw19,wfw3,wfw14,wfw1,wfw2,wfw5,wfw6,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row47 : job.child 47 = v47 := by set_option maxRecDepth 100000 in decide +kernel
+def v52 : Nat × St := (1,⟨0x208e48208,0x8a28a28a28a18618618a2860,[wfw20,wfw14,wfw1,wfw2,wfw4,wfw5,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row52 : job.child 52 = v52 := by set_option maxRecDepth 100000 in decide +kernel
+def v53 : Nat × St := (1,⟨0x208e48208,0x8a28a28a18a18618618a2820,[wfw20,wfw3,wfw14,wfw1,wfw2,wfw4,wfw5,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row53 : job.child 53 = v53 := by set_option maxRecDepth 100000 in decide +kernel
+def v54 : Nat × St := (1,⟨0x208e48208,0x8a28a28a28a1861861862860,[wfw20,wfw6,wfw14,wfw1,wfw2,wfw4,wfw5,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row54 : job.child 54 = v54 := by set_option maxRecDepth 100000 in decide +kernel
+def v60 : Nat × St := (1,⟨0x79041041,0x8a28a28a28a18618618a2860,[wfw21,wfw14,wfw1,wfw2,wfw3,wfw6,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row60 : job.child 60 = v60 := by set_option maxRecDepth 100000 in decide +kernel
+def v64 : Nat × St := (1,⟨0x239208208,0x8a28a28a28a18618618a2860,[wfw22,wfw14,wfw1,wfw2,wfw3,wfw5,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row64 : job.child 64 = v64 := by set_option maxRecDepth 100000 in decide +kernel
+def v66 : Nat × St := (1,⟨0x239208208,0x8a28a28a28a1861861862860,[wfw22,wfw6,wfw14,wfw1,wfw2,wfw3,wfw5,wfw7,wfw8]⟩)
+set_option maxRecDepth 100000 in
+theorem row66 : job.child 66 = v66 := by set_option maxRecDepth 100000 in decide +kernel
+theorem g0_0 : job.deepPart prune 0 0 11 := frozenSlice row0
+theorem g0_11 : job.deepPart prune 0 11 11 := frozenSlice row0
+theorem g0_22 : job.deepPart prune 0 22 11 := frozenSlice row0
+theorem g0_33 : job.deepPart prune 0 33 11 := frozenSlice row0
+theorem g0_44 : job.deepPart prune 0 44 11 := frozenSlice row0
+theorem g0_55 : job.deepPart prune 0 55 11 := frozenSlice row0
+theorem g0_66 : job.deepPart prune 0 66 11 := frozenSlice row0
+theorem g0_77 : job.deepRest prune 0 77 := frozenTail row0
 theorem b0 : job.part prune 0 1 := job.deepOne prune 0 (joinDeep g0_0 (joinDeep g0_11 (joinDeep g0_22 (joinDeep g0_33 (joinDeep g0_44 (joinDeep g0_55 (joinDeep g0_66 g0_77)))))))
-theorem g1_0 : job.deepPart prune 1 0 7 := closeBool
-theorem g1_7 : job.deepPart prune 1 7 7 := closeBool
-theorem g1_14 : job.deepPart prune 1 14 7 := closeBool
-theorem g1_21 : job.deepPart prune 1 21 7 := closeBool
-theorem g1_28 : job.deepPart prune 1 28 7 := closeBool
-theorem g1_35 : job.deepPart prune 1 35 7 := closeBool
-theorem g1_42 : job.deepPart prune 1 42 7 := closeBool
-theorem g1_49 : job.deepPart prune 1 49 7 := closeBool
-theorem g1_56 : job.deepPart prune 1 56 7 := closeBool
-theorem g1_63 : job.deepPart prune 1 63 7 := closeBool
-theorem g1_70 : job.deepPart prune 1 70 7 := closeBool
-theorem g1_77 : job.deepRest prune 1 77 := closeBool
+theorem g1_0 : job.deepPart prune 1 0 7 := frozenSlice row1
+theorem g1_7 : job.deepPart prune 1 7 7 := frozenSlice row1
+theorem g1_14 : job.deepPart prune 1 14 7 := frozenSlice row1
+theorem g1_21 : job.deepPart prune 1 21 7 := frozenSlice row1
+theorem g1_28 : job.deepPart prune 1 28 7 := frozenSlice row1
+theorem g1_35 : job.deepPart prune 1 35 7 := frozenSlice row1
+theorem g1_42 : job.deepPart prune 1 42 7 := frozenSlice row1
+theorem g1_49 : job.deepPart prune 1 49 7 := frozenSlice row1
+theorem g1_56 : job.deepPart prune 1 56 7 := frozenSlice row1
+theorem g1_63 : job.deepPart prune 1 63 7 := frozenSlice row1
+theorem g1_70 : job.deepPart prune 1 70 7 := frozenSlice row1
+theorem g1_77 : job.deepRest prune 1 77 := frozenTail row1
 theorem b1 : job.part prune 1 1 := job.deepOne prune 1 (joinDeep g1_0 (joinDeep g1_7 (joinDeep g1_14 (joinDeep g1_21 (joinDeep g1_28 (joinDeep g1_35 (joinDeep g1_42 (joinDeep g1_49 (joinDeep g1_56 (joinDeep g1_63 (joinDeep g1_70 g1_77)))))))))))
-theorem g2_0 : job.deepPart prune 2 0 4 := closeBool
-theorem g2_4 : job.deepPart prune 2 4 4 := closeBool
-theorem g2_8 : job.deepPart prune 2 8 4 := closeBool
-theorem g2_12 : job.deepPart prune 2 12 4 := closeBool
-theorem g2_16 : job.deepPart prune 2 16 4 := closeBool
-theorem g2_20 : job.deepPart prune 2 20 4 := closeBool
-theorem g2_24 : job.deepPart prune 2 24 4 := closeBool
-theorem g2_28 : job.deepPart prune 2 28 4 := closeBool
-theorem g2_32 : job.deepPart prune 2 32 4 := closeBool
-theorem g2_36 : job.deepPart prune 2 36 4 := closeBool
-theorem g2_40 : job.deepPart prune 2 40 4 := closeBool
-theorem g2_44 : job.deepPart prune 2 44 4 := closeBool
-theorem g2_48 : job.deepPart prune 2 48 4 := closeBool
-theorem g2_52 : job.deepPart prune 2 52 4 := closeBool
-theorem g2_56 : job.deepPart prune 2 56 4 := closeBool
-theorem g2_60 : job.deepPart prune 2 60 4 := closeBool
-theorem g2_64 : job.deepPart prune 2 64 4 := closeBool
-theorem g2_68 : job.deepPart prune 2 68 4 := closeBool
-theorem g2_72 : job.deepPart prune 2 72 4 := closeBool
-theorem g2_76 : job.deepPart prune 2 76 4 := closeBool
-theorem g2_80 : job.deepPart prune 2 80 4 := closeBool
-theorem g2_84 : job.deepRest prune 2 84 := closeBool
+theorem g2_0 : job.deepPart prune 2 0 4 := frozenSlice row2
+theorem g2_4 : job.deepPart prune 2 4 4 := frozenSlice row2
+theorem g2_8 : job.deepPart prune 2 8 4 := frozenSlice row2
+theorem g2_12 : job.deepPart prune 2 12 4 := frozenSlice row2
+theorem g2_16 : job.deepPart prune 2 16 4 := frozenSlice row2
+theorem g2_20 : job.deepPart prune 2 20 4 := frozenSlice row2
+theorem g2_24 : job.deepPart prune 2 24 4 := frozenSlice row2
+theorem g2_28 : job.deepPart prune 2 28 4 := frozenSlice row2
+theorem g2_32 : job.deepPart prune 2 32 4 := frozenSlice row2
+theorem g2_36 : job.deepPart prune 2 36 4 := frozenSlice row2
+theorem g2_40 : job.deepPart prune 2 40 4 := frozenSlice row2
+theorem g2_44 : job.deepPart prune 2 44 4 := frozenSlice row2
+theorem g2_48 : job.deepPart prune 2 48 4 := frozenSlice row2
+theorem g2_52 : job.deepPart prune 2 52 4 := frozenSlice row2
+theorem g2_56 : job.deepPart prune 2 56 4 := frozenSlice row2
+theorem g2_60 : job.deepPart prune 2 60 4 := frozenSlice row2
+theorem g2_64 : job.deepPart prune 2 64 4 := frozenSlice row2
+theorem g2_68 : job.deepPart prune 2 68 4 := frozenSlice row2
+theorem g2_72 : job.deepPart prune 2 72 4 := frozenSlice row2
+theorem g2_76 : job.deepPart prune 2 76 4 := frozenSlice row2
+theorem g2_80 : job.deepPart prune 2 80 4 := frozenSlice row2
+theorem g2_84 : job.deepRest prune 2 84 := frozenTail row2
 theorem b2 : job.part prune 2 1 := job.deepOne prune 2 (joinDeep g2_0 (joinDeep g2_4 (joinDeep g2_8 (joinDeep g2_12 (joinDeep g2_16 (joinDeep g2_20 (joinDeep g2_24 (joinDeep g2_28 (joinDeep g2_32 (joinDeep g2_36 (joinDeep g2_40 (joinDeep g2_44 (joinDeep g2_48 (joinDeep g2_52 (joinDeep g2_56 (joinDeep g2_60 (joinDeep g2_64 (joinDeep g2_68 (joinDeep g2_72 (joinDeep g2_76 (joinDeep g2_80 g2_84)))))))))))))))))))))
 theorem b3 : job.part prune 3 1 := closeBool
-theorem g4_0 : job.deepPart prune 4 0 10 := closeBool
-theorem g4_10 : job.deepPart prune 4 10 10 := closeBool
-theorem g4_20 : job.deepPart prune 4 20 10 := closeBool
-theorem g4_30 : job.deepPart prune 4 30 10 := closeBool
-theorem g4_40 : job.deepPart prune 4 40 10 := closeBool
-theorem g4_50 : job.deepPart prune 4 50 10 := closeBool
-theorem g4_60 : job.deepRest prune 4 60 := closeBool
+theorem g4_0 : job.deepPart prune 4 0 10 := frozenSlice row4
+theorem g4_10 : job.deepPart prune 4 10 10 := frozenSlice row4
+theorem g4_20 : job.deepPart prune 4 20 10 := frozenSlice row4
+theorem g4_30 : job.deepPart prune 4 30 10 := frozenSlice row4
+theorem g4_40 : job.deepPart prune 4 40 10 := frozenSlice row4
+theorem g4_50 : job.deepPart prune 4 50 10 := frozenSlice row4
+theorem g4_60 : job.deepRest prune 4 60 := frozenTail row4
 theorem b4 : job.part prune 4 1 := job.deepOne prune 4 (joinDeep g4_0 (joinDeep g4_10 (joinDeep g4_20 (joinDeep g4_30 (joinDeep g4_40 (joinDeep g4_50 g4_60))))))
-theorem g5_0 : job.deepPart prune 5 0 13 := closeBool
-theorem g5_13 : job.deepPart prune 5 13 13 := closeBool
-theorem g5_26 : job.deepPart prune 5 26 13 := closeBool
-theorem g5_39 : job.deepRest prune 5 39 := closeBool
+theorem g5_0 : job.deepPart prune 5 0 13 := frozenSlice row5
+theorem g5_13 : job.deepPart prune 5 13 13 := frozenSlice row5
+theorem g5_26 : job.deepPart prune 5 26 13 := frozenSlice row5
+theorem g5_39 : job.deepRest prune 5 39 := frozenTail row5
 theorem b5 : job.part prune 5 1 := job.deepOne prune 5 (joinDeep g5_0 (joinDeep g5_13 (joinDeep g5_26 g5_39)))
 theorem b6 : job.part prune 6 1 := closeBool
-theorem g7_0 : job.deepPart prune 7 0 13 := closeBool
-theorem g7_13 : job.deepPart prune 7 13 13 := closeBool
-theorem g7_26 : job.deepPart prune 7 26 13 := closeBool
-theorem g7_39 : job.deepPart prune 7 39 13 := closeBool
-theorem g7_52 : job.deepPart prune 7 52 13 := closeBool
-theorem g7_65 : job.deepPart prune 7 65 13 := closeBool
-theorem g7_78 : job.deepRest prune 7 78 := closeBool
+theorem g7_0 : job.deepPart prune 7 0 13 := frozenSlice row7
+theorem g7_13 : job.deepPart prune 7 13 13 := frozenSlice row7
+theorem g7_26 : job.deepPart prune 7 26 13 := frozenSlice row7
+theorem g7_39 : job.deepPart prune 7 39 13 := frozenSlice row7
+theorem g7_52 : job.deepPart prune 7 52 13 := frozenSlice row7
+theorem g7_65 : job.deepPart prune 7 65 13 := frozenSlice row7
+theorem g7_78 : job.deepRest prune 7 78 := frozenTail row7
 theorem b7 : job.part prune 7 1 := job.deepOne prune 7 (joinDeep g7_0 (joinDeep g7_13 (joinDeep g7_26 (joinDeep g7_39 (joinDeep g7_52 (joinDeep g7_65 g7_78))))))
 theorem b8 : job.part prune 8 1 := closeBool
 theorem b9 : job.part prune 9 1 := closeBool
-theorem g10_0 : job.deepPart prune 10 0 13 := closeBool
-theorem g10_13 : job.deepPart prune 10 13 13 := closeBool
-theorem g10_26 : job.deepPart prune 10 26 13 := closeBool
-theorem g10_39 : job.deepRest prune 10 39 := closeBool
+theorem g10_0 : job.deepPart prune 10 0 13 := frozenSlice row10
+theorem g10_13 : job.deepPart prune 10 13 13 := frozenSlice row10
+theorem g10_26 : job.deepPart prune 10 26 13 := frozenSlice row10
+theorem g10_39 : job.deepRest prune 10 39 := frozenTail row10
 theorem b10 : job.part prune 10 1 := job.deepOne prune 10 (joinDeep g10_0 (joinDeep g10_13 (joinDeep g10_26 g10_39)))
-theorem g11_0 : job.deepPart prune 11 0 7 := closeBool
-theorem g11_7 : job.deepPart prune 11 7 7 := closeBool
-theorem g11_14 : job.deepPart prune 11 14 7 := closeBool
-theorem g11_21 : job.deepPart prune 11 21 7 := closeBool
-theorem g11_28 : job.deepPart prune 11 28 7 := closeBool
-theorem g11_35 : job.deepPart prune 11 35 7 := closeBool
-theorem g11_42 : job.deepPart prune 11 42 7 := closeBool
-theorem g11_49 : job.deepPart prune 11 49 7 := closeBool
-theorem g11_56 : job.deepPart prune 11 56 7 := closeBool
-theorem g11_63 : job.deepPart prune 11 63 7 := closeBool
-theorem g11_70 : job.deepRest prune 11 70 := closeBool
+theorem g11_0 : job.deepPart prune 11 0 7 := frozenSlice row11
+theorem g11_7 : job.deepPart prune 11 7 7 := frozenSlice row11
+theorem g11_14 : job.deepPart prune 11 14 7 := frozenSlice row11
+theorem g11_21 : job.deepPart prune 11 21 7 := frozenSlice row11
+theorem g11_28 : job.deepPart prune 11 28 7 := frozenSlice row11
+theorem g11_35 : job.deepPart prune 11 35 7 := frozenSlice row11
+theorem g11_42 : job.deepPart prune 11 42 7 := frozenSlice row11
+theorem g11_49 : job.deepPart prune 11 49 7 := frozenSlice row11
+theorem g11_56 : job.deepPart prune 11 56 7 := frozenSlice row11
+theorem g11_63 : job.deepPart prune 11 63 7 := frozenSlice row11
+theorem g11_70 : job.deepRest prune 11 70 := frozenTail row11
 theorem b11 : job.part prune 11 1 := job.deepOne prune 11 (joinDeep g11_0 (joinDeep g11_7 (joinDeep g11_14 (joinDeep g11_21 (joinDeep g11_28 (joinDeep g11_35 (joinDeep g11_42 (joinDeep g11_49 (joinDeep g11_56 (joinDeep g11_63 g11_70))))))))))
 theorem b12 : job.part prune 12 3 := closeBool
 theorem b15 : job.part prune 15 5 := closeBool
-theorem g20_0 : job.deepPart prune 20 0 10 := closeBool
-theorem g20_10 : job.deepPart prune 20 10 10 := closeBool
-theorem g20_20 : job.deepPart prune 20 20 10 := closeBool
-theorem g20_30 : job.deepPart prune 20 30 10 := closeBool
-theorem g20_40 : job.deepPart prune 20 40 10 := closeBool
-theorem g20_50 : job.deepRest prune 20 50 := closeBool
+theorem g20_0 : job.deepPart prune 20 0 10 := frozenSlice row20
+theorem g20_10 : job.deepPart prune 20 10 10 := frozenSlice row20
+theorem g20_20 : job.deepPart prune 20 20 10 := frozenSlice row20
+theorem g20_30 : job.deepPart prune 20 30 10 := frozenSlice row20
+theorem g20_40 : job.deepPart prune 20 40 10 := frozenSlice row20
+theorem g20_50 : job.deepRest prune 20 50 := frozenTail row20
 theorem b20 : job.part prune 20 1 := job.deepOne prune 20 (joinDeep g20_0 (joinDeep g20_10 (joinDeep g20_20 (joinDeep g20_30 (joinDeep g20_40 g20_50)))))
 theorem b21 : job.part prune 21 1 := closeBool
 theorem b22 : job.part prune 22 3 := closeBool
-theorem g25_0 : job.deepPart prune 25 0 13 := closeBool
-theorem g25_13 : job.deepPart prune 25 13 13 := closeBool
-theorem g25_26 : job.deepPart prune 25 26 13 := closeBool
-theorem g25_39 : job.deepRest prune 25 39 := closeBool
+theorem g25_0 : job.deepPart prune 25 0 13 := frozenSlice row25
+theorem g25_13 : job.deepPart prune 25 13 13 := frozenSlice row25
+theorem g25_26 : job.deepPart prune 25 26 13 := frozenSlice row25
+theorem g25_39 : job.deepRest prune 25 39 := frozenTail row25
 theorem b25 : job.part prune 25 1 := job.deepOne prune 25 (joinDeep g25_0 (joinDeep g25_13 (joinDeep g25_26 g25_39)))
 theorem b26 : job.part prune 26 6 := closeBool
 theorem b32 : job.part prune 32 1 := closeBool
-theorem g33_0 : job.deepPart prune 33 0 10 := closeBool
-theorem g33_10 : job.deepPart prune 33 10 10 := closeBool
-theorem g33_20 : job.deepPart prune 33 20 10 := closeBool
-theorem g33_30 : job.deepPart prune 33 30 10 := closeBool
-theorem g33_40 : job.deepRest prune 33 40 := closeBool
+theorem g33_0 : job.deepPart prune 33 0 10 := frozenSlice row33
+theorem g33_10 : job.deepPart prune 33 10 10 := frozenSlice row33
+theorem g33_20 : job.deepPart prune 33 20 10 := frozenSlice row33
+theorem g33_30 : job.deepPart prune 33 30 10 := frozenSlice row33
+theorem g33_40 : job.deepRest prune 33 40 := frozenTail row33
 theorem b33 : job.part prune 33 1 := job.deepOne prune 33 (joinDeep g33_0 (joinDeep g33_10 (joinDeep g33_20 (joinDeep g33_30 g33_40))))
 theorem b34 : job.part prune 34 6 := closeBool
 theorem b40 : job.part prune 40 1 := closeBool
-theorem g41_0 : job.deepPart prune 41 0 9 := closeBool
-theorem g41_9 : job.deepPart prune 41 9 9 := closeBool
-theorem g41_18 : job.deepPart prune 41 18 9 := closeBool
-theorem g41_27 : job.deepPart prune 41 27 9 := closeBool
-theorem g41_36 : job.deepRest prune 41 36 := closeBool
+theorem g41_0 : job.deepPart prune 41 0 9 := frozenSlice row41
+theorem g41_9 : job.deepPart prune 41 9 9 := frozenSlice row41
+theorem g41_18 : job.deepPart prune 41 18 9 := frozenSlice row41
+theorem g41_27 : job.deepPart prune 41 27 9 := frozenSlice row41
+theorem g41_36 : job.deepRest prune 41 36 := frozenTail row41
 theorem b41 : job.part prune 41 1 := job.deepOne prune 41 (joinDeep g41_0 (joinDeep g41_9 (joinDeep g41_18 (joinDeep g41_27 g41_36))))
 theorem b42 : job.part prune 42 5 := closeBool
-theorem g47_0 : job.deepPart prune 47 0 7 := closeBool
-theorem g47_7 : job.deepPart prune 47 7 7 := closeBool
-theorem g47_14 : job.deepPart prune 47 14 7 := closeBool
-theorem g47_21 : job.deepPart prune 47 21 7 := closeBool
-theorem g47_28 : job.deepPart prune 47 28 7 := closeBool
-theorem g47_35 : job.deepPart prune 47 35 7 := closeBool
-theorem g47_42 : job.deepPart prune 47 42 7 := closeBool
-theorem g47_49 : job.deepPart prune 47 49 7 := closeBool
-theorem g47_56 : job.deepPart prune 47 56 7 := closeBool
-theorem g47_63 : job.deepRest prune 47 63 := closeBool
+theorem g47_0 : job.deepPart prune 47 0 7 := frozenSlice row47
+theorem g47_7 : job.deepPart prune 47 7 7 := frozenSlice row47
+theorem g47_14 : job.deepPart prune 47 14 7 := frozenSlice row47
+theorem g47_21 : job.deepPart prune 47 21 7 := frozenSlice row47
+theorem g47_28 : job.deepPart prune 47 28 7 := frozenSlice row47
+theorem g47_35 : job.deepPart prune 47 35 7 := frozenSlice row47
+theorem g47_42 : job.deepPart prune 47 42 7 := frozenSlice row47
+theorem g47_49 : job.deepPart prune 47 49 7 := frozenSlice row47
+theorem g47_56 : job.deepPart prune 47 56 7 := frozenSlice row47
+theorem g47_63 : job.deepRest prune 47 63 := frozenTail row47
 theorem b47 : job.part prune 47 1 := job.deepOne prune 47 (joinDeep g47_0 (joinDeep g47_7 (joinDeep g47_14 (joinDeep g47_21 (joinDeep g47_28 (joinDeep g47_35 (joinDeep g47_42 (joinDeep g47_49 (joinDeep g47_56 g47_63)))))))))
 theorem b48 : job.part prune 48 3 := closeBool
 theorem b51 : job.part prune 51 1 := closeBool
-theorem g52_0 : job.deepPart prune 52 0 7 := closeBool
-theorem g52_7 : job.deepPart prune 52 7 7 := closeBool
-theorem g52_14 : job.deepPart prune 52 14 7 := closeBool
-theorem g52_21 : job.deepPart prune 52 21 7 := closeBool
-theorem g52_28 : job.deepPart prune 52 28 7 := closeBool
-theorem g52_35 : job.deepPart prune 52 35 7 := closeBool
-theorem g52_42 : job.deepPart prune 52 42 7 := closeBool
-theorem g52_49 : job.deepRest prune 52 49 := closeBool
+theorem g52_0 : job.deepPart prune 52 0 7 := frozenSlice row52
+theorem g52_7 : job.deepPart prune 52 7 7 := frozenSlice row52
+theorem g52_14 : job.deepPart prune 52 14 7 := frozenSlice row52
+theorem g52_21 : job.deepPart prune 52 21 7 := frozenSlice row52
+theorem g52_28 : job.deepPart prune 52 28 7 := frozenSlice row52
+theorem g52_35 : job.deepPart prune 52 35 7 := frozenSlice row52
+theorem g52_42 : job.deepPart prune 52 42 7 := frozenSlice row52
+theorem g52_49 : job.deepRest prune 52 49 := frozenTail row52
 theorem b52 : job.part prune 52 1 := job.deepOne prune 52 (joinDeep g52_0 (joinDeep g52_7 (joinDeep g52_14 (joinDeep g52_21 (joinDeep g52_28 (joinDeep g52_35 (joinDeep g52_42 g52_49)))))))
-theorem g53_0 : job.deepPart prune 53 0 11 := closeBool
-theorem g53_11 : job.deepPart prune 53 11 11 := closeBool
-theorem g53_22 : job.deepPart prune 53 22 11 := closeBool
-theorem g53_33 : job.deepPart prune 53 33 11 := closeBool
-theorem g53_44 : job.deepRest prune 53 44 := closeBool
+theorem g53_0 : job.deepPart prune 53 0 11 := frozenSlice row53
+theorem g53_11 : job.deepPart prune 53 11 11 := frozenSlice row53
+theorem g53_22 : job.deepPart prune 53 22 11 := frozenSlice row53
+theorem g53_33 : job.deepPart prune 53 33 11 := frozenSlice row53
+theorem g53_44 : job.deepRest prune 53 44 := frozenTail row53
 theorem b53 : job.part prune 53 1 := job.deepOne prune 53 (joinDeep g53_0 (joinDeep g53_11 (joinDeep g53_22 (joinDeep g53_33 g53_44))))
-theorem g54_0 : job.deepPart prune 54 0 13 := closeBool
-theorem g54_13 : job.deepPart prune 54 13 13 := closeBool
-theorem g54_26 : job.deepPart prune 54 26 13 := closeBool
-theorem g54_39 : job.deepPart prune 54 39 13 := closeBool
-theorem g54_52 : job.deepRest prune 54 52 := closeBool
+theorem g54_0 : job.deepPart prune 54 0 13 := frozenSlice row54
+theorem g54_13 : job.deepPart prune 54 13 13 := frozenSlice row54
+theorem g54_26 : job.deepPart prune 54 26 13 := frozenSlice row54
+theorem g54_39 : job.deepPart prune 54 39 13 := frozenSlice row54
+theorem g54_52 : job.deepRest prune 54 52 := frozenTail row54
 theorem b54 : job.part prune 54 1 := job.deepOne prune 54 (joinDeep g54_0 (joinDeep g54_13 (joinDeep g54_26 (joinDeep g54_39 g54_52))))
 theorem b55 : job.part prune 55 5 := closeBool
-theorem g60_0 : job.deepPart prune 60 0 9 := closeBool
-theorem g60_9 : job.deepPart prune 60 9 9 := closeBool
-theorem g60_18 : job.deepPart prune 60 18 9 := closeBool
-theorem g60_27 : job.deepPart prune 60 27 9 := closeBool
-theorem g60_36 : job.deepPart prune 60 36 9 := closeBool
-theorem g60_45 : job.deepPart prune 60 45 9 := closeBool
-theorem g60_54 : job.deepPart prune 60 54 9 := closeBool
-theorem g60_63 : job.deepRest prune 60 63 := closeBool
+theorem g60_0 : job.deepPart prune 60 0 9 := frozenSlice row60
+theorem g60_9 : job.deepPart prune 60 9 9 := frozenSlice row60
+theorem g60_18 : job.deepPart prune 60 18 9 := frozenSlice row60
+theorem g60_27 : job.deepPart prune 60 27 9 := frozenSlice row60
+theorem g60_36 : job.deepPart prune 60 36 9 := frozenSlice row60
+theorem g60_45 : job.deepPart prune 60 45 9 := frozenSlice row60
+theorem g60_54 : job.deepPart prune 60 54 9 := frozenSlice row60
+theorem g60_63 : job.deepRest prune 60 63 := frozenTail row60
 theorem b60 : job.part prune 60 1 := job.deepOne prune 60 (joinDeep g60_0 (joinDeep g60_9 (joinDeep g60_18 (joinDeep g60_27 (joinDeep g60_36 (joinDeep g60_45 (joinDeep g60_54 g60_63)))))))
 theorem b61 : job.part prune 61 3 := closeBool
-theorem g64_0 : job.deepPart prune 64 0 6 := closeBool
-theorem g64_6 : job.deepPart prune 64 6 6 := closeBool
-theorem g64_12 : job.deepPart prune 64 12 6 := closeBool
-theorem g64_18 : job.deepPart prune 64 18 6 := closeBool
-theorem g64_24 : job.deepPart prune 64 24 6 := closeBool
-theorem g64_30 : job.deepPart prune 64 30 6 := closeBool
-theorem g64_36 : job.deepPart prune 64 36 6 := closeBool
-theorem g64_42 : job.deepPart prune 64 42 6 := closeBool
-theorem g64_48 : job.deepPart prune 64 48 6 := closeBool
-theorem g64_54 : job.deepRest prune 64 54 := closeBool
+theorem g64_0 : job.deepPart prune 64 0 6 := frozenSlice row64
+theorem g64_6 : job.deepPart prune 64 6 6 := frozenSlice row64
+theorem g64_12 : job.deepPart prune 64 12 6 := frozenSlice row64
+theorem g64_18 : job.deepPart prune 64 18 6 := frozenSlice row64
+theorem g64_24 : job.deepPart prune 64 24 6 := frozenSlice row64
+theorem g64_30 : job.deepPart prune 64 30 6 := frozenSlice row64
+theorem g64_36 : job.deepPart prune 64 36 6 := frozenSlice row64
+theorem g64_42 : job.deepPart prune 64 42 6 := frozenSlice row64
+theorem g64_48 : job.deepPart prune 64 48 6 := frozenSlice row64
+theorem g64_54 : job.deepRest prune 64 54 := frozenTail row64
 theorem b64 : job.part prune 64 1 := job.deepOne prune 64 (joinDeep g64_0 (joinDeep g64_6 (joinDeep g64_12 (joinDeep g64_18 (joinDeep g64_24 (joinDeep g64_30 (joinDeep g64_36 (joinDeep g64_42 (joinDeep g64_48 g64_54)))))))))
 theorem b65 : job.part prune 65 1 := closeBool
-theorem g66_0 : job.deepPart prune 66 0 13 := closeBool
-theorem g66_13 : job.deepPart prune 66 13 13 := closeBool
-theorem g66_26 : job.deepPart prune 66 26 13 := closeBool
-theorem g66_39 : job.deepPart prune 66 39 13 := closeBool
-theorem g66_52 : job.deepRest prune 66 52 := closeBool
+theorem g66_0 : job.deepPart prune 66 0 13 := frozenSlice row66
+theorem g66_13 : job.deepPart prune 66 13 13 := frozenSlice row66
+theorem g66_26 : job.deepPart prune 66 26 13 := frozenSlice row66
+theorem g66_39 : job.deepPart prune 66 39 13 := frozenSlice row66
+theorem g66_52 : job.deepRest prune 66 52 := frozenTail row66
 theorem b66 : job.part prune 66 1 := job.deepOne prune 66 (joinDeep g66_0 (joinDeep g66_13 (joinDeep g66_26 (joinDeep g66_39 g66_52))))
 theorem b67 : job.part prune 67 5 := closeBool
 theorem b72 : job.part prune 72 6 := closeBool
@@ -5948,24 +6460,21 @@ theorem b96 : job.part prune 96 6 := closeBool
 theorem b102 : job.part prune 102 2 := closeBool
 theorem last : job.rest prune 104 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 3679 (x.2-1)) : RF1 62174764665 3679 11 3679 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 (combine b7 (combine b8 (combine b9 (combine b10 (combine b11 (combine b12 (combine b15 (combine b20 (combine b21 (combine b22 (combine b25 (combine b26 (combine b32 (combine b33 (combine b34 (combine b40 (combine b41 (combine b42 (combine b47 (combine b48 (combine b51 (combine b52 (combine b53 (combine b54 (combine b55 (combine b60 (combine b61 (combine b64 (combine b65 (combine b66 (combine b67 (combine b72 (combine b78 (combine b84 (combine b90 (combine b96 (combine b102 last)))))))))))))))))))))))))))))))))))))))))))) h
-end Deep536A
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
+end FastNew536
 namespace J547
 def job : Job := ⟨62174764665,3167,11,0xfffffffffffffffffffffffffffffffffff,0x820820820820,0x9248e38e38e3,[(44722199145,8),(61218463296,8),(61083749944,8),(61083975736,8),(61083979264,8),(426088000,8),(62159822400,7),(27269632025,7)]⟩
 def s0 : List Sample := [onAxes 26850203200 1094 7 1 [6656000],onAxes 34370486889 2123 6 1 [10748480],onAxes 26850203200 1098 7 1 [6656000],onAxes 26850203200 1094 7 1 [6555200],onAxes 44034165353 2122 6 1 [1074004073],onAxes 26850203200 1100 7 1 [1074009664],onAxes 26850203200 1098 7 1 [17184166912],onAxes 1080365632 1102 6 1 [70208]]
-theorem s0good : ∀ c ∈ s0, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 16) ball_nil))))))))
+theorem s0good : ∀ c ∈ s0, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (addSample 35 (addSample 20 (addSample 35 (addSample 35 (addSample 35 (addSample 35 (addSample 35 (addSample 16 ball_nil))))))))
 def s1 : List Sample := [onAxes 6389760 1036 3 1 [],onAxes 60144451640 3084 6 1 [17184129080],onAxes 27269531200 1098 7 1 [419432000],onAxes 26850203200 1038 7 1 [1074106432],onAxes 27263080000 1094 7 1 [419532800],onAxes 62174531193 3162 8 1 [3705],onAxes 26850203200 1102 7 1 [1080299584],onAxes 26850203200 1088 6 1 [104000,6656000]]
-theorem s1good : ∀ c ∈ s1, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 91) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) ball_nil))))))))
+theorem s1good : ∀ c ∈ s1, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (addSample 4 (addSample 35 (addSample 32 (addSample 35 (addSample 32 (addSample 91 (addSample 35 (addSample 35 ball_nil))))))))
 def s2 : List Sample := [onAxes 62174531193 3162 8 1 [14942265],onAxes 27269531200 1034 6 1 [1493434432],onAxes 62174761017 3164 8 1 [14942265],onAxes 61218463353 3148 8 1 [17184130105,17184132729],onAxes 27269531200 1096 6 1 [1493434432,17452500544],onAxes 26850203200 1102 7 1 [17186489344],onAxes 27269632000 1036 6 1 [1493438464],onAxes 26843649600 1092 5 1 [18253682240]]
-theorem s2good : ∀ c ∈ s2, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 91) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 96) (ball_cons (certifiedCount 99) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 18) ball_nil))))))))
+theorem s2good : ∀ c ∈ s2, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (addSample 91 (addSample 32 (addSample 96 (addSample 99 (addSample 32 (addSample 35 (addSample 35 (addSample 18 ball_nil))))))))
 def s3 : List Sample := [onAxes 61218463353 3144 8 1 [3705,237120],onAxes 61218463296 2120 7 1 [17184132672,17184297984],onAxes 61083975736 3100 7 1 [229432],onAxes 44034333289 2120 7 1 [167977,170560],onAxes 27263080000 1030 6 1 [1493176384],onAxes 9938768448 1038 7 1 [1342443584,1346703424],onAxes 62174531193 2136 8 1 [17452500025,17452502608],onAxes 26850203200 1100 6 1 [17184130624]]
-theorem s3good : ∀ c ∈ s3, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 99) (ball_cons (certifiedCount 64) (ball_cons (certifiedCount 54) (ball_cons (certifiedCount 56) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 30) (ball_cons (certifiedCount 91) (ball_cons (certifiedCount 35) ball_nil))))))))
+theorem s3good : ∀ c ∈ s3, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (addSample 99 (addSample 64 (addSample 54 (addSample 56 (addSample 32 (addSample 30 (addSample 91 (addSample 35 ball_nil))))))))
 def s4 : List Sample := [onAxes 62159818809 3076 7 1 [2030047233,2030047289],onAxes 61083975680 1036 6 1 [35307782144],onAxes 61083749888 1034 6 1 [35307653120],onAxes 60144225848 2058 6 1 [17184064568],onAxes 61218463353 2061 8 1 [17184132688,18258138193],onAxes 62159822457 3094 8 1 [1090523257],onAxes 61218459705 3084 7 1 [1074008121],onAxes 44034333289 2123 7 1 [170560]]
-theorem s4good : ∀ c ∈ s4, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 55) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 99) (ball_cons (certifiedCount 91) (ball_cons (certifiedCount 63) (ball_cons (certifiedCount 56) ball_nil))))))))
+theorem s4good : ∀ c ∈ s4, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (addSample 55 (addSample 35 (addSample 35 (addSample 35 (addSample 99 (addSample 91 (addSample 63 (addSample 56 ball_nil))))))))
 def s5 : List Sample := [onAxes 27263080000 1108 6 1 [104000],onAxes 62159818809 1109 7 1 [35987263521],onAxes 27269633600 1100 7 1 [425984000,17452566080],onAxes 34370488936 2121 6 1 [2664,10750528],onAxes 62174764608 3160 8 1 [237120,14945856],onAxes 9670301248 1100 7 1 [6555200],onAxes 8877508160 1114 6 1 []]
-theorem s5good : ∀ c ∈ s5, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 55) (ball_cons (certifiedCount 54) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 99) (ball_cons (certifiedCount 24) (ball_cons (certifiedCount 15) ball_nil)))))))
+theorem s5good : ∀ c ∈ s5, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (addSample 32 (addSample 55 (addSample 54 (addSample 20 (addSample 99 (addSample 24 (addSample 15 ball_nil)))))))
 def samples := s0++s1++s2++s3++s4++s5
 theorem certified : ∀ c ∈ samples, valid 62174764665 (TARGET_FULL &&& 62174764665) c := (eachAppend (eachAppend (eachAppend (eachAppend (eachAppend s0good s1good) s2good) s3good) s4good) s5good)
 def prune := dispatchedPlus samples 0x5000000a2c00012521c0000058180000001600000005e0000000000000000b00000001600000003a0000000000004058180000000000000022c0000000000000000100000001200000002c0000000580000000000000000000000002c000000c5c000000000000000060000000140000000000000001100000000000000000000000000000000485800000024000000b2c000002a340000000e8000000020000000000000040080004408380000000000000082c00000008c0000000000000001600010082c00000000000000000002ca56030000000460002802580000000000000002200000002c0000000580000001680002410a0000000000000000000000014b000000c9600000000000000002c00000001000000022000000000000000000000000110000001160000000000000000280000000b00000061600000000000000000000024902805e1d62200000002c0000004580000000000000000000000000000000000000000000000088f0b000078c040000046080004444080000000800000222c00000006c000000000000000000000000000000000580000000000000041600000002c000000000000005428000000000000000000000000000000001100000000000000000e00000000000000282000000000000000f100000000140002c8d11d04902910000000000000010580000000780000000000000231600000000000000000000000000000000000000000000000000000000000000000000040000000000000000b00000028600000002c0000000580000a20b0000000000000000000000000580000000100000159500000005200000000000000000000000022000000000000000088000000000000009820000000000000000000000000000000000000000001a00000182c0000000b00000000600000001600000000000000013800000016000000a040000000480000000180000000000000002c0000048280000000280000178f0000000000002804580000008b00000060800000162600000001c0000008b0000002a2000000000000000008000000000000000000000000000000000080000000000000002900000001400000463c0000000e80000000b0000000000000000140000019100000001600000000c0000000080000000000000000a0000000000000046340000000d80000000000784965c005af1458000000140000000050000000000000000000111c5810000000000000000000000000740000000380000000000011292c000000000000000000000000000000000000000000280000001100000079a0000000000000a0a48000005d480000001b5cbc28a040000000000000000f02144cd96000000000000000000000000000000000000000000140000000000005828780000001e00000005e0000000000000000000000000000000001e00000002800000887800000022000000018000000000000000000000000000000000000002010580000028080000000a00000021a0000000000000000000000000000000000000000000000000000000000024000001d1600000002800000000000000000000000000000001e9c0000000000000041600000054e0000000000000000000000000000000000a00000000000000017800000000000000000000000000000000050000002ae0000000000000000000000000000000002e00000003000000007800000000000000016000052a0a00000000000000012000000103000000014000000034000009010000000050000000440000000bc0120a28b80000000000000004400000000178f5014100001469600000000000000005400000000000000000000000014000000008000000010000003a400794050400000000000000000000000000000000a04000001c6c0000000000000010b0000000140000012280000000b0000000160000000000002414bc0000001380005930100000000000000000000000000000000000000001e04000005e3c000008d3000000018000000024000000088000000000000000000000505360000000580000000b000000027000000000000000048000000010000000000000000000051e0a08000003d20000000000000b280a0000000580000000000000000f00000141600000145800000000000000002000000014000174e280000000b00000000200002a71600000005c0000000000000000000000002c00000000000000000000000000005c5233000000000000000011000000000000000a5400000000000000000000000000000000000000003e380000000000000092600000002c0000000000000000600000078a0000000040000000080000000000000000000000161400000005000000000000000000000000000000001418000009c500000820800000020600000000000000857000000000000000004000000058000003c5000000022000000000000000094000009d10000000000000502340000a548c000009cb0000000020000000000000000bc000562860000000160000000040000000140000000900000010c000000000000000000000000000000011070000000000000000000000058980000001000000000000000008800000003000000000000000012000000000000000000042b572c0000000040000000880000000000000000b00000222c000000000000000000000000000000000000001a10580000000000148029600000070a00000005800000003000000000000d0082c0012e48140000008280000000a0000000000000000000000000000000012c00000000e0000000880000000000000001600000000000000000000000011800000000000000000000000000b2b5014100000001d0000000040000000700000000b000000000000000000000221058000000050000082a30000000040000000080000000000000000000000000000000001c00000000000000000000000000000005224000000110000000000001782500000d224c0000008580000000600000000000000008c0000001100000088800000201400000009c0000000b00008c482000000000000000034000000000000aca9e 509 7 5 1
@@ -5982,18 +6491,16 @@ theorem b8 : job.part prune 64 8 := closeBool
 theorem b9 : job.rest prune 72 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 3167 (x.2-1)) : RF1 62174764665 3167 11 3167 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 (combine b7 (combine b8 b9))))))))) h
 end J547
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J549
 def job : Job := ⟨62174531193,2651,10,0x7ffffffffffffffffffffff,0x20,0x23,[(61083749888,7)]⟩
 def s0 : List Sample := [onAxes 61083749888 2584 7 1 [14683648],onAxes 61083749888 2578 7 1 [8738832896],onAxes 61083749888 2570 7 1 [35307653120],onAxes 27269531200 602 6 1 [],onAxes 62174527488 2136 6 1 [43631247360],onAxes 61083749888 2586 7 1 [34911291392],onAxes 61069069880 531 7 1 [43620764200],onAxes 35299266088 2579 6 1 [939524616,939527680]]
-theorem s0good : ∀ c ∈ s0, valid 62174531193 (TARGET_FULL &&& 62174531193) c := (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 20) ball_nil))))))))
+theorem s0good : ∀ c ∈ s0, valid 62174531193 (TARGET_FULL &&& 62174531193) c := (addSample 35 (addSample 35 (addSample 35 (addSample 32 (addSample 32 (addSample 35 (addSample 32 (addSample 20 ball_nil))))))))
 def s1 : List Sample := [onAxes 52359594032 2072 6 1 [2097200,807403520],onAxes 61083749888 2586 7 1 [8726253056],onAxes 62174531136 2570 7 1 [9548333568,35995781184],onAxes 17999855616 2072 4 1 [547356672,813694976],onAxes 62159588985 2577 7 1 [1090522689],onAxes 61083749888 2586 7 1 [34905001472],onAxes 61069069880 2050 6 1 [8724152888,9529459256],onAxes 61083749944 2578 7 1 [14680120,8738832904]]
-theorem s1good : ∀ c ∈ s1, valid 62174531193 (TARGET_FULL &&& 62174531193) c := (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 60) (ball_cons (certifiedCount 9) (ball_cons (certifiedCount 48) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 54) ball_nil))))))))
+theorem s1good : ∀ c ∈ s1, valid 62174531193 (TARGET_FULL &&& 62174531193) c := (addSample 20 (addSample 35 (addSample 60 (addSample 9 (addSample 48 (addSample 35 (addSample 32 (addSample 54 ball_nil))))))))
 def s2 : List Sample := [onAxes 61083749944 2563 7 1 [9531556360,9544139272],onAxes 27269531200 520 6 1 [1090782784,9011462656],onAxes 62174527488 2120 6 1 [43631247360,43916460032],onAxes 52359597568 2586 7 1 [512],onAxes 18134074880 2570 7 1 [939525632],onAxes 51942264368 2578 6 1 [134218288],onAxes 17999857152 2578 7 1 [14681600],onAxes 34366033449 2571 6 1 [6295040]]
-theorem s2good : ∀ c ∈ s2, valid 62174531193 (TARGET_FULL &&& 62174531193) c := (ball_cons (certifiedCount 54) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 20) ball_nil))))))))
+theorem s2good : ∀ c ∈ s2, valid 62174531193 (TARGET_FULL &&& 62174531193) c := (addSample 54 (addSample 32 (addSample 32 (addSample 25 (addSample 20 (addSample 20 (addSample 16 (addSample 20 ball_nil))))))))
 def s3 : List Sample := [onAxes 43889198648 2578 7 1 [939524152],onAxes 26724009472 2584 7 1 [939525632]]
-theorem s3good : ∀ c ∈ s3, valid 62174531193 (TARGET_FULL &&& 62174531193) c := (ball_cons (certifiedCount 21) (ball_cons (certifiedCount 24) ball_nil))
+theorem s3good : ∀ c ∈ s3, valid 62174531193 (TARGET_FULL &&& 62174531193) c := (addSample 21 (addSample 24 ball_nil))
 def samples := s0++s1++s2++s3
 theorem certified : ∀ c ∈ samples, valid 62174531193 (TARGET_FULL &&& 62174531193) c := (eachAppend (eachAppend (eachAppend s0good s1good) s2good) s3good)
 def prune := quickAny samples 5
@@ -6010,12 +6517,10 @@ theorem b8 : job.part prune 64 8 := closeBool
 theorem b9 : job.rest prune 72 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 2651 (x.2-1)) : RF1 62174531193 2651 10 2651 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 (combine b7 (combine b8 b9))))))))) h
 end J549
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J300
 def job : Job := ⟨801045487,2909,12,0xfffffffffffffffffffffffffffffffffffffff,0x20820820820820,0x24922861861861,[(255652815,11),(664697319,11),(732871403,11),(788724719,11),(800852975,11),(801045440,11),(12516335,10),(12250030,8),(251720655,8)]⟩
 def s0 : List Sample := [onAxes 715655808 2584 7 1 [],onAxes 234938382 784 6 1 [234881038],onAxes 234939278 768 7 1 [234881038,234938368],onAxes 234939264 512 6 1 [67166464,234938624],onAxes 715655850 2560 7 1 [704643114,715653120],onAxes 234881934 785 7 1 [8],onAxes 186909312 600 6 1 []]
-theorem s0good : ∀ c ∈ s0, valid 801045487 (TARGET_FULL &&& 801045487) c := (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 36) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 12) ball_nil)))))))
+theorem s0good : ∀ c ∈ s0, valid 801045487 (TARGET_FULL &&& 801045487) c := (addSample 20 (addSample 18 (addSample 32 (addSample 18 (addSample 36 (addSample 18 (addSample 12 ball_nil)))))))
 def samples := s0
 theorem certified : ∀ c ∈ samples, valid 801045487 (TARGET_FULL &&& 801045487) c := s0good
 def prune := quickAny samples 5
@@ -6024,14 +6529,12 @@ theorem b0 : job.part prune 0 8 := closeBool
 theorem b1 : job.rest prune 8 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 2909 (x.2-1)) : RF1 801045487 2909 12 2909 := job.conclude prune admissible (combine b0 b1) h
 end J300
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J183
 def job : Job := ⟨62174764608,2654,10,0x7ffffffffffffffffffffffff,0x0,0x0,[]⟩
 def s0 : List Sample := [onAxes 61083749888 2584 7 1 [14683648],onAxes 61083975680 2584 7 1 [939753472],onAxes 27269632000 596 7 1 [8730738688],onAxes 53435636800 2132 7 1 [822086720],onAxes 53435636800 2134 6 1 [],onAxes 26589793792 2586 7 1 [2048],onAxes 26061672448 604 7 1 [],onAxes 52489846784 2584 7 1 [10715136]]
-theorem s0good : ∀ c ∈ s0, valid 62174764608 (TARGET_FULL &&& 62174764608) c := (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 24) ball_nil))))))))
+theorem s0good : ∀ c ∈ s0, valid 62174764608 (TARGET_FULL &&& 62174764608) c := (addSample 35 (addSample 35 (addSample 35 (addSample 32 (addSample 32 (addSample 25 (addSample 25 (addSample 24 ball_nil))))))))
 def s1 : List Sample := [onAxes 8992690752 598 6 1 []]
-theorem s1good : ∀ c ∈ s1, valid 62174764608 (TARGET_FULL &&& 62174764608) c := (ball_cons (certifiedCount 16) ball_nil)
+theorem s1good : ∀ c ∈ s1, valid 62174764608 (TARGET_FULL &&& 62174764608) c := (addSample 16 ball_nil)
 def samples := s0++s1
 theorem certified : ∀ c ∈ samples, valid 62174764608 (TARGET_FULL &&& 62174764608) c := (eachAppend s0good s1good)
 def prune := quickAny samples 5
@@ -6048,12 +6551,10 @@ theorem b8 : job.part prune 64 8 := closeBool
 theorem b9 : job.rest prune 72 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 2654 (x.2-1)) : RF1 62174764608 2654 10 2654 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 (combine b7 (combine b8 b9))))))))) h
 end J183
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J150
 def job : Job := ⟨732871360,2638,10,0x7fffffffffffffff,0x20820820820820,0x25964924924922,[(187478720,8),(184595136,6),(187433664,6),(187478016,6),(587348160,6),(715655808,6),(715825152,6),(11274944,5),(170435200,5)]⟩
 def s0 : List Sample := [onAxes 570427520 2050 3 1 [128],onAxes 50343936 68 3 1 [8192],onAxes 167772800 514 3 1 [128],onAxes 2662400 516 3 1 [8192]]
-theorem s0good : ∀ c ∈ s0, valid 732871360 (TARGET_FULL &&& 732871360) c := (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 4) ball_nil))))
+theorem s0good : ∀ c ∈ s0, valid 732871360 (TARGET_FULL &&& 732871360) c := (addSample 4 (addSample 4 (addSample 4 (addSample 4 ball_nil))))
 def samples := s0
 theorem certified : ∀ c ∈ samples, valid 732871360 (TARGET_FULL &&& 732871360) c := s0good
 def prune := quickAny samples 4
@@ -6066,21 +6567,18 @@ theorem b4 : job.part prune 36 9 := closeBool
 theorem b5 : job.rest prune 45 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 2638 (x.2-1)) : RF1 732871360 2638 10 2638 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 b5))))) h
 end J150
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J308
 def job : Job := ⟨50478382063,2767,11,0x3ffffffffffffffffffffffffffffffffffffff,0x20820820,0x238e38e3,[(48330362925,8),(48330365760,8),(49404185518,8),(49404370990,8),(3461965,8)]⟩
 def s0 : List Sample := [onAxes 48318569325 2631 8 1 [],onAxes 13962104845 588 7 1 [1074008077],onAxes 13962104845 588 7 1 [53261],onAxes 39728601445 2117 6 1 [1073748289],onAxes 34359892293 2119 6 1 [151557],onAxes 13962104845 585 7 1 [53261],onAxes 13958697805 581 7 1 [845],onAxes 13962104845 581 7 1 [8593375240]]
-theorem s0good : ∀ c ∈ s0, valid 50478382063 (TARGET_FULL &&& 50478382063) c := (ball_cons (certifiedCount 63) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 35) ball_nil))))))))
+theorem s0good : ∀ c ∈ s0, valid 50478382063 (TARGET_FULL &&& 50478382063) c := (addSample 63 (addSample 35 (addSample 35 (addSample 35 (addSample 20 (addSample 35 (addSample 32 (addSample 35 ball_nil))))))))
 def s1 : List Sample := [onAxes 13962104845 581 7 1 [3461120],onAxes 41876093415 2115 7 1 [2147643522],onAxes 16106189775 517 7 1 [1073746881,3221237955],onAxes 41876093415 2117 7 1 [2147494338],onAxes 13962052429 521 6 1 [1074004801],onAxes 13962052416 74 6 1 [9666036288],onAxes 15036112910 521 6 1 [2148065282],onAxes 16106189775 577 7 1 [2147545218,2147546050]]
-theorem s1good : ∀ c ∈ s1, valid 50478382063 (TARGET_FULL &&& 50478382063) c := (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 55) (ball_cons (certifiedCount 48) (ball_cons (certifiedCount 55) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 48) ball_nil))))))))
+theorem s1good : ∀ c ∈ s1, valid 50478382063 (TARGET_FULL &&& 50478382063) c := (addSample 35 (addSample 55 (addSample 48 (addSample 55 (addSample 32 (addSample 18 (addSample 32 (addSample 48 ball_nil))))))))
 def s2 : List Sample := [onAxes 13958697805 581 6 1 [54080],onAxes 16110120975 577 7 1 [3932175,2148069378],onAxes 16110121935 527 8 1 [3222024387,9666073161],onAxes 16110121935 581 8 1 [3932175,2148017090],onAxes 16110120975 76 7 1 [8592064527,10740080650],onAxes 16106189775 577 7 1 [62400,2147545218],onAxes 13962104845 68 6 1 [8592064525,8593375240],onAxes 13962104845 589 7 1 [8592085000]]
-theorem s2good : ∀ c ∈ s2, valid 50478382063 (TARGET_FULL &&& 50478382063) c := (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 60) (ball_cons (certifiedCount 91) (ball_cons (certifiedCount 91) (ball_cons (certifiedCount 60) (ball_cons (certifiedCount 48) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) ball_nil))))))))
+theorem s2good : ∀ c ∈ s2, valid 50478382063 (TARGET_FULL &&& 50478382063) c := (addSample 32 (addSample 60 (addSample 91 (addSample 91 (addSample 60 (addSample 48 (addSample 35 (addSample 35 ball_nil))))))))
 def s3 : List Sample := [onAxes 16110120975 525 7 1 [1074008079,3222024195],onAxes 41886317031 2247 8 1 [10223655],onAxes 48330365805 2062 8 1 [8592065069,9666073161],onAxes 49404185518 2699 7 1 [8592032302],onAxes 48330181440 586 7 1 [35442133056],onAxes 16110121935 583 8 1 [3932175,3222024387],onAxes 13962105664 588 6 1 [1074008896],onAxes 4298637838 649 6 1 [524802]]
-theorem s3good : ∀ c ∈ s3, valid 50478382063 (TARGET_FULL &&& 50478382063) c := (ball_cons (certifiedCount 60) (ball_cons (certifiedCount 99) (ball_cons (certifiedCount 100) (ball_cons (certifiedCount 63) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 91) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 16) ball_nil))))))))
+theorem s3good : ∀ c ∈ s3, valid 50478382063 (TARGET_FULL &&& 50478382063) c := (addSample 60 (addSample 99 (addSample 100 (addSample 63 (addSample 35 (addSample 91 (addSample 35 (addSample 16 ball_nil))))))))
 def s4 : List Sample := [onAxes 49404370990 2700 7 1 [8592064558]]
-theorem s4good : ∀ c ∈ s4, valid 50478382063 (TARGET_FULL &&& 50478382063) c := (ball_cons (certifiedCount 63) ball_nil)
+theorem s4good : ∀ c ∈ s4, valid 50478382063 (TARGET_FULL &&& 50478382063) c := (addSample 63 ball_nil)
 def samples := s0++s1++s2++s3++s4
 theorem certified : ∀ c ∈ samples, valid 50478382063 (TARGET_FULL &&& 50478382063) c := (eachAppend (eachAppend (eachAppend (eachAppend s0good s1good) s2good) s3good) s4good)
 def prune := dispatchedPlus samples 0x211c6000000000000000e98000000000002910880000388021f228041800000000200f853a600000000e00000029800000003a000042204000007c0800084b8100002011c0421a0a600000a70c00000078100006981200000000000000002800000f21001029c300000008140131484200000001826286043000000000000000010000000000000001d2c000000034000004c5800000e8400000001a59004226000000008000000681000000002000000000000080cd000000221000008510008840a0400000142000000c1f0000682300000000600000000c00004429f00082810828621302000d386828000010010000000000000000600000000c00000000400000203a000000000005303cf80000028d000000040000002a100000000000000000600000001c000000004000007008000000050000000000000000600000000a00000000000000000000000000000000002001e60d9900000180a0000434140000000000000001a0000000120000000340000044c00000001c000100e0a142011e1c0000010900000000d000000002000000004000000cc00300410500000000a0000030040000004c002460f9d0000005300000a18140190404c0000103810000000000050c084400000102810611098261029a3000000000000f2468e00000001c000050f020000000000000000000303020a0000018380000000600000080c000000a9f0000000060000000000002a74d00000000000000001200000001000000000000000901 127 5 5 1
@@ -6097,20 +6595,18 @@ theorem b8 : job.part prune 64 8 := closeBool
 theorem b9 : job.rest prune 72 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 2767 (x.2-1)) : RF1 50478382063 2767 11 2767 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 (combine b7 (combine b8 b9))))))))) h
 end J308
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J640
 def job : Job := ⟨1039654781,2911,12,0xfffffffffffffffffffffffffffffffffffffff,0x20820820820,0x21861861861,[(494262109,11),(903306613,11),(971480697,11),(1023663997,11),(1039404925,11),(1039650877,11),(1039654720,11)]⟩
 def s0 : List Sample := [onAxes 872562740 2321 6 1 [67256324],onAxes 950013440 530 6 1 [2048,547358720,547360256],onAxes 352407573 337 7 1 [16863233],onAxes 954433536 528 6 1 [551682048,551780352],onAxes 954433536 528 6 1 [551682048,939753472],onAxes 1022607360 2580 7 1 [82853888],onAxes 469876764 784 6 1 [469762076,469876736],onAxes 954207744 528 6 1 [551553024,939527680]]
-theorem s0good : ∀ c ∈ s0, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 36) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 20) ball_nil))))))))
+theorem s0good : ∀ c ∈ s0, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (addSample 16 (addSample 16 (addSample 18 (addSample 20 (addSample 20 (addSample 36 (addSample 18 (addSample 20 ball_nil))))))))
 def s1 : List Sample := [onAxes 873660468 2073 7 1 [68354052,873660420],onAxes 486541149 784 7 1 [16777309,16779101],onAxes 469762844 528 6 1 [67109636,469762076],onAxes 352408917 81 7 1 [67126596,352407552],onAxes 889412928 2128 7 1 [67128640,67329344],onAxes 939525688 2578 6 1 [1592,939524152],onAxes 352407573 272 6 1 [16781333,352407552],onAxes 889409589 2128 7 1 [67325956,889192501]]
-theorem s1good : ∀ c ∈ s1, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 27) (ball_cons (certifiedCount 15) (ball_cons (certifiedCount 27) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 15) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 35) ball_nil))))))))
+theorem s1good : ∀ c ∈ s1, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (addSample 20 (addSample 27 (addSample 15 (addSample 27 (addSample 32 (addSample 15 (addSample 18 (addSample 35 ball_nil))))))))
 def s2 : List Sample := [onAxes 357826581 17 6 1 [22282241,85196805],onAxes 419534400 532 6 1 [16782912],onAxes 954433536 532 6 1 [551682048],onAxes 469763868 272 6 1 [134218268,469763840],onAxes 486659904 594 7 1 [67227904],onAxes 477216796 532 7 1 [74465284,74465308],onAxes 469876764 272 6 1 [134250524,469876736],onAxes 477216768 528 6 1 [74465280,469876736]]
-theorem s2good : ∀ c ∈ s2, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 20) ball_nil))))))))
+theorem s2good : ∀ c ∈ s2, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (addSample 20 (addSample 20 (addSample 20 (addSample 18 (addSample 32 (addSample 35 (addSample 18 (addSample 20 ball_nil))))))))
 def s3 : List Sample := [onAxes 889412928 2130 7 1 [67326208],onAxes 486659904 596 7 1 [67127104],onAxes 903089525 2067 8 1 [30670913,97780037],onAxes 7722816 524 7 1 [1066816,1333056],onAxes 352408917 276 7 1 [16782657,16782677],onAxes 486541149 529 7 1 [16779073,83887941],onAxes 6555200 74 6 1 [2359872,2360896],onAxes 6389760 520 3 1 []]
-theorem s3good : ∀ c ∈ s3, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 64) (ball_cons (certifiedCount 36) (ball_cons (certifiedCount 27) (ball_cons (certifiedCount 27) (ball_cons (certifiedCount 9) (ball_cons (certifiedCount 4) ball_nil))))))))
+theorem s3good : ∀ c ∈ s3, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (addSample 32 (addSample 32 (addSample 64 (addSample 36 (addSample 27 (addSample 27 (addSample 9 (addSample 4 ball_nil))))))))
 def s4 : List Sample := [onAxes 872418356 2067 6 1 [67108864,67111940],onAxes 950013440 2586 6 1 [],onAxes 402751488 532 3 1 [],onAxes 939753512 2580 6 1 [134250536],onAxes 939527728 2066 6 1 [134217728,134218288,939524656]]
-theorem s4good : ∀ c ∈ s4, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 16) ball_nil)))))
+theorem s4good : ∀ c ∈ s4, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (addSample 16 (addSample 16 (addSample 4 (addSample 16 (addSample 16 ball_nil)))))
 def samples := s0++s1++s2++s3++s4
 theorem certified : ∀ c ∈ samples, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (eachAppend (eachAppend (eachAppend (eachAppend s0good s1good) s2good) s3good) s4good)
 def prune := dispatchedPlus samples 0x5215340800e328848000011820000ca344000163e080000001180000120400000000000000005000000491000000012483d1074600000004000000000154620a0200000000600000128c00000000000000000000000044011020c3800000091070428724000000000000000000000000000000000000000000440000006040000000f8b446d00600000000400301480801534491000018093000020e4a005901c043214805100000010900011a40400c0f4a1c0022c7ca80000002300652043e0000000080002864b0000008a2000000044000002a8c000008808038791210008a08260000000040000001180000000000000000400000009400044083000000000000050e4a0000000000000001180000000000000004430b8f0e8c000000c700000002200403a54000000328800000080800000aa20c4c1221a000041c9422402390a1023922200001090e00000000800f0294380000118100000230200ca23e900000000f80000001900000002c0000000880000000a80000002200000004200a0808080000009100008d28200000062c00000000801524692800000f83000002344000000094000000000000000010038ea2140000024891171e1d180008c80e000000000912953448000000110000491890000000440000000080000049280480910e0084101444c0a2481c0000000000000000000000000000000028c0000001100000d11f00000003e00000008000004050814290122000000002000000000008041129a044058e 127 5 5 0
@@ -6121,14 +6617,12 @@ theorem b2 : job.part prune 16 8 := closeBool
 theorem b3 : job.rest prune 24 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 2911 (x.2-1)) : RF1 1039654781 2911 12 2911 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 b3))) h
 end J640
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J674
 def job : Job := ⟨62174761017,2653,10,0xffffffffffffffffffffffff,0x820,0x8e3,[(27269632000,7),(61083975680,7)]⟩
 def s0 : List Sample := [onAxes 61083975680 2584 7 1 [939753472],onAxes 61083975680 2572 7 1 [939753472],onAxes 27269632000 604 7 1 [8726351872],onAxes 27269632000 596 7 1 [8730738688],onAxes 26590019584 2588 7 1 [],onAxes 52489846784 2584 7 1 [10715136],onAxes 17999953920 2580 7 1 [14778368],onAxes 34645151793 2133 6 1 []]
-theorem s0good : ∀ c ∈ s0, valid 62174761017 (TARGET_FULL &&& 62174761017) c := (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 24) (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 20) ball_nil))))))))
+theorem s0good : ∀ c ∈ s0, valid 62174761017 (TARGET_FULL &&& 62174761017) c := (addSample 35 (addSample 35 (addSample 35 (addSample 35 (addSample 25 (addSample 24 (addSample 16 (addSample 20 ball_nil))))))))
 def s1 : List Sample := [onAxes 35718893600 2068 6 1 [1090523168],onAxes 35165245489 2132 7 1 [805306417],onAxes 35299491872 2068 6 1 [134250528,939556864]]
-theorem s1good : ∀ c ∈ s1, valid 62174761017 (TARGET_FULL &&& 62174761017) c := (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 16) ball_nil)))
+theorem s1good : ∀ c ∈ s1, valid 62174761017 (TARGET_FULL &&& 62174761017) c := (addSample 16 (addSample 20 (addSample 16 ball_nil)))
 def samples := s0++s1
 theorem certified : ∀ c ∈ samples, valid 62174761017 (TARGET_FULL &&& 62174761017) c := (eachAppend s0good s1good)
 def prune := quickAny samples 5
@@ -6143,12 +6637,10 @@ theorem b6 : job.part prune 48 8 := closeBool
 theorem b7 : job.rest prune 56 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 2653 (x.2-1)) : RF1 62174761017 2653 10 2653 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 b7))))))) h
 end J674
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J647
 def job : Job := ⟨1039654781,2910,12,0xfffffffffffffffffffffffffffffffffffffff,0x20820820820,0x21861861861,[(494262109,11),(903306613,11),(971480697,11),(1023663997,11),(1039404925,11),(1039650877,11),(1039654720,11)]⟩
 def s0 : List Sample := [onAxes 469878556 784 7 1 [469763840,469876736],onAxes 477103900 528 7 1 [74449156,469763840],onAxes 939525688 2578 6 1 [134217728],onAxes 822287424 2128 6 1 [822086720],onAxes 469763868 786 7 1 [134217728],onAxes 469876764 788 7 1 [134217728],onAxes 402751488 528 3 1 []]
-theorem s0good : ∀ c ∈ s0, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 15) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 4) ball_nil)))))))
+theorem s0good : ∀ c ∈ s0, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (addSample 32 (addSample 35 (addSample 15 (addSample 20 (addSample 18 (addSample 18 (addSample 4 ball_nil)))))))
 def samples := s0
 theorem certified : ∀ c ∈ samples, valid 1039654781 (TARGET_FULL &&& 1039654781) c := s0good
 def prune := quickAny samples 5
@@ -6158,12 +6650,10 @@ theorem b1 : job.part prune 8 8 := closeBool
 theorem b2 : job.rest prune 16 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 2910 (x.2-1)) : RF1 1039654781 2910 12 2910 := job.conclude prune admissible (combine b0 (combine b1 b2)) h
 end J647
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J661
 def job : Job := ⟨1039654781,2907,12,0xfffffffffffffffffffffffffffffffffffffff,0x20820820820,0x21861861861,[(494262109,11),(903306613,11),(971480697,11),(1023663997,11),(1039404925,11),(1039650877,11),(1039654720,11)]⟩
 def s0 : List Sample := [onAxes 469763868 784 6 1 [469762076],onAxes 352408917 80 7 1 [67126596,352321557],⟨872631552,[67128576,537004032,872434944],6,1⟩,onAxes 469876764 785 7 1 [67108864],onAxes 7389212 777 6 1 [1048576]]
-theorem s0good : ∀ c ∈ s0, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 27) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 16) ball_nil)))))
+theorem s0good : ∀ c ∈ s0, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (addSample 18 (addSample 27 (addSample 18 (addSample 18 (addSample 16 ball_nil)))))
 def samples := s0
 theorem certified : ∀ c ∈ samples, valid 1039654781 (TARGET_FULL &&& 1039654781) c := s0good
 def prune := quickAny samples 5
@@ -6172,14 +6662,12 @@ theorem b0 : job.part prune 0 8 := closeBool
 theorem b1 : job.rest prune 8 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 2907 (x.2-1)) : RF1 1039654781 2907 12 2907 := job.conclude prune admissible (combine b0 b1) h
 end J661
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J251
 def job : Job := ⟨255651855,981,9,0x7fffffffffffffff,0x0,0x0,[]⟩
 def s0 : List Sample := [onAxes 238551054 401 5 1 [],onAxes 103866368 404 6 1 [2154496],onAxes 1331205 261 4 1 [],onAxes 51130368 148 4 1 [],onAxes 2662400 644 3 1 [],onAxes 3194880 772 3 1 [],onAxes 117702663 465 5 1 [],onAxes 170434560 656 6 1 [167813120]]
-theorem s0good : ∀ c ∈ s0, valid 255651855 (TARGET_FULL &&& 255651855) c := (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 9) ball_nil))))))))
+theorem s0good : ∀ c ∈ s0, valid 255651855 (TARGET_FULL &&& 255651855) c := (addSample 20 (addSample 12 (addSample 8 (addSample 8 (addSample 4 (addSample 4 (addSample 12 (addSample 9 ball_nil))))))))
 def s1 : List Sample := [onAxes 3194892 769 6 1 [49164],onAxes 1331205 69 4 1 [],onAxes 102236166 145 4 1 [],onAxes 102236166 273 4 1 [],onAxes 51130368 84 4 1 []]
-theorem s1good : ∀ c ∈ s1, valid 255651855 (TARGET_FULL &&& 255651855) c := (ball_cons (certifiedCount 9) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 8) ball_nil)))))
+theorem s1good : ∀ c ∈ s1, valid 255651855 (TARGET_FULL &&& 255651855) c := (addSample 9 (addSample 8 (addSample 8 (addSample 8 (addSample 8 ball_nil)))))
 def samples := s0++s1
 theorem certified : ∀ c ∈ samples, valid 255651855 (TARGET_FULL &&& 255651855) c := (eachAppend s0good s1good)
 def prune := quickAny samples 5
@@ -6195,21 +6683,18 @@ theorem b7 : job.part prune 56 8 := closeBool
 theorem b8 : job.rest prune 64 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 981 (x.2-1)) : RF1 255651855 981 9 981 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 (combine b7 b8)))))))) h
 end J251
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J0
 def job : Job := ⟨801045487,991,11,0xfffffffffffffffffffffffffffffffffffffff,0x0,0x0,[]⟩
 def s0 : List Sample := [onAxes 715685930 665 7 1 [],onAxes 715655850 153 7 1 [136317576],onAxes 2860 769 4 1 [],onAxes 587345920 84 5 1 [50343936],onAxes 11012778 515 5 1 [11010178],onAxes 151589 324 4 1 [20517],onAxes 582486912 920 7 1 [34081664],onAxes 2860 770 4 1 []]
-theorem s0good : ∀ c ∈ s0, valid 801045487 (TARGET_FULL &&& 801045487) c := (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 36) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 9) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 24) (ball_cons (certifiedCount 8) ball_nil))))))))
+theorem s0good : ∀ c ∈ s0, valid 801045487 (TARGET_FULL &&& 801045487) c := (addSample 25 (addSample 36 (addSample 8 (addSample 9 (addSample 20 (addSample 8 (addSample 24 (addSample 8 ball_nil))))))))
 def s1 : List Sample := [onAxes 654471207 468 7 1 [16781351],onAxes 570950314 657 6 1 [648],onAxes 571088938 145 6 1 [139272],onAxes 11182080 648 4 1 [],onAxes 11182080 644 4 1 [],onAxes 654473703 146 7 1 [16937025,67125543],onAxes 180268 769 4 1 [],onAxes 50608192 22 6 1 [33824768,50606144]]
-theorem s1good : ∀ c ∈ s1, valid 801045487 (TARGET_FULL &&& 801045487) c := (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 60) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 12) ball_nil))))))))
+theorem s1good : ∀ c ∈ s1, valid 801045487 (TARGET_FULL &&& 801045487) c := (addSample 35 (addSample 16 (addSample 16 (addSample 8 (addSample 8 (addSample 60 (addSample 8 (addSample 12 ball_nil))))))))
 def s2 : List Sample := [onAxes 10750528 584 4 1 [],onAxes 11980845 845 6 1 [],onAxes 10750528 578 4 1 [],onAxes 637534246 273 5 1 [100663302],onAxes 570564642 16 4 1 [33562658,33693698],onAxes 637536678 387 6 1 [637534338],onAxes 637536678 146 5 1 [67109158],onAxes 704645760 530 5 1 [167772800]]
-theorem s2good : ∀ c ∈ s2, valid 801045487 (TARGET_FULL &&& 801045487) c := (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 9) (ball_cons (certifiedCount 9) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 9) ball_nil))))))))
+theorem s2good : ∀ c ∈ s2, valid 801045487 (TARGET_FULL &&& 801045487) c := (addSample 8 (addSample 32 (addSample 8 (addSample 9 (addSample 9 (addSample 20 (addSample 20 (addSample 9 ball_nil))))))))
 def s3 : List Sample := [⟨9175075,[524290,524323,9175041],4,1⟩,onAxes 715655808 658 6 1 [145228288],onAxes 587345955 144 5 1 [16920577,33562659],onAxes 596520995 85 6 1 [42737666,42737699],onAxes 22853 327 5 1 [],onAxes 2359913 587 5 1 [],onAxes 570964160 222 6 1 [],onAxes 570425378 145 3 1 []]
-theorem s3good : ∀ c ∈ s3, valid 801045487 (TARGET_FULL &&& 801045487) c := (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 4) ball_nil))))))))
+theorem s3good : ∀ c ∈ s3, valid 801045487 (TARGET_FULL &&& 801045487) c := (addSample 8 (addSample 20 (addSample 20 (addSample 35 (addSample 12 (addSample 12 (addSample 16 (addSample 4 ball_nil))))))))
 def s4 : List Sample := [onAxes 570427520 146 3 1 [],onAxes 570564608 148 3 1 [],onAxes 11557696 846 6 1 [4096],onAxes 100818950 404 5 1 [67125254],onAxes 537022501 325 5 1 [],onAxes 22853 326 5 1 [16384,16645]]
-theorem s4good : ∀ c ∈ s4, valid 801045487 (TARGET_FULL &&& 801045487) c := (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 12) ball_nil))))))
+theorem s4good : ∀ c ∈ s4, valid 801045487 (TARGET_FULL &&& 801045487) c := (addSample 4 (addSample 4 (addSample 20 (addSample 12 (addSample 12 (addSample 12 ball_nil))))))
 def samples := s0++s1++s2++s3++s4
 theorem certified : ∀ c ∈ samples, valid 801045487 (TARGET_FULL &&& 801045487) c := (eachAppend (eachAppend (eachAppend (eachAppend s0good s1good) s2good) s3good) s4good)
 def prune := quickAny samples 5
@@ -6272,12 +6757,10 @@ theorem b54 : job.part prune 108 2 := closeBool
 theorem b55 : job.rest prune 110 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 991 (x.2-1)) : RF1 801045487 991 11 991 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 (combine b7 (combine b8 (combine b9 (combine b10 (combine b11 (combine b12 (combine b13 (combine b14 (combine b15 (combine b16 (combine b17 (combine b18 (combine b19 (combine b20 (combine b21 (combine b22 (combine b23 (combine b24 (combine b25 (combine b26 (combine b27 (combine b28 (combine b29 (combine b30 (combine b31 (combine b32 (combine b33 (combine b34 (combine b35 (combine b36 (combine b37 (combine b38 (combine b39 (combine b40 (combine b41 (combine b42 (combine b43 (combine b44 (combine b45 (combine b46 (combine b47 (combine b48 (combine b49 (combine b50 (combine b51 (combine b52 (combine b53 (combine b54 b55))))))))))))))))))))))))))))))))))))))))))))))))))))))) h
 end J0
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J283
 def job : Job := ⟨654473703,2389,9,0xfffffffffffffff,0x820820,0x9658e3,[(587348160,6),(637536678,6),(570427554,4),(570566784,4)]⟩
 def s0 : List Sample := [onAxes 654313959 2320 7 1 [16777319],onAxes 654473664 2128 7 1 [67268864],onAxes 117469639 340 7 1 [117440519],onAxes 637536550 2321 6 1 [],onAxes 587217088 2132 6 1 [],onAxes 117461126 341 6 1 []]
-theorem s0good : ∀ c ∈ s0, valid 654473703 (TARGET_FULL &&& 654473703) c := (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 27) (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 15) (ball_cons (certifiedCount 15) ball_nil))))))
+theorem s0good : ∀ c ∈ s0, valid 654473703 (TARGET_FULL &&& 654473703) c := (addSample 32 (addSample 32 (addSample 27 (addSample 16 (addSample 15 (addSample 15 ball_nil))))))
 def samples := s0
 theorem certified : ∀ c ∈ samples, valid 654473703 (TARGET_FULL &&& 654473703) c := s0good
 def prune := quickAny samples 5
@@ -6292,12 +6775,10 @@ theorem b6 : job.part prune 36 6 := closeBool
 theorem b7 : job.rest prune 42 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 2389 (x.2-1)) : RF1 654473703 2389 9 2389 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 b7))))))) h
 end J283
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J667
 def job : Job := ⟨1039654781,2903,12,0xfffffffffffffffffffffffffffffffffffffff,0x20820820820,0x21861861861,[(494262109,11),(903306613,11),(971480697,11),(1023663997,11),(1039404925,11),(1039650877,11),(1039654720,11)]⟩
 def s0 : List Sample := [onAxes 6389760 516 3 1 [65536],onAxes 805306416 2049 3 1 [16]]
-theorem s0good : ∀ c ∈ s0, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 4) ball_nil))
+theorem s0good : ∀ c ∈ s0, valid 1039654781 (TARGET_FULL &&& 1039654781) c := (addSample 4 (addSample 4 ball_nil))
 def samples := s0
 theorem certified : ∀ c ∈ samples, valid 1039654781 (TARGET_FULL &&& 1039654781) c := s0good
 def prune := quickAny samples 4
@@ -6309,17 +6790,14 @@ theorem b3 : job.part prune 9 3 := closeBool
 theorem b4 : job.rest prune 12 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 2903 (x.2-1)) : RF1 1039654781 2903 12 2903 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 b4)))) h
 end J667
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J553
 def job : Job := ⟨61218459705,1613,9,0x7fffffffffffffff,0x20,0x24,[(60144451584,5)]⟩
 def s0 : List Sample := [onAxes 34374647808 1540 6 1 [14712832],onAxes 34359967784 1540 5 1 [32808,229384],onAxes 60144222264 1544 5 1 [17184063544],onAxes 60144451584 1544 6 1 [17184292864],onAxes 34366259240 1548 6 1 [229416],onAxes 34374516784 1548 6 1 [14680112],onAxes 60144451640 1548 6 1 [8592261176],onAxes 60144451640 1544 6 1 [14680120,14909440]]
-theorem s0good : ∀ c ∈ s0, valid 61218459705 (TARGET_FULL &&& 61218459705) c := (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 9) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) ball_nil))))))))
+theorem s0good : ∀ c ∈ s0, valid 61218459705 (TARGET_FULL &&& 61218459705) c := (addSample 12 (addSample 9 (addSample 18 (addSample 20 (addSample 16 (addSample 16 (addSample 35 (addSample 35 ball_nil))))))))
 def s1 : List Sample := [onAxes 60144451640 1548 6 1 [65592],onAxes 60144451640 1548 6 1 [2097208],onAxes 61218226233 1097 6 1 [9666035721],onAxes 61218459704 1037 6 1 [8592265224],onAxes 34370453504 1548 4 1 [],onAxes 61218394153 585 6 1 [167977],onAxes 60144451640 1033 6 1 [14909440,8592261128],onAxes 60144451640 1544 6 1 [229432,14909440]]
-theorem s1good : ∀ c ∈ s1, valid 61218459705 (TARGET_FULL &&& 61218459705) c := (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 56) (ball_cons (certifiedCount 9) (ball_cons (certifiedCount 49) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 35) ball_nil))))))))
+theorem s1good : ∀ c ∈ s1, valid 61218459705 (TARGET_FULL &&& 61218459705) c := (addSample 35 (addSample 35 (addSample 32 (addSample 56 (addSample 9 (addSample 49 (addSample 35 (addSample 35 ball_nil))))))))
 def s2 : List Sample := [onAxes 34374647808 1548 5 1 [4423680,14712832],onAxes 34366128184 1549 6 1 [6389760],onAxes 51554488353 1613 7 1 [],onAxes 35444457505 1613 7 1 [],onAxes 34359939105 1092 5 1 [4129,200705],onAxes 34370486305 584 5 1 [262177,2359329],onAxes 34364133425 1093 6 1 [4194353]]
-theorem s2good : ∀ c ∈ s2, valid 61218459705 (TARGET_FULL &&& 61218459705) c := (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 15) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 9) (ball_cons (certifiedCount 9) (ball_cons (certifiedCount 16) ball_nil)))))))
+theorem s2good : ∀ c ∈ s2, valid 61218459705 (TARGET_FULL &&& 61218459705) c := (addSample 12 (addSample 15 (addSample 25 (addSample 25 (addSample 9 (addSample 9 (addSample 16 ball_nil)))))))
 def samples := s0++s1++s2
 theorem certified : ∀ c ∈ samples, valid 61218459705 (TARGET_FULL &&& 61218459705) c := (eachAppend (eachAppend s0good s1good) s2good)
 def prune := quickAny samples 5
@@ -6341,14 +6819,12 @@ theorem b13 : job.part prune 52 4 := closeBool
 theorem b14 : job.rest prune 56 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 1613 (x.2-1)) : RF1 61218459705 1613 9 1613 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 (combine b7 (combine b8 (combine b9 (combine b10 (combine b11 (combine b12 (combine b13 b14)))))))))))))) h
 end J553
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J311
 def job : Job := ⟨11998638784,670,9,0x3fffffffffffff,0x0,0x0,[]⟩
 def s0 : List Sample := [onAxes 9666081344 654 6 1 [8768],onAxes 3274452992 668 6 1 [52428800],onAxes 11814088704 644 6 1 [8592850944],onAxes 1076670464 652 5 1 [569344,2662400],onAxes 1110224896 140 6 1 [35684352,36216832],onAxes 11998638080 732 6 0 [],onAxes 11998593728 664 7 1 [184550080],onAxes 3224145920 648 6 1 [2148044800]]
-theorem s0good : ∀ c ∈ s0, valid 11998638784 (TARGET_FULL &&& 11998638784) c := (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 15) (ball_cons (certifiedCount 35) (ball_cons (certifiedCount 32) (ball_cons (certifiedCount 12) ball_nil))))))))
+theorem s0good : ∀ c ∈ s0, valid 11998638784 (TARGET_FULL &&& 11998638784) c := (addSample 20 (addSample 20 (addSample 20 (addSample 12 (addSample 15 (addSample 35 (addSample 32 (addSample 12 ball_nil))))))))
 def s1 : List Sample := [onAxes 8592831040 652 6 1 [536576,537152],onAxes 2200743936 660 7 1 [2928640],onAxes 8592863808 650 7 1 [2928640]]
-theorem s1good : ∀ c ∈ s1, valid 11998638784 (TARGET_FULL &&& 11998638784) c := (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 20) ball_nil)))
+theorem s1good : ∀ c ∈ s1, valid 11998638784 (TARGET_FULL &&& 11998638784) c := (addSample 16 (addSample 20 (addSample 20 ball_nil)))
 def samples := s0++s1
 theorem certified : ∀ c ∈ samples, valid 11998638784 (TARGET_FULL &&& 11998638784) c := (eachAppend s0good s1good)
 def prune := quickAny samples 5
@@ -6363,14 +6839,12 @@ theorem b6 : job.part prune 48 8 := closeBool
 theorem b7 : job.rest prune 56 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 670 (x.2-1)) : RF1 11998638784 670 9 670 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 b7))))))) h
 end J311
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J363
 def job : Job := ⟨494262109,1887,10,0xffffffffffffffffffffffff,0x20820820820820,0x238e38e38e38a2,[(3461965,8),(426088000,8),(7456540,7),(221564941,7),(221565760,7),(426086425,7),(477103900,7),(477216796,7),(477218560,7)]⟩
 def s0 : List Sample := [onAxes 54093 582 6 1 [16653],onAxes 3408645 779 5 1 [262149],onAxes 359923733 1369 6 1 [],onAxes 3408717 329 6 1 [2097992],onAxes 7454748 1289 6 1 [2211848],onAxes 3457037 777 5 1 [],onAxes 352583701 1361 5 1 [],onAxes 291869760 1628 6 1 [64]]
-theorem s0good : ∀ c ∈ s0, valid 494262109 (TARGET_FULL &&& 494262109) c := (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 25) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 20) (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 25) ball_nil))))))))
+theorem s0good : ∀ c ∈ s0, valid 494262109 (TARGET_FULL &&& 494262109) c := (addSample 20 (addSample 12 (addSample 25 (addSample 20 (addSample 20 (addSample 16 (addSample 12 (addSample 25 ball_nil))))))))
 def s1 : List Sample := [onAxes 3199560 590 6 1 [],onAxes 352325653 1104 5 1 [67108885],onAxes 3166784 774 5 1 []]
-theorem s1good : ∀ c ∈ s1, valid 494262109 (TARGET_FULL &&& 494262109) c := (ball_cons (certifiedCount 16) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 9) ball_nil)))
+theorem s1good : ∀ c ∈ s1, valid 494262109 (TARGET_FULL &&& 494262109) c := (addSample 16 (addSample 12 (addSample 9 ball_nil)))
 def samples := s0++s1
 theorem certified : ∀ c ∈ samples, valid 494262109 (TARGET_FULL &&& 494262109) c := (eachAppend s0good s1good)
 def prune := quickAny samples 5
@@ -6386,16 +6860,14 @@ theorem b7 : job.part prune 56 8 := closeBool
 theorem b8 : job.rest prune 64 := closeBool
 theorem solution (h : ∀ x ∈ job.lanes, BankLB1 x.1 1887 (x.2-1)) : RF1 494262109 1887 10 1887 := job.conclude prune admissible (combine b0 (combine b1 (combine b2 (combine b3 (combine b4 (combine b5 (combine b6 (combine b7 b8)))))))) h
 end J363
-end PEqualNP.Outside.V_meta_124609__k14.Search.Projection
-namespace PEqualNP.Outside.V_meta_124609__k14.Search.Projection
 namespace J28
 def job : Job := ⟨494260253,1821,9,0x7fffffffffffffff,0x0,0x0,[]⟩
 def s0 : List Sample := [onAxes 353456149 1301 7 1 [],⟨20485,[5,16388],3,1⟩,onAxes 6656001 1548 5 1 [],onAxes 20485 260 3 1 [],onAxes 285282304 1028 3 1 [],onAxes 352407573 1285 6 1 [352387088],onAxes 352407573 1300 6 1 [352321557],onAxes 352407573 1285 6 1 [352321557]]
-theorem s0good : ∀ c ∈ s0, valid 494260253 (TARGET_FULL &&& 494260253) c := (ball_cons (certifiedCount 24) (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 18) (ball_cons (certifiedCount 18) ball_nil))))))))
+theorem s0good : ∀ c ∈ s0, valid 494260253 (TARGET_FULL &&& 494260253) c := (addSample 24 (addSample 4 (addSample 12 (addSample 4 (addSample 4 (addSample 18 (addSample 18 (addSample 18 ball_nil))))))))
 def s1 : List Sample := [onAxes 1331205 261 4 1 [],onAxes 285282304 1040 3 1 [],onAxes 3461120 776 4 1 [],onAxes 419532800 532 6 1 [402751488],onAxes 6656000 1540 4 1 [],onAxes 335564821 1045 6 1 [335560724],onAxes 53261 517 6 1 [49164],onAxes 221564928 780 5 1 []]
-theorem s1good : ∀ c ∈ s1, valid 494260253 (TARGET_FULL &&& 494260253) c := (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 4) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 9) (ball_cons (certifiedCount 8) (ball_cons (certifiedCount 12) (ball_cons (certifiedCount 9) (ball_cons (certifiedCount 20) ball_nil))))))))
+theorem s1good : ∀ c ∈ s1, valid 494260253 (TARGET_FULL &&& 494260253) c := (addSample 8 (addSample 4 (addSample 8 (addSample 9 (addSample 8 (addSample 12 (addSample 9 (addSample 20 ball_nil))))))))
 def s2 : List Sample := [onAxes 352391188 277 6 1 [335609876]]
-theorem s2good : ∀ c ∈ s2, valid 494260253 (TARGET_FULL &&& 494260253) c := (ball_cons (certifiedCount 12) ball_nil)
+theorem s2good : ∀ c ∈ s2, valid 494260253 (TARGET_FULL &&& 494260253) c := (addSample 12 ball_nil)
 def samples := s0++s1++s2
 theorem certified : ∀ c ∈ samples, valid 494260253 (TARGET_FULL &&& 494260253) c := (eachAppend (eachAppend s0good s1good) s2good)
 def prune := quickAny samples 5
@@ -6441,6 +6913,11 @@ theorem adaptPool {m a b k : Nat} (other : BankLB1 m b k)
     (same : avMA1 m (inpA1 a) = avMA1 m (inpA1 b) := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel) : BankLB1 m a k :=
   samePool1 same other
 
+theorem addBank {x : Nat × Nat} {xs : List (Nat × Nat)} {a b : Nat} (v : BankLB1 x.1 b (x.2-1))
+    (tail : ∀ j ∈ xs, BankLB1 j.1 a (j.2-1))
+    (same : avMA1 x.1 (inpA1 a) = avMA1 x.1 (inpA1 b) := by set_option maxRecDepth 100000 in set_option maxHeartbeats 0 in decide +kernel) :
+    ∀ j ∈ x::xs, BankLB1 j.1 a (j.2-1) := ball_cons (adaptPool v same) tail
+
 theorem leaf {m a k r : Nat} (n : Nat) (L : List (Nat × Nat))
     (subs : ∀ j ∈ L, BankLB1 j.1 a (j.2-1))
     (h : (checkNodeS m (TARGET_FULL &&& m) (m ^^^ (TARGET_FULL &&& m)) (2^n-1) (packedGuard L.length) (packedBInit k L) k L &&
@@ -6464,7 +6941,7 @@ theorem c164 : BankLB1 187478720 726 7 := subRefute1From_of_rootFree1 (plainLeaf
 theorem c165 : BankLB1 11451072 710 6 := subRefute1From_of_rootFree1 (plainLeaf (m := 11451072) (a := 710) (k := 6) (r := 0) 32)
 theorem c166 : BankLB1 715655808 658 5 := subRefute1From_of_rootFree1 (plainLeaf (m := 715655808) (a := 658) (k := 5) (r := 0) 20)
 theorem c167 : BankLB1 715825152 660 5 := reshape [(7,13),(9,15),(11,17)] c166
-theorem c168 : Exact 732871360 726 9 := leaf 63 [(187478720,8),(11451072,7),(715655808,6),(715825152,6)] (ball_cons c164 (ball_cons (adaptPool c165) (ball_cons (adaptPool c166) (ball_cons (adaptPool c167) ball_nil))))
+theorem c168 : Exact 732871360 726 9 := leaf 63 [(187478720,8),(11451072,7),(715655808,6),(715825152,6)] (ball_cons c164 (addBank c165 (addBank c166 (addBank c167 ball_nil))))
 theorem c169 : BankLB1 732871360 726 9 := tabulate 63 [726] (ball_cons c168 ball_nil)
 theorem c10 : Exact 801045487 983 11 := embedCut 732871360 [] c169
 theorem c11 : Exact 654471207 453 8 := plainLeaf 35
@@ -6606,7 +7083,7 @@ theorem c146 : BankLB1 715655808 2570 5 := reshape [(7,13),(9,15),(11,12),(18,23
 theorem c147 : BankLB1 715825152 2572 5 := reshape [(12,17),(18,23),(24,29)] c144
 theorem c148 : BankLB1 11274944 2634 4 := subRefute1From_of_rootFree1 (plainLeaf (m := 11274944) (a := 2634) (k := 4) (r := 0) 15)
 theorem c149 : BankLB1 170435200 526 4 := subRefute1From_of_rootFree1 (plainLeaf (m := 170435200) (a := 526) (k := 4) (r := 0) 16)
-theorem c150 : Exact 732871360 2638 10 := Projection.J150.solution (ball_cons (adaptPool c141) (ball_cons (adaptPool c142) (ball_cons (adaptPool c143) (ball_cons (adaptPool c144) (ball_cons (adaptPool c145) (ball_cons (adaptPool c146) (ball_cons (adaptPool c147) (ball_cons (adaptPool c148) (ball_cons (adaptPool c149) ball_nil)))))))))
+theorem c150 : Exact 732871360 2638 10 := Projection.J150.solution (addBank c141 (addBank c142 (addBank c143 (addBank c144 (addBank c145 (addBank c146 (addBank c147 (addBank c148 (addBank c149 ball_nil)))))))))
 theorem c151 : BankLB1 732871360 2638 10 := tabulate 63 [2638] (ball_cons c150 ball_nil)
 theorem c152 : Exact 1005567680 2638 10 := poolCut c151
 theorem c153 : BankLB1 1005567680 2638 10 := tabulate 99 [2638] (ball_cons c152 ball_nil)
@@ -6623,19 +7100,19 @@ theorem c163 : Exact 68719476735 4079 13 := poolCut c162
 theorem c170 : Exact 68719476735 2039 13 := poolCut c169
 theorem c307 : BankLB1 3461965 591 7 := subRefute1From_of_rootFree1 (plainLeaf (m := 3461965) (a := 591) (k := 7) (r := 0) 36)
 theorem c372 : BankLB1 7456540 1551 6 := subRefute1From_of_rootFree1 (plainLeaf (m := 7456540) (a := 1551) (k := 6) (r := 0) 35)
-theorem c373 : Exact 7722845 1615 9 := leaf 63 [(3461965,8),(7456540,7)] (ball_cons (adaptPool c307) (ball_cons (adaptPool c372) ball_nil))
+theorem c373 : Exact 7722845 1615 9 := leaf 63 [(3461965,8),(7456540,7)] (addBank c307 (addBank c372 ball_nil))
 theorem c374 : Exact 7722845 1614 9 := poolCut c75
 theorem c239 : BankLB1 3461965 334 7 := subRefute1From_of_rootFree1 (plainLeaf (m := 3461965) (a := 334) (k := 7) (r := 0) 36)
 theorem c375 : BankLB1 3461965 589 7 := reshape [(0,6),(2,9),(3,8),(12,18),(14,21),(15,20)] c239
 theorem c376 : BankLB1 7456540 1549 6 := subRefute1From_of_rootFree1 (plainLeaf (m := 7456540) (a := 1549) (k := 6) (r := 0) 35)
 theorem c377 : BankLB1 7341852 1545 5 := subRefute1From_of_rootFree1 (plainLeaf (m := 7341852) (a := 1545) (k := 5) (r := 0) 20)
-theorem c378 : Exact 7722845 1613 9 := leaf 63 [(3461965,8),(7456540,7),(7341852,6)] (ball_cons (adaptPool c375) (ball_cons (adaptPool c376) (ball_cons (adaptPool c377) ball_nil)))
+theorem c378 : Exact 7722845 1613 9 := leaf 63 [(3461965,8),(7456540,7),(7341852,6)] (addBank c375 (addBank c376 (addBank c377 ball_nil)))
 theorem c379 : BankLB1 3461133 585 7 := reshape [(0,24),(2,28),(3,27),(14,16),(20,22)] c63
 theorem c380 : Exact 7722845 1611 9 := poolCut c379
 theorem c381 : BankLB1 3461965 583 7 := subRefute1From_of_rootFree1 (plainLeaf (m := 3461965) (a := 583) (k := 7) (r := 0) 36)
 theorem c382 : BankLB1 7341852 1539 5 := subRefute1From_of_rootFree1 (plainLeaf (m := 7341852) (a := 1539) (k := 5) (r := 0) 20)
 theorem c383 : BankLB1 7454748 1541 5 := reshape [(8,14),(9,15),(10,16)] c382
-theorem c384 : Exact 7722845 1607 9 := leaf 63 [(3461965,8),(7341852,6),(7454748,6)] (ball_cons (adaptPool c381) (ball_cons (adaptPool c382) (ball_cons (adaptPool c383) ball_nil)))
+theorem c384 : Exact 7722845 1607 9 := leaf 63 [(3461965,8),(7341852,6),(7454748,6)] (addBank c381 (addBank c382 (addBank c383 ball_nil)))
 theorem c385 : BankLB1 7722845 1615 9 := tabulate 63 [1615,1614,1613,1611,1607] (ball_cons c373 (ball_cons c374 (ball_cons c378 (ball_cons c380 (ball_cons c384 ball_nil)))))
 theorem c386 : Exact 494262109 1631 10 := poolCut c385
 theorem c197 : Exact 494262109 1630 10 := poolCut c75
@@ -6657,7 +7134,7 @@ theorem c279 : BankLB1 587348160 2132 5 := reshape [(1,6),(2,12),(3,24),(7,13),(
 theorem c280 : BankLB1 637536678 2321 5 := reshape [(1,14),(3,26),(5,20),(7,13),(8,1),(11,19),(15,25),(21,29)] c228
 theorem c281 : BankLB1 570427554 2065 3 := subRefute1From_of_rootFree1 (plainLeaf (m := 570427554) (a := 2065) (k := 3) (r := 0) 9)
 theorem c282 : BankLB1 570566784 2068 3 := reshape [(1,13),(5,17)] c281
-theorem c283 : Exact 654473703 2389 9 := Projection.J283.solution (ball_cons (adaptPool c279) (ball_cons (adaptPool c280) (ball_cons (adaptPool c281) (ball_cons (adaptPool c282) ball_nil))))
+theorem c283 : Exact 654473703 2389 9 := Projection.J283.solution (addBank c279 (addBank c280 (addBank c281 (addBank c282 ball_nil))))
 theorem c284 : BankLB1 654473703 2389 9 := tabulate 60 [2389] (ball_cons c283 ball_nil)
 theorem c574 : BankLB1 889412981 2389 9 := reshape [(1,4),(7,10),(13,16),(25,28)] c284
 theorem c575 : Exact 903306613 2397 10 := poolCut c574
@@ -6672,19 +7149,19 @@ theorem c580 : Exact 956538489 2647 9 := plainLeaf 63
 theorem c581 : BankLB1 822284337 2132 5 := reshape [(0,1),(2,12),(3,24),(4,13),(5,19),(14,16),(15,28),(17,20),(21,29)] c228
 theorem c582 : BankLB1 939527736 2578 5 := reshape [(1,27),(2,9),(3,1),(4,13),(5,19),(10,14),(11,20),(15,28),(21,29)] c228
 theorem c583 : BankLB1 939753528 2580 5 := reshape [(1,27),(2,28),(3,1),(4,13),(5,19),(14,16),(15,2),(17,20),(21,29)] c228
-theorem c584 : Exact 956538489 2646 9 := leaf 63 [(822284337,6),(939527736,6),(939753528,6)] (ball_cons (adaptPool c581) (ball_cons (adaptPool c582) (ball_cons (adaptPool c583) ball_nil)))
+theorem c584 : Exact 956538489 2646 9 := leaf 63 [(822284337,6),(939527736,6),(939753528,6)] (addBank c581 (addBank c582 (addBank c583 ball_nil)))
 theorem c585 : BankLB1 419534400 596 5 := reshape [(1,6),(2,12),(3,24),(9,19),(10,13),(14,16),(15,20),(15,28),(21,27)] c228
 theorem c586 : BankLB1 822287424 2132 5 := reshape [(1,6),(2,12),(3,24),(10,13),(11,19),(14,16),(15,28),(17,20),(21,29)] c228
 theorem c587 : BankLB1 939527736 2577 5 := reshape [(2,28),(3,4),(3,10),(5,22),(8,27),(9,2),(3,8),(11,20),(21,29)] c377
 theorem c588 : BankLB1 805309488 2065 3 := reshape [(1,4),(7,10),(25,28)] c281
 theorem c589 : BankLB1 805506048 2068 3 := reshape [(1,16),(5,17),(7,10),(25,28)] c281
-theorem c590 : Exact 956538489 2645 9 := leaf 63 [(419534400,6),(822287424,6),(939527736,6),(805309488,4),(805506048,4)] (ball_cons (adaptPool c585) (ball_cons (adaptPool c586) (ball_cons (adaptPool c587) (ball_cons (adaptPool c588) (ball_cons (adaptPool c589) ball_nil)))))
+theorem c590 : Exact 956538489 2645 9 := leaf 63 [(419534400,6),(822287424,6),(939527736,6),(805309488,4),(805506048,4)] (addBank c585 (addBank c586 (addBank c587 (addBank c588 (addBank c589 ball_nil)))))
 theorem c591 : BankLB1 419534400 594 5 := reshape [(2,12),(3,24),(4,6),(8,16),(9,22),(15,20),(21,27),(9,28)] c377
 theorem c592 : BankLB1 822284337 2129 5 := reshape [(0,4),(2,12),(3,24),(0,10),(5,22),(8,16),(9,28),(17,20),(21,29)] c377
 theorem c593 : BankLB1 822287424 2130 5 := reshape [(2,12),(3,24),(4,6),(8,16),(9,28),(11,22),(17,20),(21,29)] c377
 theorem c594 : BankLB1 939753528 2577 5 := reshape [(2,15),(3,4),(3,10),(5,22),(8,16),(9,28),(3,27),(17,20),(21,29)] c377
 theorem c595 : BankLB1 805506048 2066 3 := reshape [(1,10),(5,17),(7,16),(11,5),(25,28)] c281
-theorem c596 : Exact 956538489 2643 9 := leaf 63 [(419534400,6),(822284337,6),(822287424,6),(939753528,6),(805506048,4)] (ball_cons (adaptPool c591) (ball_cons (adaptPool c592) (ball_cons (adaptPool c593) (ball_cons (adaptPool c594) (ball_cons (adaptPool c595) ball_nil)))))
+theorem c596 : Exact 956538489 2643 9 := leaf 63 [(419534400,6),(822284337,6),(822287424,6),(939753528,6),(805506048,4)] (addBank c591 (addBank c592 (addBank c593 (addBank c594 (addBank c595 ball_nil)))))
 theorem c597 : BankLB1 822284337 2117 7 := reshape [(0,6),(4,10),(5,9),(15,17),(27,29)] c71
 theorem c598 : Exact 956538489 2631 9 := poolCut c597
 theorem c599 : BankLB1 956538489 2647 9 := tabulate 63 [2647,2646,2645,2643,2631] (ball_cons c580 (ball_cons c584 (ball_cons c590 (ball_cons c596 (ball_cons c598 ball_nil)))))
@@ -6730,7 +7207,7 @@ theorem c636 : Exact 1039654720 2902 10 := poolCut c635
 theorem c637 : BankLB1 822287424 2118 7 := reshape [(9,11),(15,17),(27,29)] c71
 theorem c638 : Exact 1039654720 2894 10 := poolCut c637
 theorem c639 : BankLB1 1039654720 2910 10 := tabulate 100 [2910,2908,2906,2902,2894] (ball_cons c632 (ball_cons c633 (ball_cons c634 (ball_cons c636 (ball_cons c638 ball_nil)))))
-theorem c640 : Exact 1039654781 2911 12 := Projection.J640.solution (ball_cons (adaptPool c436) (ball_cons (adaptPool c579) (ball_cons (adaptPool c608) (ball_cons (adaptPool c614) (ball_cons (adaptPool c622) (ball_cons (adaptPool c630) (ball_cons (adaptPool c639) ball_nil)))))))
+theorem c640 : Exact 1039654781 2911 12 := Projection.J640.solution (addBank c436 (addBank c579 (addBank c608 (addBank c614 (addBank c622 (addBank c630 (addBank c639 ball_nil)))))))
 theorem c199 : Exact 494262109 862 10 := poolCut c193
 theorem c641 : BankLB1 494262109 862 10 := tabulate 96 [862] (ball_cons c199 ball_nil)
 theorem c642 : BankLB1 903306613 2398 10 := tabulate 100 [2398] (ball_cons c573 ball_nil)
@@ -6738,7 +7215,7 @@ theorem c643 : BankLB1 971480697 2654 10 := tabulate 100 [2654] (ball_cons c602 
 theorem c644 : BankLB1 1023663997 2902 10 := tabulate 96 [2902] (ball_cons c610 ball_nil)
 theorem c645 : BankLB1 1039404925 2906 10 := tabulate 99 [2906] (ball_cons c617 ball_nil)
 theorem c646 : BankLB1 1039650877 2908 10 := tabulate 100 [2908] (ball_cons c625 ball_nil)
-theorem c647 : Exact 1039654781 2910 12 := Projection.J647.solution (ball_cons (adaptPool c641) (ball_cons (adaptPool c642) (ball_cons (adaptPool c643) (ball_cons (adaptPool c644) (ball_cons (adaptPool c645) (ball_cons (adaptPool c646) (ball_cons c639 ball_nil)))))))
+theorem c647 : Exact 1039654781 2910 12 := Projection.J647.solution (addBank c641 (addBank c642 (addBank c643 (addBank c644 (addBank c645 (addBank c646 (ball_cons c639 ball_nil)))))))
 theorem c276 : BankLB1 234881934 785 7 := reshape [(0,7),(1,24),(2,28),(3,26),(4,8),(9,2),(12,25),(14,27),(16,3)] c29
 theorem c277 : Exact 255652815 861 10 := poolCut c276
 theorem c278 : BankLB1 255652815 861 10 := tabulate 96 [861] (ball_cons c277 ball_nil)
@@ -6757,7 +7234,7 @@ theorem c296 : Exact 12516335 2893 9 := poolCut c295
 theorem c297 : BankLB1 12516335 2893 9 := tabulate 99 [2893] (ball_cons c296 ball_nil)
 theorem c298 : BankLB1 12250030 2829 7 := subRefute1From_of_rootFree1 (plainLeaf (m := 12250030) (a := 2829) (k := 7) (r := 0) 63)
 theorem c299 : BankLB1 251720655 853 7 := subRefute1From_of_rootFree1 (plainLeaf (m := 251720655) (a := 853) (k := 7) (r := 0) 55)
-theorem c300 : Exact 801045487 2909 12 := Projection.J300.solution (ball_cons (adaptPool c278) (ball_cons (adaptPool c286) (ball_cons (adaptPool c288) (ball_cons (adaptPool c290) (ball_cons (adaptPool c292) (ball_cons (adaptPool c294) (ball_cons (adaptPool c297) (ball_cons (adaptPool c298) (ball_cons (adaptPool c299) ball_nil)))))))))
+theorem c300 : Exact 801045487 2909 12 := Projection.J300.solution (addBank c278 (addBank c286 (addBank c288 (addBank c290 (addBank c292 (addBank c294 (addBank c297 (addBank c298 (addBank c299 ball_nil)))))))))
 theorem c301 : BankLB1 801045487 2909 12 := tabulate 156 [2909] (ball_cons c300 ball_nil)
 theorem c654 : Exact 1039654781 2909 12 := embedCut 1039654781 [(1,4),(7,10),(13,16),(19,22),(25,28)] c301
 theorem c409 : Exact 494262109 859 10 := poolCut c408
@@ -6767,7 +7244,7 @@ theorem c657 : BankLB1 971480697 2651 10 := tabulate 100 [2651] (ball_cons c605 
 theorem c658 : BankLB1 1023663997 2899 10 := tabulate 96 [2899] (ball_cons c612 ball_nil)
 theorem c659 : BankLB1 1039650877 2905 10 := tabulate 100 [2905] (ball_cons c626 ball_nil)
 theorem c660 : BankLB1 1039654720 2906 10 := tabulate 100 [2906] (ball_cons c634 ball_nil)
-theorem c661 : Exact 1039654781 2907 12 := Projection.J661.solution (ball_cons (adaptPool c655) (ball_cons (adaptPool c656) (ball_cons (adaptPool c657) (ball_cons (adaptPool c658) (ball_cons c622 (ball_cons (adaptPool c659) (ball_cons (adaptPool c660) ball_nil)))))))
+theorem c661 : Exact 1039654781 2907 12 := Projection.J661.solution (addBank c655 (addBank c656 (addBank c657 (addBank c658 (ball_cons c622 (addBank c659 (addBank c660 ball_nil)))))))
 theorem c427 : BankLB1 494262109 1623 10 := tabulate 96 [1623] (ball_cons c392 ball_nil)
 theorem c440 : BankLB1 494262109 855 10 := reshape [(0,24),(2,28),(3,27),(4,26),(8,10),(14,16),(20,22)] c427
 theorem c662 : BankLB1 903306613 2391 10 := tabulate 100 [2391] (ball_cons c577 ball_nil)
@@ -6775,7 +7252,7 @@ theorem c663 : BankLB1 971480697 2647 10 := tabulate 100 [2647] (ball_cons c606 
 theorem c664 : BankLB1 1039404925 2899 10 := tabulate 99 [2899] (ball_cons c620 ball_nil)
 theorem c665 : BankLB1 1039650877 2901 10 := tabulate 100 [2901] (ball_cons c627 ball_nil)
 theorem c666 : BankLB1 1039654720 2902 10 := tabulate 100 [2902] (ball_cons c636 ball_nil)
-theorem c667 : Exact 1039654781 2903 12 := Projection.J667.solution (ball_cons (adaptPool c440) (ball_cons (adaptPool c662) (ball_cons (adaptPool c663) (ball_cons c614 (ball_cons (adaptPool c664) (ball_cons (adaptPool c665) (ball_cons (adaptPool c666) ball_nil)))))))
+theorem c667 : Exact 1039654781 2903 12 := Projection.J667.solution (addBank c440 (addBank c662 (addBank c663 (ball_cons c614 (addBank c664 (addBank c665 (addBank c666 ball_nil)))))))
 theorem c668 : BankLB1 971480640 2638 10 := reshape [(7,10),(13,16),(19,22),(25,28)] c151
 theorem c669 : Exact 1039654781 2895 12 := poolCut c668
 theorem c670 : BankLB1 1039654781 2911 12 := tabulate 156 [2911,2910,2909,2907,2903,2895] (ball_cons c640 (ball_cons c647 (ball_cons c654 (ball_cons c661 (ball_cons c667 (ball_cons c669 ball_nil))))))
@@ -6811,7 +7288,7 @@ theorem c478 : BankLB1 835132480 3166 6 := subRefute1From_of_rootFree1 (plainLea
 theorem c479 : BankLB1 26850203200 1614 6 := subRefute1From_of_rootFree1 (plainLeaf (m := 26850203200) (a := 1614) (k := 6) (r := 0) 35)
 theorem c480 : BankLB1 27269632000 1628 6 := reshape [(6,24),(9,28),(10,27),(12,18),(15,22),(16,21),(33,34)] c479
 theorem c481 : BankLB1 61083749888 3610 6 := reshape [(6,29),(9,22),(10,21),(11,18),(12,23),(15,28),(16,27),(10,16),(9,15),(30,35),(33,34)] c479
-theorem c482 : Exact 62174764608 3678 9 := leaf 99 [(835132480,7),(26850203200,7),(27269632000,7),(61083749888,7)] (ball_cons (adaptPool c478) (ball_cons (adaptPool c479) (ball_cons (adaptPool c480) (ball_cons (adaptPool c481) ball_nil))))
+theorem c482 : Exact 62174764608 3678 9 := leaf 99 [(835132480,7),(26850203200,7),(27269632000,7),(61083749888,7)] (addBank c478 (addBank c479 (addBank c480 (addBank c481 ball_nil))))
 theorem c483 : BankLB1 26850203200 1550 7 := subRefute1From_of_rootFree1 (plainLeaf (m := 26850203200) (a := 1550) (k := 7) (r := 0) 35)
 theorem c484 : Exact 62174764608 3614 9 := poolCut c483
 theorem c485 : BankLB1 26850203200 1102 7 := subRefute1From_of_rootFree1 (plainLeaf (m := 26850203200) (a := 1102) (k := 7) (r := 0) 35)
@@ -6825,7 +7302,7 @@ theorem c492 : BankLB1 53435636800 3158 5 := subRefute1From_of_rootFree1 (plainL
 theorem c493 : BankLB1 61069069880 3603 5 := reshape [(3,6),(4,10),(5,11),(9,12),(4,16),(5,17),(24,27),(30,33)] c492
 theorem c494 : BankLB1 61069295672 3605 5 := reshape [(3,6),(4,10),(5,11),(12,15),(24,27),(30,33)] c492
 theorem c495 : BankLB1 419534400 1622 5 := subRefute1From_of_rootFree1 (plainLeaf (m := 419534400) (a := 1622) (k := 5) (r := 0) 20)
-theorem c496 : Exact 62159822457 3671 8 := leaf 91 [(53435636800,6),(61069069880,6),(61069295672,6),(419534400,6)] (ball_cons (adaptPool c492) (ball_cons (adaptPool c493) (ball_cons (adaptPool c494) (ball_cons (adaptPool c495) ball_nil))))
+theorem c496 : Exact 62159822457 3671 8 := leaf 91 [(53435636800,6),(61069069880,6),(61069295672,6),(419534400,6)] (addBank c492 (addBank c493 (addBank c494 (addBank c495 ball_nil))))
 theorem c497 : Exact 62159822457 3607 8 := plainLeaf 91
 theorem c498 : Exact 62159822457 3159 8 := plainLeaf 91
 theorem c499 : Exact 62159822457 2647 8 := plainLeaf 91
@@ -6887,7 +7364,7 @@ theorem c532 : BankLB1 62174760960 3676 6 := subRefute1From_of_rootFree1 (plainL
 theorem c533 : BankLB1 26850203225 1615 6 := subRefute1From_of_rootFree1 (plainLeaf (m := 26850203225) (a := 1615) (k := 6) (r := 0) 50)
 theorem c534 : BankLB1 27269632025 1629 6 := reshape [(3,4),(6,24),(9,28),(10,27),(12,18),(15,22),(16,21),(33,34)] c533
 theorem c535 : BankLB1 44034333289 2639 6 := subRefute1From_of_rootFree1 (plainLeaf (m := 44034333289) (a := 2639) (k := 6) (r := 0) 56)
-theorem c536 : Exact 62174764665 3679 11 := Projection.Deep536A.solution (ball_cons (adaptPool c491) (ball_cons (adaptPool c501) (ball_cons (adaptPool c515) (ball_cons (adaptPool c516) (ball_cons (adaptPool c517) (ball_cons (adaptPool c522) (ball_cons (adaptPool c523) (ball_cons (adaptPool c528) (ball_cons (adaptPool c335) (ball_cons (adaptPool c529) (ball_cons (adaptPool c530) (ball_cons (adaptPool c531) (ball_cons (adaptPool c532) (ball_cons (adaptPool c533) (ball_cons (adaptPool c534) (ball_cons (adaptPool c535) ball_nil))))))))))))))))
+theorem c536 : Exact 62174764665 3679 11 := Projection.FastNew536.solution (addBank c491 (addBank c501 (addBank c515 (addBank c516 (addBank c517 (addBank c522 (addBank c523 (addBank c528 (addBank c335 (addBank c529 (addBank c530 (addBank c531 (addBank c532 (addBank c533 (addBank c534 (addBank c535 ball_nil))))))))))))))))
 theorem c311 : Exact 11998638784 670 9 := Projection.J311.solution ball_nil
 theorem c312 : BankLB1 11998638784 670 9 := tabulate 54 [670] (ball_cons c311 ball_nil)
 theorem c537 : BankLB1 27269633600 1566 9 := reshape [(7,10),(13,16),(19,22),(25,28),(31,34)] c312
@@ -6901,15 +7378,15 @@ theorem c543 : BankLB1 61083979264 3102 7 := subRefute1From_of_rootFree1 (plainL
 theorem c544 : BankLB1 426088000 1118 7 := reshape [(0,24),(2,28),(3,10),(6,0),(8,27),(9,2),(12,18),(14,16),(15,20),(14,21),(15,22)] c307
 theorem c545 : BankLB1 62159822400 3158 6 := subRefute1From_of_rootFree1 (plainLeaf (m := 62159822400) (a := 3158) (k := 6) (r := 0) 60)
 theorem c546 : BankLB1 27269632025 1117 6 := subRefute1From_of_rootFree1 (plainLeaf (m := 27269632025) (a := 1117) (k := 6) (r := 0) 50)
-theorem c547 : Exact 62174764665 3167 11 := Projection.J547.solution (ball_cons (adaptPool c539) (ball_cons (adaptPool c540) (ball_cons (adaptPool c541) (ball_cons (adaptPool c542) (ball_cons (adaptPool c543) (ball_cons (adaptPool c544) (ball_cons (adaptPool c545) (ball_cons (adaptPool c546) ball_nil))))))))
+theorem c547 : Exact 62174764665 3167 11 := Projection.J547.solution (addBank c539 (addBank c540 (addBank c541 (addBank c542 (addBank c543 (addBank c544 (addBank c545 (addBank c546 ball_nil))))))))
 theorem c240 : BankLB1 6657625 1102 6 := subRefute1From_of_rootFree1 (plainLeaf (m := 6657625) (a := 1102) (k := 6) (r := 0) 35)
 theorem c548 : BankLB1 61083749888 2586 6 := reshape [(0,35),(3,34),(4,33),(6,29),(9,22),(10,21),(11,18),(12,23),(15,28),(16,27),(10,16),(9,15)] c240
-theorem c549 : Exact 62174531193 2651 10 := Projection.J549.solution (ball_cons (adaptPool c548) ball_nil)
+theorem c549 : Exact 62174531193 2651 10 := Projection.J549.solution (addBank c548 ball_nil)
 theorem c550 : BankLB1 62174531193 2651 10 := tabulate 91 [2651] (ball_cons c549 ball_nil)
 theorem c551 : Exact 62174764665 2655 11 := poolCut c550
 theorem c270 : BankLB1 44034165312 586 4 := subRefute1From_of_rootFree1 (plainLeaf (m := 44034165312) (a := 586) (k := 4) (r := 0) 20)
 theorem c552 : BankLB1 60144451584 1548 4 := reshape [(6,16),(9,22),(11,17),(15,18),(6,21),(11,23),(30,34),(33,30)] c270
-theorem c553 : Exact 61218459705 1613 9 := Projection.J553.solution (ball_cons (adaptPool c552) ball_nil)
+theorem c553 : Exact 61218459705 1613 9 := Projection.J553.solution (addBank c552 ball_nil)
 theorem c554 : BankLB1 61218459705 1613 9 := tabulate 63 [1613] (ball_cons c553 ball_nil)
 theorem c555 : Exact 62174764665 1631 11 := poolCut c554
 theorem c556 : BankLB1 62174764665 3679 11 := tabulate 140 [3679,3615,3167,2655,1631] (ball_cons c536 (ball_cons c538 (ball_cons c547 (ball_cons c551 (ball_cons c555 ball_nil)))))
@@ -6921,9 +7398,9 @@ theorem c234 : BankLB1 3461952 334 5 := subRefute1From_of_rootFree1 (plainLeaf (
 theorem c235 : BankLB1 6657600 1102 5 := reshape [(8,10),(14,16),(20,22)] c234
 theorem c236 : BankLB1 7341852 1291 5 := subRefute1From_of_rootFree1 (plainLeaf (m := 7341852) (a := 1291) (k := 5) (r := 0) 20)
 theorem c237 : BankLB1 7454748 1293 5 := reshape [(8,14),(9,15),(10,16)] c236
-theorem c238 : Exact 7722845 1359 9 := leaf 63 [(3461952,6),(6657600,6),(7341852,6),(7454748,6)] (ball_cons (adaptPool c234) (ball_cons (adaptPool c235) (ball_cons (adaptPool c236) (ball_cons (adaptPool c237) ball_nil))))
+theorem c238 : Exact 7722845 1359 9 := leaf 63 [(3461952,6),(6657600,6),(7341852,6),(7454748,6)] (addBank c234 (addBank c235 (addBank c236 (addBank c237 ball_nil))))
 theorem c241 : BankLB1 7456540 1294 6 := subRefute1From_of_rootFree1 (plainLeaf (m := 7456540) (a := 1294) (k := 6) (r := 0) 35)
-theorem c242 : Exact 7722845 1358 9 := leaf 63 [(3461965,8),(6657625,7),(7456540,7)] (ball_cons (adaptPool c239) (ball_cons (adaptPool c240) (ball_cons (adaptPool c241) ball_nil)))
+theorem c242 : Exact 7722845 1358 9 := leaf 63 [(3461965,8),(6657625,7),(7456540,7)] (addBank c239 (addBank c240 (addBank c241 ball_nil)))
 theorem c243 : BankLB1 7341852 1289 7 := reshape [(2,12),(3,24),(4,6),(8,16),(9,28),(15,20),(21,27),(22,9)] c71
 theorem c244 : Exact 7722845 1357 9 := poolCut c243
 theorem c245 : BankLB1 7454748 1289 7 := reshape [(2,12),(3,24),(4,6),(9,22),(10,14),(10,16),(15,28),(20,15),(21,27)] c71
@@ -6946,7 +7423,7 @@ theorem c302 : Exact 68719476735 2941 13 := poolCut c301
 theorem c304 : BankLB1 48330365760 2638 7 := subRefute1From_of_rootFree1 (plainLeaf (m := 48330365760) (a := 2638) (k := 7) (r := 0) 64)
 theorem c305 : BankLB1 49404185518 2699 7 := subRefute1From_of_rootFree1 (plainLeaf (m := 49404185518) (a := 2699) (k := 7) (r := 0) 63)
 theorem c306 : BankLB1 49404370990 2701 7 := reshape [(7,13),(8,14),(9,15),(11,17)] c305
-theorem c308 : Exact 50478382063 2767 11 := Projection.J308.solution (ball_cons (adaptPool c303) (ball_cons (adaptPool c304) (ball_cons (adaptPool c305) (ball_cons (adaptPool c306) (ball_cons (adaptPool c307) ball_nil)))))
+theorem c308 : Exact 50478382063 2767 11 := Projection.J308.solution (addBank c303 (addBank c304 (addBank c305 (addBank c306 (addBank c307 ball_nil)))))
 theorem c309 : BankLB1 50478382063 2767 11 := tabulate 154 [2767] (ball_cons c308 ball_nil)
 theorem c310 : Exact 68719476735 3807 13 := poolCut c309
 theorem c313 : Exact 68719476735 3999 13 := poolCut c312
@@ -6977,7 +7454,7 @@ theorem c359 : BankLB1 426086425 1629 6 := reshape [(0,24),(2,28),(3,27),(4,26),
 theorem c360 : BankLB1 477103900 1819 6 := subRefute1From_of_rootFree1 (plainLeaf (m := 477103900) (a := 1819) (k := 6) (r := 0) 35)
 theorem c361 : BankLB1 477216796 1821 6 := reshape [(8,14),(9,15),(10,16)] c360
 theorem c362 : BankLB1 477218560 1822 6 := reshape [(2,28),(3,27),(4,26),(8,10),(14,16),(20,22)] c336
-theorem c363 : Exact 494262109 1887 10 := Projection.J363.solution (ball_cons (adaptPool c334) (ball_cons (adaptPool c335) (ball_cons (adaptPool c336) (ball_cons (adaptPool c357) (ball_cons (adaptPool c358) (ball_cons (adaptPool c359) (ball_cons (adaptPool c360) (ball_cons (adaptPool c361) (ball_cons (adaptPool c362) ball_nil)))))))))
+theorem c363 : Exact 494262109 1887 10 := Projection.J363.solution (addBank c334 (addBank c335 (addBank c336 (addBank c357 (addBank c358 (addBank c359 (addBank c360 (addBank c361 (addBank c362 ball_nil)))))))))
 theorem c364 : BankLB1 477103900 1817 8 := reshape [(1,4),(8,14),(9,15),(10,13),(19,22),(25,28)] c133
 theorem c365 : Exact 494262109 1885 10 := poolCut c364
 theorem c366 : BankLB1 477216796 1817 8 := reshape [(1,4),(13,16),(19,22),(25,28)] c133
@@ -7016,14 +7493,14 @@ theorem c570 : Exact 68719476735 4063 13 := poolCut c569
 theorem c671 : Exact 68719476735 2943 13 := poolCut c670
 theorem c672 : BankLB1 27269632000 604 6 := reshape [(0,30),(3,34),(4,33),(6,24),(9,28),(10,27),(12,18),(15,22),(16,21)] c240
 theorem c673 : BankLB1 61083975680 2588 6 := reshape [(0,35),(3,34),(4,33),(6,29),(9,28),(10,27),(12,23),(15,22),(16,21),(17,18)] c240
-theorem c674 : Exact 62174761017 2653 10 := Projection.J674.solution (ball_cons (adaptPool c672) (ball_cons (adaptPool c673) ball_nil))
+theorem c674 : Exact 62174761017 2653 10 := Projection.J674.solution (addBank c672 (addBank c673 ball_nil))
 theorem c675 : BankLB1 62174761017 2653 10 := tabulate 96 [2653] (ball_cons c674 ball_nil)
 theorem c676 : BankLB1 29451204288 606 8 := subRefute1From_of_rootFree1 (plainLeaf (m := 29451204288) (a := 606) (k := 8) (r := 0) 96)
 theorem c677 : BankLB1 46182349547 2639 8 := subRefute1From_of_rootFree1 (plainLeaf (m := 46182349547) (a := 2639) (k := 8) (r := 0) 99)
 theorem c678 : BankLB1 62159822457 2647 8 := subRefute1From_of_rootFree1 (plainLeaf (m := 62159822457) (a := 2647) (k := 8) (r := 0) 91)
 theorem c679 : BankLB1 63265546298 2589 8 := subRefute1From_of_rootFree1 (plainLeaf (m := 63265546298) (a := 2589) (k := 8) (r := 0) 96)
 theorem c680 : BankLB1 63265549952 2590 8 := subRefute1From_of_rootFree1 (plainLeaf (m := 63265549952) (a := 2590) (k := 8) (r := 0) 99)
-theorem c681 : Exact 64356335355 2655 12 := Projection.Fast681B.solution (ball_cons (adaptPool c550) (ball_cons (adaptPool c675) (ball_cons (adaptPool c184) (ball_cons (adaptPool c676) (ball_cons (adaptPool c677) (ball_cons (adaptPool c678) (ball_cons (adaptPool c679) (ball_cons (adaptPool c680) ball_nil))))))))
+theorem c681 : Exact 64356335355 2655 12 := Projection.FastNew681.solution (addBank c550 (addBank c675 (addBank c184 (addBank c676 (addBank c677 (addBank c678 (addBank c679 (addBank c680 ball_nil))))))))
 theorem c682 : BankLB1 64356335355 2655 12 := tabulate 216 [2655] (ball_cons c681 ball_nil)
 theorem c683 : Exact 68719476735 2911 13 := poolCut c682
 theorem completeLower : SubRefute 68719476735 13 1 := subRefute_of_from_all (tabulate (a := 4095) 308 [2047,4031,3067,3069,3963,3965,3055,3579,3838,3951,3837,3070,3966,3567,3582,4015,3063,3959,2043,2045,2046,4029,4030,4023,4027,2031,3823,3575,3835,3581,3831,4091,4093,3071,3967,2927,4079,2039,2935,3039,3935,4094,2942,3551,2939,3583,4087,3839,2015,2941,3807,3999,4095,4063,2943,2911] (ball_cons c27 (ball_cons c62 (ball_cons c64 (ball_cons c66 (ball_cons c68 (ball_cons c70 (ball_cons c72 (ball_cons c74 (ball_cons c76 (ball_cons c78 (ball_cons c82 (ball_cons c84 (ball_cons c86 (ball_cons c90 (ball_cons c92 (ball_cons c94 (ball_cons c96 (ball_cons c98 (ball_cons c99 (ball_cons c100 (ball_cons c101 (ball_cons c102 (ball_cons c104 (ball_cons c105 (ball_cons c106 (ball_cons c107 (ball_cons c111 (ball_cons c115 (ball_cons c117 (ball_cons c121 (ball_cons c125 (ball_cons c134 (ball_cons c136 (ball_cons c138 (ball_cons c140 (ball_cons c154 (ball_cons c163 (ball_cons c170 (ball_cons c182 (ball_cons c185 (ball_cons c187 (ball_cons c207 (ball_cons c220 (ball_cons c223 (ball_cons c233 (ball_cons c250 (ball_cons c260 (ball_cons c269 (ball_cons c275 (ball_cons c302 (ball_cons c310 (ball_cons c313 (ball_cons c477 (ball_cons c570 (ball_cons c671 (ball_cons c683 ball_nil)))))))))))))))))))))))))))))))))))))))))))))))))))))))))
