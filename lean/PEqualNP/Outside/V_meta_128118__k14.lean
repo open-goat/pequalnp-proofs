@@ -299,7 +299,8 @@ theorem lowCount {u T R E K} (hB:baseOK T R E=true) (h:K+2<=R.length):LowN u R T
 theorem o5:∀ (i:Fin 6) (q:a4),(m9 i.val).testBit q.val=q.val.testBit i.val:=by decide+kernel
 def o8 (b:B):Nat:=bif b then 1 else 0
 def o9 (r:LN) (a b z:Nat) (u v:B):L a3:=m4 z::b2 u (m4 a) (b2 v (m4 b) (r.map m4))
-def p0 (z:Nat) (l:LN):B:=l.any (Nat.beq · z)
+def p0 (z:Nat):LN->B | []=>false | x::xs=>bif Nat.beq x z then true else p0 z xs
+theorem p0_eq (z:Nat) (l:LN):p0 z l=l.any (Nat.beq · z):=by induction l with | nil=>rfl | cons x xs ih=>unfold p0;cases h:Nat.beq x z<;>simp only [List.any_cons,h,bcf,bct,Bool.false_or,Bool.true_or,ih]
 def p1 (r:LN) (a b z:Nat) (u v:B):LN:=z::(bif u then a::(bif v then b::r else r) else bif v then b::r else r)
 theorem p2 (r:LN) (a b z:Nat) (u v:B):(p1 r a b z u v).map m4=o9 r a b z u v:=by cases u<;>cases v<;>rfl
 def p5:L t->Nat->Option t | [],_=>none | x::_,0=>some x | _::xs,n+1=>p5 xs n
@@ -391,31 +392,36 @@ theorem t7 {f:a4->a4} {rt bk p P} (o a b:Nat) (hr:g4 rt p bk) (hP:t0 f bk P) (ha
  obtain ⟨op,x,y,e1,hx,hy,_,_⟩:=h5 he ha hb
  exact ⟨_,⟨op,bk,x,y,hr,hx,hy,rfl⟩,fun v hv=>h3 _ (hP v hv),by rw [hn,e1];exact .inl (.head _),fun _=>h3 _⟩
 abbrev u0:=Nat×Nat×Nat×LN
-def u1 (d:Nat) (P:LN) (m:Nat):B:=let dm:=Nat.xor d m;P.any fun x=>Nat.beq x m||Nat.beq x dm
+def canon (d x:Nat):Nat:=let dx:=Nat.xor d x;bif Nat.blt dx x then dx else x
+def u1' (m:Nat):LN->B | []=>false | x::xs=>bif Nat.beq x m then true else u1' m xs
+theorem u1'_mem {m:Nat} {P:LN} (h:u1' m P=true):m ∈ P:=by induction P with | nil=>cases h | cons x xs ih=>unfold u1' at h;cases e:Nat.beq x m<;>rw [e] at h;exact .tail _ (ih h);exact (be e)▸.head _
+def u1 (d:Nat) (P:LN) (m:Nat):B:=u1' (canon d m) P
 def u2 (d:Nat) (P:LN):LN->Nat->Option Nat | [],a=>some a | v::vs,a=>let m:=Nat.land v d;if Nat.beq m 0||Nat.beq m d then u2 d P vs (Nat.add a 1) else if u1 d P m then u2 d P vs a else none
-def k7b_2 (k:Nat) (r:LN) (a b z:Nat) (u v:B) (c:u0):B:=
- match u2 c.1 c.2.2.2 r 0 with
- | none=>false
- | some s0=>
-  let ma:=Nat.land a c.1;let ca:=Nat.beq ma 0||Nat.beq ma c.1
-  if u&& !(ca||u1 c.1 c.2.2.2 ma) then false else
-  let mb:=Nat.land b c.1;let cb:=Nat.beq mb 0||Nat.beq mb c.1
-  if v&& !(cb||u1 c.1 c.2.2.2 mb) then false else
-  let mz:=Nat.land z c.1;let cz:=Nat.beq mz 0||Nat.beq mz c.1
-  let s:=Nat.add s0 (Nat.add (bif cz then 1 else 0) (Nat.add (bif u&&ca then 1 else 0) (bif v&&cb then 1 else 0)))
-  if cz||u1 c.1 c.2.2.2 mz then Nat.blt (Nat.add k c.2.2.1) (Nat.add c.2.1 s)
-  else (ca||u1 c.1 c.2.2.2 ma)&&(cb||u1 c.1 c.2.2.2 mb)&&Nat.blt (Nat.add (Nat.add k c.2.2.1) 1) (Nat.add c.2.1 s)
+def k7b_2 (k:Nat) (r:LN) (a b z:Nat) (u v:B):u0->B
+ | (d,cL,cp,P)=>
+  match u2 d P r 0 with
+  | none=>false
+  | some s0=>
+   let ma:=Nat.land a d;let ca:=Nat.beq ma 0||Nat.beq ma d
+   if u&& !(ca||u1 d P ma) then false else
+   let mb:=Nat.land b d;let cb:=Nat.beq mb 0||Nat.beq mb d
+   if v&& !(cb||u1 d P mb) then false else
+   let mz:=Nat.land z d;let cz:=Nat.beq mz 0||Nat.beq mz d
+   let s:=Nat.add s0 (Nat.add (bif cz then 1 else 0) (Nat.add (bif u&&ca then 1 else 0) (bif v&&cb then 1 else 0)))
+   if cz||u1 d P mz then Nat.blt (Nat.add k cp) (Nat.add cL s)
+   else (u||ca||u1 d P ma)&&(v||cb||u1 d P mb)&&Nat.blt (Nat.add (Nat.add k cp) 1) (Nat.add cL s)
 def u9 (_ :LN) (T:Nat) (c:u0):Prop:=
  ∃ (f:a4->a4) (rt:L a3) (bk:L (f5 a4)),(∀ r,c1 (f r) (m4 c.1)=true)/\¬f9 (q3 f (h8 (m4 T)))/\g4 (rt.map h8) c.2.2.1 bk/\t0 f bk c.2.2.2/\∀ p bk,g4 (rt.map h8) p bk->g2 bk (q3 f (h8 (m4 T)))->c.2.1<=p
 theorem v0 {R T c k r a b o u v} (hc:u9 R T c) (h:k7b_2 k r a b (n0 o a b) u v c=true):k9 (m4 T) k (o9 r a b (n0 o a b) u v):=by
  rcases c with ⟨d,cL,cp,P⟩;obtain ⟨f,rt,bk,dm,nc,hr,hP,lo⟩:=hc;unfold k7b_2 at h;dsimp only at*
  have av:∀ {b' w},t0 f b' P->(u3 d w||u1 d P (Nat.land w d))=true->g2 b' (r9 f w):=fun {b' w} hP' hv=>by
-  simp only [u3,u1,bo,an] at hv;rw [<-t1 dm w]
-  rcases hv with (h | h) | ⟨x,hx,h | h⟩
+  simp only [u3,bo] at hv;rw [<-t1 dm w]
+  rcases hv with (h | h) | h
   · rw [be h];exact .inr (.inl ⟨false,funext fun q=>(n1 (f q) 0).trans (bz _)⟩)
   · rw [be h];exact .inr (.inl ⟨true,funext fun q=>dm q⟩)
-  · exact be h▸hP' x hx
-  · have e:=hP' x hx;rw [be h,show r9 f (Nat.xor d (Nat.land w d))=f6 (r9 f (Nat.land w d)) from funext fun q=>by have hd:=dm q;rw [n1] at hd;unfold r9 q3 h8 f6;dsimp only;rw [n1,n1,n4,hd,Bool.true_xor]] at e;have e':=h1 e;rwa [g9] at e'
+  · have hm:=u1'_mem h;unfold canon at hm;dsimp only at hm;cases hb:Nat.blt (Nat.xor d (Nat.land w d)) (Nat.land w d)<;>simp only [hb,bcf,bct] at hm
+    · exact hP' _ hm
+    · have e:=hP' _ hm;rw [show r9 f (Nat.xor d (Nat.land w d))=f6 (r9 f (Nat.land w d)) from funext fun q=>by have hd:=dm q;rw [n1] at hd;unfold r9 q3 h8 f6;dsimp only;rw [n1,n1,n4,hd,Bool.true_xor]] at e;have e':=h1 e;rwa [g9] at e'
  have u5:∀ (l:LN) acc s0,u2 d P l acc=some s0->(∀ w ∈ l,g2 bk (r9 f w))/\acc+r6 d l=s0:=fun l=>by
   induction l with
   | nil=>intro _ _ h;simp only [u2,Option.some.injEq] at h;exact ⟨fun _ hv=>(by cases hv),by dsimp only [r6];omega⟩
@@ -438,7 +444,10 @@ theorem v0 {R T c k r a b o u v} (hc:u9 R T c) (h:k7b_2 k r a b (n0 o a b) u v c
   have key:∃ q b',g4 (rt.map h8) q b'/\t0 f b' P/\g2 b' (r9 f (n0 o a b))/\(∀ w,g2 bk w->g2 b' w)/\k+q<cL+(r6 d r+r5 d (n0 o a b)+((bif u then r5 d a else 0)+(bif v then r5 d b else 0))):=by
    cases hz:u3 d (n0 o a b)||u1 d P (Nat.land (n0 o a b) d)
    · have z':=hz;unfold u3 at z';simp only [z',bf,↓reduceIte,ba,bl] at h
-     obtain ⟨⟨a',b'⟩,lt⟩:=h;obtain ⟨n,n1,n2,n3,n4⟩:=t7 o a b hr hP (av hP a') (av hP b')
+     obtain ⟨⟨a',b'⟩,lt⟩:=h
+     have ha':(u3 d a||u1 d P (Nat.land a d))=true:=by cases u <;> first | (simpa only [bfo,u3] using a') | exact hka rfl
+     have hb':(u3 d b||u1 d P (Nat.land b d))=true:=by cases v <;> first | (simpa only [bfo,u3] using b') | exact hkb rfl
+     obtain ⟨n,n1,n2,n3,n4⟩:=t7 o a b hr hP (av hP ha') (av hP hb')
      exact ⟨_,n,n1,n2,n3,n4,by simp only [Nat.add_eq] at lt;unfold u3 at hs;rwa [hs] at lt⟩
    · have z':=hz;unfold u3 at z';simp only [z',↓reduceIte,bl] at h
      exact ⟨_,bk,hr,hP,av hP hz,fun _ h=>h,by simp only [Nat.add_eq] at h;unfold u3 at hs;rwa [hs] at h⟩
@@ -455,7 +464,7 @@ theorem v0 {R T c k r a b o u v} (hc:u9 R T c) (h:k7b_2 k r a b (n0 o a b) u v c
   have mk:∀ kp a (l:L (f5 a4)),(bif kp then r5 d a else 0)+g1 l<=g1 (b2 kp (r9 f a) l):=fun kp a l=>by cases kp;simp only [b2,bcf,bf,if_,Nat.zero_add,Nat.le_refl];exact Nat.add_le_add_right (t5 dm a) _
   have m3:∀ l:LN,r6 d l<=g1 (l.map (r9 f)):=fun l=>by induction l with | nil=>exact Nat.le_refl 0 | cons w _ ih=>rw [mp];exact Nat.add_le_add (t5 dm w) ih
   have:=mk u a (b2 v (r9 f b) (r.map (r9 f)));have:=mk v b (r.map (r9 f));have:=m3 r;have:=t5 dm (n0 o a b);omega
-def mkCut (u:B) (Z:L SliceD) (c:Nat×L N3):u0:=let s:=Z.getD c.1 (0,0,[],false);(s.1,s.2.1,c.2.length,r7 u (r8 s.1 s.2.2.1) c.2)
+def mkCut (u:B) (Z:L SliceD) (c:Nat×L N3):u0:=let s:=Z.getD c.1 (0,0,[],false);(s.1,s.2.1,c.2.length,(r7 u (r8 s.1 s.2.2.1) c.2).map (canon s.1))
 theorem cutsGood {u R T} {Z:L SliceD} {C:L (Nat×L N3)} (hZ:∀ s ∈ Z,SliceProp u R T s) (hC:C.all (Nat.blt ·.1 Z.length)=true):u=true->∀ c ∈ C.map (mkCut u Z),u9 R T c:=fun hu c hc=>by
  subst hu;obtain ⟨q,hq,rfl⟩:=mm.mp hc
  have hi:q.1<Z.length:=by simpa only [bl] using ae.mp hC q hq
@@ -472,7 +481,11 @@ theorem cutsGood {u R T} {Z:L SliceD} {C:L (Nat×L N3)} (hZ:∀ s ∈ Z,SlicePro
    exact ⟨o,by rw [lc,show p+(cs.length+1)=p+1+cs.length by omega];exact o1,o2⟩
  have g0':g4 (rt.map h8) 0 (rt.map h8):=rfl
  obtain ⟨bk,b1,b2⟩:=t9 q.2 g0' fun v hv'=>by obtain ⟨j,hj,rfl⟩:=mm.mp hv';rw [t1 dm];exact bs _ (m3m (hv j hj))
- exact ⟨f,rt,bk,dm,nc,by simpa only [mkCut,Nat.zero_add] using b1,b2,lo⟩
+ have b2':t0 f bk ((r7 true (r8 (Z.getD q.1 (0,0,[],false)).1 (Z.getD q.1 (0,0,[],false)).2.2.1) q.2).map (canon (Z.getD q.1 (0,0,[],false)).1)):=fun v hv=>by
+  obtain ⟨x,hx,rfl⟩:=mm.mp hv;unfold canon;dsimp only;cases hb:Nat.blt (Nat.xor (Z.getD q.1 (0,0,[],false)).1 x) x<;>simp only [bcf,bct]
+  · exact b2 x hx
+  · rw [show r9 f (Nat.xor (Z.getD q.1 (0,0,[],false)).1 x)=f6 (r9 f x) from funext fun r=>by have hd:=dm r;rw [n1] at hd;unfold r9 q3 h8 f6;dsimp only;rw [n1,n1,n4,hd,Bool.true_xor]];exact h1 (b2 x hx)
+ exact ⟨f,rt,bk,dm,nc,by simpa only [mkCut,Nat.zero_add] using b1,b2',lo⟩
 def v1 (f:a4->a4) (a:a3):=h9 fun r=>c1 (f r) a
 theorem v3 (f:a4->a4) (o:∀ y,∃ x,f x=y) {a b:a3} (h:v1 f a=v1 f b):a=b:=c6 fun r=>by obtain ⟨x,hx⟩:=o r;have e:=congrArg (c1 x) h;simp only [v1,j0,hx] at e;exact e
 theorem v4 {T k S} (h:b3 T k S) (f:a4->a4) (o:∀ y,∃ x,f x=y):b3 (v1 f T) k (S.map (v1 f)):=by
@@ -590,64 +603,91 @@ theorem aa9 {l:L t} {i:Nat} {x:t} (h:aa8 (toC16 l) i=some x):x ∈ l:=by
    | zero=>rcases mc.mp hb with rfl | hb;exact .inl (mem_reverse.mp hx);exact (ih hb hx).elim (fun h=>.inr (ms.mp h▸.head _)) (fun h=>.inr (.tail _ h))
    | succ=>exact (ih hb hx).elim (fun h=>(mc.mp h).elim (fun e=>.inr (e▸.head _)) .inl) (fun h=>.inr (.tail _ h))
  unfold aa8 at h;cases hb:p5 (toC16 l) (Nat.div i 16) with | none=>rw [hb] at h;cases h | some b=>rw [hb] at h;rcases gm (p6 hb) (p6 h) with hm | hm;cases hm;exact hm
+theorem aa9_in {l:L t} {b:L t} {x:t} (hb:b ∈ toC16 l) (hx:x ∈ b):x ∈ l:=by
+ have gm:∀ {l:L t} {k a b x},b ∈ aa7 k a l->x ∈ b->x ∈ a\/x ∈ l:=fun {l}=>by
+  induction l with
+  | nil=>intro _ a _ _ hb hx;unfold aa7 at hb;cases he:a.isEmpty<;>rw [he] at hb;rw [bcf,ms] at hb;exact .inl (mem_reverse.mp (hb▸hx));cases hb
+  | cons _ _ ih=>
+   intro k _ _ _ hb hx;cases k with
+   | zero=>rcases mc.mp hb with rfl | hb;exact .inl (mem_reverse.mp hx);exact (ih hb hx).elim (fun h=>.inr (ms.mp h▸.head _)) (fun h=>.inr (.tail _ h))
+   | succ=>exact (ih hb hx).elim (fun h=>(mc.mp h).elim (fun e=>.inr (e▸.head _)) .inl) (fun h=>.inr (.tail _ h))
+ rcases gm hb hx with hm | hm;cases hm;exact hm
+def toC256 (l:L t):L (L (L t)):=toC16 (toC16 l)
+def aa82 (cs:L (L (L t))) (i:Nat):Option t:=match aa8 cs (Nat.div i 16) with | some b=>p5 b (Nat.mod i 16) | none=>none
+theorem aa92 {l:L t} {i:Nat} {x:t} (h:aa82 (toC256 l) i=some x):x ∈ l:=by
+ unfold aa82 toC256 at h;cases hb:aa8 (toC16 (toC16 l)) (Nat.div i 16) with | none=>rw [hb] at h;cases h | some b=>rw [hb] at h;exact aa9_in (aa9 hb) (p6 h)
 abbrev Tabs:=L u0×L y3×L LN×LN×LN
 def Tabs.cuts (t:Tabs):L u0:=t.1
 def Tabs.kws (t:Tabs):L y3:=t.2.1
 def Tabs.perms (t:Tabs):L LN:=t.2.2.1
 def Tabs.mts (t:Tabs):LN:=t.2.2.2.1
 def Tabs.xts (t:Tabs):LN:=t.2.2.2.2
-abbrev q0:=Nat×Nat×Nat×Nat×Nat×L (L u0)×L LN×L (L LN)
-def ab0 (c:q0) (r:LN) (a b z:Nat) (u v:B) (i:Nat):B:=
- let (_,k,n0,n1,nl,cs,ps,nx):=c
- bif Nat.blt i n0 then (match aa8 cs i with | some ct=>k7b_2 k r a b z u v ct | none=>false)
- else bif Nat.blt i n1 then false
- else let d:=Nat.sub i n1;match p5 ps (Nat.div d nl),aa8 nx (Nat.mod d nl) with | some l,some s=>let kd:=p1 r a b z u v;Nat.beq kd.length s.length&&(bif l.isEmpty then kd.all (p0 · s) else kd.all (fun w=>p0 (x4 l w) s)) | _,_=>false
+abbrev q0:=Nat×Nat×Nat×Nat×Nat×L (L u0)×L LN×L (L (L LN))
+abbrev ST:=Option u0×Option u0×Option u0×Option u0×LN
+def k7o (k:Nat) (r:LN) (a b z:Nat) (u v:B):Option u0->B | none=>false | some ct=>k7b_2 k r a b z u v ct
+def ab0nx (c:q0) (r:LN) (a b z:Nat) (u v:B) (i:Nat):B:=
+ let (_,_,_,n1,nl,_,ps,nx):=c
+ bif Nat.blt i n1 then false
+ else let d:=Nat.sub i n1;match p5 ps (Nat.div d nl),aa82 nx (Nat.mod d nl) with | some l,some s=>let kd:=p1 r a b z u v;Nat.beq kd.length s.length&&(bif l.isEmpty then kd.all (p0 · s) else kd.all (fun w=>p0 (x4 l w) s)) | _,_=>false
 def ab1:L N4->LN | []=>[0] | (_,_,_,kw)::ws=>match ab1 ws with | []=>[kw] | sf::sfs=>Nat.lor kw sf::sf::sfs
-def ab2s (c:q0) (pq:LN) (a b z:Nat) (u v:B):LN->Option LN
- | c0::c1::c2::c3::rest=>
-  if Nat.blt c0 c.2.2.1&&ab0 c pq a b z u v c0 then some (c0::c1::c2::c3::rest)
-  else if Nat.blt c1 c.2.2.1&&ab0 c pq a b z u v c1 then some (c1::c0::c2::c3::rest)
-  else if Nat.blt c2 c.2.2.1&&ab0 c pq a b z u v c2 then some (c2::c0::c1::c3::rest)
-  else if Nat.blt c3 c.2.2.1&&ab0 c pq a b z u v c3 then some (c3::c0::c1::c2::rest)
-  else match rest with | h::tl=>if ab0 c pq a b z u v h then some (if Nat.blt h c.2.2.1 then h::c0::c1::c2::tl else c0::c1::c2::c3::tl) else none | []=>none
- | _=>none
-def ab2 (c:q0) (rl:Nat) (p q:LN) (a b z:Nat) (u v:B) (m:Nat):Option LN->Option LN
+def ab2s (c:q0) (pq:LN) (a b z:Nat) (u v:B):ST->Option ST
+ | (ct0,ct1,ct2,ct3,rest)=>
+  if k7o c.2.1 pq a b z u v ct0 then some (ct0,ct1,ct2,ct3,rest)
+  else match rest with
+   | []=>none
+   | 0::tl=>if k7o c.2.1 pq a b z u v ct1 then some (ct1,ct0,ct2,ct3,tl) else none
+   | 1::tl=>if k7o c.2.1 pq a b z u v ct2 then some (ct2,ct0,ct1,ct3,tl) else none
+   | 2::tl=>if k7o c.2.1 pq a b z u v ct3 then some (ct3,ct0,ct1,ct2,tl) else none
+   | h::tl=>
+    let i:=Nat.sub h 3
+    if Nat.blt i c.2.2.1 then
+     match aa8 c.2.2.2.2.2.1 i with
+     | some ct=>if k7b_2 c.2.1 pq a b z u v ct then some (some ct,ct0,ct1,ct2,tl) else none
+     | none=>none
+    else if ab0nx c pq a b z u v i then some (ct0,ct1,ct2,ct3,tl) else none
+def ab2 (c:q0) (rl:Nat) (pq:LN) (a b z:Nat) (u v:B) (m:Nat):Option ST->Option ST
  | none=>none
- | some hs=>if Nat.blt c.2.1 (Nat.add rl (Nat.add (o8 u) (o8 v)))|| !(Nat.beq m c.1) then some hs
-  else ab2s c (p++q) a b z u v hs
-def ab3 (c:q0) (rl a b z ka kb kR kz:Nat) (p q hs:LN):Option LN:=
+ | some st=>if Nat.blt c.2.1 (Nat.add rl (Nat.add (o8 u) (o8 v)))|| !(Nat.beq m c.1) then some st
+  else ab2s c pq a b z u v st
+def ab3 (c:q0) (rl a b z ka kb kR kz:Nat) (pq:LN) (st:ST):Option ST:=
  let m:=Nat.lor kR kz
- ab2 c rl p q a b z false false m (ab2 c rl p q a b z false true (Nat.lor m kb) (ab2 c rl p q a b z true false (Nat.lor m ka) (ab2 c rl p q a b z true true (Nat.lor m (Nat.lor ka kb)) (some hs))))
-def k7b_1 (c:q0) (rl:Nat) (s:LN) (a b z ka kb kR kz:Nat) (p q:LN):Option LN->Option LN
+ ab2 c rl pq a b z false false m (ab2 c rl pq a b z false true (Nat.lor m kb) (ab2 c rl pq a b z true false (Nat.lor m ka) (ab2 c rl pq a b z true true (Nat.lor m (Nat.lor ka kb)) (some st))))
+def k7b_1 (c:q0) (rl:Nat) (s:LN) (a b z ka kb kR kz:Nat) (pq:LN):Option ST->Option ST
  | none=>none
- | some hs=>if Nat.beq z 0||Nat.beq z m5||p0 z s then some hs else ab3 c rl a b z ka kb kR kz p q hs
-def ab4 (c:q0) (rl:Nat) (s:LN) (x y:N4) (kR:Nat) (p q hs:LN):Option LN:=
- let (a,ua,va,ka):=x;let (b,ub,vb,kb):=y
- let h:=k7b_1 c rl s a b (Nat.land a b) ka kb kR (Nat.xor (Nat.land ua ub) (Nat.land va vb)) p q (some hs)
- let h:=k7b_1 c rl s a b (Nat.lor a b) ka kb kR (Nat.xor (Nat.lor ua ub) (Nat.lor va vb)) p q h
- let h:=k7b_1 c rl s a b (Nat.xor a (Nat.land a b)) ka kb kR (Nat.xor (Nat.sub ua (Nat.land ua ub)) (Nat.sub va (Nat.land va vb))) p q h
- k7b_1 c rl s a b (Nat.xor b (Nat.land a b)) ka kb kR (Nat.xor (Nat.sub ub (Nat.land ub ua)) (Nat.sub vb (Nat.land vb va))) p q h
-def ab5 (c:q0) (rl:Nat) (s:LN) (x:N4) (p:LN):L N4->LN->LN->Nat->LN->Option LN
- | [],_,_,_,hs=>some hs
- | y::bs,_::q,_::sfs,pk,hs=>
+ | some st=>if Nat.beq z 0||Nat.beq z m5||p0 z s then some st else ab3 c rl a b z ka kb kR kz pq st
+def ab4 (c:q0) (rl:Nat) (s:LN) (x y:N4) (kR:Nat) (p q:LN) (st:ST):Option ST:=
+ let (a,ua,va,ka):=x;let (b,ub,vb,kb):=y;let pq:=p++q
+ let h:=k7b_1 c rl s a b (Nat.land a b) ka kb kR (Nat.xor (Nat.land ua ub) (Nat.land va vb)) pq (some st)
+ let h:=k7b_1 c rl s a b (Nat.lor a b) ka kb kR (Nat.xor (Nat.lor ua ub) (Nat.lor va vb)) pq h
+ let h:=k7b_1 c rl s a b (Nat.xor a (Nat.land a b)) ka kb kR (Nat.xor (Nat.sub ua (Nat.land ua ub)) (Nat.sub va (Nat.land va vb))) pq h
+ k7b_1 c rl s a b (Nat.xor b (Nat.land a b)) ka kb kR (Nat.xor (Nat.sub ub (Nat.land ub ua)) (Nat.sub vb (Nat.land vb va))) pq h
+def ab5 (c:q0) (rl:Nat) (s:LN) (x:N4) (p:LN):L N4->LN->LN->Nat->ST->Option ST
+ | [],_,_,_,st=>some st
+ | y::bs,_::q,_::sfs,pk,st=>
   let sf:=match sfs with | z::_=>z | []=>0
-  match ab4 c rl s x y (Nat.lor pk sf) p q hs with | none=>none | some hs'=>ab5 c rl s x (y.1::p) bs q sfs (Nat.lor pk y.2.2.2) hs'
- | _,_,_,_,hs=>some hs
-def ab6 (c:q0) (rl:Nat) (s p:LN):L N4->LN->LN->Nat->LN->Option LN
- | [],_,_,_,hs=>some hs
- | x::as,_::q,_::sfs,pk,hs=>
-  match ab5 c rl s x p as q sfs pk hs with | none=>none | some hs'=>ab6 c rl s (x.1::p) as q sfs (Nat.lor pk x.2.2.2) hs'
- | _,_,_,_,hs=>some hs
+  match ab4 c rl s x y (Nat.lor pk sf) p q st with | none=>none | some st'=>ab5 c rl s x (y.1::p) bs q sfs (Nat.lor pk y.2.2.2) st'
+ | _,_,_,_,st=>some st
+def ab6 (c:q0) (rl:Nat) (s p:LN):L N4->LN->LN->Nat->ST->Option ST
+ | [],_,_,_,st=>some st
+ | x::as,_::q,_::sfs,pk,st=>
+  match ab5 c rl s x p as q sfs pk st with | none=>none | some st'=>ab6 c rl s (x.1::p) as q sfs (Nat.lor pk x.2.2.2) st'
+ | _,_,_,_,st=>some st
 def ab7 (bm pn rm:Nat) (P Q:LN) (w:Nat):N4:=let u:=aa0 bm pn w P;let v:=Nat.mul (aa0 1 2 w Q) rm;(w,u,v,Nat.xor u v)
-def ab8 (c:q0) (T bm pn rm:Nat) (P Q s hs:LN):Option LN:=if !(p7 s&& !(p0 T s)) then none else let wi:=s.map (ab7 bm pn rm P Q);match ab6 c (s.length - 2) s [] wi s (ab1 wi) 0 (0::1::2::3::hs) with | some (_::_::_::_::hs')=>some hs' | _=>none
-def k7b_0 (c:q0) (T bm pn rm:Nat) (P Q:LN):L LN->LN->B | [],_=>true | s::ss,hs=>match ab8 c T bm pn rm P Q s hs with | none=>false | some hs'=>k7b_0 c T bm pn rm P Q ss hs'
-def ab9 (u:B) (T k n0 n1 nl bm pn rm am:Nat) (P Q:LN) (cs:L (L u0)) (_ :L (L y4)) (ps:L LN) (nx:L (L LN)) (Ws:L LN) (hs:LN):B:=
+def ab8 (c:q0) (i0 i1 i2 i3:Option u0) (T bm pn rm:Nat) (P Q s hs:LN):Option LN:=if !(p7 s&& !(p0 T s)) then none else let wi:=s.map (ab7 bm pn rm P Q);match ab6 c (s.length - 2) s [] wi s (ab1 wi) 0 (i0,i1,i2,i3,hs) with | some (_,_,_,_,hs')=>some hs' | none=>none
+def k7b_0l (c:q0) (i0 i1 i2 i3:Option u0) (T bm pn rm:Nat) (P Q:LN):L LN->LN->B | [],_=>true | s::ss,hs=>match ab8 c i0 i1 i2 i3 T bm pn rm P Q s hs with | none=>false | some hs'=>k7b_0l c i0 i1 i2 i3 T bm pn rm P Q ss hs'
+def k7b_0 (c:q0) (T bm pn rm:Nat) (P Q:LN) (Ws:L LN) (hs:LN):B:=
+ let cs:=c.2.2.2.2.2.1;k7b_0l c (aa8 cs 0) (aa8 cs 1) (aa8 cs 2) (aa8 cs 3) T bm pn rm P Q Ws hs
+def ab9 (u:B) (T k n0 n1 nl bm pn rm am:Nat) (P Q:LN) (cs:L (L u0)) (_ :L (L y4)) (ps:L LN) (nx:L (L (L LN))) (Ws:L LN) (hs:LN):B:=
  u&&k7b_0 (am,k,n0,n1,nl,cs,ps,nx) T bm pn rm P Q Ws hs
 abbrev TabsP (u:B) (R:LN) (T:Nat) (t:Tabs):Prop:=
  u=true->(∀ c ∈ t.cuts,u9 R T c)/\t.perms.all (x6 T)=true/\t.mts.all (fun p=>Nat.blt p 64&&T.testBit p)=true/\t.xts.all (fun n=>Nat.blt n 64&& !(T.testBit n))=true
 def ac0 (T:Nat) (t:Tabs):B:=t.perms.all (x6 T)&&t.mts.all (fun p=>Nat.blt p 64&&m6 T p)&&t.xts.all (fun n=>Nat.blt n 64&& !(m6 T n))
 theorem mkTabsP {u R T t} (hc:u=true->∀ c ∈ t.cuts,u9 R T c) (h:ac0 T t=true):TabsP u R T t:=fun hu=>by simp only [ac0,m7,ba] at h;exact ⟨hc hu,h.1.1,h.1.2,h.2⟩
-abbrev q1 (t:Tabs) (k:Nat) (nx:L LN):q0:=(2^(t.mts.length*t.xts.length) - 1,k,t.cuts.length,t.cuts.length+t.kws.length,nx.length,toC16 t.cuts,t.perms,toC16 nx)
+abbrev q1 (t:Tabs) (k:Nat) (nx:L LN):q0:=(2^(t.mts.length*t.xts.length) - 1,k,t.cuts.length,t.cuts.length+t.kws.length,nx.length,toC16 t.cuts,t.perms,toC256 nx)
+def u9o (R:LN) (T:Nat):Option u0->Prop | none=>True | some ct=>u9 R T ct
+def stOk (R:LN) (T:Nat) (st:ST):Prop:=u9o R T st.1/\u9o R T st.2.1/\u9o R T st.2.2.1/\u9o R T st.2.2.2.1
+theorem k7o_ok {R T ct k r a b o u v} (hc:u9o R T ct) (h:k7o k r a b (n0 o a b) u v ct=true):k9 (m4 T) k (o9 r a b (n0 o a b) u v):=by
+ cases ct with | none=>cases h | some c=>exact v0 (R:=R) hc h
 def ac2 (P Q:LN) (x:N4):Prop:=x.2.1<2^(P.length*Q.length)/\x.2.2.1<2^(P.length*Q.length)/\x.2.2.2<2^(P.length*Q.length)/\x.1<2^64/\∀ i j (_ :i<P.length) (_ :j<Q.length),x.2.1.testBit (i*Q.length+j)=x.1.testBit P[i]/\x.2.2.1.testBit (i*Q.length+j)=x.1.testBit Q[j]/\x.2.2.2.testBit (i*Q.length+j)=(x.1.testBit P[i]!=x.1.testBit Q[j])
 def ac3 (P Q:LN) (m:Nat) (l:LN):Prop:=m<2^(P.length*Q.length)/\∀ i j (_ :i<P.length) (_ :j<Q.length),∀ w ∈ l,m.testBit (i*Q.length+j)=false->w.testBit P[i]=w.testBit Q[j]
 theorem ac4 {P Q m1 m2 l1 l2} (h1:ac3 P Q m1 l1) (h2:ac3 P Q m2 l2):ac3 P Q (Nat.lor m1 m2) (l1++l2):=
@@ -663,126 +703,150 @@ theorem ac7 (P Q:LN):∀ (ws:L N4),(∀ x ∈ ws,ac2 P Q x)->ac3 P Q ((ab1 ws).h
   unfold ab1;cases hs:ab1 xs with
   | nil=>rw [hs,headD_nil] at ih;have lz:Nat.lor x.2.2.2 0=x.2.2.2:=eqb fun i=>(by rw [n3,bz,bof]);rw [headD_cons,mp,<-lz,<-singleton_append];exact ac4 hx ih
   | cons=>rw [hs,headD_cons] at ih;simpa only [headD_cons,mp,singleton_append] using ac4 hx ih
-theorem ab2x {c rl p q a b z u v m o r} (h:ab2 c rl p q a b z u v m o=some r):∃ hs,o=some hs/\ab2 c rl p q a b z u v m (some hs)=some r:=by cases o;cases h;exact ⟨_,rfl,h⟩
-theorem ab4x {c rl s a b z ka kb kR kz p q o r} (h:k7b_1 c rl s a b z ka kb kR kz p q o=some r):∃ hs,o=some hs/\k7b_1 c rl s a b z ka kb kR kz p q (some hs)=some r:=by cases o;cases h;exact ⟨_,rfl,h⟩
-theorem ad0 {R T t k nx r a b o u v hi} (ht:TabsP true R T t) (hn:∀ s ∈ nx,k9 (m4 T) k (s.map m4)) (nk:(o9 r a b (n0 o a b) u v).Nodup) (h:ab0 (q1 t k nx) r a b (n0 o a b) u v hi=true):k9 (m4 T) k (o9 r a b (n0 o a b) u v):=by
- have ht':=ht rfl;unfold ab0 q1 at h;dsimp only at h
- cases e1:Nat.blt hi t.cuts.length
- · rw [e1,bcf] at h;cases e2:Nat.blt hi (t.cuts.length+t.kws.length)
-   · rw [e2,bcf] at h
-     cases hp1:p5 t.perms (Nat.div (Nat.sub hi (t.cuts.length+t.kws.length)) nx.length) with
-     | none=>rw [hp1] at h;cases h
-     | some l=>cases hn1:aa8 (toC16 nx) (Nat.mod (Nat.sub hi (t.cuts.length+t.kws.length)) nx.length) with
-       | none=>rw [hp1,hn1] at h;cases h
-       | some sn=>
-        rw [hp1,hn1] at h;simp only [ba] at h;obtain ⟨hl,h0⟩:=h
-        have ha:∀ x ∈ p1 r a b (n0 o a b) u v,p0 (x4 l x) sn=true:=by cases hel:l.isEmpty<;>rw [hel] at h0;exact ae.mp h0;cases l with | nil=>exact ae.mp h0 | cons=>cases hel
-        have sy:=ae.mp ht'.2.1 l (p6 hp1);have l5:∀ j ∈ l,j<5:=by simp only [x6,ba,ae,bl] at sy;exact sy.1
-        rw [<-p2];apply x7 l sy
-        have nd:(((p1 r a b (n0 o a b) u v).map (x4 l)).map m4).Nodup:=by
-         have hg:∀ kr:LN,(kr.map m4).Nodup->((kr.map (x4 l)).map m4).Nodup:=fun kr=>by induction kr with | nil=>exact fun _=>.nil | cons x _ ih=>intro hd;simp only [mp,nc,mm] at hd ⊢;exact ⟨fun ⟨_,⟨y,hy,rfl⟩,he⟩=>hd.1 ⟨y,hy,x5 l l5 he⟩,ih hd.2⟩
-         exact hg _ (p2 ..▸nk)
-        exact m0 (a0 nd (by simp only [length_map];exact be hl) fun w hw=>by obtain ⟨_,w1,rfl⟩:=mm.mp hw;obtain ⟨x,hx,rfl⟩:=mm.mp w1;obtain ⟨y,hy,he⟩:=an.mp (ha x hx);exact mm.mpr ⟨y,hy,by rw [be he]⟩).symm (hn sn (aa9 hn1))
-   · rw [e2,bct] at h;cases h
- · rw [e1,bct] at h;cases hg:aa8 (toC16 t.cuts) hi with | none=>rw [hg] at h;cases h | some ct=>rw [hg] at h;exact v0 (ht'.1 ct (aa9 hg)) h
-theorem ab2s_ok {R T t k nx pq a b o u v hs hs'} (ht:TabsP true R T t) (hn:∀ s ∈ nx,k9 (m4 T) k (s.map m4)) (nk:(o9 pq a b (n0 o a b) u v).Nodup) (h:ab2s (q1 t k nx) pq a b (n0 o a b) u v hs=some hs'):k9 (m4 T) k (o9 pq a b (n0 o a b) u v):=by
- rcases hs with _ | ⟨c0,_ | ⟨c1,_ | ⟨c2,_ | ⟨c3,rest⟩⟩⟩⟩
- · cases h
- · cases h
- · cases h
- · cases h
- · unfold ab2s at h;dsimp only at h
-   split at h
-   · exact ad0 ht hn nk (ba.mp ‹_›).2
+theorem ab2x {c rl pq a b z u v m o r} (h:ab2 c rl pq a b z u v m o=some r):∃ st,o=some st/\ab2 c rl pq a b z u v m (some st)=some r:=by cases o;cases h;exact ⟨_,rfl,h⟩
+theorem ab4x {c rl s a b z ka kb kR kz pq o r} (h:k7b_1 c rl s a b z ka kb kR kz pq o=some r):∃ st,o=some st/\k7b_1 c rl s a b z ka kb kR kz pq (some st)=some r:=by cases o;cases h;exact ⟨_,rfl,h⟩
+theorem ad0nx {R T t k nx r a b o u v hi} (ht:TabsP true R T t) (hn:∀ s ∈ nx,k9 (m4 T) k (s.map m4)) (nk:(o9 r a b (n0 o a b) u v).Nodup) (h:ab0nx (q1 t k nx) r a b (n0 o a b) u v hi=true):k9 (m4 T) k (o9 r a b (n0 o a b) u v):=by
+ have ht':=ht rfl;unfold ab0nx q1 at h;dsimp only at h
+ cases e2:Nat.blt hi (t.cuts.length+t.kws.length)
+ · rw [e2,bcf] at h
+   cases hp1:p5 t.perms (Nat.div (Nat.sub hi (t.cuts.length+t.kws.length)) nx.length) with
+   | none=>rw [hp1] at h;cases h
+   | some l=>cases hn1:aa82 (toC256 nx) (Nat.mod (Nat.sub hi (t.cuts.length+t.kws.length)) nx.length) with
+     | none=>rw [hp1,hn1] at h;cases h
+     | some sn=>
+      rw [hp1,hn1] at h;simp only [ba] at h;obtain ⟨hl,h0⟩:=h
+      have ha:∀ x ∈ p1 r a b (n0 o a b) u v,p0 (x4 l x) sn=true:=by cases hel:l.isEmpty<;>rw [hel] at h0;exact ae.mp h0;cases l with | nil=>exact ae.mp h0 | cons=>cases hel
+      have sy:=ae.mp ht'.2.1 l (p6 hp1);have l5:∀ j ∈ l,j<5:=by simp only [x6,ba,ae,bl] at sy;exact sy.1
+      rw [<-p2];apply x7 l sy
+      have nd:(((p1 r a b (n0 o a b) u v).map (x4 l)).map m4).Nodup:=by
+       have hg:∀ kr:LN,(kr.map m4).Nodup->((kr.map (x4 l)).map m4).Nodup:=fun kr=>by induction kr with | nil=>exact fun _=>.nil | cons x _ ih=>intro hd;simp only [mp,nc,mm] at hd ⊢;exact ⟨fun ⟨_,⟨y,hy,rfl⟩,he⟩=>hd.1 ⟨y,hy,x5 l l5 he⟩,ih hd.2⟩
+       exact hg _ (p2 ..▸nk)
+      exact m0 (a0 nd (by simp only [length_map];exact be hl) fun w hw=>by obtain ⟨_,w1,rfl⟩:=mm.mp hw;obtain ⟨x,hx,rfl⟩:=mm.mp w1;obtain ⟨y,hy,he⟩:=an.mp ((p0_eq ..).symm.trans (ha x hx));exact mm.mpr ⟨y,hy,by rw [be he]⟩).symm (hn sn (aa92 hn1))
+ · rw [e2,bct] at h;cases h
+theorem ab2s_pres {R T t k nx pq a b z u v st st'} (ht:TabsP true R T t) (hs:stOk R T st) (h:ab2s (q1 t k nx) pq a b z u v st=some st'):stOk R T st':=by
+ rcases st with ⟨ct0,ct1,ct2,ct3,rest⟩;obtain ⟨h0,h1,h2,h3⟩:=hs;unfold ab2s at h;dsimp only at h
+ split at h
+ · cases h;exact ⟨h0,h1,h2,h3⟩
+ · split at h
+   · cases h
+   · split at h <;> first | (cases h;exact ⟨h1,h0,h2,h3⟩) | cases h
+   · split at h <;> first | (cases h;exact ⟨h2,h0,h1,h3⟩) | cases h
+   · split at h <;> first | (cases h;exact ⟨h3,h0,h1,h2⟩) | cases h
    · split at h
-     · exact ad0 ht hn nk (ba.mp ‹_›).2
-     · split at h
-       · exact ad0 ht hn nk (ba.mp ‹_›).2
-       · split at h
-         · exact ad0 ht hn nk (ba.mp ‹_›).2
-         · cases rest with | nil=>cases h | cons hi _=>dsimp only at h;split at h;exact ad0 ht hn nk ‹_›;cases h
-theorem ad2 {R T t k nx s x y kR o u v p q hs ho} (ht:TabsP true R T t) (hn:∀ sx ∈ nx,k9 (m4 T) k (sx.map m4)) (ndW:(s.map m4).Nodup) (ho4:o<4) (hpm:(x.1::y.1::(p++q)).Perm s) (hft:(p++q).length+(o8 u+o8 v)<=k) (ha:ac2 t.mts t.xts x) (hb:ac2 t.mts t.xts y) (hkR:ac3 t.mts t.xts kR (p++q)) (hfr:m4 (n0 o x.1 y.1) ∉ s.map m4) (h0:m4 (n0 o x.1 y.1)≠a5) (h1:m4 (n0 o x.1 y.1)≠a6) (hpk:ab4 (q1 t k nx) (s.length - 2) s x y kR p q hs=some ho):k9 (m4 T) k (o9 (p++q) x.1 y.1 (n0 o x.1 y.1) u v):=by
+     · cases hg:aa8 (toC16 t.cuts) (Nat.sub _ 3) with | none=>rw [hg] at h;cases h | some ct=>rw [hg] at h;dsimp only at h;split at h <;> first | (cases h;exact ⟨(ht rfl).1 ct (aa9 hg),h0,h1,h2⟩) | cases h
+     · split at h <;> first | (cases h;exact ⟨h0,h1,h2,h3⟩) | cases h
+theorem ab2s_ok {R T t k nx pq a b o u v st st'} (ht:TabsP true R T t) (hn:∀ s ∈ nx,k9 (m4 T) k (s.map m4)) (nk:(o9 pq a b (n0 o a b) u v).Nodup) (hs:stOk R T st) (h:ab2s (q1 t k nx) pq a b (n0 o a b) u v st=some st'):k9 (m4 T) k (o9 pq a b (n0 o a b) u v):=by
+ rcases st with ⟨ct0,ct1,ct2,ct3,rest⟩;obtain ⟨h0,h1,h2,h3⟩:=hs;unfold ab2s at h;dsimp only at h
+ split at h
+ · exact k7o_ok h0 ‹_›
+ · split at h
+   · cases h
+   · split at h <;> first | exact k7o_ok h1 ‹_› | cases h
+   · split at h <;> first | exact k7o_ok h2 ‹_› | cases h
+   · split at h <;> first | exact k7o_ok h3 ‹_› | cases h
+   · split at h
+     · cases hg:aa8 (toC16 t.cuts) (Nat.sub _ 3) with | none=>rw [hg] at h;cases h | some ct=>rw [hg] at h;dsimp only at h;split at h <;> first | exact v0 ((ht rfl).1 ct (aa9 hg)) ‹_› | cases h
+     · split at h <;> first | exact ad0nx ht hn nk ‹_› | cases h
+theorem ab2_pres {R T t k nx rl pq a b z u v m st st'} (ht:TabsP true R T t) (hs:stOk R T st) (h:ab2 (q1 t k nx) rl pq a b z u v m (some st)=some st'):stOk R T st':=by
+ unfold ab2 at h;dsimp only at h;split at h
+ · cases h;exact hs
+ · exact ab2s_pres ht hs h
+theorem k7b1_pres {R T t k nx rl s a b z ka kb kR kz pq st st'} (ht:TabsP true R T t) (hs:stOk R T st) (h:k7b_1 (q1 t k nx) rl s a b z ka kb kR kz pq (some st)=some st'):stOk R T st':=by
+ unfold k7b_1 at h;dsimp only at h;split at h
+ · cases h;exact hs
+ · unfold ab3 at h;obtain ⟨_,g3,c4⟩:=ab2x h;obtain ⟨_,g2,c3⟩:=ab2x g3;obtain ⟨_,g1,c2⟩:=ab2x g2;obtain ⟨_,e1,c1⟩:=ab2x g1;cases e1
+   exact ab2_pres ht (ab2_pres ht (ab2_pres ht (ab2_pres ht hs c1) c2) c3) c4
+theorem ab4_pres {R T t k nx rl s x y kR p q st st'} (ht:TabsP true R T t) (hs:stOk R T st) (h:ab4 (q1 t k nx) rl s x y kR p q st=some st'):stOk R T st':=by
+ unfold ab4 at h;obtain ⟨_,g3,r4⟩:=ab4x h;obtain ⟨_,g2,r3⟩:=ab4x g3;obtain ⟨_,g1,r2⟩:=ab4x g2;obtain ⟨_,e1,r1⟩:=ab4x g1;cases e1
+ exact k7b1_pres ht (k7b1_pres ht (k7b1_pres ht (k7b1_pres ht hs r1) r2) r3) r4
+theorem ad2 {R T t k nx s x y kR o u v p q st ho} (ht:TabsP true R T t) (hn:∀ sx ∈ nx,k9 (m4 T) k (sx.map m4)) (ndW:(s.map m4).Nodup) (ho4:o<4) (hpm:(x.1::y.1::(p++q)).Perm s) (hft:(p++q).length+(o8 u+o8 v)<=k) (ha:ac2 t.mts t.xts x) (hb:ac2 t.mts t.xts y) (hkR:ac3 t.mts t.xts kR (p++q)) (hfr:m4 (n0 o x.1 y.1) ∉ s.map m4) (h0:m4 (n0 o x.1 y.1)≠a5) (h1:m4 (n0 o x.1 y.1)≠a6) (hst:stOk R T st) (hpk:ab4 (q1 t k nx) (s.length - 2) s x y kR p q st=some ho):k9 (m4 T) k (o9 (p++q) x.1 y.1 (n0 o x.1 y.1) u v):=by
  rcases x with ⟨a,ua,va,ka⟩;rcases y with ⟨b,ub,vb,kb⟩;dsimp only at*
  have ht':=ht rfl;let z:=n0 o a b;let pq:=p++q;let C:=q1 t k nx;let rl:=s.length - 2
  have ndp:=(hpm.map m4).nodup_iff.mpr ndW;simp only [mp,nc,mc,not_or] at ndp
  have nk:(o9 pq a b z u v).Nodup:=nc.mpr ⟨fun m=>hfr ((hpm.map m4).mem_iff.mp (by rcases h6 m with e | h;exact e▸.head _;rcases h6 h with e | h;exact e▸.tail _ (.head _);exact .tail _ (.tail _ h))),j6 u _ _ (j6 v (m4 b) _ ndp.2.2 ndp.2.1) (by cases v;exact ndp.1.2;simp only [b2,it_,mc,not_or];exact ndp.1)⟩
  have rle:rl=pq.length:=by have:=hpm.length_eq;simp only [lc] at this;dsimp only [rl,pq];omega
- have cbr:∀ {m hs' hs'' ex},ac3 t.mts t.xts m (pq++ex)->((pq++ex).map m4).Perm (o9 pq a b z u v)->ab2 C rl p q a b z u v m (some hs')=some hs''->k9 (m4 T) k (o9 pq a b z u v):=by
-  intro m hs' hs'' ex hm pm br;unfold ab2 at br
+ have cbr:∀ {m st' st'' ex},stOk R T st'->ac3 t.mts t.xts m (pq++ex)->((pq++ex).map m4).Perm (o9 pq a b z u v)->ab2 C rl pq a b z u v m (some st')=some st''->k9 (m4 T) k (o9 pq a b z u v):=by
+  intro m st' st'' ex hs' hm pm br;unfold ab2 at br
   cases hc:Nat.blt C.2.1 (Nat.add rl (Nat.add (o8 u) (o8 v)))|| !(Nat.beq m C.1)
   · simp only [hc,bf,↓reduceIte] at br
-    exact ab2s_ok ht hn nk br
+    exact ab2s_ok ht hn nk hs' br
   · simp only [bo,bn] at hc;rcases hc with sz | km
     · rw [bl] at sz;simp only [Nat.add_eq] at sz;dsimp only [C,q1,rl,pq] at rle sz;omega
     · exact m0 pm (aa6 ht'.2.2.1 ht'.2.2.2 hm.1 km hm.2)
- have chk:∀ (uz vz:Nat) {hs1 hs2},uz<2^(t.mts.length*t.xts.length)->vz<2^(t.mts.length*t.xts.length)->(∀ i j (_ :i<t.mts.length) (_ :j<t.xts.length),uz.testBit (i*t.xts.length+j)=z.testBit t.mts[i]/\vz.testBit (i*t.xts.length+j)=z.testBit t.xts[j])->k7b_1 C rl s a b z ka kb kR (Nat.xor uz vz) p q (some hs1)=some hs2->k9 (m4 T) k (o9 pq a b z u v):=by
-  intro uz vz hs1 hs2 huz hvz hzb h4
+ have chk:∀ (uz vz:Nat) {st1 st2},stOk R T st1->uz<2^(t.mts.length*t.xts.length)->vz<2^(t.mts.length*t.xts.length)->(∀ i j (_ :i<t.mts.length) (_ :j<t.xts.length),uz.testBit (i*t.xts.length+j)=z.testBit t.mts[i]/\vz.testBit (i*t.xts.length+j)=z.testBit t.xts[j])->k7b_1 C rl s a b z ka kb kR (Nat.xor uz vz) pq (some st1)=some st2->k9 (m4 T) k (o9 pq a b z u v):=by
+  intro uz vz st1 st2 hs1 huz hvz hzb h4
   have ns:(Nat.beq z 0||Nat.beq z m5||p0 z s)=false:=by
    cases h:Nat.beq z 0||Nat.beq z m5||p0 z s;rfl
    simp only [bo] at h;rcases h with (e0 | ef) | hs'
    · exact False.elim (h0 (by change m4 z=_;rw [be e0];rfl))
    · exact False.elim (h1 (by change m4 z=_;rw [be ef];exact c6 fun r=>by rw [n1,c3];revert r;decide+kernel))
-   · obtain ⟨y,hy,e⟩:=an.mp hs';exact False.elim (hfr (by change m4 z ∈ _;rw [<-be e];exact m3m hy))
+   · obtain ⟨y,hy,e⟩:=an.mp ((p0_eq ..).symm.trans hs');exact False.elim (hfr (by change m4 z ∈ _;rw [<-be e];exact m3m hy))
   unfold k7b_1 at h4;rw [ns] at h4;simp only [bf,↓reduceIte] at h4
   have kz:ac3 t.mts t.xts (Nat.xor uz vz) [z]:=⟨Nat.xor_lt_two_pow huz hvz,fun i j hi hj w hw hm=>by rw [ms] at hw;subst hw;obtain ⟨eu,ev⟩:=hzb i j hi hj;rw [n4,eu,ev] at hm;revert hm;cases z.testBit t.mts[i]<;>cases z.testBit t.xts[j]<;>decide⟩
   have ep:∀ u v,((pq++z::b2 u a (b2 v b [])).map m4).Perm (o9 pq a b z u v):=fun u v=>by rw [map_append];refine perm_append_comm.trans ?_;cases u<;>cases v<;>exact .refl _
-  obtain ⟨_,g3,c4⟩:=ab2x h4;obtain ⟨_,g2,c3⟩:=ab2x g3;obtain ⟨_,g1,c2⟩:=ab2x g2;obtain ⟨_,_,c1⟩:=ab2x g1
+  obtain ⟨s3,g3,c4⟩:=ab2x h4;obtain ⟨s2,g2,c3⟩:=ab2x g3;obtain ⟨s1,g1,c2⟩:=ab2x g2;obtain ⟨_,e1,c1⟩:=ab2x g1;cases e1
+  have hs1':=ab2_pres ht hs1 c1;have hs2':=ab2_pres ht hs1' c2;have hs3':=ab2_pres ht hs2' c3
   cases u<;>cases v
-  · exact cbr (ac4 hkR kz) (ep false false) c4
-  · exact cbr (by have h:=ac4 (ac4 hkR kz) (ac5 hb);rwa [append_assoc] at h) (ep false true) c3
-  · exact cbr (by have h:=ac4 (ac4 hkR kz) (ac5 ha);rwa [append_assoc] at h) (ep true false) c2
-  · exact cbr (by have h:=ac4 (ac4 hkR kz) (ac4 (ac5 ha) (ac5 hb));rwa [append_assoc] at h) (ep true true) c1
- obtain ⟨_,g3,r4⟩:=ab4x hpk;obtain ⟨_,g2,r3⟩:=ab4x g3;obtain ⟨_,g1,r2⟩:=ab4x g2;obtain ⟨_,_,r1⟩:=ab4x g1
+  · exact cbr hs3' (ac4 hkR kz) (ep false false) c4
+  · exact cbr hs2' (by have h:=ac4 (ac4 hkR kz) (ac5 hb);rwa [append_assoc] at h) (ep false true) c3
+  · exact cbr hs1' (by have h:=ac4 (ac4 hkR kz) (ac5 ha);rwa [append_assoc] at h) (ep true false) c2
+  · exact cbr hs1 (by have h:=ac4 (ac4 hkR kz) (ac4 (ac5 ha) (ac5 hb));rwa [append_assoc] at h) (ep true true) c1
+ obtain ⟨s3,g3,r4⟩:=ab4x hpk;obtain ⟨s2,g2,r3⟩:=ab4x g3;obtain ⟨s1,g1,r2⟩:=ab4x g2;obtain ⟨_,e1,r1⟩:=ab4x g1;cases e1
+ have hr1:=k7b1_pres ht hst r1;have hr2:=k7b1_pres ht hr1 r2;have hr3:=k7b1_pres ht hr2 r3
  have au:=fun i j hi hj=>(ha.2.2.2.2 i j hi hj).1;have av:=fun i j hi hj=>(ha.2.2.2.2 i j hi hj).2.1
  have bu:=fun i j hi hj=>(hb.2.2.2.2 i j hi hj).1;have bv:=fun i j hi hj=>(hb.2.2.2.2 i j hi hj).2.1
  dsimp only at au av bu bv
  rcases b4 ho4 with rfl | rfl | rfl | rfl
- · exact chk (Nat.land ua ub) (Nat.land va vb) (Nat.and_lt_two_pow ua hb.1) (Nat.and_lt_two_pow va hb.2.1) (fun i j hi hj=>by change _ =(Nat.land a b).testBit _/\_ =(Nat.land a b).testBit _;simp only [n2,au i j hi hj,bu i j hi hj,av i j hi hj,bv i j hi hj,and_self]) r1
- · exact chk (Nat.lor ua ub) (Nat.lor va vb) (Nat.or_lt_two_pow ha.1 hb.1) (Nat.or_lt_two_pow ha.2.1 hb.2.1) (fun i j hi hj=>by change _ =(Nat.lor a b).testBit _/\_ =(Nat.lor a b).testBit _;simp only [n3,au i j hi hj,bu i j hi hj,av i j hi hj,bv i j hi hj,and_self]) r2
- · exact chk (Nat.sub ua (Nat.land ua ub)) (Nat.sub va (Nat.land va vb)) (Nat.lt_of_le_of_lt (Nat.sub_le _ _) ha.1) (Nat.lt_of_le_of_lt (Nat.sub_le _ _) ha.2.1) (fun i j hi hj=>by change _ =(Nat.xor a (Nat.land a b)).testBit _/\_ =(Nat.xor a (Nat.land a b)).testBit _;simp only [z3,n4,n2,au i j hi hj,bu i j hi hj,av i j hi hj,bv i j hi hj];exact ⟨by cases a.testBit t.mts[i]<;>cases b.testBit t.mts[i]<;>rfl,by cases a.testBit t.xts[j]<;>cases b.testBit t.xts[j]<;>rfl⟩) r3
- · exact chk (Nat.sub ub (Nat.land ub ua)) (Nat.sub vb (Nat.land vb va)) (Nat.lt_of_le_of_lt (Nat.sub_le _ _) hb.1) (Nat.lt_of_le_of_lt (Nat.sub_le _ _) hb.2.1) (fun i j hi hj=>by change _ =(Nat.xor b (Nat.land a b)).testBit _/\_ =(Nat.xor b (Nat.land a b)).testBit _;simp only [z3,n4,n2,bu i j hi hj,au i j hi hj,bv i j hi hj,av i j hi hj];exact ⟨by cases a.testBit t.mts[i]<;>cases b.testBit t.mts[i]<;>rfl,by cases a.testBit t.xts[j]<;>cases b.testBit t.xts[j]<;>rfl⟩) r4
-def ac9 (c:q0) (rl:Nat) (s P Q l:LN) (x y:N4):Prop:=∃ p b k h r,(y.1::(p++b)).Perm l/\ac3 P Q k (p++b)/\ab4 c rl s x y k p b h=some r
-def ac8 (c:q0) (rl:Nat) (s P Q l:LN) (x y:N4):Prop:=∃ p b k h r,(x.1::y.1::(p++b)).Perm l/\ac3 P Q k (p++b)/\ab4 c rl s x y k p b h=some r
+ · exact chk (Nat.land ua ub) (Nat.land va vb) hst (Nat.and_lt_two_pow ua hb.1) (Nat.and_lt_two_pow va hb.2.1) (fun i j hi hj=>by change _ =(Nat.land a b).testBit _/\_ =(Nat.land a b).testBit _;simp only [n2,au i j hi hj,bu i j hi hj,av i j hi hj,bv i j hi hj,and_self]) r1
+ · exact chk (Nat.lor ua ub) (Nat.lor va vb) hr1 (Nat.or_lt_two_pow ha.1 hb.1) (Nat.or_lt_two_pow ha.2.1 hb.2.1) (fun i j hi hj=>by change _ =(Nat.lor a b).testBit _/\_ =(Nat.lor a b).testBit _;simp only [n3,au i j hi hj,bu i j hi hj,av i j hi hj,bv i j hi hj,and_self]) r2
+ · exact chk (Nat.sub ua (Nat.land ua ub)) (Nat.sub va (Nat.land va vb)) hr2 (Nat.lt_of_le_of_lt (Nat.sub_le _ _) ha.1) (Nat.lt_of_le_of_lt (Nat.sub_le _ _) ha.2.1) (fun i j hi hj=>by change _ =(Nat.xor a (Nat.land a b)).testBit _/\_ =(Nat.xor a (Nat.land a b)).testBit _;simp only [z3,n4,n2,au i j hi hj,bu i j hi hj,av i j hi hj,bv i j hi hj];exact ⟨by cases a.testBit t.mts[i]<;>cases b.testBit t.mts[i]<;>rfl,by cases a.testBit t.xts[j]<;>cases b.testBit t.xts[j]<;>rfl⟩) r3
+ · exact chk (Nat.sub ub (Nat.land ub ua)) (Nat.sub vb (Nat.land vb va)) hr3 (Nat.lt_of_le_of_lt (Nat.sub_le _ _) hb.1) (Nat.lt_of_le_of_lt (Nat.sub_le _ _) hb.2.1) (fun i j hi hj=>by change _ =(Nat.xor b (Nat.land a b)).testBit _/\_ =(Nat.xor b (Nat.land a b)).testBit _;simp only [z3,n4,n2,bu i j hi hj,au i j hi hj,bv i j hi hj,av i j hi hj];exact ⟨by cases a.testBit t.mts[i]<;>cases b.testBit t.mts[i]<;>rfl,by cases a.testBit t.xts[j]<;>cases b.testBit t.xts[j]<;>rfl⟩) r4
+def ac9 (R:LN) (T:Nat) (c:q0) (rl:Nat) (s P Q l:LN) (x y:N4):Prop:=∃ p b k h r,stOk R T h/\(y.1::(p++b)).Perm l/\ac3 P Q k (p++b)/\ab4 c rl s x y k p b h=some r
+def ac8 (R:LN) (T:Nat) (c:q0) (rl:Nat) (s P Q l:LN) (x y:N4):Prop:=∃ p b k h r,stOk R T h/\(x.1::y.1::(p++b)).Perm l/\ac3 P Q k (p++b)/\ab4 c rl s x y k p b h=some r
 theorem ab1n (l:L N4):ab1 l≠[]:=by cases l with | nil=>decide | cons _ tl=>unfold ab1;cases ab1 tl<;>exact cons_ne_nil _ _
-theorem ad3 {c:q0} {rl:Nat} {s P Q:LN} {x:N4}:∀ (ws:L N4) (ww p:LN) (pk:Nat) (hs ho:LN),ww=ws.map Prod.fst->(∀ z ∈ ws,ac2 P Q z)->ac3 P Q pk p->ab5 c rl s x p ws ww (ab1 ws) pk hs=some ho->∀ w ∈ ws,ac9 c rl s P Q (p++ws.map Prod.fst) x w:=fun ws=>by
+theorem ad3 {R T t k nx} {rl:Nat} {s P Q:LN} {x:N4} (ht:TabsP true R T t):∀ (ws:L N4) (ww p:LN) (pk:Nat) (st ho:ST),stOk R T st->ww=ws.map Prod.fst->(∀ z ∈ ws,ac2 P Q z)->ac3 P Q pk p->ab5 (q1 t k nx) rl s x p ws ww (ab1 ws) pk st=some ho->stOk R T ho/\∀ w ∈ ws,ac9 R T (q1 t k nx) rl s P Q (p++ws.map Prod.fst) x w:=fun ws=>by
  induction ws with
- | nil=>intro _ _ _ _ _ _ _ _ _ _ hw;cases hw
+ | nil=>intro _ _ _ _ _ hst _ _ _ hgo;unfold ab5 at hgo;cases hgo;exact ⟨hst,fun _ hw=>(by cases hw)⟩
  | cons hd tl ih=>
-  intro ww p pk hs ho hw1 hws hkP hgo w hw;cases ww with | nil=>cases hw1 | cons _ q=>
+  intro ww p pk st ho hst hw1 hws hkP hgo;cases ww with | nil=>cases hw1 | cons _ q=>
    have hq:=(cons.inj hw1).2;have htl:∀ z ∈ tl,ac2 P Q z:=fun z hz=>hws z (.tail _ hz);unfold ab5 at hgo
-   cases st:ab1 tl with | nil=>exact False.elim (ab1n tl st) | cons sf sfs=>
-    rw [show ab1 (hd::tl)=Nat.lor hd.2.2.2 sf::sf::sfs by unfold ab1;rw [st]] at hgo;dsimp only at hgo
-    cases pe:ab4 c rl s x hd (Nat.lor pk sf) p q hs with | none=>rw [pe] at hgo;cases hgo | some hs1=>
+   cases st1:ab1 tl with | nil=>exact False.elim (ab1n tl st1) | cons sf sfs=>
+    rw [show ab1 (hd::tl)=Nat.lor hd.2.2.2 sf::sf::sfs by unfold ab1;rw [st1]] at hgo;dsimp only at hgo
+    cases pe:ab4 (q1 t k nx) rl s x hd (Nat.lor pk sf) p q st with | none=>rw [pe] at hgo;cases hgo | some st'=>
      rw [pe] at hgo;dsimp only at hgo
+     have hst':=ab4_pres ht hst pe
+     obtain ⟨hho,ihw⟩:=ih q (hd.1::p) (Nat.lor pk hd.2.2.2) st' ho hst' hq htl (ac6 (hws hd (.head _)) hkP) (st1▸hgo)
+     refine ⟨hho,fun w hw=>?_⟩
      rcases mc.mp hw with rfl | hw
-     · exact ⟨p,q,Nat.lor pk sf,hs,hs1,by rw [hq,mp];exact perm_middle.symm,by rw [hq];exact ac4 hkP (by simpa only [st,headD_cons] using ac7 P Q tl htl),pe⟩
-     · obtain ⟨a,b,k,h1,h2,p',k',e'⟩:=ih q (hd.1::p) (Nat.lor pk hd.2.2.2) hs1 ho hq htl (ac6 (hws hd (.head _)) hkP) (st▸hgo) w hw
-       exact ⟨a,b,k,h1,h2,p'.trans (by rw [mp];exact perm_middle.symm),k',e'⟩
-theorem ad4 {c:q0} {rl:Nat} {s P Q:LN}:∀ (ws:L N4) (ww p:LN) (pk:Nat) (hs ho:LN),ww=ws.map Prod.fst->(∀ z ∈ ws,ac2 P Q z)->ac3 P Q pk p->ab6 c rl s p ws ww (ab1 ws) pk hs=some ho->∀ x ∈ ws,∀ y ∈ ws,x.1≠y.1->ac8 c rl s P Q (p++ws.map Prod.fst) x y\/ac8 c rl s P Q (p++ws.map Prod.fst) y x:=fun ws=>by
+     · exact ⟨p,q,Nat.lor pk sf,st,st',hst,by rw [hq,mp];exact perm_middle.symm,by rw [hq];exact ac4 hkP (by simpa only [st1,headD_cons] using ac7 P Q tl htl),pe⟩
+     · obtain ⟨a,b,k',h1,h2,hh1,p',k'',e'⟩:=ihw w hw
+       exact ⟨a,b,k',h1,h2,hh1,p'.trans (by rw [mp];exact perm_middle.symm),k'',e'⟩
+theorem ad4 {R T t k nx} {rl:Nat} {s P Q:LN} (ht:TabsP true R T t):∀ (ws:L N4) (ww p:LN) (pk:Nat) (st ho:ST),stOk R T st->ww=ws.map Prod.fst->(∀ z ∈ ws,ac2 P Q z)->ac3 P Q pk p->ab6 (q1 t k nx) rl s p ws ww (ab1 ws) pk st=some ho->∀ x ∈ ws,∀ y ∈ ws,x.1≠y.1->ac8 R T (q1 t k nx) rl s P Q (p++ws.map Prod.fst) x y\/ac8 R T (q1 t k nx) rl s P Q (p++ws.map Prod.fst) y x:=fun ws=>by
  induction ws with
- | nil=>intro _ _ _ _ _ _ _ _ _ _ hx;cases hx
+ | nil=>intro _ _ _ _ _ _ _ _ _ _ _ hx;cases hx
  | cons hd tl ih=>
-  intro ww p pk hs ho hw1 hws hkP hgo x hx y hy e;cases ww with | nil=>cases hw1 | cons _ q=>
+  intro ww p pk st ho hst hw1 hws hkP hgo x hx y hy e;cases ww with | nil=>cases hw1 | cons _ q=>
    have hq:=(cons.inj hw1).2;have htl:∀ z ∈ tl,ac2 P Q z:=fun z hz=>hws z (.tail _ hz);unfold ab6 at hgo
-   cases st:ab1 tl with | nil=>exact False.elim (ab1n tl st) | cons sf sfs=>
-    rw [show ab1 (hd::tl)=Nat.lor hd.2.2.2 sf::sf::sfs by unfold ab1;rw [st]] at hgo;dsimp only at hgo
-    cases bk0:ab5 c rl s hd p tl q (sf::sfs) pk hs with | none=>rw [bk0] at hgo;cases hgo | some hs1=>
-     rw [bk0] at hgo;dsimp only at hgo;have bk:ab5 c rl s hd p tl q (ab1 tl) pk hs=some hs1:=st▸bk0
+   cases st1:ab1 tl with | nil=>exact False.elim (ab1n tl st1) | cons sf sfs=>
+    rw [show ab1 (hd::tl)=Nat.lor hd.2.2.2 sf::sf::sfs by unfold ab1;rw [st1]] at hgo;dsimp only at hgo
+    cases bk0:ab5 (q1 t k nx) rl s hd p tl q (sf::sfs) pk st with | none=>rw [bk0] at hgo;cases hgo | some st'=>
+     rw [bk0] at hgo;dsimp only at hgo;have bk:ab5 (q1 t k nx) rl s hd p tl q (ab1 tl) pk st=some st':=st1▸bk0
+     obtain ⟨hst',hbk⟩:=ad3 ht tl q p pk st st' hst hq htl hkP bk
      have hm:((hd.1::p)++tl.map Prod.fst).Perm (p++(hd::tl).map Prod.fst):=by rw [mp];exact perm_middle.symm
      rcases mc.mp hx with rfl | hx'<;>rcases mc.mp hy with rfl | hy'
      · exact absurd rfl e
-     · obtain ⟨a,b,k,h1,h2,p',k',e'⟩:=ad3 tl q p pk hs hs1 hq htl hkP bk y hy';exact .inl ⟨a,b,k,h1,h2,(Perm.cons x.1 p').trans hm,k',e'⟩
-     · obtain ⟨a,b,k,h1,h2,p',k',e'⟩:=ad3 tl q p pk hs hs1 hq htl hkP bk x hx';exact .inr ⟨a,b,k,h1,h2,(Perm.cons y.1 p').trans hm,k',e'⟩
-     · exact (ih q (hd.1::p) (Nat.lor pk hd.2.2.2) hs1 ho hq htl (ac6 (hws hd (.head _)) hkP) (st▸hgo) x hx' y hy' e).imp (fun ⟨a,b,k,h1,h2,p',k',e'⟩=>⟨a,b,k,h1,h2,p'.trans hm,k',e'⟩) (fun ⟨a,b,k,h1,h2,p',k',e'⟩=>⟨a,b,k,h1,h2,p'.trans hm,k',e'⟩)
+     · obtain ⟨a,b,k',h1,h2,hh1,p',k'',e'⟩:=hbk y hy';exact .inl ⟨a,b,k',h1,h2,hh1,(Perm.cons x.1 p').trans hm,k'',e'⟩
+     · obtain ⟨a,b,k',h1,h2,hh1,p',k'',e'⟩:=hbk x hx';exact .inr ⟨a,b,k',h1,h2,hh1,(Perm.cons y.1 p').trans hm,k'',e'⟩
+     · exact (ih q (hd.1::p) (Nat.lor pk hd.2.2.2) st' ho hst' hq htl (ac6 (hws hd (.head _)) hkP) (st1▸hgo) x hx' y hy' e).imp (fun ⟨a,b,k',h1,h2,hh1,p',k'',e'⟩=>⟨a,b,k',h1,h2,hh1,p'.trans hm,k'',e'⟩) (fun ⟨a,b,k',h1,h2,hh1,p',k'',e'⟩=>⟨a,b,k',h1,h2,hh1,p'.trans hm,k'',e'⟩)
 theorem b2p {t} {u v:B} {a b:t} {r1 r2:L t} (h:r1.Perm r2):(b2 u a (b2 v b r1)).Perm (b2 u a (b2 v b r2)):=by cases u<;>cases v;exact h;exact .cons _ h;exact .cons _ h;exact .cons _ (.cons _ h)
 theorem b2s {t} {u v:B} {a b:t} {r1 r2:L t} (h:r1.Perm r2):(b2 v b (b2 u a r1)).Perm (b2 u a (b2 v b r2)):=by cases u<;>cases v;exact h;exact .cons _ h;exact .cons _ h;exact (Perm.swap _ _ _).trans (.cons _ (.cons _ h))
-theorem ad5 {R T E t k nx s hs ho} (hB:baseOK T R E=true) (ht:TabsP true R T t) (hn:∀ sx ∈ nx,k9 (m4 T) k (sx.map m4)) (h:ab8 (q1 t k nx) T (Nat.sub (Nat.pow 2 t.xts.length) 1) (Nat.pow 2 t.xts.length) (z7 t.xts.length t.mts.length) (t.mts.map (Nat.pow 2)) (t.xts.map (Nat.pow 2)) s hs=some ho):k9 (m4 T) (k+1) (s.map m4):=by
+theorem ad5 {R T E t k nx i0 i1 i2 i3 s hs ho} (hB:baseOK T R E=true) (ht:TabsP true R T t) (hn:∀ sx ∈ nx,k9 (m4 T) k (sx.map m4)) (hi0:u9o R T i0) (hi1:u9o R T i1) (hi2:u9o R T i2) (hi3:u9o R T i3) (h:ab8 (q1 t k nx) i0 i1 i2 i3 T (Nat.sub (Nat.pow 2 t.xts.length) 1) (Nat.pow 2 t.xts.length) (z7 t.xts.length t.mts.length) (t.mts.map (Nat.pow 2)) (t.xts.map (Nat.pow 2)) s hs=some ho):k9 (m4 T) (k+1) (s.map m4):=by
  have b:=o3 hB;unfold ab8 at h;dsimp only at h
  cases pr:p7 s&& !(p0 T s)
  · simp only [pr,bnf,↓reduceIte] at h;cases h
  · simp only [pr,bnt,bf,↓reduceIte] at h;simp only [ba,bn] at pr
    obtain ⟨pw,lt⟩:=p8 pr.1;have ndW:(s.map m4).Nodup:=a2 (pw.imp Nat.ne_of_lt) fun x hx y hy=>o0 (lt x hx) (lt y hy)
-   have Tm:m4 T ∉ s.map m4:=fun m=>by obtain ⟨x,hx,e⟩:=mm.mp m;have xt:=o0 (lt x hx) b.1 e;subst xt;have:p0 x s=true:=an.mpr ⟨x,hx,Nat.beq_refl x⟩;rw [pr.2] at this;cases this
+   have Tm:m4 T ∉ s.map m4:=fun m=>by obtain ⟨x,hx,e⟩:=mm.mp m;have xt:=o0 (lt x hx) b.1 e;subst xt;have:p0 x s=true:=(p0_eq ..).trans (an.mpr ⟨x,hx,Nat.beq_refl x⟩);rw [pr.2] at this;cases this
    let N:=t.xts.length;let wi:=s.map (ab7 (Nat.sub (Nat.pow 2 N) 1) (Nat.pow 2 N) (z7 N t.mts.length) (t.mts.map (Nat.pow 2)) (t.xts.map (Nat.pow 2)))
    have fst:wi.map Prod.fst=s:=by rw [map_map];exact (map_congr_left fun _ _=>rfl).trans (map_id s)
    have hwi:∀ x ∈ wi,ac2 t.mts t.xts x:=fun x hx=>by
@@ -801,15 +865,15 @@ theorem ad5 {R T E t k nx s hs ho} (hB:baseOK T R E=true) (ht:TabsP true R T t) 
     obtain ⟨a,ha,rfl⟩:=mm.mp (hp.mem_iff.mp (.head _));obtain ⟨c,hc,rfl⟩:=mm.mp (hp.mem_iff.mp (.tail _ (.head _)))
     have ac:a≠c:=fun e=>(nc.mp (hp.nodup_iff.mpr ndW)).1 (e▸.head _)
     rw [<-fst] at ha hc;obtain ⟨xa,hxa,ea⟩:=mm.mp ha;obtain ⟨xc,hxc,ec⟩:=mm.mp hc
-    have go:∀ {x1 x2:N4} {d' u' v' pW bW kR h1 h2},d'<4->x1 ∈ wi->x2 ∈ wi->m4 (n0 d' x1.1 x2.1)=a8 d (m4 a) (m4 c)->(b2 u' (m4 x1.1) (b2 v' (m4 x2.1) ((pW++bW).map m4))).Perm (b2 u (m4 a) (b2 v (m4 c) r'))->(x1.1::x2.1::(pW++bW)).Perm s->r'.Perm ((pW++bW).map m4)->o8 u'+o8 v'=o8 u+o8 v->ac3 t.mts t.xts kR (pW++bW)->ab4 (q1 t k nx) (s.length - 2) s x1 x2 kR pW bW h1=some h2->False:=fun {x1 x2 d' u' v' pW bW kR h1 h2} hd' hx1 hx2 hW hbp hpm hrp hj hkR hpk=>by
+    have go:∀ {x1 x2:N4} {d' u' v' pW bW kR h1 h2},d'<4->x1 ∈ wi->x2 ∈ wi->m4 (n0 d' x1.1 x2.1)=a8 d (m4 a) (m4 c)->(b2 u' (m4 x1.1) (b2 v' (m4 x2.1) ((pW++bW).map m4))).Perm (b2 u (m4 a) (b2 v (m4 c) r'))->(x1.1::x2.1::(pW++bW)).Perm s->r'.Perm ((pW++bW).map m4)->o8 u'+o8 v'=o8 u+o8 v->ac3 t.mts t.xts kR (pW++bW)->stOk R T h1->ab4 (q1 t k nx) (s.length - 2) s x1 x2 kR pW bW h1=some h2->False:=fun {x1 x2 d' u' v' pW bW kR h1 h2} hd' hx1 hx2 hW hbp hpm hrp hj hkR hh1 hpk=>by
      have ft:(pW++bW).length+(o8 u'+o8 v')<=k:=by have l1:=hrp.length_eq;rw [length_map] at l1;cases u<;>cases v<;>simp only [b2,o8,bf,bct,bcf,it_,if_,lc,l1] at hl hj ⊢<;>omega
-     exact m0 (by unfold o9;rw [hW];exact .cons _ hbp) (ad2 ht hn ndW hd' hpm ft (hwi x1 hx1) (hwi x2 hx2) hkR (hW▸fr) (hW▸hpr.1) (hW▸hpr.2) hpk) k' (by omega) tl
-    have ⟨ho',h6⟩:∃ ho',ab6 (q1 t k nx) (s.length - 2) s [] wi s (ab1 wi) 0 (0::1::2::3::hs)=some ho':=by cases h6:ab6 (q1 t k nx) (s.length - 2) s [] wi s (ab1 wi) 0 (0::1::2::3::hs) with | none=>rw [h6] at h;cases h | some r=>exact ⟨r,rfl⟩
-    rcases ad4 (c:=q1 t k nx) (rl:=s.length - 2) wi s [] 0 (0::1::2::3::hs) ho' fst.symm hwi ⟨Nat.two_pow_pos _,fun _ _ _ _ _ hw=>by cases hw⟩ h6 xa hxa xc hxc (by rw [ea,ec];exact ac) with ⟨pW,bW,kR,h1,h2,hpm,hkR,hpk⟩ | ⟨pW,bW,kR,h1,h2,hpm,hkR,hpk⟩
+     exact m0 (by unfold o9;rw [hW];exact .cons _ hbp) (ad2 ht hn ndW hd' hpm ft (hwi x1 hx1) (hwi x2 hx2) hkR (hW▸fr) (hW▸hpr.1) (hW▸hpr.2) hh1 hpk) k' (by omega) tl
+    have ⟨ho',h6⟩:∃ ho',ab6 (q1 t k nx) (s.length - 2) s [] wi s (ab1 wi) 0 (i0,i1,i2,i3,hs)=some ho':=by cases h6:ab6 (q1 t k nx) (s.length - 2) s [] wi s (ab1 wi) 0 (i0,i1,i2,i3,hs) with | none=>rw [h6] at h;cases h | some r=>exact ⟨r,rfl⟩
+    rcases ad4 ht (k:=k) (nx:=nx) (rl:=s.length - 2) wi s [] 0 (i0,i1,i2,i3,hs) ho' ⟨hi0,hi1,hi2,hi3⟩ fst.symm hwi ⟨Nat.two_pow_pos _,fun _ _ _ _ _ hw=>by cases hw⟩ h6 xa hxa xc hxc (by rw [ea,ec];exact ac) with ⟨pW,bW,kR,h1,h2,hh1,hpm,hkR,hpk⟩ | ⟨pW,bW,kR,h1,h2,hh1,hpm,hkR,hpk⟩
     · rw [fst,nil_append] at hpm;have rp:r'.Perm ((pW++bW).map m4):=Perm.cons_inv (Perm.cons_inv (hp.trans (ea▸ec▸hpm.map m4).symm))
-      exact go (u':=u) (v':=v) hd hxa hxc (by rw [ea,ec,n7]) (by rw [ea,ec];exact b2p rp.symm) hpm rp rfl hkR hpk
+      exact go (u':=u) (v':=v) hd hxa hxc (by rw [ea,ec,n7]) (by rw [ea,ec];exact b2p rp.symm) hpm rp rfl hkR hh1 hpk
     · rw [fst,nil_append] at hpm;have rp:r'.Perm ((pW++bW).map m4):=Perm.cons_inv (Perm.cons_inv (hp.trans (((Perm.swap _ _ _).trans (ea▸ec▸hpm)).map m4).symm))
-      exact go (d':=b1 d) (u':=v) (v':=u) (by rcases b4 hd with rfl | rfl | rfl | rfl<;>decide) hxc hxa (by rw [ea,ec,n7];exact (b5 hd _ _).symm) (by rw [ea,ec];exact b2s rp.symm) hpm rp (Nat.add_comm ..) hkR hpk
+      exact go (d':=b1 d) (u':=v) (v':=u) (by rcases b4 hd with rfl | rfl | rfl | rfl<;>decide) hxc hxa (by rw [ea,ec,n7];exact (b5 hd _ _).symm) (by rw [ea,ec];exact b2s rp.symm) hpm rp (Nat.add_comm ..) hkR hh1 hpk
 def ad7 (t:Tabs) (n0 n1 bm M N pn rm am:Nat) (P Q:LN):B:=
  Nat.beq n0 t.cuts.length&&Nat.beq n1 (Nat.add t.cuts.length t.kws.length)&&Nat.beq M t.mts.length&&Nat.beq N t.xts.length&&Nat.beq pn (Nat.pow 2 t.xts.length)&&Nat.beq bm (Nat.sub (Nat.pow 2 t.xts.length) 1)&&Nat.beq rm (z7 t.xts.length t.mts.length)&&Nat.beq am (Nat.sub (Nat.pow 2 (Nat.mul t.mts.length t.xts.length)) 1)&&(P==t.mts.map (Nat.pow 2))&&(Q==t.xts.map (Nat.pow 2))
 def DagCfg (u:B) (R:LN) (T:Nat) (E:L N3) (t:Tabs) (n0 n1 bm M N pn rm am:Nat) (P Q:LN) (cs:L (L u0)) (ks:L (L y4)):Prop:=
@@ -817,31 +881,19 @@ def DagCfg (u:B) (R:LN) (T:Nat) (E:L N3) (t:Tabs) (n0 n1 bm M N pn rm am:Nat) (P
 theorem mkDagCfg {u R T E t n0 n1 bm M N pn rm am P Q} (hB:baseOK T R E=true) (ht:TabsP u R T t) (hc:ad7 t n0 n1 bm M N pn rm am P Q=true):DagCfg u R T E t n0 n1 bm M N pn rm am P Q (toC16 t.cuts) (toC16 (t.kws.map mkKwM)):=by
  simp only [ad7,ba,bq] at hc;obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h0,h1⟩,hM⟩,hN⟩,hpn⟩,hbm⟩,hrm⟩,ham⟩,hP⟩,hQ⟩:=hc
  exact ⟨hB,ht,be h0,be h1,be hM,be hN,be hpn,be hbm,be hrm,be ham,hP,hQ,rfl,rfl⟩
-theorem levelStep_fast {u R T E t k nt Wp n0 n1 nl bm M N pn rm am P Q cs ks nx} (hs:LN) (hC:DagCfg u R T E t n0 n1 bm M N pn rm am P Q cs ks) (hI:LevelN u T k nt) (hnl:nl=nt.length) (hnx:nx=toC16 nt) (h:ab9 u T k n0 n1 nl bm pn rm am P Q cs ks t.perms nx Wp hs=true):LevelN u T (k+1) Wp:=fun hu=>by
+theorem aa8_u9o {R T} {cs:L u0} (hc:∀ c ∈ cs,u9 R T c) (i:Nat):u9o R T (aa8 (toC16 cs) i):=by
+ cases h:aa8 (toC16 cs) i with | none=>trivial | some ct=>exact hc ct (aa9 h)
+theorem levelStep_fast {u R T E t k nt Wp n0 n1 nl bm M N pn rm am P Q cs ks nx} (hs:LN) (hC:DagCfg u R T E t n0 n1 bm M N pn rm am P Q cs ks) (hI:LevelN u T k nt) (hnl:nl=nt.length) (hnx:nx=toC256 nt) (h:ab9 u T k n0 n1 nl bm pn rm am P Q cs ks t.perms nx Wp hs=true):LevelN u T (k+1) Wp:=fun hu=>by
  subst hu;obtain ⟨hB,ht,e0,e1,_,_,epn,ebm,erm,eam,eP,eQ,ecs,eks⟩:=hC
- subst e0 e1 epn ebm erm eam eP eQ ecs eks hnl hnx;unfold ab9 at h;rw [bta] at h
- have lp:∀ (Ws:L LN) hs,k7b_0 (q1 t k nt) T (Nat.sub (Nat.pow 2 t.xts.length) 1) (Nat.pow 2 t.xts.length) (z7 t.xts.length t.mts.length) (t.mts.map (Nat.pow 2)) (t.xts.map (Nat.pow 2)) Ws hs=true->∀ st ∈ Ws,k9 (m4 T) (k+1) (st.map m4):=fun Ws=>by
+ subst e0 e1 epn ebm erm eam eP eQ ecs eks hnl hnx;unfold ab9 k7b_0 at h;rw [bta] at h;dsimp only at h
+ have hi:∀ i,u9o R T (aa8 (toC16 t.cuts) i):=aa8_u9o (ht rfl).1
+ have lp:∀ (Ws:L LN) hs,k7b_0l (q1 t k nt) (aa8 (toC16 t.cuts) 0) (aa8 (toC16 t.cuts) 1) (aa8 (toC16 t.cuts) 2) (aa8 (toC16 t.cuts) 3) T (Nat.sub (Nat.pow 2 t.xts.length) 1) (Nat.pow 2 t.xts.length) (z7 t.xts.length t.mts.length) (t.mts.map (Nat.pow 2)) (t.xts.map (Nat.pow 2)) Ws hs=true->∀ st ∈ Ws,k9 (m4 T) (k+1) (st.map m4):=fun Ws=>by
   induction Ws with
   | nil=>intro _ _ _ h;cases h
-  | cons s _ ih=>intro hs hl st hst;unfold k7b_0 at hl;cases h1:ab8 (q1 t k nt) T _ _ _ _ _ s hs with | none=>rw [h1] at hl;cases hl | some hs'=>rw [h1] at hl;exact (mc.mp hst).elim (·▸ad5 hB ht (hI rfl) h1) (ih hs' hl st)
+  | cons s _ ih=>intro hs hl st hst;unfold k7b_0l at hl;cases h1:ab8 (q1 t k nt) _ _ _ _ T _ _ _ _ _ s hs with | none=>rw [h1] at hl;cases hl | some hs'=>rw [h1] at hl;exact (mc.mp hst).elim (·▸ad5 hB ht (hI rfl) (hi 0) (hi 1) (hi 2) (hi 3) h1) (ih hs' hl st)
  exact lp Wp hs h
 def ad8 (cs:L LN) (i:Nat):Nat:=match aa8 cs i with | some v=>v | none=>0
-def ad9s:Nat->Nat->LN->LN | 0,w,r=>w::r | k+1,w,r=>Nat.mod w 16::ad9s k (Nat.div w 16) r
-def ad9:LN->LN | []=>[] | w::ws=>ad9s 15 w (ad9 ws)
 def ae0 (v:Nat):Nat->LN->LN | 0,a=>a | n+1,a=>ae0 v n (v::a)
-def ae1n:Nat->Nat->LN->Option (Nat×LN) | 0,a,r=>some (a,r) | k+1,a,x::r=>ae1n k (Nat.add x (Nat.mul 16 a)) r | _,_,[]=>none
-def ae1 (pl:L LN) (pv:Nat):Nat->LN->LN->LN
- | 0,_,a=>a.reverse | _+1,[],a=>a.reverse
- | n+1,b::bs,a=>
-  if Nat.blt b 11 then let h:=ad8 pl b;ae1 pl h n bs (h::a)
-  else if Nat.blt b 14 then match bs with | x::r=>let h:=ad8 pl (Nat.add 11 (Nat.add (Nat.mul 16 (Nat.sub b 11)) x));ae1 pl h n r (h::a) | []=>a.reverse
-  else if Nat.beq b 14 then match bs with | r::rs=>if Nat.beq r 15 then match rs with | r0::r1::r2=>ae1 pl pv n r2 (ae0 pv (Nat.add 17 (Nat.add r0 (Nat.mul 16 r1))) a) | _=>a.reverse else ae1 pl pv n rs (ae0 pv (Nat.add r 2) a) | []=>a.reverse
-  else match bs with
-  | c::rs=>
-   if Nat.blt c 13 then match rs with | b2::r2=>let h:=ad8 pl (Nat.add 59 (Nat.add (Nat.mul 16 c) b2));ae1 pl h n r2 (h::a) | []=>a.reverse
-   else match ae1n (if Nat.beq c 13 then 3 else if Nat.beq c 14 then 4 else 6) 0 rs with | some (h,r2)=>ae1 pl h n r2 (h::a) | none=>a.reverse
-  | []=>a.reverse
-def decHints (pl:L LN) (tk:Nat) (ws:LN):LN:=ae1 pl 0 tk (ad9 ws) []
 def fOf (T:Nat) (x:Fin 6->B):B:=T.testBit (PEqualNP.MetaComplexity.tableIndex x)
 def ae2 (T:Nat):Nat:=if T.testBit 0 then T^^^m5 else T
 def ae3:L a3:=o1 [0,1,2,3,4,5]
@@ -944,7 +996,7 @@ end
 namespace Packed
 def bt (v i:Nat):Bool:=Nat.testBit v i
 abbrev BS:=Nat×Nat×List Nat
-def rf (s:BS):BS:=if 30≤s.2.1 then s else match s.2.2 with | []=>s | w::ws=>(s.1+(w<<<s.2.1),s.2.1+72,ws)
+def rf (s:BS):BS:=if 30≤s.2.1 then s else match s.2.2 with | []=>s | w::ws=>(s.1+(w<<<s.2.1),s.2.1+512,ws)
 def adv (s:BS) (n:Nat):BS:=(s.1>>>n,s.2.1-n,s.2.2)
 def rH (c:Nat→Nat×Nat):Nat→Nat→BS→List Nat→List Nat
  | 0,_,_,a=>a.reverse
@@ -976,7 +1028,9 @@ def rSs (rs:List Nat) (ws:List (List Nat)) (w nw:Nat):Nat→BS→List (List Nat)
 def states (rs:List Nat) (ws:List (List Nat)) (w n:Nat) (d:List Nat):List (List Nat):=rSs rs ws w rs.length n (0,0,d)
 end Packed
 open Packed
-def g_bank:List (List Nat):=toC16 [0xffff000000000000,0xfafafafafafafafa,0xfaf0faf0faf0faf0,0xc8c8c8c8c8c8c8c8,0xcccccccc00000000,0xcccccccccccc,0xcccc0000cccc0000,0xfff0fff0fff0fff0,0xaa00aa00aa00aa,0xcc00cc00cc00cc,0xaa00aa00aa00aa00,0xffaaffaaffaaffaa,0xf000f000f000f00,0xaaaaaaaa,0xc8c0c8c0c8c0c8c0,0xc0c0c0c0c0c0c0c,0xffffffffaaaaaaaa,0xff00ff00000000,0x8888888888888888,0xffccffccffccffcc,0xff00ff0000000000,0xf0f0f0f00000000,0x3333333300000000,0xff00ff00,0xa0a0a0a0a0a0a0a,0xffccffccff00ff00,0xff33ff3300000000,0xffffffffff00ff00,0x5555555500000000,0xfa00fa00fa00fa00,0xcccccccc,0xfff0fff0fff0,0x5500550055005500,0xcccc000000000000,0xcc00cc00cc00cc00,0x33003300ff00ff00,0x2222222222222222,0xaaaaaaaa00000000,0xffaaffaa,0xffffffffaa00aa00,0xfaf0faf000000000,0xffc8ffc8ffc8ffc8,0x3737373700000000,0x3232323232323232,0xfffffffff0f0f0f0,0x55ff55ff00000000,0x4444444444444444,0xfafa0000fafa0000,0xccc0ccc0ccc0ccc0,0xf0c0f0c0f0c0f0c,0xc8c80000c8c80000,0xfafafafafafa,0xfff0fff000000000,0x3300330033003300,0xff88ff88ff88ff88,0xffffffff00cc00cc,0xf2f2f2f2f2f2f2f2,0xffccffcc00000000,0xfafafafa,0xfafafafa00000000,0x7777777700000000,0xfa00fa00fa00fa,0xfaf00000faf00000,0x22222222aaaaaaaa,0xfff0fff0,0xfcfcfcfcfcfcfcfc,0xaa00aa00aaaaaaaa,0xc8c8c8c8c8c8,0xfaf0faf0faf0,0xfaf2faf2faf2faf2,0xaaaa0000aaaa0000,0xeeeeeeeeeeeeeeee,0xff00ff00ffaaffaa,0xff33ff33ff00ff00,0xaa22aa22aa22aa22,0x373f373f00000000,0xffffffffcccccccc,0x5555000055550000,0xffaaffaa00000000,0x44cc44cc44cc44cc,0xaaaaaaaaffaaffaa,0xff22ff22ff22ff22,0x3333ffff00000000,0x3700370037003700,0xc8c0c8c000000000,0xc8c0c8c0c8c0,0xffffffff88888888,0xaa00aa00ff00ff00,0xfac8fac8fac8fac8,0xcc88cc88cc88cc88,0x88888888aaaaaaaa,0xc0c0c0c00000000,0xcccccccc88888888,0xccccccccc0c0c0c0,0xf0f0f0f0c0c0c0c,0x55aa55aa55aa55aa,0xff00ffff00ff00,0xeeeeeeeeaaaaaaaa,0xcccccccc00cc00cc,0xfcf0fcf0fcf0fcf0,0xeecceecceecceecc,0xc8c00000c8c00000,0xc0ccc0ccc0ccc0cc,0xccffccff00000000,0xc000c000c000c,0xf0f0f0f0fff0fff0,0xaaa0aaa0aaa0aaa0,0xfff00000fff00000,0x50f050f00000000,0xff00ff00aa00aa00,0xf0f0f0f0a0a0a0a,0x32323232fafafafa,0xffccffccffcc,0xf0f0f0f0fafafafa,0xafafafafaaaaaaaa,0xffaaffaaaaaaaaaa,0xfff3fff300000000,0xeecceeccaa00aa00,0xcc00cccccccccc,0x5550555055505550,0xdddddddd00000000,0xaaeeaaeeaaeeaaee,0xfaf0323032303230,0xffff222222222222,0xfa32fa32fa32fa32,0xfaf0faf0,0x33223322ffaaffaa,0xcc00cc00000000,0xa000a000a000a,0xf080f080f080f08,0xcccccccccc00cc00,0xff44ff44ff44ff44,0xf0faf0faf0faf0fa,0xaa88aa88aa88aa88,0x222a222a222a222a,0x55555555aaaaaaaa,0xffffffff000c000c,0xf8f8f8f8f8f8f8f8,0xffa0ffa0ffa0ffa0,0xccc0ccc0ccc0,0xcccc040c040c040c,0x7700770077007700,0xc8c8c8c800000000,0xfcfcfcfc00000000,0xf000f00000000,0xeeaaeeaaeeaaeeaa,0xfafa323232323232,0xfff0fff0f0f0f0f0,0xffff330033003300,0xaaffaaffaaaaaaaa,0xffff000055550000,0x5544554455445544,0xff000000ff0000,0xff33ff33aa22aa22,0xff32ff32ff32ff32,0xff00ff0055005500,0xaa00aaaaaaaaaa,0x88888888cccccccc,0xfcfcfcfcf0f0f0f0,0xff55ff55ff00ff00,0xf000f000ff00ff00,0x50f050f050f050f0,0xfcfc0000fcfc0000,0x808080808080808,0x33333333cccccccc,0xc0c0c0c0cccccccc,0xffff000033330000,0xa0a0a0a0a0a0a0a0,0xf0a0f0a0f0a0f0a,0x22aa22aa22aa22aa,0xf0fcf0fcf0fcf0fc,0xff00ff00cc00cc,0xc8ffc8ffc8c8c8c8,0x33303330fff0fff0,0xf0f0f0f0f000f00,0xffff0000f0f00000,0xffff000000ff0000,0xaaaaaaaa00aa00aa,0xcccccccc44444444,0xeaeaeaeaeaeaeaea,0x5500ff005500ff00,0xffaaff00ffaaff00,0xafaaafaaafaaafaa,0xfffafffafffafffa,0xa0aaa0aaa0aaa0aa,0xfaf2faf200000000,0xc0c0c0c0c0c,0x3230323032303230,0xffc0ffc0ffc0ffc0,0xbb00bb00bb00bb00,0xffffffffc8c8c8c8,0xc8c8c8c8fafafafa,0xfafafafaf0f0f0f0,0xff0fff0fff00ff00,0xff55ff5500000000,0xf0fff0ff00000000,0xcc00cc00cccccccc,0xff00ff0088008800,0xff00ff00aaaaaaaa,0xfcfcfcfcfcfc,0xc8c0c8c0faf0faf0,0x3330333033303330,0x88008800880088,0xeeeeeeee00000000,0xff00ff00aa00aa,0xfa00fa00fafafafa,0xf3f3f3f300000000,0x4444444400000000,0xffff0000aaaa0000,0xf0fff0fff0f0f0f0,0xaaaaaaaaaa00aa00,0x5454545454545454,0xffffaaaaffffaaaa,0x3230faf0faf0faf0,0xcc00ccaaeeaaee,0xff37ff37ff00ff00,0xfac8fac8fa00fa00,0x5555555500440044,0xff88ff8888888888,0xeeeeeeeeeeee,0xfffafffa00000000,0xeeeeeeee,0x33ff33ff00000000,0xff00ff00ffccffcc,0xffffffff00aa00aa,0x88cc88cc88cc88cc,0xcc00cc0000000000,0x88888888ff88ff88,0x33cc33cc33cc33cc,0xccc8ccc8ccc8ccc8,0xbb00bb00ff00ff00,0x500050005000500,0xffaaffaaff00ff00,0x8888888800000000,0xaaaa0000aaaa,0xf0f00000f0f0000,0xcccc0000cccc,0xffffff00ffffff00,0xffc8ffc8ffc8,0x5ff05ff00000000,0x40c040c040c040c,0xcceeccee00aa00aa,0xf0f0fcfcfcfcfcfc,0xcc00cc00cc00,0xffbbffbbaaaaaaaa,0xff44ff44ff00ff00,0xc800c800c800c8,0xf3f3f3f3f0f0f0f0,0xaaaaaaaa22222222,0x5555555555005500,0xf000f0000000000,0xff00ff0033003300,0x4c4c4c4c4c4c4c4c,0xaaffaaaaaaffaaaa,0xf5f0f5f0f5f0f5f0,0x373fffff00000000,0xddd0ddd0ddd0ddd0,0xcccc000c000c000c,0x3737ffff00000000,0xffc8ffc8c8c8c8c8,0xffffffffc8c0c8c0,0xa000aaaaaaaaa,0x22222222ff22ff22,0xcdcdcdcd00000000,0xfaf0faf0c8c0c8c0,0xffccffccffc0ffc0,0x444444444444,0xff00330033003300,0xfff0fff0faf0faf0,0xffccffccff88ff88,0x88aa88aa00aa00aa,0xf000ffff0fff0,0xf3f0f3f0fff0fff0,0xffffffff0a0a0a0a,0xffccffcc,0x3322332233223322,0xcc44cc44cc44cc44,0xcc00cc00cc,0xf2f2f2f2fafafafa,0xfffffffffff0fff0,0xa0a0a0a0aaaaaaaa,0xffff0000ff000000,0x505050500000000,0xf4f4f4f4f4f4f4f4,0xeeeeaaaaeeeeaaaa,0xee00ee00ee00ee,0x372a372a372a372a,0xc8c0c8c0cccccccc,0xffc8ffc800000000,0x3232fafa3232fafa,0x3330fff0fff0fff0,0xeecceecc00000000,0xcccccccc88008800,0xccccccccc8c0c8c0,0xbbbbbbbbaaaaaaaa,0xffcc000000000000,0xfffafffa,0xfff0000000000000,0x888888888888,0xffffffff22222222,0xcccccccc04040404,0xf3f0f3f0f3f0f3f0,0xc8ccc8ccc8ccc8cc,0xaa00aa00000000,0x55005500ff00ff00,0x55dd55dd00cc00cc,0xfffcfffcfffcfffc,0xaaaaaaaaeeeeeeee,0xbbbbbbbb00000000,0x44444444cccccccc,0xff0aff0aff0aff0a,0x88aa88aa88aa88aa,0xf300f300f300f300,0xfac8fac8fac8,0xffcc33cc33cc33cc,0xccccccccaaaaaaaa,0xc800c8fafafafa,0x44cc44cc44cc,0x44cc44cc00000000,0xaaaaeeeeeeeeeeee,0xddccddcc55005500,0xffccffccaa88aa88,0xcccc000088880000,0x33cc33ccff00ff00,0xaa88aa88aa00aa00,0xccccccccccc0ccc0,0xf8f0f8f0f8f0f8f0,0xff88ff8800000000,0xff88ff88,0x404040404040404,0xff0cff0cff0cff0c,0xc8c8c8c8cccccccc,0xff05ff05ff00ff00,0xa000a000a000a00,0xcfcccfcccfcccfcc,0xaaaaaaaa88888888,0xff00ff00f000f000,0x44004400440044,0xa0a0a0a00000000,0xf5f5f5f500000000,0xc000c000c000c00,0xf5f5f5f5f0f0f0f0,0xf0f0f0f0fcfcfcfc,0x5555555550505050,0xecececececececec,0xfefeaaaafefeaaaa,0xf0f00000f0f00000,0xeac8eac8eac8eac8,0x40ccccccccccccc,0xcdcf050f00000000,0xf0f0f0f08080808,0xc8c8c8c8ffc8ffc8,0xffff323232323232,0xfeccfeccfa00fa00,0xffc80000ffc80000,0xeecceecceecc,0x32303230faf0faf0,0xfaf0000000000000,0x55aa55aa00000000,0xff55ff55aa00aa00,0xf2f0f2f0faf0faf0,0xbb33bb33aa00aa00,0xaa00aaffaaffaa,0xcccccccc00880088,0xfff0fff0aaa0aaa0,0xffccffcc00cc00cc,0xbbaabbaaffaaffaa,0xcfcccfcc0f000f00,0x3333333330303030,0xe0e0e0e0e0e0e0e,0x4cc04cc04cc04cc,0xfa00fa00ff00ff00,0xf500f500f500f500,0xfaf0faf0f0f0f0f0,0xccff000000000000,0xcc88cc8800000000,0xcccc0000c0c00000,0x7733773300000000,0x3330fff03330fff0,0xff22ff22ffaaffaa,0xf0c0f0c0f000f00,0xcccccccc000c000c,0x3f333f3300000000,0xccccccccffccffcc,0x22222222aa22aa22,0xffffffff44444444,0x55005500000000,0xffffffff33003300,0xaaaaaaaaa0a0a0a0,0xff00ff00f000f0,0x5050505050505050,0xa8a8a8a8a8a8a8a8,0x4444cccc4444cccc,0xfcf00000fcf00000,0x6666666666666666,0xbbaabbaabbaabbaa,0xff000000ff000000,0xf000f000f000f000,0x5f5f00005f5f0000,0xbf37bf37aa00aa00,0x3700370037223722,0xff37ff37fa00fa00,0xfffffffffac8fac8,0x555055505550,0x40c040c00000000,0x50fffff00000000,0xfbf3333300000000,0xfaf2faf2faf2,0xffff000088880000,0xfff2fff2,0xc8c8c8c8eaeaeaea,0xffff000c000c000c,0xfac80000fac80000,0xfa32fa32fa00fa00,0xfb33fb33fa00fa00,0xf7f7f7f7f0f0f0f0,0xffffffffaa22aa22,0xffff000a000a000a,0xaa00eecceecceecc,0xcccccccc040c040c,0xfafafafaaaaaaaaa,0xcdcfcdcf00000000,0x3230faf03230faf0,0xe0c0e0c0a000a00,0x880088ffaaffaa,0xcc88cc88cc88,0xaaaaaaaaff00ff00,0xf0c0f0c0f080f08,0xffccffcc55445544,0x3332333233323332,0x3333333333303330,0xffff0000000f0000,0xcccc000000cc0000,0x88008800ff00ff00,0x8f8f8f8f88888888,0xff88ff88ff00ff00,0xff77ff77ff00ff00,0xcc88cc8888888888,0xfff2fff2fff2fff2,0xff22ff2200000000,0xdddd000000000000,0xffddffddff00ff00,0x33003300bbaabbaa,0xff00ff00fffafffa,0xccccccccc8c8c8c8,0xfcfcfcfc,0xffffffff0c0c0c0c,0xfffffffffaf0faf0,0x5555555544444444,0x3333333322222222,0xf000f000f0a0f0a,0xf000f00afaaafaa,0xfcfc000000000000,0xfffcfffcff00ff00,0xff0cff0cff00ff00,0xfcf0fcf00cc00cc,0xff33ff3300cc00cc,0xff00ffccffccffcc,0xfaf0faf0fafafafa,0x66666666aaaaaaaa,0xee00ee00aa00aa,0xfffcfffcfff0fff0,0xf000f000c000c,0xaa00aa00ee00ee,0x88888888cc88cc88,0xafaaafaa00000000,0xf0f0f0f000c000c,0x222222222a2a2a2a,0xffffffff0f000f00,0xcccccccceeeeeeee,0xc4c4c4c4c4c4c4c4,0xaaffaaff00000000,0xffffffffcc00cc00,0xcc00cc,0x3030303030303030,0xc0c0c0c0c0c0c0c0,0x5544ffcc5544ffcc,0xeeaacc00eeaacc00,0xe0e0a0a0e0e0a0a,0x5450545054505450,0xa8a0a8a0a8a0a8a0,0xdd88dd88dd88dd88,0xee44ee44ee44ee44,0x55ff000055ff0000,0xffccff00ffccff00,0xff00ffaaff00ffaa,0xff54ff54ff54ff54,0xff000000ff00,0xf0f0a0a0f0f0a0a,0xfc00fc00fc00fc,0xf0f0fcfcf0f0fcfc,0x3333000033330000,0xfffff0f0fffff0f0,0x3030f0f03030f0f0,0x3300ff003300ff00,0xffffa0a0ffffa0a0,0xf0f00000f0f0,0xa2a2a2a2a2a2a2a2,0xeee0eee0eee0,0xc8c0c8c0fff0fff0,0xf0f0faf0faf0faf0,0x50a050affaaffaa,0x3230323000000000,0xffccffcc05040504,0x320032fafafafa,0xcc00ccfafefafe,0xff37ff3700000000,0xffc8ffc8ff00ff00,0xc800c800c8c8c8c8,0xfaf0faf032303230,0xc8c0c8c0,0xfbf3fbf300000000,0x40ccccc040ccccc,0x55cc55cc55cc55cc,0xaaccaaccaaccaacc,0xffff332233223322,0x7733773355005500,0xffccffccff44ff44,0xfaf20000faf20000,0xfff0333033303330,0xcccf000f00000000,0x3f333f330f000f00,0x7777777770707070,0xff77ff7700000000,0xdddddddd88888888,0x8f888f888f888f88,0xffbbffbb00000000,0xfbf0fbf0fbf0fbf0,0x3333ffff2222aaaa,0x33333333aaaaaaaa,0xcccc0000eeeeaaaa,0x3737373737003700,0xfa00fa00000000,0xfa00fafafafafa,0x88008800cccccccc,0xaa00aa00eecceecc,0x55ff55ff00aa00aa,0xcccccccc00440044,0x33aa33aaffaaffaa,0xcceeccee00000000,0xf300f300ff00ff00,0xccff000000ff0000,0xddccddccddccddcc,0xff33ff33ff22ff22,0xcc00cc44cc44cc,0x504050405040504,0x44cc44cc00cc00cc,0xddddddddcccccccc,0xfaf0faf0fff0fff0,0xaaa0aaa0fff0fff0,0x55dd55dd00000000,0xcc00ccff00ff00,0xaaaa222222222222,0xf0faf0fafafafafa,0xee00ee00aa00aa00,0xaa22aa22aaaaaaaa,0xfff0fff0ccc0ccc0,0x33333333ff00ff00,0xccccc000ccccc,0xffffffffc0ccc0cc,0xcccc0c0ccccc,0xffccffcccccccccc,0xcccc00cccccc,0x3333333333003300,0x88888888aa88aa88,0x8800880088008800,0xf000f00,0xdd00dd00dd00dd00,0x4400440044004400,0xfffffffffafafafa,0xaa00aa0000000000,0xff00ff00cc00cc00,0x5500550000000000,0xffffffff55005500,0xcfcfcfcfcccccccc,0xcc00cc00ff00ff00,0xb0b0b0b0b0b0b0b0,0x2a2a2a2a2a2a2a2a,0xee00eeeeee00eeee,0xddccffccddccffcc,0x5450fcf05450fcf0,0x5544000055440000,0xeeaa0000eeaa0000,0xaabb0000aabb0000,0xfffcff00fffcff00,0xeeee0000eeee0000,0xffffaa00ffffaa00,0xfca8fca8fca8fca8,0xfc54fc54fc54fc54,0xaaff0000aaff0000,0xff00aa00ff00aa,0xeeeecccceeeecccc,0xafafaaaaafafaaaa,0xaaafaaaaaaafaaaa,0xfafaf0f0fafaf0f0,0xf0f0fafaf0f0fafa,0xf5f5f0f0f5f5f0f0,0x33ff000033ff0000,0x2222aaaa2222aaaa,0xfcfcf0f0fcfcf0f0,0xaaaa2222aaaa2222,0xaaaaa0a0aaaaa0a0,0xff00f000ff00f0,0xa0a0aaaaa0a0aaaa,0xf0f0f000f0f0f00,0xaa00aaaaaa00aaaa,0xf0fff0f0f0fff0f0,0xccc0ccc0ccc0ccc,0xf00ff000f00ff00,0xcc0ccc0ccc0ccc0c,0xf000f000f000f0,0xffa0ffaaffa0ffaa,0x500cdc0cdc0cdc0,0xddd0ddd0ddd0,0xcdffcdffc8c8c8c8,0x22aa22aa00aa00aa,0xf8f0f8f0fff0fff0,0xccce000a000a000a,0x373f373f22002200,0xffcc050c050c050c,0x3333fbf3faf0faf0,0x222a222aaaaaaaaa,0x37003700ff00ff00,0x40ccccc00000000,0xfaf2323232323232,0xfafafaf2faf2faf2,0xff88ff8800880088,0x88888888ffaaffaa,0xfff2fff2fff2,0xc0c0c0c0a0a0a0a,0xffc8ffc805000500,0xc8ffc8ff00000000,0xff00ff00c800c8,0xc8c80000ffff0000,0xc800c800ff00ff00,0xfcf0fcf0fcf0,0x323232323232,0xc8fac8fa00fa00fa,0x3232fafafafafafa,0xaaa0aaa0aaa0,0xfa00fa00fa00,0xfa00fa00fa,0xffff323032303230,0xc8c00000faf00000,0xccccfefcfefcfefc,0x323032303230,0x50c050c050c050c,0x40c040ccccccccc,0x50f050f040c040c,0x3333333332303230,0xff33ff33aa00aa00,0xaa00aa00ffaaffaa,0x55ff55ff00cc00cc,0x55aa55aa,0xeecc0000aa000000,0xae0cae0caa00aa00,0xffaa332233223322,0xaa00aaff00ff00,0xffbbffbb00aa00aa,0xc0e0c0e000a000a,0x3300ffccff00ff00,0xf000f00aaaaaaaa,0xaa22aa22ff00ff00,0xffffffff0a080a08,0xffff0000000c0000,0xaaaaeeaaeeaaeeaa,0xfafaf2f2f2f2f2f2,0xffaabbaabbaabbaa,0xfef0fef0faf0faf0,0xfaf8faf8faf0faf0,0xff88ff88aaaaaaaa,0x555a555a555a555a,0x333c333c333c333c,0xfff3333300000000,0xaaaafffafffafffa,0xaf00af00aaaaaaaa,0xf2f2f2f2faf2faf2,0xfff8fff8fff8fff8,0xff08ff08ff08ff08,0xf7f7f7f700000000,0x77ff77ff00000000,0xf7f0f7f0f7f0f7f0,0x7722772277227722,0x7770777077707770,0xff88ff88f888f888,0xf888f888ff88ff88,0x7777777777007700,0x88ff88ff88888888,0x44ee44ee44ee44ee,0xe000e000e000e,0xfef0fef0fef0fef0,0xf0fef0fef0fef0fe,0xeee0eee0eee0eee0,0xe0eee0eee0eee0ee,0xfff2fff200000000,0xd000d000d000d00,0xf020f020f020f02,0xff22ff22,0xfdf0fdf0fdf0fdf0,0x22002200ff00ff00,0x2f222f222f222f22,0xccccccccc0ccc0cc,0xdddddddddd00dd00,0xfff4fff4fff4fff4,0xff04ff04ff04ff04,0xf040f040f040f04,0xbbb0bbb0bbb0bbb0,0x4f444f444f444f44,0xff44ff4444444444,0x44ff44ff44444444,0xfa50fa50fa50fa50,0xc0c0c0c0e0e0e0e,0xfafafafafa00fa00,0x37003700000000,0xcdcd0000cdcd0000,0x32fa32fa32fa32fa,0xfa32fa32fafafafa,0xc8fac8fac8fac8fa,0xfffa000000000000,0xfffafffafffa,0xccc0ccc0c0c0c0c0,0xffc4ffc4ffc4ffc4,0xf5fff5ff00000000,0xfff5fff5ff00ff00,0x20202020a0a0a0a,0xeecceecc,0x44cc44cc,0xffff0000aa000000,0xfefcfefcfefcfefc,0x22002200aa00aa00,0x55ff55ff44cc44cc,0x55ff55ff55005500,0x33aa33aa33aa33aa,0xccaaccaaccaaccaa,0xccddccdd00000000,0xcc88cc88cccccccc,0xf3f2f3f2fffafffa,0xcc88cc88ffaaffaa,0x22002200aa00aa,0xff55ff55cc44cc44,0x33bb33bb00aa00aa,0xd0c0d0c0d0c0d0c,0x8888888844444444,0x33ff33ff22aa22aa,0xccffccff88aa88aa,0x3300330077007700,0xf000f000a000a,0xf0fff0ffa0aaa0aa,0xf0fff0fff0faf0fa,0xf000f0005000500,0xfff0fff0fffafffa,0xfff0fff0f5f0f5f0,0xcc00cc00eeaaeeaa,0xfff0fff055505550,0xdd00dd00cc00cc,0xfff5fff5fff0fff0,0xf050f050f000f00,0xdd55dd55cc00cc00,0x5f555f550f000f00,0xffa8ffa8ffa8ffa8,0x2020202aaaaaaaa,0x3000300ff00ff00,0xae00ae00ae00ae,0xffa2ffa2ffa2ffa2,0xfff30000fff30000,0xfff3000000000000,0xfff3fff3ff00ff00,0xf2faf2faf2faf2fa,0xccffccffcc00cc00,0xfaf8faf8faf8faf8,0x5577557700000000,0xa080a080a080a08,0x220022aaaaaaaa,0xff77ff7700440044,0xffff000000cc0000,0x880088aaaaaaaa,0xf8faf8faf8faf8fa,0x22002200aaaaaaaa,0x77007700ff00ff00,0xbb88bb88ff00ff00,0xe0e0e0e0a0a0a0a,0xdd00dd0055005500,0x30003000f000f00,0xaeaeaeaeaaaaaaaa,0xa2a2a2a2aaaaaaaa,0x22aa22aaaaaaaaaa,0xcccf0000000f0000,0xff55ff55ff44ff44,0xf0fff0ffc0ccc0cc,0xf000f000c000c00,0xfff0fff0fcf0fcf0,0xf0fff0fff0fcf0fc,0xaa00aa00ee00ee00,0xaa00aa00aa88aa88,0xaa00aa88aa88aa,0xbb00bb00aa00aa,0xf8f8f8f8fafafafa,0xff88ff88ffaaffaa,0xfff3fff3fff0fff0,0xf030f030f000f00,0xfcf0fcf0fff0fff0,0xccc0ccc0fff0fff0,0xfffcfffc00000000,0xcccfcccf00000000,0xfffff00000000,0xafaaafaa,0xff55ff55ff50ff50,0x330033003f003f00,0x888888888a8a8a8a,0xff33ff33ff30ff30,0xaf00af00aa00aa,0xffa0ffa0ffaaffaa,0xaa88aa8888888888,0xcc00cccc00cc00,0xcc00cc0000cc00cc,0xaa00aaaa00aa00,0x707070700000000,0x88888888,0x8888888800880088,0xee00ee00ee00ee00,0xd0d0d0d00000000,0x44ff44ff00000000,0xaa00aa,0xfff5fff500000000,0xf0f0f0f0faf0faf0,0xcccccccccc88cc88,0xcceecceecceeccee,0xcc44cc4400000000,0x880088cccccccc,0xcc00cc00880088,0xc0c0c0c04040404,0x88008800cc00cc,0xfc00fc00fc00fc00,0xaeaeaeaeaeaeaeae,0xeeaaeeaa00000000,0xf0c0f0c00000000,0xcc00ccffccffcc,0xf030f0300000000,0xfff3fff3f0f0f0f0,0xff33ff33f030f030,0xffcc0000ff000000,0xccc0ccc000000000,0xccccccccff00ff00,0xfff0fff033303330,0xc000ccccccccc,0x2a222a222a222a22,0xa000a00aaaaaaaa,0x8c8c8c8c88888888,0x303030300000000,0xccc0ccc00cc00cc,0xccffccffcccccccc,0x33003300000000,0xc0c0c0c,0xd0d0d0d0d0d0d0d0,0x302ffaa0302ffaa,0xfcfe00aafcfe00aa,0xa8a00000a8a00000,0x5450000054500000,0xa8a0fcf0a8a0fcf0,0x5554550055545500,0xa8fca8a8a8fca8a8,0xfeaafefefeaafefe,0x575f0000575f0000,0xabaf0000abaf0000,0xfefaaaaafefaaaaa,0x20aaaaa020aaaaa,0xeeee4444eeee4444,0xeeeeee00eeeeee00,0x22ff222222ff2222,0xfffa0000fffa0000,0xfffaff00fffaff00,0xff0aff00ff0aff00,0xcece0a0acece0a0a,0xaff0a0a0aff0a0a,0xeeccaa00eeccaa00,0x5500ffaa5500ffaa,0xddcc5500ddcc5500,0x5500ddcc5500ddcc,0x88cc00cc88cc00cc,0x5555aaaa5555aaaa,0x5454fcfc5454fcfc,0xaaee00ccaaee00cc,0x5550fff05550fff0,0xfcfca8a8fcfca8a8,0xfcfc5454fcfc5454,0x54005400540054,0x5454000054540000,0xabab0000abab0000,0x202aaaa0202aaaa,0xfcfcfc00fcfcfc00,0xfc00fcfcfc00fcfc,0x1155000011550000,0xeeffaaaaeeffaaaa,0xfefefafafefefafa,0xee00aa00ee00aa00,0x1100550011005500,0x5544550055445500,0x5500554455005544,0x5550000055500000,0xaaaf0000aaaf0000,0xaaa0aaaaaaa0aaaa,0xfaffaaaafaffaaaa,0x2233222222332222,0xa0f0a0a0a0f0a0a,0x7777000077770000,0xdddd0000dddd0000,0xbbbb0000bbbb0000,0x505000005050000,0xa0a00000a0a0000,0xf5f50000f5f50000,0xffaa0000ffaa0000,0x55000000550000,0xaa000000aa0000,0xff550000ff550000,0xff55ff00ff55ff00,0xfcfc0000fcfc,0xffcc0000ffcc0000,0xff330000ff330000,0xccff0000ccff0000,0xaaaa8888aaaa8888,0x5555444455554444,0xff00cc00ff00cc,0xaaaaeeeeaaaaeeee,0xff00ffccff00ffcc,0xbbbbaaaabbbbaaaa,0x8888aaaa8888aaaa,0xff33ff00ff33ff00,0xf0000000f0000,0xf0ff0000f0ff0000,0x5555505055555050,0xff0fff00ff0fff00,0xffaaaaaaffaaaaaa,0xaaaaaa00aaaaaa,0xfff0f0f0fff0f0f0,0xaaaaaa00aaaaaa00,0x5555550055555500,0xaaaaffaaaaaaffaa,0xaaaa00aaaaaa00aa,0xf0f0fff0f0f0fff0,0xffffccccffffcccc,0xcff0c0c0cff0c0c,0xfcf0cc00fcf0cc00,0xc00cc000c00cc00,0xcf000f00cf000f00,0xfcccf000fcccf000,0xccfc00f0ccfc00f0,0xf3003300f3003300,0xc0cc00ccc0cc00cc,0xc000c000c000c000,0x30f030f030f030f0,0xcc000000cc000000,0xc0ccccc0c0ccccc,0xcc00cccccc00cccc,0xf000f0f0f000f0f0,0x4ccccc004ccccc,0xffaa0000ffaa,0xcc80cc80cc80cc80,0x4c004c004c004c,0xffa00000ffa00000,0xffffffa0ffffffa0,0xffa00000ffa0,0x5f0000005f0000,0x5a5a5a5a5a5a5a5a,0xececa0a0ececa0a0,0xa0a0ececa0a0ecec,0xfa00f000fa00f0,0xf0ff0f00f0ff0f0,0xfafa0000fafa,0x5050f0f05050f0f0,0xf0f0a0a0f0f0a0a0,0xf0f05050f0f05050,0xa0a0f0f0a0a0f0f0,0xf0f03030f0f03030,0xa0aaaaa0a0aaaaa,0xaaaa0a0aaaaa0a0a,0xc0c0ccccc0c0cccc,0xeac8eac8eac8,0xfafa323a323a323a,0x3232faf2faf2faf2,0xeecc040c040c040c,0xf3c0f3c0ff00ff00,0xc8d50000c8d50000,0x372a372affaaffaa,0xffccffcc37003700,0xffff373fc8c00000,0xfbf33333c8c00000,0xcdcf050fc8c00000,0x373f373fc8c0c8c0,0xaaaaeaeaeaeaeaea,0xaaaa222a222a222a,0xff00ffc0ffc0ffc0,0xff00370037003700,0x3200fa00ff00ff00,0x88888aaaaaaaa,0x50fcdcfcccccccc,0xaa88228822882288,0x5544114411441144,0xfff8fff8fff8,0xff88ff8805000500,0x77007777007700,0xffff000e000e000e,0xfef0fef0fef0,0xeeee000e000e000e,0xffff0000000d0000,0xfdf0fdf0fdf0,0x2222ffffff00ff00,0x2222fff2fff2fff2,0xfff4fff4fff4,0xfbf0fbf0fbf0,0xeac80000eac80000,0xeac8eac8aa00aa00,0xffffaaaaaaaa,0xfa00fa00faaafaaa,0xc800c8aaeaaaea,0xc8ffc8ffc8ccc8cc,0xfbc83300fbc83300,0xfbfb3333c8c80000,0xccffccffc8c8c8c8,0xffff3737cccc0000,0x5c805c805c805c8,0x37373737fafafafa,0x3700370037323732,0xffff370037003700,0xffc80000c8c80000,0x2222222200220022,0xeaffeaffeaeaeaea,0xc8ff0000c8c80000,0xfa32fa32fa32,0xc8fac8fac8fa,0xccccc8c8cccc,0xfac80000fa000000,0xc8c8fafafafa,0xfafa000a000a000a,0xff00ffc8ffc8ffc8,0xf0f0f2f2f2f2f2f2,0xff00ff32ff32ff32,0xffc4ffc4ffc4,0xccc4ccc4ccc4,0xeaeaeaeaaaaaaaaa,0xffc0ffc0ff00ff00,0xc8c0000000000000,0xc8c00000ffff0000,0xfefcfefcfefc,0xffff040c040c040c,0xc8c00000faf0faf0,0x3230faf000000000,0xfafafafaeaeaeaea,0xfaf00000c8c00000,0xc8c00000cccccccc,0xff0aff0affaaffaa,0x50f050ffaf0faf0,0xcccc0000c8c00000,0xc8c00000cccc0000,0xfaf0fefcfefcfefc,0x40c040c040c,0xff00fff0fff0fff0,0xf3f3f3f3aa00aa00,0xe2c0e2c0aa00aa00,0xc0c0c0c0c8c0c8c0,0xaa44ee44ee44ee,0xaa00ee44ee44ee44,0xffaa33aa33aa33aa,0xaaccaaccaaccaa,0xffcc3300bb883300,0xcccf000f888a000a,0xccc0ccc0faf0faf0,0xffccff88ff88,0xffffff33aa22aa22,0xffcc0000aaaaaaaa,0xfaf8faf8faf8,0xffff050405040504,0x33ffffff00ff00,0xffcc774477447744,0xffccbb88bb88bb88,0xc000c0faf2faf2,0xf8faf8faf8fa,0x3330fffcfff0fff0,0x1144114455005500,0xfff0ccc0ccc0,0xffff000f000c000c,0x3333fff3fff0fff0,0x3333777744444444,0x3333ff33cc00cc00,0x333333ff00cc00cc,0xffffffff0fff0,0xfff00000000f0000,0xfafaf0faf0faf0fa,0x8888ff88ff88,0xaaaa666666666666,0xff0033cc33cc33cc,0xf8f8f8f8f8f8,0xf8f00000f8f00000,0xff88ff88aa88aa88,0xaa88aa88ff88ff88,0x33003300ff88ff88,0x880088ff88ff88,0xffff000000770000,0x88888888ff00ff00,0xff33ff3388008800,0xfff0fff088808880,0x77ff77ff00cc00cc,0x88808880fff0fff0,0x6666666600000000,0xdddd000088880000,0x7777777700440044,0xbb88bb88ff88ff88,0xff88ff88bb88bb88,0xfff8fff888888888,0x88888888fff8fff8,0x8f888f8888888888,0x7777777707000700,0x888888888f888f88,0xf8fff8ff88888888,0x2222222277227722,0xee00ee00ee00,0xee00ee00ee,0xff22ff22aa22aa22,0xaa22aa22ff22ff22,0x22222222ffaaffaa,0x22202220fff0fff0,0x22222222fff2fff2,0x222222222f222f22,0xf222f222ff22ff22,0xdddd000000dd0000,0xffffff22ff22ff22,0xdd00dd00dd00,0x4ff04ff04040404,0xffff040404040404,0xffccffccbb00bb00,0x5050505aaaaaaaa,0xfbc8fbc8fbc8fbc8,0x3737373704040404,0x37ff37ff00000000,0xffc8ffc8,0xff00ff00ffc8ffc8,0xc800c800fafafafa,0xfac8fac8,0xffccffccfac8fac8,0xfafafafa00c800c8,0xff33ff33fa32fa32,0x5cd05cd00cc00cc,0x32003200fafafafa,0x33003300fbfafbfa,0xcdcd050500000000,0xcdcd000005050000,0x33323332fffafffa,0xcdcccdcc05000500,0x5ff05ff04cc04cc,0xfa00fa00fa32fa32,0xfa00fa00fac8fac8,0xc800c800fa00fa00,0x3700370005000500,0xc8c80000fafa0000,0x3733373305000500,0xccc80000ccc80000,0xc8cc0000c8cc0000,0x3733373300000000,0xffff050005000500,0xffccffccffc8ffc8,0xc8c80000cccc0000,0x32323232fa32fa32,0xc8ccc8ccc8c8c8c8,0xcccc040404040404,0xcecccecc0a000a00,0xccceccce000a000a,0xf5f5f5f5aaaaaaaa,0xffccffcc0a080a08,0xff33ff330a020a02,0xccffccff080a080a,0xf5fdf5fd00cc00cc,0xeac0eac0eac0eac0,0xfefcfefc00000000,0xfefcfefc,0xffffffff040c040c,0xffffffff32303230,0xffff0000050f0000,0xfaf00000f0f00000,0xffccffccaa00aa00,0xfefcfefcaa00aa00,0x55ff55ff040c040c,0xfbf3fbf3aa00aa00,0xee44ee44aa00aa00,0xeecceecceac0eac0,0x3020302ffaaffaa,0xffccffcc00440044,0x220022ffaaffaa,0x33003300ffaaffaa,0xf3a2f3a2ffaaffaa,0xccaaccaa00aa00aa,0xf0e0f0e0f0a0f0a,0xccdd000000550000,0xa000affaaffaa,0x332233223f2a3f2a,0xccee000000000000,0xcceecceeccee,0xcccc000000880000,0xffccffcc00880088,0xcae0cae00aa00aa,0xaacceecceeccee,0xcc44cc44cc44,0xddccddccddcc,0xd0c0d0c05000500,0xccc8ccc8ccc0ccc0,0xff55ff55ffaaffaa,0xaa00aa0055005500,0xc0c0c0caaaaaaaa,0xcc00cc00aaaaaaaa,0xffcc0000aa880000,0xff33ff33aaaaaaaa,0xffccffccbb88bb88,0x3330333077707770,0x3f333f332a222a22,0xf300f300fbaafbaa,0xc0ccc0cceaeeeaee,0xbb33bb33ff00ff00,0xaa88aa88ff00ff00,0xd5ddd5ddc0ccc0cc,0xf3f3f3f3ff00ff00,0x22222222eeaaeeaa,0xffffffff33cc33cc,0xcc33cc3300000000,0xffccffcc000c000c,0xffffffff05040504,0xaf8caf8caa88aa88,0xffcc000000cc0000,0xaa88aa88aa88,0x554455445544,0xaa66aa66aa66aa66,0xffbbffbb00880088,0xaf2faf2faa22aa22,0xfaf2faf2,0xcccccc00cccc,0xee22ee22aa22aa22,0xaa22aa22ee22ee22,0x55dd55dd50dc50dc,0xaf23af23aa22aa22,0xffffbbaabbaabbaa,0x88aa88aa88aa,0xee22ee22aaaaaaaa,0xeee0eee0aaa0aaa0,0xee00ee00aaaaaaaa,0xeeee2222aaaaaaaa,0xff22ff22aaaaaaaa,0xffccff00ff00,0xf8faf8faf0faf0fa,0xffcc3300ff00ff00,0x2222222288888888,0x33003300cc00cc00,0x33003300cc00cc,0xbbbabbbafffafffa,0x23222322afaaafaa,0xf3f3f3f3fff0fff0,0x8c8c8c8caaaaaaaa,0xf333f333ff00ff00,0xcc88cc88aaaaaaaa,0xa000afffafffa,0xffff000000050000,0xfffcfffc000c000c,0xfffcfffcfffc,0xffff333033303330,0xccccccc0cccc,0xaaaa000a000a000a,0xccccfffcfffcfffc,0x333033303330,0xcfcccfcccfcc,0xaa88aa88aa80aa80,0xa5a5a5a5aaaaaaaa,0xc3c3c3c3cccccccc,0xf00ff00fff00ff00,0xaa00aa0000aa00aa,0xf0fff0fffff0fff0,0xf000f0f000f00,0xc8c8c8c8c8c0c8c0,0xaa55aa55aaaaaaaa,0xcc33cc33cccccccc,0xff00ff88ff88ff88,0xff00770077007700,0xaa00ee00ee00ee00,0xaa00ee00ee00ee,0xff00ff44ff44ff44,0xff00bb00bb00bb00,0xffaaff22ff22ff22,0x5500dd00dd00dd00,0xaaaa22aa22aa22aa,0xaa00aa88aa88aa88,0x5500554455445544,0xaaaaaaeeaaeeaaee,0xaaaaaa22aa22aa22,0xaa88aa88aa88aa,0x700070007000700,0xfffffffff8f8f8f8,0xf800f800f800f8,0xf8f80000f8f80000,0xf8f8f8f800000000,0x77007700000000,0xf0f8f0f8f0f8f0f8,0x7700770000000000,0x77007700,0x88ff88ff00000000,0xf8f8f8f8f0f0f0f0,0xff00ff00880088,0xf0f0f0f0f8f8f8f8,0xff00ff00ff88ff88,0x7777777722222222,0x88008888888888,0x44444444eeeeeeee,0xeeeeeeee44444444,0xe0e0e0e00000000,0x11ff11ff00000000,0xee00ee00000000,0xff11ff1100000000,0xfefefefef0f0f0f0,0xffeeffeeff00ff00,0xeeee000000000000,0xf0f0f0f0fefefefe,0xff00ff00ffeeffee,0xeeeeeeeee0e0e0e0,0xe0e0e0e0eeeeeeee,0xee00eeeeeeeeee,0xeeeeeeeeee00ee00,0xeeeeeeee00ee00ee,0xee00ee00eeeeeeee,0xfffffffff2f2f2f2,0xdd00dd00000000,0x22ff22ff00000000,0xf0f0f0f02020202,0xff00ff00220022,0xfdfdfdfdf0f0f0f0,0xddddddddd0d0d0d0,0x2f2f2f2f22222222,0xff22ff2222222222,0x22ff22ff22222222,0xb0b0b0b00000000,0xfbfbfbfb00000000,0xbbffbbff00000000,0xff44ff4400000000,0xbb00bb00000000,0xf0f0f0f04040404,0xff00ff00440044,0xff00ff00ff44ff44,0xfbfbfbfbf0f0f0f0,0xffbbffbbff00ff00,0xbbbbbbbbb0b0b0b0,0x4f4f4f4f44444444,0xbbbbbbbbbb00bb00,0x44444444ff44ff44,0xfafafafa50505050,0xc800c800c800c800,0xc8c8c8c8,0xfafefafefafefafe,0xfefefefefafafafa,0xfafafafac8c8c8c8,0xfafafafa32323232,0xcc04cc04cc04cc04,0xff05ff0500000000,0xfafffaff00000000,0x4040404cccccccc,0xfffafffaff00ff00,0xfafa000000000000,0xff00ff00fa00fa,0xfafafafa00fa00fa,0xfafffafffafafafa,0x3b3b3b3b00000000,0xc4ccc4ccc4ccc4cc,0xcc08cc08cc08cc08,0xff0aff0a00000000,0xccc4ccc4ccc4ccc4,0x8cc08cc08cc08cc,0xaff0aff00000000,0xc4c4c4c4cccccccc,0xff0aff0aff00ff00,0xcccccccc08080808,0xff00ff000a000a,0xccccccccc4c4c4c4,0xff00ff00ff0aff0a,0x8080808cccccccc,0xcececece0a0a0a0a,0xf4fcf4fcf4fcf4fc,0xbb33bb3300000000,0x44cc44cccccccccc,0xf0f0f0f0a000a00,0xcccccccc44cc44cc,0xf5fff5fff0f0f0f0,0x54fc54fc54fc54fc,0x55ff55ff50f050f0,0xaf0faf0faa00aa00,0xaaffaaffaa00aa00,0x55005500ffaaffaa,0xffaaffaa55005500,0xc080c080c080c08,0xfcf8fcf8fcf8fcf8,0x3377337700000000,0xffeeffeeffaaffaa,0xffaaffaacc88cc88,0xffaaffaa33223322,0xf0a0f0a00000000,0xffaaffaaf0a0f0a0,0xf0a0f0a0ffaaffaa,0xffaaffaa00aa00aa,0x440044cccccccc,0xfffafffaf0f0f0f0,0xf0f0f0f0f0a0f0a,0xf0f0f0f0fffafffa,0xcceeccee,0xfcf4fcf4fcf4fcf4,0xc040c040c040c04,0x33bb33bb00000000,0xc0c8c0c8c0c8c0c8,0xf0faf0fa00000000,0xf050f0500000000,0xcc44cc44cccccccc,0xf0faf0faf0f0f0f0,0xf0f0f0f000a000a,0xcccccccccc44cc44,0xf0f0f0f0f0faf0fa,0xfff5fff5f0f0f0f0,0xaa00aacceeccee,0xff55ff55f050f050,0xfaf0faf00aa00aa,0xddccddcc00000000,0xf8fcf8fcf8fcf8fc,0x80c080c080c080c,0x88cc88cc00000000,0xffffffff88cc88cc,0xa0f0a0f00000000,0x88cc88cccccccccc,0xcccccccc44004400,0xf0f0f0f05000500,0xcccccccc88cc88cc,0x44004400cccccccc,0xfafffafff0f0f0f0,0xa8fca8fca8fca8fc,0x1100110055005500,0xaaffaaff88cc88cc,0x55005500ddccddcc,0xaaffaaffa0f0a0f0,0x5f0f5f0f55005500,0xf4f4f4f4fcfcfcfc,0x40404040c0c0c0c,0xff44ff44ffccffcc,0x44004400cc00cc,0xc8c8c8c8c0c0c0c0,0xfffafffafff0fff0,0xfa00fa00f000f0,0xfafa0000f0f00000,0xcc88cc88cc00cc00,0xf0a0f0a0f000f00,0x88cc88cc00cc00cc,0xf5f0f5f0fff0fff0,0x54545454fcfcfcfc,0xeeaaeeaacc00cc00,0x55445544ffccffcc,0xaaeeaaee00cc00cc,0xbbaabbaa33003300,0x55555555cccccccc,0xaaaaaaaacccccccc,0x55505550fff0fff0,0xafaaafaa0f000f00,0x55555555ff00ff00,0xfcfcfcfca8a8a8a8,0xc0c0c0c08080808,0xffffffffaaeeaaee,0xfcfcfcfcf8f8f8f8,0xff00ffaaaaaaaa,0xcc00cc00cc44cc44,0xfcfcfcfcf4f4f4f4,0xcc00cc00440044,0xcccc000044440000,0xc0c0c0c0c8c8c8c8,0xf000f000fa00fa,0xcc00cc00cc88cc88,0xcc00cc88cc88cc,0xfcfcfcfc54545454,0xc0c0c0caeaeaeae,0xd0d0d0d0c0c0c0c,0xf8f8f8f8fcfcfcfc,0x80808080c0c0c0c,0xff88ff88ffccffcc,0xcc44cc44cc00cc00,0xa8a8a8a8fcfcfcfc,0xaa88aa88ffccffcc,0x5511551100000000,0x7755775533003300,0x5757575700000000,0xabababab00000000,0x3ff03ff00000000,0xfc00fc00000000,0xff03ff0300000000,0xfefefefeaaaaaaaa,0xff00ff00fffcfffc,0xfc00fcfcfcfcfc,0xfcfcfcfcfc00fc00,0xfcfcfcfc00fc00fc,0xfc00fc00fcfcfcfc,0xffffffff08080808,0xaeaeaeae00000000,0xffffffff04040404,0x5d5d5d5d00000000,0xf3fff3ff00000000,0xff0cff0c00000000,0xc000c00000000,0xcff0cff00000000,0xff00ff000c000c,0xff00ff00ff0cff0c,0xc000c0c0c0c0c,0xc0c0c0c0c000c00,0xc0c0c0c000c000c,0xc000c000c0c0c0c,0xeeaaeeaa,0xdd55dd5500000000,0xfcf0fcf000000000,0x30f030f00000000,0xfcf0fcf0f0f0f0f0,0xf0f0f0f0c000c00,0xf0f0f0f0fcf0fcf0,0xf3fff3fff0f0f0f0,0x33ff33ff30f030f0,0xcf0fcf0fcc00cc00,0x33ff33ff33003300,0xaabbaabb00000000,0xf0c0f0c,0xffccffccf0c0f0c0,0xf0c0f0c0ffccffcc,0xffeeffeeaaaaaaaa,0xfffcfffcf0f0f0f0,0xf0f0f0f0fffcfffc,0xffffffff00880088,0xaaeeaaee00000000,0xffffffff00440044,0xfffffffff0fcf0fc,0xf0fcf0fc00000000,0xf0fcf0fcf0f0f0f0,0xf0f0f0f0f0fcf0fc,0xcc00cc00c000c0,0xc000c000cc00cc,0xbbaabbaa00000000,0x7755775500000000,0xc0f0c0f00000000,0xf0f0f0f03000300,0xeeffeeffaaaaaaaa,0xfcfffcfff0f0f0f0,0xccffccffc0f0c0f0,0x3f0f3f0f33003300,0x3333ffff3030f0f0,0x3333ffff3300ff00,0xcccc0000ffccff00,0xeeee0000aaaa0000,0xdddd000055550000,0xfc00fc00f000f0,0xfcfc0000f0f00000,0xeeaaeeaaaaaaaaaa,0x5544554455005500,0xaaeeaaeeaaaaaaaa,0xc0ccc0cc00000000,0xfafafafaf8f8f8f8,0xffaaffaaff88ff88,0xa0a0a0a08080808,0x505050504040404,0xff00ffcccccccc,0xff00ff00cccccccc,0xfafafafaf2f2f2f2,0xffaaffaaff22ff22,0xfff0fff0fffcfffc,0xf000f000fc00fc,0xf000f000f0c0f0c,0xfff0fff0f3f0f3f0,0xccc0ccc0,0xf000f00cfcccfcc,0x444c444c444c444c,0x555f555f00000000,0xffffffff000a000a,0x888c888c888c888c,0xaaafaaaf00000000,0xccc00000ccc00000,0x333f333f00000000,0xfffcfffc,0xffffffff33303330,0xfffafffaaaaaaaaa,0xccc0ccc0cccccccc,0xfff00000ffff0000,0x8c888c888c888c88,0x4c444c444c444c44,0x5f555f5500000000,0x8a888a888a888a88,0xcfcccfcc00000000,0xcfcccfcc,0xeaeeeaeeeaeeeaee,0xc0ccc0cccccccccc,0xaaaaaaaa0a000a00,0xcccccccc0c000c00,0xfafffaffaaaaaaaa,0xc000c00cccccccc,0x444444444c4c4c4c,0xffaaffaaffa0ffa0,0x888888888c8c8c8c,0xeeeeeeeeeaeaeaea,0xcc00cc0ccc0ccc,0xcc00cc00cc0ccc0c,0xcdcdcdcdcccccccc,0x4c4c4c4c44444444,0xcf00cf00cc00cc,0xffc0ffc0ffccffcc,0xcc0ccc0ccc00cc00,0xcc44cc4444444444,0xf0c0f0c0c0c0c0c,0xf0fcf0fcfcfcfcfc,0xfff00000f0f00000,0x4444444444cc44cc,0xfafafafafaf0faf0,0x8888888888cc88cc,0xfcfcfcfcfcf0fcf0,0xcccc0000cc000000,0xc0c0c0c0c0ccc0cc,0x44444444cc44cc44,0xfafafafaf0faf0fa,0xeeeeeeeeaaeeaaee,0xfcfcfcfcf0fcf0fc,0xc0c0c0c0ccc0ccc0,0x88cc88cc88888888,0x44cc44cc44444444,0xaabbaabbaaaaaaaa,0xaa88aa88aaaaaaaa,0xf0f3f0f3f0f0f0f0,0xfcf0fcf0fcfcfcfc,0xc0ccc0ccc0c0c0c0,0x44444444,0xa0a0a0a,0xaa00aa00,0xffffffffffaaffaa,0x55005500,0xeeeeeeeecccccccc,0xcc00cc00]
+abbrev LA:=@LevelN_append
+set_option maxRecDepth 20000 in
+def g_bank:List (List Nat):=[[0xcccc0000cccc0000,0xcc00cc00cc00cc00,0xffff000000000000,0xfaf0faf0faf0faf0,0xcc00cc00cc00cc,0x3300ff003300ff00,0xcccccccccccc,0xcccccccc00000000,0x5f005f005f005f00,0xf000f000f000f00,0xa0a0a0a0a0a0a0a0,0xaa00aa00aa00aa00,0xc0c0c0c0c0c0c0c,0xf000f000f000f000,0xaa00aa00aa00aa,0x8888888888888888],[0xcccc0000cccc,0xff000000ff000000,0x5500550055005500,0xff000000ff0000,0xffaaffaaffaaffaa,0x3030f0f03030f0f0,0xf300f300f300f300,0x5555000055550000,0xc8c0c8c0c8c0c8c0,0xfcf0fcf0fcf0fcf0,0xf0f00000f0f00000,0xffccff00ffccff00,0xcc000000cc000000,0x4444444444444444,0x30f030f030f030f0,0xaaaa0000aaaa0000],[0xff00ff0000000000,0xff00ff00000000,0xffffff00ffffff00,0x5555555500000000,0xff00ff00,0xffffffffaaaaaaaa,0xff000000ff00,0xf000f0f0f000f0f0,0x3300330033003300,0xffccffccffccffcc,0xf000f000f000f0,0xff33ff3300000000,0xf00ff000f00ff00,0x4c004c004c004c00,0xf0f00000f0f0,0xffffffffff00ff00],[0x4c4c4c4c4c4c4c4c,0xfcfcfcfcfcfcfcfc,0xcccccccc,0xcc00cccccc00cccc,0xffccffccff00ff00,0x5f5f00005f5f0000,0xcccc00cccccc00cc,0xcc0ccc0ccc0ccc0c,0xc0c0c0c0c0c0c0c0,0xfaf0faf000000000,0xccc0ccc0ccc0ccc,0x5050505050505050,0xa0a0f0f0a0a0f0f0,0x3333333300000000,0xfff0fff0fff0fff0,0xcccccc00cccccc00],[0xc0ccc0ccc0ccc0cc,0x80cc80cc80cc80cc,0x33003300ff00ff00,0x33ff000033ff0000,0xaaaaaaaa,0xb0b0f0f0b0b0f0f0,0xaaaaaaaa00000000,0xfcfcf0f0fcfcf0f0,0xf0c0f0c0f0c0f0c,0xffaaffaa,0xf0fff0f0f0fff0f0,0x8800880088008800,0xc0ccccc0c0ccccc,0x88cc88cc88cc88cc,0xffffffffaa00aa00,0x55ff55ff00000000],[0xcccc000000000000,0xcccc0c0ccccc0c0c,0xa0f0a0f0a0f0a0f0,0xcf000f00cf000f00,0xc000c000c000c000,0xfaf00000faf00000,0x8888000088880000,0xffffffff00cc00cc,0x44cc44cc44cc44cc,0xffccffcc00000000,0xc00cc000c00cc00,0x7777777700000000,0xb0f0b0f0b0f0b0f0,0xfaf2faf2faf2faf2,0xaaaaaaaaffaaffaa,0x7700ff007700ff00],[0x5500ff005500ff00,0xff88ff88ff88ff88,0xfcccf000fcccf000,0xf0f00000f0f0000,0xff003300ff003300,0xfc00fc00fc00fc00,0x7700770077007700,0x4f004f004f004f00,0xfff0ff00fff0ff00,0xf3003300f3003300,0x4444000044440000,0xffaaffaa00000000,0x4c4c00004c4c0000,0xb0b0b0b0b0b0b0b0,0xc0cc00ccc0cc00cc,0xfcfc0000fcfc0000],[0xaa00aa00ff00ff00,0xff00ffccff00ffcc,0xc000c000c000c00,0x373f373f00000000,0xeeeeeeeeeeeeeeee,0xccfc00f0ccfc00f0,0x5f000f005f000f00,0xfcf0cc00fcf0cc00,0xf2f2f2f2f2f2f2f2,0x80ccc0cc80ccc0cc,0x4f000f004f000f00,0x5f0000005f000000,0xcf00cf00cf00cf00,0x4400440044004400,0xcc88cc88cc88cc88,0x2222222222222222],[0xfc00f000fc00f000,0xcff0c0c0cff0c0c,0xaa22aa22aa22aa22,0x55aa55aa55aa55aa,0x22222222aaaaaaaa,0xff00fff0ff00fff0,0xc8c0c8c000000000,0xffffffff88888888,0xcccccccc88888888,0xffffcc00ffffcc00,0x33cc33cc33cc33cc,0xff0cff0cff0cff0c,0xfff00000fff00000,0xccff0000ccff0000,0xff00ffff00ff00,0xffffffffcccccccc],[0xcc000000cc00,0xc8c0c8c0c8c0,0xaaff0000aaff0000,0x55ff000055ff0000,0xcfcc0f00cfcc0f00,0xfffff0f0fffff0f0,0xff00ff00aa00aa00,0xaa00aa00aaaaaaaa,0x80cccccc80cccccc,0xfaf0faf0faf0,0x3333ffff00000000,0xcccccccc00cc00cc,0xffaaffaaaaaaaaaa,0xeeeeeeeeaaaaaaaa,0xaaffaaaaaaffaaaa,0xc8c00000c8c00000],[0x50f050f00000000,0xb300ff00b300ff00,0xa0eca0eca0eca0ec,0xfcf00000fcf00000,0xbb00bb00bb00bb00,0xff00ff00ff00ff0,0x3330fff03330fff0,0xaaeeaaeeaaeeaaee,0xa0ff0000a0ff0000,0xccc0c0c0ccc0c0c,0xff000f00ff000f00,0xf3f30000f3f30000,0xeecceecceecceecc,0xcc00cccccccccc,0xcc00cc00000000,0x88cc000088cc0000],[0x8888cccc8888cccc,0x4c4c0c0c4c4c0c0c,0xaa00ff00aa00ff00,0x222a222a222a222a,0x3700370037003700,0xff33ff33ff00ff00,0xff00ff00ffaaffaa,0xf0f0f0f0c0c0c0c,0xccffccff00000000,0xff30fff0ff30fff0,0xf0f030f0f0f030f0,0x5f00ff005f00ff00,0xffa0ffa0ffa0ffa0,0xfaf0323032303230,0xcccccccccc00cc00,0xb3a0ffa0b3a0ffa0],[0xcccccc00cccccc,0xccc0cc00ccc0cc00,0xbb00ff00bb00ff00,0xfff00000fff0,0xeeaaeeaaeeaaeeaa,0xffccffccffcc,0x55555555aaaaaaaa,0xa0a0a0a0a0a0a0a,0x4444cccc4444cccc,0xf0f03030f0f03030,0x5544554455445544,0xfaf0faf0,0xdddddddd00000000,0xff55ff55ff00ff00,0xfc0cfc0cfc0cfc0c,0xfc00fcfcfc00fcfc],[0x88cc00cc88cc00cc,0xf030f030f030f030,0xf0f0f000f0f0f000,0xa0a00000a0a00000,0xff22ff22ff22ff22,0xaa88aa88aa88aa88,0x33223322ffaaffaa,0x3030303030303030,0x4c0c4c0c4c0c4c0c,0xaf00af00af00af00,0xf0ff0000f0ff0000,0xcc000000cc0000,0xff44ff44ff44ff44,0xeecceeccaa00aa00,0x88888888aaaaaaaa,0x88888888cccccccc],[0x5fff00005fff0000,0x3300f3003300f300,0x8c8c8c8c8c8c8c8c,0xa2a2a2a2a2a2a2a2,0x3333000033330000,0xffaaff00ffaaff00,0xcccc040c040c040c,0x33333333cccccccc,0xffff330033003300,0xffff000000ff0000,0xaaffaaffaaaaaaaa,0xff55ff5500000000,0xaa00aaaaaaaaaa,0xfafafafafafafafa,0xc000c0c0c000c0c,0x5050f0f05050f0f0],[0xf0f000f0f0f000f0,0x88aa00aa88aa00aa,0xfaf2faf200000000,0xff00ff0088008800,0x4444444400000000,0xffff000033330000,0xffff0000aaaa0000,0xcc00cc00cccccccc,0xa0a0ececa0a0ecec,0xf030f0f0f030f0f0,0xcc000c00cc000c00,0xcc00ff00cc00ff00,0xaa00aaaaaa00aaaa,0xa000a000a000a000,0xffffaaaaffffaaaa,0x22aa22aa22aa22aa],[0x5555555500440044,0xff88ff8888888888,0xaaaaaaaa00aa00aa,0xcc00cc0000000000,0xb030f0f0b030f0f0,0x33ffcc0033ffcc00,0x30f0f0f030f0f0f0,0x8080cccc8080cccc,0xcc00fcf0cc00fcf0,0x8800cccc8800cccc,0x3cf03cf03cf03cf0,0xcccc000ccccc000c,0x4c000c004c000c00,0xcff00000cff0000,0x77ff000077ff0000,0xf3f0fff0f3f0fff0],[0xff00f000ff00f0,0x50f050f050f050f0,0x5050000050500000,0x88888888ff88ff88,0xffff222222222222,0xff00ff0055005500,0x88008800880088,0xbb00bb00ff00ff00,0xffaaffaaff00ff00,0xaaaaaaaaaa00aa00,0x5454545454545454,0xccc0cc00ccc0cc,0x5f0013005f001300,0xf0fc00ccf0fc00cc,0xa0ffa0a0a0ffa0a0,0xa000f0f0a000f0f0],[0xb300f300b300f300,0x8800cc008800cc00,0xf00cf000f00cf00,0xff30ff30ff30ff30,0xffcc0000ffcc0000,0xf0fcf0fcf0fcf0fc,0x5d0c5d0c5d0c5d0c,0x5000500050005000,0xc0c00000c0c00000,0xf3f0f3f0f3f0f3f0,0xc0f000f0c0f000f0,0xaaaa0000aaaa,0xcc00cc00cc00,0xffbbffbbaaaaaaaa,0xff44ff44ff00ff00,0xffffffff00aa00aa],[0x5555555555005500,0x33ff33ff00000000,0xcccccccc44444444,0xff00ff00cc00cc,0x8888888800000000,0x1300130013001300,0x5f00dfcc5f00dfcc,0x5dff00005dff0000,0xcc0000cccc0000cc,0xccffcc00ccffcc00,0x70f070f070f070f0,0xc0ccc0c0c0ccc0c,0xbbaaffaabbaaffaa,0xff00f000ff00f000,0xccc0ccc0ccc0ccc0,0xaeaeaeaeaeaeaeae],[0x5550555055505550,0x373fffff00000000,0xffffffffc8c0c8c0,0x40c040c040c040c,0x3230323032303230,0x444444444444,0xff00330033003300,0xff33ff33aa22aa22,0xffccffccff88ff88,0xff00ff00aaaaaaaa,0xeeeeeeee00000000,0x3322332233223322,0xcc44cc44cc44cc44,0xff00ff00aa00aa,0xcc00cc00cc,0xff00ff0033003300],[0xfc30fcf0fc30fcf0,0x4c00cccc4c00cccc,0x7f0033007f003300,0x4ccc00cc4ccc00cc,0xb300b300b300b300,0xfcfcfcf0fcfcfcf0,0xffff5f00ffff5f00,0xa000ff00a000ff00,0x33ff330033ff3300,0xcc00ccc0cc00ccc0,0xa0a0ffa0a0a0ffa0,0xb3a0b3a0b3a0b3a0,0x44cc000044cc0000,0xb0f030f0b0f030f0,0xfff00000fff0000,0x5d5d00005d5d0000],[0x5d005d005d005d00,0x3000f0003000f00,0x8888008888880088,0xcfcf0000cfcf0000,0xf0c0f0c0f0c0f0c0,0x3000f0003000f000,0xf0c0f000f0c0f000,0x7070f0f07070f0f0,0xfcf0fcfcfcf0fcfc,0xa0aaa0aaa0aaa0aa,0xc0ccc0c0c0ccc0c0,0xeeeeaaaaeeeeaaaa,0x3230faf0faf0faf0,0x372a372a372a372a,0xc8c0c8c0cccccccc,0xccccccccc8c0c8c0],[0xbbbbbbbbaaaaaaaa,0xffcc000000000000,0x88aa88aa00aa00aa,0x888888888888,0xaa00aa00000000,0x55005500ff00ff00,0x55dd55dd00cc00cc,0xffff0000ff000000,0xaaaaaaaaeeeeeeee,0xff00ff00ffccffcc,0x7030f0f07030f0f0,0xfc00fcf0fc00fcf0,0x5f005f4c5f005f4c,0x4c0000004c000000,0xffff0000ffff00,0xdfccdfccdfccdfcc],[0x5f4c5f005f4c5f00,0xa0f000f0a0f000f0,0x5d5d0c0c5d5d0c0c,0xfcc0fcc0fcc0fcc,0xb0a0f0a0b0a0f0a0,0x8a8a0a0a8a8a0a0a,0x3f00ff003f00ff00,0x300ff000300ff00,0xafaf0000afaf0000,0xa000aaaaaaaaa,0xffcc33cc33cc33cc,0xeeeeeeeeeeee,0x44cc44cc44cc,0xcccccccc88008800,0xfaf0faf0c8c0c8c0,0xc8c0c8c0faf0faf0],[0xaaaaeeeeeeeeeeee,0xffccffccaa88aa88,0xcccc000088880000,0x33cc33ccff00ff00,0xaa88aa88aa00aa00,0xff88ff8800000000,0xff88ff88,0xffccffcc,0xcceeccee00aa00aa,0x44004400440044,0xbbbbbbbb00000000,0xaaaaaaaa22222222,0x44444444cccccccc,0xecececececececec,0xfcfc30f0fcfc30f0,0x5f00fff05f00fff0],[0xb3ff0000b3ff0000,0x4c4c4c004c4c4c00,0x4c4c004c4c4c004c,0x13005f0013005f00,0x4ccc00004ccc0000,0x5f5f5f005f5f5f00,0x80cc00cc80cc00cc,0x4c00cc004c00cc00,0xfffff300fffff300,0xa000f000a000f000,0x33ccff0033ccff00,0xf3f03300f3f03300,0x30f0303030f03030,0xbabafafababafafa,0x4c4ccccc4c4ccccc,0x8800888888008888],[0x4c004c004c004c,0x5f0000005f00,0xfcfc0000fcfc,0xffff3300ffff3300,0x4400cc004400cc00,0xc00ff000c00ff00,0xffff0c0cffff0c0c,0xff330000ff330000,0xf0fff000f0fff000,0xcf000000cf000000,0x30ff000030ff0000,0x30ff303030ff3030,0xbbff0000bbff0000,0x33f033f033f033f0,0xa0aa00aaa0aa00aa,0x8888080888880808],[0xfcccfcfcfcccfcfc,0x7744ff007744ff00,0xaafaaafaaafaaafa,0xaa0aaa0aaa0aaa0a,0xfcfcccccfcfccccc,0xccffccccccffcccc,0xbbbb0000bbbb0000,0xffffccccffffcccc,0x3f003f003f003f00,0xaaa0aaa0aaa0aaa0,0xf0f0fcfcf0f0fcfc,0xfefeaaaafefeaaaa,0x40ccccccccccccc,0xeecceecc00000000,0x44cc44cc00000000,0xfaf0000000000000],[0x55aa55aa00000000,0xff55ff55aa00aa00,0xaa00aaffaaffaa,0xcccccccc00880088,0xddccddcc55005500,0xffccffcc00cc00cc,0xbbaabbaaffaaffaa,0xeeeeeeee,0x22222222ff22ff22,0xccff000000000000,0xcc88cc8800000000,0x7733773300000000,0xff22ff22ffaaffaa,0xaaaaaaaa88888888,0x22222222aa22aa22,0x55005500000000],[0xffff000055550000,0xfcf030f0fcf030f0,0x7f30fff07f30fff0,0x7530f5f07530f5f0,0x4c004c4c4c004c4c,0x5c005c005c005c00,0x4ccc0c0c4ccc0c0c,0x5d000c005d000c00,0x3fff00003fff0000,0x5d0000005d000000,0x88cccccc88cccccc,0xf3c0f300f3c0f300,0x8ccc8ccc8ccc8ccc,0x4000400040004000,0xbafabafabafabafa,0x8800000088000000],[0x7700f7007700f700,0xa000a0a0a000a0a0,0xff0cffccff0cffcc,0xb000f000b000f000,0x4f440f004f440f00,0xf0c0f000f0c0f00,0xc00cc00cc00cc00c,0xaf00ff00af00ff00,0xfc00fc00fc00fc,0xffff3030ffff3030,0xffcc0000ffcc,0xff00cc00ff00cc,0xff33ff00ff33ff00,0x8c008c008c008c00,0xccccc0c0ccccc0c0,0xffa0fff0ffa0fff0],[0x5f550f005f550f00,0xfffcff00fffcff00,0x5100510051005100,0xaa000000aa000000,0xf3f3f300f3f3f300,0xc0cff0c0c0cff0c,0xf0000000f0000000,0xafaaffaaafaaffaa,0xcc0c0000cc0c0000,0xc000c0c0c000c0c0,0xccfcccfcccfcccfc,0x7777000077770000,0x55cc55cc55cc55cc,0x5544ffcc5544ffcc,0xaaaa2222aaaa2222,0x6666666666666666],[0xbbaabbaabbaabbaa,0x88aa88aa88aa88aa,0xcdcf050f00000000,0x40c040c00000000,0x50fffff00000000,0xfbf3333300000000,0xffff000088880000,0xfff2fff2,0xeecceecceecc,0xaa00eecceecceecc,0x880088ffaaffaa,0xcc88cc88cc88,0xaaaaaaaaff00ff00,0xf0c0f0c0f080f08,0xffffffff000c000c,0xcccc000000cc0000],[0xf8f0f8f0f8f0f8f0,0x88008800ff00ff00,0xff88ff88ff00ff00,0xff77ff77ff00ff00,0xcc88cc8888888888,0xff22ff2200000000,0xdddd000000000000,0xffddffddff00ff00,0xfffffffffaf0faf0,0xfaf0faf0f0f0f0f0,0x5555555544444444,0x3333333322222222,0xff33ff3300cc00cc,0xff00ffccffccffcc,0x66666666aaaaaaaa,0xee00ee00aa00aa],[0xaa00aa00ee00ee,0x88888888cc88cc88,0xccccccccffccffcc,0xaaffaaff00000000,0xffffffffcc00cc00,0xcc00cc,0xf4f4f4f4f4f4f4f4,0xc8c8c8c8c8c8c8c8,0x3232323232323232,0x7c30fcf07c30fcf0,0xb3b0ffb0b3b0ffb0,0xcccc4c00cccc4c00,0xb3f0fff0b3f0fff0,0xb000f000b000f0,0xcccc80cccccc80cc,0x8000cc008000cc00],[0xa0a0eca0a0a0eca0,0xb3ffa0a0b3ffa0a0,0xa0f00000a0f00000,0x5f0f00005f0f0000,0xa8fca0f0a8fca0f0,0x4c0ccc0c4c0ccc0c,0x4f00cf004f00cf00,0xffa00000ffa00000,0x4ccc0ccc4ccc0ccc,0x70f030f070f030f0,0xaeff0000aeff0000,0x3f0cff0c3f0cff0c,0xb0f00000b0f00000,0x4f0f00004f0f0000,0x4f00ff004f00ff00,0x7f007f007f007f00],[0x8800aaaa8800aaaa,0xfcf0fc30fcf0fc30,0x5f50ff005f50ff00,0x4ccc4c4c4ccc4c4c,0xcc00cc0ccc00cc0c,0xffb0fff0ffb0fff0,0xa0b0a0f0a0b0a0f0,0xc00cccc0c00cccc,0x8c8ccccc8c8ccccc,0x8f008f008f008f00,0x88ff000088ff0000,0x4c4c00004c4c,0xff00cc00ff00cc00,0x4c005f004c005f00,0x5c5c5c5c5c5c5c5c,0xaa00eeccaa00eecc],[0xaaee00ccaaee00cc,0x7755ff007755ff00,0xccc00000ccc0000,0xfc000000fc000000,0xfcfcfc00fcfcfc00,0xf3fff300f3fff300,0xa200a200a200a200,0xf3000000f3000000,0x5500000055000000,0x4ccc4ccc4ccc4ccc,0xccccccc0ccccccc,0xf0f0c000f0f0c000,0xc000f0f0c000f0f0,0xf3ff0000f3ff0000,0x33ffff0033ffff00,0x8888880088888800],[0xaa88aa00aa88aa00,0xcfccffcccfccffcc,0xa0e0a0e0a0e0a0e0,0x3000f0f03000f0f0,0x3333f0f03333f0f0,0xf000f0c0f000f0c0,0xf00cfcc0f00cfcc,0xc00cc000c00cc,0xc0c0ccc0c0c0ccc,0x5544550055445500,0x5f5500005f550000,0xfc00cc00fc00cc00,0xaeaeeeeeaeaeeeee,0xa2a22222a2a22222,0x4400444444004444,0x7070707070707070],[0x5500ddcc5500ddcc,0xddccffccddccffcc,0xf000ff00f000ff00,0xc0c0ccccc0c0cccc,0xff0fff00ff0fff00,0xaaaaeeeeaaaaeeee,0xc000c000c000c,0xafaaafaaafaaafaa,0xafafaaaaafafaaaa,0xa0a0aaaaa0a0aaaa,0xf0f0f000f0f0f00,0xeeaacc00eeaacc00,0xe0e0a0a0e0e0a0a,0x5450545054505450,0xa8a0a8a0a8a0a8a0,0xf8f8f8f8f8f8f8f8],[0xdd88dd88dd88dd88,0xee44ee44ee44ee44,0xfafa0000fafa0000,0xff00ffaaff00ffaa,0xee00ee00ee00ee,0xf0f0a0a0f0f0a0a,0xffffa0a0ffffa0a0,0x50a050affaaffaa,0x3230323000000000,0xfaf2faf2faf2,0xcccccccc040c040c,0xfaf0faf032303230,0xc8c0c8c0,0xfbf3fbf300000000,0xcdcfcdcf00000000,0x3230faf03230faf0],[0x40ccccc040ccccc,0xaaccaaccaaccaacc,0xf2f0f2f0faf0faf0,0xbb33bb33aa00aa00,0xffff332233223322,0x7733773355005500,0xffccffccff44ff44,0xffccffcc55445544,0xcc00ccaaeeaaee,0xfaf20000faf20000,0xff77ff7700000000,0xdddddddd88888888,0xffbbffbb00000000,0x88008800cccccccc,0xaa00aa00eecceecc,0x55ff55ff00aa00aa],[0xcccccccc00440044,0x33aa33aaffaaffaa,0xcceeccee00000000,0xccff000000ff0000,0xddccddccddccddcc,0xff33ff33ff22ff22,0xcc00cc44cc44cc,0x504050405040504,0x44cc44cc00cc00cc,0xddddddddcccccccc,0x55dd55dd00000000,0xcc00ccff00ff00,0xaaaa222222222222,0xee00ee00aa00aa00,0xaa22aa22aaaaaaaa,0xffccffcccccccccc],[0xcccc00cccccc,0x3333333333003300,0x88888888aa88aa88,0xdd00dd00dd00dd00,0xffffffff44444444,0xaa00aa0000000000,0xff00ff00cc00cc00,0xffffffff33003300,0x5500550000000000,0xcc00cc00ff00ff00,0x2a2a2a2a2a2a2a2a,0xa8a8a8a8a8a8a8a8,0x80cccc0080cccc00,0x4c0000cc4c0000cc,0xb3ccb3ccb3ccb3cc,0x5f105f505f105f50],[0xcc4ccc0ccc4ccc0c,0xb0ffb0b0b0ffb0b0,0xff4cff00ff4cff00,0xff00b300ff00b300,0xffff4c00ffff4c00,0xb3ffb300b3ffb300,0xa0ffff00a0ffff00,0xdfcc5f00dfcc5f00,0x5f5f4c005f5f4c00,0x30c030c030c030c0,0x8fcc0f008fcc0f00,0x7730fff07730fff0,0xcc80ccc0cc80ccc0,0xff4cff0cff4cff0c,0x4cff00004cff0000,0x8000c0008000c000],[0x8c0ccc0c8c0ccc0c,0xa200f300a200f300,0x75f530f075f530f0,0xa2ff0000a2ff0000,0xa2ffa2a2a2ffa2a2,0x3300ff0c3300ff0c,0xf3f0f300f3f0f300,0x4fff00004fff0000,0x7fff00007fff0000,0x5ddd00005ddd0000,0x330033f0330033f0,0xcfcc0fcccfcc0fcc,0xa0ec00cca0ec00cc,0xb3b0fff0b3b0fff0,0xc3f00ff0c3f00ff0,0x8a000a008a000a00],[0xb0f0f0f0b0f0f0f0,0xc0c0c0ccc0c0c0cc,0xae00ee00ae00ee00,0x5d00dd005d00dd00,0x8c88cc888c88cc88,0x4c44cc444c44cc44,0xb0f0b0b0b0f0b0b0,0x80f080f080f080f0,0x8080f0f08080f0f0,0x4f4f00004f4f0000,0x4400ff004400ff00,0x7744ff447744ff44,0xcc80cc80cc80cc80,0x5f004c005f004c00,0xa0ffa0f0a0ffa0f0,0x7300ff007300ff00],[0x4040cccc4040cccc,0x5000ff005000ff00,0x7350ff507350ff50,0x8c0c8c0c8c0c8c0c,0xaa00faf0aa00faf0,0xaaf0aaf0aaf0aaf0,0x80c080c080c080c0,0x88cc080c88cc080c,0x4400cccc4400cccc,0x5000f0f05000f0f0,0x5d0c00005d0c0000,0x5f0f55005f0f5500,0xaaffa0f0aaffa0f0,0x5500f5f05500f5f0,0x5d0cddcc5d0cddcc,0x8c8c0c0c8c8c0c0c],[0x5000f0005000f000,0xbbaaff00bbaaff00,0xaafa00f0aafa00f0,0x8080c0c08080c0c0,0xa0ecf0fca0ecf0fc,0x50f000f050f000f0,0xa8a0fcf0a8a0fcf0,0xaaa0fff0aaa0fff0,0x55f500f055f500f0,0xfcfcf000fcfcf000,0xfcfc00f0fcfc00f0,0xc0cfcfc0c0cfcfc,0xfcfc0c0cfcfc0c0c,0xfffffc00fffffc00,0xfc000000fc00,0x3ff000003ff0000],[0xfcfc00fcfcfc00fc,0xff0c0c0cff0c0c0c,0xff000c00ff000c00,0xff000c00ff000c,0xfff3ff00fff3ff00,0xf300ffccf300ffcc,0xf300f3f0f300f3f0,0xf3000000f300,0xcc0c0c0ccc0c0c0c,0xf300f3c0f300f3c0,0x5c0c5c0c5c0c5c0c,0xb000b000b000b000,0x8000800080008000,0xaeeeaeeeaeeeaeee,0xa222a222a222a222,0xc0000000c0000000],[0x3fcc3fcc3fcc3fcc,0x5450000054500000,0x33f0fff033f0fff0,0x8822882288228822,0xffc0ff00ffc0ff00,0xccc00cc0ccc00cc,0x30fcf0fc30fcf0fc,0x33ccffcc33ccffcc,0xfcfff000fcfff000,0xccff00f0ccff00f0,0x5400500054005000,0xccccff00ccccff00,0x7050f0507050f050,0xfccc0000fccc0000,0xccfc0000ccfc0000,0x33f3000033f30000],[0x4544050045440500,0x7000f0007000f000,0x80f000f080f000f0,0xbb88ff00bb88ff00,0xfc00f000fc00f0,0xf0f0fcf0f0f0fcf0,0xbbbafffabbbafffa,0x8808880888088808,0x4404440444044404,0xa0a0e0e0a0a0e0e0,0xcc00cc00cc00cc0,0xc0c00cc0c0c00cc,0xccc00000ccc00000,0x300330003003300,0xc0f0c0c0c0f0c0c,0x3033303030333030],[0x8c8c00008c8c0000,0x5050dcdc5050dcdc,0x5454fcfc5454fcfc,0x5550fff05550fff0,0xc000c000c000c0,0xf300ff00f300ff00,0x8a008a008a008a00,0xfcccfcccfcccfccc,0xcc00c000cc00c000,0x33ff30f033ff30f0,0xf0cffcc0f0cffcc,0xf0fcf0f0f0fcf0f0,0xf0f0f000f0f0f0,0xf000f0c0f000f0c,0xf3f3f0f0f3f3f0f0,0xf00fff00f00fff0],[0x5550000055500000,0xf0ff0f00f0ff0f0,0xc0c00000c0c0000,0xf0000000f0000,0xfff0f0f0fff0f0f0,0xf0f0fff0f0f0fff0,0xee00eeeeee00eeee,0x5450fcf05450fcf0,0x5544000055440000,0xeeaa0000eeaa0000,0xaabb0000aabb0000,0xeeee0000eeee0000,0xffffaa00ffffaa00,0xff00aa00ff00aa,0xeeeecccceeeecccc,0xaaafaaaaaaafaaaa],[0xfa00fa00fa00fa,0xfafaf0f0fafaf0f0,0xf0f0fafaf0f0fafa,0xf5f5f0f0f5f5f0f0,0x2222aaaa2222aaaa,0xaaaaa0a0aaaaa0a0,0xffa0ffaaffa0ffaa,0x373f373f22002200,0x222a222aaaaaaaaa,0x37003700ff00ff00,0x40ccccc00000000,0xfaf2323232323232,0xfafafaf2faf2faf2,0xff88ff8800880088,0x88888888ffaaffaa,0x50c050c050c050c],[0x40c040ccccccccc,0x32303230faf0faf0,0x50f050f040c040c,0x3333333332303230,0xff33ff33aa00aa00,0xaa00aa00ffaaffaa,0x55ff55ff00cc00cc,0x55aa55aa,0xffaa332233223322,0xaa00aaff00ff00,0xffbbffbb00aa00aa,0x3300ffccff00ff00,0xaa22aa22ff00ff00,0xffffffff0a080a08,0xaaaaeeaaeeaaeeaa,0xfafaf2f2f2f2f2f2],[0xffaabbaabbaabbaa,0xff88ff88aaaaaaaa,0xf2f2f2f2faf2faf2,0x77ff77ff00000000,0x7722772277227722,0x7777777777007700,0x88ff88ff88888888,0x44ee44ee44ee44ee,0xfff2fff2fff2fff2,0xd000d000d000d00,0xff22ff22,0x22002200ff00ff00,0xdddddddddd00dd00,0xff44ff4444444444,0x44ff44ff44444444,0xeecceecc],[0x44cc44cc,0xffff0000aa000000,0xfefcfefcfefcfefc,0x22002200aa00aa00,0x55ff55ff44cc44cc,0x55ff55ff55005500,0x33aa33aa33aa33aa,0xccaaccaaccaaccaa,0xccddccdd00000000,0xcc88cc88cccccccc,0xcc88cc88ffaaffaa,0x22002200aa00aa,0xff55ff55cc44cc44,0x33bb33bb00aa00aa,0xd0c0d0c0d0c0d0c,0x8888888844444444],[0x33ff33ff22aa22aa,0xccffccff88aa88aa,0x3300330077007700,0xcc00cc00eeaaeeaa,0x33003300bbaabbaa,0xdd00dd00cc00cc,0xdd55dd55cc00cc00,0xccffccffcc00cc00,0x5577557700000000,0xa080a080a080a08,0x220022aaaaaaaa,0xff77ff7700440044,0xffffffffaa22aa22,0xffff000000cc0000,0x880088aaaaaaaa,0x22002200aaaaaaaa],[0x77007700ff00ff00,0xbb88bb88ff00ff00,0xdd00dd0055005500,0x22aa22aaaaaaaaaa,0xff55ff55ff44ff44,0xf000f000c000c00,0xf000f000c000c,0xaa00aa00ee00ee00,0xaa00aa00aa88aa88,0xaa00aa88aa88aa,0xbb00bb00aa00aa,0xff88ff88ffaaffaa,0xaa88aa8888888888,0xcc00cccc00cc00,0xcc00cc0000cc00cc,0xaa00aaaa00aa00],[0x8888888800880088,0xee00ee00ee00ee00,0xffffffff22222222,0x44ff44ff00000000,0xcccccccccc88cc88,0xcceecceecceeccee,0xcc44cc4400000000,0x880088cccccccc,0xcc00cc00880088,0x33333333aaaaaaaa,0xccccccccaaaaaaaa,0xcccccccceeeeeeee,0x88008800cc00cc,0xeeaaeeaa00000000,0xcc00ccffccffcc,0xffcc0000ff000000],[0x33333333ff00ff00,0xccccccccff00ff00,0xccffccffcccccccc,0x33003300000000,0xffffffff55005500,0xd0d0d0d0d0d0d0d0,0xeaeaeaeaeaeaeaea,0x800cc00c800cc00c,0x3300ff003300ff0,0x804cc00c804cc00c,0x7cf030f07cf030f0,0xb3ffcc00b3ffcc00,0x7cfc30f07cfc30f0,0x7cf03cf07cf03cf0,0x4ff00ff04ff00ff0,0x4fb00ff04fb00ff0],[0x8ff88ff88ff88ff8,0x4f4c4f004f4c4f00,0x4c00fcf04c00fcf0,0x4cff4c004cff4c00,0xb3ff1300b3ff1300,0x80ccdfcc80ccdfcc,0x13cc13cc13cc13cc,0xdfcc00ccdfcc00cc,0xecffec00ecffec00,0x80ccffcc80ccffcc,0x5fcc00cc5fcc00cc,0xecffcc00ecffcc00,0x5c00fcfc5c00fcfc,0xb3ff3300b3ff3300,0x4c00ccc04c00ccc0,0x80ff000080ff0000],[0x8000cccc8000cccc,0x5c005c5c5c005c5c,0xb3ecb3ecb3ecb3ec,0xb3ffb3a0b3ffb3a0,0x4c5f4c004c5f4c00,0xb380ff00b380ff00,0x4cfc00f04cfc00f0,0x77ffff0077ffff00,0x77ccff0077ccff00,0x4cff4c0c4cff4c0c,0x88cc000c88cc000c,0xffb30000ffb30000,0x4c000c0c4c000c0c,0x5fcc0fcc5fcc0fcc,0x80ccc0c080ccc0c0,0x57000f0057000f00],[0x3fffc0003fffc00,0xfc0000fcfc0000fc,0xa2ffa200a2ffa200,0x51ff510051ff5100,0xcfff3000cfff300,0x77f0770077f07700,0x770077f0770077f0,0xbcf0bcf0bcf0bcf0,0x3cf0fcf03cf0fcf0,0xbefabefabefabefa,0xab00ff00ab00ff00,0xacf0acf0acf0acf0,0xaca0fcf0aca0fcf0,0x77ffcc0077ffcc00,0x880022aa880022aa,0x33f0ff0033f0ff00],[0x5f00df005f00df00,0x5c50cc005c50cc00,0xaca0cc00aca0cc00,0xa0a0b0f0a0a0b0f0,0xb300b3a0b300b3a0,0x7700fff07700fff0,0x77000f0077000f00,0x47000f0047000f00,0x4f4c0f004f4c0f00,0xc4ccc0ccc4ccc0cc,0x8088c0cc8088c0cc,0xacfca0f0acfca0f0,0x44ccc4cc44ccc4cc,0x88ccc8cc88ccc8cc,0x8888c8cc8888c8cc,0x5ff500005ff50000],[0x4c40cc004c40cc00,0xf30c33ccf30c33cc,0x8ccccccc8ccccccc,0xc3cc33ccc3cc33cc,0x7f00ff007f00ff00,0x8800008888000088,0x3cf03c3c3cf03c3c,0x88ff80f088ff80f0,0x7700f7f07700f7f0,0x7f000f007f000f00,0x8f88ff888f88ff88,0x4f0000004f000000,0xb0ff0000b0ff0000,0xb0fcb0fcb0fcb0fc,0xb000f0f0b000f0f0,0x4f44ff444f44ff44],[0x4c0000004c00,0xff00ff4cff00ff4c,0x4c00ff004c00ff00,0x4c4c4c004c4c4c,0xd0c0d0c0d0c0d0c0,0xdfcc0000dfcc0000,0xdfcc0000dfcc,0xffff1300ffff1300,0xecff0000ecff0000,0xffff80ccffff80cc,0x7f3300007f330000,0xa0fca0fca0fca0fc,0x7f307f307f307f30,0xa0ff80cca0ff80cc,0x7f335f007f335f00,0x5f0050005f005000],[0x5f105f105f105f10,0x5f1300005f130000,0xa0ffa0eca0ffa0ec,0x5f135f005f135f00,0xa0ecececa0ececec,0x8c00cccc8c00cccc,0x8ccc00cc8ccc00cc,0x73ff000073ff0000,0x5f50ff505f50ff50,0x8c8c8c008c8c8c00,0x8c8c008c8c8c008c,0x8c008c8c8c008c8c,0x4fcf00004fcf0000,0x8c0ccccc8c0ccccc,0xba30faf0ba30faf0,0xae0ceeccae0ceecc],[0x88cc80c088cc80c0,0x4c0c00004c0c0000,0xb3f30000b3f30000,0x4c0ccccc4c0ccccc,0xecfca0f0ecfca0f0,0x8ccc0c0c8ccc0c0c,0xa2f30000a2f30000,0xa8f0a8f0a8f0a8f0,0x77ff550077ff5500,0x88cc880088cc8800,0x880088cc880088cc,0x7300f3007300f300,0x8ccc0ccc8ccc0ccc,0xddcc0000ddcc0000,0xa8fc00fca8fc00fc,0x5d0cff0c5d0cff0c],[0xddccff00ddccff00,0x7733ff007733ff00,0x5400fc005400fc00,0x5100f3005100f300,0xbabaf0f0babaf0f0,0x5544ff005544ff00,0x7f003f007f003f00,0x4c000c004c000c,0xeca0fcf0eca0fcf0,0xa0fff0f0a0fff0f0,0xae0cff0cae0cff0c,0x5d550c005d550c00,0xa8a8f0f0a8a8f0f0,0xaa88ff00aa88ff00,0x4c440c004c440c00,0xa0aaf0f0a0aaf0f0],[0xc00fc000c00fc00,0xf3000300f3000300,0xfcf0fc00fcf0fc00,0xfc000c00fc000c00,0x300f3000300f300,0x57ff000057ff0000,0x5700ff005700ff00,0xa800a8a8a800a8a8,0xcff0c000cff0c00,0xf3ff00ccf3ff00cc,0x3c3cfcfc3c3cfcfc,0xac0cac0cac0cac0c,0x5d0c0c0c5d0c0c0c,0xfcfcfc0cfcfcfc0c,0xaeffaeaeaeffaeae,0xa200a2a2a200a2a2],[0xfc0cfcfcfc0cfcfc,0x70f0000070f00000,0x8000f0f08000f0f0,0xb8f0b8f0b8f0b8f0,0x77ff440077ff4400,0x77cc77cc77cc77cc,0x88f088f088f088f0,0x8800f8f08800f8f0,0x77ff770077ff7700,0x88ff880088ff8800,0xbbf0bbf0bbf0bbf0,0x4f0f44004f0f4400,0xf3ffc000f3ffc000,0xcf00cf00cf00cf0,0xc00fcf00c00fcf0,0xfcf000f0fcf000f0],[0x3ff03ff03ff03ff0,0xa0a020a0a0a020a0,0xf3fff000f3fff000,0xc030c030c030c030,0x33cc330033cc3300,0x8c00cc008c00cc00,0xa8a08800a8a08800,0x5450440054504400,0xaeaaeeaaaeaaeeaa,0xa2aa22aaa2aa22aa,0x33f0330033f03300,0x8800a8a08800a8a0,0x8800080088000800,0x880088aa880088aa,0x88aa880088aa8800,0x5f5d00005f5d0000],[0x5fdf00005fdf0000,0xfcfcf030fcfcf030,0xa0cca0cca0cca0cc,0xa0a80088a0a80088,0xfccffcc0fccffcc,0x3f003f003f003f0,0xf3f000f0f3f000f0,0xf3f033f0f3f033f0,0x8888f0f08888f0f0,0x7777ff007777ff00,0x8888ff008888ff00,0xbbbbf0f0bbbbf0f0,0xbbbbff00bbbbff00,0x4444ff004444ff00,0x3300f0003300f000,0xf3f0ff00f3f0ff00],[0x3300fff03300fff0,0xcc000f00cc000f00,0xb8b8f0f0b8b8f0f0,0x88f800f088f800f0,0xb000f000b000f00,0x40f000f040f000f0,0xbbb0fff0bbb0fff0,0x44f400f044f400f0,0xf3c0ff00f3c0ff00,0xcfc00f00cfc00f0,0x4500050045000500,0xcfcccfcccfcccfcc,0xfc30f0f0fc30f0f0,0x3f30fff03f30fff0,0xccf000f0ccf000f0,0xfcc0f000fcc0f00],[0xf0ccf000f0ccf000,0x4444cc444444cc44,0xccccc0ccccccc0cc,0x8ccc00008ccc0000,0xa888a000a888a000,0x5444500054445000,0x88a800a088a800a0,0x4454005044540050,0xcccccc0ccccccc0c,0xc0cc0000c0cc,0x5f001f005f001f00,0x5ff05ff05ff05ff0,0xc000ccc0c000ccc,0xa00aa00aa00aa00a,0xc0ccc000c0ccc000,0x888ccccc888ccccc],[0x4444000444440004,0xa2002200a2002200,0x5100110051001100,0x8880880088808800,0x8088008880880088,0x4044004440440044,0x88aa08aa88aa08aa,0x8800888088008880,0x4c0c0c0c4c0c0c0c,0xb0b0b0f0b0b0b0f0,0x70f0707070f07070,0x8ccc8c8c8ccc8c8c,0x8f8f00008f8f0000,0x8800ff008800ff00,0xffb0ffb0ffb0ffb0,0xb0b00000b0b00000],[0x40f040f040f040f0,0xbb000000bb000000,0x44ff000044ff0000,0x4040f0f04040f0f0,0xbbb0bbb0bbb0bbb0,0x44f444f444f444f4,0x4f444f444f444f44,0xbbbbb0b0bbbbb0b0,0x4444f4f44444f4f4,0x4f4f44444f4f4444,0xbbbbbb00bbbbbb00,0x4444ff444444ff44,0x44ff444444ff4444,0xb3b30000b3b30000,0x5f4c5f4c5f4c5f4c,0x5f5f4c4c5f5f4c4c],[0xb3b3a0a0b3b3a0a0,0x5f505f505f505f50,0xafa0afa0afa0afa0,0x5f5f50505f5f5050,0xafafa0a0afafa0a0,0x40cc40cc40cc40cc,0xaf000000af000000,0x50ff000050ff0000,0x50dc50dc50dc50dc,0xafafaf00afafaf00,0x5050ff505050ff50,0x50ff505050ff5050,0x40c040c040c040c0,0xb030b030b030b030,0xbb330000bb330000,0x50f0000050f00000],[0xaf0f0000af0f0000,0x54fc54fc54fc54fc,0xae0cae0cae0cae0c,0xba30ba30ba30ba30,0x55ff44cc55ff44cc,0xbb33aa00bb33aa00,0x55f055f055f055f0,0x55ff50f055ff50f0,0xaf0faa00af0faa00,0x55ff550055ff5500,0xaaffaa00aaffaa00,0x4040c0c04040c0c0,0xb0b03030b0b03030,0xbb003300bb003300,0xaf000f00af000f00,0xaeae0c0caeae0c0c],[0xbaba3030baba3030,0xbbaa3300bbaa3300,0xafaa0f00afaa0f00,0x44cc00cc44cc00cc,0x55dd00cc55dd00cc,0xffc00000ffc00000,0x3c3c3c3c3c3c3c3c,0xc0ffc0c0c0ffc0c0,0xcfc0cfc0cfc0cfc,0xa800a800a800a800,0xa8a80000a8a80000,0x5504550455045504,0xff0c0000ff0c0000,0xf3000000f30000,0xfff30000fff30000,0x5151000051510000],[0xaa20aa20aa20aa20,0x8a8a00008a8a0000,0xfcf00000fcf0,0x8a0a8a0a8a0a8a0a,0x30f0000030f00000,0xcf0f0000cf0f0000,0x4400000044000000,0xbbffaaaabbffaaaa,0xcf0fcc00cf0fcc00,0xc000cc00c000cc00,0xa080a080a080a080,0xa0a2a0a2a0a2a0a2,0xf0f30000f0f30000,0xaa880000aa880000,0xa020a020a020a020,0x88aa000088aa0000],[0x3300f3f03300f3f0,0x3333ff003333ff00,0xff0cff00ff0cff00,0x3000f0003000f0,0xaa00ee00aa00ee00,0x5050d0d05050d0d0,0x5500dd005500dd00,0xfff03330fff03330,0xf300f000f300f000,0x8800aa008800aa00,0xc000f000c000f000,0x30f000f030f000f0,0xf333f000f333f000,0x33f300f033f300f0,0xf3330000f3330000,0xaaa00000aaa00000],[0xccccc000ccccc,0xcc0ccccccc0ccccc,0x5055000050550000,0x4444040444440404,0xcc0ccc00cc0ccc00,0xa0f0f0f0a0f0f0f0,0x4444440044444400,0xc0c0c000c0c0c00,0x4444004444440044,0xfcfcf0fcfcfcf0fc,0xc0c000c0c0c000c,0xfcfffcfcfcfffcfc,0xa0aaa0a0a0aaa0a0,0x5055505050555050,0x5000505050005050,0x8080808080808080],[0x4040404040404040,0xffc0ffc0ffc0ffc0,0x3f3f00003f3f0000,0xc0f0c0f0c0f0c0f0,0xf0f0c0c0f0f0c0c0,0xf0f0c0c0f0f0c0c,0xc0c0f0f0c0c0f0f0,0xf0000000f00000,0xff0f0000ff0f0000,0xf0000000f000000,0xffff0f00ffff0f00,0x302ffaa0302ffaa,0xfcfe00aafcfe00aa,0xa8a00000a8a00000,0x5554550055545500,0xa8fca8a8a8fca8a8],[0xfeaafefefeaafefe,0x575f0000575f0000,0xabaf0000abaf0000,0xfefaaaaafefaaaaa,0x20aaaaa020aaaaa,0xeeee4444eeee4444,0xeeeeee00eeeeee00,0x22ff222222ff2222,0xfffa0000fffa0000,0xfffaff00fffaff00,0xff0aff00ff0aff00,0xcece0a0acece0a0a,0xaff0a0a0aff0a0a,0xeeccaa00eeccaa00,0x5500ffaa5500ffaa,0xfca8fca8fca8fca8],[0xfc54fc54fc54fc54,0xddcc5500ddcc5500,0x5555aaaa5555aaaa,0xfcfca8a8fcfca8a8,0xfcfc5454fcfc5454,0xff54ff54ff54ff54,0x54005400540054,0x5454000054540000,0xabab0000abab0000,0x202aaaa0202aaaa,0x1155000011550000,0xeeffaaaaeeffaaaa,0xfefefafafefefafa,0xee00aa00ee00aa00,0x1100550011005500,0x5500554455005544],[0xaaaf0000aaaf0000,0xaaa0aaaaaaa0aaaa,0xfaffaaaafaffaaaa,0x2233222222332222,0xa0f0a0a0a0f0a0a,0xdddd0000dddd0000,0xfffafffafffafffa,0x505000005050000,0xff0aff0aff0aff0a,0xa000a000a000a,0xa0a00000a0a0000,0xf5f50000f5f50000,0xf0a0f0a0f0a0f0a,0xffaa0000ffaa0000,0x55000000550000,0xf0faf0faf0faf0fa],[0xaa000000aa0000,0xff550000ff550000,0xf5f0f5f0f5f0f5f0,0xff55ff00ff55ff00,0xaaaa8888aaaa8888,0x5555444455554444,0xbbbbaaaabbbbaaaa,0x8888aaaa8888aaaa,0x5555505055555050,0xffaaaaaaffaaaaaa,0xaaaaaa00aaaaaa,0xaaaaaa00aaaaaa00,0x5555550055555500,0xaaaaffaaaaaaffaa,0xaaaa00aaaaaa00aa,0x4ccccc004ccccc],[0xffaa0000ffaa,0xffffffa0ffffffa0,0xffa00000ffa0,0x5f0000005f0000,0x5a5a5a5a5a5a5a5a,0xececa0a0ececa0a0,0xfa00f000fa00f0,0xfafa0000fafa,0xf0f0a0a0f0f0a0a0,0xf0f05050f0f05050,0xa0aaaaa0a0aaaaa,0xaaaa0a0aaaaa0a0a,0xeecc040c040c040c,0xc8d50000c8d50000,0x372a372affaaffaa,0xffccffcc37003700],[0xffff373fc8c00000,0xfbf33333c8c00000,0xcdcf050fc8c00000,0x373f373fc8c0c8c0,0xaaaa222a222a222a,0xff00370037003700,0xffcc050c050c050c,0x3200fa00ff00ff00,0x3333fbf3faf0faf0,0x88888aaaaaaaa,0x50fcdcfcccccccc,0xaa88228822882288,0x5544114411441144,0xfafa323232323232,0x77007777007700,0xffff0000000d0000],[0xfff2fff2fff2,0x2222ffffff00ff00,0xc8c0000000000000,0xc8c00000ffff0000,0xfefcfefcfefc,0xffff040c040c040c,0xffff323032303230,0xc8c00000faf0faf0,0x3230faf000000000,0xfaf00000c8c00000,0xffffcccccccc,0xc8c00000faf00000,0xc8c00000cccccccc,0xff0aff0affaaffaa,0x50f050ffaf0faf0,0xffccffccffc0ffc0],[0xcccc0000c8c00000,0xfffffaf0faf0,0xc8c00000cccc0000,0xfaf0fefcfefcfefc,0x40c040c040c,0xccccfefcfefcfefc,0x323032303230,0xc0c0c0c0c8c0c8c0,0xaa44ee44ee44ee,0xaa00ee44ee44ee44,0xffaa33aa33aa33aa,0xaaccaaccaaccaa,0xffcc3300bb883300,0xffccff88ff88,0xffffff33aa22aa22,0xffcc0000aaaaaaaa],[0xffff050405040504,0xffff0000000c0000,0xffff000c000c000c,0x33ffffff00ff00,0xffcc774477447744,0xffccbb88bb88bb88,0xc000c0faf2faf2,0x1144114455005500,0xffff000f000c000c,0x3333777744444444,0x3333ff33cc00cc00,0x333333ff00cc00cc,0x8888ff88ff88,0xaaaa666666666666,0xff0033cc33cc33cc,0xf8f00000f8f00000],[0xff88ff88aa88aa88,0xaa88aa88ff88ff88,0x33003300ff88ff88,0x880088ff88ff88,0xffff000000770000,0x88888888ff00ff00,0xff33ff3388008800,0x77ff77ff00cc00cc,0x6666666600000000,0xdddd000088880000,0x7777777700440044,0xbb88bb88ff88ff88,0xff88ff88bb88bb88,0x2222222277227722,0xee00ee00ee00,0xee00ee00ee],[0xfff2fff200000000,0xff22ff22aa22aa22,0xaa22aa22ff22ff22,0x22222222ffaaffaa,0xdddd000000dd0000,0xffffff22ff22ff22,0xdd00dd00dd00,0xffccffccbb00bb00,0xfefcfefc00000000,0xfefcfefc,0xffffffff040c040c,0xffffffff32303230,0xffff0000050f0000,0xfaf00000f0f00000,0xffccffccaa00aa00,0xeecc0000aa000000],[0xee44ee44aa00aa00,0xffccffcc00440044,0x220022ffaaffaa,0x33003300ffaaffaa,0xccaaccaa00aa00aa,0xf0e0f0e0f0a0f0a,0xccdd000000550000,0xccee000000000000,0xcceecceeccee,0xcccc000000880000,0xffccffcc00880088,0xaacceecceeccee,0xcc44cc44cc44,0xddccddccddcc,0xff55ff55ffaaffaa,0xaa00aa0055005500],[0xcc00cc00aaaaaaaa,0xffcc0000aa880000,0xff33ff33aaaaaaaa,0xffccffccbb88bb88,0xbb33bb33ff00ff00,0xaa88aa88ff00ff00,0x22222222eeaaeeaa,0xffffffff33cc33cc,0xcc33cc3300000000,0xffffffff05040504,0xfff3fff300000000,0xffcc000000cc0000,0xaa88aa88aa88,0x554455445544,0xaa66aa66aa66aa66,0xffbbffbb00880088],[0xfaf2faf2,0xcccccc00cccc,0xee22ee22aa22aa22,0xaa22aa22ee22ee22,0xffffbbaabbaabbaa,0x88aa88aa88aa,0xee22ee22aaaaaaaa,0xee00ee00aaaaaaaa,0xeeee2222aaaaaaaa,0xff22ff22aaaaaaaa,0xffccff00ff00,0xffcc3300ff00ff00,0x2222222288888888,0x33003300cc00cc00,0x33003300cc00cc,0xcc88cc88aaaaaaaa],[0xaa00aa0000aa00aa,0xaa55aa55aaaaaaaa,0xcc33cc33cccccccc,0xff00ff88ff88ff88,0xff00770077007700,0xaa00ee00ee00ee00,0xaa00ee00ee00ee,0xff00ff44ff44ff44,0xff00bb00bb00bb00,0xffaaff22ff22ff22,0x5500dd00dd00dd00,0xaaaa22aa22aa22aa,0xaa00aa88aa88aa88,0x5500554455445544,0xaaaaaaeeaaeeaaee,0xaaaaaa22aa22aa22],[0xaa88aa88aa88aa,0x77007700000000,0x7700770000000000,0x77007700,0x88ff88ff00000000,0xff00ff00880088,0xff00ff00ff88ff88,0x7777777722222222,0x88008888888888,0x44444444eeeeeeee,0xeeeeeeee44444444,0x11ff11ff00000000,0xee00ee00000000,0xff11ff1100000000,0xffeeffeeff00ff00,0xeeee000000000000],[0xff00ff00ffeeffee,0xee00eeeeeeeeee,0xeeeeeeeeee00ee00,0xeeeeeeee00ee00ee,0xee00ee00eeeeeeee,0xfffffffff2f2f2f2,0xd0d0d0d00000000,0xdd00dd00000000,0x22ff22ff00000000,0xff00ff00220022,0xff22ff2222222222,0x22ff22ff22222222,0xbbffbbff00000000,0xff44ff4400000000,0xbb00bb00000000,0xff00ff00440044],[0xff00ff00ff44ff44,0xffbbffbbff00ff00,0xbbbbbbbbbb00bb00,0x44444444ff44ff44,0xbb33bb3300000000,0x44cc44cccccccccc,0xcccccccc44cc44cc,0xf0f0f0f0faf0faf0,0xaaffaaffaa00aa00,0x55005500ffaaffaa,0xffaaffaa55005500,0x3377337700000000,0xffeeffeeffaaffaa,0xffaaffaacc88cc88,0xffaaffaa33223322,0xffaaffaa00aa00aa],[0x440044cccccccc,0xf0f0f0f0f0a0f0a,0xcceeccee,0x33bb33bb00000000,0xcc44cc44cccccccc,0xcccccccccc44cc44,0xaa00aacceeccee,0xddccddcc00000000,0x88cc88cc00000000,0xffffffff88cc88cc,0x88cc88cccccccccc,0xcccccccc44004400,0xcccccccc88cc88cc,0x44004400cccccccc,0x1100110055005500,0xaaffaaff88cc88cc],[0x55005500ddccddcc,0xff44ff44ffccffcc,0x44004400cc00cc,0xcc88cc88cc00cc00,0x88cc88cc00cc00cc,0xeeaaeeaacc00cc00,0x55445544ffccffcc,0xaaeeaaee00cc00cc,0xbbaabbaa33003300,0x55555555cccccccc,0xaaaaaaaacccccccc,0x55555555ff00ff00,0xffffffffaaeeaaee,0x3333ffff2222aaaa,0xff00ffaaaaaaaa,0xcc00cc00cc44cc44],[0xcc00cc00440044,0xcccc000044440000,0xcc00cc00cc88cc88,0xcc00cc88cc88cc,0xcccc0000eeeeaaaa,0xd0d0d0d0c0c0c0c,0xff88ff88ffccffcc,0xcc44cc44cc00cc00,0xaa88aa88ffccffcc,0x5511551100000000,0x7755775533003300,0xeeaaeeaa,0xdd55dd5500000000,0x33ff33ff33003300,0xaabbaabb00000000,0xf0c0f0c00000000],[0xf0c0f0c,0xffeeffeeaaaaaaaa,0xffffffff00880088,0xaaeeaaee00000000,0xffffffff00440044,0xbbaabbaa00000000,0x7755775500000000,0xeeffeeffaaaaaaaa,0x3333ffff3300ff00,0xcccc0000ffccff00,0xeeee0000aaaa0000,0xdddd000055550000,0xeeaaeeaaaaaaaaaa,0x5544554455005500,0xaaeeaaeeaaaaaaaa,0xffaaffaaff88ff88],[0xa0a0a0a08080808,0x505050504040404,0xff00ffcccccccc,0xff00ff00cccccccc,0xffaaffaaff22ff22,0xcc44cc4444444444,0xf0c0f0c0c0c0c0c,0x4444444444cc44cc,0x8888888888cc88cc,0xcccc0000cc000000,0x44444444cc44cc44,0xeeeeeeeeaaeeaaee,0x88cc88cc88888888,0x44cc44cc44444444,0xaabbaabbaaaaaaaa,0xaa88aa88aaaaaaaa],[0xf0f3f0f3f0f0f0f0,0x88888888,0x44444444,0xaa00aa00,0xffffffffffaaffaa,0xaa00aa,0x55005500,0xeeeeeeeecccccccc,0xcc00cc00]]
 def g_in2:List Nat:=[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc]
 def g_in3:List Nat:=[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0]
 def g_in4:List Nat:=[0xaaaaaaaaaaaaaaaa,0xcccccccccccccccc,0xf0f0f0f0f0f0f0f0,0xff00ff00ff00ff00]
@@ -1000,21 +1054,21 @@ theorem s0_cfg:DagCfg true s0_R s0_T s0_E s0_t 0 0 63 2 6 64 65 0xfff s0_PM s0_Q
 def s0_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (65541,2) else (65537,2)) else (65544,1))
 def s0s:=Packed.states g_in3 g_bank 11
 def s0h:=Packed.hints s0_code
-def s0_d_2:=s0s 15 [0xdc5b558be02c23d214,0x868fc8d2b11a9022c8,0x8e1671c61ac09561a1,0xda9e2234e38c3c7241,1]
+def s0_d_2:=s0s 15 [0x35e60891a8e5971cb2a39f3477618f248e2351bc6e01a6763436c5a368b7cb161e22c3a4f14]
 set_option maxHeartbeats 0 in
-theorem s0_l_2:LevelN true s0_T 2 s0_d_2:=levelStep_fast (nl:=0) (nx:=[]) (s0h 0 0 [0]) s0_cfg (LevelN_nil true s0_T 1) rfl rfl (by decide+kernel)
-def s0_x_2:=toC16 s0_d_2
+theorem s0_l_2:LevelN true s0_T 2 s0_d_2:=levelStep_fast (nl:=0) (nx:=[]) (s0h 0 3 [0]) s0_cfg (LevelN_nil true s0_T 1) rfl rfl (by decide+kernel)
+def s0_x_2:=toC256 s0_d_2
 set_option maxHeartbeats 0 in
 theorem s0_n_2:15=s0_d_2.length:=rfl
-def s0_d_3:=s0s 12 [0xf1f707c81e11e3d20f,0xedc79868f603c10f14,0xed479e1e1063c]
+def s0_d_3:=s0s 12 [0x35e3cc0fc43f80fec3c63c78ed8f283dd0f0ff1e1d23cf0f]
 set_option maxHeartbeats 0 in
-theorem s0_l_3:LevelN true s0_T 3 s0_d_3:=levelStep_fast (nl:=15) (nx:=s0_x_2) (s0h 12 0 [0x340d00d]) s0_cfg s0_l_2 s0_n_2 rfl (by decide+kernel)
-def s0_x_3:=toC16 s0_d_3
+theorem s0_l_3:LevelN true s0_T 3 s0_d_3:=levelStep_fast (nl:=15) (nx:=s0_x_2) (s0h 12 3 [0x340d00d]) s0_cfg s0_l_2 s0_n_2 rfl (by decide+kernel)
+def s0_x_3:=toC256 s0_d_3
 set_option maxHeartbeats 0 in
 theorem s0_n_3:12=s0_d_3.length:=rfl
 def s0_d_4:=s0s 1 [7]
 set_option maxHeartbeats 0 in
-theorem s0_l_4:LevelN true s0_T 4 s0_d_4:=levelStep_fast (nl:=12) (nx:=s0_x_3) (s0h 6 0 [0]) s0_cfg s0_l_3 s0_n_3 rfl (by decide+kernel)
+theorem s0_l_4:LevelN true s0_T 4 s0_d_4:=levelStep_fast (nl:=12) (nx:=s0_x_3) (s0h 6 3 [0]) s0_cfg s0_l_3 s0_n_3 rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
 theorem s0_L : LowN true s0_R s0_T 5 := lowSearch s0_B s0_l_4 (by decide +kernel)
 
@@ -1032,12 +1086,12 @@ def s1_QM:List Nat:=[1,8]
 def s1_C16:=toC16 s1_t.cuts
 def s1_K16:=toC16 (s1_t.kws.map mkKwM)
 theorem s1_cfg:DagCfg true s1_R s1_T s1_E s1_t 0 0 3 2 2 4 5 15 s1_PM s1_QM s1_C16 s1_K16:=mkDagCfg s1_B s1_tp (by decide+kernel)
-def s1_code (_:Nat):Nat×Nat:=(65536,65536)
+def s1_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s1s:=Packed.states g_in2 g_bank 11
 def s1h:=Packed.hints s1_code
 def s1_d_2:=s1s 1 [3]
 set_option maxHeartbeats 0 in
-theorem s1_l_2:LevelN true s1_T 2 s1_d_2:=levelStep_fast (nl:=0) (nx:=[]) (s1h 0 0 [0]) s1_cfg (LevelN_nil true s1_T 1) rfl rfl (by decide+kernel)
+theorem s1_l_2:LevelN true s1_T 2 s1_d_2:=levelStep_fast (nl:=0) (nx:=[]) (s1h 0 3 [0]) s1_cfg (LevelN_nil true s1_T 1) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
 theorem s1_L : LowN true s1_R s1_T 3 := lowSearch s1_B s1_l_2 (by decide +kernel)
 
@@ -1058,12 +1112,12 @@ def s2_QM:List Nat:=[1,4,32,64]
 def s2_C16:=toC16 s2_t.cuts
 def s2_K16:=toC16 (s2_t.kws.map mkKwM)
 theorem s2_cfg:DagCfg true s2_R s2_T s2_E s2_t 1 1 15 4 4 16 0x1111 0xffff s2_PM s2_QM s2_C16 s2_K16:=mkDagCfg s2_B s2_tp (by decide+kernel)
-def s2_code (_:Nat):Nat×Nat:=(65536,65536)
+def s2_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s2s:=Packed.states g_in3 g_bank 11
 def s2h:=Packed.hints s2_code
 def s2_d_3:=s2s 1 [7]
 set_option maxHeartbeats 0 in
-theorem s2_l_3:LevelN true s2_T 3 s2_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s2h 0 1 [0]) s2_cfg (LevelN_nil true s2_T 2) rfl rfl (by decide+kernel)
+theorem s2_l_3:LevelN true s2_T 3 s2_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s2h 0 4 [0]) s2_cfg (LevelN_nil true s2_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
 theorem s2_L : LowN true s2_R s2_T 4 := lowSearch s2_B s2_l_3 (by decide +kernel)
 
@@ -1081,12 +1135,12 @@ def s3_QM:List Nat:=[1,16,32,64]
 def s3_C16:=toC16 s3_t.cuts
 def s3_K16:=toC16 (s3_t.kws.map mkKwM)
 theorem s3_cfg:DagCfg true s3_R s3_T s3_E s3_t 0 0 15 4 4 16 0x1111 0xffff s3_PM s3_QM s3_C16 s3_K16:=mkDagCfg s3_B s3_tp (by decide+kernel)
-def s3_code (_:Nat):Nat×Nat:=(65536,65536)
+def s3_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s3s:=Packed.states g_in3 g_bank 11
 def s3h:=Packed.hints s3_code
 def s3_d_3:=s3s 1 [7]
 set_option maxHeartbeats 0 in
-theorem s3_l_3:LevelN true s3_T 3 s3_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s3h 0 0 [0]) s3_cfg (LevelN_nil true s3_T 2) rfl rfl (by decide+kernel)
+theorem s3_l_3:LevelN true s3_T 3 s3_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s3h 0 3 [0]) s3_cfg (LevelN_nil true s3_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
 theorem s3_L : LowN true s3_R s3_T 4 := lowSearch s3_B s3_l_3 (by decide +kernel)
 
@@ -1107,12 +1161,12 @@ def s4_QM:List Nat:=[1,16,0x80]
 def s4_C16:=toC16 s4_t.cuts
 def s4_K16:=toC16 (s4_t.kws.map mkKwM)
 theorem s4_cfg:DagCfg true s4_R s4_T s4_E s4_t 1 1 7 5 3 8 0x1249 0x7fff s4_PM s4_QM s4_C16 s4_K16:=mkDagCfg s4_B s4_tp (by decide+kernel)
-def s4_code (_:Nat):Nat×Nat:=(65536,65536)
+def s4_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s4s:=Packed.states g_in3 g_bank 11
 def s4h:=Packed.hints s4_code
 def s4_d_3:=s4s 1 [7]
 set_option maxHeartbeats 0 in
-theorem s4_l_3:LevelN true s4_T 3 s4_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s4h 0 1 [0]) s4_cfg (LevelN_nil true s4_T 2) rfl rfl (by decide+kernel)
+theorem s4_l_3:LevelN true s4_T 3 s4_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s4h 0 4 [0]) s4_cfg (LevelN_nil true s4_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
 theorem s4_L : LowN true s4_R s4_T 4 := lowSearch s4_B s4_l_3 (by decide +kernel)
 
@@ -1133,12 +1187,12 @@ def s5_QM:List Nat:=[1,2,16,64,0x80]
 def s5_C16:=toC16 s5_t.cuts
 def s5_K16:=toC16 (s5_t.kws.map mkKwM)
 theorem s5_cfg:DagCfg true s5_R s5_T s5_E s5_t 1 1 31 3 5 32 0x421 0x7fff s5_PM s5_QM s5_C16 s5_K16:=mkDagCfg s5_B s5_tp (by decide+kernel)
-def s5_code (_:Nat):Nat×Nat:=(65536,65536)
+def s5_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s5s:=Packed.states g_in3 g_bank 11
 def s5h:=Packed.hints s5_code
 def s5_d_3:=s5s 1 [7]
 set_option maxHeartbeats 0 in
-theorem s5_l_3:LevelN true s5_T 3 s5_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s5h 0 1 [0]) s5_cfg (LevelN_nil true s5_T 2) rfl rfl (by decide+kernel)
+theorem s5_l_3:LevelN true s5_T 3 s5_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s5h 0 4 [0]) s5_cfg (LevelN_nil true s5_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
 theorem s5_L : LowN true s5_R s5_T 4 := lowSearch s5_B s5_l_3 (by decide +kernel)
 
@@ -1170,613 +1224,988 @@ def s6_QM:List Nat:=[1,4,8,64,0x100,0x400,0x2000,0x4000]
 def s6_C16:=toC16 s6_t.cuts
 def s6_K16:=toC16 (s6_t.kws.map mkKwM)
 theorem s6_cfg:DagCfg true s6_R s6_T s6_E s6_t 7 7 0xff 8 8 0x100 0x101010101010101 0xffffffffffffffff s6_PM s6_QM s6_C16 s6_K16:=mkDagCfg s6_B s6_tp (by decide+kernel)
-def s6_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65541,1) else (65537,1))
+def s6_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (65541,4) else (65537,4)) else (2,3)) else (1,2)) else (0,1))
 def s6s:=Packed.states g_in4 g_bank 11
 def s6h:=Packed.hints s6_code
-def s6_d_5:=s6s 1 [0x3b51f]
+def s6_d_5:=s6s 1 [0x1af1f]
 set_option maxHeartbeats 0 in
-theorem s6_l_5:LevelN true s6_T 5 s6_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s6h 0 7 [0]) s6_cfg (LevelN_nil true s6_T 4) rfl rfl (by decide+kernel)
-def s6_x_5:=toC16 s6_d_5
+theorem s6_l_5:LevelN true s6_T 5 s6_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s6h 7 10 [0x95b]) s6_cfg (LevelN_nil true s6_T 4) rfl rfl (by decide+kernel)
+def s6_x_5:=toC256 s6_d_5
 set_option maxHeartbeats 0 in
 theorem s6_n_5:1=s6_d_5.length:=rfl
 def s6_d_6:=s6s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s6_l_6:LevelN true s6_T 6 s6_d_6:=levelStep_fast (nl:=1) (nx:=s6_x_5) (s6h 2 7 [6]) s6_cfg s6_l_5 s6_n_5 rfl (by decide+kernel)
+theorem s6_l_6:LevelN true s6_T 6 s6_d_6:=levelStep_fast (nl:=1) (nx:=s6_x_5) (s6h 8 10 [0x3e74]) s6_cfg s6_l_5 s6_n_5 rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
 theorem s6_L : LowN true s6_R s6_T 7 := lowSearch s6_B s6_l_6 (by decide +kernel)
 
-def s7_T:Nat:=0xacacacacacacacac
+def s7_T:Nat:=0x9898989898989898
 def s7_R:List Nat:=[0,1,2]
-def s7_E:List (Nat×Nat×Nat):=[(0,4,5),(1,0,2),(2,1,5)]
+def s7_E:List (Nat×Nat×Nat):=[(0,2,3),(1,1,3),(2,0,4)]
 theorem s7_B:baseOK s7_T s7_R s7_E=true:=by decide+kernel
-def s7_Z:List SliceD:=[]
-theorem s7_Z_ok:∀ s ∈ s7_Z,SliceProp true s7_R s7_T s:=fun _ h=>by cases h
-def s7_C:List (Nat×List (Nat×Nat×Nat)):=[]
-def s7_t:Tabs:=(s7_C.map (mkCut true s7_Z),[],[[]],[2,3,5,7],[0,1,4,6])
-theorem s7_tp:TabsP true s7_R s7_T s7_t:=mkTabsP (cutsGood s7_Z_ok (by decide)) (by decide+kernel)
-def s7_PM:List Nat:=[4,8,32,0x80]
-def s7_QM:List Nat:=[1,2,16,64]
+theorem s7_s_0:SliceProp true s7_R s7_T (0xf0f0f0f0f0f0f0f0,3,[0,1],true):=mkSlice (w:=4) s7_B s1_B s1_L (by decide+kernel)
+def s7_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f0,3,[0,1],true)]
+theorem s7_Z_ok:∀ s ∈ s7_Z,SliceProp true s7_R s7_T s:=by
+ intro s hs;simp only [s7_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
+ subst hs;exact s7_s_0
+def s7_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
+def s7_t:Tabs:=(s7_C.map (mkCut true s7_Z),[],[[]],[3,4,7],[0,1,2,5,6])
+theorem s7_tp:TabsP true s7_R s7_T s7_t:=mkTabsP (cutsGood s7_Z_ok (by decide+kernel)) (by decide+kernel)
+def s7_PM:List Nat:=[8,16,0x80]
+def s7_QM:List Nat:=[1,2,4,32,64]
 def s7_C16:=toC16 s7_t.cuts
 def s7_K16:=toC16 (s7_t.kws.map mkKwM)
-theorem s7_cfg:DagCfg true s7_R s7_T s7_E s7_t 0 0 15 4 4 16 0x1111 0xffff s7_PM s7_QM s7_C16 s7_K16:=mkDagCfg s7_B s7_tp (by decide+kernel)
-def s7_code (_:Nat):Nat×Nat:=(65536,65536)
+theorem s7_cfg:DagCfg true s7_R s7_T s7_E s7_t 1 1 31 3 5 32 0x421 0x7fff s7_PM s7_QM s7_C16 s7_K16:=mkDagCfg s7_B s7_tp (by decide+kernel)
+def s7_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s7s:=Packed.states g_in3 g_bank 11
 def s7h:=Packed.hints s7_code
-def s7_d_2:=s7s 1 [7]
+def s7_d_3:=s7s 1 [7]
 set_option maxHeartbeats 0 in
-theorem s7_l_2:LevelN true s7_T 2 s7_d_2:=levelStep_fast (nl:=0) (nx:=[]) (s7h 0 0 [0]) s7_cfg (LevelN_nil true s7_T 1) rfl rfl (by decide+kernel)
+theorem s7_l_3:LevelN true s7_T 3 s7_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s7h 0 4 [0]) s7_cfg (LevelN_nil true s7_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s7_L : LowN true s7_R s7_T 3 := lowSearch s7_B s7_l_2 (by decide +kernel)
+theorem s7_L : LowN true s7_R s7_T 4 := lowSearch s7_B s7_l_3 (by decide +kernel)
 
-def s8_T:Nat:=0x98b098b098b098b0
-def s8_R:List Nat:=[0,1,2,3]
-def s8_E:List (Nat×Nat×Nat):=[(0,6,7),(1,4,6),(2,0,4),(3,3,11)]
+def s8_T:Nat:=0x1a1a1a1a1a1a1a1a
+def s8_R:List Nat:=[0,1,2]
+def s8_E:List (Nat×Nat×Nat):=[(0,0,1),(1,4,6),(2,0,4)]
 theorem s8_B:baseOK s8_T s8_R s8_E=true:=by decide+kernel
-theorem s8_s_0:SliceProp true s8_R s8_T (0xf000f000f000f000,3,[0,1],true):=mkSlice (w:=12) s8_B s1_B s1_L (by decide+kernel)
-theorem s8_s_1:SliceProp true s8_R s8_T (0xaaaaaaaaaaaaaaaa,3,[1,2,3],false):=mkSlice (w:=1) s8_B s7_B s7_L (by decide+kernel)
-def s8_Z:List SliceD:=[(0xf000f000f000f000,3,[0,1],true),(0xaaaaaaaaaaaaaaaa,3,[1,2,3],false)]
+theorem s8_s_0:SliceProp true s8_R s8_T (0x3333333333333333,3,[0,2],false):=mkSlice (w:=0) s8_B s1_B s1_L (by decide+kernel)
+def s8_Z:List SliceD:=[(0x3333333333333333,3,[0,2],false)]
 theorem s8_Z_ok:∀ s ∈ s8_Z,SliceProp true s8_R s8_T s:=by
  intro s hs;simp only [s8_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- rcases hs with rfl|rfl
- · exact s8_s_0
- · exact s8_s_1
-def s8_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[])]
-def s8_t:Tabs:=(s8_C.map (mkCut true s8_Z),[],[[]],[4,5,7,11,12,15],[0,1,2,3,6,8,9,10,13,14])
+ subst hs;exact s8_s_0
+def s8_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
+def s8_t:Tabs:=(s8_C.map (mkCut true s8_Z),[],[[]],[1,3,4],[0,2,5,6,7])
 theorem s8_tp:TabsP true s8_R s8_T s8_t:=mkTabsP (cutsGood s8_Z_ok (by decide+kernel)) (by decide+kernel)
-def s8_PM:List Nat:=[16,32,0x80,0x800,0x1000,0x8000]
-def s8_QM:List Nat:=[1,2,4,8,64,0x100,0x200,0x400,0x2000,0x4000]
+def s8_PM:List Nat:=[2,8,16]
+def s8_QM:List Nat:=[1,4,32,64,0x80]
 def s8_C16:=toC16 s8_t.cuts
 def s8_K16:=toC16 (s8_t.kws.map mkKwM)
-theorem s8_cfg:DagCfg true s8_R s8_T s8_E s8_t 2 2 0x3ff 6 10 0x400 0x4010040100401 0xfffffffffffffff s8_PM s8_QM s8_C16 s8_K16:=mkDagCfg s8_B s8_tp (by decide+kernel)
-def s8_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (65541,2) else (65537,2)) else (65544,1))
-def s8s:=Packed.states g_in4 g_bank 11
+theorem s8_cfg:DagCfg true s8_R s8_T s8_E s8_t 1 1 31 3 5 32 0x421 0x7fff s8_PM s8_QM s8_C16 s8_K16:=mkDagCfg s8_B s8_tp (by decide+kernel)
+def s8_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
+def s8s:=Packed.states g_in3 g_bank 11
 def s8h:=Packed.hints s8_code
-def s8_d_3:=s8s 2 [0x5050c8ca2426]
+def s8_d_3:=s8s 1 [7]
 set_option maxHeartbeats 0 in
-theorem s8_l_3:LevelN true s8_T 3 s8_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s8h 0 2 [0]) s8_cfg (LevelN_nil true s8_T 2) rfl rfl (by decide+kernel)
-def s8_x_3:=toC16 s8_d_3
+theorem s8_l_3:LevelN true s8_T 3 s8_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s8h 0 4 [0]) s8_cfg (LevelN_nil true s8_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s8_n_3:2=s8_d_3.length:=rfl
-def s8_d_4:=s8s 3 [0x505e40fa41f]
-set_option maxHeartbeats 0 in
-theorem s8_l_4:LevelN true s8_T 4 s8_d_4:=levelStep_fast (nl:=2) (nx:=s8_x_3) (s8h 2 2 [14]) s8_cfg s8_l_3 s8_n_3 rfl (by decide+kernel)
-def s8_x_4:=toC16 s8_d_4
-set_option maxHeartbeats 0 in
-theorem s8_n_4:3=s8_d_4.length:=rfl
-def s8_d_5:=s8s 1 [15]
-set_option maxHeartbeats 0 in
-theorem s8_l_5:LevelN true s8_T 5 s8_d_5:=levelStep_fast (nl:=3) (nx:=s8_x_4) (s8h 2 2 [2]) s8_cfg s8_l_4 s8_n_4 rfl (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem s8_L : LowN true s8_R s8_T 6 := lowSearch s8_B s8_l_5 (by decide +kernel)
+theorem s8_L : LowN true s8_R s8_T 4 := lowSearch s8_B s8_l_3 (by decide +kernel)
 
-def s9_T:Nat:=0x3c803c803c803c8
-def s9_R:List Nat:=[0,1,2,3]
-def s9_E:List (Nat×Nat×Nat):=[(0,2,3),(1,1,3),(2,2,6),(3,0,8)]
+def s9_T:Nat:=0xacacacacacacacac
+def s9_R:List Nat:=[0,1,2]
+def s9_E:List (Nat×Nat×Nat):=[(0,4,5),(1,0,2),(2,1,5)]
 theorem s9_B:baseOK s9_T s9_R s9_E=true:=by decide+kernel
-theorem s9_s_0:SliceProp true s9_R s9_T (0x5555555555555555,5,[1,2,3],false):=mkSlice (w:=0) s9_B s0_B s0_L (by decide+kernel)
-def s9_Z:List SliceD:=[(0x5555555555555555,5,[1,2,3],false)]
-theorem s9_Z_ok:∀ s ∈ s9_Z,SliceProp true s9_R s9_T s:=by
- intro s hs;simp only [s9_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s9_s_0
-def s9_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s9_t:Tabs:=(s9_C.map (mkCut true s9_Z),[],[[]],[3,6,7,8,9],[0,1,2,4,5,10,11,12,13,14,15])
-theorem s9_tp:TabsP true s9_R s9_T s9_t:=mkTabsP (cutsGood s9_Z_ok (by decide+kernel)) (by decide+kernel)
-def s9_PM:List Nat:=[8,64,0x80,0x100,0x200]
-def s9_QM:List Nat:=[1,2,4,16,32,0x400,0x800,0x1000,0x2000,0x4000,0x8000]
+def s9_Z:List SliceD:=[]
+theorem s9_Z_ok:∀ s ∈ s9_Z,SliceProp true s9_R s9_T s:=fun _ h=>by cases h
+def s9_C:List (Nat×List (Nat×Nat×Nat)):=[]
+def s9_t:Tabs:=(s9_C.map (mkCut true s9_Z),[],[[]],[2,3,5,7],[0,1,4,6])
+theorem s9_tp:TabsP true s9_R s9_T s9_t:=mkTabsP (cutsGood s9_Z_ok (by decide)) (by decide+kernel)
+def s9_PM:List Nat:=[4,8,32,0x80]
+def s9_QM:List Nat:=[1,2,16,64]
 def s9_C16:=toC16 s9_t.cuts
 def s9_K16:=toC16 (s9_t.kws.map mkKwM)
-theorem s9_cfg:DagCfg true s9_R s9_T s9_E s9_t 1 1 0x7ff 5 11 0x800 0x100200400801 0x7fffffffffffff s9_PM s9_QM s9_C16 s9_K16:=mkDagCfg s9_B s9_tp (by decide+kernel)
-def s9_code (_:Nat):Nat×Nat:=(65536,65536)
-def s9s:=Packed.states g_in4 g_bank 11
+theorem s9_cfg:DagCfg true s9_R s9_T s9_E s9_t 0 0 15 4 4 16 0x1111 0xffff s9_PM s9_QM s9_C16 s9_K16:=mkDagCfg s9_B s9_tp (by decide+kernel)
+def s9_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
+def s9s:=Packed.states g_in3 g_bank 11
 def s9h:=Packed.hints s9_code
-def s9_d_5:=s9s 1 [15]
+def s9_d_2:=s9s 1 [7]
 set_option maxHeartbeats 0 in
-theorem s9_l_5:LevelN true s9_T 5 s9_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s9h 0 1 [0]) s9_cfg (LevelN_nil true s9_T 4) rfl rfl (by decide+kernel)
+theorem s9_l_2:LevelN true s9_T 2 s9_d_2:=levelStep_fast (nl:=0) (nx:=[]) (s9h 0 3 [0]) s9_cfg (LevelN_nil true s9_T 1) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s9_L : LowN true s9_R s9_T 6 := lowSearch s9_B s9_l_5 (by decide +kernel)
+theorem s9_L : LowN true s9_R s9_T 3 := lowSearch s9_B s9_l_2 (by decide +kernel)
 
-def s10_T:Nat:=0x606060606060606
-def s10_R:List Nat:=[0,1,2]
-def s10_E:List (Nat×Nat×Nat):=[(0,0,1),(1,0,2),(2,1,5)]
+def s10_T:Nat:=0x1ab21ab21ab21ab2
+def s10_R:List Nat:=[0,1,2,3]
+def s10_E:List (Nat×Nat×Nat):=[(0,0,1),(1,1,3),(2,0,4),(3,3,11)]
 theorem s10_B:baseOK s10_T s10_R s10_E=true:=by decide+kernel
-theorem s10_s_0:SliceProp true s10_R s10_T (0xf0f0f0f0f0f0f0f,3,[0,1],false):=mkSlice (w:=0) s10_B s1_B s1_L (by decide+kernel)
-def s10_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f,3,[0,1],false)]
+theorem s10_s_0:SliceProp true s10_R s10_T (0x8888888888888888,3,[2,3],false):=mkSlice (w:=3) s10_B s1_B s1_L (by decide+kernel)
+theorem s10_s_1:SliceProp true s10_R s10_T (0xff00ff00ff00ff,4,[0,2,1],false):=mkSlice (w:=0) s10_B s3_B s3_L (by decide+kernel)
+theorem s10_s_2:SliceProp true s10_R s10_T (0xff00ff00ff00ff00,4,[0,1,2],false):=mkSlice (w:=8) s10_B s8_B s8_L (by decide+kernel)
+theorem s10_s_3:SliceProp true s10_R s10_T (0xaaaaaaaaaaaaaaaa,4,[2,3,1],true):=mkSlice (w:=1) s10_B s7_B s7_L (by decide+kernel)
+theorem s10_s_4:SliceProp true s10_R s10_T (0xf0f0f0f0f0f0f0f0,3,[3,1,0],true):=mkSlice (w:=4) s10_B s9_B s9_L (by decide+kernel)
+theorem s10_s_5:SliceProp true s10_R s10_T (0x3333333333333333,4,[0,2,3],false):=mkSlice (w:=0) s10_B s4_B s4_L (by decide+kernel)
+def s10_Z:List SliceD:=[(0x8888888888888888,3,[2,3],false),(0xff00ff00ff00ff,4,[0,2,1],false),(0xff00ff00ff00ff00,4,[0,1,2],false),(0xaaaaaaaaaaaaaaaa,4,[2,3,1],true),(0xf0f0f0f0f0f0f0f0,3,[3,1,0],true),(0x3333333333333333,4,[0,2,3],false)]
 theorem s10_Z_ok:∀ s ∈ s10_Z,SliceProp true s10_R s10_T s:=by
  intro s hs;simp only [s10_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s10_s_0
-def s10_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s10_t:Tabs:=(s10_C.map (mkCut true s10_Z),[],[[]],[1,2],[0,3,4,5,6,7])
+ rcases hs with rfl|rfl|rfl|rfl|rfl|rfl
+ · exact s10_s_0
+ · exact s10_s_1
+ · exact s10_s_2
+ · exact s10_s_3
+ · exact s10_s_4
+ · exact s10_s_5
+def s10_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[]),(3,[]),(4,[]),(5,[])]
+def s10_t:Tabs:=(s10_C.map (mkCut true s10_Z),[],[[]],[1,4,5,7,9,11,12],[0,2,3,6,8,10,13,14,15])
 theorem s10_tp:TabsP true s10_R s10_T s10_t:=mkTabsP (cutsGood s10_Z_ok (by decide+kernel)) (by decide+kernel)
-def s10_PM:List Nat:=[2,4]
-def s10_QM:List Nat:=[1,8,16,32,64,0x80]
+def s10_PM:List Nat:=[2,16,32,0x80,0x200,0x800,0x1000]
+def s10_QM:List Nat:=[1,4,8,64,0x100,0x400,0x2000,0x4000,0x8000]
 def s10_C16:=toC16 s10_t.cuts
 def s10_K16:=toC16 (s10_t.kws.map mkKwM)
-theorem s10_cfg:DagCfg true s10_R s10_T s10_E s10_t 1 1 63 2 6 64 65 0xfff s10_PM s10_QM s10_C16 s10_K16:=mkDagCfg s10_B s10_tp (by decide+kernel)
-def s10_code (_:Nat):Nat×Nat:=(65536,65536)
-def s10s:=Packed.states g_in3 g_bank 11
+theorem s10_cfg:DagCfg true s10_R s10_T s10_E s10_t 6 6 0x1ff 7 9 0x200 0x40201008040201 0x7fffffffffffffff s10_PM s10_QM s10_C16 s10_K16:=mkDagCfg s10_B s10_tp (by decide+kernel)
+def s10_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (65544,5) else (65541,5)) else (65538,4)) else (bif bt v 3 then (8,4) else (7,4))) else (bif bt v 2 then (65537,3) else (1,3))) else (bif bt v 1 then (2,2) else (0,2)))
+def s10s:=Packed.states g_in4 g_bank 11
 def s10h:=Packed.hints s10_code
-def s10_d_3:=s10s 1 [7]
+def s10_d_4:=s10s 1 [0xa602d]
 set_option maxHeartbeats 0 in
-theorem s10_l_3:LevelN true s10_T 3 s10_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s10h 0 1 [0]) s10_cfg (LevelN_nil true s10_T 2) rfl rfl (by decide+kernel)
+theorem s10_l_4:LevelN true s10_T 4 s10_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s10h 0 9 [0]) s10_cfg (LevelN_nil true s10_T 3) rfl rfl (by decide+kernel)
+def s10_x_4:=toC256 s10_d_4
 set_option maxHeartbeats 0 in
-theorem s10_L : LowN true s10_R s10_T 4 := lowSearch s10_B s10_l_3 (by decide +kernel)
+theorem s10_n_4:1=s10_d_4.length:=rfl
+def s10_d_5:=s10s 4 [0x705cb0b8c78f941f]
+set_option maxHeartbeats 0 in
+theorem s10_l_5:LevelN true s10_T 5 s10_d_5:=levelStep_fast (nl:=1) (nx:=s10_x_4) (s10h 22 9 [0x117234061911f1743]) s10_cfg s10_l_4 s10_n_4 rfl (by decide+kernel)
+def s10_x_5:=toC256 s10_d_5
+set_option maxHeartbeats 0 in
+theorem s10_n_5:4=s10_d_5.length:=rfl
+def s10_d_6:=s10s 1 [15]
+set_option maxHeartbeats 0 in
+theorem s10_l_6:LevelN true s10_T 6 s10_d_6:=levelStep_fast (nl:=4) (nx:=s10_x_5) (s10h 13 9 [0x289cb2929f]) s10_cfg s10_l_5 s10_n_5 rfl (by decide+kernel)
+set_option maxHeartbeats 0 in
+theorem s10_L : LowN true s10_R s10_T 7 := lowSearch s10_B s10_l_6 (by decide +kernel)
 
-def s11_T:Nat:=0x1e1e1e1e1e1e1e1e
-def s11_R:List Nat:=[0,1,2]
-def s11_E:List (Nat×Nat×Nat):=[(0,0,1),(1,0,2),(2,0,4)]
+def s11_T:Nat:=0x83cc83cc83cc83cc
+def s11_R:List Nat:=[0,1,2,3]
+def s11_E:List (Nat×Nat×Nat):=[(0,14,15),(1,0,2),(2,8,12),(3,0,8)]
 theorem s11_B:baseOK s11_T s11_R s11_E=true:=by decide+kernel
-theorem s11_s_0:SliceProp true s11_R s11_T (0x5555555555555555,3,[1,2],false):=mkSlice (w:=0) s11_B s1_B s1_L (by decide+kernel)
-def s11_Z:List SliceD:=[(0x5555555555555555,3,[1,2],false)]
+theorem s11_s_0:SliceProp true s11_R s11_T (0xff00ff00ff00ff00,4,[1,2,0],true):=mkSlice (w:=8) s11_B s4_B s4_L (by decide+kernel)
+theorem s11_s_1:SliceProp true s11_R s11_T (0xa0a0a0a0a0a0a0a,3,[1,3],false):=mkSlice (w:=1) s11_B s1_B s1_L (by decide+kernel)
+theorem s11_s_2:SliceProp true s11_R s11_T (0x5555555555555555,4,[1,2,3],false):=mkSlice (w:=0) s11_B s8_B s8_L (by decide+kernel)
+def s11_Z:List SliceD:=[(0xff00ff00ff00ff00,4,[1,2,0],true),(0xa0a0a0a0a0a0a0a,3,[1,3],false),(0x5555555555555555,4,[1,2,3],false)]
 theorem s11_Z_ok:∀ s ∈ s11_Z,SliceProp true s11_R s11_T s:=by
  intro s hs;simp only [s11_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s11_s_0
-def s11_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s11_t:Tabs:=(s11_C.map (mkCut true s11_Z),[],[[]],[1,2,3,4],[0,5,6,7])
+ rcases hs with rfl|rfl|rfl
+ · exact s11_s_0
+ · exact s11_s_1
+ · exact s11_s_2
+def s11_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[])]
+def s11_t:Tabs:=(s11_C.map (mkCut true s11_Z),[],[[]],[2,3,6,7,8,9,15],[0,1,4,5,10,11,12,13,14])
 theorem s11_tp:TabsP true s11_R s11_T s11_t:=mkTabsP (cutsGood s11_Z_ok (by decide+kernel)) (by decide+kernel)
-def s11_PM:List Nat:=[2,4,8,16]
-def s11_QM:List Nat:=[1,32,64,0x80]
+def s11_PM:List Nat:=[4,8,64,0x80,0x100,0x200,0x8000]
+def s11_QM:List Nat:=[1,2,16,32,0x400,0x800,0x1000,0x2000,0x4000]
 def s11_C16:=toC16 s11_t.cuts
 def s11_K16:=toC16 (s11_t.kws.map mkKwM)
-theorem s11_cfg:DagCfg true s11_R s11_T s11_E s11_t 1 1 15 4 4 16 0x1111 0xffff s11_PM s11_QM s11_C16 s11_K16:=mkDagCfg s11_B s11_tp (by decide+kernel)
-def s11_code (_:Nat):Nat×Nat:=(65536,65536)
-def s11s:=Packed.states g_in3 g_bank 11
+theorem s11_cfg:DagCfg true s11_R s11_T s11_E s11_t 3 3 0x1ff 7 9 0x200 0x40201008040201 0x7fffffffffffffff s11_PM s11_QM s11_C16 s11_K16:=mkDagCfg s11_B s11_tp (by decide+kernel)
+def s11_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (65539,2) else (0,2)) else (1,1))
+def s11s:=Packed.states g_in4 g_bank 11
 def s11h:=Packed.hints s11_code
-def s11_d_3:=s11s 1 [7]
+def s11_d_5:=s11s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s11_l_3:LevelN true s11_T 3 s11_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s11h 0 1 [0]) s11_cfg (LevelN_nil true s11_T 2) rfl rfl (by decide+kernel)
+theorem s11_l_5:LevelN true s11_T 5 s11_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s11h 5 6 [0x69]) s11_cfg (LevelN_nil true s11_T 4) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s11_L : LowN true s11_R s11_T 4 := lowSearch s11_B s11_l_3 (by decide +kernel)
+theorem s11_L : LowN true s11_R s11_T 6 := lowSearch s11_B s11_l_5 (by decide +kernel)
 
-def s12_T:Nat:=0xa9aca9aca9aca9ac
-def s12_R:List Nat:=[0,1,2,3]
-def s12_E:List (Nat×Nat×Nat):=[(0,4,5),(1,0,2),(2,1,5),(3,0,8)]
+def s12_T:Nat:=0xbcbcbcbcbcbcbcbc
+def s12_R:List Nat:=[0,1,2]
+def s12_E:List (Nat×Nat×Nat):=[(0,6,7),(1,0,2),(2,0,4)]
 theorem s12_B:baseOK s12_T s12_R s12_E=true:=by decide+kernel
-theorem s12_s_0:SliceProp true s12_R s12_T (0x5555555555555555,4,[1,3,2],false):=mkSlice (w:=0) s12_B s10_B s10_L (by decide+kernel)
-theorem s12_s_1:SliceProp true s12_R s12_T (0xff00ff00ff00ff00,4,[1,2,0],true):=mkSlice (w:=8) s12_B s11_B s11_L (by decide+kernel)
-theorem s12_s_2:SliceProp true s12_R s12_T (0xf0f0f0f0f0f0f0f,4,[1,0,3],false):=mkSlice (w:=0) s12_B s2_B s2_L (by decide+kernel)
-def s12_Z:List SliceD:=[(0x5555555555555555,4,[1,3,2],false),(0xff00ff00ff00ff00,4,[1,2,0],true),(0xf0f0f0f0f0f0f0f,4,[1,0,3],false)]
+theorem s12_s_0:SliceProp true s12_R s12_T (0x5555555555555555,3,[1,2],false):=mkSlice (w:=0) s12_B s1_B s1_L (by decide+kernel)
+def s12_Z:List SliceD:=[(0x5555555555555555,3,[1,2],false)]
 theorem s12_Z_ok:∀ s ∈ s12_Z,SliceProp true s12_R s12_T s:=by
  intro s hs;simp only [s12_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- rcases hs with rfl|rfl|rfl
- · exact s12_s_0
- · exact s12_s_1
- · exact s12_s_2
-def s12_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[])]
-def s12_t:Tabs:=(s12_C.map (mkCut true s12_Z),[],[[]],[2,3,5,7,8,11,13,15],[0,1,4,6,9,10,12,14])
+ subst hs;exact s12_s_0
+def s12_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
+def s12_t:Tabs:=(s12_C.map (mkCut true s12_Z),[],[[]],[2,3,4,5,7],[0,1,6])
 theorem s12_tp:TabsP true s12_R s12_T s12_t:=mkTabsP (cutsGood s12_Z_ok (by decide+kernel)) (by decide+kernel)
-def s12_PM:List Nat:=[4,8,32,0x80,0x100,0x800,0x2000,0x8000]
-def s12_QM:List Nat:=[1,2,16,64,0x200,0x400,0x1000,0x4000]
+def s12_PM:List Nat:=[4,8,16,32,0x80]
+def s12_QM:List Nat:=[1,2,64]
 def s12_C16:=toC16 s12_t.cuts
 def s12_K16:=toC16 (s12_t.kws.map mkKwM)
-theorem s12_cfg:DagCfg true s12_R s12_T s12_E s12_t 3 3 0xff 8 8 0x100 0x101010101010101 0xffffffffffffffff s12_PM s12_QM s12_C16 s12_K16:=mkDagCfg s12_B s12_tp (by decide+kernel)
-def s12_code (_:Nat):Nat×Nat:=(65536,65536)
-def s12s:=Packed.states g_in4 g_bank 11
+theorem s12_cfg:DagCfg true s12_R s12_T s12_E s12_t 1 1 7 5 3 8 0x1249 0x7fff s12_PM s12_QM s12_C16 s12_K16:=mkDagCfg s12_B s12_tp (by decide+kernel)
+def s12_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
+def s12s:=Packed.states g_in3 g_bank 11
 def s12h:=Packed.hints s12_code
-def s12_d_5:=s12s 1 [15]
+def s12_d_3:=s12s 1 [7]
 set_option maxHeartbeats 0 in
-theorem s12_l_5:LevelN true s12_T 5 s12_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s12h 0 3 [0]) s12_cfg (LevelN_nil true s12_T 4) rfl rfl (by decide+kernel)
+theorem s12_l_3:LevelN true s12_T 3 s12_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s12h 0 4 [0]) s12_cfg (LevelN_nil true s12_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s12_L : LowN true s12_R s12_T 6 := lowSearch s12_B s12_l_5 (by decide +kernel)
+theorem s12_L : LowN true s12_R s12_T 4 := lowSearch s12_B s12_l_3 (by decide +kernel)
 
-def s13_T:Nat:=0x3a803a803a803a8
-def s13_R:List Nat:=[0,1,2,3]
-def s13_E:List (Nat×Nat×Nat):=[(0,2,3),(1,1,3),(2,1,5),(3,0,8)]
+def s13_T:Nat:=0x83cccf0c83cccf0c
+def s13_R:List Nat:=[0,1,2,3,4]
+def s13_E:List (Nat×Nat×Nat):=[(0,30,31),(1,0,2),(2,2,6),(3,0,8),(4,6,22)]
+set_option maxHeartbeats 0 in
 theorem s13_B:baseOK s13_T s13_R s13_E=true:=by decide+kernel
-theorem s13_s_0:SliceProp true s13_R s13_T (0xaaaaaaaaaaaaaaaa,4,[1,2,3],false):=mkSlice (w:=1) s13_B s11_B s11_L (by decide+kernel)
-def s13_Z:List SliceD:=[(0xaaaaaaaaaaaaaaaa,4,[1,2,3],false)]
+theorem s13_s_0:SliceProp true s13_R s13_T (0x4040404040404040,3,[3,4],false):=mkSlice (w:=6) s13_B s1_B s1_L (by decide+kernel)
+theorem s13_s_1:SliceProp true s13_R s13_T (0xa0a00000a0a0000,3,[1,3],false):=mkSlice (w:=17) s13_B s1_B s1_L (by decide+kernel)
+theorem s13_s_2:SliceProp true s13_R s13_T (0xff000000ff000000,4,[1,2,0],true):=mkSlice (w:=24) s13_B s4_B s4_L (by decide+kernel)
+theorem s13_s_3:SliceProp true s13_R s13_T (0xaa000000aa000000,3,[1,2],true):=mkSlice (w:=25) s13_B s1_B s1_L (by decide+kernel)
+theorem s13_s_4:SliceProp true s13_R s13_T (0xc0c0c0c0c0c0c0c0,4,[0,3,4],false):=mkSlice (w:=6) s13_B s12_B s12_L (by decide+kernel)
+theorem s13_s_5:SliceProp true s13_R s13_T (0x8888888888888888,5,[3,4,2],true):=mkSlice (w:=3) s13_B s0_B s0_L (by decide+kernel)
+theorem s13_s_6:SliceProp true s13_R s13_T (0xaaaa0000aaaa,4,[1,3,2],false):=mkSlice (w:=1) s13_B s3_B s3_L (by decide+kernel)
+theorem s13_s_7:SliceProp true s13_R s13_T (0x505000005050000,3,[1,3],false):=mkSlice (w:=16) s13_B s1_B s1_L (by decide+kernel)
+theorem s13_s_8:SliceProp true s13_R s13_T (0x555500005555,4,[1,3,2],false):=mkSlice (w:=0) s13_B s3_B s3_L (by decide+kernel)
+theorem s13_s_9:SliceProp true s13_R s13_T (0xaa00aa00aa00aa00,4,[4,2,1],true):=mkSlice (w:=9) s13_B s5_B s5_L (by decide+kernel)
+theorem s13_s_10:SliceProp true s13_R s13_T (0xf0f0f0f0f0f0f0f,4,[1,3,4],false):=mkSlice (w:=0) s13_B s4_B s4_L (by decide+kernel)
+theorem s13_s_11:SliceProp true s13_R s13_T (0x5555000055550000,4,[1,2,3],false):=mkSlice (w:=16) s13_B s8_B s8_L (by decide+kernel)
+theorem s13_s_12:SliceProp true s13_R s13_T (0xffff0000ffff0000,6,[0,1,2,3],false):=mkSlice (w:=16) s13_B s11_B s11_L (by decide+kernel)
+theorem s13_s_13:SliceProp true s13_R s13_T (0x5500550055005500,3,[4,2,1],true):=mkSlice (w:=8) s13_B s9_B s9_L (by decide+kernel)
+theorem s13_s_14:SliceProp true s13_R s13_T (0x5555555555555555,7,[1,2,3,4],false):=mkSlice (w:=0) s13_B s10_B s10_L (by decide+kernel)
+theorem s13_s_15:SliceProp true s13_R s13_T (0xaaaaaaaaaaaaaaaa,7,[1,2,3,4],false):=mkSlice (w:=1) s13_B s6_B s6_L (by decide+kernel)
+def s13_Z:List SliceD:=[(0x4040404040404040,3,[3,4],false),(0xa0a00000a0a0000,3,[1,3],false),(0xff000000ff000000,4,[1,2,0],true),(0xaa000000aa000000,3,[1,2],true),(0xc0c0c0c0c0c0c0c0,4,[0,3,4],false),(0x8888888888888888,5,[3,4,2],true),(0xaaaa0000aaaa,4,[1,3,2],false),(0x505000005050000,3,[1,3],false),(0x555500005555,4,[1,3,2],false),(0xaa00aa00aa00aa00,4,[4,2,1],true),(0xf0f0f0f0f0f0f0f,4,[1,3,4],false),(0x5555000055550000,4,[1,2,3],false),(0xffff0000ffff0000,6,[0,1,2,3],false),(0x5500550055005500,3,[4,2,1],true),(0x5555555555555555,7,[1,2,3,4],false),(0xaaaaaaaaaaaaaaaa,7,[1,2,3,4],false)]
 theorem s13_Z_ok:∀ s ∈ s13_Z,SliceProp true s13_R s13_T s:=by
  intro s hs;simp only [s13_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s13_s_0
-def s13_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s13_t:Tabs:=(s13_C.map (mkCut true s13_Z),[],[[]],[3,5,7,8,9],[0,1,2,4,6,10,11,12,13,14,15])
+ rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+ · exact s13_s_0
+ · exact s13_s_1
+ · exact s13_s_2
+ · exact s13_s_3
+ · exact s13_s_4
+ · exact s13_s_5
+ · exact s13_s_6
+ · exact s13_s_7
+ · exact s13_s_8
+ · exact s13_s_9
+ · exact s13_s_10
+ · exact s13_s_11
+ · exact s13_s_12
+ · exact s13_s_13
+ · exact s13_s_14
+ · exact s13_s_15
+def s13_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[]),(3,[]),(4,[]),(5,[]),(6,[]),(7,[]),(8,[]),(9,[]),(10,[]),(11,[]),(12,[]),(5,[(0,0,2)]),(5,[(2,0,1)]),(5,[(2,0,2)]),(5,[(1,0,1)]),(13,[]),(14,[]),(5,[(3,0,1)]),(5,[(0,0,1)]),(5,[(3,0,2)]),(14,[(0,0,3)]),(14,[(0,0,2)]),(5,[(3,1,2)]),(5,[(1,0,2)]),(15,[(3,1,2)]),(14,[(2,0,3)]),(14,[(2,0,2)]),(5,[(0,1,2)]),(15,[]),(5,[(3,0,1),(3,3,2)]),(14,[(0,0,2),(3,4,1)]),(5,[(0,1,2),(3,3,0)]),(5,[(0,0,1),(1,0,1)]),(5,[(2,0,1),(3,3,2)]),(5,[(2,1,2)]),(5,[(0,0,2),(1,3,1)]),(5,[(0,0,2),(3,3,1)]),(5,[(0,1,2),(1,3,0)]),(5,[(1,0,2),(0,3,1)]),(5,[(3,0,1),(1,3,2)]),(5,[(2,0,2),(3,0,2)])]
+def s13_t:Tabs:=(s13_C.map (mkCut true s13_Z),[],[[]],[2,3,8,9,10,11,14,15,18,19,22,23,24,25,31],[0,1,4,5,6,7,12,13,16,17,20,21,26,27,28,29,30])
+set_option maxHeartbeats 0 in
 theorem s13_tp:TabsP true s13_R s13_T s13_t:=mkTabsP (cutsGood s13_Z_ok (by decide+kernel)) (by decide+kernel)
-def s13_PM:List Nat:=[8,32,0x80,0x100,0x200]
-def s13_QM:List Nat:=[1,2,4,16,64,0x400,0x800,0x1000,0x2000,0x4000,0x8000]
+def s13_PM:List Nat:=[4,8,0x100,0x200,0x400,0x800,0x4000,0x8000,0x40000,0x80000,0x400000,0x800000,0x1000000,0x2000000,0x80000000]
+def s13_QM:List Nat:=[1,2,16,32,64,0x80,0x1000,0x2000,0x10000,0x20000,0x100000,0x200000,0x4000000,0x8000000,0x10000000,0x20000000,0x40000000]
 def s13_C16:=toC16 s13_t.cuts
 def s13_K16:=toC16 (s13_t.kws.map mkKwM)
-theorem s13_cfg:DagCfg true s13_R s13_T s13_E s13_t 1 1 0x7ff 5 11 0x800 0x100200400801 0x7fffffffffffff s13_PM s13_QM s13_C16 s13_K16:=mkDagCfg s13_B s13_tp (by decide+kernel)
-def s13_code (_:Nat):Nat×Nat:=(65536,65536)
-def s13s:=Packed.states g_in4 g_bank 11
+set_option maxHeartbeats 0 in
+theorem s13_cfg:DagCfg true s13_R s13_T s13_E s13_t 43 43 0x1ffff 15 17 0x20000 (ofL [0x8000400020001,0x800040002000100,0x4000200010000,0x400020001000080]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s13_PM s13_QM s13_C16 s13_K16:=mkDagCfg s13_B s13_tp (by decide+kernel)
+def s13_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (bif bt v 8 then (bif bt v 9 then (bif bt v 10 then (bif bt v 11 then (1697,12) else (1564,12)) else (bif bt v 11 then (1376,12) else (1330,12))) else (bif bt v 10 then (bif bt v 11 then (1293,12) else (1292,12)) else (bif bt v 11 then (905,12) else (901,12)))) else (bif bt v 9 then (bif bt v 10 then (bif bt v 11 then (665,12) else (478,12)) else (bif bt v 11 then (220,12) else (216,12))) else (bif bt v 10 then (bif bt v 11 then (133,12) else (118,12)) else (bif bt v 11 then (117,12) else (107,12))))) else (bif bt v 8 then (bif bt v 9 then (bif bt v 10 then (bif bt v 11 then (105,12) else (96,12)) else (bif bt v 11 then (90,12) else (88,12))) else (bif bt v 10 then (bif bt v 11 then (78,12) else (73,12)) else (bif bt v 11 then (55,12) else (13,12)))) else (bif bt v 9 then (bif bt v 10 then (1185,11) else (119,11)) else (bif bt v 10 then (116,11) else (86,11))))) else (bif bt v 7 then (bif bt v 8 then (bif bt v 9 then (bif bt v 10 then (83,11) else (38,11)) else (bif bt v 10 then (37,11) else (36,11))) else (bif bt v 9 then (1190,10) else (35,10))) else (bif bt v 8 then (bif bt v 9 then (34,10) else (33,10)) else (bif bt v 9 then (32,10) else (30,10))))) else (bif bt v 6 then (bif bt v 7 then (bif bt v 8 then (bif bt v 9 then (28,10) else (27,10)) else (31,9)) else (bif bt v 8 then (29,9) else (26,9))) else (bif bt v 7 then (bif bt v 8 then (25,9) else (24,9)) else (bif bt v 8 then (23,9) else (22,9))))) else (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (bif bt v 8 then (19,9) else (3,9)) else (20,8)) else (bif bt v 7 then (18,8) else (17,8))) else (bif bt v 6 then (bif bt v 7 then (16,8) else (15,8)) else (bif bt v 7 then (12,8) else (7,8))))) else (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (21,7) else (14,7)) else (bif bt v 6 then (5,7) else (4,7))) else (bif bt v 5 then (65540,6) else (65538,6)))) else (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (11,6) else (10,6)) else (bif bt v 5 then (8,6) else (6,6))) else (bif bt v 4 then (65544,5) else (65543,5)))) else (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (65542,5) else (65541,5)) else (bif bt v 4 then (65539,5) else (9,5))) else (bif bt v 3 then (65537,4) else (2,4)))) else (bif bt v 1 then (bif bt v 2 then (65536,3) else (1,3)) else (0,2)))
+def s13s:=Packed.states g_in5 g_bank 11
 def s13h:=Packed.hints s13_code
-def s13_d_4:=s13s 1 [15]
+def s13_d_2:=s13s 9 [0x1f4c3d4c01eafa24200f9e1ea606c11e1e6600812f514601435446e602a1143210798a54604731442]
 set_option maxHeartbeats 0 in
-theorem s13_l_4:LevelN true s13_T 4 s13_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s13h 0 1 [0]) s13_cfg (LevelN_nil true s13_T 3) rfl rfl (by decide+kernel)
+theorem s13_l_2:LevelN true s13_T 2 s13_d_2:=levelStep_fast (nl:=0) (nx:=[]) (s13h 2 46 [84]) s13_cfg (LevelN_nil true s13_T 1) rfl rfl (by decide+kernel)
+def s13_x_2:=toC256 s13_d_2
 set_option maxHeartbeats 0 in
-theorem s13_L : LowN true s13_R s13_T 5 := lowSearch s13_B s13_l_4 (by decide +kernel)
+theorem s13_n_2:9=s13_d_2.length:=rfl
+abbrev s13L3:=LevelN true s13_T 3
+theorem s13g3 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true s13_T 2 43 43 9 0x1ffff 0x20000 (ofL [0x8000400020001,0x800040002000100,0x4000200010000,0x400020001000080]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s13_PM s13_QM s13_C16 s13_K16 s13_t.perms s13_x_2 Wp hs=true):s13L3 Wp:=levelStep_fast (nl:=9) (nx:=s13_x_2) hs s13_cfg s13_l_2 s13_n_2 rfl h
+def s13d3_0:=s13s 56 [0x20de1a00041907880882624d66433d0180d021628646b429518802399291cc74c84c4b08eaa8940370679803ac006798833c52a316e0830cf38000830cfa880,0x10311e190296c2a3266c205466459b177e131262cc8b828c4c499104c6819160989531098dc341059b237e13120645992046477131260418a54620831480c80,0xd51880022f932007d92500145786859d78582a1d44a7d7173ea8e8bdf512b3153931b1529183d452a31000f354683c514a8c478a288c67e288c001136990cf4,0xb98a1aa310b98a19185fd508310a1aa106214514a8c4085fd5188a8436494085]
+set_option maxHeartbeats 0 in
+theorem s13l3_0:s13L3 s13d3_0:=s13g3 (s13h 9 46 [0xd906c80d90]) (by decide+kernel)
+def s13d3_1:=s13s 39 [0x48c40370af92400758af92310408af8a32000812f53417a8a24620811251464479544a004121e6680441228c45052a237402cf8a54620d95446e680a71435462,0x161e628e05ee3824a582624de646c203e0c4fb63a0ed14a8c4d823c3b4c4003cc5191b000f332047800f3340798a2a047879961b0808b099020520a54803c714,0x22c3cc5201b0008b0f340000f30f547b40007df0f531005a10f5303610108b3100dc1ea600eb001ea6200fba1ea626c11e1ea62001e61eb51001]
+set_option maxHeartbeats 0 in
+theorem s13l3_1:s13L3 s13d3_1:=s13g3 (s13h 25 49 [0x769b41a0d16a986a16c3416c8b651a0d468366b20d9]) (by decide+kernel)
+def s13_d_3:=(s13d3_0++s13d3_1)
+theorem s13_l_3:s13L3 s13_d_3:=(LA s13l3_0 s13l3_1)
+def s13_x_3:=toC256 s13_d_3
+set_option maxHeartbeats 0 in
+theorem s13_n_3:95=s13_d_3.length:=by decide+kernel
+abbrev s13L4:=LevelN true s13_T 4
+theorem s13g4 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true s13_T 3 43 43 95 0x1ffff 0x20000 (ofL [0x8000400020001,0x800040002000100,0x4000200010000,0x400020001000080]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s13_PM s13_QM s13_C16 s13_K16 s13_t.perms s13_x_3 Wp hs=true):s13L4 Wp:=levelStep_fast (nl:=95) (nx:=s13_x_3) hs s13_cfg s13_l_3 s13_n_3 rfl h
+def s13d4_0:=s13s 56 [0x19f50c40033c5199b000cf33000cf546a0cf14560419ef0e410619f50e40020c33cd80820c33ce819f6aa1cb6663c6c2713c4e7e114b2d1e20b272c3c30274,0xf0c820ed1e020ed203600083b46c5a7b456143b4565a5b4560b9083c07801b836cd01d60036cd4011d49c01f8c9c1b62951a91d47cb4660b41b62065adc19e52,0x4fce3e5ab1f3f28fad582b068da2b151a02700b428ccd805a3300b4a8d402d20365a14566d68ad6951691f6d1716a4bec9c26368b8c8d04b4c8becb417210768,0x10a195a20a193bf600d9364e2a92d4444552669d68b]
+set_option maxHeartbeats 0 in
+theorem s13l4_0:s13L4 s13d4_0:=s13g4 (s13h 52 46 [0xa5a850b2fe592cd4b20349af05a21341a1b6441b50da2364241a22c94105b3af]) (by decide+kernel)
+def s13d4_1:=s13s 56 [0x50034527003432706480c06c000b00a4236000b0210002c0a911f80603600c0f0d0001607888c0f041e3f06c93842c3649c1c61b24e143b84e143404e1431056,0x78900441fb4e85fe083dce8fd63e5ab20567e91f322130e51191039321512d320f72d1a2a627155fec0782ab3432d602fd2722fd80d830780b8792809d8052a3,0x1bc3c3204106780410680d80010419b020de1681041907890640820c82401041904084000820c821020c83c393f8902b440f726b33098935971fbc8158bfc110,0x262809c0020c5199b000833300083546a0010680d810628ac106a8b41074261d0104]
+set_option maxHeartbeats 0 in
+theorem s13l4_1:s13L4 s13d4_1:=s13g4 (s13h 32 56 [0x5068b4b2506859283641b203492ab425fc0726a0349]) (by decide+kernel)
+def s13d4_2:=s13s 56 [0xd5104c49c263709c26340b8084c4b826260b9884c4b9f8807b9996b48119fd481591dc3dc9d104c481981098903a15689893880a5949fcc7c10760ac1061325c,0x872d82a24e7fb1f2c1512b3fc8f8a8e613b60a890330a891c939fdc81588151cc3323e8220742ad2028cdf83dc9cb5a2e0a30f727440f7a066581ee56c41ef70,0x4e4226c881ca70220722732056d80881d0110e8740008808420020f0d441e08390220f0424190220212019642e1cb119f968674814832c854390ce902d103cba,0x83c310220f1020800220f1044021de1c9c107872644048]
+set_option maxHeartbeats 0 in
+theorem s13l4_2:s13L4 s13d4_2:=s13g4 (s13h 65 63 [0x12e8483643da0355fe55fc06c3425da082d26922d04269b446ab649b21b66521d90b29bc5a4d916821366ad24]) (by decide+kernel)
+def s13d4_3:=s13s 56 [0x82a10720a30440e808cfcac402d4ac1de40ac088e501981136a0330226d2b000441520bf0020660008820420220a8e42ea0881c8111c95844dc1033022041a72,0x6a0078aa8d44052a33003c527362068e6620a8d1cd4b5e405198019f938011c938013693880ab8662029019a21014668840d1ccc47640ac0082a1082d8008198,0x22a52b3ff952938aaff103922fc40cc4070cacffa3e0dd2056183205626d2392700dc40c81d600819806e206c0c50040ccd880a331014a8c44052a35000f554,0x19883c9cd883c9c0083c41b000220f36152a627002a527152882b]
+set_option maxHeartbeats 0 in
+theorem s13l4_3:s13L4 s13d4_3:=s13g4 (s13h 47 78 [0x34b3928b38323852bd97f45f7e4d2cca4941b3df60d2d175ffb923d41cd7fd7f9c90]) (by decide+kernel)
+def s13d4_4:=s13s 56 [0x44d96a3523f843939923f96844cbec9c5f6f0b5a840c9cb3526330cfea27065eab86a10bc5a8d598abc9cc8abcb454e989c00a9c9c54f40b808a9cb854e6924e,0x6ad4a841aa702d46a273d44ed45624e10b05a8cc1460b51b0847513834416a33077ea2707182d4666c0b519816a546ad410ef0d4cb526354465a8d4cb50439a8,0x569e203500b4f0d54ad3c3c07cda7872b4f041e0d044849c682f0b410769e1e0105c8419e1611e958bdca16a00c7d9a0049c557fb51a8acf513860f513a76aa0,0x8514d828af0b568454b809674b82eb68b568834b]
+set_option maxHeartbeats 0 in
+theorem s13l4_4:s13L4 s13d4_4:=s13g4 (s13h 47 73 [0x5bc02de1b7fd6dbf9bf87f281428587f459c450a82802ce0fe6fe02be37f015f007f0fe00ab95fc01574d4]) (by decide+kernel)
+def s13d4_5:=s13s 56 [0xab66788051152e240843938a10593810bf958006cbc3519e80286a2822af0f0906f0b4c88f4b4c8ad4b4c8d2cb4c920cb478650b4c9204b4c96c4b400a3c1088,0x940660e3043e266cc3e24e045f25600085fccc00118099811414a90454200a1a9b020d933020d9546a000850ccc1c6001144200043e26c04602562a1285a2822,0x115b99800bf8833003011066282950841360d910660d95420d40050c41985fc4158516c15800a28a33360028a660028aa8d428a28ac28aa8b50123e8071f022f,0x286a894286a89cd850c9c00be49c2ff709c2fe809d105fc9d38adcb511]
+set_option maxHeartbeats 0 in
+theorem s13l4_5:s13L4 s13d4_5:=s13g4 (s13h 53 91 [0x8d869499959a506c8b4a0d2920d2c94a06d0da3bfcbfc834a85a1498486d11279a8ba3ed9]) (by decide+kernel)
+def s13d4_6:=s13s 56 [0x7440539414a9042e65052a410059f546a08b14a8d414e0022cd42fea89c03706c9b004069383143649cda02c9c14e1b2a8d42e61b2a8d41461b2a8d42e61b24e,0x39988fc513916223f3506591f96911e693811e697084c51380022133600041622909b331436662b527138942700dc3626c6c2fe4e17f544a17f14a8d400a2a23,0xb0b52e07784d970104dbc2490147041366c5b51f06295c93a04451388245128010487a9a801049e69a88245138115c8a3300044126a80f144e0424e28cc89609,0x11e47c20214a5a6490e5a6490a5a8131f04dd80b53a1a6d82b06984d973704d92380209bb07409]
+set_option maxHeartbeats 0 in
+theorem s13l4_6:s13L4 s13d4_6:=s13g4 (s13h 55 100 [0x2a1bf0ac6ca58b4a290a0d91296a08566bbf942fbf93467df8364befc6a1668a05909]) (by decide+kernel)
+def s13d4_7:=s13s 56 [0x7a923517a8a27040a414746492c1c9210a96800408929b049451233225824a661290014a6a0c50014a6a008f24e0a514a8d414e00294d420200294d425214a5a,0x48840010291522120a54490400f1c91a8f1c5138d00489350008115f36005b5270015f2551040370af9b03ac57c9c2be29a4e00b6e4e15f1448cdf057c519801,0x8aed234e41966065a009164c0008684d80010c88a42002bb251a7d82b06e8bb9585dc2d4ac42f02a4e01b92124007580484904b6e29a4e00102905211b00081,0x7990c970904864acb76432560f31632e2478b19396e458cb84821da56129002c26c002c229a6c101002c26c6c11e2c26c0008aecd4]
+set_option maxHeartbeats 0 in
+theorem s13l4_7:s13L4 s13d4_7:=s13g4 (s13h 46 108 [0x11fe123383384d036c7f46c7f16cf60d92686da80d16cc9b22d9834068320d3b9]) (by decide+kernel)
+def s13d4_8:=s13s 56 [0x5c0f3305c001e61da6c041e61da74641da5a01e03ccd811e00d4cd4c8d4cb409244b89226924e8191f120a62b222412b120ade938d449049d02e2c64e644325a,0x5a14705e0d4432f0b4c96fcb4003b45199b000ed33000ed546a08f001da6a0ed145608f0ed2d40d8769581076bc3932041da72581da56001e64c001e65c041e6,0x486c9cb0f3cac22e79e56001022ca6c00b824c81d1f09480f06a0c5f04a0c501e0d5e052a3505380f06a10101e0d4d823fc1a84a7c168407c168178b0720eff0,0x192e2bd352e2152d325c7a26a147243270249324724930e52d2e190d938c1]
+set_option maxHeartbeats 0 in
+theorem s13l4_8:s13L4 s13d4_8:=s13g4 (s13h 39 118 [0x168215ba1341a124d06c8349a2d369654f4b24d4fe27fd49a6ecce704]) (by decide+kernel)
+def s13d4_9:=s13s 56 [0x25cb3295f881938674b04b4b1724acb0afd319962e395961e995845cf4cad0462f82117f014a8420429c070108100102b95221b080ae330081f27025c52472,0x7a00c1a5604a89e9c912c3d53a225938c70522f44b9a4758e1518d600cc655800604ca8962a31ac8272b225892a665904a56584de7a666584de98cc896137998,0x443a66d808874d8088745198113ad83913a85a968113af43c13788193917e24610233a3824a3d770470048a60d288f5c8e00124b99429c00230810a30428ca6,0xa3820b935020b9e878649365a649325a0505a5605056560c904426660e3000825d0812e4164e0c9]
+set_option maxHeartbeats 0 in
+theorem s13l4_9:s13L4 s13d4_9:=s13g4 (s13h 13 117 [0x153de5aa01ff0c7ad80fda4]) (by decide+kernel)
+def s13d4_10:=s13s 56 [0x27b27804ba3d0d80927fa1d013c30738800417e2108c83eec1c83ec854b4082e5274e4082e420c33d20082e573cd4082e6c1c82e42d4b41de1725a0410217278,0x28c67be4164e710764e1137017e663dd2152d348392d1a8372d10b8214651470506a663c3684b14717525c1990a96a0c4760974fa1b0f6c854b415305e5a6415,0xe840e300082b50800105fa04202242a6714a120b2706487791c5d414209c85d4d3cb4bae08abb0105f9d1c2ea91c141f91c28c1382481046aa4783d20b274e04,0xa3047c2741f53e12b077c23968125295a1147d0863e0ef1772b0689a795810e0f436064a5191c7cc10a31800434217]
+set_option maxHeartbeats 0 in
+theorem s13l4_10:s13L4 s13d4_10:=s13g4 (s13h 13 46 [0x50a2ac2d6954]) (by decide+kernel)
+def s13d4_11:=s13s 56 [0x98554005f99842c005f99804269380425938324005f99838c005f99a70e0d0354e4a7a0789d0925a357d84d5d9b05623b1772b17b9f196a7021c1354e0494e78,0xce00102695dd1d90f98496802548a3284780277348808c295976c22cb41161ea28e40022c3ccf00020422cf02521165a10108b2d07a8a2b04787a96842c2b451,0xd4d4003cc3d4d80022c3ccd811e00f9cd42e615a28cc03705f9b029c005f9985cc005f9980427938005fa459b0015d85f9a801ac8ee9a4f94005a99401227734,0x948008b3500dc116680eb001166a08b14d250008b14d3506284592831400459a840400459a9b0478459a8007ad431000f514666c003d4cc11e003]
+set_option maxHeartbeats 0 in
+theorem s13l4_11:s13L4 s13d4_11:=s13g4 (s13h 70 128 [0x2d10cff04bfd01a126d11b363b33dfcb440da696469b35e338224083494ffa829fc429fe20a2850a0d2e514]) (by decide+kernel)
+def s13d4_12:=s13s 56 [0x9804298c29b03146149c0176c22cd40022e144d40022c3d45209b0008b0f5410008b0f3340008b0f30f544000f547b31005a108b342558008b14820010211668,0x14e02164d829511b994018591b9b05ccc2c519800409adaa441a010ae6a010aa7d26c001021aaa91000fa551a9b08086a99800408c29b029c00c299840400c29,0x600204d2012b4facd40373824816ce178ccbf8d548ed9c04099400409069a420452a349848a546a21f279546a70102a8d214e01784d414e0216cd80177c8dcd8,0xf6c4af2690b84592a17c52c943822964a129010ba6c01b82e4d01d600c24d400fb452cd26801f69a431402569a8314d249c009dcb0cd2017749643e00c24d43e,0x374d74b83066ba5c8611]
+set_option maxHeartbeats 0 in
+theorem s13l4_12:s13L4 s13d4_12:=s13g4 (s13h 54 136 [0x12d74433fc10d688ffeffb1ecbaebf7fab6ad8ff13df83452d16966e3a4ba034916dcee7fc92214]) (by decide+kernel)
+def s13d4_13:=s13s 24 [0xdd8692b4338f43757acb81babd25c0d349527069c3297034c9bc9d0c6370d35e72b069af295834cfbcac1ba9625c34d1770993a0c18bb95834c5dcac69a1325c,0x4368ed7b4774b44e26be4ed998d7cd9b331629b09c4b149c4e30d64e441467c2660]
+set_option maxHeartbeats 0 in
+theorem s13l4_13:s13L4 s13d4_13:=s13g4 (s13h 8 46 [0x1146859c]) (by decide+kernel)
+def s13_d_4:=(((s13d4_0++(s13d4_1++s13d4_2))++((s13d4_3++s13d4_4)++(s13d4_5++s13d4_6)))++((s13d4_7++(s13d4_8++s13d4_9))++((s13d4_10++s13d4_11)++(s13d4_12++s13d4_13))))
+theorem s13_l_4:s13L4 s13_d_4:=(LA (LA (LA s13l4_0 (LA s13l4_1 s13l4_2)) (LA (LA s13l4_3 s13l4_4) (LA s13l4_5 s13l4_6))) (LA (LA s13l4_7 (LA s13l4_8 s13l4_9)) (LA (LA s13l4_10 s13l4_11) (LA s13l4_12 s13l4_13))))
+def s13_x_4:=toC256 s13_d_4
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13_n_4:752=s13_d_4.length:=by decide+kernel
+abbrev s13L5:=LevelN true s13_T 5
+theorem s13g5 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true s13_T 4 43 43 752 0x1ffff 0x20000 (ofL [0x8000400020001,0x800040002000100,0x4000200010000,0x400020001000080]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s13_PM s13_QM s13_C16 s13_K16 s13_t.perms s13_x_4 Wp hs=true):s13L5 Wp:=levelStep_fast (nl:=752) (nx:=s13_x_4) hs s13_cfg s13_l_4 s13_n_4 rfl h
+def s13d5_0:=s13s 56 [0x68254334b511106699a1c47c19a4425627b0cd2b4378f8336c158336c178344334ac19a4aa1c833461c9c23219a4e4b5984e4b5245e5ef245a4b34c5e449665e,0x42278bc08f583b068823c763c16a5e0ef3c5e3c10e2426e1750478f5b011e3e089b83c6e047ba1f0f081978f181813e2c3c98ec8961e3b2f8922d4398fa70669,0x8f0a371e14a8dc14e00f1b85cc01e370aa803c6e10b0078dc7855c37443c28dc7ac083b1e099107c23b3c5e9c08f1e855411e3b085823c760a30478f83ea78bc,0x30678bc1a678bc7852cb40371e36075803c6e0c50078dcd]
+set_option maxHeartbeats 0 in
+theorem s13l5_0:s13L5 s13d5_0:=s13g5 (s13h 128 46 [0x821bf1173f1aeb49df037e55686fea25680d77e25f36ff3c73f018f8344911c55f1e67fdd411376ffb1df1a82020d81bf9c8f0dbd88e08080b682f0a2d8a8e14,0x4cd108329b4fa8e17b2eb29597594acdf]) (by decide+kernel)
+def s13d5_1:=s13s 56 [0x3cac0833cbc19e60b5c033cb50f219e5e0cf8772f04186797833ed17973c5d98f4c376c3c98dc78bf49c8bf1e371599e2f220a33c6e3c3865e0dd3c5e875b05e,0x36c51b9b000db37000db546a001b770d41b628bd0f63e041b6f0f41b66131e9106d983d025f32f24e8d92747c19f50a419e809c0033c9c0033cbc19e20ac083,0x416a5e0ef745e04eba1f1d08197963a4c7644b1d1d802fa93800a48a37021490873b02702927687d1d660db2f2d18f828c36cb5b836cb41b630e4a001b750d40,0x3a14a8dc14e01d1b97dc517813ab0767]
+set_option maxHeartbeats 0 in
+theorem s13l5_1:s13L5 s13d5_1:=s13g5 (s13h 191 49 [0x97f2fc11988a1ad144705a3b4a6c98e4973304af368545a263d0511c12c1951f5e4d8f155b7a01c101c48a0585266abdbe6bdbe701a2d6e41a2912edf8209bf0,0x11a2838ed0417d4110a2152ed056685aec47041a10d1125a5a24913e1361a4a091da59a8ed042d542d42d542830d0901]) (by decide+kernel)
+def s13d5_2:=s13s 56 [0xe0b9b45a0b9b45e6568b410768b810768bd692dcbc1b368bc17382d1e820f05a3e5a3612f06eba2f43fd82f069ba2f00dce8d81d601d1b831403a37005f7146e,0x4bcb7a2e0d93612f2fce03613e5a4c5eb530bd12d17915a2f5ab85e6968bd6aa178d5a2f5a404eb480bc02d13805a2f5a105e341b45eb51025e5a9b45eb45f65,0x3c3d02c020f910a3ec0992dcdcb4f80bd10780bd103649c1b3709c1b2809c1b220bc08364bc2863e8980364dc28780bcb4b80bc55298bc55330bd10aa4bc88aa,0xb0]
+set_option maxHeartbeats 0 in
+theorem s13l5_2:s13L5 s13d5_2:=s13g5 (s13h 179 68 [0xa149964a142aaf9994072bfda07f2c87f2ccc3f95e634b398504a6d157faf24a506925d7f86d7c88252bc9a13a95e2d9ccaf53dcebd212283419141c901c901c,0x48342fe40a8ed2bf8511d92334a09134a1204d2d49026d6141426dad151b339949035d9c37d2c9b4a0d26964a163c]) (by decide+kernel)
+def s13d5_3:=s13s 56 [0x2702037071e0406ec09901b9160406e0c9c05e0e3c05e018051b9b00c06e018151a8060986e880301b8060406cc028bcdb017b02a2d000580d8001603e60785a,0x16b3602f1e48fb01e497b026986ed980bc68a3ec068a5efd80b9fb0178d0c7d80d0cbd1116037601812f608872f22c170dc2ab80bc21780bd82c17834701783,0x7f8220742ff0f72f10b530ed1085a3b10b550ec6885a3b10b480dc0085a3710b420ec2a368bd68d8cbc55b68bc1ef68bc14b68bc17242d1e99102d322168f53b,0x444902d1]
+set_option maxHeartbeats 0 in
+theorem s13l5_3:s13L5 s13d5_3:=s13g5 (s13h 216 108 [0xfbfa4fe14aa428bdfcee53fcc7423fc26cf647f37f2929ff50c74ec43be47fc91fea07f01cf5433d0ed140d75768287bf0072c038e01c34c006fc00dd89122fc,0x653d21cec9f5dfea769feabbec01f700f5aa00fba42800f395a03e608f456d40ff09007bd3803d601e712e97b0bd942bd4b55785fa3d803c6295e63a8a03413f,0x43e0086c67f8dede76873fc084dd8040e020f1d804069c55d057d2bc51401ff247dec082dd897a2007ec1451d02070101807fc03f]) (by decide+kernel)
+def s13d5_4:=s13s 56 [0x64101b8004190370208320740410640ec1066c65e0830f72f1026b987688409acec2a24d65e0f726b2f4489027447902717f9098762111a4e88b204e201225a,0x77c3440e410730bc8820cbc10770bcd020cbc6820cbc106809c10680bc0020c9c0020cbc10740b80820cb80820cbc10712a5e8930832f0419098763410640ec1,0x1ee5e1311f44201ee66201ef70dc403dd01b8807b883b02201ee762ad0f727098902f000a5206e0414a40ec406c4bc40954390a8922f07b922f101872708c902,0x881ee4e0f7b84e0f7404e0f7a05e041ee5e0f7305ec4]
+set_option maxHeartbeats 0 in
+theorem s13l5_4:s13L5 s13d5_4:=s13g5 (s13h 217 136 [0x4ce537b24a15bebe5be51429b4ba234b26d2d36660d27f4b36f90b338de4dbe66de56f026c5e9b637660df3376b7a12ec5b3d88a4366050ec2ce7632239d8501,0xa2b51721670a75161494681419755a8acd2c9588496515b3f6ce76d114903bd6f909bd8169bd37939fe136a48226f73dca45931da3d11c43788e03670b0ac382,0x4934b9048d288d]) (by decide+kernel)
+def s13d5_5:=s13s 56 [0x450138546817810a8978544c17b10a8978a8c7c2a242619854482037021512076095205a205465e0040d8cdc0881b19d91f481791dc8178ab401037156822076,0x8e40ad1323e3440c1c8d10307a5840acb0817845c815881b293837c813881f895832c815832c817b110b87ac442a1cb110a87a8971f1e58f881e597854661385,0x76044131d81109876880881d910220760442a1d8d022076044101b8002206e044041d0110107620f0b40883c3d320440f458e409c7e6409c1f240ac1f240bc4,0x220f0ecc811039020a92]
+set_option maxHeartbeats 0 in
+theorem s13l5_5:s13L5 s13d5_5:=s13g5 (s13h 186 181 [0xbcee4af490da484c10a57cd788d24b694552dfd1614452428fbaa4b77d14919b7fb7faa286d2425dee7244b52df5067b6fa85aed034ec64ef1f42ce821d6f9ec,0x152605fc35ff505f9b4992fb353b25f442411bf41a2d71d36a34645aa681b74bf2463d2fe463de1c26a1bd1a2434af6704c73b040d3695e6d2]) (by decide+kernel)
+def s13d5_6:=s13s 56 [0x344041d8010106e207ea4e249204e2c9205a0442e1d9a022076044101981104076000881980022076044021cec0880909d844c1103b027040ec41e1481107872,0xc0085c37002080d800820371014562028bcd8815882a2d047902d103472f10a130ed108503b08d90271b39027342020ec4042033002020cc008083b0d1901076,0xa8660042a1b8d002066340081b80101466004051b9b0020666c0081b8010546a004151b823c01035002068e6e5af0040dc0084c33002130dd1001033440040d,0x4b9205689b1f2fd8f882fd97801]
+set_option maxHeartbeats 0 in
+theorem s13l5_6:s13L5 s13d5_6:=s13g5 (s13h 258 55 [0xc06ae034f006562bfc08dc06de036b001a5800d0c06ce033317f81af8033f01af80d1c06b64201ab90119917e01a980d3c06964068e0323018f8090c043e0bf9,0xbb02c737819bbb0ec2d442074604201cf8100cac01cd840e5c238065611c19c03930abc0e3c01c580e1c80d4c0811d8036f00706037f01b782ff037b01bb80db,0xd984aabc0efc7616a01b780ebc5a404ce0fe500eec076e03b301d780b5c04c60157007565d81d5bb117d8856f01534e01cb80dac7604bef7e20a074eec096c84,0x78dfc0f2dd81f3bb039f01bb80f8c07be0026b00af80f1dd807b603d7203d30955781e78073b0a079603c7760786ec43781cd8eea47a2d7f8203a7760756ed01,0x20700fdc007e6003ef4e01f5a700f8c07a603af01398059c078600e6c80f9dd81f380f7c51aff03e705813]) (by decide+kernel)
+def s13d5_7:=s13s 56 [0x8158804c97b7102b6e205e21d0ac43a1787dc81587dc8178fe481592ec7c412ecbd13a3e239404e2047280dc4da809c4da4101b88e47c408e4bc4da3e207ee56,0x20f260020f27107882f0220f2f1528fa7102d66205ed840adb0817bf102b7e205e8888819828c8178cfc7c40884ac4f640acbfa3e2113e5e2160ac42c178344,0x5a9e1e996a2d3205a8f4091fcbc08becbda8c26372cd45ec5a931b832f517b16ab86a2af4c4e0055e4e2afa05e0455e5e2a71f107a6270]
+set_option maxHeartbeats 0 in
+theorem s13l5_7:s13L5 s13d5_7:=s13g5 (s13h 308 222 [0x197ee174038b47e207ee01c49bd203ef5537815ed4ec04ecec5242e94103bb01fd800fec1282dbf881db80fed3807f6003bb165fe97a8a97b38076e246f0b450,0x4a77b43d0b5ff5fe08264e3ade081e40842ceb782081e2fb6f00e4c90205815dd6fafa8077e00e3c73b389bc101c839dc1e9083040301c5a72a80ffc7609bc85,0xf8043b14042702043701428085e408560a08660042354042f2041f0228215aa8106c50109c0846041f020d8105c8a1544ba7609bddffb04256f00e6c07364dd0,0xaffefa2d7a02319204119c08c62a61dcf0a08be11008b6112d6022d863d004574e0225804530b7a84ba850447542d022184548113c810fc50112c088e0443021,0x122c02358121c0906044f62e823f811ec0239b5fc11dc811cc020d810fc528237811ad]) (by decide+kernel)
+def s13d5_8:=s13s 56 [0x1bb512b86a0e3d44e6da89da9512b5504c6e89aa81b9a6a106e01a841bb504896816a4c6e880b51b816ab86e680b51b816a406e000b51b816a0873708982d46e,0x9f285ec447a5e0cb3cb2f22c452e22832ca5c3d085e2287a0cb2950f433a50b497a98bc892f4bd3b512b36a277ed44e10bd44e0a3d44e0d1d44ed41324ed4493,0x5e7168bd69e16ad3c2f02b4f0f415368bc0ad083e023412f020b9b47a640ad1e81041da3e07c8679583e433cbc48f1425623d305e282065e585131d912c28761,0x2902b47cb410e5eb42425e113b4]
+set_option maxHeartbeats 0 in
+theorem s13l5_8:s13L5 s13d5_8:=s13g5 (s13h 251 283 [0xf6ae82598a1650b04bb10e85a825824391412dc096604af024191410504ab0253804a3024f8409364510024b914049302479208f514122c08fe0477142823d89,0x340133c50104cb67e87f81ff38098e012accda821623a8094e1021a7a009862c127d388a25424382091404975413dfc10493017ed2825d90247aa1428097e04a,0x487182718cf1826f8871b0e026da3eb26a2b36826db5f446826982826984cf2ece955b5ba09aeac135ccdb3df7c563b6ba27ca02698a025f8b04b754285a76f,0xa1e04f702858128809d640a0e0bd83431860a060a09fe04fb0277813dc09ce16914304e302798013bc430cbf013bc082758a09ce33065f826f8bf]) (by decide+kernel)
+def s13d5_9:=s13s 56 [0x9144c7a645261ea232287a44c8a1e99140873d32282427a1136450f4c9c143d0229d0f808a3c10986408a084c0004504230a3c107a0428a5e056901b8002b46e,0xd85d41143d6c0450f809204bc096c4bc226e0a1b811414760450834f400a3c350228f1022800228f1154811478982810ef0f4e0a3c3d07c8228f124082e5e1e9,0x406e0e30450ec087c4bc0011414866c0011443000451522bf00286e0008364dc00114408c6c08a1d8114547a2822a5c0450454f80920cbc5021c484dc19208a1,0x7d4a178844a178114b0760d10450ec502d4bc1de50bc19208a20430718228810d98a2037021f1]
+set_option maxHeartbeats 0 in
+theorem s13l5_9:s13L5 s13d5_9:=s13g5 (s13h 233 146 [0xa66052f024189f4af411fc0a56034302938148c0a3e047b019f8d7f032f018f813bc20636051b01958145c0a36032327e882898145c0a261bc13fc0c827d8cf9,0xc01ab80c9c25e80a8e054309f00d4c09fe04146c069e4dd04fb1ef829f813dc20916034b00a76103470235805270cbf82798f7e5fcbf3df0487026b814dc4ba0,0xff442824780dadefd02af844156c0aae053f0287814ec0a56055302a782ff00d9c0a0e0033302a98052317f940147c0a9e035f02379f74152c06b60503204146,0xf21ebae82c38282c1917415dc6fe20afe0a06ee47d05733cea057b5752bfd2763f87f82bb815cc0a8e141fe0adeac10ac8a080dbc1fc056b14159c5049302b19,0x45780946af6fd04a8127d5ee3a071647be024d80e1d5e0706a80b2e056b02c993ff60b1e480e0c5059302b38058f00ad60125c0b16056776917f94057]) (by decide+kernel)
+def s13d5_10:=s13s 56 [0x428a5e145404e0028a4e0028a5e1458a32f0a2da2f00145106e1a31452f4e0450f44e650bc088f4bc08ad4bc50ac4bc08d2cbc2aa08a1d842c1143b05182287c,0x2f1a5d02f4444528218add3178ade617a215b979115b978a58107623b285e00505084336005042180145421140036441bb600286e282841d8a2a107a6828a5e3,0x14327002b5270034b270aa80286e10b0050dc19200a1b838c01437001f127141570dc5052037442828dc2fe3e17f145e3011f4e2940f447b40bdb0a503e15ad0,0x366a1b8d000d937360d92706caa2506caa2700]
+set_option maxHeartbeats 0 in
+theorem s13l5_10:s13L5 s13d5_10:=s13g5 (s13h 232 228 [0x16dd1e5a820a2e05b302d7816ac1614b05a74782d182b7b7820a2e02c2826b812dc5baeff5012cc5fa0b3e014ddd80a6628095e059b00a5e55e812ad5e0094e9,0x82ed8166dd82eb8167c14175c5105b74882e58174c0b6605cf02e38a0b5e05cb482e1ab280b5605c702e1816fd58217914111c4c7f82dd8169c09769aca02d18,0xea45056b02f5bdfd02b381003bb5403b302f380ebc02f180eac0bbe05df02f38178dd82dd8152c53b05df1d882b18012fc50176c50166c0bbec167c37e80bae2,0xee060b02f7810cc505c32057302fb8a0c0e060300bfe11c402f98a00bf6016fc0ade05ef02fb817cc408c04472282f78b3b0b1fe77523f975e8affdd1003bb75,0x185c914184c14183c083fc171c0a]) (by decide+kernel)
+def s13d5_11:=s13s 56 [0xd600a1b8314014370017f270017f146e6c5051b80180939b00301371414a8d414e00a2a450b98028a91414600a2a450008b546a282951b829c014370b980286e,0x4414650dc5070cbc1462c65e0dd285e183285e0d3285e23d245edc3625e282965a1f74bb2f4538f8be5013838c7c49c47a809c5f23e1f14c4e8a51f00dc50d81,0x21b30873b0270366768ab1f4e1c52d7e1c52e0e2d82f2ff8fb31e497b314986ed85131bb61a2978ad53138aaff143d7e3432f142fd2722fc50dd1523e2b3285e,0x896763b00603274568f8030093000d98a370]
+set_option maxHeartbeats 0 in
+theorem s13l5_11:s13L5 s13d5_11:=s13g5 (s13h 241 382 [0xef6211ffbf6a2e912322869fe0831dbb06370317818ac506230319818bc8a458e4061f05062b03138914123be0c464440c10a030f8b4ef81143061b0975e8af9,0xed3fbb6a1ee9de80fbf827fec1da7fa5aed0547ba02838420c861830b8190c221465110e328307b5a83a0c7e063b030da5bd963fc06371418fc440ca0c7ee6a1,0x8ff041068192c3527f7ef5051a0c38fe830c3fc1071a0647089fba668d081ce17da2943b5e0219e3ffd2b01c20462228f4821a123afac06434e1c03010439d2c,0x105f510d410a8d4288e099f8859ef0df9580a7fec193c0c8e064b20830193c0c8e]) (by decide+kernel)
+def s13d5_12:=s13s 56 [0xddd8d81d603b1b83140763700605146eec2951b829c07637005ff273028a2f02ed60edd82d4bc1dfd8bc0bb743e1fd843979c1fd978145797bb0819796764c76,0xc0884cbc6801119a801118a3745d8f8d30396800588a37020b1787c041521627c00082c4d84123a8b917668b72f6c8b52f7e8b32f06ef62f458d82f069f62f00,0x62f6c127270938a27000424e6e04e049cdc8849cc1b9609397916212737065893979111f9388fc9168011f938111f97b111f968f347c8884c9c0084c980084c9,0x8b743e161032f2c2c98ec896163b0cf9]
+set_option maxHeartbeats 0 in
+theorem s13l5_12:s13L5 s13d5_12:=s13g5 (s13h 167 404 [0xc268165169b4121c4a4a22bc415236d792149a93524473ebc0704a90856c42c45a494adb06516b1019c2d44203449010a350a243f8e76350a1682f41c2ca0510,0x3509a0294e37142d36c34a0c83461b592806d7456f2533c456e22d45a]) (by decide+kernel)
+def s13d5_13:=s13s 56 [0xf49c68015c9b8ae45138010492801049380304938025f93801614210db001637022d60ec582d4bc1de58bc0011614866c00116437e0058dc00115c9b81161476,0xc394f8c8104d9f0105484d9f057e613857c91798349168374b17834cb17a2fc264bc0371636075802c6e00c164e0c50058dc0061451b8b0a546e0a70058dc022,0x5c09b2550e5b826cb813630e4e11909b2713e84d970104d8639f1a0209b3e0209b24740413648f9f0104d9d0d0209b3e0209b0873e02701367c04136f0f80826,0x19826cb9f826cb8c1e3e3fd09b2e4608f826ec15826ec17834426cac136132]
+set_option maxHeartbeats 0 in
+theorem s13l5_13:s13L5 s13d5_13:=s13g5 (s13h 185 413 [0x51069b17b15512ec145069b3681a0c0d2606873b4a0834b84067f0349841a3c580d1641407100d0e288afa8a711d82202020392d068356220d062c19fd0dac91,0x1bf06af158b98c40a00d7606af00e035ba701adc02088e0d4420359841abc0d562c1a9c0395edf589f2f06a77bf9ede220d46105e14122834fa704ec07040450,0x28823de20ef880e2141c40d8606bf1bf06b3]) (by decide+kernel)
+def s13d5_14:=s13s 56 [0xc810529e960529781243978124297a31c7c23214a4e1b14c5e443625e1b1245a343625a8c51b12f0d8c6197845c6c4bc36368bc14a36248f53826cb412a1365a,0x528a37360014a6e0014aa8d411e00294d519200294dc0029491e8294517823c294b414a4841c892c294b40829491c81052923d1a0414a7a0414af0f4c8294b4,0x27024a6e6424a5e4424a60dc24a48c1e96092978494394bd19a60bc0184c9d1963e00c224c0950a52d660a52f0da852923d05292406a0014a48d46800529a80,0x30a982f0ab926979612697b6092938204494bc0049491b849451381092923b]
+set_option maxHeartbeats 0 in
+theorem s13l5_14:s13L5 s13d5_14:=s13g5 (s13h 214 433 [0x225ee44ec77c529014921c288aab9ec268382022a95e0c7d7533cbf3df0401a2d2bc072514293388b510d429250552bc567827c2859c40aaf4378d6099f8d410,0x28511c1045e0d451685a9aca489014bc42cac2f55116da0d6fa894940b10ef83be350447120ac3825648a0933c16f612]) (by decide+kernel)
+def s13d5_15:=s13s 56 [0x924923c0e53d02081487c64d121e991a487a1470490dc0a33cbcc82a521e8124e87c482065e589131d912c48764449a5e24d245a3449a5a24d6152f1a24d307a,0xaf9b8d0015f370af8a27002f5270061b27006192700081487c129485e482891d82fc517840521792247c0985cbc092583b240b52f077a42f028d12f0248f0,0x14d3706280486e0090512437c00905218005f8a3736009092180245449149052a3705380486e0078e4e1010090dc11e680244500489270015f246e002bf50ddf,0x85d21380040a43609480486e00909544100dc90d81d60121b920a6938024]
+set_option maxHeartbeats 0 in
+theorem s13l5_15:s13L5 s13d5_15:=s13g5 (s13h 197 445 [0x38780a5e20e2604070f1443be08877c1158385844d7c37b0652070b76149680e038388f425d3b27d2ca53a17ed83819bc07075b5b2bd070321bc96a6783789f,0xdd83a3903a181d2dd83a399a0e7e4ed0074300e7e28877c86839d8073b22b072f038d841c4c20e6eaca0e66072f08395ab2839381c8c0e2e071f16a038d81c5c,0x400ec601d4c0e9e074b08073757a46deea03978075f003ad801d7c801cad501d6d501c9c020eae0723080e3eed1a03a381c6c903a9bb0a0e2e2881d3]) (by decide+kernel)
+def s13d5_16:=s13s 56 [0xaec7491a3648d1f04aafe96b346a97b60d097bf46997828d83cbc1ba92c1d92580b53b0bbd82b06ea42f0bbd82f069a42f30e8f9874264bc9052c91cb7242472,0x3424e003425e1a1a05c043425c043425e003421826e8db0c1271a003be6a003be28dc018849d1b23e34c3e5a8d71f00191146c0032228dc0010c89b001b4938,0x9484643048d1c63e0018228dd1c200304dc2361824e0008304dcb0304bd1be3e0df0c12706586097a3747c60648b400c0c9c08c0cbd88c0cb49163e1a1404e0,0x591ce5e19f7c5e0cb8e52f04a86]
+set_option maxHeartbeats 0 in
+theorem s13l5_16:s13L5 s13d5_16:=s13g5 (s13h 148 429 [0x5d4420382251035041ddd380eee010ba80ee611580ee6141c19c2885e1d83be0b4076b49bf076703839761641dbc03b58076710e4ce228144710c1d4075f5490,0x3c18870a5682f16ff11c280f06a1c077f20b501e0d501dfc6382038dfe25595ce08de02dfe20bc8711]) (by decide+kernel)
+def s13d5_17:=s13s 56 [0x7c6e011d24e00f850843004c127027d60ecf82d4bc1def8bc0013e14866c0013e43027c28ec09f743e00046d26e045765a045765e7c2065e58f931d912c7c76,0xe001613600161146c6c00584d811e00584d8c4e48b51da3e0dd7c5e0d37c5e01b9f1b03ac03e370062527062807c6e00c464e00c4628dc023ac9cf852a370538,0x922d1a1632d0b186c9789047c4822c65e1638ef2f2dd8b19788647c2c64325ef02c648f41da2c65e3ff1632f120f82f782192f04a8b09684645849c0058491b3,0x1ff82f076006a64e046a65e4911f0b1a62f221632f0b1]
+set_option maxHeartbeats 0 in
+theorem s13l5_17:s13L5 s13d5_17:=s13g5 (s13h 202 481 [0xc924af01c99c28082101c41653615e0a515b04a08a2f420ef0b816516fbc2e505906c47157c8e22b01c5ef105e1529c2ca0a0bc44715a220d6ff26a1728bf51c,0x55f25799f514a06d78a41539f5e145a48b4a0aa5782b3c13e0393cf9aaf36891b73e3e466d7e79b45173c9b35f33af01a3582249363eb]) (by decide+kernel)
+def s13d5_18:=s13s 56 [0x3b4bc1da20ac083b4ac083b4bc1da60bc2a21da5e0ed0f72f0798f83cc3b4bc1da4325e01e03b4dde03b441d81780ed3b780f32f247f8271ff80f06e5b9f05e,0xe090839125f82d3148f98a7c1781780c73d3405e0f40bc123902f048f4681783d02f0f0f4cbc169902f07a044325e8f1f05e04b7e5e59e0bc1da809c003b49c0,0x5e00c564e5c11f04af82d66f05e8f31f78b05a1b5f048f4233e09de09203500f048d4680783500f028dcd80783700f0a8d411e03c1a8078247af028bc11fe0b5,0xb0594bc2ca1ca5e8f530]
+set_option maxHeartbeats 0 in
+theorem s13l5_18:s13L5 s13d5_18:=s13g5 (s13h 276 488 [0x7ef5791e0fd607fb2af107f704038ac44b2850200c0ffe07fb03fb9155783db81fcc0fde15783db81edc6d01fad501f9d501f9d35e84b2b7c390145af4509af,0xb03dd820bc106607bb67883fd8450af4105e01f6d5e548201d9e2395f5020ac104e0823040f84200c0fe6af2810368f4102e07ff15095e102614101e080b28f,0x214c9014084f00425aa040f81f8c512d6108e2840d80a5604218081718e080a2d57d4083f05020ec2a95e0c7d7533c203c10661f7c10a00fd607df15e106e008,0x1567e78dcba810d64f810d613e02086a24141f4c8adf0c407d30433828841fa710a8e095810c614010be085b19e042b820ac154109648209c50857208230ef88]) (by decide+kernel)
+def s13d5_19:=s13s 56 [0x58b886cdc6a2b171b962e1979710d9837182922d1e78f8f3cc179618297845cc14bc1022ca5e002ca48dc0059451b823c00b29b810b2923b321652f0b292307a,0x8f4c8d2e3d0a3825c6e04c5a5e64152b8f40971e89b812ee87c0448648edf011219d890c21cbce090cbc4861ca5e644865e049265e5c2065e58b931d912c5c76,0xd823d71b8047c9380040ae3e094ae2f2618a2f080ae2f025d60ecb82d4bc1deb8bc09004bc09715e9b812e78492409714bcb9e0729e81040ae3e028f72f3268b,0x4c3146e011f64e00b9512452e14a8dc14e0171b840402e370479a00b914]
+set_option maxHeartbeats 0 in
+theorem s13l5_19:s13L5 s13d5_19:=s13g5 (s13h 163 503 [0x64221116020bc110e08832ac428ddb843f8a15b810fe6e043b80a10f6a8debc1fdc10ee0873010f64821dd9e67810e6086f08821bd9e8404b6f2ab42254fc8a,0x844f9bd46e108e2b70210c107ea8dc6e10764855e2112e6c0226c113611b089336957b70897362d083704458aab1088f0449820bc111e6c6c221d1f5a7c42811,0x8bde045386c215c28214c26c228cd8109e29d2835b0228c10962bd4d]) (by decide+kernel)
+def s13d5_20:=s13s 56 [0x9884cbc1bab8bc1a6b8bd1fa3e5dd1314dc0020571b04a402e37004012700dcb8d81d60171b8031893970a693802e14d370062f27062ae27062805c6e009864e,0x70108901c050842b601c04214070542113c05083a8d180e0211261a20ae08c34ae1ba3f0d31f85a8fc06e26800a9106d05d0ba2063f5898ae89615c2563fcb5,0xa28b119e4147e1a219657c43065d44c6e4f9031fc808fd8d437c9ec661be4f0c501c0d6d9c7033f014a8d6e382a3585380e06b019b81b407018136b645c0ce68,0x2263927c848fe41c7e19760ae1]
+set_option maxHeartbeats 0 in
+theorem s13l5_20:s13L5 s13d5_20:=s13g5 (s13h 104 534 [0x8385ec22bdd9d84558bd97b8fec22bc115e08ab68e21a8511b9412cfaf06c1ba8114e1010de4372bc963d115ed8ce3751b106ea265d40392dbdc3a92d88a80bc,0x53822ec0a]) (by decide+kernel)
+def s13d5_21:=s13s 56 [0x5f8da8867c9e8b14e35a0198793c37e4349d10c3c9e19738b6c7ec7a4f0cb1e12db1da6393c32e42cbc61f709e2aa1be4f1550cb2b88586f93cbdc7e21619657,0x8871cec22e57e5e1172c12b13f881979613fa63b22584fe7619f4c7278cf8ee96c67e43cbc33f38b633e12a5b19f1f92f0cfcc27b20a627e22fd27a24c927a2c,0x9b595e707296e4447e9963f5c9305e1c71032f3218e397867471cb457e6131b8d160983d2e3982f1e9982f2c1c74c7644b071cecb0afcbcb0b04acb0b04bc22e,0x6da89619cdb486c9e0172c9e22e01c19c45c0023288ba21573388b]
+set_option maxHeartbeats 0 in
+theorem s13l5_21:s13L5 s13d5_21:=s13g5 (s13h 106 309 [0xc22fc11760231c119608bf04638a045fb3c08c3045f822ecde9b8117606f08bb4e146ea2eea045b822dc0b708b755022eca22d45d8116608b3372d60333bb9c9,0x508d7544046b84707b01c08cb37811a601c6c233c27c231cded8508d3378467808c3378458cad]) (by decide+kernel)
+def s13d5_22:=s13s 56 [0x5809e1cd6021075580ba1d563c2dac4054c7644b1014ecb1254bcb133531d912c4cd3b2c26f272c26f2f0ceac2da21575867586d657649585758c8e576455857,0xf64b404f5899019d12c40670c958570e3585764b1fac0036e675801c19c00e193d600546b5801319d12c0067580101b562a2d9b7ac2bac1b72bac0872bac7057,0xc4c678889619d12c21b33ac9c5b21b64f279a8a258673514cf27a25970ce2aab0ae216b0aec9a3f44b1a19d6582b868ac2bae68fc32562033871ac40670d3404,0x583025744b1344ec8962039d912]
+set_option maxHeartbeats 0 in
+theorem s13l5_22:s13L5 s13d5_22:=s13g5 (s13h 67 559 [0x241c120ea81206a81206a882061840c3023ec823fc11ee008ff047d823dc823cc0479823bc11d608eb22846f8239c11b606a08df047181b94237c11b61b9673c,0x47ba011f2eb7090f12632a12165d94]) (by decide+kernel)
+def s13d5_23:=s13s 56 [0x460011b403c30690009e184480dc08da2afb09e6d6809e1922ae4f9131f8c1982e8ce8ab96d32d615d32d315d64e4c735812a98e6b3315d60fca63b2c13d4c76,0xe34a00c1ad024013c01818136862982d86480306d1930060d292e3f6c88c19cf5c7e8951835853982d9a0008c22400214610ad80023085000951844fe0060da1,0x5c013db3830670041a60d6019449e2951835b85460d614e00c1ac0165983580915546b3414600d6007d49e146289e146e09f380183580cc60da0040c9e0102c9,0x314018358ce9a006b0092e4f1f30060d60054c9e59a00c1acf]
+set_option maxHeartbeats 0 in
+theorem s13l5_23:s13L5 s13d5_23:=s13g5 (s13h 89 580 [0x88c61b5dfce37380d2dfc9d8b6776decdaefc108d1360e34ec48735a762444311339540380d6f1931bda104d91482520392838841341acd9]) (by decide+kernel)
+def s13d5_24:=s13s 56 [0x8982d9a1032d9a6552d1a655307a3438260d46a45cb433bd0b633a3f65a653404f2453080d619232660d616a809e1921324f103404f6531fa2193306b245305b,0x197840e613e46cc16caaff183c982fd27a21a5306b45f8c1b5120493d14e306b442064f447aa60f88a464bc1a288c19c908196c920596ff1230798888918419b,0x30f93733753384a87ca639a20f94c67441f26ea670f93734c67921305b09513d307a9c3ba5b13d1dd2f48f88197a47440cbd3840cb612a2065b1f91032f09e88,0x68113a9e8105493a9e8113a883e029232f1b99bb93c254ddcb688ddc9e12a1f26ea7]
+set_option maxHeartbeats 0 in
+theorem s13l5_24:s13L5 s13d5_24:=s13g5 (s13h 81 586 [0x49f824fc25ac64719ade3637024edd876e38db71049b910d6f076942b7a6b7d4093724126e42b3c13e27c4212669c0933261c6c48c4f8903554538a52]) (by decide+kernel)
+def s13d5_25:=s13s 56 [0x104b9f0149497844dc04b9b8104b8a3b029272f02097e87c000825c4230110ecc37220443a6e0443a80dc00110e9b8110e8909b813821d37029252f34044ea7a,0xb81109a037071820973b000412e290cd8002097437e0012e6e000825d0231b020973b04b88a970104b88a9f0149597025c21c484dc1920825cec2ea0825cf5b0,0x78554104b9d842c104b9d828c104b9f07d425cbc42212e5e0525e5e0412f60ec1a20825cec12e16a5e0ef0972f0292d2f0648209740860e30412e810d9825d01,0xd020b93d05c872968105c8729e9905c9699020b93d020a90b93d0249b2f024992f020b90cf3b4e0412e7a2730972f029332f04b95897814989]
+set_option maxHeartbeats 0 in
+theorem s13l5_25:s13L5 s13d5_25:=s13g5 (s13h 195 592 [0x8a06fbc4c2196c3acec3e22565a9ecc01f61f101ac440682dac5df884d2f12cb25b7e4d11b073d5a358b4a259406945de4d2ca5f8eb2492c8a0a91743af24ee4,0x13459e22899e7bf9f20828809a6d2bc6425135a285245de7e2025f6205f758c8a1df1a82bbac5da5aafb910dfbb40545a32b106af788b4b5dd6498232]) (by decide+kernel)
+def s13d5_26:=s13s 56 [0x790e52f323792f020b90873d02701727a041729367a041729327a0417219e720417219e7a04172cae7a0417218e7a68082e4f4082e491c8105c923d7c0417272,0x8107dd83b07d85a9783bc3ecbc0a4d4ac083ede124907dbc0e53d020810fb3e32681f67a64683ecf428e083ecdcc82a43ecf4083efa1f011bc923b02706f26e3,0xdb3d023dbe87c041527b27c04cb3d0f8082a5744dc082a527cec082a534cf808c1caa09e1210911470420da0010a108500082b44233600046d00f041b4149b97,0x8547615242a5b0442a5b647a25b64cbe5b049aa5d640ba1e4132ef43e0265be87c05d101b4002e86d64153d0f209e743cb20a93]
+set_option maxHeartbeats 0 in
+theorem s13l5_26:s13L5 s13d5_26:=s13g5 (s13h 176 606 [0xea5bb6a6e1a5e8e5b21a165617885a88b4d2ca142f10968228554d98f2fc4685a97f11215e47884ac615eef92c2febf3ea4961660aa57831f39f5051627e3caf,0x4ce9603926d366767b909834f6920d169be8282fe505fca0bf01a4383231f916ff424034080d56974366976312edda5e0c12f472fe17e2d21ad]) (by decide+kernel)
+def s13d5_27:=s13s 56 [0xc34451c119c3bc51c9e28e0998cdcc815839b20b52db24d92d8a389093d934121359e18fd90ba96c3bc7e22628e4f649ae5b64d1c1ac2a4454ba09984bb2723f,0x43975c0409741040bc3cb29c5b93f1fb21e12db21a52db26930d68993435b2b05b6927a5b64d0894f4c8af4b6c9034b66a4ecb6c8d1279e885c113451c118799,0x9e09e5839bc0b52d829417873a46813c4888abc2e843bc247368e1e1adc3c2473047baf092485d4394b641a1ca5b3dd781ca7a215785b4db12127a6dbc2d8408,0x9c2f09e81383d53e089b83df37023df147604e02fcec67a00]
+set_option maxHeartbeats 0 in
+theorem s13l5_27:s13L5 s13d5_27:=s13g5 (s13h 83 625 [0x50bc42965f3068a6e8964597449c6434f6a5030456a4dcee1ad83641762385a8c9a1da92488e0d4b397b43a558d0a2d0a0d244a0729b81404]) (by decide+kernel)
+def s13d5_28:=s13s 56 [0xb82467fce09e4162f704164f044164f042ae19da0214671130428cfb010a3a821e314760429319e20214671137028ce0821c519c11069239853822b827030a76,0x467193704f9c09c1ac9cdc13dc15893c126e93c42c1383385182706d211704f0d104e0ce1dee09e09c12b883706f65704cca570e304e0ced813833a6bb827889,0x864b404670c90410e671750448a731750008d62ea16a5b175052867a1750448e608914aed360236ec0448ebb010439b76022c53e6c087278d2b827a6e8be2382,0x8737b2b824d92473042a65d019811b43bc4849e94210e2426e20b08727]
+set_option maxHeartbeats 0 in
+theorem s13l5_28:s13L5 s13d5_28:=s13g5 (s13h 90 635 [0x1b9f9217d8b41b22120efc14ddb84c1df82149224039d88dbf4ad2fb48bdc885a9cf492fb44a56fc525f686dfa4a47268e4445a29bad7b251]) (by decide+kernel)
+def s13d5_29:=s13s 56 [0xa93c3bc013c38c002328004290214a847e001056a046020ad14766c082b4ec00105f9d8d023073aca388a9744556ccbacce22a5c3408454ea0999c454f928a3f,0x144ffc0137cddf810a33800415a290cd80020ad437e0015a6e00082fccc00105f9ba700046b1550008ce21600119c010893c002b0670d10008ce00104c9b4005,0x10a4280043c6290cd804a499db00049c2866c08519c10a54670a70008ce2e600119ca84013c11288a33800461a676690008ce0060c9e0850db99c7cc00235fe,0xd021c1371a049a67c0448a80ce946809e19232608cf98d7d01b83273023382b080ce1de809e9463fd80]
+set_option maxHeartbeats 0 in
+theorem s13l5_29:s13L5 s13d5_29:=s13g5 (s13h 102 342 [0xb0aa0517827dc2145e05da040eeef7852f10288c04cf8a1456099f37f884f781760aa5518e082f7a056b051384256c524288c2144e2d6252f0a2314464101ac4,0x146e11c0a33005198aaa050b812140afe091b048f8057]) (by decide+kernel)
+def s13d5_30:=s13s 56 [0xef3b3494b2f021a7b0760d10434e761a70b52f0778d3979a021773b3434f2f0518224712110448e738112398f08224730560ae0893fa1f0d023d93e021fbe87c,0xdb0760481f60ec0a554ae1a616a570dd0b52eca985a97a5442d4bc1a608ae08374ba1df309e883bc9e1df29e5e0ef94d2f02225b0762250b52f077912979a023,0x3819c08f25ef38b73811f19e89ce574bd2b65625e04cd65d04baa570a304386750a3046fe7c1f51c32b8facac97810e195c84655cbc08376c1d538c1583a8237,0x17e20ed2c6009e3472c220dc00414508436c0020a6e4e52420e44969ca5a95f0912d4e042a679]
+set_option maxHeartbeats 0 in
+theorem s13l5_30:s13L5 s13d5_30:=s13g5 (s13h 108 203 [0x50a4f22846041f80a4b014860a47041d8b380ede04a024f8292c147607670148e049b051f8290c1401d9c147e01dbc14762804fd805050fb3f077e038146e9cf,0x2880e08080e08080850f90817614c62c285318297c06760a5b3bf80e050180a57014a619cac1dbc6fc6f38]) (by decide+kernel)
+def s13d5_31:=s13s 56 [0x450843360015a210c002fc4198005f8837001a1106ed800b14ddb000569b805810670013220da476009ed0508338f18a107666f14570a7105766d1f8568a1076,0x1a7b020ecd05dc41d9a2ec9788ee59cbc47634e5e3438220dc6a594bc0078c508430066f146714a8419c29c008338066d279288a10670061a20ce003749e002b,0x92a93cd08da739ac527393c29c46c9e2365964f11b0bf270f088d93c69446c9ece23f2539c5b96d1f9298d296e222253339a96b2d9bed81076969b0570d31057,0x34d940da1bb40ba6af309e88d5c9f41354bacc3d0bace62364f67111b2788d]
+set_option maxHeartbeats 0 in
+theorem s13l5_31:s13L5 s13d5_31:=s13g5 (s13h 78 478 [0x537829bc7620db0c45d80821517d45b618bb0240c0214d6283dfe05358b29dfe77f8d414115ed9d08ab29c12f2cb50b0267c50267c20c90e201]) (by decide+kernel)
+def s13d5_32:=s13s 56 [0x6e8815a28dc7063e0017f70dc002fd01b0005fa037000bf986e88002fcdc59e28bcd8b3cbd3a80a99e671f1d03d326ce2dd01532ecb78ff6162d03e221a5a067,0xf40022ee1a84ac00459a80045923d0458a2f047845968007a97804ba93804b993855400569b842c00569b804b893832400569b838c00569b82b455c370568a40,0xda20228aed8404ae025ec9c025e49c025dc9c00204354f82521aa5e007d25e383145e1010d52f0478c29780045cc3544001166a0011680d011628b40022c3d4,0x102a8f214e28aed829cae202cea5e635004f08f1e1006b633004f08f1a5006b101008]
+set_option maxHeartbeats 0 in
+theorem s13l5_32:s13L5 s13d5_32:=s13g5 (s13h 211 576 [0x142a5c150e02a3c26c2a2cdcb0a8347c05b28513a3e053f80a97094bea142a4c151e0a8b054382a402585118a82a0c14feaea59c2ce053d829dc5029ccbb049,0xab301659c0ab7005598b02a6c08155eac02a9c502d3bf504280d4102aad5942a9c5942a7c238540855180a9b4e16054fa3d054da0f4a0bde90178215260a8b,0x5fa148c18157e9c298e882fa8bde596702aacdc2a9c5886ca15766c0aa3163c2aec9b23c145e8287bc28852b02f]) (by decide+kernel)
+def s13d5_33:=s13s 56 [0x28bc4f25865e21f2792f0aa80146710b0028ce00511099c9ec00a33a748a27b3980278097d278648014670e30028cecee289ea86049e89512358a544f0a7004f,0x96009149f38512e70a27e6144f4dd144f981144f141324f97f144f081145d193144f1a5144f2552c32d90f96596c78c55c370f18a406e679145e883c628dc612,0x409b44a6613d109493c4a5a04bc03733f9b406e41136875b3e93c3ac013cdc4013cd00cc6d34013a4d6883149e18acf64f0c5004f1290080da013b49a9d600,0xcc48da3c20091ac0040a63680081986d8800204da88]
+set_option maxHeartbeats 0 in
+theorem s13l5_33:s13L5 s13d5_33:=s13g5 (s13h 84 688 [0x43d8ca77f222bcafaf1af52d21c2f6b87067136b476a37e80e7625ed7620853c0600d9101c2e9b5a06f75a6d772adb35114ed37da0]) (by decide+kernel)
+def s13d5_34:=s13s 56 [0x3593680cc3ba6d2d10198da0332099b4013b934013b93c027893c015993c025493404c193c34c004c9b4004ca779b4f94004c9b4004c85a9b434c013e700246b,0x8005fd4371a0017e6e0017ea8dc01a149c01a142fcdc002fda0cdc006842fcdc002fcda4dcd8005f9b8d002cf35002cf146e6c00b3cdc01a0c9d3800a99ac066,0x9560022cdc00f9c9c0370569b03ac00569b804c393831400569b8034393803438a37360ad146e007064e6c00e0cdc15a2951b829c00569b85cc00569b804c293,0x2558008b350008b3e7350008b246a0011750d5f000459a8d0008b350008b146e6c0022cdc11e0022cd4003d49c0022c3d4dc]
+set_option maxHeartbeats 0 in
+theorem s13l5_34:s13L5 s13d5_34:=s13g5 (s13h 269 691 [0xbc15d60ae71da331c354682815c6a8aba02056f8a8285a8914471158d815b60f9d8856dbb74ec4bd97b946821dfb63bf1b21c3688e0a31c0ad7056b847273fec,0x7170b2d061606af2d40aff54145af2d057d8af33e71b0af300e26c11588a58bde52ca08a80bc2942bdc215de0ae70142bdc768c0aeb544015ce6ca15e604502b,0xc085898b040b33020a165e13e0216560b2754295e2220a16460b1f19e2583285878072a82c5c905858a16163600b17540b07057d8a1626040161e0b0b37c30b0,0x7be16560b27542859f8af102c4057dabd67a0a16460b1f4e170b3b15e142cd]) (by decide+kernel)
+def s13d5_35:=s13s 56 [0x6a9b823cd000d5453608f0d53700185246e3400614dc0061551b823c00c29b804c593800c2cc49b800c29f39b800458a3536001166a001161ea6a001168f66a,0x94800d537003e92700dc1aa6c0eb001aa6e0131e4e0d514d27000d514d370098d2706286a938314006a9b801c18a37000d55449141aa2951b829c006a9b84040,0xb370035b5449146b62951b829c01ad9b8404033a9b8d00993358479a0049e8a0029a24ce20200519c23c012a9adb08080338479668035cc88a27800810d5360,0x546b999544f0a70046e6d9970a7006d0a70028ced829c019c29c04ca9b829c02ef9b802a237368538a54671730028ce2e629519cc2c52a370538030b370b9803,0xd38]
+set_option maxHeartbeats 0 in
+theorem s13l5_35:s13L5 s13d5_35:=s13g5 (s13h 236 715 [0x34f816cecf0baf285b1902016ae0b3f2863297a100b5f07bea20b5b0216a62cacd416ae0b5305a380b075474d2e169e0b4b57882cdc510b4701605a1849f4164,0x4e61820f7c1a8c616c60368d88d6cad85bf82deca18cb0b6f288349b0b77016d66c569ce32eb5b02ddccd3a0682dcd9e84a16c60a82dbc205b58a5b7ad2ea162,0x544185c78a171e0b934e05c7aa05c5bb51865a6d47188b8c02e1c7ba7fa82ddc50b7f080b731221b95e49cc32c2dec22abc6c2e0c05c8dd406b658dce0b6a093,0xed76510b9f0d6845d6d85d382e8c173e00b9b05cb942185c9842e5ca18c8f]) (by decide+kernel)
+def s13d5_36:=s13s 56 [0x91cb35c13db3824676c69c19cd545e0083491ac0040aa348099b546b00aba1ac52a246b342951ac95452a3590f8a546b1e314a8dc4f22951b8534513dc2a246b,0x9ed878c51b802799f59b9b004ad377e009c26e00e0204da252e09e01c12a88301b9c1b6674013dc0a693c033293c315c13db383eb33b62cd70676df9c19db1aa,0x146ed80078cdc00c2451b8013c9619b887c013c9b800408db9b4d54513c7cc00a99ac7cc512c7cc012358f98a27b600bc66d9a1004f6c00204da0267c9e59a28,0x2552c335cd280146d129144f21f005966b0c5144f1750028d6d160051ac033c8a37009a3]
+set_option maxHeartbeats 0 in
+theorem s13l5_36:s13L5 s13d5_36:=s13g5 (s13h 144 746 [0xda88daf480750a0d2b5dc897b41b61a8d04af4206a942010429b7fd897b0697dc80e76294dbfec4bdf1e80e7633d834da8d8f9b6d47064f7daefb16f7310467b,0x4bbf068482dc4706a092d65d40dec6b6cba6aee41a22bfb16cd3d01cec673fec2f64]) (by decide+kernel)
+def s13d5_37:=s13s 56 [0x29a6b340371a4d00dc6b341d600d618a026acdc18a026a4dc18a0093cdc6804d39b831400fd9b8d1a4938d003493700081146d01b851b4012a923580144ee6d,0x7580246b0eb0135e6e0eb0135a6e0eb01b8da82a1d600da0371c39b03ac01c39b806e3853607580385373468a693803468a69b800a592cd0014b359a14d259a0,0xf269a54b63f62965a3536e5af868704d4383d09cd264901aa6d50138375013c4a404d99b44a403409b806e24699b101b8da0373489b006e68f3620a80411368,0x9bd1f9a217259f68a596c52da54b73762965a347da5bcdd0bb3723f5d3e84e2c1e85e14be85b344fbd]
+set_option maxHeartbeats 0 in
+theorem s13l5_37:s13L5 s13d5_37:=s13g5 (s13h 145 759 [0xe31ec96d126180d449b96291b1369f21c4986a5b91c1a8d89ba8c7a0b2ed490466a08a9c4da6c243b4f46093fc328340710506820b253523195e821f53bf96d2,0x9c4038ad9c90978620ada8488c1ba80d0978602480e71ec8e57c]) (by decide+kernel)
+def s13d5_38:=s13s 56 [0xdaeb8fd17e2467446e248ce36bb09e95f309f38204b798204bbb0204bbf8204ba9ea4931b93d495c351698a596b705c96885c513c85dc13c85e7049c23337e4e,0xa5e3ef0992f258d82f06e8d397860c69cbc94a3e0d31a72f0bb84c959a1a68bb9d9a0bb9a79d83445dcac2ee1325e6869a5e35db05e0d135d2f121532d922772,0x4bc1a69f65e4fb0b52f2f284c97834d3e4bc9f216a5e0dd0992e8c184c97434ec15c34434cae9ef60ae7121ba5d0d14f72b9c48c1974374894bc94b60bc1a644,0x3670d327869ce297834e70cbc1a69de573e50b52b95f84c93979c26]
+set_option maxHeartbeats 0 in
+theorem s13l5_38:s13L5 s13d5_38:=s13g5 (s13h 196 769 [0xf9ed4a8a90a09bfcf4b945b225a38fc5571b7ca2854a872084967a77df54eea4100304b51ab7e0366775760d98e09300c411a27ec4188468e71542e50dd42884,0xda81ade4881280d1b8c7226f154282d6f2e218340a4894b37f237a5e346883b2316ab59a8a77ea6f6684dac1141a226fdbd301c8956feab236f4b47eba1412f1,0xba064a36491680db3d96ca9bced]) (by decide+kernel)
+def s13d5_39:=s13s 56 [0xe0dd9c92f06eb4d97538c2d4babd760bc1ba6fa5e37d0b52f2f4d82f06ea0797903c2d4bc306d324f1839c72f6c09926ec0992784cb4b93c2646049e1a64364f,0xe15335a23819c6b442a64f453a25e2b3704f2b39cf2f08d8e193e73470cbc8828c70cce1461165a441466fe6e37f1c32f0fa9bf97828cf84bdb1a5c9e1bb3965,0xcba12a27a3ba7a0952d513d3d16a89e978b444f4bd98d7e61bb313893e76c25eccc4dd9989fb09c49fb0b1531bb605f97bf4e99689c45e893c49e8bf26f9b914,0x330a9974b46716c257334f9e4257316a9e7316a97671c58a99e6734e96ce2c54]
+set_option maxHeartbeats 0 in
+theorem s13l5_39:s13L5 s13d5_39:=s13g5 (s13h 143 786 [0xc46187730c64bb7e1a836f045da12419442020aa3be02083404821920400d09023036c8b4069bf94e060d04e472272345659bf06d7dc808dce319c6c4d9ddd03,0x17655d86b8dbc5d8bb05d88b41a3203389b4c38c5a323738c45a9b9964b0c297ce7b]) (by decide+kernel)
+def s13d5_40:=s13s 15 [0x4e9d72d4e1c1254e4a72d4e2d52d84a8a996dc1ac93cd64774b6e104c9e5a28265b4fd1dd2f168a7e97b32f697b34ea97a7661533c9c0cecc79]
+set_option maxHeartbeats 0 in
+theorem s13l5_40:s13L5 s13d5_40:=s13g5 (s13h 48 796 [0x67e021ffa590c3a8501c2006438ceebb1bbf82ec40b3f41b20d5dde236cb2bbee7105]) (by decide+kernel)
+def s13_d_5:=(((((s13d5_0++s13d5_1)++(s13d5_2++(s13d5_3++s13d5_4)))++((s13d5_5++s13d5_6)++(s13d5_7++(s13d5_8++s13d5_9))))++(((s13d5_10++s13d5_11)++(s13d5_12++(s13d5_13++s13d5_14)))++((s13d5_15++s13d5_16)++(s13d5_17++(s13d5_18++s13d5_19)))))++((((s13d5_20++s13d5_21)++(s13d5_22++(s13d5_23++s13d5_24)))++((s13d5_25++s13d5_26)++(s13d5_27++(s13d5_28++s13d5_29))))++(((s13d5_30++s13d5_31)++(s13d5_32++(s13d5_33++s13d5_34)))++((s13d5_35++(s13d5_36++s13d5_37))++(s13d5_38++(s13d5_39++s13d5_40))))))
+theorem s13_l_5:s13L5 s13_d_5:=(LA (LA (LA (LA (LA s13l5_0 s13l5_1) (LA s13l5_2 (LA s13l5_3 s13l5_4))) (LA (LA s13l5_5 s13l5_6) (LA s13l5_7 (LA s13l5_8 s13l5_9)))) (LA (LA (LA s13l5_10 s13l5_11) (LA s13l5_12 (LA s13l5_13 s13l5_14))) (LA (LA s13l5_15 s13l5_16) (LA s13l5_17 (LA s13l5_18 s13l5_19))))) (LA (LA (LA (LA s13l5_20 s13l5_21) (LA s13l5_22 (LA s13l5_23 s13l5_24))) (LA (LA s13l5_25 s13l5_26) (LA s13l5_27 (LA s13l5_28 s13l5_29)))) (LA (LA (LA s13l5_30 s13l5_31) (LA s13l5_32 (LA s13l5_33 s13l5_34))) (LA (LA s13l5_35 (LA s13l5_36 s13l5_37)) (LA s13l5_38 (LA s13l5_39 s13l5_40))))))
+def s13_x_5:=toC256 s13_d_5
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13_n_5:2255=s13_d_5.length:=by decide+kernel
+abbrev s13L6:=LevelN true s13_T 6
+theorem s13g6 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true s13_T 5 43 43 2255 0x1ffff 0x20000 (ofL [0x8000400020001,0x800040002000100,0x4000200010000,0x400020001000080]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s13_PM s13_QM s13_C16 s13_K16 s13_t.perms s13_x_5 Wp hs=true):s13L6 Wp:=levelStep_fast (nl:=2255) (nx:=s13_x_5) hs s13_cfg s13_l_5 s13_n_5 rfl h
+def s13d6_0:=s13s 56 [0xf2f88f83353178336617a2066979106697833431cbc19b70bc25619a5e6819a5e0cd245e0cda85ef819a5e3419a5e4b51f2f78f93fd3179127f97a7647c9663e,0x3f023d50fc6811e3f023c10e7e0478484fc22608f1f81383c7e0479e1f810549e3f023c20f878c263f223c60fc68f183d2c3c5e1173c5e417245ef882e5e9db1,0xe146e6c00f1b801e546e007a61ba2003c6e007ae1b801e406c3c28bcd8f179a1e107e347841f868cf083f023c98fc08f4c3f440478fc8811e3f023d70fcd011e,0x1ea86e3400f1b801]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_0:s13L6 s13d6_0:=s13g6 (s13h 586 46 [0x9589dcc98f06c411f8d960363c468ad05760d95e7794206d27c19d445b647881b14e67922125b627704b5c88ee5624034101120fa423ba9d91f1685067254850,0xea2a89f0115440d04abc1b414109b3df19c6eb9092b121a92d92907d0dc505b411362179dc41a5b7efec943621076090a8f82c38d8210363be4b78cc070646fa,0xa8fc127d15a34467803507cec0642f2e3f2494aca81a2f788c9791f3b1149f2fd15a959e81101c4df52b10f93405b2b0660c7c1685aa140399e20b6e60940733,0x60890e37acdfe48706440f2e765e353b03c4b88e7bfb198f98fc4a0cce6780e67ce1650fc7c9ef2bec2f2edb1f11587c7b17bc42828f822bb77c999345730a29,0x212081b9289f01c0f0b2dd519f380d1690e0882d80decbc403db01b2439efeca222508ec536c77e3c2f0ad8881bf65e841bfa11d9ef6d14426f7514db1df047,36]) (by decide+kernel)
+def s13d6_1:=s13s 56 [0xac178344f178f04c978f124c7e447891f8f12b87a3c4aa1eb71e2f1e1872708c9e277c3478f47ba178324f20370719e406e3c9901b911e406e0c93c5e0e33c5e,0x9df1f0678f836c33cbd3ba1b65e6571f4e3c5a0953c5acc78bc7934c376c3c5efc78bd1111e371e1812f223d70dc2aa78bc21678bc14678bc78884bc4f678bc7,0x8524ac08524bd3ca3e9e31f4f08f836d3179106d97836ee1684ac36cb41b750b5f036cb41b6809c0036c9c0036cbc1b620bc0836cbc1b660b5c036cb4be63e]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_1:s13L6 s13d6_1:=s13g6 (s13h 617 70 [0x3164478da1027ea364bb51b8764fb50063c360829a8236233d0201c6c8f881e3685022040f8d46c483e0256145047ea3614413611f1b8080e07a6c03e37a884,0xd1158b602bed7fe6cbf880e0880cf8013377580cdaa21b5da0197009b84ac121d6f11b0ec3fd410064d1e0266111f81f6d5788baf0adc7d470408f4870063c08,0xf84b4ec6710226ce47fb040a2a823e353ba8dfbf8b602de3df802862b1b8088e365bf80356014b158dea210f7f4d880a38401a34780a1840ef88e5b671158218,0x37e457ea76b3f8f01533b5ba9dc3406ec088f044201e5ea07c8fed036806ec036e01b3080db80048cd97c7c141789b87fa23c6c0f880a3de26e03661b03fed,0xff506a47f01416203fe115859c01fb00fba70b4807cc255007bc807ac03ce0078d1e9fd3fe3fc63f800e78280e58afa23d0b7c071c17c070c24084080e22be02,0x8808bc56011580401ef4e011380223010f9010d8403d60a0b3fc0705004268f289003ce3b11c01e310e0107812ea0a1141020b11e03fe4fe9fe17c081c8080d1,0x1238024302638350a84008fc23710141c10a040e108ec154023b2008dc84c7114080c1753b33fe70b023315d4102275401f347]) (by decide+kernel)
+def s13d6_2:=s13s 56 [0x9f8138747e04e9e1f81054ba3f3a3098fc89d183f1a7460f4b1d178e35013801c693811c69797d47d3ce3e682925e342925e149404e002924e002925e1491056,0xf9d0c3938465d13a7a47ceba178645013803aa86e3401d1b803a146e6c01d1b803a546e00ea61ba200746e00eae1b803a406c7428bcd013a3f1a04e8fc09d043,0x603612f5a1f60b45e9ce8b412ae8b599d17a7e47db1d17a7dc7df9d17a7d47d3e63e0a3745e9f11f4f78f9d582f3a0992f4f68fb73a2f4f58]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_2:s13L6 s13d6_2:=s13g6 (s13h 440 146 [0xd0200d103519bd8a0bc76f602057a204910257a2d13b040c8a2bd05a058bb11c409304a0399e83881a67c280e0925886fa8e0e0e0a9482ea1671084202ce0d41,0x694bc696e8f622e5e8b29201e8bfbea204296e9d888919c2dd44962a85a85a428bd542d445fde21de14b3b9ccff458aa16a1616a67c4845fa5e0944849244284,0x841ef02c6cc70a03886a18ea8e20b4d2c6c929a133859c4a461b50b23c295f01a022385bac385fa238203529aa388cf88e18e8092082c89f11c4166a233ea201,0x24df503d925f35d99ce739cc2f9332caac666abdbf399350dfb2b91bf30a058dd41012ce0a2dd3b1a83510841781636638]) (by decide+kernel)
+def s13d6_3:=s13s 56 [0xb45ec098bd82617a2602f22c05ec170bcd3017b0542f1ac05ec0809d8101780602700c05ec020bc0b017b00d79738602e4fd8fb025b9783647d80364bc5523e,0x17a9102f0220560440bc406bcbc40c17b1102f70205e1511f0a8902f103632f156902f07b8f8807b97829481788122f7c205e0831f041902f1026b2f17f902f1,0x1a102f10a8562150bc688158d102f101c92f10404e2080bc71e40bc0081380102f10a05e2020ac404]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_3:s13L6 s13d6_3:=s13g6 (s13h 925 194 [0x7605fe4fb9aff53d33f30911a4c93b1024e99f46e352f503d88d2fa5ecc9a81ee670da85f11c2ce7147668ec26aa252a62a5568b5241da83aa6ab3b09cc9285f,0xa764939ced1b39329d9c9a0ea6eabeb2e92226a114d25095758f495d933877a0c3a1345753b98828b7a838bbb388ad8717f41874995fe63b2495fe05ba0b7b34,0xf40a0bf34579b3bb7adf398de4f64aa85f91de4964f751132414a6f837cce732fcce6abe9f6a7416f07b55f26a537a34b7414f46bd79d0955249877263ac7ae3,0xa4b22914cc491bc66961fea3eaceb7ea412bba8a5be6bea4895f04ded3a5cb263e657d7603931049540c93309ce6298924946f895e22de5fe9debd99cd4f658d,0x73869bea91be75f83928127529525ccd1dc5259105e4251ddbd0162484887667a0dbadf23b524b91bd8763f444a3b11c40ca924a6b4137c4ecd04ba94a92e660,0x6aceb0eb4ec1ec5e95f7fb83bbbb50bf39ce64d20bec9278f5df22fe8cf5675572bb2fade05f9c98cc9457c96f2f325d4bd2bd765cc911af0adbcb92593d92a6,0x6fee6103b4fbc7a3793d92350be7709254d0aaf6a9bc48b1d445a24463cbe73a77a1311ae9bed46f364681417c6623e76404b6fb7ce73536f3326685fe5bf0d9,0xee8490d0319623b992de07f32ea291be64e673a83aa3aeba4e64cd761fbb61a57c3a57900322861e2328473ee7325033075a67b3244944884ded1e83cfa720c9,0x6770a6197a30961aa85badba4fedee9281a84d0d0b1ce259fee649325bea215f536ec9e8809519403141865b8c0b33e7ba7fb39ce21de6ba6fa33ee3eeaef6ef,0x29931e935ec0ecbbced57c42746868cb775f4941a6f0bf1c8126348b75143bafb51bd0d1d4902ddbdd9258]) (by decide+kernel)
+def s13d6_4:=s13s 56 [0x69a89da8917be6a2f6a404e01a89daa817b5082f52d45e05a8bda8c17b16a2f1578f883c7c41317884c2b10985e8840ad1081791102f100c72f10b85e12b205e,0x3942b123942f143098fc88a183f1a2860f4b0a17845ca17b1144c7e4588a1f8a1b293837ca138a1f897832ca17b114b87ac452a1e92f47da9313a26a276ab84e,0x44c1143f027050fc51e168114787a0451e1f99142d320450f4082a4a1f8114107c045041f815a2f16394271f9942707c942b07c942f12]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_4:s13L6 s13d6_4:=s13g6 (s13h 658 460 [0x58f4ec961a2f46de650c05a206531ebce96bbd8468c137a2a3912108e5ae80e17d8528d151d8e31e923bd3a468c9518530d16196092257c96f265d4191bc2cd4,0xd490a82c9a1a8520d0506f064c92e4ee1649992a614042f74eea37a323250450c2508cba430cb7197e33146660e4ef51975f74bb9dfdd1bca81a2e3112276772,0x9de9ee966165fa5b0c1042f85a924d4137d4a86370a817f7785f0a210415221080d428ce730512a4a1352258d34a91d643a8f8e4149667114e34510849681bf1,0x507447d6ff2549dca84b25347da5f0d3418ad40843a7fa5f8d351cc921ab9b350a4c41983afa450486a2055414144282d634ba1a60390a038adc689248098e95,0xbb0d9424a4168a2d0cf1bb4ac198e15a3ec2b8750b4182229351a8d53d2bc6580cb51ccec913f4ae180e4ce3be4815a32b860899c4f92a4295a376863448f4f7,0x363d55cc4f519ec3902a8738558ea4ce22ac6560cafcd49115f02ac62b3a4d10fa9064d21a05a14b23e15632b062065a4c12a9e95632b066780e22b02b4628aa,0xd62197e99e928bfae445c0cb74ae738bd4d06cd9cea17e4d85d2c465f8d81194e885fc9623f682a617031735bc12e616e35506deba8e672d9ce735c468d95a47,0x145a12ec94ba5f8cf74197691ecc4b45e8ce77ba9d944fa25f97a33306b30cac9f36491939b6d95d2e46640]) (by decide+kernel)
+def s13d6_5:=s13s 56 [0x459250b53fa3e045131f8114987e8808a1f9102287e0452e1f9a02287e0452a1f8d02287e045101b8114407e0008a1b8002287ea408a1f01140873f02282427e,0x294261fa214a07e445281f846ca138d9ca138adc7cd0a083f1a2820fc5042037002820dc00a083f14a020f83465041f85147c28a20bc50fd49c492509c50244b,0x52a1b8d00286e005051b9b00286e005151a8014546e08f0050d4003649c00a4c37440050dc00a5c37002880d800a203714145e6c50bc51516823ca168a504c7e,0x50fdcbc97250bd3fe3e00]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_5:s13L6 s13d6_5:=s13g6 (s13h 632 578 [0xa3346ce8f9b21d929fb332691e93ea49d1494c819b432ff965c69bb38d9a0aa116cf4c51ae435f86ca8c9eb4145d16f34b76c74c41a3ef64caf4c31a2ea99259,0x40da3185a9c28bba748d1f18d20c4766de9ae3694733268ae61453597a678c59d188e11b3c32b55d10710c59f188137d0b3406718da01b0ecd4b7b925da0962e,0x85d77925946f8847bbeb6f2fcb7c9050df06d06de48fba26d0c473b36c63c3aac0ea1b832c29dcb0ac7bc7a760da71933ed7f4ea1b4a3483a1426762eec9b3a7,0xece7185a8740e730a17e7ff4e41a28323b43a06210d0e41d49682126766616710ce61ca91d14955b2d919f1d37c6d18c40a851a0389ba08700c421b524249262,0x4a7b9a82082fe5888238e90e3240e71847b503eea7612ea71d21c6740da9195d4ece91910328cd99ee9d2310ad9522ec5b288419ce331dec36c969d0d016a1b4,0xd831b11a0ef51d8488503a434903ac6760c6c06df0fb042b6a1da34df8fb988ac3b3b0616a08ffa91a5f61da3aff437c32cc2426ccaf63f4e919d430ad58e554,0xc6e34baafb43a0d90b99e433cc615bd1d37b53d53bb20798dbd1d354c910f752b99c4480e1de34cdee622b21c3b8677341d8dd53370c7256590cb31963c0eb19,0x780ea4820780c0f218d43c862387a0cf5190e84820b222b11c10b2798cf4199e7356768f49aada69be9ea33d8615c11aa8c3a91367b91a85]) (by decide+kernel)
+def s13d6_6:=s13s 56 [0x51f142550f5b8a178a0c3938464a13a80c7df0d143d14e85e1f7285e3f9285ea011f06494406e0e32880dc3e2809c5132037222880dc19250bc1c650bc3e23e,0xe2b51f7e285e34b1f444450dc50604bd4123e4452e1b8554a17842ca17828ca178a1109789eca17a81c7c52c178344a178a04c978a124c7e445091f8a12b87aa,0x5058f87153178716617a20e297910e2978716e179a0e2978716a178d0e297b80e2971a847c7f63e9c50b412a50b598a1788f47c5134c376c285]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_6:s13L6 s13d6_6:=s13g6 (s13h 595 441 [0xc760c2aac144e03506aa04ab840aa708ec2a7c088e77dba1aa30b0b382145e0245c2141a26b0e7102051584ec094f03fb80aa3009ae302a7c144e4168252d214,0xb188045b807170389aa233c4202838781c2c0e060ab700559801c1c21d838184095f09d837b8348608517827412ae095b0557aa1a630428ac155610204a981bd,0x2b1d1e12ce447e0ffe100ac30222061500803fd8c70b457c0706710430e3e7115f02aed502a5c88f01c40e3e071b15855f8089188e76450cb0a57ea055d84808,0xc0101640e8e2b0ad34e039f80701cdc08039d8414670a7613c6096f039781cac680c0acf2096721a8815d885658096b0403915f0072709a239cec0200c81c8c8,0x650c470cb18820140571bb101c5d8106eebd0cd18215b60428dc04c18425dc57c4ce180e2028cc215be025fc105e080f22be02678c02b6d5025ec9056ba3c25d,0x2bec057b828fc04ff8b098f1d988302b9c049d84049d81a815e6081303a981d3c630cc7199030aef01476027ed1e130e3b990302bac20ae704fb8ec1d2c1d3a2,0xe075f11e5f8cc018583bb40561920aa720a074784c98214c107e47711803ec3086058180aff057b80aeb0815fe09cb05018243c21396ed141d6c0eae30c6620c,0x211145212123e0243880b43bf50a0587a3d548fea2a8aa213e638aa6780e14ac2c2c5852ba9d814161099b040d81d8c5f0ea77b3a1606095702012ae53822102,0x9c104338162e1121007c50aa168405e200b1300fbea]) (by decide+kernel)
+def s13d6_7:=s13s 56 [0x5e311b84e686224e311404e006224e046225e6031f3008f9a0d99786cea158d0d9958d0d99786cd013800d993800d99786cc415810d995810d997a83c7d41a3e,0x6a12700ed30dd100763700ed70dc03b203676145ea111f3405d8fc681763f02ec10e7e04e3b1f8176787e04153d8fc08fecbdd8c263f22ec60fc6bb183d2cec,0x1b3b17a8547dfbb17a84c7c147d8bddac17bb04c97bb12a872ddd8bdd861c9c233d89ddba179a8d0139a8c7c03b54371a01d8dc03b0a373601d8dc03b2a370]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_7:s13L6 s13d6_7:=s13g6 (s13h 396 710 [0x7e204910352491495822d4638c1032220b42898e39c409304a0399e78e0349a140704910924870407f1c152905d42a108421016706a092482638350a90291010,0x3bf7944449412ed1258aa1407275a140b48517aa85a88b8851de22d7bcb388b1542d42ceea2104ecbc1289093504244284d0200d10350b6d168942fc69340441,0x80b0f77de128388487105b689ee925b42670b38948cb54701a03a3825b407f1c124105913e23882cd4467d44162d044ba76251172f4594900f45fdf50a08ef01,0x210840585e12638840]) (by decide+kernel)
+def s13d6_8:=s13s 56 [0x11978111197a8847d43e3e6071f340b12f1a0b12f058a027000b127000b12f058d02e020b12e020b12f50e8f8ae47d4363ea191f4eec5a095ec5acdd8bd42e3e,0x2f5118f849e6139109393849c31c9c25624e4e127245e127404e0024e4e127a05e0424e5e127305ec424e5e23f1f1098f888c9168d11196888d0138011193801,0x82a4b1f8b1cb138fccb1383e4b1583e4b17891cb15a89c7c58c263f222c60fc68b183d2c2c5ea251f622c98fc8b1163f163652706f962706596]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_8:s13L6 s13d6_8:=s13g6 (s13h 399 740 [0xd80e09750b238223850190b90a56438854710b0e09b54aed17599f01c550a02035249125470404070a9048362128af98e1404ff6a0d42a00f17f4761f148d410,0xaaa3621692088ae1bade694407105a886e35250552029dbad2b109048444a4478372150328144788d6e6688f199dcafc93342a4adb119c0689b5072549620959,0x6214bb4502da9d8a04426c198256699e0208b1ea50b60915d159a2a3db80e2ec0a095da560351b148aa850daad6ddbad1a8da3b9410a142390d21c101c6cb420,0x121cea04426c14e3738dce29c1016847b]) (by decide+kernel)
+def s13d6_9:=s13s 56 [0xb203716145e11b2c4e3672c4e005841b8b1fa938924b138b048968b24b1690647cd01163f1a0458fc08b2037000458dc001163f022c10e7e04e0b1f8116787e,0xc3938464b13a8b47c5ba1787dcb17a8ac7c97e809c97e3ea291f002d50dc6801637002c28dcd801637002ca8dc00ae49c00b4c37440058dc00b5c37002c80d80,0x341365e041365c15f1f3068fa7162d04a962d662c5ea351f6c2c5efc58bd4663ea311f051962f3048fa8bc7c5ac178b04c97b7162f3058f8b0]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_9:s13L6 s13d6_9:=s13g6 (s13h 522 745 [0xc441430ecab100e20408108e200c3708510619830bc842060b84084c706a2a818560c27035c308c509a183e2b0c1b542817f604073b010306c17ee3b1417f281,0x42cac313c18960bc705e18a6389b00c3b23b04ac526c4308c20a05f738338188e100817edbd4423886e080621853818360bff54ec44110a222b3b04038187e02,0xac502eec8cf0315c187e0c2b006318ae142edd218a6ec77b6187648b5886339546c4308c184ea8aa140bec10318c245c07b0317c2018b66c0315c20c1f018a60,0x16c5d8144063f90619840863d80c7728e086378071b111c408c70305c8436233c470406a0d46e2018864018861546e208070b00c77020a18e6031bc201c16c31,0x6353b10415c440440723fb10d4ec1b0c3b08418764088601a70b6e1846aed8a0308c20220391edc2d46c607040311c2a8dc4154476186e0405b11c0c8320c332,0x47880cab0842cf00cbf065d832dc19660caf06558329c586518327c19360c970649ab0c8f0806458b2b477028190e11dcac053]) (by decide+kernel)
+def s13d6_10:=s13s 56 [0x41781052978294c17921c7c90a3ef814a5e1b11f0528d897826d317826e617a204d979104d97826c31cbc13770bc2561365e681365e09b245e09ba85ef81365e,0x7a487225e125984e4424a4e125245e125404e0024a4e0424a5e125305e6131f3088f82953179105297829491682949178d052968295013800529380052978294,0x243f0248f0fc0920729f99242f320490fc082a521f92184c7e4490c1f9212307a3490c1e855d2183f2c485e5890c1f845d2183f240e52f1268f8934c17b82424,0x49021cfc09c]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_10:s13L6 s13d6_10:=s13g6 (s13h 749 811 [0x759de585619ce1be70a19c60cdf019b68f090cd705511f85cb0334d1e4c96894d04280a1be15e19a6108b4810199e10813e06658331c58210330c1353df1b6f0,0x2c5f0d075601a0605fb1ce08c7c603ac06a067f8b819f61033dc21b807c4418d101686f81780e1700cf354f79db78b8e16a47c06725471080b033bc0efce5506,0xbfc78699834bc3f4312b2fc60331c1034dd1e82ba82b081961a66a859c2a8fcb0d2f1dc34ac069384abe09779c0d23068f80d1b020d172ad006898b94343c834,0xc06b5919f7e46095d40d671670358c025606afa3c0d5b02039d95850355c3bea088df2b458081aa6779589d51b7881a9e0d4b086a385585940350c1a7e10d3b0,0x8868f82c0d8320d7f06b1906ab80d4f06a586f0346c1a0639a1b0e012bc131c4842be1af659f1e1a8e2b0d1701b06101fd4ac0d7f020d7b2ad01aee0d731435b,0x86dd841506db906d1836cc20697ab010daf06d58436241b4eae1b46ac286cf80d9b0806cb82c364c5620a0a03e500d23020363c01b1642c430487120b0b1f05d,0xf8375c06e9840dcf379598e7344711dea63441b960141b5e8f8d428d40dc301b760dab05eb46b86e3ab0da315fd1d44204ac0dc3572e06df8467c366c06c9ab2,0x3bccf044f86f180ddb06cfaa06e9837cc1bde04a841b4e00d3767890e786e7833d47b786d1abd1519e23ba0deb20de73bc4378c56905d14377c1ddbeb0ddb06c,0xf2faae215080e0f070580db321b00d3f1efa0e07080dff07018434ed4d037fc1bf6b68810df303788d8837dc1b5e11037bc15006f5906d5abc10480379cde210,0x66f621c3e41781b6e76f6021c361ff0350d0d43ef823ff2d41c26c]) (by decide+kernel)
+def s13d6_11:=s13s 56 [0x70015f27004930dd1002437004970dc2560121b8024247e009101b120a2f047a42f242420ec49690bc0920639f9a02487e049091d8124247ef80921d8d02487e,0xf040a42f242550e5b9217920c393846521389f521792742f242480dca02809ca023e009091b8024a86ef80121b8d00486e009051b9b00486e009151b823c0243,0x21912f51d8f8da47d4723ea371f4e485a095485a095485ecc90bdb1217bf242f30b8f828d217986c7c7fa90bcc323e4960ac92c1783452159204c9786d52123]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_11:s13L6 s13d6_11:=s13g6 (s13h 687 810 [0x2438aa3aa300d53024d4408717838ac828707a7fc388c834bc32082e1c3655c36ec06a7899caf0bf5d06a5a44384c0d797c427c24141bf648382cb3d06a38190,0x50a1c9e045381c9604500e3f574ef0dc35786b1b5a020723ab1072185d886c295820e3f006df906af8bc12828ee21c7602a101c6e01c0e3301ab69c0d57021be,0x5039ed5d3beaa1439dc021ce60e6f08e07358035ad50a1cce0e63072f8396c072b8467c394c06c9ab2aaeda58d145e350a67c04f785ae7636bde5a9512969df5,0x1cbe12ba42839bc143a5c01af6119e1cb603a4c1d1e4570e7f09761aee10e571477972fae5cf874581de170e8703506a76835cdef28874181039fc2361ade42,0xf5381b06a880fc8710812b04422b03aad5c3a4c1d0e0e830835fc8399c843acc20a1d5e55e8cf8755ab8841cc6101d4e127d050ea34e20e9f074daa143a3c53a,0x4e280861b0e05d87598391c1c2605150206e390df2be703aad21000c3aec1d7e03aec20ea700ce844a7ea2243adc05480d2748ce20a039221b0407106fd8101c,0x5042102221df06877180e4f20901c45624480340392c8240b2076f8df876d8ee1dae0514df87158640ed329ff3b876780a0a670a21131fa41d9653fe1d8e0ec3,0xb1077f86fce077d83bdc63850520510779a44c71701a0d8f0338543bc40d8b487c6e1dde10421035c372c36178df0eeb020ae2050d93ef3b0ee700a0b41c5ea8,0x7838c70406a07818]) (by decide+kernel)
+def s13d6_12:=s13s 56 [0x1f0d086097940c304bc3be18e5a683be5a1df245a343be5a1df404e003be4e003be5e043be5ea3d1f3108f987c7c3223925c003224c003225c003224e003225e,0xc8b13e3f06fbe27065be2f3528f8305315910609583049158304917be060958304724bc182809c003049c00304bc18340bc08304bc18260bd88304bc6063e1a1,0x9f1b80027c7e04f821cfc09c3e3f027cf0fc082a5f1f811b4978b1df1383e5f1583e5f17891df15a9047cf8c263f227c60fc69f183d2c7c5ea3f1f627c98f,0x13e406e]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_12:s13L6 s13d6_12:=s13g6 (s13h 402 960 [0xfa8e146a0ce0793843c5c8381e4e41e462d083c7c16a140704ba95d0e080d40f1f08078d82c3c5c561e2633e0883c3c595c71086a4a0f0b165149588e8b2b01c,0x401ede407b580f672107b1803d7c07a780f5b07ab905a0f5307a78ee1e9614e1703d1c07a183cfc1e761079b83cccef2f1adbdbe203883cbc28c703cad511686,0x59f0407c180507a38cfce2107b98507bf854e07ab83c7c07a183cbc85b503dec502a402351083cfc562381e7603ddd511dc6a07b9840907a983cdc1e661088e2,0x82107d18440f9b009672aaa07cf83e6c094cf0f6f007cb88704a1f264aa240a424500f6714129587b1803e3c4381f16a8a70a84711dc0703d6d511dc0f8720e2,0x704071540fbf07dd81ae27943dcc0d2b1687d783edd50a56203850103edc14505fa040fb308100faf081200fab07d383cdc1e661f1c0f9f37]) (by decide+kernel)
+def s13d6_13:=s13s 56 [0x9a9c7cfba1787ddf17803ea86e3401f1b803e146e6c01f1b803e546e7c28bc236f89d4863e00f841b93047c492f89cf8244b4592f8b48363e6809f1f8d027c7e,0xf05e3531f0b18fbc0b1978585317910b0978584917be0b097800b093000b097090c7cc4e3e9cf8b412af8b599f179f582f3e0992f5228fb73e2f3128f8465f13,0xf098bc8bc17bc063969a782d78245af048bdf3c178d782d78404e01e09c03c17bc082f02f05ef060bc1da3ef01da5e3ff]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_13:s13L6 s13d6_13:=s13g6 (s13h 663 1004 [0x2a85c44f99c0fe34e1650407efa70a0907ed9007eb807267044110a217da562381fa602cac5153c0fcf080fcf0d46f80e29c46381f9610a20fc707e190848810,0x41ffe41f8e21c0ffb0231c0ff30d46c0739a8c70db03826381ff604143fdc01fe611c4143fbc09baa3a0381fa6900fdf15fda9baafab3a51174f11287f580fe7,0x160486c2bc10235442036a9ef8d88203e101b0202e10130d88078b5ce15ba95b6220160100715821a8501cd6a0119c119c2ca8407e582c48400c83f1c59c282,0xd60419c20c60417c08416c84044a20ae105308278412c208e1043081fab0103b0081b840cc24205e8f102b573850671b0409c286e01f161c28dc06a2101f5442,0x716510a30bfd7e3c427c2136af1043084b810424c211e108b2041037578d7c10870205614210606a0820fe041ec083bbdf2be022066041ccb3e3c41bc772be20,0x436c221ae17f8f2fa10b308578422c20ee106f56208610d308158433c219601c10ab008218e8f415ce17457c4810c30217e10bb0216e110b30857842ad5e810a,0x2217e1093083f841cc5614470443c020822168f0441c038842ec561411030338216e108f020821fe12b010fb087b8410f30877843ac21ce110e30ab0b28086f8,0xc21ce55f8f0417c20764201601133228257835115f04841112f240257c042be224659f1e21c62b105b02256010c354ac1127021123214088f8446c2222e0444c,0xa03e501067020450c0227e4089d9088e242147ea144418c20b421e60b5044dc1547e588778ac2c112b21127088784440c843a]) (by decide+kernel)
+def s13d6_14:=s13s 56 [0x5c60fcb1717962e307e1175c60fcb8394bc60a3e305305ee0b891e971c8978595315910b29585949178595013800b293800b297810b2978594c1798ac7d48e3e,0x71f812e247604b891fbe025c76340971f812e0873f0270b8fc0973c3f025c1ca7e64b8bcc812e3f020a95c7e044865e5c6131f912e307e5c48c1e8d2e307a157,0xcbba179712406e00b891b802ea86ef80171b8d005c6e00b851b9b005c6e00b951b823c02e37005c48fcb8517823d7179712107624b5c5ea491f025c18e7e6809,0x9f571798bc7cb8af49]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_14:s13L6 s13d6_14:=s13g6 (s13h 699 1105 [0xa21b1b42a70a9b4202d11acd9c6c4a6b76a1103682b44a054a1b91133405e74ad21b96511c43605050d6032091b645df4ac6407129535b71f2de4066a2ae71b1,0xb6220b428a4dc23daf1544335b10ef59e2025713e9b49b992325408b9a37963dcf9486d21cf36826f3c1469adaf45467886f2d892deb9c94da995ce26c2d744a,0xdc1dadb02f34b2f942ff680c8b61f5b1f7c19bbf5b5f9f286410a81268ef53707dd3df19102d97bd86fbea6322da7bd1988926b9b625f55cb6e88851688d8214,0x49a884d8ffa103a080e2126e107a08812b12a513adc05565f9ae165b3185d1adb8134af0fa736bea575d3bd2f6be275b15b9e081913f539a320d7b6a4cd1087,0xd2246251172f432591de8baa899b20a2f4871fbca32224a113ad8824d74efaa850198480e2ce92103a0408c2d7a907ad88093596526e90a074bc12822371902a,0xda0a339e286c129fda886c072bf3527dd28742486819105955e896f5c1b55049041644fcd442a750b27be114304aeef14b6a16611bbcba0de7d445746d469d8f,0xa882ce21b83392d1546e28029d5cf741b0a77a8aba0]) (by decide+kernel)
+def s13d6_15:=s13s 56 [0x4417c105497fa0fcc262fa2305f3460b6b07fc127cbd3971682557168255717b32e2f2eb05e5c1325e1b55c48fc102b8bc8023e401245edcb8bcc623e1195c4e,0x4dbf817f80db97c68f8083d9a05c0f7c021cbee3817c170787b05c041f69347a4a220be08944be61a3f0991f9c8a62fa23912f806a927ee1fd258bc005493c2a,0x701812ff02498f68b8123d9a01c0d60380a3780e036e6f6c0381bc038e06f01c151ac0704c6f440381bf80a2fb6e05f35c041ec070106d01c041f]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_15:s13L6 s13d6_15:=s13g6 (s13h 428 1032 [0x144d91fa424e6423fea8226649b126709098478c0a2a04117321b95f38aa21125f091e23ee1457c424de6e22be26c471092d84f80ce360929841b02a40897a44,0x1e21ccfede08425161104a0c03dce5519fc4a0c0940733fc70a20d814424fe9111c426d08a18111c2a1de2089f83e37127b0882889018044dc81277211ff26ea,0x951aa20a90953abf481012ab0953aa24254655ff73850484a7cabfa8dea20ad90e094b85153c427c04a5c08c710949a703c1454f551678252606a0947840825,0xf6238258e01c151fd8961a704b0c257e12bb095b84a4c0d44255e109498ac4acc0958571a82a3fb8fec8704abc6385ec070557550517b105fa8f6f04aad1e251,0x30e095f84b6d5cbd98e17b012cf10e095d84b7d50517b12df096b850965abaa828bd895b812db096b88711d89698070bd8259e11c12cb09638070517b12b3572,0x4b2d1fae5ed8715412c35412e3]) (by decide+kernel)
+def s13d6_16:=s13s 56 [0x9e19770be2ab88be21788bec723f4589a1bc32da17f1582f868e22fb1b8fc37ea13c32ea17c6747e1be689e19668bf4a23f095e098f79b817e93d317d1704c6f,0x7e0df30f27a0186f93c37e9549c1bf309f1037c9e61e3f0cb4c5f0cb985f881965f441965f0cb63f2f865b1e97d8ec32cbe19698e5f0cba532f22c570de1bf70,0x3f984c7e444fe60fc689fcc1e9613f97867c7e33e98bf8a716f14e4c7bc412a98f7887e531fb126986f6411fe21e12da648ff17e2ec44588de8b12637a2c480e,0x5838e5e1171c72f1]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_16:s13L6 s13d6_16:=s13g6 (s13h 516 1203 [0x8587b40977aa213072104c0c225fe04bec25d825ee1025e6425de11c4144bac213e0aa9195b0e5543a8828973807119f511588e47f60393382a3fb11b01c8fec,0x288b52a71899384c6c261e131f22b132b0264e04130f0937013232131f0898d849bd5034262e04c4c84c3c238284c1c84bdcbb4504c2c25fe12ef09819158909,0xac5d884cec561f12d69372828fa4dc4cfc5ed09a18ac4cfc5b78f899d8aca84cdd5a4dc13371797bac6fd89998aeb9537a986262e132f29c483b04cac2646a88,0x126e4625944d3c265e01c11134f091788f65134f09a784044073bf7809a58b5d1dd50a2f0416a09a38a08351b5ef1347099782f9c113472a823d942b7f789a18,0x4005982a136f216c137136b21367026c61367251f1546d178267601c6c4efc4d7c80f82a8daf7a135b0570f7ce26c4d8c09afadfd7289ad93712f609ab909a98,0x2501ccf136b09ab863e27060137f021377233c6d90c04ded518c3e1446e26ae137709b984dbc1f135305457134302121b167e1444d4c26eecfc536097b137321,0x13af09d581ec4e9c2746139f19e373b04e6d3884e5c56027266f138b0b704089c7ab409c3829637a8908271613870]) (by decide+kernel)
+def s13d6_17:=s13s 56 [0xfd2c982f88b984c771174460ee22e68c1ec45e95cc1f845c55cbe22eb0be1ca98be1cb30bf10394be88394be38e6131f910e3983f1a1c7307a2bf305e2c1305e,0xb0417d6022bac045f59d0beb02a4beb1014bcb1334bcb0c263ba25860ee43660be99e60beb0d183dac405307e157585f36d585fa5d1788b802788b822b98a5b2,0xdb511837b558fd6262bac4c5f5930bf11617d12c2ba2585f584365f58c9e5f351585f5899e5f5970beb1a17d6542fac345f58809eb1017d60027ac005f5820ae,0]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_17:s13L6 s13d6_17:=s13g6 (s13h 492 1252 [0x95e823743b04efc275e6f16c4f3c76279613b321b89d5a7b13c75413bb086f13c336277e9c42766451204e9d29036277613b709d9976dc4e8c273e2446bc2b6f,0x4f9c089f78289f584fce0827ce31c1ec6a44e8a9cec73fb7889f188dd01a20a6f10cf51ede213e308513df2102967839fdba13db15e27ae1ba1af116bd09e99b,0x8504d333d09d791a281613f7084eacad21065ddf589f9bb2a89dac6bf65108503c2057318a058501c2806a825cf013ff09fd84fdd13a144fcc259f3880720f40,0x28513c0399f50512c288edff33f7fe733d7fc510c287e143b1bff399fbff17a285e01ccf5ff1067a050bc19e2856142702542142303363cf141f0a0d86fd8a0b,0x8cf5533ea20523c291614870a4190a298cf147f0a3d8128a2995414770a39a0f451bc8cf14851ac28ce14631450a2f814534e678a2d8515c0514530a23850fc0,0x852ec418cbde7f10a5f8cf14bb16dc4fec533f3f88a5b8a852cd9e8841a6e0a598501d5cbde78a578b38295614a72ce8a51919e293e28a4d8525c93a29264678,0x7e7f14c709ebb3d26f9fcffc530c0a5b8052bc293e147b0a2b8535c287e2086810c534c299e14270a0da1b1dae3025300858ffc531c805156d1bcc3cf49b8a61,0x44fdc29b80e14147f0a2d8811a023142b0a0fa1a1dac302570087a474ffc53cc29de14eb0a738538c288e14df0a6d8ffd6c1bca316e27a614bf19f51bc8e9446,1]) (by decide+kernel)
+def s13d6_18:=s13s 56 [0x305f7860b609e183d823020fbb8117c55e613cdac7e2ae809e2ae20be2ae08be2ae6261bd10ab98379836b2fb24982f8ab9a307b157a5f307e30c8e5f645305f,0x800c1bd100306f3400c1ec018406d1460bed8c17d5182d805460f668c083d9b7982f981b72f8d1982d8d198107be820be681183d800460da001183e843982fb8,0x198406f1933080d6132809e6132037a23080de19260be1c660be32660b66801835801460de00c0db9bdb00306f00e0c1bc02a306b0a3004f006131bc018986f8,0xce9a307b346101ac324c203787]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_18:s13L6 s13d6_18:=s13g6 (s13h 500 1278 [0xfd150f020353b150b02a0e9c14036baabfeca2a0e12ce0a81aa562510a7faa22d7e9020d932d107b2ccb7b280e0a7d842296f1a829ee1b96f042b9dad48514dc,0x541bfd0152f08402a5e152b0a938548c2a2e151321151f4e564b50a8daef4543c86b481428863b101c140a1faa7622a2e040285e1b0151300a1d905fadff6f1b,0xead0a2b8073b142a9ecf41c10514d5c6c154b0aa3848a01edd61d8a15430a9f81054ec97620a9b840a99aa0a2786c13be23b100a01c144b1d88a239bc4c72a81,0x2b0ebff0477c517d53b157f0abd8546c0a318455dc02ae6156f08071df0f8a2dabf65156b0ab38ac42ac66d1580aaf8155b0a8fbde0aab84dc155347c54fc2a6,0xae6eca28c615af07c51ad5fb28ad58559c5602b4e42b46151f0a93bde2b36ac159f25d8c7c566c2b16159702aa6ac146743455bc215937650548c2b1e158b204,0x704215c70bbc51ec15fb15bf2280aa58415030a3badf4537040ae18428e66f056fc2b7615474e204842a5e2ffc56dc3399e215b30abd854ac5e2b1ebff0b8d62,0x113e9b9caa21c10523c290e14dc574c2a960572c082bb604522c2dc15d74e5500ae9815474e24290e115cf00ae59050147f0b]) (by decide+kernel)
+def s13d6_19:=s13s 56 [0x2fa23170de2aa60be21660be89a1837d8305f0d1305f246131ec918987b8848c1ed112307b346131ed11a307b35d0c1ecd127983d1a1fb307a19d345b19d305b,0xf0eea62f8818fc40cc17c40d317cc26986fd860be8163f40b305f1a5305bfc60bbf8c17d0247e81260bf1111837a23098de60604be89344c1f91203983f32198,0xc9ba95c3e4dccae1f2d5a560f94c570f94c5f441f257441f25f0f93752f87c9b997c3e5ab4bc48f4c2569c60b738c263d84a984c7bcc60be3f26131f84f4c263,0x1bba62fa21af4c6f2c7a632707]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_19:s13L6 s13d6_19:=s13g6 (s13h 475 1264 [0x4af16070aff8580d5e90afd90affabc4857ec02bee420578c081de678589f15f302bde057adc48f8a188115df02bce110ad98578d382bbe4dce27c53dc281e09,0x282c267d4620a67aa1445164452bc2bb19f40414ab34e8a6e0814a308529cde0b07908a4f852bef6028526cbb4b3a8583d5053ec24292610a4b9bc155e0b0584,0x7c2c660155fded88547def0551b10b11aa0a15574e26d0d82c5e162b0aff8589c2c4614c73787fede20b0f90b0d8554c02260535c762038c30db11617029a601,0xcb3f9c165302c9e0473f9e6acfed82c36164b0b238590c2c7e6e90b1d858bd5102a166c16070aaf877e02812b624efdb0162b02ab6041022c6e6c16270b01854,0xa718445d88a6f823db108590c29b66f42cbe0595c2c7e59fdb82cb6165750e8b1d8586c2c1615f70ae38558c2450d0a1aea37b87118edf1812d8045c05a88592,0x358471b8f8b37828d8937166b05a8d80e0b3384367751b9c550587c02ad61040a5f844f6c2cc66c14eb0a42c3e16d0b2d8592c8539cde28597c216470ab38108,0x1410167f0b419b059bd53b14859fc2382cee9c42cee0459ec07db059dc2cee11c6e3e0dd416674e2166f022ce603ed82cde0b51b01c166f0b]) (by decide+kernel)
+def s13d6_20:=s13s 56 [0x209737000412e7ea40825cf80825c21cfc0825c484fc2260825cfc09c04b9f8104bbc3f020a90973f02097107c0412e20fc08874bc089d4bc12a35e98f66ee3f,0x41f67e041521f67e046f25e041725a041725e0412e98fc0825e61fa2020973f220412e7e0412f70fcd0104b9f8104bd43f1a0412e7e0412e80dc0825d01f800,0x2106d7820be34608be083ec31cfcd0107d9f8107d923b020fb247ef8083ecec68107d9f8107d8439f81380fb3f020fb787e0fb0e52f020fb0e53f320fb2f32,0x1054bc3d82e85d05d0be082a7a1f410549ed9f81054b2c9f8112107504f041f41072883eb20420fa082a441f4]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_20:s13L6 s13d6_20:=s13g6 (s13h 605 1440 [0xf789dcc86c7c5deda7cbfb1c64b7239f4db186844482dadf5897247d739828945904da77928dadc635b728cc5a85d83332b04a2b5bc41085a1343e032128116c,0x95e8dacf3fdad0d44ab14d337b9194682257a3594d90ec6d0191ecc5a2bda379ecb5475a8cae55366a37ec875563526295580837b0f8c9ad2f2c664f657d82d9,0x24cc94322ac2ca1d30e66a45fe63e69fd3fe46b2f815b85d87c4998893a5e8ef4ec2cae5773ef10402bb47d8fa10576ef93326333136a7dc7e7fa8fa84113e24,0xc746bca8cf105f931db346a73cbe085409319a86c0b74f7c6401affa5bb650d4caf6c9183220aa54c427dac06a209459525ccd5b1f35815dbc81aeb070d9697f,0xa8f9685ba59239c4ff5e28bf6ca1a36e782053fc427c90bf42ca1829da923567a31d06cb19650247636cc1f642e942f52d02436b6cd1f60c83577c3b346572d0,0xdd9f906222da91e5739229f4c75b78effb78ab83af2ab6ff4c6ab6f2409aac8fd31c8cee848a7d118219c55c681a863b658ea20662159b3415ea0e8d9032c116,0xcd116cbf4cd94cf0e221d203c2479d8fe11a0edfeaffcea73a804be011b2049529b169b49aeec885fc93b]) (by decide+kernel)
+def s13d6_21:=s13s 56 [0x278a3822fb26808f6c8d023db20872fb21212f889b22fb2705f0415280de0010549be9020a93e85484397dc05497d905496d9020a93d823d12f8265f2f82785f,0x33bc3f023dd787e0870e52f87289097c44c394bee0394bef0394b609e0729ed36c117c10409759262fb2985f88c8be89917c51c5ec9a16d91a2d82a65278a382,0x9c5369f81383df3f3c245b00f09e09e0639eda02787b04f091cc13c247b3409e1ec13c406f0009e1be902787d087785f70f0bf4d608be0a9a4be1f209e1dc15,0x10a2f827028ee08834be]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_21:s13L6 s13d6_21:=s13g6 (s13h 478 1190 [0xcc20409a305e1158c318617c097b185b00a1af50517b184b0c238615c30a6182b34ea4e318230309e183f0bdf828c259af45ba82308e12a70c21a47b1417e81,0xa188f0c3f8619c0c458611c2f9640c1f817c722f73a8c44310e3df18830c3f85bcec3187b0c3b8f7c7ff430de061adefa4de771d7430ce2e2308e2f73c0fdf06,0x8c30317e18af0c5d98752318c5baa0c59862bc315663d4906314e21c1018a308627c313617ff03106189702ffe494631260a2f862fae3106186f02ffe9974ac2,0x8518e30c6f8636d512eea44317cf054de711898f8431ae3df0a318e4de7218c6984319e3df426061283196f7d26f398d20428c61818af7be9379d0622f6318e1,0xbbebc510c31c6ec418eb37431f62bc2bfaf430b66e0c7b8af40287e18df0762b7a3fe31e618e70a1786c615c31de17d32143b0c6d917e309e18eb15f8a18e715,0x3408a89817ef4d6342a1e2b19130c87a6c18232169b463bcba41fec670641c320626e1971447c61edd88aa85a5d80f60ffe09378d15a0bf408c7f863cd380d15,0x201c6e705fbc2a2e09a47382d0414648c213f5105f8c8f8641c32360bf16d0c858640c300657d10beb8431fe19170c019201d418db20bf19130c13842fd364d4,0x19530ca78417b4035dd410652c328e12f65e32564328618f74d031ec64fd38250bc417b30c9d864dc326675d28c97864ac2d46192708]) (by decide+kernel)
+def s13d6_22:=s13s 56 [0x709ee0917cd382fb8404f04e0be287e09c2637c404e0de09c5c37b404e0de09c123bfc04e0ee09c20378004e0de226e09e22609c1bc104397c13808737821457,0xe10e7e6808484de0890909dc0021213784389093c10438909bc324115c5d4116c5d4117da2c116f6022eec045f4d7045f1130448eff8117c44c00237c4704f71,0x811d44547a08454ba10f309e10e48be6821cbe10e809f987e0821e61bd10208737820872477f80821cee0821d01bc00208737824d92fe6045f0494210e7e054d,0x6c0011dc12a2f800415a7ea46]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_22:s13L6 s13d6_22:=s13g6 (s13h 528 1621 [0x87d712f72ad47d27d55ebc8f94ecc42f2fbad48963f2134beb97bae64dbf9c34240c023e1f696dfc9344a71d4ec061a8bda9a66c8d79a4611fe29461b548592f,0x17b48500e775114185535cb91eef2d76fd8f823d8835c044bd95d08788e771f11121520bcec522f9c11044ec4cf4bee676fe4b74bed5a43a5f735349d99d19c6,0x2bf112c244d5a4dc07067e3a7bb28bd0487a44be19dba5f258091ab49baae4bb5fa87ffcf49bd709f6bd1ef2b88453b1e9370d74b5eb49bc8b427db7f338588e,0xbe2ec8b72694d29617a86db4af9696de3ead084194ac246c009586475a8fb28b31c685b4d2a4e92212204091747c4c61c92277f373a32afe3730c632a471db3d,0x4164073b0fd414840419c2a10571538220381fed7611e951bed72f610fa2d55e1f904bd88d6ed2a0fb3ed72f64d115c82b1742450f63235d0a3fb168762597b2,0x45e53df518c4da914092b250ba2901953a8dcb5c88458e436c7e80e0849389263244e9bfa12463346670c2467176350a742dd2a41777a9dd0ff63507b]) (by decide+kernel)
+def s13d6_23:=s13s 56 [0xb60008ced8002378004a8de0011289bc0021b737fe004ffc0011bc0020ad37000498de0014c37c40008de8800237800570ded000237800480da0010a3bb60457,0x11f4d0224f3f1a043f67e340901bc324120338718240671930480df99013f302406f0483a80dcd012037871822b8c9822f800550de6800237800428ce0010a37,0xf9a021a73f022570e6089263b822530ef101123ba20448ee36a08be08954399a045f046f6570430e4f119044f37b1f8237b2f822bd2fa06822f9a05d0fad5e68,0x105a97c3bc7e1ded0be1de08bed011129]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_23:s13L6 s13d6_23:=s13g6 (s13h 614 1467 [0x869addba5fe8d339158d318697c34b61963008d2b8694c25aea0d259007972f7018d21ab016f20d278414682c8692c573065e347e407a1414660c07cdc07ef19,0x2865dc1ef917f77ff8d418690c85fdc371a7f1469ec34ee7ec656fe0dd118ca98bec69cc0d05bde5658b717f347c4560ca783f5eb49bd41af5a2f68659c20d37,0x6aec82edc306adc3566efd30746abc8ac1aab0828d5386a8c34b61a570d4f9158d4d8befde352e0682c9e5676e82810d49865dcab51ede301a8f7bc69fc86a2c,0x2359e5ef1abf146b2c5e2ff606a6c357e06a4c5f5a0cbd8bf9a3e22b0f175efbc6afc5e0d6383f5ca33061ac36dc31a837be46afc330603f5d03efad065efaf4,0xd6dab8a9bd1ad72ac10cfd8b381e349e420cc397bc4db461f1919df219bb0abf1ad321a8be74afa7460bc233c3af46aec35561a4b02ff61a9b0d45876e1fff92,0x204da460b8986b9c47c6b7c803c17bc4da860b8781a4f07c661c86bbc8537a35d643506b9c337614e07971dac61f0435c641500962e161adf0d058a807040710,0xc151c1493f505090c5994419d885408d83ab8c218062bd5f8ab4bb01b030d7d84746b3d0d819218a72cf26f18d7f806bec206bdc0bae11af30171860cc20406a,0xd81993008d8b81b130203e86c3c579617a1b0b0ceb8af1b0757066fd5e8f7825ebc463e0d8384295ffbd02038203891d188101a170cc790ce27c87040628c211,0x463696a8368ebb07b40c098c025e9cafc1b3b0d9190340e19972117df0b8d86d0c58518b70d9f86cec0d9b98518366606cbc36560a21b270d91979c31b1f08d8,0x646c311617e30b8f86d6c86d5c811b530da781a070312e9c435ae1a53544a10dd01c703ad]) (by decide+kernel)
+def s13d6_24:=s13s 56 [0x45d0a3045f1f51f821f52f9088fc844117dacc7e09accbed623f04d625f680a61bd134046f0560ae0ac17da02b0770d104570d16808ee08264be16a3f6816a5f,0x249344f341225b3071f9a3072fce045b9c08be12a08b64e63f273045f1e1045f1a5045f2b11f822b12fa82822f82a732fd38822f8aa822b885822bb4045f0a30,0x15a20fc3e63b6b71d8d180278d180106f1a3a7d107e0020a20dc29e4841d9394417892c53cbc4934f64e6b51fb46b52fd3c84896e9dc244b4d0244b65934ea5a,0]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_24:s13L6 s13d6_24:=s13g6 (s13h 498 1564 [0x1809b84a9d1b071411b2b034b60a090dad8457e095231a5733a38ac73ff880f471f86302670099aa2ea31b6b033d60622c2e831b67036c606d7c367e1b275490,0x2ed0d6d8698c5191f0c4784ce0e2a1e8c3f04604d6d7f47d29f46dfc0dbdaa0dbb86dcc2317ea487878d7636ae157e0a28da186cbc9541a5f085199b036de3c2,0x1180a3840bf1a1b8f08efc602861a837161b8750e88d3390ccfa711e00c04fc3506e0c36260667c0347a638350407040706ba18c70da986e33b6282031861b4f,0x46e7c206a0dcf840833834de042ef07efc66f6a0d3590cd381b9b2ef46029619dd1b07085157effe86706c5c23586372e40cd192ef86372619fd035860dc38c,0xc635c2aa8d47f6c3ad2ec470454e0883db8c06e9def066cc0327a36161b0700c67abf4ab49baae338e18cb215c1e7a4dea77430f8cd794e2403746119af12fb5,0x67118e08263835108ddd810ed3835154062b18e080d45386fa63820d1986706c3c0d3990ddb86ecc0a19b767e930c6ebc2375601531dc8e88d87811a0f20a930,0x6a775100e20a37a6119f517118bc0c40706f3c0c7e10ed47506f2c05888ec6f1cab1541bc30243886f0c3bea088df2b0b05fc1bbf3bcaea37dbc6a21be0377e0,0xded8ac6f5c80adc64d188]) (by decide+kernel)
+def s13d6_25:=s13s 56 [0x63f23b685f3071057343f620fc6800837801420ce0050837b60020ce015083780251106f0015a20dc01c0837ec004fd80041bda00106f1420ae005083baa105f,0x4279a11b2788d8a2788da7393c46e9fc9c237309f1046c9e237709e6846cbe4a698be4a730bf1094cbe8894cbe4a668b760415da581077099105f6834e20fc47,0x40b73a817c786817f6502e8d2d02fc44540ce14740bb5023f694261bd134a06fa160be6ae3f357685f354131dd11aa077a057a5f40da05fa1d0ba6a8743e88dd,0x59e5e9d]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_25:s13L6 s13d6_25:=s13g6 (s13h 580 1783 [0x690418dc9a5cc4721796efae27f652f41068b1f0415f90c272c125f25450219475a5f2322dac4192ce49270c09c7554817ca0bf041964d0a8270c4b78d6510a4,0x101c97864d56a09db10d0f14a438605ae6ba5f31f10d185ffe0c7797d963e1f514ba30bc09d73b43de1512f0e4274d215d56914429275e5b5894535108193261,0x145ad26e899ccf33d09e3002be1910abd14a2c5a250c743f92de359455fa520fc6945049a4857b5f9348c24277c202aea83203886a21c31120c7610997464d23,0x2321e6dae5fd949ce23b12919028592b2e2a9d889220a2f010a28190ae239dfbd4e55014415d0216473c10cfe9bbe831495854de44562d13ec326b49bca53c0c,0x382135bca288137b0df86bef64a1afc995faa0860391fd48fccfe8a246014e2b658d6149ad085408fb9ca14667ce78240282ca13e2a95c9a95b259ccf049a038,0x9c4204132aa9598e48a508085e4ef3f190a0b0894cfca745040db1223d1df8a5b09b50280d22040bc41b5843a53a28286d84ce04fba70a76df888e0d446]) (by decide+kernel)
+def s13d6_26:=s13s 56 [0x4ac006a9b8006a923f000d5406c0d5145e08f0d52f001852f0008b2d0008b2f000ad986e88002b4dc002b6e1b80056a036000ad406e0ad145e6c15a5e0017e5e,0x9e14e3f00a891ec52a2fb6545f0a7005f1011f8479a2d84780986f8811e00de20200be11e6801ec23c020368478a2fb608f2f800d5986e8800354dc00356e1b8,0x7c4144f255145f145865f21f145f145965fd828be3c628bc4f228bc0055c3789580146f002901b400a406f002a61be200146f6c888ed8013d12a27aa245b00a8,0xa245f3428be29013c00a2]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_26:s13L6 s13d6_26:=s13g6 (s13h 733 910 [0x1cf70e7f873ec37b61a3f034736c08e7b8a0d8350410ba111b83476073cd50735c511ce30e6f81cef541ceb0e73811bd70d1b81a0a6c4439c61cdf210f3f0591,0xe7182e2d80dff9051d1b3716c469fc0e7b81d17371cdf144d8e7f8a873bc21d130e87a70742cdc105041ceb4e3755d60d2190e7d8b28e7390821d070e819b2b,0x43a964d83a4631c456204752c05050d6023a8e1d430e9f811d3b08074cc3a5e1074dc595d41d23167074cc3a5e041d2b1750503a4e8fa83a4601c43a3e2b0a16,0x7163a861b0140e9981b104b4ef80e08501d63163a5e43605820e959b1041d5f5651d5b00eab80b1d3f05a99f1210e9d8749c5e0944873cc23aa602a23c1d4f54,0xa08ebf8475ec50eea1475dc3ae61d6f024244601d4f5428243ea823aee4839d90e571d7317b11c14211d6f0890d848fec4583a8e06d0a2f41475ac21f78501d6,0xf8c327e153320119c4d8245e103b2eec48ac1fbe421041d931d8ce550f6208ec79bc6a1503b261d8f008891383f6c09b114481c2d01d8b0231c5d8ec3843b060,0xdb30ed7bb2ce5701dab7652858e7bbb040a9fadf8963aa76207a2fef9cae2385ec768d50769c0a9ba71773880768c082038dd440ecf908ec48766c220a0ecd86,0x9c37d61957034778c17d83bbe28360a280eed8bd21dd70ee982d761639fe01dcf0ee5bb2ce0ee38770c3b7e2f63b761db74e162078aec0a80692c08b1cfb5701,0x1afd9477dc3526194f21030dfca3bbe1ae5ec725c3be61360ef99de3bae075cc8bfb12b97b01def0ee98721c3bde6c40764dd88cad954ecbc44dc1ddf0ef5877,0x521777890eff8bfb101c2fb51c2d071979411408ef381dfb08517822b8ecf88707b1172f]) (by decide+kernel)
+def s13d6_27:=s13s 56 [0x8ba03717c3ac7e1d600be29a3f0029a5f340131bd11a006f3402e1ac4acd003580e85f0c51f862802f802480da192009e1c6009e326009e29313c55c27b4144f,0x283934554013c42c013c011093c9ec013c027493c05827868802780099268009927802498de0094c37c40048de8801237802570d600204ba2523f129005f01b,0x6c002b4dc002b551b8005f938016793a70025ce004f095004b01989a03313c784013d9dc013c694013c054193c035c93c00c093400c093d414013d424013c]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_27:s13L6 s13d6_27:=s13g6 (s13h 777 1920 [0xf18fda81f2850207a0d05d0539d1080a2b07c63f6455e351a0a10d46075111fd44c86039d8ccd131ca4a461446402ce11869616261a9ae430d291cce08248f65,0xc4704bf860817b27510aba10b4517b05389b10b180ea20901c46789016a4a241531b8efa1ce26c15f63e3c609ba88050591b9c90422a91b0c39d048442028bd1,0x106d8fab7b1a82438a7331d5806cbb397f0f1318723a07668462430e430494d2fc183ee8aa08cefc1f2839c4daa8549f43738819199c4d82bec7c98c137397e8,0x4870fb281e86b3f06860c2b822385ec0440513982bb28510d09187bb388ec448a123a85ae6d0ff659aaf0b934bc56b75235e22d712c1d78ab6937dedc167daf1,0x9248d9f410a560146e016f0e2e820822e48858c042b3e9580519adfc7176a34e81612082b6ea2b1269d6fd454560216eb5ece2245b7428528d0b18a7050093a3,0xf62af288c914f5351c8e831fa095881375d4e144493c47b2a01cec442421d5020b39d8825290e3f7a0c1ef44039d8a05020445aa1082d440511c290e174210b1,0x5c94c79f9220c451d10908282eea14ec8751eea0fd74ac739ce17b124e394061fbd8697a20803cbd711c2f7ad4543bf9847e831ba09588136201e93def4111c2,0xc65f0d2218364278df694404915a1453096e65b0cb71a3634706074599a4a41ffeeffecddb3f28e4fd0721d1692c932aa4290ea457448739f89fa0ce17bf6a43,0x351b1ba48]) (by decide+kernel)
+def s13d6_28:=s13s 56 [0x93d9a4013c006a9237000d5a86ef800354dc68006a9b8006a8a3736001aa6e001aaa8dc11e00354dc006149c0022c940022c9c002b6a1b8d000ad37000ad146e,0xc02a3780a87278b980278b980546f005964f0a300a8de00c2d51b801adaa373558027d428027806892788080278479a006b08f0028ded823c01bc944513c0186,0x513db00146f6c013ccdcd802709b8038246f00e2a1bfe00706f3401c1bdb3823b6704f0041a4f00a891acd00546b14a89e0052a37b600a8dee1513c29c013c29,0xd801f59bcb34013db1668037b60048ded8d0037b6fc00ded8]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_28:s13L6 s13d6_28:=s13g6 (s13h 860 1987 [0x6338b2930881ce75f7fb34b2492320933bfd122a732b0a246b41090416425b01c10b2d94d25d0af6a17e348c64d5690c30e8b13e878783c2c20d98a34dc9b259,0x6a0633b9a63bf10c4a22e5e8b4dd2c8ef45d544ad45d5cd31df887ef28c824950cd3bfc1b10492d3bf50b98480e1b449d027d0f7461654a0c6704d04d11ecd60,0xd1f6503d0d6a58d4a185704470bd978d489743fd3eb1a06441649af04b0ef41b4092082c89f9a8854ea164f7c31d0f8c6085bbc4eda859c34bf4f74cf1b10593,0xadd041757515892359a3c3a527861ce62b92fd194140e6f496ecc8f18f797a290a6aed795205ec974eb1a923ae460f97670508cf650eb1a92314e0a013b0695,0xef455c602164ac0296c02e618bd122c8829bc4d8d1346a1180e364d8d279dba22ba814d6043be227b10aa4c414904928df7f82864b4efa0e14ed016706a1b40b,0x6094639c552b11d79eca209011abc3aa87ab8c9af3560e6025039ec18be0b67052fab9a9204e6017721ec7ea09a285398aa36bb54e26eb89e1cba22b01041172,0x46c10b5b8ea4d081aca3ac07ae8c39fc18c60b6b053b8298dd813b805ec323233b69ad2d66339a4ba294a7b3fa2815b6decb38829c65441669d8ceaa1eae3294,0x17695ea902e1e572f649229ae076ff671c95e70bdccc6f476fdba1cce5711c2f73598c04073b4590c2b41d5020a06da6a0e8332e821aea9a9dc87c8b61a211dd,0x738c50fdb5fde8d2f72c48d7e185418017f1644450d5dec65171a820a9f7945546c65791d445605f64dd69be90eaaf5ea63f223047d964b77cc7ebcf6592517b,0xae47acd77979f7f622af648c22861b4a75ef412986095881375c3cda47a5db2f75c2bdaf10e874fdfd88493e8a2f]) (by decide+kernel)
+def s13d6_29:=s13s 56 [0xa0028de009549e0095451bc00a2c33790f80146f0028b2cdfb000a3780142426f003c628dc009e451b80121b7379a0036e6f1436e4f1f3004b1f3004f6b7004b,0x1b801c2d4370a68bc00a693da645ff0d003580a84f3402a1ac074279a01d0de6802629bc314013c314d00379a0049e6e34007ecdc0051237801550dff000a379,0x9da3f0c9684f6bb1da758ed10c993c9147e002049a252009e00954359a004f01b89a03713c06ea86d01baa1bd0540543680411a86f0eb004f0eb0150de00e1ea,0x4e404b095404bb0809e36a809e]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_29:s13L6 s13d6_29:=s13g6 (s13h 661 2099 [0xa815f4a218ce94332e5e5f75e43fd94da4d0caf8697b19a540c191180e7624d4696633bd944d48aec88e73f2419c2f7290d72c91e7e594312442420a0bba853b,0x7389baea33ec97d72f60d1364bbe9b37b25f3d9467d61d2f60365b2d8b8ecf65634754760a34bebb70d41cd9a1f65e988d8c191eade98a30e8b4c41b916fdf34,0x42aaf42c806bd8467c88e09dc835f81aec177633c9b4e874989aefaf92f56f622bbcb92fafd95275c74bd87479174167d6697b21c91dfd0ea284e8c9e1d412d4,0x829843109f14e26c999228dd7520cf12e2794cf4b3e7117b03147395c05024fb8c7cc0fdabba074b831ad5cd4902dcc151e027f3bfe5ee6e8448d2280349a05a,0xdc1526ae6a481418061dc7a4c0d2e69660b4da239221477227caf389b44893e82c88d0e9f0d7aa57651a49e8d3a20e9b6ceedea2b94ae6a14ec9930111ceb860,0x3a326a491e95f201883c4b89e50028700c5813e3389b0874d01a3419b0d06c23d109f11cef860355a213e02680e44d11f65921d1140f141b453c40ea3063982d,0x47a01d66efd42818c5297b03a6f0c3abc573dba40e875580401a2b421d100e20a6e0c467d490413e87baa074121c8c6213e4d218753aa063b80b7b054bbb76a1,0xaa3608511c4576d060891bd86d8501caaa880e01b0e2aef58cb7b8e713608e118d46c872bbf63be861671360710d3e43bec60209e08d57ed883ac7ae7b03b]) (by decide+kernel)
+def s13d6_30:=s13s 56 [0xf8fbd4b97c7dea54be3ef5265ea911fb5e9a2da76a027ee404fa8f17f4404f6bb404b4eb404b245404f0c919327d46a027545a02728592406ea89404e693404e,0xf9adc5be898be8ba17ea77a17fa26297d977a17996fa17be1ae87b67b344f24fe85e347b25ef8687ecf43f7d0bc687049c6934cbdb8724bb5363fa991f9a1f72,0x1408c3938464a049c72630e4e1193932704a9a2d9b88fcd662f9a0a32d9a3fd2d9a187258a58ecd0a596cd13e96c52c6e232689e2963f9c3bb03f4d51]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_30:s13L6 s13d6_30:=s13g6 (s13h 416 2155 [0x50e210718ea211cf1c7388980686d8712a8d88e41d44d88ef7180821355f236ce5190e366317f877c0efa1ce26c141e8e33ea389036a26c47103682b4484d4ac,0xcf1a91e21b11d44216780e482169200976106c062d01c5c0e2604b3c9057863603bcc72087a238d80ea21e805c621c478e312a1c40d44082044202820940733d,0x2f3c6abfeea29c399c7388be80d57edd449d4bd019c4de7f6e48a44227aa307b1056cf6c656c472671c9237514cc304073c6a4cc0710539060388cf04d80c101,0x68c55a80f19a1f51fd80e63c30c7863389ba8855108e0d46e449d018f12a63388baad10b86a14b35ba8ad9c6682638aa2a82238900855d88710d4ec4216d8751,0x51c42388110e21043b46ed537f0e71367]) (by decide+kernel)
+def s13d6_31:=s13s 56 [0x178b4c9543d0a5922dd518ff7122dee67f2fee4112fee6912f6e68f2f33ed427ee3872f6e3852f04a8ec85c5e2322faa11788cb60938466a7c9cd7e3f2430e4b,0x2db5f922d9222129a26848de36b309e95e3f1b52530de886d491bec122f8dad52923f040a62f840cc2fc40812fa20812f969924c7e445a648fc5a64ae1e93d49,0x7125f225b05e2250992f343ef2f344b12f0d3d82f0688d397869c264bcd05dcacd05dcbcd0d74bd38916f3122f8f0922dec245ffc48be6e248bf111123385192,0x71360be1a2]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_31:s13L6 s13d6_31:=s13g6 (s13h 559 993 [0x32e13e0588882c3604326447d46c4f88e20a3c96109f021770241c442de0ae9080e369fa8887cc31460881c8880c0d3a43fe0403882a40897887ec20392968e2,0x885c9b457c6d56035d88670884ce382442e221308ac075f48a2551206c2ae190e110781065d01c220f03510208a9c5d90cf84719f4040794c146ea0f2783b044,0xad39d91178222b0204a7cabfa851b9cec5081b0422661b1e6f26e444e222302095e3cd60a9b910f84a8c22bc886c3cce110fbabd26e3cc6431be452ba55e9370,0xabbbf6cae33ae014445e4443e2f12a3111d937088dd5c580d504221b10fbbde9b844661205ba8446e4337e15ff00a223357b7edd41b174e098e0b0e29c1ec088,0xabba112b8521c4f0d8f8894c2145dd10893c36360224b11238420a0d8da7079ec86c3c44860155c889d9f89ed9b079dd5c48888c1f015d880f3990d85888fc02,0xa38a61b2f2ceaee88892c8089cc0d9386a20515113781b2b3c03089ac044ae122474e141e11a2263112984899c58d93947e22263082ace912b8225f112d84b3,0x8ffe2451e4451605da0a368611137113b822870367e226b04506a8510889ec47e9113f846cfd50670a86cdc44f6ad0840236661044ee10a82c48100d99947f5,0x2229703daafc8a4d51]) (by decide+kernel)
+def s13d6_32:=s13s 56 [0x60bcd0374be1a2888e3063f683065f099984f441324f0d31f86984c97c2653bcbe7ca1325f0990b52fa7d84c9793e4264bd60264be1a21325f0d3685f4f7685f,0xa47e5663f441464f1c31f8518e197c28c7d4be14754e5e0a337f2f2548fda6c27b41812793db427b618bc3747e1bb60bf61a6cbe9c760bf602d4be6fb60bc81f,0x3655a97eacf617f655897b61629793c47ffaabcbe557f8bffaab4bdf937cbc5fa2f4434a4f45f89e8a712d14e27a2cc4f6511fa2aab2f223d52f3358fea]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_32:s13L6 s13d6_32:=s13g6 (s13h 635 1564 [0x5537384586ec8afc115d9bc8adc03851088acc47e91157848aac24454e1488a7c3da157e8a1151812afc8a6cde148a7c45369c227f1133828114b88a3d5fca2b,0xd19169aa1167b3d1ed63028b00c98a3d1e41f6322cb0db59115d88abc3d1608b2cde2045460afc283d0e142ea322c73788f418a918db588b1c456e22ab5422a7,0x301970d422ef115188a2d5157effe09137aa22bb6148bac45ce22e3080f22df05e70aab8083d9422db045ae2d7e36d69c3ec63cfe1c570dadaa30038747350ef,0x7c0c5fbb0ec717c36ee99c7348c8c2cd88e118382303082836e60b22ff0917dab22f776454e2293211143889cc082646ad8c6a762353e3786af0d045e69c46d4,0xd03bf079d8f69181498067c4636a8462e1b7f0cca35d918986d9c460e22fb1bf23130d60452eecafc10ae0dbd8df8f6ba0c8c3c57330c6d9c461e2303117b88a,0xc0b23330d811979206e4c88cac591939b2323541e9708e0d71cb70ced88bac45ce0a463e9c4d888b7d383d882a81c21ab0e0d872cc36ae21cafc6d9cbf8e1c1c,0x9c46ca301ab0d42343083046119b83046b661fbf8919790418dc3b671803464467e4371e120233b0919b86e5c820c6e3c246561017e31b8f1823123270210877,0xe0cbb96c630ff1235b08235711a986a762912a35206469e0b05d857422391fd85c0c19c4d88e242147ea1448d2ca38825c68405c7ca0373e31c42383d364468e,0x6c3de12030437d80751083de0591b386c235b0351e8f6c50d4788f0147bdb8122351063b10c06cc246c655072ec2338e248646be9c4d911baa0cbb8931a8c3b7,0x5441b436c0bea21b821082f02c6c236f360e01872fc339e050e0185d88236b3708d7c3d3e01550537388]) (by decide+kernel)
+def s13d6_33:=s13s 43 [0xe7662dcecc5f095cc5b095cc5f69d4c5f9c7165b9c7165f9c3f25a0951f92d661f92f4e13d2d04a89e9682544f4bd984f4bd3a612f34c2793b8ff62627ec705f,0x62f84ad5d968256ae4b412ad3e98f612a3ba98f756e12a98f612a5aa98f65aa98be12b38b799c13f31ac97f30ee97cb47317f320997f327e97b31af978b45317,0x270a996ce06716e755e96a71f196854c7f3854d31ece067263d8a9a]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l6_33:s13L6 s13d6_33:=s13g6 (s13h 494 1650 [0x64716101cec5546c446fe01ec8603761238711bd88ddc46c623832223f0f5387a8c0808e58c6bf1dfb753b3180db848dbc46fe446f6237711b188dcc824bed37,0xe01a10ae47469c484ef3f488e7c0e80c1239b67e562ec14d8d4ec410571101101c8fec4353b0411cb802cc4726a9d882091ba3238f1b6300b32051e0bba88374,0x1b87c08ecc4716023bf11dd841b8365462039d8a23b70853706476641e1f411e2ec08ebc4756ae22690c440723fb287c8e9d505047f667f6d11cf8ac1d018208,0x8f5988f6c479e14e8688e9c3d8d711eaf0288f4d1fd91e587aac47ae08f4c476e0f2edc7f750a11e788f2c2478e3b123870d7188f01ae329c77b607c8f0dd885,0x8eb97b65879f801668fec8f9c47561088e4c29b91f388e9c2111c7ab8089b83cfc8f9c47c6140a3c17611ef88f5c3c262b88e17b1eb711ef88f6c5db10fa5d8,0xc47c623bf11d19b46e0ce01a0a246a66546ab891ddb3f6ccfe20469e23e311db88e6cda1d01a010ec14dc5ae6b0dbe3f3f23af0016611a434e46de26e0c8e5c7,0x1bb702029431d75f079fb611a982a2bb44301bb32121b167e14048fcd39d8399e11bab11f781d8c47d608d3c44864246398e1a0f19f817457133f6c4e06808d5,0x2357112187aec39a6]) (by decide+kernel)
+def s13_d_6:=(((((s13d6_0++s13d6_1)++(s13d6_2++s13d6_3))++((s13d6_4++s13d6_5)++(s13d6_6++s13d6_7)))++(((s13d6_8++s13d6_9)++(s13d6_10++s13d6_11))++((s13d6_12++s13d6_13)++(s13d6_14++(s13d6_15++s13d6_16)))))++((((s13d6_17++s13d6_18)++(s13d6_19++s13d6_20))++((s13d6_21++s13d6_22)++(s13d6_23++s13d6_24)))++(((s13d6_25++s13d6_26)++(s13d6_27++s13d6_28))++((s13d6_29++s13d6_30)++(s13d6_31++(s13d6_32++s13d6_33))))))
+theorem s13_l_6:s13L6 s13_d_6:=(LA (LA (LA (LA (LA s13l6_0 s13l6_1) (LA s13l6_2 s13l6_3)) (LA (LA s13l6_4 s13l6_5) (LA s13l6_6 s13l6_7))) (LA (LA (LA s13l6_8 s13l6_9) (LA s13l6_10 s13l6_11)) (LA (LA s13l6_12 s13l6_13) (LA s13l6_14 (LA s13l6_15 s13l6_16))))) (LA (LA (LA (LA s13l6_17 s13l6_18) (LA s13l6_19 s13l6_20)) (LA (LA s13l6_21 s13l6_22) (LA s13l6_23 s13l6_24))) (LA (LA (LA s13l6_25 s13l6_26) (LA s13l6_27 s13l6_28)) (LA (LA s13l6_29 s13l6_30) (LA s13l6_31 (LA s13l6_32 s13l6_33))))))
+def s13_x_6:=toC256 s13_d_6
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13_n_6:1891=s13_d_6.length:=by decide+kernel
+abbrev s13L7:=LevelN true s13_T 7
+theorem s13g7 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true s13_T 6 43 43 1891 0x1ffff 0x20000 (ofL [0x8000400020001,0x800040002000100,0x4000200010000,0x400020001000080]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s13_PM s13_QM s13_C16 s13_K16 s13_t.perms s13_x_6 Wp hs=true):s13L7 Wp:=levelStep_fast (nl:=1891) (nx:=s13_x_6) hs s13_cfg s13_l_6 s13_n_6 rfl h
+def s13d7_0:=s13s 56 [0x8f4c2f443c5e4478bc7831cbc7ae1784acf179a1e2f1e245e3d50bdf0f178d1e2f1e404e3c80bc00f13801e2f1e105e0478bc78c17b81e2f20b8f83347c9fe3e,0xe88e8bc89d179d063979d5c2f095ba2f34745e7448bceaa17be3a2f1a745e74809ce9017803a2700745e7420bc09d179d182f70745e38d1f0a48f836c7c79317,0x2820bd48a1781142f141af2f14305ec450bdc0a17b50f880fb00f9d262f3a985]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l7_0:s13L7 s13d7_0:=s13g7 (s13h 1050 46 [0xf52afe038dfac551b97da090f6e3d5fc6fd7339cc957f144d4f72122dcc472b2fc8cc072b3b1b99dcacc71b21cacee059b6779d7339ce7399de6b9d41199deb,0x224f68b6c1aafa567771d908684fa1e73a9bb20dfa56df701c1551136f1a07f5cc29a206a29b7d81fd724a2648f66d9caf3f3310d44128513ec16c472bcfd490,0xa42ed46cee5734d3dd41e5fbf85d0bcdb911dcadbcc1b1aceeddf7426dab7f47d0f52279d04afbef5254c1abbb2fe7751b3b95cdb511e8ff5d742e0c88ee56d9,0xa8dda9d23c96c91911dcafb065dfd17961fe1f42e76d83223b95b7a9d8b4250757be3d574acef0bad9202d45b4b06c0f2dd4162aec826dd8fb707a56779bdec6,0x9ce850bc91e567731c1a88e74ee56a70b9289285ca0ae415364cf6a77a9212493249925c95c92ed4ef39849352499cc98cce65753b9b511fc47dfc415dd7bd0f,0xd4acee4928992253697ea6e99fae6621a8825562a42c2e0785b4a4fa8ba67eb019c29d11f442e0d4acee352444d62448964243cbca66fb4874f742fd63233a95,0x31e8a410a82c49f6410f5d74aceea1647d410b5115f9076816bfa3629a95c93a8a4ac55f4406d4478eb4a7640df5bf4ac6c148e755f5164b6b90410d029d2745,0x39ce73269f959dc2a4dd0fa75d3b244919a95c8d42fd4a71b2e6a572085257a292b2c6dc70a8ff63e5d874ad9f4ec4c7115c814ea40cfa0d97352b90ba8a4aea,0xfadba762995c924a27b9cf9ab7b2a382b7b2fa567792427309254e733bc8247d14fcae4117f96739ce66fb335d9ce739ce739ce73ee9fccebf3997ecce739ce7,0x1b97da090f17f8f2f9ee9fecdbe4b727b0b1bf3d6b9ec9deaf6739ce73b6e365136f3dc924e61e2ff2df9a0ebdebee95deee7ec97ea3eed7f9319ccee27f2a65,0x54909254ccff50743dff6df6e745fbadf55]) (by decide+kernel)
+def s13d7_1:=s13s 56 [0x11f0d98f87147c513178a4c2f44285e4450bc5031cbc52e1784aca179a142f14245e2950bdf0a178d142f141c92f14404e2880bc71e50bc00a1380142f14a05e,0x31f0588fbb262f76985e89d8bc8bb17bb06397bb5c2f095f62f34ec5eec48bddaa17be762f1aec5eec809dd901780762700ec5eec20bc0bb17bb182f70ec5e31,0x38f2c5e00589c00b178b502f16105ea458bc08b178b0d7978b182f622c5ee058bc24e3e22]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l7_1:s13L7 s13d7_1:=s13g7 (s13h 1023 355 [0x17ae93e399d81fc81fcea293b9d7b333d5dd264cc3fb0fd1aaddfd2b24c739f998908e4cf6a4ea264a24ec46574cdd0228617f973f39c363f71f49ec910be779,0x2413b89f84893da105babb24d0e4087451d179dafd90fddffd2b3b94a311c20068cff733bcd4497ae7a1e97ee9594635359f29d2bd0fe49811e92ea0b16bdc1d,0x2dc7dce11c39c9db567505933bcfbe3a468cb61ccc13b89f939c9088184cec65d18bd90e1d218656772b864a98b77749f19dce4ca7511e40ee6e904320c6550c,0x192249209de7b2597479d2e8f48f192032ec677223bc8764d06587475d8f9fd93bfbe91a323865c0c9026a35a205c0f3dd1cf4b9dd92b35f787448d195433b85,0xac28482508cc706a239d3b95a9ce17251250b9415c82c6d4ef25bb524926493249925caac3bcd366739a9ccef5a3505ba927ea81d557bd7beba8831926323cbf,0x752b924944c912a34f74cfcd73310d4412ab152161703c11ed0cf4ec53d2d601f386ba86f8822a95c8d4911358912259090f17f952d29d2bd0be8fb358c979d4,0xa76447fa97a772b6fda8580d8fa95f0b396fa48cda897b1edfa0cd4acee4e72974440dfe88f121d31d9122ea3e9dcada740f1149d03f4596dae4105340d749d1,0xeb99dc2a4bd0fa3b7bd244919a95c8d429d9c75d2e6a57208524ba292b16fd71c2a3dd8f8b3e959db8e8a8e52e812e821e839e97352b3b83392bb38a410a82c4,0x8f4acec2413bcdb92513d95e6da5727751c6c487a779932522492ca99b7dc4fcac9a90d241b92e8964d49095323e54d27e21ad779b6d490924b9984cc0644fe3,0x3b519f5e7483d2e7c054f4adef49ec9ae17cee27e13506a37c6c7785f2b153273922a921249312247b90977b735ccf411f56f5774acbe08ac96c926489de6dcc,0x1f8293b88278d2bd264bbfb0fd1aadadcf617673f3310ce22603ad778c95fb40b6a]) (by decide+kernel)
+def s13d7_2:=s13s 56 [0x4105e0490bc90c17b8242f0928f82947c1363e2c98bc5a617a2162f222c5e2c18e5e2d70bc25658bcd0b178b122f16a85ef858bc68b178b0e4978b202716405e,0xf8c17b13e2f707c5e0c11f0ef8f86447c91317924c2f44485e4490bc9031cbc92e1784ad2179a242f24245e4950bdf12178d242f24404e4880bc0121380242f2,0x3ea85ef8f8bc69f179f0e4979f2027007c4e00f8bcfa8179f082f527c5e04f8bcf86bcbc]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l7_2:s13L7 s13d7_2:=s13g7 (s13h 1063 579 [0x6d21c6e4522a603922103b53beb9beabec882f07a567795d6c1542a33fdc82779a825733d778ab81d93d0fc4d8acfe375a1fc888aedb8d135e82038d9d81fc8a,0x7267a9b19a8dc5873b1af5d75b81d2b3bd4ec5107a051b04ef2063a438dc827791538a4ee3eeaa8a416d15d07490419bd3bcfef7395def4afc6e9dd46cee27e1,0x813f4ac984a1251252bcc2b10977275b208ef4b39cb642499cd4c179193dc9d7cd2739ce7399de6b10efb03aaa764b6492291406ba10ba038dc959dc4fc55445,0xae73124424152570641083a1dace90ba5ac901c59d41792bdbd153399224489654e36665e512e81feb2e85fac66482905ed04e76b092e526033413ac9a8a4110,0x2425b52bf41913fb7a4caf82ed2b937d48cfd8fda9d1012beed59f5ce753f6411b7bd3b95d4e92280fdef50210ed7220f6831e884206a5724e64e656699f69d9,0x4bdd066a572085273a325616fa0a6488551fd741d911dcde95d8e90e13448121a5b4c7439dae83a87ab7adba3ae830fb13b67b5f094545ebc95ec7a27771875f,0xfc1e32b26a4a99dc2a75d450ee0e925e6607f8f4501fe843e85de97352b3b822b93dd3674573ae3854d7b1f185d3b95cbedde880a2b89fa0dee90e14ae6a1eed,0x27799799592e850904ef32f293d1252bc95eb64eea3892f4ef309984ce6a665d3f2b3b8ce36664ba2993525124c2e444fcac9052bbccb54e0c90a0c9cc2e4509,0x282229eb8ebfec1e95e7d22bd6aba49527885f3bc84d4405b7d05c10be9be89484f9275149dc552424926244896425de5e6bd66baa3ac7acfb25f9c92e93c992,0xd45708f50f64113cec2e9dd36038b7b13a8cf964ae7713fa85cae43aef5bd79d96061f99f4fac9b37da4c977953d4f5c75ff60f4af3f504459c149e03ad15257,0x19b5ea361223bc827cce293b8b7a8406]) (by decide+kernel)
+def s13d7_3:=s13s 56 [0xbc8971797063979a2e2f2e245e5d50bdf17178d2e2f2e404e00b89c0171797082f025c5e5c60bdc171785947de07c2c23e7c98bc89f179f063979a3e2f3e245e,0x8aa17f11a2ff04c5f45c0bfc0916cd702df0404f01c09e03817f8082f82e05fc5c0bb58a3f2511f9c88fdaa47f5863f0a91f981ff0305de15825ee157e5e5c98,0xc498bf8a617e2622fa2c45f3651786f8bc37c7e7e23f0cb1fe2b85fc4d0bf]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l7_3:s13L7 s13d7_3:=s13g7 (s13h 1128 796 [0x4e6dccef3ac429eaee8b3ed42964892489771427e930e144fd59d2ec7a5677a851a907b504ee27e29042a77d72dd910303a5677459cae57d8758f60f42d44779,0x5b332f282f94ea4eb2ecd6332414a42121d41dac24b94980cd04eb26a292b89b04bd2b26129124caf316c3ba53509754c7d66bade739cc2499cd54ef3993adda,0xcfae57a87b2213bec5e95b64d74b3aefb395a7939a9cca9e97ad3b0fa67eba89e526ba49e0a92b8495023eb2ec1e99fac901c65d4179a95c8a99cc912244b2a7,0xba772b6c471204b698d29d0bf6b9ce9deaaeb3e8b7ec3ec4ed5ed7c251517af257aeea9d7ea4b50360cd4ae413e4af82ed064b750a92b79d9bd10af22795f56a,0x15b8e2bdc6eb8ceea38a42a7195d42a5dd0f8efb17b67a49799d4acee29c70a95f63e2e3a772b85dadd1a854efae73a10fad90e14acee0a410aa3fae73b20830,0xa13fe57067fc872b0be498e09dcaea0921f32bcd4ecacee4a98dd430616a09dcac26bd46c193b95827ca15412b3b8a49240f9a8d959dc92f3a9585092b9dcac1,0x5cac7fea3683825607f5269b33985cb74cf44f0a039599f926711a4ab661b5109e2108e088872b3b99bb425a5727d01cac6f9248488d121da825726d24914c09,0x27c9457241ff012671090d86786d56eb40f887a95740b91e766d092427d40a96c06c934a6c853a47c420ef502574dd9c4d94ec9535161ea4e39c0694d0f21d11,0x6a540310b81e8ee2ad29cc9a92c9b61bad21d0d68890e9a636b86779a6075cd15c911c4374b0c9920877c90a8ae4a1264ce2121b08fc9457244710dd1a30904,0x41121b17bc5a487e4b88414d2b828874b741133a173806dd0c190a77518e3e029ba1d4830ad3c9863a6fbcd456e473510eb9995e9a2551017040da1d44770eeb,0x33563557104453b63a173b0638c38f3bac06a3f8d530119254a090fcd3515ce6d442436088f92824aa0417807c269210d45731b39350]) (by decide+kernel)
+def s13d7_4:=s13s 56 [0x3460b668c17cc202798405f00609e00c17cc082f82305f1af305d1571f8ab982f9b6982fb628fd60fd6182fa868fc45c7e22e60be1ca3fe03f1c7305e27f305e,0xbe207e0841741082f820fb2f020972f0d7a62fa21af2f9638bcb1c7e7e62f0f91b87c8fc91c6e48e3f3098be62617e2182fa2305f3170bed0c17c9182d98a85f,0x438fc104397c109097c44c117dc0fc1382fbc1f82785f041ca5f643f6408be082a4]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l7_4:s13L7 s13d7_4:=s13g7 (s13h 1416 992 [0x2913eb9dcac1105c243576412b3bd8c31ec8723331ff06c94832b95a4649afa0d9a6833993c35906141cdd3b9598e080e567795399d8dccae46752b0a0c91e77,0x7446e70a772573b95ce7326a4b33068b42426739cfef642f21683a8870c5e8609e81aae459fde6381da03d607de0e66320d1ff92b86ba0cae674d1534a74cf6a,0x7346923332672b15a24ea5e8d3b5c19ff2787217cac254732ba11c405c24924941d40f04acee05ee66b3b28fb2680d96195c824eafe82761664822b02e828211,0xaa907b5c6c99d445750b918485fa4ce633405cf66742c99f2b9cd492b1aa55b38d9a2f395828417f6b884f3b2b9c6d4108f45fd61d2b8df1123338695d44560e,0x6fa87a9fb2210358c6e70ea47a3249eb4602361b7516ba0b2f4999b3bcfa6388517a287910cac482374427c60d84831ba5703f113524ba56132507b6a560225e,0xad3d157910f8f8f6bef4a8841b799c1154a9dae364c4561563090982145cac154a1d10a31836139a14374063ff504aea0a4137b5c6ea0ff88ac2a8613066843a,0x9ade9ef2b1de05e7503d54ed72007ef6c16c9c83911aedd6fb40439d55d91d748f974586b90ddc1c98390ae5df4e0f341f783011f10fa4ae943b47b9fa74efce,0xc6024601c9dcbdfddae458c91187c7b44a8e3c2706dcf9194ec924a989d535a9248219331495eb2e82032bb3faadf6b90e32f6cee19208ac261d4315a324ba20,0x5cc498c1ea039ae73a88242c822c30e5f1cc03d286779ac6a24c30e7491d62101e17a88ee12f8c74a1d74d29d3fd47d61d79d0452b1b0e37c47308eb31e963f4,0x34c0e99197cac3688e07c295e1b2d040f9d91e6d03e40fb7514c06cd4551b42819aed102091f3b06a0d42a99c7a88e6b11c2898d18d88eeab1a82227cce3d447,0x4e66fa34fd8f2b4a423469231922970f7c18aff58df4dd243c2f958a99cc91224b2ca99ccbcc7c813b809cd39287597e739ce7376c3651353dc84bbdb96fccc5,0xa4fabc0e3f19585fe4068fa93b325d924912b6494f87ad9af39cd2d637087190e9c1de63e0c6056e012b17e8176d6f548565f903c100e37c42e07821be2ad291,0xef40bb75faa491927fd274be18217d4d632abb39cd275881c9e367d69d26b9b23368720cff85f2b9cd27a24a084d801c8e32b3bf30324995c532fd9cc196ab59,0x15f804cd2ba05c9dee42b2fccc7bd161d32061d98c6c40ad2311dcac99ce6c7b2182355c724cb69a227eb3eaeeb2437b072c8ec61e3a3ea87d58cbf02bb00979,0xefbd676074b9585ff306026e1bfae8cc953457937071f5cc721703cae039d959dcb39ce62426d9263e4fa73ac3ad7a4e730f67daecf8df91ccc3b4c7950fb618,0x1c81c443a3c77e0f531fba302c3009f8bcfa088b1f6bfe97a24b8eca12fa9ac66649345ed7b27a5fd51ebf8dc831ccc90f9855ff0be56280f984928291efb510,0x492a68aeafa7d8c3ec90c073b06a170644772b2ce7304ed86a497a1f6dd7bda3db1d]) (by decide+kernel)
+def s13d7_5:=s13s 56 [0x2c91d9648fe91a2f824c5f0530bf10117d1022f820c72f82b85f12b045f6808be08915c1122f82a85ff808aff0117cd022f82404f0480be00113c0022fd2045d,0xae48417fe082b9a105f10809e00413c0082fd0105d36f1f8db8fc68c7e34620be4963f24b105f043f105105e14f105e3f5179248bc9247f49a17c244761223f,0xa170bed2817e8542f9aa05f11b1788d8fcd9c5f58e3f2531f863882fb4105f242]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l7_5:s13L7 s13d7_5:=s13g7 (s13h 1360 1178 [0xfec27ee14df0a6d814d72ff8a6983d081d74292e147b27a144b14503c01e5eba78a27857fd971b3039c87a90c2f8a67ab05dc9ff8a638530c09df813376a4319,0xd8545c281e151302a1e14e3027be13c307a223133b0975902a164f147b0a838540c5140f4e43d48629feaf3f229f614f70a79853bc29d614e720538c0b576b04,0x53f02a76ac6a0a9b900a719082966149b6ffa141300797066066a4311bc8a37854cc0a9783c10abfe295e148f05f2b142a560549c25d6d5d0548c2a3e150b0a8,0xc1a2f3ff5d421b3238247398ecd1ea43155b0565f15572fb86028612cb026e40554c2013c7097133f1398f52188907f20aa78552c0aa39029c637fc504c2a861,0x2e157f094118967855ec2aee01c15730ab784ac2fc103019c156b02ace015530a9383ff1367505189898558c261e42abe27fc52dc0a1d804f2c26ce04d4c83ce,0x98563c2b0e012ff00a5d8143f09f184f3c25047038e08195f12d302b16af7fe27061033fe20be562b0ea82a56102352180a386e42ffce9d00f0be5628149f028,0x6dc2b6615af0ad58a263eaea00d9a1c0e39d07670f5218ad382b2f8ad197de3014b096d817722b3e14a30a3f8514c283613d3097f9401896baa562b3615970ac,0x62847057bc2bd615e70af1812b0be022bbe15db5415d70ae98573c2b9615c70ab3815370a738115c3243860a4192141f009eb84dac1e26ae2e275e15bf0add85,0x8a213db09401c0e31096f8582c0b0fab80b0d81161705f2b0159f5414eb028864284600f2fa90fdf8de4584c2c1e160b0b038580c215ff0afd857dc2be60be5,0x60144f029e60589c2c461447214277bcb8189bb8b9585fd48602ae1bc88aed8563c078ab3814ef0217fc4529ca3e02145ff2e0626e62e5617f52180a98ee4405,0xc057c7722c86163f02c760f0523c858dc2c660be5628577c2b2e053dc0a5f852ac8bcb8189bd8bea430fe379058bc1e28be145b082aff882f958a03c58ac2b2,0xa0b2d8ae2c9e01caf4f185a85cae772b1a8933a39dc62caeacc704473501959dc42ca642c9e100b258591d50ffc1046c04566c0a7d902850ac1f2e0626fe2fa9,0x905c59cc5637c500a9d07a68c2b4fa882820b29859bd3a8f4e1d6038ab8cd8c4779ceeb041042cb612166b0b33aa2a8209d80a67073b0d02cc60164f082cbeae,0x971936848105105ea575087050cacee63858df10847059cc2a82c16117ff5890280612aff8098d83cbcffd711cacbe02cfea8351be363bc2f958a167b00e0b3b,0x848cacef53b111bfa1f428753b2c16931705a3c852bcbb8aad21028142d1641f5c4b8dc3a8f0c40959dd37382d0ea9c7a858f97451c1ad28637c5a0d1e6ff510,0x6ad0b5993c16af0b558ab3e2cfeac6a0b5394e24840c16a30b4f8169b07a2430664603a40c6f8b4bab5513c2a0b8782213d762ad23491ce0a63ab4438537763e,0x1c1ad14637c5b4d1e02ce15457fe9b4554e2d186282e08203f9cad0816cf0975920e305b2c2d8e16c302d6616bf216bb29cc7a38c5adc85a2c2d0e0f4606225d,0x1e0b73ab4487a20c6f8b718bb7f1120500b6f85b6c2c165da120504751097f859ec2dae012ff041230437c2c07115f0164b08115ce29c16cf01e6dea0c3e5dad,0x45742e0e142f542e07832e39ced1dcb58d41113e721e843acc704072b3b8b8185bfc2df616f708282910c5bcc03959dc4710df06a210550a705bbc2dd616a70,0xd4427c055cc2173f0b9da705cdc0b999057172f0b95a733c5c8c2e0e0bff016f30244326063602e4e05c8c2e3e170f02e36459c47a08c5c5d58b8985c3c2e16,0x18e0b858046e0ce0bad843bf382eae10ba985d3c085d2c2e660af391f8842c16017470ba18ed4705c9c0236]) (by decide+kernel)
+def s13d7_6:=s13s 56 [0x278958027b4004f0048be02a17fe002f9a005f00809a01013c50fc00a2fb61fb6005f543f00a8be11e3f08f005f001aa5e0015a5ea098bf42617e2502fa2a05f,0x8fc0122780a84ff8009e68013c00a27801b727b6004f00e09e01513c036293c23c013c012893d00bc006a93800569380262780984f88009e88013c006393c05c,0x22404f0c7404f68809e49017c3247e1c63f1931f9ca8fc00fcfdc7e9723facb1fd64]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l7_6:s13L7 s13d7_6:=s13g7 (s13h 1690 1469 [0x34e02d181713008a46e0a05dac8176708538598cbd00baf840bb1810ef0167c31e80b878042f237f788baf85d3c0b9d902e6611c43bd02cd920484042f2771f1,0x9f0bcda9c1d79f17970bc985e3c242382f16178706fa468d02f06177f0811b10bbd85ddd780ef2194ac173f5440b4e42021793b0b42ee6176f09081b743e8175,0x4432b3b82d585f7c2fb613c115c5f5d505f4c2f9e10be585f1c84072571ce2a9d82f4e28be185efc2f7617b7082f661017af0285eac161717a70014f8a2f4617,0x70c0185ffc1ae879183614600b5e1b045fec5713c4772b11c17f7030c305fcc2fde2561d5e3a9d890d9410417eb5749e210ec28171050a2b8bf3828bf1a5a1e,0x302e118131445d3c6bf652b180f01e17180b084f22863083f7c3e32b3b82d9805bc2aa27ce2287a2e1ef13c22c616a3a82fde17c704aa3ab868073b05dfc5118,0x58b8f8184757283086183f078c1d8b8c1b93c60cc5f5fb8c179158c158bd8c0b8604c304e18230c0f8606c1799e9123017f30be58af2a0ead180e762f5617830,0xe1c230de186b0c3380f59f13eb018630c2380617c0c2d90c2b818530309e40c259063b5cc21986360c65f0f0e591d603c847538a19f58ea02db802cf02017377,0x461ec30ee94c7560c12b3b04dbff88607c810be78c807c40cbfa860b7e117af0bc58a569e0a104881b043ac50c278606d5f7fca0797e2460b7602d300bb80fc5,0x38d8aa278208c538628c20189f0c4d8ecac4278840388625c3126a821290c12b3b01188f0c458621c31062b8aa278338c08c187f083c614d5cb218bf185f4d50,0x16c078217a825667cbd8c638630c317e18bb0316e9c7ff01857572c46300617f705e501cb03c7c657c5ecc1527808c59840315e18ab1d95880703ebca23aac60,0xa70e3fa460b8602d700bd90bdd85e3c0c758639c157c18233e2569e0c718637c310618db21823572825667f1e18bdb804b8c6b8634c2785fa438c18cf0c65806,0xbb08c458640c07a10428c63fc31f6a8c00e3f0e8c180f204601c5704accf817b31c18f70c79863bc14467cac62dd50621c84430c50c2f8609d5cb01a2e858e8e,0x43cb3e2569f50a0788c85818bf089ffa2090835fc7ef1190708c238604d5caf18145f6c5ea5667d3d18e0ea70c33e81d405c7005b6a802fe6e2f7e1793153c18,0x8c201cec4f19270c918191f078c8d8645d5119f2b2888630c908831afc32f4302eaf505f7c5c31b1d4e1467ce3a80b9600b7d51dfdb8be185e5c51913015e886,0x32b619570ca98a2f5e194f0ca58651d4d8ebcf8ca1864fc4fa408c193b0c9b819330943f178b0bc3864bc3256bbc7788f3e56318e0623c572086be8c3f0e0c61,0xb0cc3819830cbf817ff0517cf63232b33e0ba619535444bbf7a0cbd80f0b8cbb865cc2ffe18cf0c658073b2b33e50fae3503f0ad3c196f0cb58659c32c60657c,0x38c0c17063f94750176c0baeec0b8c030e432ae19330337619b70cd9866bc335619a7054be0c668c93d19f4333ea958ccd9070665c332618ef0533e56331e198,0x371467bc33d619e70cf18a74bd1af438fc34319df0ced866fdbfe309619d701e31fe18fb00e765667ca33a6a8339e447bf3abd8e1b18339619c70ce1866fd510,0x340e49e7fe8d01821d5ebbefabc8fdf0c8c67fc309619fb0cff867ec33be19db0ce1865fcabd633ee12cf8cf98c5c7538219f20ea02ef802e754018b7632b619,0xec301619ff0cfdb3e346e45634662f6345e068ac2fdd5e061f8606344e2b80e7630161a230d0f81a1b078c8d8645c67caca22280d0b866cc078d098683c34164,0x85c6344e19ff0cfd8672c338e19830cbd8184f0c0f8606d8b0ea70233e31d405e37605d6018f2195f0c9d8a34a61a4f0d2583c691c334e1a4315e8d1f8bd3c68,0x4561a070cf18673c0cc390cd381a770d39869bc5c54753801bbdbfc179cab1a6b2119eb3e34ce02ef00c98196354193f0d318697c34b61a57737dbe3be7abb8c,0x55866cc0d5386a8c559f4353ea958d4d8fff1a8b0d4b86a4c351e0a0d2d819e715caccfe28319670350606a2c7ff8d418d6f7eaec3858634fe1a7b11a8c695c3,0x65bc35861acf02146b2c67cac6b1c0d4190bb75034beae33d60c4c7537f1fc2305eb01798065c0cb5aa0ca181ac30d4190d5f86aec356e1ab3158d578632180d,0x12b3bd44f116a0a49eab145a8cae5044472bcf835017dc21703d1dc558a703c2f511dc417cd598e09dcac4704072b3b8d638698c345e1a0b0cf78674cfff890c,0x30de294620a9731c7cb959dc180c033e14f1adf01e35b6a8861ac04a8fa752e830f972b3b82ff8066c235ae10235a610c33907d7ebd5d47178c40959dd36211c,0x4b90e3e5cac0fc181c03462c6b5c1510e081f95d41aef0203ebf3eae031025607e3635c60b50671ffc24f18206bac238da01c1a88afd41ae700e278d71840782,0x1e20dff]) (by decide+kernel)
+def s13d7_7:=s13s 56 [0x9a2f9a24f2f1a1fb2f0e4d42f9a1c92f8fb8fcfe47f59a3f6bd1f92404fa8809ff1013cd2027864a027871a0278c9a0279caa0278017a0ea027285a02726404f,0x9ff1a17fe122dfca85727d1ffc2812f7c3932f1a4c5f4468be6ae16c4acd16fe1a2dfc3457f868be57a3f40d1f921f9a24573448bf507e6aa16fa0fcd742fb57,0xf83f343fdc3fdd50be82b50be70f50bc70b50bcd8e3f18717fc1872788c8bc4647ff0464]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l7_7:s13L7 s13d7_7:=s13g7 (s13h 1011 1360 [0xfe0d6184184b0c05817ff07953e72bcfd42e5726bbc6c2c360e02f707e67d3eb06c0d5c46bfc35f60ad3c3f1202313ce1fbf835ee2e0d7983e40f81f968ac42a,0xfe38f972b03ff3461fe5a78d87861bc81b1b01e362ea8809b227f8c3e5eb03ff34603561186b2a836260407d793fc6800c409581f8d8d878619c23825607f39f,0x422b8d99828d978072b3bd7a8c63607e57513ff8d81806cac15c1362364e101f95fffd412b03f04364613c14e07d793fc6363e1025607e36358604078a437fd1,0x6d3c084fd41b4b00e201ccf01ac3206d0c20365ea8368e06e710204106d0d5a2b9406cfc2236768f87870fcc1d7dc6cdc20b83511dc07cd1d6638203959dc2e8,0xd20c1ff011cf18482121b0cf012be34d659f1f27e0c6d9c57cb0f971dc233b8db181b5f00d33816d3127e0c6d6c21b5702158109da78cac6d4c239ffe15c6e70,0x3cc39047530c16223dd87e78c0bec0366106dfc251b7b3a8354c62920c12ee36ee45636e606dbc034f6172b49fa30406d9c36b614a48c41ff3f4626c1b6b22b8,0x959dcec072bd4af85a82772bf511588415c12e57c48046e73ffebd46c172c623b95d41a832a8d8256371606e1c370611c1b1f034fe187f0b97924184a0c9518,0x30826c6ecc375e1bab00d4586e9c86dbc90daf8406dc0374611c1b9f00e0dcda7050d8847a03067041737579798751b9c1b975429dcac1b93020b99abc8dc784,0x88870623c2e7e47f0c1b8707ea479d880de3806f0c81bbf0a6c403882955510c4585cec07a99d3fc60dc1a3e08102ced3738310e551b10dcb86eec038376e188,0xc55c3de41c8232b3bce17b4fa837a61bcb090511c1bdf02050d80837b60456204ab01c1ba715d27a06a3c5041e51d4e32b3b8deb86f4d388ee21bcf0de5a7115,0x6ecc81157b1528c16203dd87e68c0c1c037e437e64f01bdb00deb86f3d506fbc0810806e7c0df590351e280abb90df386f8d530c56223ddc7e70c0c0c037661,0xe01ab70d59804071b01b8b4e0dff86fec038069c1aaf057a886e71cd1ce213f506a7d5ea36037fe115d41a9b00e3658dfd84f9dc0706fbd5c11bf71dcac6f6d5,0xfdd218812b3ba6d0382ea837164369e06c9c0d5f8629c357618a30225e302e81c13228e0786ba4bc60f10e3f1d48305870f751f983030f00e1956381612ee380,0x9e37de9c12b3b8840358641f5effc7]) (by decide+kernel)
+def s13d7_8:=s13s 56 [0x2f341a72f124c5f2530bf10917d1122f92b85b2570be25648b6d0917c6d47e36a48bf5aa48bf5a63f0811f969922f287922f12a85b2550ae4aa17eb447f59e3f,0xe5e45709e18f709e2aa3f10b1fb41f8518fc8847e4f63f3fd1fb4984f44d09e256d09e18e3f6818e4fb03f6960be1a23f0d1685f0991fb40992f9c4b42fb4225,0x222227a61fa24c4f6b91fb648fc6047e89344bc8901cbca0a3f5091fa838fd44c31cbca2218]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l7_8:s13L7 s13d7_8:=s13g7 (s13h 1111 1798 [0xca98b640f1c7751b2be0591f52be16a23bd7eb4e30adf00e38109109a73b2aa03cda70f740710847831faa37388af883a8385ae5677a9d82154ecb43d911dcac,0x8f45210842e8c742df515c6cc73503c12b3b817b9a9420395f95185738afcd413b0a15c07115f01414471b9c29d82772b9cecf4e01c583042881e44615c62b3b,0xdc6a0b1d7a3dbc657c1064b0039e2bb42f5056b63f978fbf689da36cc60396102043a24ea810160c8e01c6d0222be21e84d435d104d44685704b95fa88106c25,0x98fb2bd2c91a9202abe908e1de34dd0ec0180cb6da84874bf321b60cd490457c1cf6da136712193b475db81d7c32be3bc05676557d6fbf2f1b649b6a82e760c6,0x14a45c01a5dce0a2b93339a1a0b51090d847e0a410aa3f2dc11c95838fa7ee19de6a4c28b68c6f4722048f4c2dcc57350f01b763b047ba8c193d1fc2e88f43f9,0x23923a6f350a70b29d5d92a508e551740d0828d061a5fc6390307bb1863b82bad5024dc03cf8194c062e051ffdd7740d299d797147225de515c8214c42056d34,0x44ffd81507b3ed71998cba439ef28ae5762a820c20dcb1eb48f409f4bf6a088329cf1f642ec81f51210314b9232da1f0432e56770aef032b93fc6704afd9c423,0x4de8ba8ebba4392e41f1631e6ce17b9b0e09dcac87109f515467d1208a18880d2e6362875dd01ba23b8c7c58d78e30c7b057b82bcd5024ec03d1aa032d8031b5,0x2cba0890ea240cce8f01e72049bd244bb8a2b104da882e890e71d018256770663080f18b9d4805028aee80c4f0aff159dea2ea3aee90fda09bee418f4440f2da,0x3b8337807bc22d9d042a0faee70fbf18812b3baee54e35e82c3d1c2c62bc8cae39c373c607895e16319d773872213c2c1c08251c0f4e066b0193807acab912ef,0x382567702d44562388ee07c8232eb1f1e31067700fb8b0a2d4a396d040789171b9a313a432ec1f2432e5677067300f9853c0fd9da891818a5cd19760f921972b,0xa81833f807ec59585c10abb8aad261c2abb071f414060d1b1de62e3825d63e046d842582edc5750a208b0d07d773072204acee9b122c314d72b3b826d1618842,0x32ed1f0a340d0601ff082bd2187c6a7659d3a25ce9170c4bb8a2b484b347770f861f5639c8fed3e66916180e36583223b9596bb382567716b5161a2e32eb1c7f,0x4dff65821c90]) (by decide+kernel)
+def s13d7_9:=s13s 21 [0x270ee70fe7262dce4c5f0951d84a8fc255316c255317f30ff3262f9c5a62f8fca62f09ea62f26984f443f1e11fb658ff60fd4547e34a3ffc3f]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13l7_9:s13L7 s13d7_9:=s13g7 (s13h 555 1885 [0x3c11f18c48ebbae3bc072204acee36266843e88c3e312bc9a3bc07788f8b1897061f1a7fbebd7268c90f913c2c3d50254c03d781a2c066604040655c887bcb7,0xe362798e0959de51de923a22dd8c58d195c93c7280cbc865e5cadbb1a7cb6356875cb2487c89e1626a812ae01edc0d26033b0202072ae443de5b88e09dcad9a2,0x422f61f2e3553b25b24904ac502af418aa9d925e6607cee28bd47c88c0697010586548b71a9870abe21c7cb959dea76327a420c12418c70ebbba3e4472204ace,0x80d1250fd7ae5c1930f92f3fe0c31fc058b8257c0f7ea80d3e00d0c08083cab9147f79eea23001c9701ced0f673a81f56cb45020a44bd448ed4c448c304081f1,0x1b159dc1f0c0d4609cea764e8c5b8d112e95e8a1309187e6f21e083e987e80c0723fb2516d0414ea45fa29ed4c1d4488d1180d09d0d3b1a065d1e0831f406231,0x98e886fa900e083858fad1921f1088f3b118747688108f4b75362a88404b8c330685046507e868381c19060b1f0a09634c0d1c0426040882e20a5725461c060b,0x1bfa90698c51c69b418c003987058321c1646a812ce260696059ffdb4eebe880f051063623aefe8f0d1f5e391020f8e06a7159dc6c1131a9db0e91838691e96e,0x9badfa]) (by decide+kernel)
+def s13_d_7:=(((s13d7_0++s13d7_1)++(s13d7_2++(s13d7_3++s13d7_4)))++((s13d7_5++s13d7_6)++(s13d7_7++(s13d7_8++s13d7_9))))
+theorem s13_l_7:s13L7 s13_d_7:=(LA (LA (LA s13l7_0 s13l7_1) (LA s13l7_2 (LA s13l7_3 s13l7_4))) (LA (LA s13l7_5 s13l7_6) (LA s13l7_7 (LA s13l7_8 s13l7_9))))
+def s13_x_7:=toC256 s13_d_7
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13_n_7:525=s13_d_7.length:=by decide+kernel
+def s13_d_8:=s13s 34 [0x7e18e3fb83f12b1fb41f921fd41ffc1f9a1f8e48fd00bd00fce3c7e005e007f407e207f487e087e35e3f303fc43fe03f5c3e7c3e483e2c3eec3e283e743e3c3e,0x987f307f107e88]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s13_l_8:LevelN true s13_T 8 s13_d_8:=levelStep_fast (nl:=525) (nx:=s13_x_7) (s13h 1292 46 [0x9ce739ce73ae6779a7f339ce739ce739ce7313f9f799ce739ce739d7333bca7f39ce739ce739ce73989fcf799ce739ce739d739a7fde6739ce739ce75ce7dd3f,0xe7777fae648290953990d2454d44f9249254972610ed44fd1f76a5bef2e91e34530cbd189fca11593de664ce64a7cce75cf799a7f39ce734f9ce739a7f33ef33,0xfba3a4e0cd01cc94f9ccdf4ee27f5ce7399339ce62be8efb528f4d3d04428c9d1972357f3a064c13e739ccae507453513f93bce64a7ce64cc648765ae3bb3a27,0x227352571925d230627e7730067a0eb9ce739ce739f37db2a7a4deccd3e67359d99c9ece75bb535f42107509f185c0ea1a634760d03189fc8abef25f9d40f2e5,0x344c73253c97667713fae67324953365d67d9bde3d2247509d185b8ea1a230eb1d44146df47c69b0d4d44f90674bb3e3daf2afab3bde509fcd6df44a7cc125e8,0xc85739f9264c9a95399347fb13bb7a488d4d07671bb3ddd991c32a79403284750b3196830cf1d43a062063a88e0d26e3538627f22afbce7e673987cf34ab19be,0x3ec7511318978ea28e36faff2ff5cce67713f4f08753e49191941f5cb8227e7713d0b1fbfd739b7edce90a32a47339ce7cdf69cc3a87f8c4687513318a70d651,0xcf31a4a356478d31d9ccee27f5ce73fbcfa4e0cc11a0c3a88f0c4e87503fc5b869851939a957d59d90fe6b4f99a9244412752f44afa3a488d17334609c0310fc,0xa01ce6cd76cb673a89f39cd9bcd4fd7dda5dbbde7d2046548caa1996333c7526326c0ce419ec3444751281b6a28d5c1a4fe508ac9eebb8c131c36c4841643e53,0xfaf27ba4c2b93d4629a89fc9dc924913e66dfe4bb5241bcd92476c365a1eea1bf677432460c9b3a11e324061e7b0d081a4fe508ac9ee908c52703cff5b06c48d,0x891fbf6f464c13e72d4bd4dd8696ecd4ace318a6a27f277099b7f88ba28eafec8edfef4ea2846658ced1a10346869a8ea29831691b003674602da0db9a89f36f,0x1a1a58351c7515e1f6bd8d921a4fe508ac9eed68c13883ee739cddb0d969aea9eaaeb8ec7ed1ee8e90e32206548caa19a833ec62223a8918c4f8615f5546b90d,0x4da15e80b9e97ae7e744ae5e8c3d3f2ba9dd3d521d45a46c30d9d1b743744649289a124bab3b399aecda744f0a7d3a75114324c6540cb519c0340c752632870d,0x38fee30ddd192d25d91b7492e97a27cd4ad0318a6a27f2779a0cf4d753eea20868991a30c6778d121974ac0d6f1b183a8d18c0fe05bae36f39959dc4fd3c9a34,0x68a21a32c694821bc313b067b8d151a4034d06a30d5f1aec32d3f9422b27bb223a91fe1bf815dc1f602cd125d11cd3d4110329523324626632ff578751751b24,0x6de732b3b89fa788d36c8c89fa235c91c3129875ccf19f8346865d3f2ba9dd3d641d45ec633034ff730609e31b72684cc4f0a6853a24e927ab3a4c9dd35f4228,0x31771b1c36ac751c218ef8c05f61f7cd2fdae9f39d0ece713a4c2b9318629a89fcc7f7528ef459d48941a2b068d51a04348065d2d436046cf0ea27f2dfc0b7a4,0x6b442fda8e7a60e8420d14230b918710d061a1e34b469d0d4e1ac0]) s13_cfg s13_l_7 s13_n_7 rfl (by decide+kernel)
+def s13_x_8:=toC256 s13_d_8
+set_option maxHeartbeats 0 in
+theorem s13_n_8:34=s13_d_8.length:=rfl
+def s13_d_9:=s13s 1 [31]
+set_option maxHeartbeats 0 in
+theorem s13_l_9:LevelN true s13_T 9 s13_d_9:=levelStep_fast (nl:=34) (nx:=s13_x_8) (s13h 34 46 [0x1339ce739ce739ce73a924d4926a49209fcf7]) s13_cfg s13_l_8 s13_n_8 rfl (by decide+kernel)
+set_option maxHeartbeats 0 in
+theorem s13_L : LowN true s13_R s13_T 10 := lowSearch s13_B s13_l_9 (by decide +kernel)
 
-def s14_T:Nat:=0x1a1a1a1a1a1a1a1a
-def s14_R:List Nat:=[0,1,2]
-def s14_E:List (Nat×Nat×Nat):=[(0,0,1),(1,4,6),(2,0,4)]
+def s14_T:Nat:=0x98b098b098b098b0
+def s14_R:List Nat:=[0,1,2,3]
+def s14_E:List (Nat×Nat×Nat):=[(0,6,7),(1,4,6),(2,0,4),(3,3,11)]
 theorem s14_B:baseOK s14_T s14_R s14_E=true:=by decide+kernel
-theorem s14_s_0:SliceProp true s14_R s14_T (0x3333333333333333,3,[0,2],false):=mkSlice (w:=0) s14_B s1_B s1_L (by decide+kernel)
-def s14_Z:List SliceD:=[(0x3333333333333333,3,[0,2],false)]
+theorem s14_s_0:SliceProp true s14_R s14_T (0xf000f000f000f000,3,[0,1],true):=mkSlice (w:=12) s14_B s1_B s1_L (by decide+kernel)
+theorem s14_s_1:SliceProp true s14_R s14_T (0xaaaaaaaaaaaaaaaa,3,[1,2,3],false):=mkSlice (w:=1) s14_B s9_B s9_L (by decide+kernel)
+def s14_Z:List SliceD:=[(0xf000f000f000f000,3,[0,1],true),(0xaaaaaaaaaaaaaaaa,3,[1,2,3],false)]
 theorem s14_Z_ok:∀ s ∈ s14_Z,SliceProp true s14_R s14_T s:=by
  intro s hs;simp only [s14_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s14_s_0
-def s14_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s14_t:Tabs:=(s14_C.map (mkCut true s14_Z),[],[[]],[1,3,4],[0,2,5,6,7])
+ rcases hs with rfl|rfl
+ · exact s14_s_0
+ · exact s14_s_1
+def s14_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[])]
+def s14_t:Tabs:=(s14_C.map (mkCut true s14_Z),[],[[]],[4,5,7,11,12,15],[0,1,2,3,6,8,9,10,13,14])
 theorem s14_tp:TabsP true s14_R s14_T s14_t:=mkTabsP (cutsGood s14_Z_ok (by decide+kernel)) (by decide+kernel)
-def s14_PM:List Nat:=[2,8,16]
-def s14_QM:List Nat:=[1,4,32,64,0x80]
+def s14_PM:List Nat:=[16,32,0x80,0x800,0x1000,0x8000]
+def s14_QM:List Nat:=[1,2,4,8,64,0x100,0x200,0x400,0x2000,0x4000]
 def s14_C16:=toC16 s14_t.cuts
 def s14_K16:=toC16 (s14_t.kws.map mkKwM)
-theorem s14_cfg:DagCfg true s14_R s14_T s14_E s14_t 1 1 31 3 5 32 0x421 0x7fff s14_PM s14_QM s14_C16 s14_K16:=mkDagCfg s14_B s14_tp (by decide+kernel)
-def s14_code (_:Nat):Nat×Nat:=(65536,65536)
-def s14s:=Packed.states g_in3 g_bank 11
+theorem s14_cfg:DagCfg true s14_R s14_T s14_E s14_t 2 2 0x3ff 6 10 0x400 0x4010040100401 0xfffffffffffffff s14_PM s14_QM s14_C16 s14_K16:=mkDagCfg s14_B s14_tp (by decide+kernel)
+def s14_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (65544,3) else (65541,3)) else (65537,2)) else (0,1))
+def s14s:=Packed.states g_in4 g_bank 11
 def s14h:=Packed.hints s14_code
-def s14_d_3:=s14s 1 [7]
+def s14_d_3:=s14s 2 [0x5888c8cb1e26]
 set_option maxHeartbeats 0 in
-theorem s14_l_3:LevelN true s14_T 3 s14_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s14h 0 1 [0]) s14_cfg (LevelN_nil true s14_T 2) rfl rfl (by decide+kernel)
+theorem s14_l_3:LevelN true s14_T 3 s14_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s14h 0 5 [0]) s14_cfg (LevelN_nil true s14_T 2) rfl rfl (by decide+kernel)
+def s14_x_3:=toC256 s14_d_3
 set_option maxHeartbeats 0 in
-theorem s14_L : LowN true s14_R s14_T 4 := lowSearch s14_B s14_l_3 (by decide +kernel)
+theorem s14_n_3:2=s14_d_3.length:=rfl
+def s14_d_4:=s14s 3 [0xb0b87f8f9e1f]
+set_option maxHeartbeats 0 in
+theorem s14_l_4:LevelN true s14_T 4 s14_d_4:=levelStep_fast (nl:=2) (nx:=s14_x_3) (s14h 4 5 [95]) s14_cfg s14_l_3 s14_n_3 rfl (by decide+kernel)
+def s14_x_4:=toC256 s14_d_4
+set_option maxHeartbeats 0 in
+theorem s14_n_4:3=s14_d_4.length:=rfl
+def s14_d_5:=s14s 1 [15]
+set_option maxHeartbeats 0 in
+theorem s14_l_5:LevelN true s14_T 5 s14_d_5:=levelStep_fast (nl:=3) (nx:=s14_x_4) (s14h 5 5 [73]) s14_cfg s14_l_4 s14_n_4 rfl (by decide+kernel)
+set_option maxHeartbeats 0 in
+theorem s14_L : LowN true s14_R s14_T 6 := lowSearch s14_B s14_l_5 (by decide +kernel)
 
-def s15_T:Nat:=0xaadcaadcaadcaadc
+def s15_T:Nat:=0x3c803c803c803c8
 def s15_R:List Nat:=[0,1,2,3]
-def s15_E:List (Nat×Nat×Nat):=[(0,4,5),(1,0,2),(2,0,4),(3,1,9)]
+def s15_E:List (Nat×Nat×Nat):=[(0,2,3),(1,1,3),(2,2,6),(3,0,8)]
 theorem s15_B:baseOK s15_T s15_R s15_E=true:=by decide+kernel
-theorem s15_s_0:SliceProp true s15_R s15_T (0xf0f0f0f0f0f0f0f0,4,[3,1,0],true):=mkSlice (w:=4) s15_B s14_B s14_L (by decide+kernel)
-def s15_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f0,4,[3,1,0],true)]
+theorem s15_s_0:SliceProp true s15_R s15_T (0x5555555555555555,5,[1,2,3],false):=mkSlice (w:=0) s15_B s0_B s0_L (by decide+kernel)
+def s15_Z:List SliceD:=[(0x5555555555555555,5,[1,2,3],false)]
 theorem s15_Z_ok:∀ s ∈ s15_Z,SliceProp true s15_R s15_T s:=by
  intro s hs;simp only [s15_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
  subst hs;exact s15_s_0
 def s15_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s15_t:Tabs:=(s15_C.map (mkCut true s15_Z),[],[[]],[2,3,4,6,7,9,11,13,15],[0,1,5,8,10,12,14])
+def s15_t:Tabs:=(s15_C.map (mkCut true s15_Z),[],[[]],[3,6,7,8,9],[0,1,2,4,5,10,11,12,13,14,15])
 theorem s15_tp:TabsP true s15_R s15_T s15_t:=mkTabsP (cutsGood s15_Z_ok (by decide+kernel)) (by decide+kernel)
-def s15_PM:List Nat:=[4,8,16,64,0x80,0x200,0x800,0x2000,0x8000]
-def s15_QM:List Nat:=[1,2,32,0x100,0x400,0x1000,0x4000]
+def s15_PM:List Nat:=[8,64,0x80,0x100,0x200]
+def s15_QM:List Nat:=[1,2,4,16,32,0x400,0x800,0x1000,0x2000,0x4000,0x8000]
 def s15_C16:=toC16 s15_t.cuts
 def s15_K16:=toC16 (s15_t.kws.map mkKwM)
-theorem s15_cfg:DagCfg true s15_R s15_T s15_E s15_t 1 1 0x7f 9 7 0x80 0x102040810204081 0x7fffffffffffffff s15_PM s15_QM s15_C16 s15_K16:=mkDagCfg s15_B s15_tp (by decide+kernel)
-def s15_code (_:Nat):Nat×Nat:=(65536,65536)
+theorem s15_cfg:DagCfg true s15_R s15_T s15_E s15_t 1 1 0x7ff 5 11 0x800 0x100200400801 0x7fffffffffffff s15_PM s15_QM s15_C16 s15_K16:=mkDagCfg s15_B s15_tp (by decide+kernel)
+def s15_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s15s:=Packed.states g_in4 g_bank 11
 def s15h:=Packed.hints s15_code
-def s15_d_4:=s15s 1 [15]
+def s15_d_5:=s15s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s15_l_4:LevelN true s15_T 4 s15_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s15h 0 1 [0]) s15_cfg (LevelN_nil true s15_T 3) rfl rfl (by decide+kernel)
+theorem s15_l_5:LevelN true s15_T 5 s15_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s15h 0 4 [0]) s15_cfg (LevelN_nil true s15_T 4) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s15_L : LowN true s15_R s15_T 5 := lowSearch s15_B s15_l_4 (by decide +kernel)
+theorem s15_L : LowN true s15_R s15_T 6 := lowSearch s15_B s15_l_5 (by decide +kernel)
 
-def s16_T:Nat:=0x6ee06ee06ee06ee
-def s16_R:List Nat:=[0,1,2,3]
-def s16_E:List (Nat×Nat×Nat):=[(0,0,1),(1,0,2),(2,9,13),(3,3,11)]
+def s16_T:Nat:=0x606060606060606
+def s16_R:List Nat:=[0,1,2]
+def s16_E:List (Nat×Nat×Nat):=[(0,0,1),(1,0,2),(2,1,5)]
 theorem s16_B:baseOK s16_T s16_R s16_E=true:=by decide+kernel
-theorem s16_s_0:SliceProp true s16_R s16_T (0xff00ff00ff00ff00,4,[0,1,2],false):=mkSlice (w:=8) s16_B s10_B s10_L (by decide+kernel)
-def s16_Z:List SliceD:=[(0xff00ff00ff00ff00,4,[0,1,2],false)]
+theorem s16_s_0:SliceProp true s16_R s16_T (0xf0f0f0f0f0f0f0f,3,[0,1],false):=mkSlice (w:=0) s16_B s1_B s1_L (by decide+kernel)
+def s16_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f,3,[0,1],false)]
 theorem s16_Z_ok:∀ s ∈ s16_Z,SliceProp true s16_R s16_T s:=by
  intro s hs;simp only [s16_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
  subst hs;exact s16_s_0
 def s16_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s16_t:Tabs:=(s16_C.map (mkCut true s16_Z),[],[[]],[1,2,3,5,6,7,9,10],[0,4,8,11,12,13,14,15])
+def s16_t:Tabs:=(s16_C.map (mkCut true s16_Z),[],[[]],[1,2],[0,3,4,5,6,7])
 theorem s16_tp:TabsP true s16_R s16_T s16_t:=mkTabsP (cutsGood s16_Z_ok (by decide+kernel)) (by decide+kernel)
-def s16_PM:List Nat:=[2,4,8,32,64,0x80,0x200,0x400]
-def s16_QM:List Nat:=[1,16,0x100,0x800,0x1000,0x2000,0x4000,0x8000]
+def s16_PM:List Nat:=[2,4]
+def s16_QM:List Nat:=[1,8,16,32,64,0x80]
 def s16_C16:=toC16 s16_t.cuts
 def s16_K16:=toC16 (s16_t.kws.map mkKwM)
-theorem s16_cfg:DagCfg true s16_R s16_T s16_E s16_t 1 1 0xff 8 8 0x100 0x101010101010101 0xffffffffffffffff s16_PM s16_QM s16_C16 s16_K16:=mkDagCfg s16_B s16_tp (by decide+kernel)
-def s16_code (_:Nat):Nat×Nat:=(65536,65536)
-def s16s:=Packed.states g_in4 g_bank 11
+theorem s16_cfg:DagCfg true s16_R s16_T s16_E s16_t 1 1 63 2 6 64 65 0xfff s16_PM s16_QM s16_C16 s16_K16:=mkDagCfg s16_B s16_tp (by decide+kernel)
+def s16_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
+def s16s:=Packed.states g_in3 g_bank 11
 def s16h:=Packed.hints s16_code
-def s16_d_4:=s16s 1 [15]
+def s16_d_3:=s16s 1 [7]
 set_option maxHeartbeats 0 in
-theorem s16_l_4:LevelN true s16_T 4 s16_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s16h 0 1 [0]) s16_cfg (LevelN_nil true s16_T 3) rfl rfl (by decide+kernel)
+theorem s16_l_3:LevelN true s16_T 3 s16_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s16h 0 4 [0]) s16_cfg (LevelN_nil true s16_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s16_L : LowN true s16_R s16_T 5 := lowSearch s16_B s16_l_4 (by decide +kernel)
+theorem s16_L : LowN true s16_R s16_T 4 := lowSearch s16_B s16_l_3 (by decide +kernel)
 
-def s17_T:Nat:=0xa8eea8eea8eea8ee
-def s17_R:List Nat:=[0,1,2,3]
-def s17_E:List (Nat×Nat×Nat):=[(0,0,1),(1,0,2),(2,9,13),(3,1,9)]
+def s17_T:Nat:=0x1e1e1e1e1e1e1e1e
+def s17_R:List Nat:=[0,1,2]
+def s17_E:List (Nat×Nat×Nat):=[(0,0,1),(1,0,2),(2,0,4)]
 theorem s17_B:baseOK s17_T s17_R s17_E=true:=by decide+kernel
-theorem s17_s_0:SliceProp true s17_R s17_T (0xf0f0f0f0f0f0f0f,4,[0,1,3],false):=mkSlice (w:=0) s17_B s3_B s3_L (by decide+kernel)
-def s17_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f,4,[0,1,3],false)]
+theorem s17_s_0:SliceProp true s17_R s17_T (0x5555555555555555,3,[1,2],false):=mkSlice (w:=0) s17_B s1_B s1_L (by decide+kernel)
+def s17_Z:List SliceD:=[(0x5555555555555555,3,[1,2],false)]
 theorem s17_Z_ok:∀ s ∈ s17_Z,SliceProp true s17_R s17_T s:=by
  intro s hs;simp only [s17_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
  subst hs;exact s17_s_0
 def s17_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s17_t:Tabs:=(s17_C.map (mkCut true s17_Z),[],[[]],[1,2,3,5,6,7,11,13,15],[0,4,8,9,10,12,14])
+def s17_t:Tabs:=(s17_C.map (mkCut true s17_Z),[],[[]],[1,2,3,4],[0,5,6,7])
 theorem s17_tp:TabsP true s17_R s17_T s17_t:=mkTabsP (cutsGood s17_Z_ok (by decide+kernel)) (by decide+kernel)
-def s17_PM:List Nat:=[2,4,8,32,64,0x80,0x800,0x2000,0x8000]
-def s17_QM:List Nat:=[1,16,0x100,0x200,0x400,0x1000,0x4000]
+def s17_PM:List Nat:=[2,4,8,16]
+def s17_QM:List Nat:=[1,32,64,0x80]
 def s17_C16:=toC16 s17_t.cuts
 def s17_K16:=toC16 (s17_t.kws.map mkKwM)
-theorem s17_cfg:DagCfg true s17_R s17_T s17_E s17_t 1 1 0x7f 9 7 0x80 0x102040810204081 0x7fffffffffffffff s17_PM s17_QM s17_C16 s17_K16:=mkDagCfg s17_B s17_tp (by decide+kernel)
-def s17_code (_:Nat):Nat×Nat:=(65536,65536)
-def s17s:=Packed.states g_in4 g_bank 11
+theorem s17_cfg:DagCfg true s17_R s17_T s17_E s17_t 1 1 15 4 4 16 0x1111 0xffff s17_PM s17_QM s17_C16 s17_K16:=mkDagCfg s17_B s17_tp (by decide+kernel)
+def s17_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
+def s17s:=Packed.states g_in3 g_bank 11
 def s17h:=Packed.hints s17_code
-def s17_d_4:=s17s 1 [15]
+def s17_d_3:=s17s 1 [7]
 set_option maxHeartbeats 0 in
-theorem s17_l_4:LevelN true s17_T 4 s17_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s17h 0 1 [0]) s17_cfg (LevelN_nil true s17_T 3) rfl rfl (by decide+kernel)
+theorem s17_l_3:LevelN true s17_T 3 s17_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s17h 0 4 [0]) s17_cfg (LevelN_nil true s17_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s17_L : LowN true s17_R s17_T 5 := lowSearch s17_B s17_l_4 (by decide +kernel)
+theorem s17_L : LowN true s17_R s17_T 4 := lowSearch s17_B s17_l_3 (by decide +kernel)
 
-def s18_T:Nat:=0x9898989898989898
-def s18_R:List Nat:=[0,1,2]
-def s18_E:List (Nat×Nat×Nat):=[(0,2,3),(1,1,3),(2,0,4)]
+def s18_T:Nat:=0xa9aca9aca9aca9ac
+def s18_R:List Nat:=[0,1,2,3]
+def s18_E:List (Nat×Nat×Nat):=[(0,4,5),(1,0,2),(2,1,5),(3,0,8)]
 theorem s18_B:baseOK s18_T s18_R s18_E=true:=by decide+kernel
-theorem s18_s_0:SliceProp true s18_R s18_T (0xf0f0f0f0f0f0f0f0,3,[0,1],true):=mkSlice (w:=4) s18_B s1_B s1_L (by decide+kernel)
-def s18_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f0,3,[0,1],true)]
+theorem s18_s_0:SliceProp true s18_R s18_T (0x5555555555555555,4,[1,3,2],false):=mkSlice (w:=0) s18_B s16_B s16_L (by decide+kernel)
+theorem s18_s_1:SliceProp true s18_R s18_T (0xff00ff00ff00ff00,4,[1,2,0],true):=mkSlice (w:=8) s18_B s17_B s17_L (by decide+kernel)
+theorem s18_s_2:SliceProp true s18_R s18_T (0xf0f0f0f0f0f0f0f,4,[1,0,3],false):=mkSlice (w:=0) s18_B s2_B s2_L (by decide+kernel)
+def s18_Z:List SliceD:=[(0x5555555555555555,4,[1,3,2],false),(0xff00ff00ff00ff00,4,[1,2,0],true),(0xf0f0f0f0f0f0f0f,4,[1,0,3],false)]
 theorem s18_Z_ok:∀ s ∈ s18_Z,SliceProp true s18_R s18_T s:=by
  intro s hs;simp only [s18_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s18_s_0
-def s18_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s18_t:Tabs:=(s18_C.map (mkCut true s18_Z),[],[[]],[3,4,7],[0,1,2,5,6])
+ rcases hs with rfl|rfl|rfl
+ · exact s18_s_0
+ · exact s18_s_1
+ · exact s18_s_2
+def s18_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[])]
+def s18_t:Tabs:=(s18_C.map (mkCut true s18_Z),[],[[]],[2,3,5,7,8,11,13,15],[0,1,4,6,9,10,12,14])
 theorem s18_tp:TabsP true s18_R s18_T s18_t:=mkTabsP (cutsGood s18_Z_ok (by decide+kernel)) (by decide+kernel)
-def s18_PM:List Nat:=[8,16,0x80]
-def s18_QM:List Nat:=[1,2,4,32,64]
+def s18_PM:List Nat:=[4,8,32,0x80,0x100,0x800,0x2000,0x8000]
+def s18_QM:List Nat:=[1,2,16,64,0x200,0x400,0x1000,0x4000]
 def s18_C16:=toC16 s18_t.cuts
 def s18_K16:=toC16 (s18_t.kws.map mkKwM)
-theorem s18_cfg:DagCfg true s18_R s18_T s18_E s18_t 1 1 31 3 5 32 0x421 0x7fff s18_PM s18_QM s18_C16 s18_K16:=mkDagCfg s18_B s18_tp (by decide+kernel)
-def s18_code (_:Nat):Nat×Nat:=(65536,65536)
-def s18s:=Packed.states g_in3 g_bank 11
+theorem s18_cfg:DagCfg true s18_R s18_T s18_E s18_t 3 3 0xff 8 8 0x100 0x101010101010101 0xffffffffffffffff s18_PM s18_QM s18_C16 s18_K16:=mkDagCfg s18_B s18_tp (by decide+kernel)
+def s18_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65541,1) else (1,1))
+def s18s:=Packed.states g_in4 g_bank 11
 def s18h:=Packed.hints s18_code
-def s18_d_3:=s18s 1 [7]
+def s18_d_5:=s18s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s18_l_3:LevelN true s18_T 3 s18_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s18h 0 1 [0]) s18_cfg (LevelN_nil true s18_T 2) rfl rfl (by decide+kernel)
+theorem s18_l_5:LevelN true s18_T 5 s18_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s18h 3 6 [44]) s18_cfg (LevelN_nil true s18_T 4) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s18_L : LowN true s18_R s18_T 4 := lowSearch s18_B s18_l_3 (by decide +kernel)
+theorem s18_L : LowN true s18_R s18_T 6 := lowSearch s18_B s18_l_5 (by decide +kernel)
 
-def s19_T:Nat:=0xa9acfd44a9acfd44
-def s19_R:List Nat:=[0,1,2,3,4]
-def s19_E:List (Nat×Nat×Nat):=[(0,2,3),(1,0,2),(2,9,13),(3,0,8),(4,3,19)]
-set_option maxHeartbeats 0 in
+def s19_T:Nat:=0x3a803a803a803a8
+def s19_R:List Nat:=[0,1,2,3]
+def s19_E:List (Nat×Nat×Nat):=[(0,2,3),(1,1,3),(2,1,5),(3,0,8)]
 theorem s19_B:baseOK s19_T s19_R s19_E=true:=by decide+kernel
-theorem s19_s_0:SliceProp true s19_R s19_T (0x3300000033000000,3,[0,2],true):=mkSlice (w:=24) s19_B s1_B s1_L (by decide+kernel)
-theorem s19_s_1:SliceProp true s19_R s19_T (0x505000005050000,3,[1,3],false):=mkSlice (w:=16) s19_B s1_B s1_L (by decide+kernel)
-theorem s19_s_2:SliceProp true s19_R s19_T (0xf0000000f000000,3,[0,1],true):=mkSlice (w:=24) s19_B s1_B s1_L (by decide+kernel)
-theorem s19_s_3:SliceProp true s19_R s19_T (0xc000c000c000c0,3,[0,4],true):=mkSlice (w:=6) s19_B s1_B s1_L (by decide+kernel)
-theorem s19_s_4:SliceProp true s19_R s19_T (0xc0c0c0c0c0c0c0c,5,[3,4,0],true):=mkSlice (w:=2) s19_B s0_B s0_L (by decide+kernel)
-theorem s19_s_5:SliceProp true s19_R s19_T (0x505050505050505,4,[1,3,4],false):=mkSlice (w:=0) s19_B s4_B s4_L (by decide+kernel)
-theorem s19_s_6:SliceProp true s19_R s19_T (0x5555000055550000,4,[1,3,2],false):=mkSlice (w:=16) s19_B s10_B s10_L (by decide+kernel)
-theorem s19_s_7:SliceProp true s19_R s19_T (0x3300330033003300,4,[4,0,2],true):=mkSlice (w:=8) s19_B s5_B s5_L (by decide+kernel)
-theorem s19_s_8:SliceProp true s19_R s19_T (0x3333333333333333,6,[2,0,3,4],false):=mkSlice (w:=0) s19_B s8_B s8_L (by decide+kernel)
-theorem s19_s_9:SliceProp true s19_R s19_T (0xff00ff00ff00ff,6,[4,0,1,2],false):=mkSlice (w:=0) s19_B s8_B s8_L (by decide+kernel)
-theorem s19_s_10:SliceProp true s19_R s19_T (0x5555555555555555,5,[1,3,2,4],false):=mkSlice (w:=0) s19_B s16_B s16_L (by decide+kernel)
-theorem s19_s_11:SliceProp true s19_R s19_T (0xf0f00000f0f,4,[1,3,0],false):=mkSlice (w:=0) s19_B s3_B s3_L (by decide+kernel)
-theorem s19_s_12:SliceProp true s19_R s19_T (0xcc00cc00cc00cc,4,[2,0,4],true):=mkSlice (w:=2) s19_B s5_B s5_L (by decide+kernel)
-theorem s19_s_13:SliceProp true s19_R s19_T (0xf000f000f000f0,4,[0,4,1],false):=mkSlice (w:=4) s19_B s18_B s18_L (by decide+kernel)
-theorem s19_s_14:SliceProp true s19_R s19_T (0xffff0000ffff0000,6,[0,1,2,3],false):=mkSlice (w:=16) s19_B s12_B s12_L (by decide+kernel)
-theorem s19_s_15:SliceProp true s19_R s19_T (0xffff0000ffff,5,[3,1,2,0],false):=mkSlice (w:=0) s19_B s17_B s17_L (by decide+kernel)
-theorem s19_s_16:SliceProp true s19_R s19_T (0xc0c0c0c0c0c0c0c0,4,[4,3,0],true):=mkSlice (w:=6) s19_B s14_B s14_L (by decide+kernel)
-theorem s19_s_17:SliceProp true s19_R s19_T (0xff00ff00ff00ff00,5,[4,1,2,0],true):=mkSlice (w:=8) s19_B s13_B s13_L (by decide+kernel)
-theorem s19_s_18:SliceProp true s19_R s19_T (0xf000f000f000f00,4,[4,0,1],true):=mkSlice (w:=8) s19_B s5_B s5_L (by decide+kernel)
-theorem s19_s_19:SliceProp true s19_R s19_T (0xf0f0f0f0f0f0f0f0,5,[0,3,1,4],false):=mkSlice (w:=4) s19_B s15_B s15_L (by decide+kernel)
-theorem s19_s_20:SliceProp true s19_R s19_T (0xf0f0f0f0f0f0f0f,7,[1,0,3,4],false):=mkSlice (w:=0) s19_B s6_B s6_L (by decide+kernel)
-theorem s19_s_21:SliceProp true s19_R s19_T (0x3030303030303030,3,[0,3,4],false):=mkSlice (w:=4) s19_B s7_B s7_L (by decide+kernel)
-theorem s19_s_22:SliceProp true s19_R s19_T (0xff000000ff0000,3,[0,1,2],false):=mkSlice (w:=16) s19_B s7_B s7_L (by decide+kernel)
-theorem s19_s_23:SliceProp true s19_R s19_T (0xcccccccccccccccc,6,[2,4,3,0],true):=mkSlice (w:=2) s19_B s9_B s9_L (by decide+kernel)
-def s19_Z:List SliceD:=[(0x3300000033000000,3,[0,2],true),(0x505000005050000,3,[1,3],false),(0xf0000000f000000,3,[0,1],true),(0xc000c000c000c0,3,[0,4],true),(0xc0c0c0c0c0c0c0c,5,[3,4,0],true),(0x505050505050505,4,[1,3,4],false),(0x5555000055550000,4,[1,3,2],false),(0x3300330033003300,4,[4,0,2],true),(0x3333333333333333,6,[2,0,3,4],false),(0xff00ff00ff00ff,6,[4,0,1,2],false),(0x5555555555555555,5,[1,3,2,4],false),(0xf0f00000f0f,4,[1,3,0],false),(0xcc00cc00cc00cc,4,[2,0,4],true),(0xf000f000f000f0,4,[0,4,1],false),(0xffff0000ffff0000,6,[0,1,2,3],false),(0xffff0000ffff,5,[3,1,2,0],false),(0xc0c0c0c0c0c0c0c0,4,[4,3,0],true),(0xff00ff00ff00ff00,5,[4,1,2,0],true),(0xf000f000f000f00,4,[4,0,1],true),(0xf0f0f0f0f0f0f0f0,5,[0,3,1,4],false),(0xf0f0f0f0f0f0f0f,7,[1,0,3,4],false),(0x3030303030303030,3,[0,3,4],false),(0xff000000ff0000,3,[0,1,2],false),(0xcccccccccccccccc,6,[2,4,3,0],true)]
+theorem s19_s_0:SliceProp true s19_R s19_T (0xaaaaaaaaaaaaaaaa,4,[1,2,3],false):=mkSlice (w:=1) s19_B s17_B s17_L (by decide+kernel)
+def s19_Z:List SliceD:=[(0xaaaaaaaaaaaaaaaa,4,[1,2,3],false)]
 theorem s19_Z_ok:∀ s ∈ s19_Z,SliceProp true s19_R s19_T s:=by
  intro s hs;simp only [s19_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
- · exact s19_s_0
- · exact s19_s_1
- · exact s19_s_2
- · exact s19_s_3
- · exact s19_s_4
- · exact s19_s_5
- · exact s19_s_6
- · exact s19_s_7
- · exact s19_s_8
- · exact s19_s_9
- · exact s19_s_10
- · exact s19_s_11
- · exact s19_s_12
- · exact s19_s_13
- · exact s19_s_14
- · exact s19_s_15
- · exact s19_s_16
- · exact s19_s_17
- · exact s19_s_18
- · exact s19_s_19
- · exact s19_s_20
- · exact s19_s_21
- · exact s19_s_22
- · exact s19_s_23
-def s19_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[]),(3,[]),(4,[]),(5,[]),(6,[]),(7,[]),(8,[]),(9,[]),(10,[]),(11,[]),(12,[]),(13,[]),(14,[]),(15,[]),(16,[]),(17,[]),(18,[]),(19,[]),(20,[]),(9,[(0,0,1)]),(21,[]),(22,[]),(20,[(3,1,2)]),(23,[(2,1,3)]),(23,[(1,1,3)]),(23,[(0,1,3)]),(9,[(2,0,1)]),(23,[(3,1,3)]),(4,[(1,0,2)]),(4,[(2,0,2)]),(8,[(0,0,1)]),(23,[(2,1,3),(3,1,3)]),(8,[(0,0,3)])]
-def s19_t:Tabs:=(s19_C.map (mkCut true s19_Z),[],[[]],[2,6,8,10,11,12,13,14,15,18,19,21,23,24,27,29,31],[0,1,3,4,5,7,9,16,17,20,22,25,26,28,30])
-set_option maxHeartbeats 0 in
+ subst hs;exact s19_s_0
+def s19_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
+def s19_t:Tabs:=(s19_C.map (mkCut true s19_Z),[],[[]],[3,5,7,8,9],[0,1,2,4,6,10,11,12,13,14,15])
 theorem s19_tp:TabsP true s19_R s19_T s19_t:=mkTabsP (cutsGood s19_Z_ok (by decide+kernel)) (by decide+kernel)
-def s19_PM:List Nat:=[4,64,0x100,0x400,0x800,0x1000,0x2000,0x4000,0x8000,0x40000,0x80000,0x200000,0x800000,0x1000000,0x8000000,0x20000000,0x80000000]
-def s19_QM:List Nat:=[1,2,8,16,32,0x80,0x200,0x10000,0x20000,0x100000,0x400000,0x2000000,0x4000000,0x10000000,0x40000000]
+def s19_PM:List Nat:=[8,32,0x80,0x100,0x200]
+def s19_QM:List Nat:=[1,2,4,16,64,0x400,0x800,0x1000,0x2000,0x4000,0x8000]
 def s19_C16:=toC16 s19_t.cuts
 def s19_K16:=toC16 (s19_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s19_cfg:DagCfg true s19_R s19_T s19_E s19_t 35 35 0x7fff 17 15 0x8000 (ofL [0x200040008001,0x200040008001,0x200040008001,0x200040008001,1]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s19_PM s19_QM s19_C16 s19_K16:=mkDagCfg s19_B s19_tp (by decide+kernel)
-def s19_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (bif bt v 8 then (125,9) else (72,9)) else (bif bt v 8 then (66,9) else (59,9))) else (bif bt v 7 then (bif bt v 8 then (58,9) else (57,9)) else (bif bt v 8 then (56,9) else (54,9)))) else (bif bt v 6 then (bif bt v 7 then (bif bt v 8 then (53,9) else (46,9)) else (127,8)) else (bif bt v 7 then (126,8) else (92,8)))) else (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (91,8) else (76,8)) else (bif bt v 7 then (73,8) else (65,8))) else (bif bt v 6 then (bif bt v 7 then (64,8) else (63,8)) else (bif bt v 7 then (62,8) else (60,8))))) else (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (51,8) else (50,8)) else (bif bt v 7 then (44,8) else (41,8))) else (bif bt v 6 then (bif bt v 7 then (40,8) else (38,8)) else (bif bt v 7 then (27,8) else (25,8)))) else (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (16,8) else (10,8)) else (65543,7)) else (bif bt v 6 then (93,7) else (69,7))))) else (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (68,7) else (61,7)) else (bif bt v 6 then (43,7) else (42,7))) else (bif bt v 5 then (bif bt v 6 then (28,7) else (26,7)) else (bif bt v 6 then (24,7) else (23,7)))) else (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (21,7) else (19,7)) else (bif bt v 6 then (13,7) else (7,7))) else (bif bt v 5 then (bif bt v 6 then (6,7) else (5,7)) else (bif bt v 6 then (2,7) else (1,7)))))) else (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (20,6) else (12,6)) else (bif bt v 5 then (3,6) else (0,6))) else (bif bt v 4 then (65541,5) else (14,5))) else (bif bt v 3 then (bif bt v 4 then (11,5) else (8,5)) else (65542,4)))) else (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (65536,4) else (15,4)) else (bif bt v 3 then (9,4) else (4,4))) else (bif bt v 2 then (65544,3) else (65537,3))))
-def s19s:=Packed.states g_in5 g_bank 11
+theorem s19_cfg:DagCfg true s19_R s19_T s19_E s19_t 1 1 0x7ff 5 11 0x800 0x100200400801 0x7fffffffffffff s19_PM s19_QM s19_C16 s19_K16:=mkDagCfg s19_B s19_tp (by decide+kernel)
+def s19_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
+def s19s:=Packed.states g_in4 g_bank 11
 def s19h:=Packed.hints s19_code
-def s19_d_5:=s19s 32 [0x3c515ab49e90a1364f,0x2753b91692bb578a29,0x344bc5a4ec90e2d262,0x8d09b371dd84d93c2,0xbcdc18e11a1366b123,0x6b12da448fc23426c4,0x4c234d618e9125b0c7,0x37046897a459b831cc,0x618ed665b12348d09b,0x4784d8979b831dad4b,0x656677a5b1fb1a72f2,0x4895993cacc514ef4d,0xec7ed723f1456b727a,0xc76bd2d9e09df96da,0x6c31dafcb66267825b,0xc76c32db608639]
+def s19_d_4:=s19s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s19_l_5:LevelN true s19_T 5 s19_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s19h 0 35 [0]) s19_cfg (LevelN_nil true s19_T 4) rfl rfl (by decide+kernel)
-def s19_x_5:=toC16 s19_d_5
+theorem s19_l_4:LevelN true s19_T 4 s19_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s19h 0 4 [0]) s19_cfg (LevelN_nil true s19_T 3) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s19_n_5:32=s19_d_5.length:=rfl
-abbrev s19L6:=LevelN true s19_T 6
-theorem s19g6 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true s19_T 5 35 35 32 0x7fff 0x8000 (ofL [0x200040008001,0x200040008001,0x200040008001,0x200040008001,1]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s19_PM s19_QM s19_C16 s19_K16 s19_t.perms s19_x_5 Wp hs=true):s19L6 Wp:=levelStep_fast (nl:=32) (nx:=s19_x_5) hs s19_cfg s19_l_5 s19_n_5 rfl h
-def s19d6_0:=s19s 40 [0xe18fcc547a22611e59,0x4c9e2d611e573c51f9,0x9b1d5373628fc6a52,0x1c7e11e1362626f08f,0x23f4851f8478fd97db,0x830570f220f00aed9,0xae79169b8573c7b84f,0x3bc5b16db85f083b83,0xb678ddb346ed962f08,0xe92a588eda63f6d11f,0xfb6a8fc2fc6e582fca,0x9e92e3f2c34e5f6d71,0x1f8fd8fc5ac6e58514,0x3529364f145204f499,0x101274ae2d700ae]
-set_option maxHeartbeats 0 in
-theorem s19l6_0:s19L6 s19d6_0:=s19g6 (s19h 11 35 [0x1632550c1503526]) (by decide+kernel)
-def s19d6_1:=s19s 40 [0x9300ae47300bedb23f,0x12b8b5a4f95db6c7e7,0x26c9e2d62d25716931,0x916b238b584d91c5ac,0x2345a4ee2d6106571a,0x45a4ee11a2d248ee98,0x7846b6e8b49dd21c23,0x608d09b37c408d09b3,0x84dea3784684d9237a,0x234bedc23f6df17846,0xe12308d2f9dd8fceec,0x96c31c234be24611a5,0x723f08d3b92f863846,0x8468979782344bcbe7,0x7e1e611a5f6e308d2f,0xf6e71f8d48a293db94,0x8ea93dba47e7961364,0x12309b2f8a2]
-set_option maxHeartbeats 0 in
-theorem s19l6_1:s19L6 s19d6_1:=s19g6 (s19h 46 38 [0xc236bab8d582be652b,0xe3037ccdf33737e790,0xeb8b77595d5d85bb7c,0x636c5055b3cdb]) (by decide+kernel)
-def s19d6_2:=s19s 40 [0x6c31c26cbe2461365e,0xe5e09b12f2f86384d9,0xd397c3cc26cbe13625,0xedda5f1a76eb2f9e68,0xd389897dbbc69cbe34,0x61061de5b1451d9268,0x145279598fc20d284b,0x15bc49e56628a4f1db,0x65f6f31fa488a293c5,0x91a4697dbd47e1063f,0x4b677e3f1236f72f8,0x3132d8639df96c31cf,0x3c4bcbe25e9165f0c7,0xa5f6fb2392fb7c8fd2,0x7f97c8e5bf4be47277,0x3f7011f91c982f91cb,0x387797c3bdc14bee06,56]
-set_option maxHeartbeats 0 in
-theorem s19l6_2:s19L6 s19d6_2:=s19g6 (s19h 81 42 [0xbe1ad800d3bdf1b3b8,0x6fccc3f16ccadadf,0x635d5fb39fe55b53cd,0xec2cfe3fa79dfbacbf,0xb7dde55b6accef9161,0xe5edf779feeed3ddc7,0x7d8031e600c393fdef,0xcd9a574ccf2ef]) (by decide+kernel)
-def s19d6_3:=s19s 6 [0x1fb848f928c7c9463f,0xedc3cbe3f6e1a5f70b,7]
-set_option maxHeartbeats 0 in
-theorem s19l6_3:s19L6 s19d6_3:=s19g6 (s19h 1 35 [11]) (by decide+kernel)
-def s19_d_6:=((s19d6_0 ++ s19d6_1) ++ (s19d6_2 ++ s19d6_3))
-theorem s19_l_6:s19L6 s19_d_6:=(LevelN_append (LevelN_append s19l6_0 s19l6_1) (LevelN_append s19l6_2 s19l6_3))
-def s19_x_6:=toC16 s19_d_6
-set_option maxHeartbeats 0 in
-theorem s19_n_6:126=s19_d_6.length:=by decide+kernel
-abbrev s19L7:=LevelN true s19_T 7
-theorem s19g7 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true s19_T 6 35 35 126 0x7fff 0x8000 (ofL [0x200040008001,0x200040008001,0x200040008001,0x200040008001,1]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s19_PM s19_QM s19_C16 s19_K16 s19_t.perms s19_x_6 Wp hs=true):s19L7 Wp:=levelStep_fast (nl:=126) (nx:=s19_x_6) hs s19_cfg s19_l_6 s19_n_6 rfl h
-def s19d7_0:=s19s 40 [0x88ff60fc44c762263f,0xc17d2402f847a42eb8,0xbe11e40be5823cbe90,0x52f8d484797c23c234,0x8ec7e11e1365f08f1d,0x625f1db08f2fa498fc,0x82eb898fc28c7e11e2,0xc7f204c4be5a417ee4,0x2b85f7151f8838fc8d,0x8170be52e17ee302f8,0xb85d09bb85f08db85f,0x2ddc1d72fdc305f083,0xbe10608b658117c130,0x1e87e2de3f0430]
-set_option maxHeartbeats 0 in
-theorem s19l7_0:s19L7 s19d7_0:=s19g7 (s19h 72 35 [0x20ad3ce526581a8248,0xdd4b0617d66e5d4de7,0x5aaa5adc216a6d34b5,0x72a9057b4831062613,0x90924aa46b1d22ab03,0x2897]) (by decide+kernel)
-def s19d7_1:=s19s 40 [0x7e084c4bee2e3fbc3f,0x363f7191f8808fc9b4,0xbb02d8c605f2cc0bee,0x7841f901fb01312f8e,0xa15cf1c5e78e3f4951,0x8d2f9620571850be58,0xf960832f9609b2f960,0x2c79e571db2c571511,0x1f8848fdc7c7ee3a3f,0x8040aee463f7211f96,0xd26c7e3fa3f083205f,0xea97c6a6017c236017,0x32017c26e017e00]
-set_option maxHeartbeats 0 in
-theorem s19l7_1:s19L7 s19d7_1:=s19g7 (s19h 79 54 [0x52b77f996d4bfa9fb0,0xeda777598b41f93fda,0xff45ed9f54c9e1f1ee,0x931f5ec3fbcfb010fa,0xe876696023f23011b8,0xb0f4ff175eecbd65fe,0xb75b58be78b012ba9c,0x9bcde4025f6]) (by decide+kernel)
-def s19d7_2:=s19s 40 [0x1a5f1db8057803b25f,0xa528fc234c44be93e1,0x7e2d611a5716b08d2f,0x708d1692f8b58dc5ac,0x84d93c5a46e11a2d25,0xbe35211a4f09b1f846,0x4697c234f17c20c234,0x7c234917d304697e20,0x34c17c704697c23751,0x23b3d11f8d484197c2,0x1fa4e8fc6a44c49e7a,0xea93cf2c7e94e3f08d,0xe9523f0831d52f84d8,0xd9e2f84184d97dc947,0x2fa609b2fc409b2f84,0x4d92]
-set_option maxHeartbeats 0 in
-theorem s19l7_2:s19L7 s19d7_2:=s19g7 (s19h 126 78 [0x1ad78a1a9d44e62a58,0xace695765c0d457ac1,0xa56b7ddda9abb39fb6,0x552625c9226ad2355e,0xcf1ebce532cf3361bb,0xe506377cef9f54726a,0x7cca5f223c7e7e63e3,0x44457b4821f315b320,0xcd862f929484926c2a,0xe191c6cf0b8f3b673a,0xf8f86ef9decc0]) (by decide+kernel)
-def s19d7_3:=s19s 40 [0x305f1c1365f09bd45f,0x6c4c49e3b61364f09b,0x83245d1a71f9878fc2,0xb63820cb61063b25d0,0xf1451f9e98fc20c75c,0x8ed84197dc9c5e28a2,0x54c7e2463f0831312f,0x7e9563f0c71d8638fc,0xe63f7291f8978fc42c,0xf72b1f8aa8fc2547e1,0x91fb968fc9bc7e62e3,0x9e48fd2bc7e95a3f23,0x3f7311fb978fc6182f,0xe66]
-set_option maxHeartbeats 0 in
-theorem s19l7_3:s19L7 s19d7_3:=s19g7 (s19h 126 93 [0xedd33645f31c73936b,0xb8079e274aa60a4b3a,0x97900f9c0d807be01e,0x291248101c95f9f2ff,0xb3e4038f00dbc040f3,0xba04270107cc404171,0x4cad22810bd3e584d0,0x88e4810fc04370105d,0x63e018b9f8fff1e40,0x8ae602278073e01cb8,0xe601d38064e022f880,0xa01d78065e0237808c,0x70121cc047f65808ee,0x100efc03b700d3c034,0x2c048f1300f1c035f3,0x129c049f33024b99bd,0x80964096e6025789d0,0x2751812dd9025f8]) (by decide+kernel)
-def s19d7_4:=s19s 40 [0x1d9ea8fd2c47ee6a3f,0x9d8fdce47ee6e3f3d5,0x1aa3f1c1aa5f73d1fb,0x6c715c3bc7e383bcbe,0x3f1f86b8fc71e795c7,0xdba08fc5c47e2da3f7,0x4b31f8ed982b8eb982,0x1fa508fd2d47ee863f,0xa48fdd1c7ee8a3f4b7,0xfdd347e2623f74b1fb,0x447e9723b4b91fba78,0x62625f7551fba98fdd,0x7ec7e3f]
-set_option maxHeartbeats 0 in
-theorem s19l7_4:s19L7 s19d7_4:=s19g7 (s19h 48 152 [0x4426296be184b0522,0xe4a784a56d329a591a,0x8226c2f88b5517de43,0x866991a0cc1]) (by decide+kernel)
-def s19d7_5:=s19s 3 [0x5e8fd2ec7e9762625f,2]
-set_option maxHeartbeats 0 in
-theorem s19l7_5:s19L7 s19d7_5:=s19g7 (s19h 3 69 [0xac8]) (by decide+kernel)
-def s19_d_7:=((s19d7_0 ++ (s19d7_1 ++ s19d7_2)) ++ (s19d7_3 ++ (s19d7_4 ++ s19d7_5)))
-theorem s19_l_7:s19L7 s19_d_7:=(LevelN_append (LevelN_append s19l7_0 (LevelN_append s19l7_1 s19l7_2)) (LevelN_append s19l7_3 (LevelN_append s19l7_4 s19l7_5)))
-def s19_x_7:=toC16 s19_d_7
-set_option maxHeartbeats 0 in
-theorem s19_n_7:203=s19_d_7.length:=by decide+kernel
-def s19_d_8:=s19s 32 [0xf707f207e11e3f483f,0x7e587e507ec07e087,0x1f8d48fc2347f007e4,0xcf0fc20c7e1363f1d5,0xff50fc90fd30fe20f,0xe7ae3f1d91fbab8fc6,0x8eb8fcf647e607e387,0x8fcf3c7e3b63f3191f,0x98]
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem s19_l_8:LevelN true s19_T 8 s19_d_8:=levelStep_fast (nl:=203) (nx:=s19_x_7) (s19h 456 35 [0xa4d00c13470b43d892,0x9e168126165491d22a,0x613116a0b512401ba1,0x1283fa0c1244f43e43,0x8171894ebd0fce9285,0xa1242a7b8c5a3d0eec,0x289b168308e3dd6710,0xf7515e4993beaaa585,0xad82c8e5c412681448,0x5a7bbae0a12495a91e,0xc949c610494490eb4e,0xbe5048510e7db89098,0x9226a58a9a1b831a48,0xe3167a892051427b0c,0x229bc1258b0e211466,0x7d20b612fcc2d55f60,0x45d9606e8949243a95,0x12a4baf54b89f16c30,0x1a651250540d324885,0x568c2a66d02fb0a8a9,0x2993da0a4224a13464,0x14a543a49513a26b11,0x1fd23d04a24f89acc4,0x448a2820c0996a34a1,0x1432a41a824c1950f6,0x431867d1af85635342,0x94a0512bd3493eaa16,0x30e609249c8dc17d4,0x822938af4920a21617,0xa7f7d832ba8a292437,0x4934a2bd59c0d38644,0x189768d7f17728860d,0x4f72a504d14e497232,0xa9c19aee328494a4ad,0x4c2153c201394c0d10,0x9f25aa7f7a29b1192,0x108670e01261394]) s19_cfg s19_l_7 s19_n_7 rfl (by decide+kernel)
-def s19_x_8:=toC16 s19_d_8
-set_option maxHeartbeats 0 in
-theorem s19_n_8:32=s19_d_8.length:=rfl
-def s19_d_9:=s19s 1 [31]
-set_option maxHeartbeats 0 in
-theorem s19_l_9:LevelN true s19_T 9 s19_d_9:=levelStep_fast (nl:=32) (nx:=s19_x_8) (s19h 17 35 [0x24924924924f64]) s19_cfg s19_l_8 s19_n_8 rfl (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem s19_L : LowN true s19_R s19_T 10 := lowSearch s19_B s19_l_9 (by decide +kernel)
+theorem s19_L : LowN true s19_R s19_T 5 := lowSearch s19_B s19_l_4 (by decide +kernel)
 
-def s20_T:Nat:=0x1ab21ab21ab21ab2
+def s20_T:Nat:=0xaadcaadcaadcaadc
 def s20_R:List Nat:=[0,1,2,3]
-def s20_E:List (Nat×Nat×Nat):=[(0,0,1),(1,1,3),(2,0,4),(3,3,11)]
+def s20_E:List (Nat×Nat×Nat):=[(0,4,5),(1,0,2),(2,0,4),(3,1,9)]
 theorem s20_B:baseOK s20_T s20_R s20_E=true:=by decide+kernel
-theorem s20_s_0:SliceProp true s20_R s20_T (0x8888888888888888,3,[2,3],false):=mkSlice (w:=3) s20_B s1_B s1_L (by decide+kernel)
-theorem s20_s_1:SliceProp true s20_R s20_T (0xff00ff00ff00ff,4,[0,2,1],false):=mkSlice (w:=0) s20_B s3_B s3_L (by decide+kernel)
-theorem s20_s_2:SliceProp true s20_R s20_T (0xff00ff00ff00ff00,4,[0,1,2],false):=mkSlice (w:=8) s20_B s14_B s14_L (by decide+kernel)
-theorem s20_s_3:SliceProp true s20_R s20_T (0xaaaaaaaaaaaaaaaa,4,[2,3,1],true):=mkSlice (w:=1) s20_B s18_B s18_L (by decide+kernel)
-theorem s20_s_4:SliceProp true s20_R s20_T (0xf0f0f0f0f0f0f0f0,3,[3,1,0],true):=mkSlice (w:=4) s20_B s7_B s7_L (by decide+kernel)
-theorem s20_s_5:SliceProp true s20_R s20_T (0x3333333333333333,4,[0,2,3],false):=mkSlice (w:=0) s20_B s4_B s4_L (by decide+kernel)
-def s20_Z:List SliceD:=[(0x8888888888888888,3,[2,3],false),(0xff00ff00ff00ff,4,[0,2,1],false),(0xff00ff00ff00ff00,4,[0,1,2],false),(0xaaaaaaaaaaaaaaaa,4,[2,3,1],true),(0xf0f0f0f0f0f0f0f0,3,[3,1,0],true),(0x3333333333333333,4,[0,2,3],false)]
+theorem s20_s_0:SliceProp true s20_R s20_T (0xf0f0f0f0f0f0f0f0,4,[3,1,0],true):=mkSlice (w:=4) s20_B s8_B s8_L (by decide+kernel)
+def s20_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f0,4,[3,1,0],true)]
 theorem s20_Z_ok:∀ s ∈ s20_Z,SliceProp true s20_R s20_T s:=by
  intro s hs;simp only [s20_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- rcases hs with rfl|rfl|rfl|rfl|rfl|rfl
- · exact s20_s_0
- · exact s20_s_1
- · exact s20_s_2
- · exact s20_s_3
- · exact s20_s_4
- · exact s20_s_5
-def s20_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[]),(3,[]),(4,[]),(5,[])]
-def s20_t:Tabs:=(s20_C.map (mkCut true s20_Z),[],[[]],[1,4,5,7,9,11,12],[0,2,3,6,8,10,13,14,15])
+ subst hs;exact s20_s_0
+def s20_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
+def s20_t:Tabs:=(s20_C.map (mkCut true s20_Z),[],[[]],[2,3,4,6,7,9,11,13,15],[0,1,5,8,10,12,14])
 theorem s20_tp:TabsP true s20_R s20_T s20_t:=mkTabsP (cutsGood s20_Z_ok (by decide+kernel)) (by decide+kernel)
-def s20_PM:List Nat:=[2,16,32,0x80,0x200,0x800,0x1000]
-def s20_QM:List Nat:=[1,4,8,64,0x100,0x400,0x2000,0x4000,0x8000]
+def s20_PM:List Nat:=[4,8,16,64,0x80,0x200,0x800,0x2000,0x8000]
+def s20_QM:List Nat:=[1,2,32,0x100,0x400,0x1000,0x4000]
 def s20_C16:=toC16 s20_t.cuts
 def s20_K16:=toC16 (s20_t.kws.map mkKwM)
-theorem s20_cfg:DagCfg true s20_R s20_T s20_E s20_t 6 6 0x1ff 7 9 0x200 0x40201008040201 0x7fffffffffffffff s20_PM s20_QM s20_C16 s20_K16:=mkDagCfg s20_B s20_tp (by decide+kernel)
-def s20_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (65541,3) else (65537,3)) else (65544,2)) else (bif bt v 1 then (5,2) else (4,2)))
+theorem s20_cfg:DagCfg true s20_R s20_T s20_E s20_t 1 1 0x7f 9 7 0x80 0x102040810204081 0x7fffffffffffffff s20_PM s20_QM s20_C16 s20_K16:=mkDagCfg s20_B s20_tp (by decide+kernel)
+def s20_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s20s:=Packed.states g_in4 g_bank 11
 def s20h:=Packed.hints s20_code
-def s20_d_4:=s20s 1 [0x14f1f92d]
+def s20_d_4:=s20s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s20_l_4:LevelN true s20_T 4 s20_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s20h 0 6 [0]) s20_cfg (LevelN_nil true s20_T 3) rfl rfl (by decide+kernel)
-def s20_x_4:=toC16 s20_d_4
+theorem s20_l_4:LevelN true s20_T 4 s20_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s20h 0 4 [0]) s20_cfg (LevelN_nil true s20_T 3) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s20_n_4:1=s20_d_4.length:=rfl
-def s20_d_5:=s20s 4 [0x405ca0bb01f14f1f]
-set_option maxHeartbeats 0 in
-theorem s20_l_5:LevelN true s20_T 5 s20_d_5:=levelStep_fast (nl:=1) (nx:=s20_x_4) (s20h 6 6 [0x13cc]) s20_cfg s20_l_4 s20_n_4 rfl (by decide+kernel)
-def s20_x_5:=toC16 s20_d_5
-set_option maxHeartbeats 0 in
-theorem s20_n_5:4=s20_d_5.length:=rfl
-def s20_d_6:=s20s 1 [15]
-set_option maxHeartbeats 0 in
-theorem s20_l_6:LevelN true s20_T 6 s20_d_6:=levelStep_fast (nl:=4) (nx:=s20_x_5) (s20h 3 6 [37]) s20_cfg s20_l_5 s20_n_5 rfl (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem s20_L : LowN true s20_R s20_T 7 := lowSearch s20_B s20_l_6 (by decide +kernel)
+theorem s20_L : LowN true s20_R s20_T 5 := lowSearch s20_B s20_l_4 (by decide +kernel)
 
-def s21_T:Nat:=0x1898189818981898
+def s21_T:Nat:=0x6ee06ee06ee06ee
 def s21_R:List Nat:=[0,1,2,3]
-def s21_E:List (Nat×Nat×Nat):=[(0,2,3),(1,1,3),(2,0,4),(3,7,15)]
+def s21_E:List (Nat×Nat×Nat):=[(0,0,1),(1,0,2),(2,9,13),(3,3,11)]
 theorem s21_B:baseOK s21_T s21_R s21_E=true:=by decide+kernel
-theorem s21_s_0:SliceProp true s21_R s21_T (0xff00ff00ff00ff00,5,[0,1,2],false):=mkSlice (w:=8) s21_B s0_B s0_L (by decide+kernel)
-def s21_Z:List SliceD:=[(0xff00ff00ff00ff00,5,[0,1,2],false)]
+theorem s21_s_0:SliceProp true s21_R s21_T (0xff00ff00ff00ff00,4,[0,1,2],false):=mkSlice (w:=8) s21_B s16_B s16_L (by decide+kernel)
+def s21_Z:List SliceD:=[(0xff00ff00ff00ff00,4,[0,1,2],false)]
 theorem s21_Z_ok:∀ s ∈ s21_Z,SliceProp true s21_R s21_T s:=by
  intro s hs;simp only [s21_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
  subst hs;exact s21_s_0
 def s21_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s21_t:Tabs:=(s21_C.map (mkCut true s21_Z),[],[[]],[3,4,7,11,12],[0,1,2,5,6,8,9,10,13,14,15])
+def s21_t:Tabs:=(s21_C.map (mkCut true s21_Z),[],[[]],[1,2,3,5,6,7,9,10],[0,4,8,11,12,13,14,15])
 theorem s21_tp:TabsP true s21_R s21_T s21_t:=mkTabsP (cutsGood s21_Z_ok (by decide+kernel)) (by decide+kernel)
-def s21_PM:List Nat:=[8,16,0x80,0x800,0x1000]
-def s21_QM:List Nat:=[1,2,4,32,64,0x100,0x200,0x400,0x2000,0x4000,0x8000]
+def s21_PM:List Nat:=[2,4,8,32,64,0x80,0x200,0x400]
+def s21_QM:List Nat:=[1,16,0x100,0x800,0x1000,0x2000,0x4000,0x8000]
 def s21_C16:=toC16 s21_t.cuts
 def s21_K16:=toC16 (s21_t.kws.map mkKwM)
-theorem s21_cfg:DagCfg true s21_R s21_T s21_E s21_t 1 1 0x7ff 5 11 0x800 0x100200400801 0x7fffffffffffff s21_PM s21_QM s21_C16 s21_K16:=mkDagCfg s21_B s21_tp (by decide+kernel)
-def s21_code (_:Nat):Nat×Nat:=(65536,65536)
+theorem s21_cfg:DagCfg true s21_R s21_T s21_E s21_t 1 1 0xff 8 8 0x100 0x101010101010101 0xffffffffffffffff s21_PM s21_QM s21_C16 s21_K16:=mkDagCfg s21_B s21_tp (by decide+kernel)
+def s21_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s21s:=Packed.states g_in4 g_bank 11
 def s21h:=Packed.hints s21_code
-def s21_d_5:=s21s 1 [15]
+def s21_d_4:=s21s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s21_l_5:LevelN true s21_T 5 s21_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s21h 0 1 [0]) s21_cfg (LevelN_nil true s21_T 4) rfl rfl (by decide+kernel)
+theorem s21_l_4:LevelN true s21_T 4 s21_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s21h 0 4 [0]) s21_cfg (LevelN_nil true s21_T 3) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s21_L : LowN true s21_R s21_T 6 := lowSearch s21_B s21_l_5 (by decide +kernel)
+theorem s21_L : LowN true s21_R s21_T 5 := lowSearch s21_B s21_l_4 (by decide +kernel)
 
-def s22_T:Nat:=0x83cc83cc83cc83cc
+def s22_T:Nat:=0xa8eea8eea8eea8ee
 def s22_R:List Nat:=[0,1,2,3]
-def s22_E:List (Nat×Nat×Nat):=[(0,14,15),(1,0,2),(2,8,12),(3,0,8)]
+def s22_E:List (Nat×Nat×Nat):=[(0,0,1),(1,0,2),(2,9,13),(3,1,9)]
 theorem s22_B:baseOK s22_T s22_R s22_E=true:=by decide+kernel
-theorem s22_s_0:SliceProp true s22_R s22_T (0xff00ff00ff00ff00,4,[1,2,0],true):=mkSlice (w:=8) s22_B s4_B s4_L (by decide+kernel)
-theorem s22_s_1:SliceProp true s22_R s22_T (0xa0a0a0a0a0a0a0a,3,[1,3],false):=mkSlice (w:=1) s22_B s1_B s1_L (by decide+kernel)
-theorem s22_s_2:SliceProp true s22_R s22_T (0x5555555555555555,4,[1,2,3],false):=mkSlice (w:=0) s22_B s14_B s14_L (by decide+kernel)
-def s22_Z:List SliceD:=[(0xff00ff00ff00ff00,4,[1,2,0],true),(0xa0a0a0a0a0a0a0a,3,[1,3],false),(0x5555555555555555,4,[1,2,3],false)]
+theorem s22_s_0:SliceProp true s22_R s22_T (0xf0f0f0f0f0f0f0f,4,[0,1,3],false):=mkSlice (w:=0) s22_B s3_B s3_L (by decide+kernel)
+def s22_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f,4,[0,1,3],false)]
 theorem s22_Z_ok:∀ s ∈ s22_Z,SliceProp true s22_R s22_T s:=by
  intro s hs;simp only [s22_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- rcases hs with rfl|rfl|rfl
- · exact s22_s_0
- · exact s22_s_1
- · exact s22_s_2
-def s22_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[])]
-def s22_t:Tabs:=(s22_C.map (mkCut true s22_Z),[],[[]],[2,3,6,7,8,9,15],[0,1,4,5,10,11,12,13,14])
+ subst hs;exact s22_s_0
+def s22_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
+def s22_t:Tabs:=(s22_C.map (mkCut true s22_Z),[],[[]],[1,2,3,5,6,7,11,13,15],[0,4,8,9,10,12,14])
 theorem s22_tp:TabsP true s22_R s22_T s22_t:=mkTabsP (cutsGood s22_Z_ok (by decide+kernel)) (by decide+kernel)
-def s22_PM:List Nat:=[4,8,64,0x80,0x100,0x200,0x8000]
-def s22_QM:List Nat:=[1,2,16,32,0x400,0x800,0x1000,0x2000,0x4000]
+def s22_PM:List Nat:=[2,4,8,32,64,0x80,0x800,0x2000,0x8000]
+def s22_QM:List Nat:=[1,16,0x100,0x200,0x400,0x1000,0x4000]
 def s22_C16:=toC16 s22_t.cuts
 def s22_K16:=toC16 (s22_t.kws.map mkKwM)
-theorem s22_cfg:DagCfg true s22_R s22_T s22_E s22_t 3 3 0x1ff 7 9 0x200 0x40201008040201 0x7fffffffffffffff s22_PM s22_QM s22_C16 s22_K16:=mkDagCfg s22_B s22_tp (by decide+kernel)
-def s22_code (_:Nat):Nat×Nat:=(65536,65536)
+theorem s22_cfg:DagCfg true s22_R s22_T s22_E s22_t 1 1 0x7f 9 7 0x80 0x102040810204081 0x7fffffffffffffff s22_PM s22_QM s22_C16 s22_K16:=mkDagCfg s22_B s22_tp (by decide+kernel)
+def s22_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s22s:=Packed.states g_in4 g_bank 11
 def s22h:=Packed.hints s22_code
-def s22_d_5:=s22s 1 [15]
+def s22_d_4:=s22s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s22_l_5:LevelN true s22_T 5 s22_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s22h 0 3 [0]) s22_cfg (LevelN_nil true s22_T 4) rfl rfl (by decide+kernel)
+theorem s22_l_4:LevelN true s22_T 4 s22_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s22h 0 4 [0]) s22_cfg (LevelN_nil true s22_T 3) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s22_L : LowN true s22_R s22_T 6 := lowSearch s22_B s22_l_5 (by decide +kernel)
+theorem s22_L : LowN true s22_R s22_T 5 := lowSearch s22_B s22_l_4 (by decide +kernel)
 
-def s23_T:Nat:=0x2acc2acc2acc2acc
-def s23_R:List Nat:=[0,1,2,3]
-def s23_E:List (Nat×Nat×Nat):=[(0,8,9),(1,0,2),(2,11,15),(3,1,9)]
+def s23_T:Nat:=0xa9acfd44a9acfd44
+def s23_R:List Nat:=[0,1,2,3,4]
+def s23_E:List (Nat×Nat×Nat):=[(0,2,3),(1,0,2),(2,9,13),(3,0,8),(4,3,19)]
+set_option maxHeartbeats 0 in
 theorem s23_B:baseOK s23_T s23_R s23_E=true:=by decide+kernel
-theorem s23_s_0:SliceProp true s23_R s23_T (0xf0f0f0f0f0f0f0f0,4,[0,1,3],false):=mkSlice (w:=4) s23_B s5_B s5_L (by decide+kernel)
-def s23_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f0,4,[0,1,3],false)]
+theorem s23_s_0:SliceProp true s23_R s23_T (0x3300000033000000,3,[0,2],true):=mkSlice (w:=24) s23_B s1_B s1_L (by decide+kernel)
+theorem s23_s_1:SliceProp true s23_R s23_T (0x505000005050000,3,[1,3],false):=mkSlice (w:=16) s23_B s1_B s1_L (by decide+kernel)
+theorem s23_s_2:SliceProp true s23_R s23_T (0xf0000000f000000,3,[0,1],true):=mkSlice (w:=24) s23_B s1_B s1_L (by decide+kernel)
+theorem s23_s_3:SliceProp true s23_R s23_T (0xc000c000c000c0,3,[0,4],true):=mkSlice (w:=6) s23_B s1_B s1_L (by decide+kernel)
+theorem s23_s_4:SliceProp true s23_R s23_T (0xc0c0c0c0c0c0c0c,5,[3,4,0],true):=mkSlice (w:=2) s23_B s0_B s0_L (by decide+kernel)
+theorem s23_s_5:SliceProp true s23_R s23_T (0x505050505050505,4,[1,3,4],false):=mkSlice (w:=0) s23_B s4_B s4_L (by decide+kernel)
+theorem s23_s_6:SliceProp true s23_R s23_T (0x5555000055550000,4,[1,3,2],false):=mkSlice (w:=16) s23_B s16_B s16_L (by decide+kernel)
+theorem s23_s_7:SliceProp true s23_R s23_T (0x3300330033003300,4,[4,0,2],true):=mkSlice (w:=8) s23_B s5_B s5_L (by decide+kernel)
+theorem s23_s_8:SliceProp true s23_R s23_T (0x3333333333333333,6,[2,0,3,4],false):=mkSlice (w:=0) s23_B s14_B s14_L (by decide+kernel)
+theorem s23_s_9:SliceProp true s23_R s23_T (0xff00ff00ff00ff,6,[4,0,1,2],false):=mkSlice (w:=0) s23_B s14_B s14_L (by decide+kernel)
+theorem s23_s_10:SliceProp true s23_R s23_T (0x5555555555555555,5,[1,3,2,4],false):=mkSlice (w:=0) s23_B s21_B s21_L (by decide+kernel)
+theorem s23_s_11:SliceProp true s23_R s23_T (0xf0f00000f0f,4,[1,3,0],false):=mkSlice (w:=0) s23_B s3_B s3_L (by decide+kernel)
+theorem s23_s_12:SliceProp true s23_R s23_T (0xcc00cc00cc00cc,4,[2,0,4],true):=mkSlice (w:=2) s23_B s5_B s5_L (by decide+kernel)
+theorem s23_s_13:SliceProp true s23_R s23_T (0xf000f000f000f0,4,[0,4,1],false):=mkSlice (w:=4) s23_B s7_B s7_L (by decide+kernel)
+theorem s23_s_14:SliceProp true s23_R s23_T (0xffff0000ffff0000,6,[0,1,2,3],false):=mkSlice (w:=16) s23_B s18_B s18_L (by decide+kernel)
+theorem s23_s_15:SliceProp true s23_R s23_T (0xffff0000ffff,5,[3,1,2,0],false):=mkSlice (w:=0) s23_B s22_B s22_L (by decide+kernel)
+theorem s23_s_16:SliceProp true s23_R s23_T (0xc0c0c0c0c0c0c0c0,4,[4,3,0],true):=mkSlice (w:=6) s23_B s8_B s8_L (by decide+kernel)
+theorem s23_s_17:SliceProp true s23_R s23_T (0xff00ff00ff00ff00,5,[4,1,2,0],true):=mkSlice (w:=8) s23_B s19_B s19_L (by decide+kernel)
+theorem s23_s_18:SliceProp true s23_R s23_T (0xf000f000f000f00,4,[4,0,1],true):=mkSlice (w:=8) s23_B s5_B s5_L (by decide+kernel)
+theorem s23_s_19:SliceProp true s23_R s23_T (0xf0f0f0f0f0f0f0f0,5,[0,3,1,4],false):=mkSlice (w:=4) s23_B s20_B s20_L (by decide+kernel)
+theorem s23_s_20:SliceProp true s23_R s23_T (0xf0f0f0f0f0f0f0f,7,[1,0,3,4],false):=mkSlice (w:=0) s23_B s6_B s6_L (by decide+kernel)
+theorem s23_s_21:SliceProp true s23_R s23_T (0x3030303030303030,3,[0,3,4],false):=mkSlice (w:=4) s23_B s9_B s9_L (by decide+kernel)
+theorem s23_s_22:SliceProp true s23_R s23_T (0xff000000ff0000,3,[0,1,2],false):=mkSlice (w:=16) s23_B s9_B s9_L (by decide+kernel)
+theorem s23_s_23:SliceProp true s23_R s23_T (0xcccccccccccccccc,6,[2,4,3,0],true):=mkSlice (w:=2) s23_B s15_B s15_L (by decide+kernel)
+def s23_Z:List SliceD:=[(0x3300000033000000,3,[0,2],true),(0x505000005050000,3,[1,3],false),(0xf0000000f000000,3,[0,1],true),(0xc000c000c000c0,3,[0,4],true),(0xc0c0c0c0c0c0c0c,5,[3,4,0],true),(0x505050505050505,4,[1,3,4],false),(0x5555000055550000,4,[1,3,2],false),(0x3300330033003300,4,[4,0,2],true),(0x3333333333333333,6,[2,0,3,4],false),(0xff00ff00ff00ff,6,[4,0,1,2],false),(0x5555555555555555,5,[1,3,2,4],false),(0xf0f00000f0f,4,[1,3,0],false),(0xcc00cc00cc00cc,4,[2,0,4],true),(0xf000f000f000f0,4,[0,4,1],false),(0xffff0000ffff0000,6,[0,1,2,3],false),(0xffff0000ffff,5,[3,1,2,0],false),(0xc0c0c0c0c0c0c0c0,4,[4,3,0],true),(0xff00ff00ff00ff00,5,[4,1,2,0],true),(0xf000f000f000f00,4,[4,0,1],true),(0xf0f0f0f0f0f0f0f0,5,[0,3,1,4],false),(0xf0f0f0f0f0f0f0f,7,[1,0,3,4],false),(0x3030303030303030,3,[0,3,4],false),(0xff000000ff0000,3,[0,1,2],false),(0xcccccccccccccccc,6,[2,4,3,0],true)]
 theorem s23_Z_ok:∀ s ∈ s23_Z,SliceProp true s23_R s23_T s:=by
  intro s hs;simp only [s23_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s23_s_0
-def s23_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s23_t:Tabs:=(s23_C.map (mkCut true s23_Z),[],[[]],[2,3,6,7,9,11,13],[0,1,4,5,8,10,12,14,15])
+ rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+ · exact s23_s_0
+ · exact s23_s_1
+ · exact s23_s_2
+ · exact s23_s_3
+ · exact s23_s_4
+ · exact s23_s_5
+ · exact s23_s_6
+ · exact s23_s_7
+ · exact s23_s_8
+ · exact s23_s_9
+ · exact s23_s_10
+ · exact s23_s_11
+ · exact s23_s_12
+ · exact s23_s_13
+ · exact s23_s_14
+ · exact s23_s_15
+ · exact s23_s_16
+ · exact s23_s_17
+ · exact s23_s_18
+ · exact s23_s_19
+ · exact s23_s_20
+ · exact s23_s_21
+ · exact s23_s_22
+ · exact s23_s_23
+def s23_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[]),(3,[]),(4,[]),(5,[]),(6,[]),(7,[]),(8,[]),(9,[]),(10,[]),(11,[]),(12,[]),(13,[]),(14,[]),(15,[]),(16,[]),(17,[]),(18,[]),(19,[]),(20,[]),(9,[(0,0,1)]),(21,[]),(22,[]),(20,[(3,1,2)]),(23,[(2,1,3)]),(23,[(1,1,3)]),(23,[(0,1,3)]),(9,[(2,0,1)]),(23,[(3,1,3)]),(4,[(1,0,2)]),(4,[(2,0,2)]),(8,[(0,0,1)]),(23,[(2,1,3),(3,1,3)]),(8,[(0,0,3)])]
+def s23_t:Tabs:=(s23_C.map (mkCut true s23_Z),[],[[]],[2,6,8,10,11,12,13,14,15,18,19,21,23,24,27,29,31],[0,1,3,4,5,7,9,16,17,20,22,25,26,28,30])
+set_option maxHeartbeats 0 in
 theorem s23_tp:TabsP true s23_R s23_T s23_t:=mkTabsP (cutsGood s23_Z_ok (by decide+kernel)) (by decide+kernel)
-def s23_PM:List Nat:=[4,8,64,0x80,0x200,0x800,0x2000]
-def s23_QM:List Nat:=[1,2,16,32,0x100,0x400,0x1000,0x4000,0x8000]
+def s23_PM:List Nat:=[4,64,0x100,0x400,0x800,0x1000,0x2000,0x4000,0x8000,0x40000,0x80000,0x200000,0x800000,0x1000000,0x8000000,0x20000000,0x80000000]
+def s23_QM:List Nat:=[1,2,8,16,32,0x80,0x200,0x10000,0x20000,0x100000,0x400000,0x2000000,0x4000000,0x10000000,0x40000000]
 def s23_C16:=toC16 s23_t.cuts
 def s23_K16:=toC16 (s23_t.kws.map mkKwM)
-theorem s23_cfg:DagCfg true s23_R s23_T s23_E s23_t 1 1 0x1ff 7 9 0x200 0x40201008040201 0x7fffffffffffffff s23_PM s23_QM s23_C16 s23_K16:=mkDagCfg s23_B s23_tp (by decide+kernel)
-def s23_code (_:Nat):Nat×Nat:=(65536,65536)
-def s23s:=Packed.states g_in4 g_bank 11
+set_option maxHeartbeats 0 in
+theorem s23_cfg:DagCfg true s23_R s23_T s23_E s23_t 35 35 0x7fff 17 15 0x8000 (ofL [0x200040008001,0x200040008001,0x200040008001,0x200040008001,1]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s23_PM s23_QM s23_C16 s23_K16:=mkDagCfg s23_B s23_tp (by decide+kernel)
+def s23_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (24,8) else (16,8)) else (bif bt v 7 then (6,8) else (4,8))) else (bif bt v 6 then (23,7) else (15,7))) else (bif bt v 5 then (bif bt v 6 then (14,7) else (3,7)) else (65543,6))) else (bif bt v 4 then (bif bt v 5 then (65540,6) else (17,6)) else (bif bt v 5 then (12,6) else (11,6)))) else (bif bt v 3 then (bif bt v 4 then (65544,5) else (65541,5)) else (bif bt v 4 then (18,5) else (7,5)))) else (bif bt v 2 then (bif bt v 3 then (65542,4) else (65539,4)) else (bif bt v 3 then (65538,4) else (65537,4)))) else (bif bt v 1 then (bif bt v 2 then (2,3) else (1,3)) else (0,2)))
+def s23s:=Packed.states g_in5 g_bank 11
 def s23h:=Packed.hints s23_code
-def s23_d_4:=s23s 1 [15]
+def s23_d_5:=s23s 32 [0x35c6e7c32ada26e6428ef8d6c9b3cb6cab6cb6d9e3f7cb8654dcc9f2e358c4be5c6e5175c4f7c32a182765030c11913aa0d86095eb6437c9e1bf5ae4f6cd5c4f,0xcaba4b75cec8b6cab94b628ea3a5b655c65b51d51b2dd708feb7c7e1bf5ba4f403397279cb86fa8c9ace5d464b627a46a5e6d55c32a6e64c5a5b64cc65b1896d,0]
 set_option maxHeartbeats 0 in
-theorem s23_l_4:LevelN true s23_T 4 s23_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s23h 0 1 [0]) s23_cfg (LevelN_nil true s23_T 3) rfl rfl (by decide+kernel)
+theorem s23_l_5:LevelN true s23_T 5 s23_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s23h 17 38 [0x1960c2e11b08]) s23_cfg (LevelN_nil true s23_T 4) rfl rfl (by decide+kernel)
+def s23_x_5:=toC256 s23_d_5
 set_option maxHeartbeats 0 in
-theorem s23_L : LowN true s23_R s23_T 5 := lowSearch s23_B s23_l_4 (by decide +kernel)
+theorem s23_n_5:32=s23_d_5.length:=rfl
+abbrev s23L6:=LevelN true s23_T 6
+theorem s23g6 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true s23_T 5 35 35 32 0x7fff 0x8000 (ofL [0x200040008001,0x200040008001,0x200040008001,0x200040008001,1]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s23_PM s23_QM s23_C16 s23_K16 s23_t.perms s23_x_5 Wp hs=true):s23L6 Wp:=levelStep_fast (nl:=32) (nx:=s23_x_5) hs s23_cfg s23_l_5 s23_n_5 rfl h
+def s23d6_0:=s23s 56 [0xfc4e831cf2182e8ae24ee89f8876dd1e46e5215ebbc7ed9a3f0e913d2fd768fc3a572637874ae257375758fc7f5b5c9e3961d2575231fa908fd07c7aa3e1d259,0xae39690ae3fa24a4f0df384fb011f89e8fc72c6ea037c9f5fe3f5046a5fafd1fd7d8fc41c6ea041caedb2a08f5f23faf71fd7a8debcc6f5e22fc4a4a5b50f745,0x13e5c6f7c342182775037c182777c18220ef49f0609dc72f115c7f472c8e396b88e396b89e396182570c11912b8e5b6e95d4047ed9215cb5d217ec0c7e91b6c]
+set_option maxHeartbeats 0 in
+theorem s23l6_0:s23L6 s23d6_0:=s23g6 (s23h 155 38 [0x9602bca62620ad4df72214184a4c644e5af249cb04087782096649054f730c983636e23148b298e4c20c86441966933c88329918166011910ad440d138910b18,0x104054da60b0]) (by decide+kernel)
+def s23d6_1:=s23s 56 [0x38fc7f437c9ed4e3f14f7c5f4c17c5f7c32a5e7c32a5f41b1fbe41b2fb27c5b64f8be312f8bc312f8bea2e3f5177c5f6a51fd828bdf2ea06f7cb841be93e5c6f,0x5112de22812d86fa02691aa62fd8891a97c8d6c3cbe46b61a5fb0b2352f8a7ae2fae1952f2e1952fb25c5b64b8be312b8bc312b8be1be4ae4fb091fa93ae27d8,0x192d72fd8b8fdb54654be32ada25f6428e5b64a365b64a3a5b51b1f8c4d8a97c625b4cbe33e3fc427a5f4c91fa0186f93c37ec4c9e72e1be4f881be4f3971fe2,11]
+set_option maxHeartbeats 0 in
+theorem s23l6_1:s23L6 s23d6_1:=s23g6 (s23h 278 47 [0x5a185ce572b070acd53321759375889ee14d190be849b1ed378c99655cad0a2c3e4d052d14b44c14588bff070a9885632097fe4bc7fa0c1ac35ffede2db82253,0x571a61ddc4e66a586537a5d109a4d14b645a59247f37a408563e4c1796c4d0b02f3e0a12e8efc77504c1fcdfb9b1a7126a61259308304d081ed539a37a183139,0x217eef19307f564c8ecc6425b8d7ebd92d0d6262c9784560af58273]) (by decide+kernel)
+def s23d6_2:=s23s 14 [0x27b6525f13db272fd928fec8c7cdbe3e6df1fd9094097ca05b04bf63e3f4f31f96b922f96bd8e97cb5ec6cbe5aea325f]
+set_option maxHeartbeats 0 in
+theorem s23l6_2:s23L6 s23d6_2:=s23g6 (s23h 46 38 [0x320d6b4a6494482444d29ee236f41b1390b9c998]) (by decide+kernel)
+def s23_d_6:=(s23d6_0++(s23d6_1++s23d6_2))
+theorem s23_l_6:s23L6 s23_d_6:=(LA s23l6_0 (LA s23l6_1 s23l6_2))
+def s23_x_6:=toC256 s23_d_6
+set_option maxHeartbeats 0 in
+theorem s23_n_6:126=s23_d_6.length:=by decide+kernel
+abbrev s23L7:=LevelN true s23_T 7
+theorem s23g7 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true s23_T 6 35 35 126 0x7fff 0x8000 (ofL [0x200040008001,0x200040008001,0x200040008001,0x200040008001,1]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s23_PM s23_QM s23_C16 s23_K16 s23_t.perms s23_x_6 Wp hs=true):s23L7 Wp:=levelStep_fast (nl:=126) (nx:=s23_x_6) hs s23_cfg s23_l_6 s23_n_6 rfl h
+def s23d7_0:=s23s 56 [0x5f741fe5db2b1f8d48fc3a5317e207497db5c7ea523f0e95c5f0e92572f8fe87497c3a5f17c3a4e17d407497cf122f9e485f0e93c5d4171f8618fd47c76a3e3f,0xa4a3f6e11fd968fc76c017f10ed96d40ed97c76c63cb6e831cbee8917f13a2eae745f7ce8be91d17cb3a2fba18f2f8edba2f9c68fc6e47e8da3f0ff4c5f501fe,0x49c5e24e3f6d917861f9c1f8c7a62f8638c796c00c797d40c797ecdc7f66a3fb331fd988fc76d317ecbc7e]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s23l7_0:s23L7 s23d7_0:=s23g7 (s23h 532 38 [0x12788e8b960b512884601dc40dac1786341e460112dab07dc42ff1081118a41c1221022740ea639120db985816e23565209b705608ce44236e20421658707298,0x464b58c8917e9418c82922c124c46530310a3131181e044d64139256d252c72620930c986435a82180440c054bf0709118bf1783c824c90b1ad1fc081e68c726,0x9884615a48b8e0f6a98de526041f71021a2f248908c09440f8056d220c12232890611605921c90247d28325a2931ba324889a8963904a49594884a12d4487b70,0x2fd1394b3e524c645304a6517465a74223192442de1265044a5f8b80cc18c5fa83bce4421dd8a499b71138e5932c8b732532889f038]) (by decide+kernel)
+def s23d7_1:=s23s 56 [0xc90be9095cbe3fa90bef9217c4947f68a3fc470be90e15ed0c7f6823f503fb3f1fd9e8fecec7ea2615e2282bd9c8fd4622fa85c5f50f8bea0e15c0162fa82c57,0xfbe105fa4f8be09f17df182fe27c5f1fd7c4f5c3f7cb89e182377c182577c1825f1cb1b8e58fc72df15c72df17db8c7ef8644bedbaf8bf11215d2202f80485f5,0xb895c9ea4e3f6e51fbe1fb6d8fc7f5313d4ac76a563f1fdc45f7c48bff1f17df502]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s23l7_1:s23L7 s23d7_1:=s23g7 (s23h 582 64 [0xc7d425cf731310945fb810441ddc14086081cc523ae72905612211824ca2105a9bcc920c4990202089d1b7100ad832269223448294e1222709113090544625ec,0xee2308dfe604249c162910db440941db8225308206a09976848943e6262ed431d40b148952d9e88b0fe31d3288b1138ad96ee2102247d0b75453e16f30b0a42,0xe52ec6830f541990e8ca092b09a894c6f6cb758ba989df826d3e4e4ac3e6ffc9eb2c37fe22c48fa1d682090456252f7166e10acc14b510938ac0d60856010930,0x68a3bb1842378c82816dce59cbc8b7b924ff05eb3d78a686505184c4cdcbdee62f60b6f5a306ee56a59dd8ebff4196e6c127f048104890c37ec2ff4bd2bbb83,0x45d0591d042131498329d0ab411812682053a6fdc42510619304820252dd6741a487ffe8]) (by decide+kernel)
+def s23d7_2:=s23s 56 [0x8bc37c5e1be3f3f11fe20c72dfcc45bc480bb8841748d47eb2e3f5c989f11713d7122ffc5c5f5d40beb8417e92e2f825c5f5c60bf89717ed1c7edce3fc44ae5f,0xfed2c7f6923f0048bed87e11e3f6e91f96b8fc46c7e8463f4211f9b78fc92c7e20a3f14f1f9248fc6547e3563f0871fb21db21f8ff8fc6247f89317e2622f9b2,0x1fc8fed3c7f69a3f0e31f9ca8ece547e83a3f50b1f9fb8]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s23l7_2:s23L7 s23d7_2:=s23g7 (s23h 659 115 [0xea3468c989a4b9a1cd39a18424d4c7376121ad0ca4d13047fb6674dba69dd97d461dc0a712237849bf6155d4bd2dfb634a4de20663932822dcc0d2d507840e60,0x930c8834cd183e1103ee0861048ca0da4c850944ef41a013f9882841e50f832733e83821e53797354d375632889e64c46510c883798bfab08c914894dfb86f4d,0x288c6532054c44096e15d2da25d4da205ab4c126d6b4411fbf707710398077040d63f83292ff0317dc4232d3dd83a7f73180985e06b506090434a6e592833463,0x1844d6e6402920cca612dcdb73022618d12ee29262a0619d35a27d51bb8b1b02a63b8b1944a2511945bf0493510229c31a28d0104c626a60bee4fa2650794421,0x46043b8b83421211842066191094460425119e4c1221298e44a2300d43e08248f15ef31499021149d40d64df94425119440e0d3048d3e7107fe8ec82645d4873,0x49914894]) (by decide+kernel)
+def s23d7_3:=s23s 35 [0x7e987ed923fb551fda98fd4247ea263f5111f9108fed447edd63f8848ae18e48b636a3f2d31fa878fdb1c7e2323ff930af13e15ca047ff0a04be7263ff87265f,0x4a8fc7e47e3f298be27a3f13d4c5f6cb1fdae8fed6c7ea2a3b5151fdac8fed5c]
+set_option maxHeartbeats 0 in
+theorem s23l7_3:s23L7 s23d7_3:=s23g7 (s23h 322 156 [0x32894db8944601a10c97e87f30ba3651783de03918244a230232dcd1a6c94409b06524da41949908c10479bd46e858402a622048c210810c884a231c88200fdc,0x3081230f47e811e25cf09a21cfdc4a71d12d3120930c894e9446275128824c2128830c99644a61930b88b5a08c1bc1059d537b48846042eb2251183da2e61239,0x18594c4e2511945bc64b7a089e3c17a98cea46527]) (by decide+kernel)
+def s23_d_7:=((s23d7_0++s23d7_1)++(s23d7_2++s23d7_3))
+theorem s23_l_7:s23L7 s23_d_7:=(LA (LA s23l7_0 s23l7_1) (LA s23l7_2 s23l7_3))
+def s23_x_7:=toC256 s23_d_7
+set_option maxHeartbeats 0 in
+theorem s23_n_7:203=s23_d_7.length:=by decide+kernel
+def s23_d_8:=s23s 32 [0x10fc31c7e2563f243ff83f1c91fa01f9c78fc00fe80fc40fe90fc10fcc0ff10fd70fc95c7e3fa3f7c3f483f383f503f2c3f18f1f8ed8fdd0fc3fc7e1d23f3c3f,0x130fe60fe20fd]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem s23_l_8:LevelN true s23_T 8 s23_d_8:=levelStep_fast (nl:=203) (nx:=s23_x_7) (s23h 959 38 [0x4e1aef87e22103071082106f90bc080a30a15fb6fa3bcab117271108e0c5191f87c566ec5c9c4639bc2fb2737bd9f0192c75e0e31f8283516ec5c9c55f5b1d0c,0x8b0840c1c16c10415cf4b2da92eb2dc120df9f83aae8734fd0dd82b8841c18ce0e437d13746ff241855f3178a68c545e56886dfe72fc2c4f750e0c130a8b8e36,0x537609b27a6f73827d1150886238b82836070a04b7b35e07fababb4fc5d11710838345ce812dc4284c5a9c33ed1517dcad05f4721283c39382a2e3b45dac40be,0x36b2cb68861a874f891a223230f0f35c244fdc420e10ea230f17e3d21cf27110838315c1271d97d0441e3c0e08495af0b0d6ee5cd536a4f7bd92c5c496a2d81b,0x386752ddd8f71630febf04e22e8bfb78ae8a74c0fe3d8e94c8a68a34cfef20c7de0571d93ef65af965f4feb6d83a7f7636ee8c410da9b7bd86b5cb6a4d6db537,0x79f80c9c4bfbd8e24e0b88c52118533025b9e85c44e261ca4e56ac1ba77a68f638247f57b3d108b83dcf8b53d04e395d0eeaf63a14c785fa117063b1c5f0e439,0xc287024645b5271a699f3356248f1958788b97c1c1ee7c2a2e3bc13df17a103072faad19691b77f74833f7b8b190be10298bf03938ec7b70c53d2f926a2a6980,0x9d370f575b767ffbb8579e2e21bc79845e0e0f60d3dce0b190bbaf0299961c689fcdb3d1127df264f0fc65ac49c5c40c1f091e789147824e5f46183a40ae2908,0x64241242d9da60d4848983ca03f796a79747938ba0de8ef425060fb214fd9007ae6c18ddccb4f8853d1fa5e7ce23d7108383dce8b27d97c4b16534d13c781c33,1]) s23_cfg s23_l_7 s23_n_7 rfl (by decide+kernel)
+def s23_x_8:=toC256 s23_d_8
+set_option maxHeartbeats 0 in
+theorem s23_n_8:32=s23_d_8.length:=rfl
+def s23_d_9:=s23s 1 [31]
+set_option maxHeartbeats 0 in
+theorem s23_l_9:LevelN true s23_T 9 s23_d_9:=levelStep_fast (nl:=32) (nx:=s23_x_8) (s23h 17 38 [0x6f7bdef7bdef7bdef77f7b]) s23_cfg s23_l_8 s23_n_8 rfl (by decide+kernel)
+set_option maxHeartbeats 0 in
+theorem s23_L : LowN true s23_R s23_T 10 := lowSearch s23_B s23_l_9 (by decide +kernel)
 
 def s24_T:Nat:=0x2828282828282828
 def s24_R:List Nat:=[0,1,2]
@@ -1795,679 +2224,511 @@ def s24_QM:List Nat:=[1,2,4,16,64,0x80]
 def s24_C16:=toC16 s24_t.cuts
 def s24_K16:=toC16 (s24_t.kws.map mkKwM)
 theorem s24_cfg:DagCfg true s24_R s24_T s24_E s24_t 1 1 63 2 6 64 65 0xfff s24_PM s24_QM s24_C16 s24_K16:=mkDagCfg s24_B s24_tp (by decide+kernel)
-def s24_code (_:Nat):Nat×Nat:=(65536,65536)
+def s24_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s24s:=Packed.states g_in3 g_bank 11
 def s24h:=Packed.hints s24_code
 def s24_d_3:=s24s 1 [7]
 set_option maxHeartbeats 0 in
-theorem s24_l_3:LevelN true s24_T 3 s24_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s24h 0 1 [0]) s24_cfg (LevelN_nil true s24_T 2) rfl rfl (by decide+kernel)
+theorem s24_l_3:LevelN true s24_T 3 s24_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s24h 0 4 [0]) s24_cfg (LevelN_nil true s24_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
 theorem s24_L : LowN true s24_R s24_T 4 := lowSearch s24_B s24_l_3 (by decide +kernel)
 
-def s25_T:Nat:=0xbcbcbcbcbcbcbcbc
-def s25_R:List Nat:=[0,1,2]
-def s25_E:List (Nat×Nat×Nat):=[(0,6,7),(1,0,2),(2,0,4)]
+def s25_T:Nat:=0x2c802c802c802c8
+def s25_R:List Nat:=[0,1,2,3]
+def s25_E:List (Nat×Nat×Nat):=[(0,2,3),(1,1,3),(2,2,6),(3,1,9)]
 theorem s25_B:baseOK s25_T s25_R s25_E=true:=by decide+kernel
-theorem s25_s_0:SliceProp true s25_R s25_T (0x5555555555555555,3,[1,2],false):=mkSlice (w:=0) s25_B s1_B s1_L (by decide+kernel)
-def s25_Z:List SliceD:=[(0x5555555555555555,3,[1,2],false)]
+theorem s25_s_0:SliceProp true s25_R s25_T (0xaaaaaaaaaaaaaaaa,4,[1,2,3],false):=mkSlice (w:=1) s25_B s8_B s8_L (by decide+kernel)
+theorem s25_s_1:SliceProp true s25_R s25_T (0xf0f0f0f0f0f0f0f,4,[0,1,3],false):=mkSlice (w:=0) s25_B s24_B s24_L (by decide+kernel)
+def s25_Z:List SliceD:=[(0xaaaaaaaaaaaaaaaa,4,[1,2,3],false),(0xf0f0f0f0f0f0f0f,4,[0,1,3],false)]
 theorem s25_Z_ok:∀ s ∈ s25_Z,SliceProp true s25_R s25_T s:=by
  intro s hs;simp only [s25_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s25_s_0
-def s25_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s25_t:Tabs:=(s25_C.map (mkCut true s25_Z),[],[[]],[2,3,4,5,7],[0,1,6])
+ rcases hs with rfl|rfl
+ · exact s25_s_0
+ · exact s25_s_1
+def s25_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[])]
+def s25_t:Tabs:=(s25_C.map (mkCut true s25_Z),[],[[]],[3,6,7,9],[0,1,2,4,5,8,10,11,12,13,14,15])
 theorem s25_tp:TabsP true s25_R s25_T s25_t:=mkTabsP (cutsGood s25_Z_ok (by decide+kernel)) (by decide+kernel)
-def s25_PM:List Nat:=[4,8,16,32,0x80]
-def s25_QM:List Nat:=[1,2,64]
+def s25_PM:List Nat:=[8,64,0x80,0x200]
+def s25_QM:List Nat:=[1,2,4,16,32,0x100,0x400,0x800,0x1000,0x2000,0x4000,0x8000]
 def s25_C16:=toC16 s25_t.cuts
 def s25_K16:=toC16 (s25_t.kws.map mkKwM)
-theorem s25_cfg:DagCfg true s25_R s25_T s25_E s25_t 1 1 7 5 3 8 0x1249 0x7fff s25_PM s25_QM s25_C16 s25_K16:=mkDagCfg s25_B s25_tp (by decide+kernel)
-def s25_code (_:Nat):Nat×Nat:=(65536,65536)
-def s25s:=Packed.states g_in3 g_bank 11
+theorem s25_cfg:DagCfg true s25_R s25_T s25_E s25_t 2 2 0xfff 4 12 0x1000 0x1001001001 0xffffffffffff s25_PM s25_QM s25_C16 s25_K16:=mkDagCfg s25_B s25_tp (by decide+kernel)
+def s25_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (65541,4) else (65537,4)) else (65539,3)) else (0,2)) else (65544,1))
+def s25s:=Packed.states g_in4 g_bank 11
 def s25h:=Packed.hints s25_code
-def s25_d_3:=s25s 1 [7]
+def s25_d_3:=s25s 5 [0x1404128488d8d58f321b1ff1e]
 set_option maxHeartbeats 0 in
-theorem s25_l_3:LevelN true s25_T 3 s25_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s25h 0 1 [0]) s25_cfg (LevelN_nil true s25_T 2) rfl rfl (by decide+kernel)
+theorem s25_l_3:LevelN true s25_T 3 s25_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s25h 0 5 [0]) s25_cfg (LevelN_nil true s25_T 2) rfl rfl (by decide+kernel)
+def s25_x_3:=toC256 s25_d_3
 set_option maxHeartbeats 0 in
-theorem s25_L : LowN true s25_R s25_T 4 := lowSearch s25_B s25_l_3 (by decide +kernel)
+theorem s25_n_3:5=s25_d_3.length:=rfl
+def s25_d_4:=s25s 4 [0xa03e207e90f821f]
+set_option maxHeartbeats 0 in
+theorem s25_l_4:LevelN true s25_T 4 s25_d_4:=levelStep_fast (nl:=5) (nx:=s25_x_3) (s25h 6 5 [0x3cba]) s25_cfg s25_l_3 s25_n_3 rfl (by decide+kernel)
+def s25_x_4:=toC256 s25_d_4
+set_option maxHeartbeats 0 in
+theorem s25_n_4:4=s25_d_4.length:=rfl
+def s25_d_5:=s25s 1 [15]
+set_option maxHeartbeats 0 in
+theorem s25_l_5:LevelN true s25_T 5 s25_d_5:=levelStep_fast (nl:=4) (nx:=s25_x_4) (s25h 4 5 [13]) s25_cfg s25_l_4 s25_n_4 rfl (by decide+kernel)
+set_option maxHeartbeats 0 in
+theorem s25_L : LowN true s25_R s25_T 6 := lowSearch s25_B s25_l_5 (by decide +kernel)
 
-def s26_T:Nat:=0x83cccf0c83cccf0c
-def s26_R:List Nat:=[0,1,2,3,4]
-def s26_E:List (Nat×Nat×Nat):=[(0,30,31),(1,0,2),(2,2,6),(3,0,8),(4,6,22)]
-set_option maxHeartbeats 0 in
+def s26_T:Nat:=0xaad8aad8aad8aad8
+def s26_R:List Nat:=[0,1,2,3]
+def s26_E:List (Nat×Nat×Nat):=[(0,2,3),(1,1,3),(2,0,4),(3,1,9)]
 theorem s26_B:baseOK s26_T s26_R s26_E=true:=by decide+kernel
-theorem s26_s_0:SliceProp true s26_R s26_T (0xc0c0c0c0c0c0c0c0,4,[0,3,4],false):=mkSlice (w:=6) s26_B s25_B s25_L (by decide+kernel)
-theorem s26_s_1:SliceProp true s26_R s26_T (0xff000000ff000000,4,[1,2,0],true):=mkSlice (w:=24) s26_B s4_B s4_L (by decide+kernel)
-theorem s26_s_2:SliceProp true s26_R s26_T (0xaaaa0000aaaa,4,[1,3,2],false):=mkSlice (w:=1) s26_B s3_B s3_L (by decide+kernel)
-theorem s26_s_3:SliceProp true s26_R s26_T (0xa0a00000a0a0000,3,[1,3],false):=mkSlice (w:=17) s26_B s1_B s1_L (by decide+kernel)
-theorem s26_s_4:SliceProp true s26_R s26_T (0x4040404040404040,3,[3,4],false):=mkSlice (w:=6) s26_B s1_B s1_L (by decide+kernel)
-theorem s26_s_5:SliceProp true s26_R s26_T (0x8888888888888888,5,[3,4,2],true):=mkSlice (w:=3) s26_B s0_B s0_L (by decide+kernel)
-theorem s26_s_6:SliceProp true s26_R s26_T (0xa0a0a0a0a0a0a0a,4,[1,3,4],false):=mkSlice (w:=1) s26_B s4_B s4_L (by decide+kernel)
-theorem s26_s_7:SliceProp true s26_R s26_T (0x555500005555,4,[1,3,2],false):=mkSlice (w:=0) s26_B s3_B s3_L (by decide+kernel)
-theorem s26_s_8:SliceProp true s26_R s26_T (0xaa000000aa000000,3,[1,2],true):=mkSlice (w:=25) s26_B s1_B s1_L (by decide+kernel)
-theorem s26_s_9:SliceProp true s26_R s26_T (0x505050505050505,4,[1,3,4],false):=mkSlice (w:=0) s26_B s4_B s4_L (by decide+kernel)
-theorem s26_s_10:SliceProp true s26_R s26_T (0xcccccccccccccccc,6,[3,4,2,0],true):=mkSlice (w:=2) s26_B s21_B s21_L (by decide+kernel)
-theorem s26_s_11:SliceProp true s26_R s26_T (0xff00ff00ff00ff00,5,[4,2,0,1],true):=mkSlice (w:=8) s26_B s23_B s23_L (by decide+kernel)
-theorem s26_s_12:SliceProp true s26_R s26_T (0xffff0000ffff0000,6,[0,1,2,3],false):=mkSlice (w:=16) s26_B s22_B s22_L (by decide+kernel)
-theorem s26_s_13:SliceProp true s26_R s26_T (0x5555555555555555,7,[1,2,3,4],false):=mkSlice (w:=0) s26_B s20_B s20_L (by decide+kernel)
-theorem s26_s_14:SliceProp true s26_R s26_T (0x5050505050505050,4,[1,3,4],false):=mkSlice (w:=4) s26_B s24_B s24_L (by decide+kernel)
-theorem s26_s_15:SliceProp true s26_R s26_T (0xaaaaaaaaaaaaaaaa,7,[1,2,3,4],false):=mkSlice (w:=1) s26_B s6_B s6_L (by decide+kernel)
-theorem s26_s_16:SliceProp true s26_R s26_T (0xaa00aa00aa00aa00,4,[4,2,1],true):=mkSlice (w:=9) s26_B s5_B s5_L (by decide+kernel)
-def s26_Z:List SliceD:=[(0xc0c0c0c0c0c0c0c0,4,[0,3,4],false),(0xff000000ff000000,4,[1,2,0],true),(0xaaaa0000aaaa,4,[1,3,2],false),(0xa0a00000a0a0000,3,[1,3],false),(0x4040404040404040,3,[3,4],false),(0x8888888888888888,5,[3,4,2],true),(0xa0a0a0a0a0a0a0a,4,[1,3,4],false),(0x555500005555,4,[1,3,2],false),(0xaa000000aa000000,3,[1,2],true),(0x505050505050505,4,[1,3,4],false),(0xcccccccccccccccc,6,[3,4,2,0],true),(0xff00ff00ff00ff00,5,[4,2,0,1],true),(0xffff0000ffff0000,6,[0,1,2,3],false),(0x5555555555555555,7,[1,2,3,4],false),(0x5050505050505050,4,[1,3,4],false),(0xaaaaaaaaaaaaaaaa,7,[1,2,3,4],false),(0xaa00aa00aa00aa00,4,[4,2,1],true)]
+theorem s26_s_0:SliceProp true s26_R s26_T (0xf0f0f0f0f0f0f0f0,4,[3,1,0],true):=mkSlice (w:=4) s26_B s8_B s8_L (by decide+kernel)
+def s26_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f0,4,[3,1,0],true)]
 theorem s26_Z_ok:∀ s ∈ s26_Z,SliceProp true s26_R s26_T s:=by
  intro s hs;simp only [s26_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
- · exact s26_s_0
- · exact s26_s_1
- · exact s26_s_2
- · exact s26_s_3
- · exact s26_s_4
- · exact s26_s_5
- · exact s26_s_6
- · exact s26_s_7
- · exact s26_s_8
- · exact s26_s_9
- · exact s26_s_10
- · exact s26_s_11
- · exact s26_s_12
- · exact s26_s_13
- · exact s26_s_14
- · exact s26_s_15
- · exact s26_s_16
-def s26_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[]),(3,[]),(4,[]),(5,[]),(6,[]),(7,[]),(8,[]),(9,[]),(10,[]),(11,[]),(12,[]),(13,[(0,0,3)]),(13,[(0,0,2)]),(13,[]),(5,[(0,0,2)]),(14,[]),(10,[(2,0,1)]),(15,[(3,1,2)]),(16,[]),(13,[(2,0,3)]),(15,[]),(13,[(2,0,2)]),(10,[(1,0,1)]),(10,[(3,0,1)]),(10,[(0,0,1)]),(13,[(0,0,2),(3,4,1)])]
-def s26_t:Tabs:=(s26_C.map (mkCut true s26_Z),[],[[]],[2,3,8,9,10,11,14,15,18,19,22,23,24,25,31],[0,1,4,5,6,7,12,13,16,17,20,21,26,27,28,29,30])
-set_option maxHeartbeats 0 in
+ subst hs;exact s26_s_0
+def s26_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
+def s26_t:Tabs:=(s26_C.map (mkCut true s26_Z),[],[[]],[3,4,6,7,9,11,13,15],[0,1,2,5,8,10,12,14])
 theorem s26_tp:TabsP true s26_R s26_T s26_t:=mkTabsP (cutsGood s26_Z_ok (by decide+kernel)) (by decide+kernel)
-def s26_PM:List Nat:=[4,8,0x100,0x200,0x400,0x800,0x4000,0x8000,0x40000,0x80000,0x400000,0x800000,0x1000000,0x2000000,0x80000000]
-def s26_QM:List Nat:=[1,2,16,32,64,0x80,0x1000,0x2000,0x10000,0x20000,0x100000,0x200000,0x4000000,0x8000000,0x10000000,0x20000000,0x40000000]
+def s26_PM:List Nat:=[8,16,64,0x80,0x200,0x800,0x2000,0x8000]
+def s26_QM:List Nat:=[1,2,4,32,0x100,0x400,0x1000,0x4000]
 def s26_C16:=toC16 s26_t.cuts
 def s26_K16:=toC16 (s26_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s26_cfg:DagCfg true s26_R s26_T s26_E s26_t 28 28 0x1ffff 15 17 0x20000 (ofL [0x8000400020001,0x800040002000100,0x4000200010000,0x400020001000080]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fff]) s26_PM s26_QM s26_C16 s26_K16:=mkDagCfg s26_B s26_tp (by decide+kernel)
-def s26_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (65540,7) else (16,7)) else (17,6)) else (bif bt v 5 then (11,6) else (10,6))) else (bif bt v 4 then (15,5) else (14,5))) else (bif bt v 3 then (bif bt v 4 then (12,5) else (9,5)) else (bif bt v 4 then (4,5) else (2,5)))) else (bif bt v 2 then (bif bt v 3 then (65544,4) else (65542,4)) else (bif bt v 3 then (65541,4) else (7,4)))) else (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (6,4) else (3,4)) else (bif bt v 3 then (1,4) else (0,4))) else (bif bt v 2 then (65537,3) else (5,3))))
-def s26s:=Packed.states g_in5 g_bank 11
+theorem s26_cfg:DagCfg true s26_R s26_T s26_E s26_t 1 1 0xff 8 8 0x100 0x101010101010101 0xffffffffffffffff s26_PM s26_QM s26_C16 s26_K16:=mkDagCfg s26_B s26_tp (by decide+kernel)
+def s26_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
+def s26s:=Packed.states g_in4 g_bank 11
 def s26h:=Packed.hints s26_code
-def s26_d_5:=s26s 14 [0xfc9c44c4ae6324e257,0x3f75b1fc44bf2ebac8,0xeebe309f11304aeeba,0x613dd84613cf74f6c9,0x1fbb28fc6261935d8c,0x767]
+def s26_d_4:=s26s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s26_l_5:LevelN true s26_T 5 s26_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s26h 9 28 [0x22d3fe2b11]) s26_cfg (LevelN_nil true s26_T 4) rfl rfl (by decide+kernel)
-def s26_x_5:=toC16 s26_d_5
+theorem s26_l_4:LevelN true s26_T 4 s26_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s26h 0 4 [0]) s26_cfg (LevelN_nil true s26_T 3) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s26_n_5:14=s26_d_5.length:=rfl
-def s26_d_6:=s26s 24 [0x3278be63678b64e23f,0xcbf11da4be784c4be6,0x112acbf11db4bf11da,0x747e56b10be63710bf,0x93cf24613c61ed93cf,0x626293cc6c613c61ee,0x7e9863f0d717a5f8fc,0x7a3b7711fa608fddbc,0x1dcc769]
-set_option maxHeartbeats 0 in
-theorem s26_l_6:LevelN true s26_T 6 s26_d_6:=levelStep_fast (nl:=14) (nx:=s26_x_5) (s26h 97 28 [0x6f17e07c6457b437f3,0x5d441d27a62172c1c6,0x712097e7e7c6271b2,0x832a669482970cae2d,0x7f3a0918b125126c91,0xb469584ae257b321c6,0xae1abf859e63c8]) s26_cfg s26_l_5 s26_n_5 rfl (by decide+kernel)
-def s26_x_6:=toC16 s26_d_6
-set_option maxHeartbeats 0 in
-theorem s26_n_6:24=s26_d_6.length:=rfl
-def s26_d_7:=s26s 15 [0xe487f107e787e76e3f,0x98d8fc7645e305e307,0x56a3f303f4c51f8e1f,0x1311f98c8fc75c7e]
-set_option maxHeartbeats 0 in
-theorem s26_l_7:LevelN true s26_T 7 s26_d_7:=levelStep_fast (nl:=24) (nx:=s26_x_6) (s26h 116 28 [0x1e36898da5f704b17,0x614ba78ba469f07a5d,0xe6e96c195d8f67ca60,0x57c4fcc1759502ca7e,0x5395cbf0dc21730a52,0x4a0b8d5e6d663aeb9b,0x4a59585c66d5711aaa,0xa29a56156b3a14b8a2,0]) s26_cfg s26_l_6 s26_n_6 rfl (by decide+kernel)
-def s26_x_7:=toC16 s26_d_7
-set_option maxHeartbeats 0 in
-theorem s26_n_7:15=s26_d_7.length:=rfl
-def s26_d_8:=s26s 1 [31]
-set_option maxHeartbeats 0 in
-theorem s26_l_8:LevelN true s26_T 8 s26_d_8:=levelStep_fast (nl:=15) (nx:=s26_x_7) (s26h 13 28 [0x1377777374f8b37]) s26_cfg s26_l_7 s26_n_7 rfl (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem s26_L : LowN true s26_R s26_T 9 := lowSearch s26_B s26_l_8 (by decide +kernel)
+theorem s26_L : LowN true s26_R s26_T 5 := lowSearch s26_B s26_l_4 (by decide +kernel)
 
-def s27_T:Nat:=0x2c802c802c802c8
+def s27_T:Nat:=0x28a028a028a028a
 def s27_R:List Nat:=[0,1,2,3]
-def s27_E:List (Nat×Nat×Nat):=[(0,2,3),(1,1,3),(2,2,6),(3,1,9)]
+def s27_E:List (Nat×Nat×Nat):=[(0,0,1),(1,5,7),(2,1,5),(3,3,11)]
 theorem s27_B:baseOK s27_T s27_R s27_E=true:=by decide+kernel
-theorem s27_s_0:SliceProp true s27_R s27_T (0xaaaaaaaaaaaaaaaa,4,[1,2,3],false):=mkSlice (w:=1) s27_B s14_B s14_L (by decide+kernel)
-theorem s27_s_1:SliceProp true s27_R s27_T (0xf0f0f0f0f0f0f0f,4,[0,1,3],false):=mkSlice (w:=0) s27_B s24_B s24_L (by decide+kernel)
-def s27_Z:List SliceD:=[(0xaaaaaaaaaaaaaaaa,4,[1,2,3],false),(0xf0f0f0f0f0f0f0f,4,[0,1,3],false)]
-theorem s27_Z_ok:∀ s ∈ s27_Z,SliceProp true s27_R s27_T s:=by
- intro s hs;simp only [s27_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- rcases hs with rfl|rfl
- · exact s27_s_0
- · exact s27_s_1
-def s27_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[])]
-def s27_t:Tabs:=(s27_C.map (mkCut true s27_Z),[],[[]],[3,6,7,9],[0,1,2,4,5,8,10,11,12,13,14,15])
-theorem s27_tp:TabsP true s27_R s27_T s27_t:=mkTabsP (cutsGood s27_Z_ok (by decide+kernel)) (by decide+kernel)
-def s27_PM:List Nat:=[8,64,0x80,0x200]
-def s27_QM:List Nat:=[1,2,4,16,32,0x100,0x400,0x800,0x1000,0x2000,0x4000,0x8000]
+def s27_Z:List SliceD:=[]
+theorem s27_Z_ok:∀ s ∈ s27_Z,SliceProp true s27_R s27_T s:=fun _ h=>by cases h
+def s27_C:List (Nat×List (Nat×Nat×Nat)):=[]
+def s27_t:Tabs:=(s27_C.map (mkCut true s27_Z),[],[[]],[1,3,7,9],[0,2,4,5,6,8,10,11,12,13,14,15])
+theorem s27_tp:TabsP true s27_R s27_T s27_t:=mkTabsP (cutsGood s27_Z_ok (by decide)) (by decide+kernel)
+def s27_PM:List Nat:=[2,8,0x80,0x200]
+def s27_QM:List Nat:=[1,4,16,32,64,0x100,0x400,0x800,0x1000,0x2000,0x4000,0x8000]
 def s27_C16:=toC16 s27_t.cuts
 def s27_K16:=toC16 (s27_t.kws.map mkKwM)
-theorem s27_cfg:DagCfg true s27_R s27_T s27_E s27_t 2 2 0xfff 4 12 0x1000 0x1001001001 0xffffffffffff s27_PM s27_QM s27_C16 s27_K16:=mkDagCfg s27_B s27_tp (by decide+kernel)
-def s27_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (65541,2) else (65537,2)) else (65544,1))
+theorem s27_cfg:DagCfg true s27_R s27_T s27_E s27_t 0 0 0xfff 4 12 0x1000 0x1001001001 0xffffffffffff s27_PM s27_QM s27_C16 s27_K16:=mkDagCfg s27_B s27_tp (by decide+kernel)
+def s27_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s27s:=Packed.states g_in4 g_bank 11
 def s27h:=Packed.hints s27_code
-def s27_d_3:=s27s 5 [0x21b10b1e0c71b1531e,0x1a8912e]
+def s27_d_3:=s27s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s27_l_3:LevelN true s27_T 3 s27_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s27h 0 2 [0]) s27_cfg (LevelN_nil true s27_T 2) rfl rfl (by decide+kernel)
-def s27_x_3:=toC16 s27_d_3
+theorem s27_l_3:LevelN true s27_T 3 s27_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s27h 0 3 [0]) s27_cfg (LevelN_nil true s27_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s27_n_3:5=s27_d_3.length:=rfl
-def s27_d_4:=s27s 4 [0xd43e487d30fc41f]
-set_option maxHeartbeats 0 in
-theorem s27_l_4:LevelN true s27_T 4 s27_d_4:=levelStep_fast (nl:=5) (nx:=s27_x_3) (s27h 4 2 [52]) s27_cfg s27_l_3 s27_n_3 rfl (by decide+kernel)
-def s27_x_4:=toC16 s27_d_4
-set_option maxHeartbeats 0 in
-theorem s27_n_4:4=s27_d_4.length:=rfl
-def s27_d_5:=s27s 1 [15]
-set_option maxHeartbeats 0 in
-theorem s27_l_5:LevelN true s27_T 5 s27_d_5:=levelStep_fast (nl:=4) (nx:=s27_x_4) (s27h 2 2 [0]) s27_cfg s27_l_4 s27_n_4 rfl (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem s27_L : LowN true s27_R s27_T 6 := lowSearch s27_B s27_l_5 (by decide +kernel)
+theorem s27_L : LowN true s27_R s27_T 4 := lowSearch s27_B s27_l_3 (by decide +kernel)
 
-def s28_T:Nat:=0xaad8aad8aad8aad8
-def s28_R:List Nat:=[0,1,2,3]
-def s28_E:List (Nat×Nat×Nat):=[(0,2,3),(1,1,3),(2,0,4),(3,1,9)]
+def s28_T:Nat:=0x1af2b2001af2b2
+def s28_R:List Nat:=[0,1,2,3,4]
+def s28_E:List (Nat×Nat×Nat):=[(0,0,1),(1,1,3),(2,0,4),(3,6,14),(4,3,19)]
+set_option maxHeartbeats 0 in
 theorem s28_B:baseOK s28_T s28_R s28_E=true:=by decide+kernel
-theorem s28_s_0:SliceProp true s28_R s28_T (0xf0f0f0f0f0f0f0f0,4,[3,1,0],true):=mkSlice (w:=4) s28_B s14_B s14_L (by decide+kernel)
-def s28_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f0,4,[3,1,0],true)]
+theorem s28_s_0:SliceProp true s28_R s28_T (0x88008800880088,3,[2,4],false):=mkSlice (w:=3) s28_B s1_B s1_L (by decide+kernel)
+theorem s28_s_1:SliceProp true s28_R s28_T (0x3333000033330000,4,[0,2,3],false):=mkSlice (w:=16) s28_B s16_B s16_L (by decide+kernel)
+theorem s28_s_2:SliceProp true s28_R s28_T (0xff000000ff,4,[0,2,1],false):=mkSlice (w:=0) s28_B s3_B s3_L (by decide+kernel)
+theorem s28_s_3:SliceProp true s28_R s28_T (0xff000000ff0000,4,[0,1,2],false):=mkSlice (w:=16) s28_B s8_B s8_L (by decide+kernel)
+theorem s28_s_4:SliceProp true s28_R s28_T (0x5050505050505050,3,[4,1,3],true):=mkSlice (w:=4) s28_B s9_B s9_L (by decide+kernel)
+theorem s28_s_5:SliceProp true s28_R s28_T (0x8888888888888888,4,[2,3,4],false):=mkSlice (w:=3) s28_B s8_B s8_L (by decide+kernel)
+theorem s28_s_6:SliceProp true s28_R s28_T (0x3333333333333333,5,[0,2,3,4],false):=mkSlice (w:=0) s28_B s21_B s21_L (by decide+kernel)
+theorem s28_s_7:SliceProp true s28_R s28_T (0xaa00aa00aa00aa,4,[2,4,1],true):=mkSlice (w:=1) s28_B s7_B s7_L (by decide+kernel)
+theorem s28_s_8:SliceProp true s28_R s28_T (0x33003300330033,4,[0,2,4],false):=mkSlice (w:=0) s28_B s4_B s4_L (by decide+kernel)
+theorem s28_s_9:SliceProp true s28_R s28_T (0xa0a0a0a0a0a0a0a,3,[3,1,4],true):=mkSlice (w:=1) s28_B s9_B s9_L (by decide+kernel)
+theorem s28_s_10:SliceProp true s28_R s28_T (0xaaaaaaaaaaaaaaaa,5,[4,3,1,2],true):=mkSlice (w:=1) s28_B s26_B s26_L (by decide+kernel)
+theorem s28_s_11:SliceProp true s28_R s28_T (0x5555555555555555,4,[2,3,1,4],false):=mkSlice (w:=0) s28_B s27_B s27_L (by decide+kernel)
+theorem s28_s_12:SliceProp true s28_R s28_T (0xf0f0f0f0f0f0f0f,4,[0,4,1,3],false):=mkSlice (w:=0) s28_B s27_B s27_L (by decide+kernel)
+theorem s28_s_13:SliceProp true s28_R s28_T (0xcccccccccccccccc,6,[0,2,3,4],false):=mkSlice (w:=2) s28_B s25_B s25_L (by decide+kernel)
+theorem s28_s_14:SliceProp true s28_R s28_T (0xff00ff00ff00ff,7,[0,1,2,4],false):=mkSlice (w:=0) s28_B s10_B s10_L (by decide+kernel)
+theorem s28_s_15:SliceProp true s28_R s28_T (0xf000f000f000f0,3,[4,1,0],true):=mkSlice (w:=4) s28_B s9_B s9_L (by decide+kernel)
+def s28_Z:List SliceD:=[(0x88008800880088,3,[2,4],false),(0x3333000033330000,4,[0,2,3],false),(0xff000000ff,4,[0,2,1],false),(0xff000000ff0000,4,[0,1,2],false),(0x5050505050505050,3,[4,1,3],true),(0x8888888888888888,4,[2,3,4],false),(0x3333333333333333,5,[0,2,3,4],false),(0xaa00aa00aa00aa,4,[2,4,1],true),(0x33003300330033,4,[0,2,4],false),(0xa0a0a0a0a0a0a0a,3,[3,1,4],true),(0xaaaaaaaaaaaaaaaa,5,[4,3,1,2],true),(0x5555555555555555,4,[2,3,1,4],false),(0xf0f0f0f0f0f0f0f,4,[0,4,1,3],false),(0xcccccccccccccccc,6,[0,2,3,4],false),(0xff00ff00ff00ff,7,[0,1,2,4],false),(0xf000f000f000f0,3,[4,1,0],true)]
 theorem s28_Z_ok:∀ s ∈ s28_Z,SliceProp true s28_R s28_T s:=by
  intro s hs;simp only [s28_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s28_s_0
-def s28_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s28_t:Tabs:=(s28_C.map (mkCut true s28_Z),[],[[]],[3,4,6,7,9,11,13,15],[0,1,2,5,8,10,12,14])
+ rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+ · exact s28_s_0
+ · exact s28_s_1
+ · exact s28_s_2
+ · exact s28_s_3
+ · exact s28_s_4
+ · exact s28_s_5
+ · exact s28_s_6
+ · exact s28_s_7
+ · exact s28_s_8
+ · exact s28_s_9
+ · exact s28_s_10
+ · exact s28_s_11
+ · exact s28_s_12
+ · exact s28_s_13
+ · exact s28_s_14
+ · exact s28_s_15
+def s28_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[]),(3,[]),(4,[]),(5,[]),(6,[]),(7,[]),(8,[]),(9,[]),(10,[]),(11,[]),(12,[]),(13,[]),(14,[(2,0,2)]),(14,[]),(14,[(0,0,2)]),(15,[]),(14,[(0,0,2),(3,4,1)]),(13,[(3,1,3)]),(13,[(0,1,3)])]
+def s28_t:Tabs:=(s28_C.map (mkCut true s28_Z),[],[[]],[1,4,5,7,9,12,13,14,15,17,19,20],[0,2,3,6,8,10,11,16,18,21,22,23,24,25,26,27,28,29,30,31])
+set_option maxHeartbeats 0 in
 theorem s28_tp:TabsP true s28_R s28_T s28_t:=mkTabsP (cutsGood s28_Z_ok (by decide+kernel)) (by decide+kernel)
-def s28_PM:List Nat:=[8,16,64,0x80,0x200,0x800,0x2000,0x8000]
-def s28_QM:List Nat:=[1,2,4,32,0x100,0x400,0x1000,0x4000]
+def s28_PM:List Nat:=[2,16,32,0x80,0x200,0x1000,0x2000,0x4000,0x8000,0x20000,0x80000,0x100000]
+def s28_QM:List Nat:=[1,4,8,64,0x100,0x400,0x800,0x10000,0x40000,0x200000,0x400000,0x800000,0x1000000,0x2000000,0x4000000,0x8000000,0x10000000,0x20000000,0x40000000,0x80000000]
 def s28_C16:=toC16 s28_t.cuts
 def s28_K16:=toC16 (s28_t.kws.map mkKwM)
-theorem s28_cfg:DagCfg true s28_R s28_T s28_E s28_t 1 1 0xff 8 8 0x100 0x101010101010101 0xffffffffffffffff s28_PM s28_QM s28_C16 s28_K16:=mkDagCfg s28_B s28_tp (by decide+kernel)
-def s28_code (_:Nat):Nat×Nat:=(65536,65536)
-def s28s:=Packed.states g_in4 g_bank 11
+set_option maxHeartbeats 0 in
+theorem s28_cfg:DagCfg true s28_R s28_T s28_E s28_t 21 21 0xfffff 12 20 0x100000 (ofL [0x10000100001,0x10000100001,0x10000100001,0x10000100001]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff]) s28_PM s28_QM s28_C16 s28_K16:=mkDagCfg s28_B s28_tp (by decide+kernel)
+def s28_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (20,8) else (18,8)) else (26,7)) else (bif bt v 6 then (19,7) else (17,7))) else (bif bt v 5 then (bif bt v 6 then (11,7) else (5,7)) else (65540,6))) else (bif bt v 4 then (bif bt v 5 then (65539,6) else (16,6)) else (bif bt v 5 then (15,6) else (6,6)))) else (bif bt v 3 then (bif bt v 4 then (65544,5) else (65542,5)) else (bif bt v 4 then (65541,5) else (65538,5)))) else (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (14,5) else (12,5)) else (7,4)) else (65537,3))) else (bif bt v 1 then (bif bt v 2 then (2,3) else (1,3)) else (0,2)))
+def s28s:=Packed.states g_in5 g_bank 11
 def s28h:=Packed.hints s28_code
-def s28_d_4:=s28s 1 [15]
+def s28_d_4:=s28s 2 [0x1bb6d848e2f36be55]
 set_option maxHeartbeats 0 in
-theorem s28_l_4:LevelN true s28_T 4 s28_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s28h 0 1 [0]) s28_cfg (LevelN_nil true s28_T 3) rfl rfl (by decide+kernel)
+theorem s28_l_4:LevelN true s28_T 4 s28_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s28h 0 24 [0]) s28_cfg (LevelN_nil true s28_T 3) rfl rfl (by decide+kernel)
+def s28_x_4:=toC256 s28_d_4
 set_option maxHeartbeats 0 in
-theorem s28_L : LowN true s28_R s28_T 5 := lowSearch s28_B s28_l_4 (by decide +kernel)
+theorem s28_n_4:2=s28_d_4.length:=rfl
+def s28_d_5:=s28s 24 [0x36ca57b631792b8bca4795c5e5015c5e4015c5e4d84ae2f2bf2571791db2b0bcea2ba968bc95f5602e8bce02a8bce02b99dea2ea9699d9745e4cecaa2f231e56,0x6ed1bb618bedb46e3e23fb6b1fdb48f85e6d9cae2f]
+set_option maxHeartbeats 0 in
+theorem s28_l_5:LevelN true s28_T 5 s28_d_5:=levelStep_fast (nl:=2) (nx:=s28_x_4) (s28h 15 24 [0x39567277b3af5567]) s28_cfg s28_l_4 s28_n_4 rfl (by decide+kernel)
+def s28_x_5:=toC256 s28_d_5
+set_option maxHeartbeats 0 in
+theorem s28_n_5:24=s28_d_5.length:=rfl
+def s28_d_6:=s28s 49 [0x8f463d017c00c797fb0c797adbc5ea4a2f6e11ba378f4a202f80285f1db285e29a8bea5a50be2f2371792857c03d2980ba53017cceca174a0c797836c7e8da3f,0xe3f2211bb758fc4ada13edd47e3263f3951fa0e8fd50fc23c7edd23f1c71faca8ffc0fdb9c7ed095c9ea4e37b731fb728fd4ac7f6e23f7d709e3be3f6e31f8c8,0x2838f544c7e18f709f6e]
+set_option maxHeartbeats 0 in
+theorem s28_l_6:LevelN true s28_T 6 s28_d_6:=levelStep_fast (nl:=24) (nx:=s28_x_5) (s28h 289 24 [0x2536eb44a1d693814d4102b41e7b75a4ca3cc44e4266159d4cee7d317cfaa63fdec4625bd88690c99955d80cca62cc69f76f018940e0bcd49e6c2211d3ff3a8c,0xec240ab02e1cc08eee14ddc56a3c3d6f10d05ffb8940f4bb8b7c21b84a789416e744624d018902134103a218a3986ee20dba32c3a80c510902a2184f3084b806,0x2ca78729e1e81a13426]) s28_cfg s28_l_5 s28_n_5 rfl (by decide+kernel)
+def s28_x_6:=toC256 s28_d_6
+set_option maxHeartbeats 0 in
+theorem s28_n_6:49=s28_d_6.length:=rfl
+def s28_d_7:=s28s 18 [0x31c7f707e2563f683f403f003f303fe03f5c3f2571f8fe8fdf0ffb0fc63c7e3b63f283f743f3c3f]
+set_option maxHeartbeats 0 in
+theorem s28_l_7:LevelN true s28_T 7 s28_d_7:=levelStep_fast (nl:=49) (nx:=s28_x_6) (s28h 292 24 [0x9ca66117cfa01896d3ac5c091f1138b7e0b6461f2fe9f109bb17dff42385793205687c5c94efa01996d02c51a831ff49a5a221caf9f77c2b62e760f9e80cda0c,0xf19ad88ea1443152c30ae6349b0a566420a2f1b58b98ec062d841617593cc64651737813c42e6f0d9ab92188ecc285a543f9db16e6f70e44310a8d8721710205,0x29e3c592ca32581c97082284155a69847708fe2]) s28_cfg s28_l_6 s28_n_6 rfl (by decide+kernel)
+def s28_x_7:=toC256 s28_d_7
+set_option maxHeartbeats 0 in
+theorem s28_n_7:18=s28_d_7.length:=rfl
+def s28_d_8:=s28s 1 [31]
+set_option maxHeartbeats 0 in
+theorem s28_l_8:LevelN true s28_T 8 s28_d_8:=levelStep_fast (nl:=18) (nx:=s28_x_7) (s28h 18 24 [0x37b08421dedfcef6b9]) s28_cfg s28_l_7 s28_n_7 rfl (by decide+kernel)
+set_option maxHeartbeats 0 in
+theorem s28_L : LowN true s28_R s28_T 9 := lowSearch s28_B s28_l_8 (by decide +kernel)
 
-def s29_T:Nat:=0x28a028a028a028a
+def s29_T:Nat:=0x8380838083808380
 def s29_R:List Nat:=[0,1,2,3]
-def s29_E:List (Nat×Nat×Nat):=[(0,0,1),(1,5,7),(2,1,5),(3,3,11)]
+def s29_E:List (Nat×Nat×Nat):=[(0,6,7),(1,5,7),(2,3,7),(3,0,8)]
 theorem s29_B:baseOK s29_T s29_R s29_E=true:=by decide+kernel
-def s29_Z:List SliceD:=[]
-theorem s29_Z_ok:∀ s ∈ s29_Z,SliceProp true s29_R s29_T s:=fun _ h=>by cases h
-def s29_C:List (Nat×List (Nat×Nat×Nat)):=[]
-def s29_t:Tabs:=(s29_C.map (mkCut true s29_Z),[],[[]],[1,3,7,9],[0,2,4,5,6,8,10,11,12,13,14,15])
-theorem s29_tp:TabsP true s29_R s29_T s29_t:=mkTabsP (cutsGood s29_Z_ok (by decide)) (by decide+kernel)
-def s29_PM:List Nat:=[2,8,0x80,0x200]
-def s29_QM:List Nat:=[1,4,16,32,64,0x100,0x400,0x800,0x1000,0x2000,0x4000,0x8000]
+theorem s29_s_0:SliceProp true s29_R s29_T (0xff00ff00ff00ff00,4,[1,2,0],true):=mkSlice (w:=8) s29_B s4_B s4_L (by decide+kernel)
+def s29_Z:List SliceD:=[(0xff00ff00ff00ff00,4,[1,2,0],true)]
+theorem s29_Z_ok:∀ s ∈ s29_Z,SliceProp true s29_R s29_T s:=by
+ intro s hs;simp only [s29_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
+ subst hs;exact s29_s_0
+def s29_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
+def s29_t:Tabs:=(s29_C.map (mkCut true s29_Z),[],[[]],[7,8,9,15],[0,1,2,3,4,5,6,10,11,12,13,14])
+theorem s29_tp:TabsP true s29_R s29_T s29_t:=mkTabsP (cutsGood s29_Z_ok (by decide+kernel)) (by decide+kernel)
+def s29_PM:List Nat:=[0x80,0x100,0x200,0x8000]
+def s29_QM:List Nat:=[1,2,4,8,16,32,64,0x400,0x800,0x1000,0x2000,0x4000]
 def s29_C16:=toC16 s29_t.cuts
 def s29_K16:=toC16 (s29_t.kws.map mkKwM)
-theorem s29_cfg:DagCfg true s29_R s29_T s29_E s29_t 0 0 0xfff 4 12 0x1000 0x1001001001 0xffffffffffff s29_PM s29_QM s29_C16 s29_K16:=mkDagCfg s29_B s29_tp (by decide+kernel)
-def s29_code (_:Nat):Nat×Nat:=(65536,65536)
+theorem s29_cfg:DagCfg true s29_R s29_T s29_E s29_t 1 1 0xfff 4 12 0x1000 0x1001001001 0xffffffffffff s29_PM s29_QM s29_C16 s29_K16:=mkDagCfg s29_B s29_tp (by decide+kernel)
+def s29_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s29s:=Packed.states g_in4 g_bank 11
 def s29h:=Packed.hints s29_code
-def s29_d_3:=s29s 1 [15]
+def s29_d_4:=s29s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s29_l_3:LevelN true s29_T 3 s29_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s29h 0 0 [0]) s29_cfg (LevelN_nil true s29_T 2) rfl rfl (by decide+kernel)
+theorem s29_l_4:LevelN true s29_T 4 s29_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s29h 0 4 [0]) s29_cfg (LevelN_nil true s29_T 3) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s29_L : LowN true s29_R s29_T 4 := lowSearch s29_B s29_l_3 (by decide +kernel)
+theorem s29_L : LowN true s29_R s29_T 5 := lowSearch s29_B s29_l_4 (by decide +kernel)
 
-def s30_T:Nat:=0x1af2b2001af2b2
-def s30_R:List Nat:=[0,1,2,3,4]
-def s30_E:List (Nat×Nat×Nat):=[(0,0,1),(1,1,3),(2,0,4),(3,6,14),(4,3,19)]
-set_option maxHeartbeats 0 in
+def s30_T:Nat:=0x1a001a001a001a
+def s30_R:List Nat:=[0,1,2,3]
+def s30_E:List (Nat×Nat×Nat):=[(0,0,1),(1,4,6),(2,0,4),(3,1,9)]
 theorem s30_B:baseOK s30_T s30_R s30_E=true:=by decide+kernel
-theorem s30_s_0:SliceProp true s30_R s30_T (0x88008800880088,3,[2,4],false):=mkSlice (w:=3) s30_B s1_B s1_L (by decide+kernel)
-theorem s30_s_1:SliceProp true s30_R s30_T (0x3333000033330000,4,[0,2,3],false):=mkSlice (w:=16) s30_B s10_B s10_L (by decide+kernel)
-theorem s30_s_2:SliceProp true s30_R s30_T (0xff000000ff,4,[0,2,1],false):=mkSlice (w:=0) s30_B s3_B s3_L (by decide+kernel)
-theorem s30_s_3:SliceProp true s30_R s30_T (0xff000000ff0000,4,[0,1,2],false):=mkSlice (w:=16) s30_B s14_B s14_L (by decide+kernel)
-theorem s30_s_4:SliceProp true s30_R s30_T (0x5050505050505050,3,[4,1,3],true):=mkSlice (w:=4) s30_B s7_B s7_L (by decide+kernel)
-theorem s30_s_5:SliceProp true s30_R s30_T (0x8888888888888888,4,[2,3,4],false):=mkSlice (w:=3) s30_B s14_B s14_L (by decide+kernel)
-theorem s30_s_6:SliceProp true s30_R s30_T (0x3333333333333333,5,[0,2,3,4],false):=mkSlice (w:=0) s30_B s16_B s16_L (by decide+kernel)
-theorem s30_s_7:SliceProp true s30_R s30_T (0xaa00aa00aa00aa,4,[2,4,1],true):=mkSlice (w:=1) s30_B s18_B s18_L (by decide+kernel)
-theorem s30_s_8:SliceProp true s30_R s30_T (0x33003300330033,4,[0,2,4],false):=mkSlice (w:=0) s30_B s4_B s4_L (by decide+kernel)
-theorem s30_s_9:SliceProp true s30_R s30_T (0xa0a0a0a0a0a0a0a,3,[3,1,4],true):=mkSlice (w:=1) s30_B s7_B s7_L (by decide+kernel)
-theorem s30_s_10:SliceProp true s30_R s30_T (0xaaaaaaaaaaaaaaaa,5,[4,3,1,2],true):=mkSlice (w:=1) s30_B s28_B s28_L (by decide+kernel)
-theorem s30_s_11:SliceProp true s30_R s30_T (0x5555555555555555,4,[2,3,1,4],false):=mkSlice (w:=0) s30_B s29_B s29_L (by decide+kernel)
-theorem s30_s_12:SliceProp true s30_R s30_T (0xf0f0f0f0f0f0f0f,4,[0,4,1,3],false):=mkSlice (w:=0) s30_B s29_B s29_L (by decide+kernel)
-theorem s30_s_13:SliceProp true s30_R s30_T (0xcccccccccccccccc,6,[0,2,3,4],false):=mkSlice (w:=2) s30_B s27_B s27_L (by decide+kernel)
-theorem s30_s_14:SliceProp true s30_R s30_T (0xff00ff00ff00ff,7,[0,1,2,4],false):=mkSlice (w:=0) s30_B s20_B s20_L (by decide+kernel)
-theorem s30_s_15:SliceProp true s30_R s30_T (0xf000f000f000f0,3,[4,1,0],true):=mkSlice (w:=4) s30_B s7_B s7_L (by decide+kernel)
-def s30_Z:List SliceD:=[(0x88008800880088,3,[2,4],false),(0x3333000033330000,4,[0,2,3],false),(0xff000000ff,4,[0,2,1],false),(0xff000000ff0000,4,[0,1,2],false),(0x5050505050505050,3,[4,1,3],true),(0x8888888888888888,4,[2,3,4],false),(0x3333333333333333,5,[0,2,3,4],false),(0xaa00aa00aa00aa,4,[2,4,1],true),(0x33003300330033,4,[0,2,4],false),(0xa0a0a0a0a0a0a0a,3,[3,1,4],true),(0xaaaaaaaaaaaaaaaa,5,[4,3,1,2],true),(0x5555555555555555,4,[2,3,1,4],false),(0xf0f0f0f0f0f0f0f,4,[0,4,1,3],false),(0xcccccccccccccccc,6,[0,2,3,4],false),(0xff00ff00ff00ff,7,[0,1,2,4],false),(0xf000f000f000f0,3,[4,1,0],true)]
+theorem s30_s_0:SliceProp true s30_R s30_T (0xff00ff00ff00ff,4,[0,1,2],false):=mkSlice (w:=0) s30_B s8_B s8_L (by decide+kernel)
+def s30_Z:List SliceD:=[(0xff00ff00ff00ff,4,[0,1,2],false)]
 theorem s30_Z_ok:∀ s ∈ s30_Z,SliceProp true s30_R s30_T s:=by
  intro s hs;simp only [s30_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
- · exact s30_s_0
- · exact s30_s_1
- · exact s30_s_2
- · exact s30_s_3
- · exact s30_s_4
- · exact s30_s_5
- · exact s30_s_6
- · exact s30_s_7
- · exact s30_s_8
- · exact s30_s_9
- · exact s30_s_10
- · exact s30_s_11
- · exact s30_s_12
- · exact s30_s_13
- · exact s30_s_14
- · exact s30_s_15
-def s30_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[]),(3,[]),(4,[]),(5,[]),(6,[]),(7,[]),(8,[]),(9,[]),(10,[]),(11,[]),(12,[]),(13,[]),(14,[(2,0,2)]),(14,[]),(14,[(0,0,2)]),(15,[]),(14,[(0,0,2),(3,4,1)]),(13,[(3,1,3)]),(13,[(0,1,3)])]
-def s30_t:Tabs:=(s30_C.map (mkCut true s30_Z),[],[[]],[1,4,5,7,9,12,13,14,15,17,19,20],[0,2,3,6,8,10,11,16,18,21,22,23,24,25,26,27,28,29,30,31])
-set_option maxHeartbeats 0 in
+ subst hs;exact s30_s_0
+def s30_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
+def s30_t:Tabs:=(s30_C.map (mkCut true s30_Z),[],[[]],[1,3,4],[0,2,5,6,7,8,9,10,11,12,13,14,15])
 theorem s30_tp:TabsP true s30_R s30_T s30_t:=mkTabsP (cutsGood s30_Z_ok (by decide+kernel)) (by decide+kernel)
-def s30_PM:List Nat:=[2,16,32,0x80,0x200,0x1000,0x2000,0x4000,0x8000,0x20000,0x80000,0x100000]
-def s30_QM:List Nat:=[1,4,8,64,0x100,0x400,0x800,0x10000,0x40000,0x200000,0x400000,0x800000,0x1000000,0x2000000,0x4000000,0x8000000,0x10000000,0x20000000,0x40000000,0x80000000]
+def s30_PM:List Nat:=[2,8,16]
+def s30_QM:List Nat:=[1,4,32,64,0x80,0x100,0x200,0x400,0x800,0x1000,0x2000,0x4000,0x8000]
 def s30_C16:=toC16 s30_t.cuts
 def s30_K16:=toC16 (s30_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s30_cfg:DagCfg true s30_R s30_T s30_E s30_t 21 21 0xfffff 12 20 0x100000 (ofL [0x10000100001,0x10000100001,0x10000100001,0x10000100001]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff]) s30_PM s30_QM s30_C16 s30_K16:=mkDagCfg s30_B s30_tp (by decide+kernel)
-def s30_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (65539,7) else (17,7)) else (34,6)) else (bif bt v 5 then (33,6) else (23,6))) else (bif bt v 4 then (bif bt v 5 then (21,6) else (16,6)) else (bif bt v 5 then (15,6) else (8,6)))) else (bif bt v 3 then (bif bt v 4 then (14,5) else (13,5)) else (bif bt v 4 then (3,5) else (2,5)))) else (bif bt v 2 then (bif bt v 3 then (65542,4) else (65541,4)) else (bif bt v 3 then (12,4) else (11,4)))) else (bif bt v 1 then (bif bt v 2 then (65544,3) else (65537,3)) else (bif bt v 2 then (9,3) else (4,3))))
-def s30s:=Packed.states g_in5 g_bank 11
+theorem s30_cfg:DagCfg true s30_R s30_T s30_E s30_t 1 1 0x1fff 3 13 0x2000 0x4002001 0x7fffffffff s30_PM s30_QM s30_C16 s30_K16:=mkDagCfg s30_B s30_tp (by decide+kernel)
+def s30_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
+def s30s:=Packed.states g_in4 g_bank 11
 def s30h:=Packed.hints s30_code
-def s30_d_4:=s30s 2 [0x131dddc8e22aeea55]
+def s30_d_4:=s30s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s30_l_4:LevelN true s30_T 4 s30_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s30h 0 21 [0]) s30_cfg (LevelN_nil true s30_T 3) rfl rfl (by decide+kernel)
-def s30_x_4:=toC16 s30_d_4
+theorem s30_l_4:LevelN true s30_T 4 s30_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s30h 0 4 [0]) s30_cfg (LevelN_nil true s30_T 3) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s30_n_4:2=s30_d_4.length:=rfl
-def s30_d_5:=s30s 24 [0x4ba22a562551156056,0xf92b95898e974f7cac,0x47e4ba22a3f2551151,0x1531d2b9ef88a95cc7,0xae22aef25711504561,0xec95c454615c455dec,0xe22a5711577d2b88a8,0x8abc195c455e04aeef,0xdde247ef0e3f7851f0,0x98e3778d17bc58]
-set_option maxHeartbeats 0 in
-theorem s30_l_5:LevelN true s30_T 5 s30_d_5:=levelStep_fast (nl:=2) (nx:=s30_x_4) (s30h 13 21 [0x80942320409]) s30_cfg s30_l_4 s30_n_4 rfl (by decide+kernel)
-def s30_x_5:=toC16 s30_d_5
-set_option maxHeartbeats 0 in
-theorem s30_n_5:24=s30_d_5.length:=rfl
-abbrev s30L6:=LevelN true s30_T 6
-theorem s30g6 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true s30_T 5 21 21 24 0xfffff 0x100000 (ofL [0x10000100001,0x10000100001,0x10000100001,0x10000100001]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff]) s30_PM s30_QM s30_C16 s30_K16 s30_t.perms s30_x_5 Wp hs=true):s30L6 Wp:=levelStep_fast (nl:=24) (nx:=s30_x_5) hs s30_cfg s30_l_5 s30_n_5 rfl h
-def s30d6_0:=s30s 40 [0x453d81792047e46e3f,0x5d14f1f92f9588a797,0xa8a795c7e47a29e3f2,0x4be7be29e5f1151b88,0xa797c10a797853cc7,0xfa1b861e8a78ec97c6,0x5f30d605e78f17de17,0x3f3111eb01d92f8c60,0xf8469f093de447e94a,0xa8fd29c7e7a23f7931,0x47e56a3aa4f3cb1bbc,0x7c63f4831fbcb8fd2a,0x3f3db1fa578fd2b47e,0xf547e962]
-set_option maxHeartbeats 0 in
-theorem s30l6_0:s30L6 s30d6_0:=s30g6 (s30h 74 21 [0x4aabb88e33a8d853f9,0xca39a53f6da6e80c2a,0x23e310be54aa132b6b,0x31393fe100300c9250,0xfc0800c9]) (by decide+kernel)
-def s30d6_1:=s30s 9 [0xec95a93de6c7ef323f,0x3de747e96a374b31f9,0xf3e3d4b71f8eb9f09]
-set_option maxHeartbeats 0 in
-theorem s30l6_1:s30L6 s30d6_1:=s30g6 (s30h 16 43 [0x4202c0262a083c]) (by decide+kernel)
-def s30_d_6:=(s30d6_0 ++ s30d6_1)
-theorem s30_l_6:s30L6 s30_d_6:=(LevelN_append s30l6_0 s30l6_1)
-def s30_x_6:=toC16 s30_d_6
-set_option maxHeartbeats 0 in
-theorem s30_n_6:49=s30_d_6.length:=by decide+kernel
-def s30_d_7:=s30s 18 [0xe087e29e3fb83f483f,0xa91f8468fcc347ec07,0xf9db8fc26c7e3aa3f1,0xe56a3f1d91f8c1f9e1,0x1d71f9f08fcf647]
-set_option maxHeartbeats 0 in
-theorem s30_l_7:LevelN true s30_T 7 s30_d_7:=levelStep_fast (nl:=49) (nx:=s30_x_6) (s30h 105 21 [0x46b54d0e72eb2d6d0e,0xd09b5a255f20d10f1,0xb4734f98c77173c54d,0x3ed82cb124abef27d1,0x36f4163a58f17b28d1,0x55b6b129d29afad6c4,0x65a978aecd38c554c2,0x128]) s30_cfg s30_l_6 s30_n_6 rfl (by decide+kernel)
-def s30_x_7:=toC16 s30_d_7
-set_option maxHeartbeats 0 in
-theorem s30_n_7:18=s30_d_7.length:=rfl
-def s30_d_8:=s30s 1 [31]
-set_option maxHeartbeats 0 in
-theorem s30_l_8:LevelN true s30_T 8 s30_d_8:=levelStep_fast (nl:=18) (nx:=s30_x_7) (s30h 12 21 [0x1b6db4eb65a]) s30_cfg s30_l_7 s30_n_7 rfl (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem s30_L : LowN true s30_R s30_T 9 := lowSearch s30_B s30_l_8 (by decide +kernel)
+theorem s30_L : LowN true s30_R s30_T 5 := lowSearch s30_B s30_l_4 (by decide +kernel)
 
-def s31_T:Nat:=0x8380838083808380
+def s31_T:Nat:=0x1efe1efe1efe1efe
 def s31_R:List Nat:=[0,1,2,3]
-def s31_E:List (Nat×Nat×Nat):=[(0,6,7),(1,5,7),(2,3,7),(3,0,8)]
+def s31_E:List (Nat×Nat×Nat):=[(0,0,1),(1,0,2),(2,0,4),(3,5,13)]
 theorem s31_B:baseOK s31_T s31_R s31_E=true:=by decide+kernel
-theorem s31_s_0:SliceProp true s31_R s31_T (0xff00ff00ff00ff00,4,[1,2,0],true):=mkSlice (w:=8) s31_B s4_B s4_L (by decide+kernel)
-def s31_Z:List SliceD:=[(0xff00ff00ff00ff00,4,[1,2,0],true)]
+theorem s31_s_0:SliceProp true s31_R s31_T (0xff00ff00ff00ff00,4,[0,1,2],false):=mkSlice (w:=8) s31_B s17_B s17_L (by decide+kernel)
+def s31_Z:List SliceD:=[(0xff00ff00ff00ff00,4,[0,1,2],false)]
 theorem s31_Z_ok:∀ s ∈ s31_Z,SliceProp true s31_R s31_T s:=by
  intro s hs;simp only [s31_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
  subst hs;exact s31_s_0
 def s31_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s31_t:Tabs:=(s31_C.map (mkCut true s31_Z),[],[[]],[7,8,9,15],[0,1,2,3,4,5,6,10,11,12,13,14])
+def s31_t:Tabs:=(s31_C.map (mkCut true s31_Z),[],[[]],[1,2,3,4,5,6,7,9,10,11,12],[0,8,13,14,15])
 theorem s31_tp:TabsP true s31_R s31_T s31_t:=mkTabsP (cutsGood s31_Z_ok (by decide+kernel)) (by decide+kernel)
-def s31_PM:List Nat:=[0x80,0x100,0x200,0x8000]
-def s31_QM:List Nat:=[1,2,4,8,16,32,64,0x400,0x800,0x1000,0x2000,0x4000]
+def s31_PM:List Nat:=[2,4,8,16,32,64,0x80,0x200,0x400,0x800,0x1000]
+def s31_QM:List Nat:=[1,0x100,0x2000,0x4000,0x8000]
 def s31_C16:=toC16 s31_t.cuts
 def s31_K16:=toC16 (s31_t.kws.map mkKwM)
-theorem s31_cfg:DagCfg true s31_R s31_T s31_E s31_t 1 1 0xfff 4 12 0x1000 0x1001001001 0xffffffffffff s31_PM s31_QM s31_C16 s31_K16:=mkDagCfg s31_B s31_tp (by decide+kernel)
-def s31_code (_:Nat):Nat×Nat:=(65536,65536)
+theorem s31_cfg:DagCfg true s31_R s31_T s31_E s31_t 1 1 31 11 5 32 0x4210842108421 0x7fffffffffffff s31_PM s31_QM s31_C16 s31_K16:=mkDagCfg s31_B s31_tp (by decide+kernel)
+def s31_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s31s:=Packed.states g_in4 g_bank 11
 def s31h:=Packed.hints s31_code
 def s31_d_4:=s31s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s31_l_4:LevelN true s31_T 4 s31_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s31h 0 1 [0]) s31_cfg (LevelN_nil true s31_T 3) rfl rfl (by decide+kernel)
+theorem s31_l_4:LevelN true s31_T 4 s31_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s31h 0 4 [0]) s31_cfg (LevelN_nil true s31_T 3) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
 theorem s31_L : LowN true s31_R s31_T 5 := lowSearch s31_B s31_l_4 (by decide +kernel)
 
-def s32_T:Nat:=0x1a001a001a001a
+def s32_T:Nat:=0xa8aca8aca8aca8ac
 def s32_R:List Nat:=[0,1,2,3]
-def s32_E:List (Nat×Nat×Nat):=[(0,0,1),(1,4,6),(2,0,4),(3,1,9)]
+def s32_E:List (Nat×Nat×Nat):=[(0,4,5),(1,0,2),(2,1,5),(3,2,10)]
 theorem s32_B:baseOK s32_T s32_R s32_E=true:=by decide+kernel
-theorem s32_s_0:SliceProp true s32_R s32_T (0xff00ff00ff00ff,4,[0,1,2],false):=mkSlice (w:=0) s32_B s14_B s14_L (by decide+kernel)
-def s32_Z:List SliceD:=[(0xff00ff00ff00ff,4,[0,1,2],false)]
-theorem s32_Z_ok:∀ s ∈ s32_Z,SliceProp true s32_R s32_T s:=by
- intro s hs;simp only [s32_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s32_s_0
-def s32_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s32_t:Tabs:=(s32_C.map (mkCut true s32_Z),[],[[]],[1,3,4],[0,2,5,6,7,8,9,10,11,12,13,14,15])
-theorem s32_tp:TabsP true s32_R s32_T s32_t:=mkTabsP (cutsGood s32_Z_ok (by decide+kernel)) (by decide+kernel)
-def s32_PM:List Nat:=[2,8,16]
-def s32_QM:List Nat:=[1,4,32,64,0x80,0x100,0x200,0x400,0x800,0x1000,0x2000,0x4000,0x8000]
+def s32_Z:List SliceD:=[]
+theorem s32_Z_ok:∀ s ∈ s32_Z,SliceProp true s32_R s32_T s:=fun _ h=>by cases h
+def s32_C:List (Nat×List (Nat×Nat×Nat)):=[]
+def s32_t:Tabs:=(s32_C.map (mkCut true s32_Z),[],[[]],[2,3,5,7,11,13,15],[0,1,4,6,8,9,10,12,14])
+theorem s32_tp:TabsP true s32_R s32_T s32_t:=mkTabsP (cutsGood s32_Z_ok (by decide)) (by decide+kernel)
+def s32_PM:List Nat:=[4,8,32,0x80,0x800,0x2000,0x8000]
+def s32_QM:List Nat:=[1,2,16,64,0x100,0x200,0x400,0x1000,0x4000]
 def s32_C16:=toC16 s32_t.cuts
 def s32_K16:=toC16 (s32_t.kws.map mkKwM)
-theorem s32_cfg:DagCfg true s32_R s32_T s32_E s32_t 1 1 0x1fff 3 13 0x2000 0x4002001 0x7fffffffff s32_PM s32_QM s32_C16 s32_K16:=mkDagCfg s32_B s32_tp (by decide+kernel)
-def s32_code (_:Nat):Nat×Nat:=(65536,65536)
+theorem s32_cfg:DagCfg true s32_R s32_T s32_E s32_t 0 0 0x1ff 7 9 0x200 0x40201008040201 0x7fffffffffffffff s32_PM s32_QM s32_C16 s32_K16:=mkDagCfg s32_B s32_tp (by decide+kernel)
+def s32_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s32s:=Packed.states g_in4 g_bank 11
 def s32h:=Packed.hints s32_code
-def s32_d_4:=s32s 1 [15]
+def s32_d_3:=s32s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s32_l_4:LevelN true s32_T 4 s32_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s32h 0 1 [0]) s32_cfg (LevelN_nil true s32_T 3) rfl rfl (by decide+kernel)
+theorem s32_l_3:LevelN true s32_T 3 s32_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s32h 0 3 [0]) s32_cfg (LevelN_nil true s32_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s32_L : LowN true s32_R s32_T 5 := lowSearch s32_B s32_l_4 (by decide +kernel)
+theorem s32_L : LowN true s32_R s32_T 4 := lowSearch s32_B s32_l_3 (by decide +kernel)
 
-def s33_T:Nat:=0x1efe1efe1efe1efe
-def s33_R:List Nat:=[0,1,2,3]
-def s33_E:List (Nat×Nat×Nat):=[(0,0,1),(1,0,2),(2,0,4),(3,5,13)]
+def s33_T:Nat:=0x888388f0888388f0
+def s33_R:List Nat:=[0,1,2,3,4]
+def s33_E:List (Nat×Nat×Nat):=[(0,10,11),(1,9,11),(2,0,4),(3,3,11),(4,0,16)]
+set_option maxHeartbeats 0 in
 theorem s33_B:baseOK s33_T s33_R s33_E=true:=by decide+kernel
-theorem s33_s_0:SliceProp true s33_R s33_T (0xff00ff00ff00ff00,4,[0,1,2],false):=mkSlice (w:=8) s33_B s11_B s11_L (by decide+kernel)
-def s33_Z:List SliceD:=[(0xff00ff00ff00ff00,4,[0,1,2],false)]
+theorem s33_s_0:SliceProp true s33_R s33_T (0x22002200220022,3,[2,4],false):=mkSlice (w:=1) s33_B s1_B s1_L (by decide+kernel)
+theorem s33_s_1:SliceProp true s33_R s33_T (0x3333333333333333,4,[2,4,3],false):=mkSlice (w:=0) s33_B s16_B s16_L (by decide+kernel)
+theorem s33_s_2:SliceProp true s33_R s33_T (0xf0f00000f0f0000,4,[1,3,0],true):=mkSlice (w:=16) s33_B s4_B s4_L (by decide+kernel)
+theorem s33_s_3:SliceProp true s33_R s33_T (0xaaaaaaaaaaaaaaaa,6,[1,2,3,4],false):=mkSlice (w:=1) s33_B s18_B s18_L (by decide+kernel)
+theorem s33_s_4:SliceProp true s33_R s33_T (0xa0a00000a0a0000,3,[1,3],true):=mkSlice (w:=17) s33_B s1_B s1_L (by decide+kernel)
+theorem s33_s_5:SliceProp true s33_R s33_T (0x55005500550055,4,[2,1,4],false):=mkSlice (w:=0) s33_B s8_B s8_L (by decide+kernel)
+theorem s33_s_6:SliceProp true s33_R s33_T (0xff00ff00ff00ff,6,[0,2,1,4],false):=mkSlice (w:=0) s33_B s11_B s11_L (by decide+kernel)
+theorem s33_s_7:SliceProp true s33_R s33_T (0xf0f0f0f0f0f0f0f,5,[0,1,3,4],false):=mkSlice (w:=0) s33_B s29_B s29_L (by decide+kernel)
+theorem s33_s_8:SliceProp true s33_R s33_T (0xff000000ff0000,4,[1,2,0],true):=mkSlice (w:=16) s33_B s4_B s4_L (by decide+kernel)
+theorem s33_s_9:SliceProp true s33_R s33_T (0xffff0000ffff0000,5,[2,3,1,0],true):=mkSlice (w:=16) s33_B s31_B s31_L (by decide+kernel)
+theorem s33_s_10:SliceProp true s33_R s33_T (0xaaaa0000aaaa,3,[1,2,3],false):=mkSlice (w:=1) s33_B s9_B s9_L (by decide+kernel)
+theorem s33_s_11:SliceProp true s33_R s33_T (0x5555555555555555,5,[2,1,4,3],false):=mkSlice (w:=0) s33_B s30_B s30_L (by decide+kernel)
+theorem s33_s_12:SliceProp true s33_R s33_T (0xcccccccccccccccc,4,[0,2,3,4],false):=mkSlice (w:=2) s33_B s32_B s32_L (by decide+kernel)
+def s33_Z:List SliceD:=[(0x22002200220022,3,[2,4],false),(0x3333333333333333,4,[2,4,3],false),(0xf0f00000f0f0000,4,[1,3,0],true),(0xaaaaaaaaaaaaaaaa,6,[1,2,3,4],false),(0xa0a00000a0a0000,3,[1,3],true),(0x55005500550055,4,[2,1,4],false),(0xff00ff00ff00ff,6,[0,2,1,4],false),(0xf0f0f0f0f0f0f0f,5,[0,1,3,4],false),(0xff000000ff0000,4,[1,2,0],true),(0xffff0000ffff0000,5,[2,3,1,0],true),(0xaaaa0000aaaa,3,[1,2,3],false),(0x5555555555555555,5,[2,1,4,3],false),(0xcccccccccccccccc,4,[0,2,3,4],false)]
 theorem s33_Z_ok:∀ s ∈ s33_Z,SliceProp true s33_R s33_T s:=by
  intro s hs;simp only [s33_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s33_s_0
-def s33_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s33_t:Tabs:=(s33_C.map (mkCut true s33_Z),[],[[]],[1,2,3,4,5,6,7,9,10,11,12],[0,8,13,14,15])
+ rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+ · exact s33_s_0
+ · exact s33_s_1
+ · exact s33_s_2
+ · exact s33_s_3
+ · exact s33_s_4
+ · exact s33_s_5
+ · exact s33_s_6
+ · exact s33_s_7
+ · exact s33_s_8
+ · exact s33_s_9
+ · exact s33_s_10
+ · exact s33_s_11
+ · exact s33_s_12
+def s33_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[]),(3,[]),(4,[]),(5,[]),(6,[]),(7,[]),(8,[]),(9,[]),(10,[]),(11,[]),(12,[])]
+def s33_t:Tabs:=(s33_C.map (mkCut true s33_Z),[],[[]],[4,5,6,7,11,15,16,17,23,27,31],[0,1,2,3,8,9,10,12,13,14,18,19,20,21,22,24,25,26,28,29,30])
+set_option maxHeartbeats 0 in
 theorem s33_tp:TabsP true s33_R s33_T s33_t:=mkTabsP (cutsGood s33_Z_ok (by decide+kernel)) (by decide+kernel)
-def s33_PM:List Nat:=[2,4,8,16,32,64,0x80,0x200,0x400,0x800,0x1000]
-def s33_QM:List Nat:=[1,0x100,0x2000,0x4000,0x8000]
+def s33_PM:List Nat:=[16,32,64,0x80,0x800,0x8000,0x10000,0x20000,0x800000,0x8000000,0x80000000]
+def s33_QM:List Nat:=[1,2,4,8,0x100,0x200,0x400,0x1000,0x2000,0x4000,0x40000,0x80000,0x100000,0x200000,0x400000,0x1000000,0x2000000,0x4000000,0x10000000,0x20000000,0x40000000]
 def s33_C16:=toC16 s33_t.cuts
 def s33_K16:=toC16 (s33_t.kws.map mkKwM)
-theorem s33_cfg:DagCfg true s33_R s33_T s33_E s33_t 1 1 31 11 5 32 0x4210842108421 0x7fffffffffffff s33_PM s33_QM s33_C16 s33_K16:=mkDagCfg s33_B s33_tp (by decide+kernel)
-def s33_code (_:Nat):Nat×Nat:=(65536,65536)
-def s33s:=Packed.states g_in4 g_bank 11
+set_option maxHeartbeats 0 in
+theorem s33_cfg:DagCfg true s33_R s33_T s33_E s33_t 13 13 0x1fffff 11 21 0x200000 (ofL [0x40000200001,0x200001000008,0x1000008000040,0x40000200]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7ffffffffffff]) s33_PM s33_QM s33_C16 s33_K16:=mkDagCfg s33_B s33_tp (by decide+kernel)
+def s33_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (65544,5) else (14,5)) else (bif bt v 4 then (5,5) else (2,5))) else (bif bt v 3 then (65539,4) else (65537,4))) else (bif bt v 2 then (bif bt v 3 then (7,4) else (1,4)) else (65541,3))) else (0,1))
+def s33s:=Packed.states g_in5 g_bank 11
 def s33h:=Packed.hints s33_code
-def s33_d_4:=s33s 1 [15]
+def s33_d_5:=s33s 2 [0x1e1c92e623c5c]
 set_option maxHeartbeats 0 in
-theorem s33_l_4:LevelN true s33_T 4 s33_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s33h 0 1 [0]) s33_cfg (LevelN_nil true s33_T 3) rfl rfl (by decide+kernel)
+theorem s33_l_5:LevelN true s33_T 5 s33_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s33h 6 16 [0x2db6d]) s33_cfg (LevelN_nil true s33_T 4) rfl rfl (by decide+kernel)
+def s33_x_5:=toC256 s33_d_5
 set_option maxHeartbeats 0 in
-theorem s33_L : LowN true s33_R s33_T 5 := lowSearch s33_B s33_l_4 (by decide +kernel)
+theorem s33_n_5:2=s33_d_5.length:=rfl
+def s33_d_6:=s33s 3 [0x3923fc43f3c3e]
+set_option maxHeartbeats 0 in
+theorem s33_l_6:LevelN true s33_T 6 s33_d_6:=levelStep_fast (nl:=2) (nx:=s33_x_5) (s33h 25 16 [0x16c055729e85714f2225bf]) s33_cfg s33_l_5 s33_n_5 rfl (by decide+kernel)
+def s33_x_6:=toC256 s33_d_6
+set_option maxHeartbeats 0 in
+theorem s33_n_6:3=s33_d_6.length:=rfl
+def s33_d_7:=s33s 1 [31]
+set_option maxHeartbeats 0 in
+theorem s33_l_7:LevelN true s33_T 7 s33_d_7:=levelStep_fast (nl:=3) (nx:=s33_x_6) (s33h 11 16 [0x9261cc73]) s33_cfg s33_l_6 s33_n_6 rfl (by decide+kernel)
+set_option maxHeartbeats 0 in
+theorem s33_L : LowN true s33_R s33_T 8 := lowSearch s33_B s33_l_7 (by decide +kernel)
 
-def s34_T:Nat:=0xa8aca8aca8aca8ac
-def s34_R:List Nat:=[0,1,2,3]
-def s34_E:List (Nat×Nat×Nat):=[(0,4,5),(1,0,2),(2,1,5),(3,2,10)]
+def s34_T:Nat:=0x8380cf008380cf00
+def s34_R:List Nat:=[0,1,2,3,4]
+def s34_E:List (Nat×Nat×Nat):=[(0,22,23),(1,12,14),(2,8,12),(3,0,8),(4,7,23)]
+set_option maxHeartbeats 0 in
 theorem s34_B:baseOK s34_T s34_R s34_E=true:=by decide+kernel
-def s34_Z:List SliceD:=[]
-theorem s34_Z_ok:∀ s ∈ s34_Z,SliceProp true s34_R s34_T s:=fun _ h=>by cases h
-def s34_C:List (Nat×List (Nat×Nat×Nat)):=[]
-def s34_t:Tabs:=(s34_C.map (mkCut true s34_Z),[],[[]],[2,3,5,7,11,13,15],[0,1,4,6,8,9,10,12,14])
-theorem s34_tp:TabsP true s34_R s34_T s34_t:=mkTabsP (cutsGood s34_Z_ok (by decide)) (by decide+kernel)
-def s34_PM:List Nat:=[4,8,32,0x80,0x800,0x2000,0x8000]
-def s34_QM:List Nat:=[1,2,16,64,0x100,0x200,0x400,0x1000,0x4000]
+theorem s34_s_0:SliceProp true s34_R s34_T (0xaaaaaaaaaaaaaaaa,6,[1,2,3,4],false):=mkSlice (w:=1) s34_B s14_B s14_L (by decide+kernel)
+def s34_Z:List SliceD:=[(0xaaaaaaaaaaaaaaaa,6,[1,2,3,4],false)]
+theorem s34_Z_ok:∀ s ∈ s34_Z,SliceProp true s34_R s34_T s:=by
+ intro s hs;simp only [s34_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
+ subst hs;exact s34_s_0
+def s34_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
+def s34_t:Tabs:=(s34_C.map (mkCut true s34_Z),[],[[]],[8,9,10,11,14,15,23,24,25,31],[0,1,2,3,4,5,6,7,12,13,16,17,18,19,20,21,22,26,27,28,29,30])
+set_option maxHeartbeats 0 in
+theorem s34_tp:TabsP true s34_R s34_T s34_t:=mkTabsP (cutsGood s34_Z_ok (by decide+kernel)) (by decide+kernel)
+def s34_PM:List Nat:=[0x100,0x200,0x400,0x800,0x4000,0x8000,0x800000,0x1000000,0x2000000,0x80000000]
+def s34_QM:List Nat:=[1,2,4,8,16,32,64,0x80,0x1000,0x2000,0x10000,0x20000,0x40000,0x80000,0x100000,0x200000,0x400000,0x4000000,0x8000000,0x10000000,0x20000000,0x40000000]
 def s34_C16:=toC16 s34_t.cuts
 def s34_K16:=toC16 (s34_t.kws.map mkKwM)
-theorem s34_cfg:DagCfg true s34_R s34_T s34_E s34_t 0 0 0x1ff 7 9 0x200 0x40201008040201 0x7fffffffffffffff s34_PM s34_QM s34_C16 s34_K16:=mkDagCfg s34_B s34_tp (by decide+kernel)
-def s34_code (_:Nat):Nat×Nat:=(65536,65536)
-def s34s:=Packed.states g_in4 g_bank 11
+set_option maxHeartbeats 0 in
+theorem s34_cfg:DagCfg true s34_R s34_T s34_E s34_t 1 1 0x3fffff 10 22 0x400000 (ofL [0x100000400001,0x4000010000040,0x100000400001000,0x40000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xffffffffff]) s34_PM s34_QM s34_C16 s34_K16:=mkDagCfg s34_B s34_tp (by decide+kernel)
+def s34_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
+def s34s:=Packed.states g_in5 g_bank 11
 def s34h:=Packed.hints s34_code
-def s34_d_3:=s34s 1 [15]
+def s34_d_6:=s34s 1 [31]
 set_option maxHeartbeats 0 in
-theorem s34_l_3:LevelN true s34_T 3 s34_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s34h 0 0 [0]) s34_cfg (LevelN_nil true s34_T 2) rfl rfl (by decide+kernel)
+theorem s34_l_6:LevelN true s34_T 6 s34_d_6:=levelStep_fast (nl:=0) (nx:=[]) (s34h 0 4 [0]) s34_cfg (LevelN_nil true s34_T 5) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s34_L : LowN true s34_R s34_T 4 := lowSearch s34_B s34_l_3 (by decide +kernel)
+theorem s34_L : LowN true s34_R s34_T 7 := lowSearch s34_B s34_l_6 (by decide +kernel)
 
-def s35_T:Nat:=0x888388f0888388f0
-def s35_R:List Nat:=[0,1,2,3,4]
-def s35_E:List (Nat×Nat×Nat):=[(0,10,11),(1,9,11),(2,0,4),(3,3,11),(4,0,16)]
-set_option maxHeartbeats 0 in
+def s35_T:Nat:=0x1898189818981898
+def s35_R:List Nat:=[0,1,2,3]
+def s35_E:List (Nat×Nat×Nat):=[(0,2,3),(1,1,3),(2,0,4),(3,7,15)]
 theorem s35_B:baseOK s35_T s35_R s35_E=true:=by decide+kernel
-theorem s35_s_0:SliceProp true s35_R s35_T (0x22002200220022,3,[2,4],false):=mkSlice (w:=1) s35_B s1_B s1_L (by decide+kernel)
-theorem s35_s_1:SliceProp true s35_R s35_T (0x3333333333333333,4,[2,4,3],false):=mkSlice (w:=0) s35_B s10_B s10_L (by decide+kernel)
-theorem s35_s_2:SliceProp true s35_R s35_T (0xf0f00000f0f0000,4,[1,3,0],true):=mkSlice (w:=16) s35_B s4_B s4_L (by decide+kernel)
-theorem s35_s_3:SliceProp true s35_R s35_T (0xaaaaaaaaaaaaaaaa,6,[1,2,3,4],false):=mkSlice (w:=1) s35_B s12_B s12_L (by decide+kernel)
-theorem s35_s_4:SliceProp true s35_R s35_T (0xa0a00000a0a0000,3,[1,3],true):=mkSlice (w:=17) s35_B s1_B s1_L (by decide+kernel)
-theorem s35_s_5:SliceProp true s35_R s35_T (0x55005500550055,4,[2,1,4],false):=mkSlice (w:=0) s35_B s14_B s14_L (by decide+kernel)
-theorem s35_s_6:SliceProp true s35_R s35_T (0xff00ff00ff00ff,6,[0,2,1,4],false):=mkSlice (w:=0) s35_B s22_B s22_L (by decide+kernel)
-theorem s35_s_7:SliceProp true s35_R s35_T (0xf0f0f0f0f0f0f0f,5,[0,1,3,4],false):=mkSlice (w:=0) s35_B s31_B s31_L (by decide+kernel)
-theorem s35_s_8:SliceProp true s35_R s35_T (0xff000000ff0000,4,[1,2,0],true):=mkSlice (w:=16) s35_B s4_B s4_L (by decide+kernel)
-theorem s35_s_9:SliceProp true s35_R s35_T (0xffff0000ffff0000,5,[2,3,1,0],true):=mkSlice (w:=16) s35_B s33_B s33_L (by decide+kernel)
-theorem s35_s_10:SliceProp true s35_R s35_T (0xaaaa0000aaaa,3,[1,2,3],false):=mkSlice (w:=1) s35_B s7_B s7_L (by decide+kernel)
-theorem s35_s_11:SliceProp true s35_R s35_T (0x5555555555555555,5,[2,1,4,3],false):=mkSlice (w:=0) s35_B s32_B s32_L (by decide+kernel)
-theorem s35_s_12:SliceProp true s35_R s35_T (0xcccccccccccccccc,4,[0,2,3,4],false):=mkSlice (w:=2) s35_B s34_B s34_L (by decide+kernel)
-def s35_Z:List SliceD:=[(0x22002200220022,3,[2,4],false),(0x3333333333333333,4,[2,4,3],false),(0xf0f00000f0f0000,4,[1,3,0],true),(0xaaaaaaaaaaaaaaaa,6,[1,2,3,4],false),(0xa0a00000a0a0000,3,[1,3],true),(0x55005500550055,4,[2,1,4],false),(0xff00ff00ff00ff,6,[0,2,1,4],false),(0xf0f0f0f0f0f0f0f,5,[0,1,3,4],false),(0xff000000ff0000,4,[1,2,0],true),(0xffff0000ffff0000,5,[2,3,1,0],true),(0xaaaa0000aaaa,3,[1,2,3],false),(0x5555555555555555,5,[2,1,4,3],false),(0xcccccccccccccccc,4,[0,2,3,4],false)]
+theorem s35_s_0:SliceProp true s35_R s35_T (0xff00ff00ff00ff00,5,[0,1,2],false):=mkSlice (w:=8) s35_B s0_B s0_L (by decide+kernel)
+def s35_Z:List SliceD:=[(0xff00ff00ff00ff00,5,[0,1,2],false)]
 theorem s35_Z_ok:∀ s ∈ s35_Z,SliceProp true s35_R s35_T s:=by
  intro s hs;simp only [s35_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
- · exact s35_s_0
- · exact s35_s_1
- · exact s35_s_2
- · exact s35_s_3
- · exact s35_s_4
- · exact s35_s_5
- · exact s35_s_6
- · exact s35_s_7
- · exact s35_s_8
- · exact s35_s_9
- · exact s35_s_10
- · exact s35_s_11
- · exact s35_s_12
-def s35_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[]),(3,[]),(4,[]),(5,[]),(6,[]),(7,[]),(8,[]),(9,[]),(10,[]),(11,[]),(12,[])]
-def s35_t:Tabs:=(s35_C.map (mkCut true s35_Z),[],[[]],[4,5,6,7,11,15,16,17,23,27,31],[0,1,2,3,8,9,10,12,13,14,18,19,20,21,22,24,25,26,28,29,30])
-set_option maxHeartbeats 0 in
+ subst hs;exact s35_s_0
+def s35_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
+def s35_t:Tabs:=(s35_C.map (mkCut true s35_Z),[],[[]],[3,4,7,11,12],[0,1,2,5,6,8,9,10,13,14,15])
 theorem s35_tp:TabsP true s35_R s35_T s35_t:=mkTabsP (cutsGood s35_Z_ok (by decide+kernel)) (by decide+kernel)
-def s35_PM:List Nat:=[16,32,64,0x80,0x800,0x8000,0x10000,0x20000,0x800000,0x8000000,0x80000000]
-def s35_QM:List Nat:=[1,2,4,8,0x100,0x200,0x400,0x1000,0x2000,0x4000,0x40000,0x80000,0x100000,0x200000,0x400000,0x1000000,0x2000000,0x4000000,0x10000000,0x20000000,0x40000000]
+def s35_PM:List Nat:=[8,16,0x80,0x800,0x1000]
+def s35_QM:List Nat:=[1,2,4,32,64,0x100,0x200,0x400,0x2000,0x4000,0x8000]
 def s35_C16:=toC16 s35_t.cuts
 def s35_K16:=toC16 (s35_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s35_cfg:DagCfg true s35_R s35_T s35_E s35_t 13 13 0x1fffff 11 21 0x200000 (ofL [0x40000200001,0x200001000008,0x1000008000040,0x40000200]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7ffffffffffff]) s35_PM s35_QM s35_C16 s35_K16:=mkDagCfg s35_B s35_tp (by decide+kernel)
-def s35_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (65544,3) else (65537,3)) else (bif bt v 2 then (11,3) else (2,3))) else (bif bt v 1 then (65541,2) else (4,2)))
-def s35s:=Packed.states g_in5 g_bank 11
+theorem s35_cfg:DagCfg true s35_R s35_T s35_E s35_t 1 1 0x7ff 5 11 0x800 0x100200400801 0x7fffffffffffff s35_PM s35_QM s35_C16 s35_K16:=mkDagCfg s35_B s35_tp (by decide+kernel)
+def s35_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
+def s35s:=Packed.states g_in4 g_bank 11
 def s35h:=Packed.hints s35_code
-def s35_d_5:=s35s 2 [0x487ae5c083485c]
+def s35_d_5:=s35s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s35_l_5:LevelN true s35_T 5 s35_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s35h 2 13 [0]) s35_cfg (LevelN_nil true s35_T 4) rfl rfl (by decide+kernel)
-def s35_x_5:=toC16 s35_d_5
+theorem s35_l_5:LevelN true s35_T 5 s35_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s35h 0 4 [0]) s35_cfg (LevelN_nil true s35_T 4) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s35_n_5:2=s35_d_5.length:=rfl
-def s35_d_6:=s35s 3 [0xf5c7e1063f483e]
-set_option maxHeartbeats 0 in
-theorem s35_l_6:LevelN true s35_T 6 s35_d_6:=levelStep_fast (nl:=2) (nx:=s35_x_5) (s35h 10 13 [0x11a91a50c7]) s35_cfg s35_l_5 s35_n_5 rfl (by decide+kernel)
-def s35_x_6:=toC16 s35_d_6
-set_option maxHeartbeats 0 in
-theorem s35_n_6:3=s35_d_6.length:=rfl
-def s35_d_7:=s35s 1 [31]
-set_option maxHeartbeats 0 in
-theorem s35_l_7:LevelN true s35_T 7 s35_d_7:=levelStep_fast (nl:=3) (nx:=s35_x_6) (s35h 3 13 [0x99f]) s35_cfg s35_l_6 s35_n_6 rfl (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem s35_L : LowN true s35_R s35_T 8 := lowSearch s35_B s35_l_7 (by decide +kernel)
+theorem s35_L : LowN true s35_R s35_T 6 := lowSearch s35_B s35_l_5 (by decide +kernel)
 
-def s36_T:Nat:=0x8380cf008380cf00
-def s36_R:List Nat:=[0,1,2,3,4]
-def s36_E:List (Nat×Nat×Nat):=[(0,22,23),(1,12,14),(2,8,12),(3,0,8),(4,7,23)]
-set_option maxHeartbeats 0 in
+def s36_T:Nat:=0x2acc2acc2acc2acc
+def s36_R:List Nat:=[0,1,2,3]
+def s36_E:List (Nat×Nat×Nat):=[(0,8,9),(1,0,2),(2,11,15),(3,1,9)]
 theorem s36_B:baseOK s36_T s36_R s36_E=true:=by decide+kernel
-theorem s36_s_0:SliceProp true s36_R s36_T (0xaaaaaaaaaaaaaaaa,6,[1,2,3,4],false):=mkSlice (w:=1) s36_B s8_B s8_L (by decide+kernel)
-def s36_Z:List SliceD:=[(0xaaaaaaaaaaaaaaaa,6,[1,2,3,4],false)]
+theorem s36_s_0:SliceProp true s36_R s36_T (0xf0f0f0f0f0f0f0f0,4,[0,1,3],false):=mkSlice (w:=4) s36_B s5_B s5_L (by decide+kernel)
+def s36_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f0,4,[0,1,3],false)]
 theorem s36_Z_ok:∀ s ∈ s36_Z,SliceProp true s36_R s36_T s:=by
  intro s hs;simp only [s36_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
  subst hs;exact s36_s_0
 def s36_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s36_t:Tabs:=(s36_C.map (mkCut true s36_Z),[],[[]],[8,9,10,11,14,15,23,24,25,31],[0,1,2,3,4,5,6,7,12,13,16,17,18,19,20,21,22,26,27,28,29,30])
-set_option maxHeartbeats 0 in
+def s36_t:Tabs:=(s36_C.map (mkCut true s36_Z),[],[[]],[2,3,6,7,9,11,13],[0,1,4,5,8,10,12,14,15])
 theorem s36_tp:TabsP true s36_R s36_T s36_t:=mkTabsP (cutsGood s36_Z_ok (by decide+kernel)) (by decide+kernel)
-def s36_PM:List Nat:=[0x100,0x200,0x400,0x800,0x4000,0x8000,0x800000,0x1000000,0x2000000,0x80000000]
-def s36_QM:List Nat:=[1,2,4,8,16,32,64,0x80,0x1000,0x2000,0x10000,0x20000,0x40000,0x80000,0x100000,0x200000,0x400000,0x4000000,0x8000000,0x10000000,0x20000000,0x40000000]
+def s36_PM:List Nat:=[4,8,64,0x80,0x200,0x800,0x2000]
+def s36_QM:List Nat:=[1,2,16,32,0x100,0x400,0x1000,0x4000,0x8000]
 def s36_C16:=toC16 s36_t.cuts
 def s36_K16:=toC16 (s36_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s36_cfg:DagCfg true s36_R s36_T s36_E s36_t 1 1 0x3fffff 10 22 0x400000 (ofL [0x100000400001,0x4000010000040,0x100000400001000,0x40000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xffffffffff]) s36_PM s36_QM s36_C16 s36_K16:=mkDagCfg s36_B s36_tp (by decide+kernel)
-def s36_code (_:Nat):Nat×Nat:=(65536,65536)
-def s36s:=Packed.states g_in5 g_bank 11
+theorem s36_cfg:DagCfg true s36_R s36_T s36_E s36_t 1 1 0x1ff 7 9 0x200 0x40201008040201 0x7fffffffffffffff s36_PM s36_QM s36_C16 s36_K16:=mkDagCfg s36_B s36_tp (by decide+kernel)
+def s36_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
+def s36s:=Packed.states g_in4 g_bank 11
 def s36h:=Packed.hints s36_code
-def s36_d_6:=s36s 1 [31]
+def s36_d_4:=s36s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s36_l_6:LevelN true s36_T 6 s36_d_6:=levelStep_fast (nl:=0) (nx:=[]) (s36h 0 1 [0]) s36_cfg (LevelN_nil true s36_T 5) rfl rfl (by decide+kernel)
+theorem s36_l_4:LevelN true s36_T 4 s36_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s36h 0 4 [0]) s36_cfg (LevelN_nil true s36_T 3) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s36_L : LowN true s36_R s36_T 7 := lowSearch s36_B s36_l_6 (by decide +kernel)
+theorem s36_L : LowN true s36_R s36_T 5 := lowSearch s36_B s36_l_4 (by decide +kernel)
 
-def s37_T:Nat:=0x8888f3f08888f3f0
-def s37_R:List Nat:=[0,1,2,3,4]
-def s37_E:List (Nat×Nat×Nat):=[(0,18,19),(1,8,10),(2,0,4),(3,0,8),(4,3,19)]
-set_option maxHeartbeats 0 in
+def s37_T:Nat:=0xabccabccabccabcc
+def s37_R:List Nat:=[0,1,2,3]
+def s37_E:List (Nat×Nat×Nat):=[(0,10,11),(1,0,2),(2,8,12),(3,0,8)]
 theorem s37_B:baseOK s37_T s37_R s37_E=true:=by decide+kernel
-theorem s37_s_0:SliceProp true s37_R s37_T (0xaaaaaaaaaaaaaaaa,5,[1,2,3,4],false):=mkSlice (w:=1) s37_B s15_B s15_L (by decide+kernel)
-def s37_Z:List SliceD:=[(0xaaaaaaaaaaaaaaaa,5,[1,2,3,4],false)]
+theorem s37_s_0:SliceProp true s37_R s37_T (0xf0f0f0f0f0f0f0f,4,[0,1,3],false):=mkSlice (w:=0) s37_B s12_B s12_L (by decide+kernel)
+def s37_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f,4,[0,1,3],false)]
 theorem s37_Z_ok:∀ s ∈ s37_Z,SliceProp true s37_R s37_T s:=by
  intro s hs;simp only [s37_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
  subst hs;exact s37_s_0
 def s37_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s37_t:Tabs:=(s37_C.map (mkCut true s37_Z),[],[[]],[4,5,6,7,8,9,12,13,14,15,19,23,27,31],[0,1,2,3,10,11,16,17,18,20,21,22,24,25,26,28,29,30])
-set_option maxHeartbeats 0 in
+def s37_t:Tabs:=(s37_C.map (mkCut true s37_Z),[],[[]],[2,3,6,7,8,9,11,13,15],[0,1,4,5,10,12,14])
 theorem s37_tp:TabsP true s37_R s37_T s37_t:=mkTabsP (cutsGood s37_Z_ok (by decide+kernel)) (by decide+kernel)
-def s37_PM:List Nat:=[16,32,64,0x80,0x100,0x200,0x1000,0x2000,0x4000,0x8000,0x80000,0x800000,0x8000000,0x80000000]
-def s37_QM:List Nat:=[1,2,4,8,0x400,0x800,0x10000,0x20000,0x40000,0x100000,0x200000,0x400000,0x1000000,0x2000000,0x4000000,0x10000000,0x20000000,0x40000000]
+def s37_PM:List Nat:=[4,8,64,0x80,0x100,0x200,0x800,0x2000,0x8000]
+def s37_QM:List Nat:=[1,2,16,32,0x400,0x1000,0x4000]
 def s37_C16:=toC16 s37_t.cuts
 def s37_K16:=toC16 (s37_t.kws.map mkKwM)
-set_option maxHeartbeats 0 in
-theorem s37_cfg:DagCfg true s37_R s37_T s37_E s37_t 1 1 0x3ffff 14 18 0x40000 (ofL [0x40001000040001,0x1000040001000,0x40001000040,0x40001000040001]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfff]) s37_PM s37_QM s37_C16 s37_K16:=mkDagCfg s37_B s37_tp (by decide+kernel)
-def s37_code (_:Nat):Nat×Nat:=(65536,65536)
-def s37s:=Packed.states g_in5 g_bank 11
+theorem s37_cfg:DagCfg true s37_R s37_T s37_E s37_t 1 1 0x7f 9 7 0x80 0x102040810204081 0x7fffffffffffffff s37_PM s37_QM s37_C16 s37_K16:=mkDagCfg s37_B s37_tp (by decide+kernel)
+def s37_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
+def s37s:=Packed.states g_in4 g_bank 11
 def s37h:=Packed.hints s37_code
-def s37_d_5:=s37s 1 [31]
+def s37_d_4:=s37s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s37_l_5:LevelN true s37_T 5 s37_d_5:=levelStep_fast (nl:=0) (nx:=[]) (s37h 0 1 [0]) s37_cfg (LevelN_nil true s37_T 4) rfl rfl (by decide+kernel)
+theorem s37_l_4:LevelN true s37_T 4 s37_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s37h 0 4 [0]) s37_cfg (LevelN_nil true s37_T 3) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s37_L : LowN true s37_R s37_T 6 := lowSearch s37_B s37_l_5 (by decide +kernel)
+theorem s37_L : LowN true s37_R s37_T 5 := lowSearch s37_B s37_l_4 (by decide +kernel)
 
-def s38_T:Nat:=0xabccabccabccabcc
+def s38_T:Nat:=0xaaacaaacaaacaaac
 def s38_R:List Nat:=[0,1,2,3]
-def s38_E:List (Nat×Nat×Nat):=[(0,10,11),(1,0,2),(2,8,12),(3,0,8)]
+def s38_E:List (Nat×Nat×Nat):=[(0,4,5),(1,0,2),(2,1,5),(3,1,9)]
 theorem s38_B:baseOK s38_T s38_R s38_E=true:=by decide+kernel
-theorem s38_s_0:SliceProp true s38_R s38_T (0xf0f0f0f0f0f0f0f,4,[0,1,3],false):=mkSlice (w:=0) s38_B s25_B s25_L (by decide+kernel)
-def s38_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f,4,[0,1,3],false)]
+theorem s38_s_0:SliceProp true s38_R s38_T (0xf0f0f0f0f0f0f0f,3,[0,1,3],false):=mkSlice (w:=0) s38_B s9_B s9_L (by decide+kernel)
+def s38_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f,3,[0,1,3],false)]
 theorem s38_Z_ok:∀ s ∈ s38_Z,SliceProp true s38_R s38_T s:=by
  intro s hs;simp only [s38_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
  subst hs;exact s38_s_0
 def s38_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s38_t:Tabs:=(s38_C.map (mkCut true s38_Z),[],[[]],[2,3,6,7,8,9,11,13,15],[0,1,4,5,10,12,14])
+def s38_t:Tabs:=(s38_C.map (mkCut true s38_Z),[],[[]],[2,3,5,7,9,11,13,15],[0,1,4,6,8,10,12,14])
 theorem s38_tp:TabsP true s38_R s38_T s38_t:=mkTabsP (cutsGood s38_Z_ok (by decide+kernel)) (by decide+kernel)
-def s38_PM:List Nat:=[4,8,64,0x80,0x100,0x200,0x800,0x2000,0x8000]
-def s38_QM:List Nat:=[1,2,16,32,0x400,0x1000,0x4000]
+def s38_PM:List Nat:=[4,8,32,0x80,0x200,0x800,0x2000,0x8000]
+def s38_QM:List Nat:=[1,2,16,64,0x100,0x400,0x1000,0x4000]
 def s38_C16:=toC16 s38_t.cuts
 def s38_K16:=toC16 (s38_t.kws.map mkKwM)
-theorem s38_cfg:DagCfg true s38_R s38_T s38_E s38_t 1 1 0x7f 9 7 0x80 0x102040810204081 0x7fffffffffffffff s38_PM s38_QM s38_C16 s38_K16:=mkDagCfg s38_B s38_tp (by decide+kernel)
-def s38_code (_:Nat):Nat×Nat:=(65536,65536)
+theorem s38_cfg:DagCfg true s38_R s38_T s38_E s38_t 1 1 0xff 8 8 0x100 0x101010101010101 0xffffffffffffffff s38_PM s38_QM s38_C16 s38_K16:=mkDagCfg s38_B s38_tp (by decide+kernel)
+def s38_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s38s:=Packed.states g_in4 g_bank 11
 def s38h:=Packed.hints s38_code
-def s38_d_4:=s38s 1 [15]
+def s38_d_3:=s38s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s38_l_4:LevelN true s38_T 4 s38_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s38h 0 1 [0]) s38_cfg (LevelN_nil true s38_T 3) rfl rfl (by decide+kernel)
+theorem s38_l_3:LevelN true s38_T 3 s38_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s38h 0 4 [0]) s38_cfg (LevelN_nil true s38_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s38_L : LowN true s38_R s38_T 5 := lowSearch s38_B s38_l_4 (by decide +kernel)
+theorem s38_L : LowN true s38_R s38_T 4 := lowSearch s38_B s38_l_3 (by decide +kernel)
 
-def s39_T:Nat:=0x8aa08aa08aa08aa0
+def s39_T:Nat:=0x88a088a088a088a0
 def s39_R:List Nat:=[0,1,2,3]
-def s39_E:List (Nat×Nat×Nat):=[(0,4,5),(1,13,15),(2,1,5),(3,1,9)]
+def s39_E:List (Nat×Nat×Nat):=[(0,4,5),(1,9,11),(2,1,5),(3,3,11)]
 theorem s39_B:baseOK s39_T s39_R s39_E=true:=by decide+kernel
-theorem s39_s_0:SliceProp true s39_R s39_T (0x3333333333333333,4,[0,2,3],false):=mkSlice (w:=0) s39_B s24_B s24_L (by decide+kernel)
-def s39_Z:List SliceD:=[(0x3333333333333333,4,[0,2,3],false)]
-theorem s39_Z_ok:∀ s ∈ s39_Z,SliceProp true s39_R s39_T s:=by
- intro s hs;simp only [s39_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s39_s_0
-def s39_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s39_t:Tabs:=(s39_C.map (mkCut true s39_Z),[],[[]],[5,7,9,11,15],[0,1,2,3,4,6,8,10,12,13,14])
-theorem s39_tp:TabsP true s39_R s39_T s39_t:=mkTabsP (cutsGood s39_Z_ok (by decide+kernel)) (by decide+kernel)
-def s39_PM:List Nat:=[32,0x80,0x200,0x800,0x8000]
-def s39_QM:List Nat:=[1,2,4,8,16,64,0x100,0x400,0x1000,0x2000,0x4000]
+def s39_Z:List SliceD:=[]
+theorem s39_Z_ok:∀ s ∈ s39_Z,SliceProp true s39_R s39_T s:=fun _ h=>by cases h
+def s39_C:List (Nat×List (Nat×Nat×Nat)):=[]
+def s39_t:Tabs:=(s39_C.map (mkCut true s39_Z),[],[[]],[5,7,11,15],[0,1,2,3,4,6,8,9,10,12,13,14])
+theorem s39_tp:TabsP true s39_R s39_T s39_t:=mkTabsP (cutsGood s39_Z_ok (by decide)) (by decide+kernel)
+def s39_PM:List Nat:=[32,0x80,0x800,0x8000]
+def s39_QM:List Nat:=[1,2,4,8,16,64,0x100,0x200,0x400,0x1000,0x2000,0x4000]
 def s39_C16:=toC16 s39_t.cuts
 def s39_K16:=toC16 (s39_t.kws.map mkKwM)
-theorem s39_cfg:DagCfg true s39_R s39_T s39_E s39_t 1 1 0x7ff 5 11 0x800 0x100200400801 0x7fffffffffffff s39_PM s39_QM s39_C16 s39_K16:=mkDagCfg s39_B s39_tp (by decide+kernel)
-def s39_code (_:Nat):Nat×Nat:=(65536,65536)
+theorem s39_cfg:DagCfg true s39_R s39_T s39_E s39_t 0 0 0xfff 4 12 0x1000 0x1001001001 0xffffffffffff s39_PM s39_QM s39_C16 s39_K16:=mkDagCfg s39_B s39_tp (by decide+kernel)
+def s39_code (v:Nat):Nat×Nat:=(bif bt v 0 then (65536,1) else (65536,1))
 def s39s:=Packed.states g_in4 g_bank 11
 def s39h:=Packed.hints s39_code
-def s39_d_4:=s39s 1 [15]
+def s39_d_3:=s39s 1 [15]
 set_option maxHeartbeats 0 in
-theorem s39_l_4:LevelN true s39_T 4 s39_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s39h 0 1 [0]) s39_cfg (LevelN_nil true s39_T 3) rfl rfl (by decide+kernel)
+theorem s39_l_3:LevelN true s39_T 3 s39_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s39h 0 3 [0]) s39_cfg (LevelN_nil true s39_T 2) rfl rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem s39_L : LowN true s39_R s39_T 5 := lowSearch s39_B s39_l_4 (by decide +kernel)
-
-def s40_T:Nat:=0x1aba1aba1aba1aba
-def s40_R:List Nat:=[0,1,2,3]
-def s40_E:List (Nat×Nat×Nat):=[(0,0,1),(1,4,6),(2,0,4),(3,5,13)]
-theorem s40_B:baseOK s40_T s40_R s40_E=true:=by decide+kernel
-theorem s40_s_0:SliceProp true s40_R s40_T (0xff00ff00ff00ff00,4,[0,1,2],false):=mkSlice (w:=8) s40_B s14_B s14_L (by decide+kernel)
-def s40_Z:List SliceD:=[(0xff00ff00ff00ff00,4,[0,1,2],false)]
-theorem s40_Z_ok:∀ s ∈ s40_Z,SliceProp true s40_R s40_T s:=by
- intro s hs;simp only [s40_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s40_s_0
-def s40_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s40_t:Tabs:=(s40_C.map (mkCut true s40_Z),[],[[]],[1,3,4,5,7,9,11,12],[0,2,6,8,10,13,14,15])
-theorem s40_tp:TabsP true s40_R s40_T s40_t:=mkTabsP (cutsGood s40_Z_ok (by decide+kernel)) (by decide+kernel)
-def s40_PM:List Nat:=[2,8,16,32,0x80,0x200,0x800,0x1000]
-def s40_QM:List Nat:=[1,4,64,0x100,0x400,0x2000,0x4000,0x8000]
-def s40_C16:=toC16 s40_t.cuts
-def s40_K16:=toC16 (s40_t.kws.map mkKwM)
-theorem s40_cfg:DagCfg true s40_R s40_T s40_E s40_t 1 1 0xff 8 8 0x100 0x101010101010101 0xffffffffffffffff s40_PM s40_QM s40_C16 s40_K16:=mkDagCfg s40_B s40_tp (by decide+kernel)
-def s40_code (_:Nat):Nat×Nat:=(65536,65536)
-def s40s:=Packed.states g_in4 g_bank 11
-def s40h:=Packed.hints s40_code
-def s40_d_4:=s40s 1 [15]
-set_option maxHeartbeats 0 in
-theorem s40_l_4:LevelN true s40_T 4 s40_d_4:=levelStep_fast (nl:=0) (nx:=[]) (s40h 0 1 [0]) s40_cfg (LevelN_nil true s40_T 3) rfl rfl (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem s40_L : LowN true s40_R s40_T 5 := lowSearch s40_B s40_l_4 (by decide +kernel)
-
-def s41_T:Nat:=0xaaacaaacaaacaaac
-def s41_R:List Nat:=[0,1,2,3]
-def s41_E:List (Nat×Nat×Nat):=[(0,4,5),(1,0,2),(2,1,5),(3,1,9)]
-theorem s41_B:baseOK s41_T s41_R s41_E=true:=by decide+kernel
-theorem s41_s_0:SliceProp true s41_R s41_T (0xf0f0f0f0f0f0f0f,3,[0,1,3],false):=mkSlice (w:=0) s41_B s7_B s7_L (by decide+kernel)
-def s41_Z:List SliceD:=[(0xf0f0f0f0f0f0f0f,3,[0,1,3],false)]
-theorem s41_Z_ok:∀ s ∈ s41_Z,SliceProp true s41_R s41_T s:=by
- intro s hs;simp only [s41_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s41_s_0
-def s41_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s41_t:Tabs:=(s41_C.map (mkCut true s41_Z),[],[[]],[2,3,5,7,9,11,13,15],[0,1,4,6,8,10,12,14])
-theorem s41_tp:TabsP true s41_R s41_T s41_t:=mkTabsP (cutsGood s41_Z_ok (by decide+kernel)) (by decide+kernel)
-def s41_PM:List Nat:=[4,8,32,0x80,0x200,0x800,0x2000,0x8000]
-def s41_QM:List Nat:=[1,2,16,64,0x100,0x400,0x1000,0x4000]
-def s41_C16:=toC16 s41_t.cuts
-def s41_K16:=toC16 (s41_t.kws.map mkKwM)
-theorem s41_cfg:DagCfg true s41_R s41_T s41_E s41_t 1 1 0xff 8 8 0x100 0x101010101010101 0xffffffffffffffff s41_PM s41_QM s41_C16 s41_K16:=mkDagCfg s41_B s41_tp (by decide+kernel)
-def s41_code (_:Nat):Nat×Nat:=(65536,65536)
-def s41s:=Packed.states g_in4 g_bank 11
-def s41h:=Packed.hints s41_code
-def s41_d_3:=s41s 1 [15]
-set_option maxHeartbeats 0 in
-theorem s41_l_3:LevelN true s41_T 3 s41_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s41h 0 1 [0]) s41_cfg (LevelN_nil true s41_T 2) rfl rfl (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem s41_L : LowN true s41_R s41_T 4 := lowSearch s41_B s41_l_3 (by decide +kernel)
-
-def s42_T:Nat:=0x88f088f088f088f0
-def s42_R:List Nat:=[0,1,2,3]
-def s42_E:List (Nat×Nat×Nat):=[(0,10,11),(1,9,11),(2,0,4),(3,3,11)]
-theorem s42_B:baseOK s42_T s42_R s42_E=true:=by decide+kernel
-theorem s42_s_0:SliceProp true s42_R s42_T (0xaaaaaaaaaaaaaaaa,3,[1,2,3],false):=mkSlice (w:=1) s42_B s7_B s7_L (by decide+kernel)
-def s42_Z:List SliceD:=[(0xaaaaaaaaaaaaaaaa,3,[1,2,3],false)]
-theorem s42_Z_ok:∀ s ∈ s42_Z,SliceProp true s42_R s42_T s:=by
- intro s hs;simp only [s42_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- subst hs;exact s42_s_0
-def s42_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[])]
-def s42_t:Tabs:=(s42_C.map (mkCut true s42_Z),[],[[]],[4,5,6,7,11,15],[0,1,2,3,8,9,10,12,13,14])
-theorem s42_tp:TabsP true s42_R s42_T s42_t:=mkTabsP (cutsGood s42_Z_ok (by decide+kernel)) (by decide+kernel)
-def s42_PM:List Nat:=[16,32,64,0x80,0x800,0x8000]
-def s42_QM:List Nat:=[1,2,4,8,0x100,0x200,0x400,0x1000,0x2000,0x4000]
-def s42_C16:=toC16 s42_t.cuts
-def s42_K16:=toC16 (s42_t.kws.map mkKwM)
-theorem s42_cfg:DagCfg true s42_R s42_T s42_E s42_t 1 1 0x3ff 6 10 0x400 0x4010040100401 0xfffffffffffffff s42_PM s42_QM s42_C16 s42_K16:=mkDagCfg s42_B s42_tp (by decide+kernel)
-def s42_code (_:Nat):Nat×Nat:=(65536,65536)
-def s42s:=Packed.states g_in4 g_bank 11
-def s42h:=Packed.hints s42_code
-def s42_d_3:=s42s 1 [15]
-set_option maxHeartbeats 0 in
-theorem s42_l_3:LevelN true s42_T 3 s42_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s42h 0 1 [0]) s42_cfg (LevelN_nil true s42_T 2) rfl rfl (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem s42_L : LowN true s42_R s42_T 4 := lowSearch s42_B s42_l_3 (by decide +kernel)
-
-def s43_T:Nat:=0x88a088a088a088a0
-def s43_R:List Nat:=[0,1,2,3]
-def s43_E:List (Nat×Nat×Nat):=[(0,4,5),(1,9,11),(2,1,5),(3,3,11)]
-theorem s43_B:baseOK s43_T s43_R s43_E=true:=by decide+kernel
-def s43_Z:List SliceD:=[]
-theorem s43_Z_ok:∀ s ∈ s43_Z,SliceProp true s43_R s43_T s:=fun _ h=>by cases h
-def s43_C:List (Nat×List (Nat×Nat×Nat)):=[]
-def s43_t:Tabs:=(s43_C.map (mkCut true s43_Z),[],[[]],[5,7,11,15],[0,1,2,3,4,6,8,9,10,12,13,14])
-theorem s43_tp:TabsP true s43_R s43_T s43_t:=mkTabsP (cutsGood s43_Z_ok (by decide)) (by decide+kernel)
-def s43_PM:List Nat:=[32,0x80,0x800,0x8000]
-def s43_QM:List Nat:=[1,2,4,8,16,64,0x100,0x200,0x400,0x1000,0x2000,0x4000]
-def s43_C16:=toC16 s43_t.cuts
-def s43_K16:=toC16 (s43_t.kws.map mkKwM)
-theorem s43_cfg:DagCfg true s43_R s43_T s43_E s43_t 0 0 0xfff 4 12 0x1000 0x1001001001 0xffffffffffff s43_PM s43_QM s43_C16 s43_K16:=mkDagCfg s43_B s43_tp (by decide+kernel)
-def s43_code (_:Nat):Nat×Nat:=(65536,65536)
-def s43s:=Packed.states g_in4 g_bank 11
-def s43h:=Packed.hints s43_code
-def s43_d_3:=s43s 1 [15]
-set_option maxHeartbeats 0 in
-theorem s43_l_3:LevelN true s43_T 3 s43_d_3:=levelStep_fast (nl:=0) (nx:=[]) (s43h 0 0 [0]) s43_cfg (LevelN_nil true s43_T 2) rfl rfl (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem s43_L : LowN true s43_R s43_T 4 := lowSearch s43_B s43_l_3 (by decide +kernel)
+theorem s39_L : LowN true s39_R s39_T 4 := lowSearch s39_B s39_l_3 (by decide +kernel)
 
 def stop_T:Nat:=0xfac83208372a372a
 def stop_R:List Nat:=[0,1,2,3,4,5]
@@ -2477,151 +2738,139 @@ theorem stop_B:baseOK stop_T stop_R stop_E=true:=by decide+kernel
 set_option maxHeartbeats 0 in
 theorem stop_s_0:SliceProp true stop_R stop_T (0x4400440044004400,4,[2,5,4],true):=mkSlice (w:=10) stop_B s4_B s4_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_1:SliceProp true stop_R stop_T (0xc0c0000,3,[0,3],false):=mkSlice (w:=18) stop_B s1_B s1_L (by decide+kernel)
+theorem stop_s_1:SliceProp true stop_R stop_T (0x4400000044000000,3,[2,5],true):=mkSlice (w:=26) stop_B s1_B s1_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_2:SliceProp true stop_R stop_T (0x4400000044000000,3,[2,5],true):=mkSlice (w:=26) stop_B s1_B s1_L (by decide+kernel)
+theorem stop_s_2:SliceProp true stop_R stop_T (0xc0c0000,3,[0,3],false):=mkSlice (w:=18) stop_B s1_B s1_L (by decide+kernel)
 set_option maxHeartbeats 0 in
 theorem stop_s_3:SliceProp true stop_R stop_T (0xc0000000c000000,3,[0,5],true):=mkSlice (w:=26) stop_B s1_B s1_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_4:SliceProp true stop_R stop_T (0xa0a00000000,3,[1,3],false):=mkSlice (w:=33) stop_B s1_B s1_L (by decide+kernel)
+theorem stop_s_4:SliceProp true stop_R stop_T (0xcc00cc00000000,3,[4,0,2],false):=mkSlice (w:=34) stop_B s9_B s9_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_5:SliceProp true stop_R stop_T (0xc0c0c0c,3,[0,3],false):=mkSlice (w:=2) stop_B s1_B s1_L (by decide+kernel)
+theorem stop_s_5:SliceProp true stop_R stop_T (0xffff00000000,6,[0,3,2,1],false):=mkSlice (w:=32) stop_B s25_B s25_L (by decide+kernel)
 set_option maxHeartbeats 0 in
 theorem stop_s_6:SliceProp true stop_R stop_T (0xa0000000a00000,3,[1,5],true):=mkSlice (w:=21) stop_B s1_B s1_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_7:SliceProp true stop_R stop_T (0xa0a0a0a00000000,4,[4,1,3],false):=mkSlice (w:=33) stop_B s25_B s25_L (by decide+kernel)
+theorem stop_s_7:SliceProp true stop_R stop_T (0xc0c0c0c,3,[0,3],false):=mkSlice (w:=2) stop_B s1_B s1_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_8:SliceProp true stop_R stop_T (0xcc00cc00000000,3,[4,0,2],false):=mkSlice (w:=34) stop_B s7_B s7_L (by decide+kernel)
+theorem stop_s_8:SliceProp true stop_R stop_T (0xa0a00000000,3,[1,3],false):=mkSlice (w:=33) stop_B s1_B s1_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_9:SliceProp true stop_R stop_T (0xa000a000a000a0,4,[1,5,4],true):=mkSlice (w:=5) stop_B s4_B s4_L (by decide+kernel)
+theorem stop_s_9:SliceProp true stop_R stop_T (0x5555000055550000,6,[2,5,3,1],false):=mkSlice (w:=16) stop_B s14_B s14_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_10:SliceProp true stop_R stop_T (0x303000003030000,4,[0,3,5],false):=mkSlice (w:=16) stop_B s3_B s3_L (by decide+kernel)
+theorem stop_s_10:SliceProp true stop_R stop_T (0xff000000ff0000,6,[1,5,0,2],false):=mkSlice (w:=16) stop_B s14_B s14_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_11:SliceProp true stop_R stop_T (0xa0a0a0a0a0a0a0a,6,[1,3,5,4],true):=mkSlice (w:=1) stop_B s21_B s21_L (by decide+kernel)
+theorem stop_s_11:SliceProp true stop_R stop_T (0xa000a000a000a0,4,[1,5,4],true):=mkSlice (w:=5) stop_B s4_B s4_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_12:SliceProp true stop_R stop_T (0xffff00000000,6,[0,3,2,1],false):=mkSlice (w:=32) stop_B s27_B s27_L (by decide+kernel)
+theorem stop_s_12:SliceProp true stop_R stop_T (0xaaaaaaaa00000000,5,[4,3,2,1],false):=mkSlice (w:=33) stop_B s37_B s37_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_13:SliceProp true stop_R stop_T (0xc000c000c000c00,4,[0,5,4],true):=mkSlice (w:=10) stop_B s4_B s4_L (by decide+kernel)
+theorem stop_s_13:SliceProp true stop_R stop_T (0x303000003030000,4,[0,3,5],false):=mkSlice (w:=16) stop_B s3_B s3_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_14:SliceProp true stop_R stop_T (0xaaaaaaaa00000000,5,[4,3,2,1],false):=mkSlice (w:=33) stop_B s38_B s38_L (by decide+kernel)
+theorem stop_s_14:SliceProp true stop_R stop_T (0xaaaa00000000,4,[3,2,1],false):=mkSlice (w:=33) stop_B s8_B s8_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_15:SliceProp true stop_R stop_T (0x5555000055550000,6,[2,5,3,1],false):=mkSlice (w:=16) stop_B s8_B s8_L (by decide+kernel)
+theorem stop_s_15:SliceProp true stop_R stop_T (0xa0a0a0a00000000,4,[4,1,3],false):=mkSlice (w:=33) stop_B s12_B s12_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_16:SliceProp true stop_R stop_T (0xf0000000f00000,4,[1,5,0],false):=mkSlice (w:=20) stop_B s18_B s18_L (by decide+kernel)
+theorem stop_s_16:SliceProp true stop_R stop_T (0x5500550055005500,5,[1,5,4,2],true):=mkSlice (w:=8) stop_B s36_B s36_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_17:SliceProp true stop_R stop_T (0xaaaa00000000,4,[3,2,1],false):=mkSlice (w:=33) stop_B s14_B s14_L (by decide+kernel)
+theorem stop_s_17:SliceProp true stop_R stop_T (0x4444000044440000,4,[2,5,3],false):=mkSlice (w:=18) stop_B s7_B s7_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_18:SliceProp true stop_R stop_T (0xff000000ff0000,6,[1,5,0,2],false):=mkSlice (w:=16) stop_B s8_B s8_L (by decide+kernel)
+theorem stop_s_18:SliceProp true stop_R stop_T (0xcccc0000,4,[0,3,2],false):=mkSlice (w:=18) stop_B s16_B s16_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_19:SliceProp true stop_R stop_T (0x5500550055005500,5,[1,5,4,2],true):=mkSlice (w:=8) stop_B s23_B s23_L (by decide+kernel)
+theorem stop_s_19:SliceProp true stop_R stop_T (0xa0a0a0a0a0a0a0a,6,[1,3,5,4],true):=mkSlice (w:=1) stop_B s35_B s35_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_20:SliceProp true stop_R stop_T (0xc0c0c0c0c0c0c0c,6,[4,0,5,3],false):=mkSlice (w:=2) stop_B s22_B s22_L (by decide+kernel)
+theorem stop_s_20:SliceProp true stop_R stop_T (0x3333000033330000,5,[3,0,2,5],false):=mkSlice (w:=16) stop_B s22_B s22_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_21:SliceProp true stop_R stop_T (0xaa00aa00aa00aa,5,[2,5,4,1],true):=mkSlice (w:=1) stop_B s23_B s23_L (by decide+kernel)
+theorem stop_s_21:SliceProp true stop_R stop_T (0xffff0000,5,[0,3,2,1],false):=mkSlice (w:=16) stop_B s21_B s21_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_22:SliceProp true stop_R stop_T (0x3333000033330000,5,[3,0,2,5],false):=mkSlice (w:=16) stop_B s17_B s17_L (by decide+kernel)
+theorem stop_s_22:SliceProp true stop_R stop_T (0x5500000055000000,4,[1,5,2],true):=mkSlice (w:=24) stop_B s5_B s5_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_23:SliceProp true stop_R stop_T (0xa0a00000a0a0000,5,[1,3,5],true):=mkSlice (w:=17) stop_B s0_B s0_L (by decide+kernel)
+theorem stop_s_23:SliceProp true stop_R stop_T (0xc000c000c000c00,4,[0,5,4],true):=mkSlice (w:=10) stop_B s4_B s4_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_24:SliceProp true stop_R stop_T (0xcccc0000,4,[0,3,2],false):=mkSlice (w:=18) stop_B s10_B s10_L (by decide+kernel)
+theorem stop_s_24:SliceProp true stop_R stop_T (0xcccccccc,4,[0,3,2],false):=mkSlice (w:=2) stop_B s16_B s16_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_25:SliceProp true stop_R stop_T (0x30300000303,4,[0,3,5],false):=mkSlice (w:=0) stop_B s3_B s3_L (by decide+kernel)
+theorem stop_s_25:SliceProp true stop_R stop_T (0xaa00aa00aa00aa,5,[2,5,4,1],true):=mkSlice (w:=1) stop_B s36_B s36_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_26:SliceProp true stop_R stop_T (0x5500000055000000,4,[1,5,2],true):=mkSlice (w:=24) stop_B s5_B s5_L (by decide+kernel)
+theorem stop_s_26:SliceProp true stop_R stop_T (0xcc000000cc000000,4,[0,2,5],true):=mkSlice (w:=26) stop_B s17_B s17_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_27:SliceProp true stop_R stop_T (0x4444000044440000,4,[2,5,3],false):=mkSlice (w:=18) stop_B s18_B s18_L (by decide+kernel)
+theorem stop_s_27:SliceProp true stop_R stop_T (0xa0a00000a0a0000,5,[1,3,5],true):=mkSlice (w:=17) stop_B s0_B s0_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_28:SliceProp true stop_R stop_T (0xffff0000,5,[0,3,2,1],false):=mkSlice (w:=16) stop_B s16_B s16_L (by decide+kernel)
+theorem stop_s_28:SliceProp true stop_R stop_T (0xcc00cc00cc00cc00,5,[0,2,5,4],true):=mkSlice (w:=10) stop_B s31_B s31_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_29:SliceProp true stop_R stop_T (0xf000f000f000f0,5,[4,1,5,0],false):=mkSlice (w:=4) stop_B s31_B s31_L (by decide+kernel)
+theorem stop_s_29:SliceProp true stop_R stop_T (0x30300000303,4,[0,3,5],false):=mkSlice (w:=0) stop_B s3_B s3_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_30:SliceProp true stop_R stop_T (0xaa000000aa0000,4,[2,5,1],true):=mkSlice (w:=17) stop_B s5_B s5_L (by decide+kernel)
+theorem stop_s_30:SliceProp true stop_R stop_T (0xcccccccccccccccc,8,[4,5,0,2,3],false):=mkSlice (w:=2) stop_B s33_B s33_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_31:SliceProp true stop_R stop_T (0xa0a0a0a0a0a0a0a0,5,[1,3,5,4],true):=mkSlice (w:=5) stop_B s40_B s40_L (by decide+kernel)
+theorem stop_s_31:SliceProp true stop_R stop_T (0xaa000000aa0000,4,[2,5,1],true):=mkSlice (w:=17) stop_B s5_B s5_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_32:SliceProp true stop_R stop_T (0xc0c00000c0c,4,[0,5,3],false):=mkSlice (w:=2) stop_B s14_B s14_L (by decide+kernel)
+theorem stop_s_32:SliceProp true stop_R stop_T (0x550000005500,3,[1,5,2],true):=mkSlice (w:=8) stop_B s9_B s9_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_33:SliceProp true stop_R stop_T (0xcccccccc,4,[0,3,2],false):=mkSlice (w:=2) stop_B s10_B s10_L (by decide+kernel)
+theorem stop_s_33:SliceProp true stop_R stop_T (0xf000f000f000f00,5,[1,5,4,0],true):=mkSlice (w:=8) stop_B s36_B s36_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_34:SliceProp true stop_R stop_T (0xcc000000cc000000,4,[0,2,5],true):=mkSlice (w:=26) stop_B s11_B s11_L (by decide+kernel)
+theorem stop_s_34:SliceProp true stop_R stop_T (0xf0f0000,4,[0,3,1],false):=mkSlice (w:=16) stop_B s4_B s4_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_35:SliceProp true stop_R stop_T (0xf000f000f000f00,5,[1,5,4,0],true):=mkSlice (w:=8) stop_B s23_B s23_L (by decide+kernel)
+theorem stop_s_35:SliceProp true stop_R stop_T (0x333300003333,5,[3,0,2,5],false):=mkSlice (w:=0) stop_B s22_B s22_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_36:SliceProp true stop_R stop_T (0xa0a0a0a000000000,3,[4,3,1],false):=mkSlice (w:=37) stop_B s7_B s7_L (by decide+kernel)
+theorem stop_s_36:SliceProp true stop_R stop_T (0xf0000000f00000,4,[1,5,0],false):=mkSlice (w:=20) stop_B s7_B s7_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_37:SliceProp true stop_R stop_T (0xcc00cc00cc00cc00,5,[0,2,5,4],true):=mkSlice (w:=10) stop_B s33_B s33_L (by decide+kernel)
+theorem stop_s_37:SliceProp true stop_R stop_T (0xff000000ff000000,5,[1,0,2,5],true):=mkSlice (w:=24) stop_B s19_B s19_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_38:SliceProp true stop_R stop_T (0xf0f00000000,4,[0,1,3],false):=mkSlice (w:=32) stop_B s24_B s24_L (by decide+kernel)
+theorem stop_s_38:SliceProp true stop_R stop_T (0xa0a0a0a000000000,3,[4,3,1],false):=mkSlice (w:=37) stop_B s9_B s9_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_39:SliceProp true stop_R stop_T (0xc0c,3,[0,3],false):=mkSlice (w:=2) stop_B s1_B s1_L (by decide+kernel)
+theorem stop_s_39:SliceProp true stop_R stop_T (0xaaaa0000aaaa0000,6,[2,1,3,5],true):=mkSlice (w:=17) stop_B s15_B s15_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_40:SliceProp true stop_R stop_T (0x333300003333,5,[3,0,2,5],false):=mkSlice (w:=0) stop_B s17_B s17_L (by decide+kernel)
+theorem stop_s_40:SliceProp true stop_R stop_T (0xf000f000f000f0,5,[4,1,5,0],false):=mkSlice (w:=4) stop_B s29_B s29_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_41:SliceProp true stop_R stop_T (0xf0f0f0f00000000,5,[0,4,1,3],false):=mkSlice (w:=32) stop_B s39_B s39_L (by decide+kernel)
+theorem stop_s_41:SliceProp true stop_R stop_T (0x5555555500000000,4,[2,4,3,1],false):=mkSlice (w:=32) stop_B s39_B s39_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_42:SliceProp true stop_R stop_T (0xaaaa0000aaaa0000,6,[2,1,3,5],true):=mkSlice (w:=17) stop_B s9_B s9_L (by decide+kernel)
+theorem stop_s_42:SliceProp true stop_R stop_T (0xf0f0f0f,4,[0,3,1],false):=mkSlice (w:=0) stop_B s4_B s4_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_43:SliceProp true stop_R stop_T (0xf0f0f0f,4,[0,3,1],false):=mkSlice (w:=0) stop_B s4_B s4_L (by decide+kernel)
+theorem stop_s_43:SliceProp true stop_R stop_T (0xaa000000aa,3,[2,5,1],true):=mkSlice (w:=1) stop_B s9_B s9_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_44:SliceProp true stop_R stop_T (0x5050505000000000,3,[4,3,1],false):=mkSlice (w:=36) stop_B s7_B s7_L (by decide+kernel)
+theorem stop_s_44:SliceProp true stop_R stop_T (0x5050505000000000,3,[4,3,1],false):=mkSlice (w:=36) stop_B s9_B s9_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_45:SliceProp true stop_R stop_T (0xf0f00000f0f00000,5,[5,3,0,1],false):=mkSlice (w:=20) stop_B s15_B s15_L (by decide+kernel)
+theorem stop_s_45:SliceProp true stop_R stop_T (0xaaaa0000aaaa,5,[1,2,5,3],true):=mkSlice (w:=1) stop_B s26_B s26_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_46:SliceProp true stop_R stop_T (0xcccccccccccccccc,8,[4,5,0,2,3],false):=mkSlice (w:=2) stop_B s35_B s35_L (by decide+kernel)
+theorem stop_s_46:SliceProp true stop_R stop_T (0xa0a00000a0a,4,[1,3,5],true):=mkSlice (w:=1) stop_B s7_B s7_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_47:SliceProp true stop_R stop_T (0xff000000ff000000,5,[1,0,2,5],true):=mkSlice (w:=24) stop_B s13_B s13_L (by decide+kernel)
+theorem stop_s_47:SliceProp true stop_R stop_T (0xf0f00000f0f00000,5,[5,3,0,1],false):=mkSlice (w:=20) stop_B s20_B s20_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_48:SliceProp true stop_R stop_T (0xf0f00000f0f,7,[0,5,3,1],false):=mkSlice (w:=0) stop_B s20_B s20_L (by decide+kernel)
+theorem stop_s_48:SliceProp true stop_R stop_T (0xcccc,4,[0,3,2],false):=mkSlice (w:=2) stop_B s16_B s16_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_49:SliceProp true stop_R stop_T (0x550000005500,3,[1,5,2],true):=mkSlice (w:=8) stop_B s7_B s7_L (by decide+kernel)
+theorem stop_s_49:SliceProp true stop_R stop_T (0xffff,5,[0,3,2,1],false):=mkSlice (w:=0) stop_B s21_B s21_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_50:SliceProp true stop_R stop_T (0xaa000000aa,3,[2,5,1],true):=mkSlice (w:=1) stop_B s7_B s7_L (by decide+kernel)
+theorem stop_s_50:SliceProp true stop_R stop_T (0xc0c00000c0c,4,[0,5,3],false):=mkSlice (w:=2) stop_B s8_B s8_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_51:SliceProp true stop_R stop_T (0xa0a00000a0a,4,[1,3,5],true):=mkSlice (w:=1) stop_B s18_B s18_L (by decide+kernel)
+theorem stop_s_51:SliceProp true stop_R stop_T (0xcccc0000cccc0000,6,[5,0,2,3],false):=mkSlice (w:=18) stop_B s18_B s18_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_52:SliceProp true stop_R stop_T (0xf0f0f0f0f0f0f0f0,6,[4,5,3,0,1],false):=mkSlice (w:=4) stop_B s37_B s37_L (by decide+kernel)
+theorem stop_s_52:SliceProp true stop_R stop_T (0xf0000000f00,3,[1,5,0],true):=mkSlice (w:=8) stop_B s9_B s9_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_53:SliceProp true stop_R stop_T (0xaaaa0000aaaa,5,[1,2,5,3],true):=mkSlice (w:=1) stop_B s28_B s28_L (by decide+kernel)
+theorem stop_s_53:SliceProp true stop_R stop_T (0xffff0000ffff,9,[0,5,3,2,1],false):=mkSlice (w:=0) stop_B s28_B s28_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_54:SliceProp true stop_R stop_T (0x5555555500000000,4,[2,4,3,1],false):=mkSlice (w:=32) stop_B s43_B s43_L (by decide+kernel)
+theorem stop_s_54:SliceProp true stop_R stop_T (0xff000000ff00,4,[1,5,0,2],true):=mkSlice (w:=8) stop_B s38_B s38_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_55:SliceProp true stop_R stop_T (0xf0000000f00,3,[1,5,0],true):=mkSlice (w:=8) stop_B s7_B s7_L (by decide+kernel)
+theorem stop_s_55:SliceProp true stop_R stop_T (0xc0c0c0c0c0c0c0c,6,[4,0,5,3],false):=mkSlice (w:=2) stop_B s11_B s11_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_56:SliceProp true stop_R stop_T (0xf0f,4,[0,3,1],false):=mkSlice (w:=0) stop_B s4_B s4_L (by decide+kernel)
+theorem stop_s_56:SliceProp true stop_R stop_T (0xcc000000cc0000,3,[5,0,2],false):=mkSlice (w:=18) stop_B s9_B s9_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_57:SliceProp true stop_R stop_T (0xffff,5,[0,3,2,1],false):=mkSlice (w:=0) stop_B s16_B s16_L (by decide+kernel)
+theorem stop_s_57:SliceProp true stop_R stop_T (0xa0a00000a0a00000,4,[1,3,5],true):=mkSlice (w:=21) stop_B s8_B s8_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_58:SliceProp true stop_R stop_T (0xff000000ff00,4,[1,5,0,2],true):=mkSlice (w:=8) stop_B s41_B s41_L (by decide+kernel)
+theorem stop_s_58:SliceProp true stop_R stop_T (0xf0f,4,[0,3,1],false):=mkSlice (w:=0) stop_B s4_B s4_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_59:SliceProp true stop_R stop_T (0xcccc,4,[0,3,2],false):=mkSlice (w:=2) stop_B s10_B s10_L (by decide+kernel)
+theorem stop_s_59:SliceProp true stop_R stop_T (0xf0f0f0f0f0f0f0f,10,[4,0,5,3,1],false):=mkSlice (w:=0) stop_B s13_B s13_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_60:SliceProp true stop_R stop_T (0xcccc0000cccc0000,6,[5,0,2,3],false):=mkSlice (w:=18) stop_B s12_B s12_L (by decide+kernel)
+theorem stop_s_60:SliceProp true stop_R stop_T (0xffff0000ffff0000,10,[5,0,2,3,1],false):=mkSlice (w:=16) stop_B s23_B s23_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_61:SliceProp true stop_R stop_T (0xffff0000ffff,9,[0,5,3,2,1],false):=mkSlice (w:=0) stop_B s30_B s30_L (by decide+kernel)
+theorem stop_s_61:SliceProp true stop_R stop_T (0xff000000ff,4,[0,1,5,2],false):=mkSlice (w:=0) stop_B s27_B s27_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_62:SliceProp true stop_R stop_T (0xa0a00000a0a00000,4,[1,3,5],true):=mkSlice (w:=21) stop_B s14_B s14_L (by decide+kernel)
+theorem stop_s_62:SliceProp true stop_R stop_T (0xcccc0000cccc,5,[0,5,3,2],false):=mkSlice (w:=2) stop_B s30_B s30_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_63:SliceProp true stop_R stop_T (0x5555555555555555,7,[4,2,5,3,1],false):=mkSlice (w:=0) stop_B s36_B s36_L (by decide+kernel)
+theorem stop_s_63:SliceProp true stop_R stop_T (0xf0f00000f0f,7,[0,5,3,1],false):=mkSlice (w:=0) stop_B s10_B s10_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_64:SliceProp true stop_R stop_T (0xf0f0f0f0f0f0f0f,9,[4,0,5,3,1],false):=mkSlice (w:=0) stop_B s26_B s26_L (by decide+kernel)
+theorem stop_s_64:SliceProp true stop_R stop_T (0x5555555555555555,7,[4,2,5,3,1],false):=mkSlice (w:=0) stop_B s34_B s34_L (by decide+kernel)
 set_option maxHeartbeats 0 in
-theorem stop_s_65:SliceProp true stop_R stop_T (0x5050505050505050,4,[4,5,3,1],false):=mkSlice (w:=4) stop_B s42_B s42_L (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem stop_s_66:SliceProp true stop_R stop_T (0xcc000000cc0000,3,[5,0,2],false):=mkSlice (w:=18) stop_B s7_B s7_L (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem stop_s_67:SliceProp true stop_R stop_T (0xff000000ff,4,[0,1,5,2],false):=mkSlice (w:=0) stop_B s29_B s29_L (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem stop_s_68:SliceProp true stop_R stop_T (0xf0f00000f0f0000,7,[0,5,3,1],false):=mkSlice (w:=16) stop_B s6_B s6_L (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem stop_s_69:SliceProp true stop_R stop_T (0xffff0000ffff0000,10,[5,0,2,3,1],false):=mkSlice (w:=16) stop_B s19_B s19_L (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem stop_s_70:SliceProp true stop_R stop_T (0x5050000050500000,3,[5,3,1],false):=mkSlice (w:=20) stop_B s7_B s7_L (by decide+kernel)
-set_option maxHeartbeats 0 in
-theorem stop_s_71:SliceProp true stop_R stop_T (0xff00ff00ff00ff,7,[4,1,5,0,2],false):=mkSlice (w:=0) stop_B s36_B s36_L (by decide+kernel)
-def stop_Z:List SliceD:=[(0x4400440044004400,4,[2,5,4],true),(0xc0c0000,3,[0,3],false),(0x4400000044000000,3,[2,5],true),(0xc0000000c000000,3,[0,5],true),(0xa0a00000000,3,[1,3],false),(0xc0c0c0c,3,[0,3],false),(0xa0000000a00000,3,[1,5],true),(0xa0a0a0a00000000,4,[4,1,3],false),(0xcc00cc00000000,3,[4,0,2],false),(0xa000a000a000a0,4,[1,5,4],true),(0x303000003030000,4,[0,3,5],false),(0xa0a0a0a0a0a0a0a,6,[1,3,5,4],true),(0xffff00000000,6,[0,3,2,1],false),(0xc000c000c000c00,4,[0,5,4],true),(0xaaaaaaaa00000000,5,[4,3,2,1],false),(0x5555000055550000,6,[2,5,3,1],false),(0xf0000000f00000,4,[1,5,0],false),(0xaaaa00000000,4,[3,2,1],false),(0xff000000ff0000,6,[1,5,0,2],false),(0x5500550055005500,5,[1,5,4,2],true),(0xc0c0c0c0c0c0c0c,6,[4,0,5,3],false),(0xaa00aa00aa00aa,5,[2,5,4,1],true),(0x3333000033330000,5,[3,0,2,5],false),(0xa0a00000a0a0000,5,[1,3,5],true),(0xcccc0000,4,[0,3,2],false),(0x30300000303,4,[0,3,5],false),(0x5500000055000000,4,[1,5,2],true),(0x4444000044440000,4,[2,5,3],false),(0xffff0000,5,[0,3,2,1],false),(0xf000f000f000f0,5,[4,1,5,0],false),(0xaa000000aa0000,4,[2,5,1],true),(0xa0a0a0a0a0a0a0a0,5,[1,3,5,4],true),(0xc0c00000c0c,4,[0,5,3],false),(0xcccccccc,4,[0,3,2],false),(0xcc000000cc000000,4,[0,2,5],true),(0xf000f000f000f00,5,[1,5,4,0],true),(0xa0a0a0a000000000,3,[4,3,1],false),(0xcc00cc00cc00cc00,5,[0,2,5,4],true),(0xf0f00000000,4,[0,1,3],false),(0xc0c,3,[0,3],false),(0x333300003333,5,[3,0,2,5],false),(0xf0f0f0f00000000,5,[0,4,1,3],false),(0xaaaa0000aaaa0000,6,[2,1,3,5],true),(0xf0f0f0f,4,[0,3,1],false),(0x5050505000000000,3,[4,3,1],false),(0xf0f00000f0f00000,5,[5,3,0,1],false),(0xcccccccccccccccc,8,[4,5,0,2,3],false),(0xff000000ff000000,5,[1,0,2,5],true),(0xf0f00000f0f,7,[0,5,3,1],false),(0x550000005500,3,[1,5,2],true),(0xaa000000aa,3,[2,5,1],true),(0xa0a00000a0a,4,[1,3,5],true),(0xf0f0f0f0f0f0f0f0,6,[4,5,3,0,1],false),(0xaaaa0000aaaa,5,[1,2,5,3],true),(0x5555555500000000,4,[2,4,3,1],false),(0xf0000000f00,3,[1,5,0],true),(0xf0f,4,[0,3,1],false),(0xffff,5,[0,3,2,1],false),(0xff000000ff00,4,[1,5,0,2],true),(0xcccc,4,[0,3,2],false),(0xcccc0000cccc0000,6,[5,0,2,3],false),(0xffff0000ffff,9,[0,5,3,2,1],false),(0xa0a00000a0a00000,4,[1,3,5],true),(0x5555555555555555,7,[4,2,5,3,1],false),(0xf0f0f0f0f0f0f0f,9,[4,0,5,3,1],false),(0x5050505050505050,4,[4,5,3,1],false),(0xcc000000cc0000,3,[5,0,2],false),(0xff000000ff,4,[0,1,5,2],false),(0xf0f00000f0f0000,7,[0,5,3,1],false),(0xffff0000ffff0000,10,[5,0,2,3,1],false),(0x5050000050500000,3,[5,3,1],false),(0xff00ff00ff00ff,7,[4,1,5,0,2],false)]
+theorem stop_s_65:SliceProp true stop_R stop_T (0xff00ff00ff00ff,7,[4,1,5,0,2],false):=mkSlice (w:=0) stop_B s34_B s34_L (by decide+kernel)
+def stop_Z:List SliceD:=[(0x4400440044004400,4,[2,5,4],true),(0x4400000044000000,3,[2,5],true),(0xc0c0000,3,[0,3],false),(0xc0000000c000000,3,[0,5],true),(0xcc00cc00000000,3,[4,0,2],false),(0xffff00000000,6,[0,3,2,1],false),(0xa0000000a00000,3,[1,5],true),(0xc0c0c0c,3,[0,3],false),(0xa0a00000000,3,[1,3],false),(0x5555000055550000,6,[2,5,3,1],false),(0xff000000ff0000,6,[1,5,0,2],false),(0xa000a000a000a0,4,[1,5,4],true),(0xaaaaaaaa00000000,5,[4,3,2,1],false),(0x303000003030000,4,[0,3,5],false),(0xaaaa00000000,4,[3,2,1],false),(0xa0a0a0a00000000,4,[4,1,3],false),(0x5500550055005500,5,[1,5,4,2],true),(0x4444000044440000,4,[2,5,3],false),(0xcccc0000,4,[0,3,2],false),(0xa0a0a0a0a0a0a0a,6,[1,3,5,4],true),(0x3333000033330000,5,[3,0,2,5],false),(0xffff0000,5,[0,3,2,1],false),(0x5500000055000000,4,[1,5,2],true),(0xc000c000c000c00,4,[0,5,4],true),(0xcccccccc,4,[0,3,2],false),(0xaa00aa00aa00aa,5,[2,5,4,1],true),(0xcc000000cc000000,4,[0,2,5],true),(0xa0a00000a0a0000,5,[1,3,5],true),(0xcc00cc00cc00cc00,5,[0,2,5,4],true),(0x30300000303,4,[0,3,5],false),(0xcccccccccccccccc,8,[4,5,0,2,3],false),(0xaa000000aa0000,4,[2,5,1],true),(0x550000005500,3,[1,5,2],true),(0xf000f000f000f00,5,[1,5,4,0],true),(0xf0f0000,4,[0,3,1],false),(0x333300003333,5,[3,0,2,5],false),(0xf0000000f00000,4,[1,5,0],false),(0xff000000ff000000,5,[1,0,2,5],true),(0xa0a0a0a000000000,3,[4,3,1],false),(0xaaaa0000aaaa0000,6,[2,1,3,5],true),(0xf000f000f000f0,5,[4,1,5,0],false),(0x5555555500000000,4,[2,4,3,1],false),(0xf0f0f0f,4,[0,3,1],false),(0xaa000000aa,3,[2,5,1],true),(0x5050505000000000,3,[4,3,1],false),(0xaaaa0000aaaa,5,[1,2,5,3],true),(0xa0a00000a0a,4,[1,3,5],true),(0xf0f00000f0f00000,5,[5,3,0,1],false),(0xcccc,4,[0,3,2],false),(0xffff,5,[0,3,2,1],false),(0xc0c00000c0c,4,[0,5,3],false),(0xcccc0000cccc0000,6,[5,0,2,3],false),(0xf0000000f00,3,[1,5,0],true),(0xffff0000ffff,9,[0,5,3,2,1],false),(0xff000000ff00,4,[1,5,0,2],true),(0xc0c0c0c0c0c0c0c,6,[4,0,5,3],false),(0xcc000000cc0000,3,[5,0,2],false),(0xa0a00000a0a00000,4,[1,3,5],true),(0xf0f,4,[0,3,1],false),(0xf0f0f0f0f0f0f0f,10,[4,0,5,3,1],false),(0xffff0000ffff0000,10,[5,0,2,3,1],false),(0xff000000ff,4,[0,1,5,2],false),(0xcccc0000cccc,5,[0,5,3,2],false),(0xf0f00000f0f,7,[0,5,3,1],false),(0x5555555555555555,7,[4,2,5,3,1],false),(0xff00ff00ff00ff,7,[4,1,5,0,2],false)]
 theorem stop_Z_ok:∀ s ∈ stop_Z,SliceProp true stop_R stop_T s:=by
  intro s hs;simp only [stop_Z,List.mem_cons,List.not_mem_nil,or_false] at hs
- rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
+ rcases hs with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
  · exact stop_s_0
  · exact stop_s_1
  · exact stop_s_2
@@ -2688,13 +2937,7 @@ theorem stop_Z_ok:∀ s ∈ stop_Z,SliceProp true stop_R stop_T s:=by
  · exact stop_s_63
  · exact stop_s_64
  · exact stop_s_65
- · exact stop_s_66
- · exact stop_s_67
- · exact stop_s_68
- · exact stop_s_69
- · exact stop_s_70
- · exact stop_s_71
-def stop_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[]),(3,[]),(4,[]),(5,[]),(6,[]),(7,[]),(8,[]),(9,[]),(10,[]),(11,[]),(12,[]),(13,[]),(14,[]),(15,[]),(16,[]),(17,[]),(18,[]),(19,[]),(20,[]),(21,[]),(22,[]),(23,[]),(24,[]),(25,[]),(26,[]),(27,[]),(28,[]),(29,[]),(30,[]),(31,[]),(32,[]),(33,[]),(34,[]),(35,[]),(36,[]),(37,[]),(38,[]),(39,[]),(40,[]),(41,[]),(42,[]),(43,[]),(44,[]),(45,[]),(46,[]),(47,[]),(48,[]),(49,[]),(50,[]),(51,[]),(46,[(0,0,1)]),(52,[]),(53,[]),(54,[]),(48,[(0,0,2)]),(55,[]),(46,[(3,1,4)]),(56,[]),(46,[(1,1,2)]),(57,[]),(48,[(2,0,2)]),(58,[]),(18,[(0,0,1)]),(59,[]),(12,[(3,1,3)]),(60,[]),(61,[(0,0,2),(1,5,3)]),(62,[]),(63,[(0,1,4)]),(64,[(2,1,2)]),(64,[(0,1,4)]),(48,[(0,0,3)]),(64,[(0,2,4)]),(64,[(3,3,4)]),(64,[(0,1,3)]),(64,[(2,2,3)]),(65,[]),(64,[(0,2,3)]),(64,[]),(66,[]),(64,[(3,2,3)]),(64,[(3,2,4)]),(64,[(2,1,3)]),(64,[(0,1,2)]),(64,[(0,3,4)]),(18,[(2,0,1)]),(64,[(1,2,3)]),(11,[(1,0,1)]),(42,[(0,1,3)]),(11,[(2,0,1)]),(48,[(2,0,3)]),(46,[(0,0,1),(3,1,4)]),(46,[(0,0,1),(1,1,2)]),(64,[(0,2,4),(3,5,1)]),(67,[]),(64,[(0,1,4),(1,5,3)]),(64,[(0,2,4),(0,1,3)]),(68,[]),(64,[(3,3,4),(3,5,1)]),(69,[(0,1,3),(1,5,2),(0,4,0)]),(42,[(3,1,3)]),(61,[(0,1,4)]),(69,[(1,1,2),(0,5,4)]),(64,[(2,1,4)]),(61,[(0,1,4),(1,5,2)]),(64,[(2,2,3),(3,5,1)]),(69,[(0,1,3),(1,5,2),(2,4,0)]),(69,[(0,0,4),(1,5,3)]),(69,[(0,1,3),(0,4,0),(1,5,6)]),(64,[(0,2,4),(3,5,3)]),(69,[(1,2,3),(0,5,0)]),(61,[(3,2,4)]),(61,[(1,0,2)]),(61,[(2,0,2)]),(61,[(2,1,2)]),(61,[(0,0,2)]),(61,[(0,1,2)]),(69,[(1,1,3),(0,4,0),(3,6,5)]),(15,[(0,0,3)]),(69,[(0,1,3),(1,5,2),(0,4,6)]),(61,[(0,0,4)]),(61,[(0,0,2),(3,5,1)]),(61,[(0,1,4),(3,5,2)]),(69,[(0,0,4),(3,5,3)]),(69,[(0,0,4),(3,5,1)]),(61,[(0,0,1)]),(64,[(0,1,3),(0,5,4)]),(61,[]),(69,[(1,1,0),(2,4,3),(3,6,5)]),(69,[(0,0,4),(1,5,1)]),(61,[(0,2,4)]),(69,[(3,3,4),(3,5,0)]),(61,[(3,0,2)]),(69,[(1,0,2),(0,5,4)]),(61,[(3,0,1)]),(69,[(1,1,2),(0,4,5),(3,6,0)]),(64,[(3,3,4),(3,5,2)]),(69,[]),(61,[(3,0,4)]),(69,[(1,2,3),(2,5,0)]),(69,[(3,1,0),(2,4,3),(1,6,5)]),(69,[(0,1,4),(2,3,0),(1,6,5)]),(64,[(3,3,4),(1,5,2)]),(69,[(1,1,2),(0,0,4)]),(69,[(2,0,3)]),(61,[(0,0,2),(1,5,3),(0,4,6)]),(69,[(1,0,3)]),(69,[(0,1,4),(0,3,0),(1,5,6)]),(69,[(3,0,4),(2,1,3)]),(69,[(0,1,3),(1,5,2),(0,4,6),(0,7,0)]),(61,[(0,1,4),(3,5,0)]),(69,[(0,1,3),(1,5,2),(0,6,0)]),(69,[(3,0,4)]),(69,[(1,0,1),(0,5,4)]),(69,[(1,0,3),(0,5,4)]),(69,[(1,2,3),(0,5,4)]),(64,[(0,1,3),(0,5,2)]),(61,[(0,0,2),(1,5,3),(0,4,1)]),(69,[(0,1,3),(1,5,2)]),(69,[(0,1,3),(0,0,4)]),(70,[]),(69,[(3,3,4),(1,5,0)]),(61,[(2,0,2),(0,1,4)]),(68,[(3,1,2)]),(61,[(0,0,2),(1,5,3),(0,6,1)]),(61,[(0,0,2),(1,5,3),(1,0,2)]),(64,[(0,1,4),(3,5,2)]),(69,[(0,0,4)]),(69,[(0,0,4),(2,1,3)]),(61,[(3,2,4),(3,5,1)]),(61,[(3,0,1),(3,5,2)]),(69,[(0,1,3),(1,5,2),(2,6,0)]),(69,[(0,0,4),(3,1,3)]),(61,[(0,0,2),(3,5,0),(1,5,3)]),(69,[(1,1,2),(0,5,0)]),(69,[(2,0,3),(0,5,4)]),(69,[(3,0,3),(3,5,4)]),(61,[(2,4,2),(3,5,0),(1,6,3)]),(64,[(2,2,3),(0,1,4)]),(69,[(1,2,3),(3,5,4)]),(69,[(3,3,4),(1,1,2)]),(69,[(3,2,3),(0,0,4)]),(61,[(1,2,4)]),(69,[(0,4,0),(1,2,3),(3,5,6)]),(61,[(0,0,4),(1,5,2)]),(69,[(3,0,1),(3,5,4)]),(69,[(2,1,2),(0,0,4)]),(69,[(1,0,1),(3,3,4)]),(69,[(1,0,4),(2,5,2)]),(69,[(1,3,4),(2,5,2)]),(69,[(1,1,2),(0,4,5),(1,6,3)]),(69,[(1,2,3),(0,0,4)]),(69,[(1,1,3),(0,0,4)]),(61,[(0,0,2),(1,5,3),(3,5,1)]),(15,[(0,0,1)]),(69,[(2,4,2),(2,5,3),(3,6,0)]),(69,[(3,0,4),(0,0,4)]),(69,[(0,0,4),(1,5,2)]),(69,[(2,0,4)]),(64,[(0,4,2),(0,1,3),(1,5,6)]),(42,[(2,1,3)]),(61,[(0,0,2),(1,5,3),(1,5,1)]),(69,[(1,1,2),(0,4,0),(3,6,5)]),(69,[(0,1,4),(3,5,0)]),(69,[(2,1,4),(1,5,2)]),(61,[(2,2,4)]),(69,[(0,1,4),(1,0,2)]),(69,[(1,1,2),(2,5,4)]),(69,[(0,1,4),(3,0,3)]),(69,[(0,1,3),(3,0,4)]),(69,[(3,3,4)]),(69,[(1,2,3),(3,0,4)]),(64,[(0,4,1),(3,3,2),(3,6,1)]),(61,[(0,0,4),(3,5,1)]),(69,[(1,2,4),(0,5,0)]),(69,[(3,2,3),(3,0,4)]),(69,[(3,0,4),(1,5,3)]),(64,[(2,1,2),(3,5,3)]),(69,[(1,0,1),(2,5,3)]),(69,[(3,0,1),(1,5,3)]),(69,[(1,1,2),(2,1,0),(2,4,2)]),(61,[(3,0,4),(1,5,2)]),(69,[(0,1,3),(1,5,2),(0,4,6),(3,7,0)]),(64,[(2,1,2),(3,3,4)]),(69,[(3,0,3)]),(69,[(2,0,2),(2,5,3)]),(69,[(3,0,1)]),(69,[(0,0,3),(3,5,4)]),(69,[(1,1,3),(0,5,4)]),(69,[(0,1,4),(0,0,3)]),(64,[(0,1,3),(0,4,2),(2,5,6)]),(69,[(2,0,4),(1,1,2)]),(69,[(3,2,4),(3,0,1)]),(61,[(1,0,2),(0,5,1)]),(64,[(0,1,3),(3,5,2)]),(69,[(1,0,4)]),(69,[(1,3,4),(0,5,0)]),(69,[(2,0,1),(1,5,3)]),(69,[(0,1,4)]),(69,[(2,3,4),(3,5,0)]),(69,[(0,0,1)]),(69,[(3,3,4),(2,0,1)]),(69,[(0,3,4)]),(69,[(1,1,3),(0,5,0)]),(69,[(1,0,2)]),(69,[(2,1,3)]),(69,[(1,1,2),(0,4,5),(3,4,0)]),(69,[(0,0,3)]),(69,[(2,1,3),(0,4,0),(3,6,3)]),(69,[(2,1,4),(3,5,0)]),(69,[(1,0,1)]),(64,[(1,2,3),(0,5,4)]),(69,[(3,2,3),(3,0,1)]),(69,[(3,0,1),(1,5,2)]),(69,[(1,0,3),(2,5,2)]),(69,[(1,1,2),(0,4,5),(3,3,0)]),(69,[(3,2,4)]),(69,[(2,0,2),(0,1,4)]),(69,[(1,2,3)]),(64,[(2,1,2),(0,2,3)]),(69,[(2,0,2)]),(69,[(1,3,4),(1,2,3)]),(61,[(2,0,4)]),(61,[(2,0,2),(0,0,2)]),(69,[(3,3,4),(1,0,2)]),(69,[(2,0,1),(3,5,4)]),(69,[(1,3,4)]),(69,[(1,1,2),(2,5,3)]),(69,[(1,1,2),(1,4,3),(0,5,6)]),(69,[(1,3,4),(1,0,1)]),(69,[(1,1,0),(1,4,3),(0,6,5)]),(69,[(1,1,4),(0,5,0)]),(69,[(1,1,2),(2,5,0)]),(69,[(1,1,2),(0,4,5),(1,4,3)]),(61,[(0,0,2),(1,5,3),(0,4,6),(3,7,1)]),(69,[(3,1,4)]),(69,[(3,3,4),(2,0,2)]),(69,[(1,1,3)]),(61,[(0,0,2),(1,5,1)]),(69,[(3,2,3),(0,1,4)]),(69,[(1,1,2),(3,0,1)]),(69,[(3,2,3),(0,0,1)]),(69,[(0,1,3),(3,5,0)]),(69,[(2,0,3),(1,1,2)]),(69,[(0,1,3)]),(61,[(0,0,4),(3,5,2)]),(69,[(2,1,4),(3,0,3)]),(69,[(1,0,2),(2,5,3)]),(69,[(2,0,1)]),(61,[(2,1,4)]),(69,[(3,1,4),(3,5,0)]),(69,[(0,0,1),(3,5,4)]),(69,[(2,1,3),(3,5,4)]),(69,[(0,1,3),(3,5,4)]),(69,[(0,0,1),(1,5,3)]),(69,[(3,1,3),(3,5,4)]),(69,[(1,1,2),(2,4,3),(3,6,5)]),(61,[(3,2,4),(3,5,0)]),(64,[(0,1,3),(3,5,4)]),(64,[(0,1,4),(3,5,3)]),(69,[(2,1,4)]),(69,[(0,3,4),(3,5,0)]),(69,[(2,3,4)]),(69,[(2,1,3),(3,5,0)]),(69,[(2,0,3),(3,5,4)]),(69,[(3,1,3),(3,5,0)]),(69,[(0,0,1),(1,5,2)]),(69,[(1,1,2)]),(69,[(2,0,2),(3,5,4)]),(69,[(1,2,3),(1,5,0),(0,4,6)]),(69,[(3,1,4),(1,5,3)]),(69,[(3,0,3),(1,5,2)]),(69,[(1,3,4),(1,1,2)]),(69,[(3,0,4),(1,5,2)]),(69,[(2,1,2)]),(69,[(0,1,4),(1,5,3)]),(61,[(0,0,2),(0,1,4)]),(61,[(1,2,4),(2,5,3)]),(61,[(3,0,4),(3,5,2)]),(69,[(1,2,4)]),(69,[(3,2,3),(3,5,4)]),(69,[(3,2,3),(3,5,0)]),(69,[(3,2,3)]),(69,[(1,1,2),(3,3,0),(3,6,5)]),(69,[(1,1,2),(0,4,5),(1,3,0)]),(69,[(1,1,2),(0,4,5),(1,6,0)]),(48,[(0,0,2),(3,4,1)]),(69,[(3,0,4),(1,1,2)]),(69,[(1,0,3),(3,5,4)]),(61,[(0,0,2),(0,4,1),(1,5,6)]),(61,[(0,2,4),(3,5,0)]),(61,[(0,1,2),(3,5,0)]),(61,[(2,1,2),(3,5,0)]),(69,[(3,1,3)]),(69,[(1,1,2),(1,0,3)]),(61,[(2,0,4),(1,5,3)]),(61,[(1,0,2),(0,5,4)]),(69,[(2,0,2),(0,5,4)]),(69,[(0,0,4),(1,0,3)]),(69,[(3,0,1),(0,0,4)]),(61,[(0,0,2),(1,5,3),(3,6,4)]),(69,[(1,0,1),(0,0,4)]),(69,[(2,3,4),(1,2,3)]),(69,[(1,1,2),(3,4,0),(3,6,5)]),(69,[(1,0,2),(3,5,4)]),(69,[(1,1,2),(1,2,3)]),(69,[(3,3,4),(1,5,2)]),(61,[(0,0,2),(1,5,3),(3,4,6)]),(69,[(0,0,3),(1,5,2)]),(69,[(2,1,4),(1,1,2),(0,4,6)]),(69,[(2,0,2),(1,5,3)]),(69,[(0,1,4),(1,5,2)]),(69,[(1,1,4)]),(69,[(0,3,4),(1,5,2)]),(69,[(0,0,4),(3,0,3)]),(69,[(2,0,3),(1,5,2)]),(69,[(3,2,4),(3,5,0)]),(69,[(2,1,3),(1,5,2)]),(69,[(2,1,4),(2,3,0),(1,6,5)]),(69,[(1,1,2),(0,4,5),(3,3,0),(1,7,6)]),(61,[(3,0,1),(1,5,2)]),(61,[(1,0,4)]),(69,[(0,3,0),(1,3,0),(3,5,6)]),(69,[(0,1,4),(1,5,0)]),(69,[(3,0,4),(2,1,2)]),(69,[(3,0,4),(1,1,3)]),(61,[(0,0,2),(1,5,4),(1,5,3)]),(61,[(1,2,4),(0,5,0)]),(69,[(3,0,4),(3,3,4)]),(61,[(1,2,4),(0,2,4)]),(69,[(3,0,4),(3,1,3)]),(69,[(2,0,3),(1,0,3)]),(69,[(0,1,3),(1,5,2),(0,4,6),(0,4,0)]),(69,[(1,1,4),(2,5,3)]),(61,[(0,0,2),(1,0,2),(3,5,6)]),(61,[(2,1,4),(1,5,2)]),(69,[(0,1,3),(1,5,2),(0,4,6),(2,7,0)]),(69,[(2,0,4),(1,5,2)]),(69,[(2,0,4),(1,5,3)]),(69,[(1,0,2),(1,5,3)]),(69,[(2,1,4),(1,5,3)]),(69,[(2,3,4),(1,5,2)]),(69,[(2,4,2),(2,5,3),(1,6,0)]),(61,[(0,0,2),(1,5,4)]),(69,[(1,2,4),(2,5,3)]),(61,[(0,0,2),(1,0,2)]),(61,[(2,0,4),(1,5,2)]),(69,[(2,1,3),(1,1,2)]),(69,[(3,2,4),(1,1,2)]),(69,[(0,1,3),(1,5,0)]),(69,[(1,0,4),(2,5,3)]),(69,[(0,1,3),(1,5,2),(0,4,6),(0,6,0)]),(61,[(0,0,2),(1,5,3),(3,4,1)]),(61,[(2,0,2),(3,0,2)]),(69,[(3,0,1),(2,0,2)]),(69,[(0,4,0),(1,3,0),(3,5,6)]),(69,[(3,2,4),(1,5,3)]),(64,[(2,1,2),(0,3,4)]),(61,[(0,0,2),(1,5,3),(3,6,1)]),(69,[(1,2,3),(2,5,0),(0,4,6)]),(69,[(3,0,1),(0,0,3)]),(69,[(1,1,3),(2,5,0)]),(64,[(0,2,3),(3,5,1)]),(69,[(2,0,2),(1,0,3)]),(69,[(2,1,3),(1,5,0)]),(69,[(2,0,1),(1,0,3)]),(69,[(1,1,2),(0,4,5),(1,4,0)]),(69,[(1,1,2),(1,3,0),(0,5,6)]),(69,[(3,2,3),(1,5,0)]),(69,[(2,0,3),(1,0,1)]),(69,[(3,1,3),(1,5,0)]),(61,[(2,1,4),(3,5,0)]),(69,[(0,3,4),(1,5,0)]),(69,[(3,1,4),(1,5,0)]),(69,[(3,0,3),(0,0,1)]),(69,[(3,0,3),(2,0,3)]),(69,[(1,2,3),(2,5,0),(3,6,4)]),(69,[(0,1,3),(1,5,2),(0,4,6),(1,7,0)]),(61,[(2,2,4),(3,5,0)]),(71,[(0,1,4)]),(69,[(3,2,4),(3,2,3)]),(69,[(3,2,3),(1,3,4)]),(69,[(3,2,4),(2,0,2)]),(69,[(0,4,0),(1,4,0),(3,5,6)]),(61,[(0,0,2),(3,5,4),(1,5,3)]),(61,[(0,4,2),(1,4,2),(3,5,6)]),(69,[(0,1,3),(1,5,2),(2,4,0),(3,7,6)]),(61,[(0,0,2),(3,5,4)]),(69,[(2,1,4),(1,1,2)]),(64,[(0,2,3),(0,1,4)]),(64,[(2,1,2),(2,4,3),(1,5,6)]),(61,[(2,1,4),(2,0,2)]),(61,[(0,0,2),(1,5,4),(1,5,1)]),(64,[(0,1,4),(0,3,2),(1,5,6)]),(61,[(2,1,4),(0,0,2)]),(61,[(1,0,4),(0,5,2)]),(69,[(2,1,3),(0,4,0),(3,6,4)]),(61,[(2,0,4),(3,5,2)]),(69,[(0,1,3),(1,5,2),(2,6,0),(3,7,4)]),(61,[(1,0,4),(2,5,2)]),(69,[(1,1,2),(0,4,5),(1,3,0),(3,6,7)]),(69,[(1,1,0),(3,4,0),(3,6,5)]),(63,[(0,1,4),(3,5,3)]),(64,[(0,4,1),(3,3,2),(1,6,5)]),(61,[(0,0,2),(3,5,4),(3,5,1)]),(61,[(3,2,4),(2,2,4)]),(61,[(0,0,2),(3,5,4),(1,5,1)]),(69,[(0,1,3),(1,5,2),(0,6,0),(2,4,7)]),(69,[(1,1,3),(0,4,0),(2,5,0)]),(69,[(0,1,3),(1,5,0),(0,4,0)]),(61,[(0,0,2),(3,4,1),(1,6,5)]),(69,[(0,4,0),(3,5,4),(1,5,3)]),(69,[(0,1,3),(1,5,2),(0,6,0),(3,7,6)]),(61,[(0,0,2),(1,5,3),(1,4,6)]),(18,[(0,0,3)]),(69,[(1,0,1),(3,0,4)]),(64,[(0,1,3),(0,4,2),(3,6,3)]),(69,[(1,1,2),(1,2,3),(2,6,0)]),(69,[(0,1,3),(1,5,2),(0,4,0),(3,7,6)]),(69,[(3,0,3),(3,0,4)]),(69,[(0,1,3),(0,4,0),(3,6,4)]),(69,[(1,1,2),(2,4,3),(2,5,0)]),(69,[(0,1,4),(3,2,0),(1,6,5)]),(69,[(2,1,0),(0,3,0),(2,4,6)]),(69,[(2,0,2),(1,0,2)]),(61,[(1,0,2),(2,5,3)]),(69,[(1,1,2),(0,4,5),(1,6,3),(1,6,0)]),(69,[(3,0,1),(2,0,1)]),(69,[(1,1,0),(3,3,0),(3,6,5)]),(69,[(0,1,0),(2,3,0),(1,6,5)]),(69,[(1,0,4),(0,0,4)]),(69,[(0,1,0),(1,1,0),(3,5,6)]),(69,[(0,0,1),(1,0,1)]),(69,[(0,0,3),(1,0,3)]),(69,[(2,4,3),(3,2,0),(1,5,6)]),(64,[(0,1,4),(3,5,3),(3,5,2)]),(61,[(0,0,4),(2,2,4)]),(64,[(0,4,2),(3,5,3),(3,6,1)]),(69,[(1,1,2),(0,4,5),(1,6,3),(2,7,0)]),(69,[(0,1,3),(0,4,0),(1,5,6),(3,6,4)]),(61,[(2,0,4),(0,2,4)]),(71,[(0,1,4),(3,5,3)]),(69,[(1,1,3),(0,4,0),(3,6,4)]),(69,[(1,1,0),(2,4,3),(3,6,5),(2,4,0)]),(64,[(0,4,2),(2,1,5),(3,6,3)]),(69,[(1,1,0),(2,4,3),(2,4,0)]),(69,[(3,1,3),(0,4,0),(3,6,4)]),(69,[(0,1,3),(1,5,2),(0,4,0),(3,7,4)]),(64,[(2,1,2),(3,5,3),(2,4,3)])]
+def stop_C:List (Nat×List (Nat×Nat×Nat)):=[(0,[]),(1,[]),(2,[]),(3,[]),(4,[]),(5,[]),(6,[]),(7,[]),(8,[]),(9,[]),(10,[]),(11,[]),(12,[]),(13,[]),(14,[]),(15,[]),(16,[]),(17,[]),(18,[]),(19,[]),(20,[]),(21,[]),(22,[]),(23,[]),(24,[]),(25,[]),(26,[]),(27,[]),(28,[]),(29,[]),(30,[]),(31,[]),(32,[]),(33,[]),(34,[]),(35,[]),(36,[]),(37,[]),(30,[(0,0,1)]),(38,[]),(39,[]),(40,[]),(41,[]),(42,[]),(43,[]),(44,[]),(30,[(3,1,4)]),(30,[(1,1,2)]),(45,[]),(46,[]),(47,[]),(48,[]),(49,[]),(50,[]),(5,[(3,1,3)]),(10,[(0,0,1)]),(51,[]),(52,[]),(53,[(0,0,2),(1,5,3)]),(54,[]),(55,[]),(56,[]),(57,[]),(58,[]),(10,[(2,0,1)]),(30,[(0,0,1),(3,1,4)]),(30,[(0,0,1),(1,1,2)]),(53,[(2,0,2)]),(53,[]),(59,[(0,1,3),(0,4,2),(1,5,6)]),(53,[(0,1,4)]),(53,[(2,1,2)]),(59,[(1,1,2),(2,4,3),(3,6,5)]),(59,[(1,1,3),(0,4,2),(3,6,5)]),(53,[(0,1,4),(1,5,2)]),(59,[(1,2,3),(0,2,3)]),(60,[(0,0,4),(1,5,3)]),(61,[]),(53,[(1,0,2)]),(62,[]),(59,[(0,1,3),(3,5,2)]),(59,[(3,3,4),(3,5,2)]),(53,[(0,1,4),(3,5,2)]),(59,[(0,1,4),(0,3,2),(1,5,6)]),(53,[(3,2,4)]),(53,[(0,1,2)]),(59,[(0,1,3),(1,5,2)]),(60,[(0,0,4),(3,5,1)]),(53,[(0,0,2)]),(59,[(0,2,4),(1,5,3)]),(59,[(0,2,4),(3,5,1)]),(60,[(0,0,4),(3,5,3)]),(59,[(0,2,4),(3,5,3)]),(53,[(0,0,4)]),(59,[(0,1,4),(3,5,2)]),(59,[(0,1,4),(1,5,2)]),(59,[(0,1,3),(0,5,4)]),(59,[(0,2,4),(0,1,3)]),(59,[(2,1,2),(3,5,4)]),(53,[(0,0,1)]),(59,[(2,1,2),(3,5,3)]),(59,[(2,1,2),(1,5,3)]),(53,[(3,0,2)]),(60,[(0,0,4),(1,5,1)]),(59,[(0,1,4),(1,5,3)]),(59,[(0,1,3),(0,5,2)]),(59,[(3,2,3),(3,5,4)]),(53,[(3,0,1)]),(53,[(0,2,4)]),(53,[(3,0,4)]),(59,[(3,3,4),(1,5,2)]),(59,[(0,1,4),(3,5,3)]),(59,[(3,3,4),(3,5,1)]),(53,[(0,0,2),(3,5,1)]),(60,[(3,1,0),(2,4,3),(1,6,5)]),(60,[(0,1,4),(2,3,0),(1,6,5)]),(60,[(3,3,4),(3,5,0)]),(60,[(3,3,4),(1,0,1)]),(60,[(0,1,3),(0,0,4)]),(53,[(0,0,2),(1,5,3),(0,4,6)]),(59,[(0,1,3),(3,5,4)]),(39,[(0,1,3)]),(60,[(0,0,4),(2,1,3)]),(60,[(1,0,3)]),(53,[(0,1,4),(3,5,0)]),(59,[(2,2,3),(3,5,1)]),(60,[(0,1,3),(3,0,4)]),(59,[(0,1,3),(2,5,2)]),(59,[(2,2,3),(0,5,4)]),(63,[(0,0,2)]),(59,[(0,3,2),(1,3,2),(3,5,6)]),(53,[(0,0,2),(1,5,3),(1,0,2)]),(53,[(0,0,2),(1,5,3),(0,4,1)]),(53,[(0,0,2),(1,5,3),(0,6,1)]),(60,[(2,0,3)]),(60,[(1,0,3),(0,5,4)]),(60,[(3,0,4)]),(59,[(1,3,4),(0,1,3)]),(59,[(0,1,3)]),(59,[(0,1,3),(1,2,3)]),(59,[(0,1,3),(1,5,2),(0,0,2)]),(60,[(1,0,1),(0,5,4)]),(53,[(0,0,2),(3,5,0),(1,5,3)]),(53,[(3,0,1),(3,5,2)]),(60,[(3,3,4),(1,5,0)]),(59,[(0,0,2),(0,1,3)]),(59,[(0,1,3),(3,5,2),(0,0,2)]),(60,[(0,1,3),(1,5,2),(0,4,6)]),(59,[(1,1,2),(3,3,4)]),(59,[(1,3,4),(1,1,2)]),(60,[]),(53,[(2,4,2),(3,5,0),(1,6,3)]),(53,[(3,2,4),(3,5,1)]),(59,[(0,1,3),(3,2,4)]),(59,[(0,1,4),(0,2,3)]),(60,[(0,1,3),(1,5,2),(2,6,0)]),(60,[(3,1,3),(0,0,4)]),(59,[(0,0,2),(2,1,4)]),(60,[(2,1,3),(3,0,4)]),(59,[(2,1,2),(0,2,3)]),(60,[(0,1,3),(1,5,2),(2,4,0)]),(59,[(0,2,4),(1,5,1)]),(59,[(2,2,3),(3,2,3)]),(60,[(0,0,4)]),(59,[(0,1,3),(0,0,2),(2,4,6)]),(59,[(0,1,4),(3,2,3)]),(59,[(0,1,3),(0,4,5),(0,6,2)]),(59,[(2,1,3)]),(59,[(0,2,4),(3,1,3)]),(59,[(2,1,4)]),(59,[(3,2,4),(2,1,3)]),(53,[(0,0,4),(3,5,1)]),(60,[(3,0,3),(3,5,4)]),(60,[(3,0,4),(0,0,4)]),(59,[(0,2,4),(2,1,2)]),(53,[(0,0,4),(1,5,2)]),(59,[(1,1,2)]),(59,[(2,1,2),(1,5,4)]),(53,[(1,2,4)]),(59,[(2,1,2)]),(59,[(0,1,4)]),(59,[(2,1,4),(3,2,3)]),(53,[(0,1,4),(2,0,2)]),(59,[(2,2,3),(1,1,2)]),(59,[(0,0,2),(2,1,3)]),(59,[(0,1,2)]),(59,[(3,1,2),(1,5,3)]),(60,[(0,1,3),(1,5,2),(0,6,0)]),(60,[(0,1,3),(0,4,0),(1,5,6)]),(60,[(3,0,1),(3,5,4)]),(59,[(0,0,4),(0,1,3)]),(59,[(1,1,2),(3,3,2),(3,6,5)]),(60,[(2,0,4)]),(59,[(3,3,4),(3,1,2)]),(53,[(2,2,4)]),(59,[(0,2,3)]),(59,[(0,0,2),(2,1,2)]),(59,[(0,2,4),(1,1,3)]),(59,[(0,3,4)]),(60,[(1,1,3),(0,0,4)]),(59,[(1,1,2),(0,5,4)]),(59,[(3,3,4)]),(53,[(0,0,2),(1,5,3),(1,5,1)]),(59,[(3,2,3)]),(59,[(1,2,3),(0,1,4)]),(59,[(2,2,4),(1,1,2)]),(59,[(3,1,2),(3,5,4)]),(59,[(1,3,4)]),(59,[(0,0,2),(0,1,4)]),(59,[(0,2,4)]),(59,[(3,2,4)]),(59,[(3,2,3),(3,5,1)]),(59,[(0,2,4),(1,1,2)]),(59,[(1,1,3),(0,5,4)]),(59,[(1,1,3),(2,5,2)]),(59,[(1,1,3)]),(59,[(3,2,4),(1,5,3)]),(59,[(1,1,4),(2,5,2)]),(59,[(2,1,2),(1,5,3),(0,0,2)]),(59,[(0,2,3),(3,5,4)]),(59,[(1,2,4)]),(59,[(0,0,2),(1,1,2)]),(59,[(1,2,3),(0,5,4)]),(59,[(2,2,3)]),(59,[(0,2,3),(3,5,1)]),(59,[(0,1,3),(1,5,2),(0,4,2)]),(59,[(2,1,3),(1,5,2)]),(59,[(2,1,2),(3,5,0)]),(59,[(0,2,4),(3,2,3)]),(59,[(3,2,3),(1,5,4)]),(59,[(1,2,3)]),(59,[(2,2,3),(3,5,4)]),(59,[(3,4,2),(3,5,1),(0,0,2)]),(53,[(3,0,4),(1,5,2)]),(60,[(0,1,3),(1,5,2),(0,4,0)]),(60,[(1,3,4),(0,5,0)]),(59,[(3,3,4),(3,2,3)]),(59,[(3,1,2),(3,5,3)]),(53,[(1,0,2),(0,5,1)]),(59,[(3,1,3),(3,5,4)]),(59,[(1,1,3),(0,0,2)]),(53,[(0,0,2),(1,5,3),(0,4,6),(3,7,1)]),(60,[(0,1,4),(3,0,3)]),(59,[(1,2,3),(0,2,4)]),(59,[(3,3,2),(3,5,1),(0,0,2)]),(59,[(3,3,4),(0,2,3)]),(60,[(2,1,4),(3,5,0)]),(59,[(2,2,4),(3,5,1)]),(59,[(3,1,4),(3,5,3)]),(59,[(2,2,4),(3,2,3)]),(59,[(1,1,3),(0,5,2)]),(59,[(3,1,2)]),(59,[(0,0,4),(0,1,4)]),(59,[(2,3,4),(3,5,1)]),(59,[(3,4,3),(3,5,1),(0,0,2)]),(59,[(2,1,4),(2,3,2),(1,6,5)]),(59,[(2,1,4),(1,5,2)]),(59,[(0,0,2),(1,2,3)]),(60,[(2,3,4),(3,5,0)]),(59,[(1,1,2),(3,4,2),(3,6,5)]),(59,[(1,1,4)]),(59,[(3,1,4)]),(59,[(0,0,4),(2,1,2)]),(59,[(2,1,3),(0,0,2),(2,4,6)]),(59,[(2,3,4),(3,5,2)]),(59,[(1,1,4),(2,5,3)]),(59,[(0,1,2),(3,5,4)]),(59,[(2,1,4),(1,5,3)]),(59,[(2,1,4),(1,5,3),(0,0,2)]),(59,[(3,1,3)]),(59,[(1,1,4),(2,5,3),(0,0,2)]),(59,[(2,2,4),(2,1,2)]),(59,[(1,1,4),(0,0,2)]),(59,[(0,0,2),(2,2,3)]),(59,[(3,2,4),(3,5,1)]),(59,[(3,1,4),(1,5,3)]),(59,[(3,1,2),(1,5,3),(0,0,2)]),(53,[(0,0,2),(1,5,3),(3,5,1)]),(60,[(3,0,1),(1,5,3)]),(60,[(3,0,4),(1,5,3)]),(59,[(0,4,2),(1,5,3),(0,0,2)]),(59,[(0,0,4),(1,1,2)]),(60,[(1,1,0),(1,4,3),(0,6,5)]),(60,[(0,1,4),(0,0,3)]),(59,[(0,2,4),(2,1,3)]),(59,[(2,1,2),(2,5,3)]),(59,[(1,1,2),(0,3,5),(0,0,2)]),(59,[(3,4,2),(1,5,3),(0,0,2)]),(59,[(1,3,4),(3,2,3)]),(59,[(1,1,3),(0,0,2),(2,4,6)]),(59,[(0,0,2),(1,2,4)]),(59,[(3,1,3),(3,5,2)]),(59,[(3,1,4),(3,5,2)]),(59,[(2,1,3),(3,5,2)]),(59,[(2,2,4),(0,1,3)]),(59,[(2,1,2),(3,5,3),(0,0,2)]),(59,[(0,0,2),(3,2,3)]),(59,[(1,1,2),(3,3,5),(0,0,2)]),(60,[(3,3,4)]),(59,[(1,3,4),(0,5,2)]),(59,[(0,2,3),(0,0,2)]),(59,[(2,1,4),(3,5,2)]),(59,[(1,2,4),(2,5,3)]),(59,[(3,1,4),(1,5,2)]),(60,[(1,1,3),(0,5,4)]),(59,[(0,3,4),(0,0,2)]),(59,[(0,0,2),(3,3,4)]),(60,[(1,1,4),(0,5,0)]),(59,[(2,2,4),(1,5,3)]),(59,[(0,0,2),(2,2,4)]),(59,[(2,3,4)]),(60,[(1,3,4),(1,0,1)]),(59,[(0,1,2),(3,5,3)]),(59,[(2,4,3),(3,5,1),(0,0,2)]),(60,[(1,1,3),(0,4,0),(3,6,5)]),(59,[(2,1,2),(0,0,2),(2,4,6)]),(60,[(0,0,3),(3,5,4)]),(59,[(0,1,4),(1,5,3),(0,0,2)]),(59,[(1,2,3),(0,5,1)]),(59,[(0,1,3),(1,5,2),(0,0,2),(2,4,7)]),(59,[(2,1,2),(2,3,4)]),(59,[(3,2,3),(3,5,0)]),(59,[(0,0,2),(3,1,3)]),(60,[(1,0,4)]),(59,[(0,0,2),(2,3,4)]),(60,[(1,0,1)]),(59,[(2,2,4),(3,1,3)]),(59,[(3,1,3),(1,5,2)]),(59,[(0,3,2),(2,1,5),(0,0,2)]),(59,[(0,2,4),(0,0,2)]),(59,[(1,1,2),(0,5,3)]),(59,[(1,4,2),(3,3,5),(0,0,2)]),(53,[(2,0,4)]),(60,[(2,1,4),(3,0,3)]),(59,[(0,1,3),(1,4,3),(0,0,2)]),(59,[(2,3,4),(1,5,2)]),(53,[(0,0,4),(3,5,2)]),(60,[(1,0,1),(2,5,3)]),(59,[(3,1,2),(3,5,3),(0,0,2)]),(59,[(0,4,2),(2,1,5),(0,0,2)]),(60,[(3,3,4),(2,0,1)]),(59,[(3,1,3),(0,0,2),(2,4,6)]),(60,[(3,0,3)]),(60,[(3,0,1)]),(59,[(3,2,4),(3,5,3)]),(59,[(1,2,4),(0,1,3)]),(59,[(2,2,4)]),(59,[(1,1,2),(0,4,2),(3,6,5)]),(59,[(2,1,2),(1,5,3),(3,5,0)]),(59,[(1,1,4),(0,5,2)]),(60,[(0,1,4),(3,5,0)]),(59,[(1,1,2),(3,3,2),(3,6,5),(0,0,2)]),(60,[(0,1,3),(1,5,2),(0,4,6),(3,7,0)]),(59,[(0,1,3),(1,5,4)]),(59,[(0,0,2),(1,3,4)]),(59,[(2,1,2),(3,5,3),(3,5,0)]),(59,[(0,0,2),(0,1,2)]),(60,[(1,1,3),(0,5,0)]),(59,[(1,1,2),(2,5,3)]),(9,[(0,0,1)]),(59,[(2,1,2),(0,5,4)]),(59,[(0,4,2),(1,3,2),(3,5,6)]),(59,[(1,3,4),(0,5,1)]),(59,[(0,1,2),(1,5,3)]),(59,[]),(59,[(0,3,4),(0,0,4)]),(59,[(1,2,3),(3,5,4)]),(59,[(1,3,4),(2,5,2)]),(59,[(2,1,2),(0,3,4)]),(59,[(0,0,4),(3,2,3)]),(59,[(2,2,4),(3,5,3)]),(59,[(3,4,2),(3,5,3),(0,0,2)]),(60,[(1,1,0),(2,4,3),(3,6,5)]),(59,[(0,0,2),(3,1,4)]),(59,[(1,1,4),(0,5,3)]),(59,[(2,1,4),(3,5,3)]),(53,[(2,0,2),(0,0,2)]),(59,[(0,4,2),(3,5,3),(0,0,2)]),(53,[(3,2,4),(3,5,0)]),(59,[(3,2,3),(0,5,4)]),(59,[(1,2,4),(0,5,3)]),(59,[(1,4,2),(0,3,5),(0,0,2)]),(59,[(0,4,2),(1,5,3),(0,5,0)]),(59,[(3,1,4),(1,5,3),(0,0,2)]),(59,[(1,4,3),(0,1,5),(0,0,2)]),(60,[(3,1,4)]),(59,[(3,2,4),(3,5,0)]),(59,[(0,0,2),(3,2,4)]),(53,[(3,0,4),(3,5,2)]),(59,[(1,1,2),(0,1,2)]),(53,[(0,0,2),(1,5,1)]),(59,[(0,0,4),(3,1,3)]),(60,[(0,3,4)]),(60,[(2,1,3)]),(60,[(0,0,1)]),(60,[(0,0,3)]),(60,[(0,1,4)]),(60,[(1,1,3)]),(60,[(2,0,1),(3,5,4)]),(59,[(1,3,4),(2,1,2)]),(59,[(0,0,4),(3,5,2)]),(60,[(2,0,1)]),(59,[(0,0,2)]),(59,[(1,1,2),(0,0,2),(2,4,6)]),(59,[(1,2,3),(0,5,0)]),(59,[(0,0,2),(3,1,2)]),(60,[(1,3,4)]),(59,[(1,2,4),(0,5,1)]),(59,[(0,3,4),(1,5,2)]),(60,[(2,1,3),(0,4,0),(3,6,3)]),(59,[(0,1,4),(3,5,3),(0,0,2)]),(59,[(0,1,2),(2,5,3)]),(59,[(0,0,2),(3,5,4)]),(59,[(2,1,4),(3,5,3),(0,0,2)]),(59,[(0,2,3),(0,5,4)]),(59,[(3,1,4),(3,5,3),(0,0,2)]),(59,[(1,1,4),(0,5,3),(0,0,2)]),(59,[(1,1,2),(3,4,2),(0,0,2)]),(59,[(1,1,2),(0,4,0),(0,3,5)]),(60,[(1,0,3),(3,5,4)]),(59,[(0,2,4),(0,5,0)]),(59,[(0,4,2),(3,5,3),(0,5,0)]),(59,[(0,0,4),(3,3,4)]),(59,[(0,1,2),(0,5,4)]),(59,[(0,1,4),(2,2,3)]),(59,[(0,0,4),(0,2,4)]),(59,[(0,0,4),(0,2,3)]),(59,[(2,1,2),(0,1,2)]),(53,[(0,2,4),(3,5,0)]),(59,[(0,4,2),(1,5,3),(0,5,0),(3,7,4)]),(53,[(0,1,2),(3,5,0)]),(59,[(2,2,3),(0,1,3)]),(59,[(2,1,2),(3,4,3),(1,5,6)]),(59,[(2,1,4),(0,0,2),(1,5,6)]),(59,[(3,2,4),(0,2,4)]),(53,[(1,0,2),(0,5,4)]),(59,[(1,1,2),(3,3,2),(0,0,2)]),(59,[(3,3,4),(0,1,3)]),(59,[(0,0,4),(2,2,3)]),(59,[(1,3,2),(0,0,2),(2,4,6)]),(59,[(0,4,2),(2,1,5),(0,5,0)]),(53,[(2,1,4)]),(59,[(0,4,0),(0,4,2),(3,6,3)]),(59,[(3,3,4),(1,5,1)]),(59,[(0,4,3),(2,1,5),(0,0,2)]),(59,[(3,3,4),(2,1,2)]),(60,[(2,0,3),(0,5,4)]),(60,[(0,1,3),(1,5,2),(0,4,6),(0,7,0)]),(59,[(0,2,4),(1,2,4)]),(59,[(2,1,2),(1,4,3),(3,5,6)]),(60,[(1,0,1),(0,0,4)]),(60,[(3,0,1),(0,0,4)]),(60,[(2,0,1),(1,5,3)]),(59,[(0,3,4),(3,5,1)]),(59,[(2,1,2),(0,3,2),(0,0,2)]),(53,[(2,1,2),(3,5,0)]),(60,[(0,1,3),(3,5,0)]),(60,[(2,3,4)]),(60,[(0,0,4),(1,0,3)]),(60,[(2,1,4)]),(60,[(2,1,3),(3,5,0)]),(60,[(0,3,4),(3,5,0)]),(60,[(0,1,3),(3,5,4)]),(60,[(0,0,4),(3,0,3)]),(60,[(0,0,1),(3,5,4)]),(60,[(0,0,1),(1,5,3)]),(59,[(0,0,4),(1,1,3)]),(59,[(2,3,2),(0,0,2),(2,4,6)]),(60,[(3,1,4),(3,5,0)]),(59,[(2,1,2),(3,1,2)]),(59,[(2,1,3),(3,5,4)]),(59,[(0,1,3),(1,1,3),(0,0,2)]),(59,[(0,3,2),(1,3,2),(0,0,2)]),(60,[(0,1,3)]),(60,[(3,1,3),(3,5,4)]),(60,[(2,1,3),(3,5,4)]),(59,[(0,3,4),(3,5,2)]),(59,[(0,0,4)]),(60,[(3,1,3),(3,5,0)]),(59,[(3,1,2),(3,5,3),(0,4,0)]),(53,[(1,2,4),(2,5,3)]),(60,[(3,1,3)]),(60,[(2,0,3),(3,5,4)]),(60,[(0,3,0),(1,3,0),(3,5,6)]),(59,[(0,0,4),(2,1,3)]),(59,[(0,0,4),(1,2,3)]),(60,[(1,3,4),(2,5,2)]),(60,[(1,0,4),(2,5,2)]),(60,[(1,1,4)]),(59,[(0,1,3),(3,5,1),(0,0,2)]),(59,[(0,0,4),(3,1,4)]),(53,[(0,0,2),(0,4,1),(1,5,6)]),(59,[(0,0,4),(3,2,4)]),(59,[(0,1,3),(0,4,5),(0,0,2)]),(59,[(3,4,3),(0,0,2),(1,5,6)]),(53,[(0,1,4),(0,0,2)]),(59,[(2,4,3),(3,5,1),(0,4,0)]),(53,[(3,0,1),(1,5,2)]),(59,[(2,1,3),(0,4,2),(1,5,6)]),(59,[(2,1,3),(0,4,2),(3,6,3)]),(59,[(0,0,4),(3,1,2)]),(60,[(2,1,4),(2,3,0),(1,6,5)]),(60,[(3,1,4),(1,5,3)]),(59,[(3,4,2),(1,5,3),(0,0,2),(2,4,7)]),(59,[(2,4,3),(3,5,2),(0,0,2)]),(59,[(0,0,4),(0,1,2)]),(59,[(2,1,3),(3,1,3),(0,0,2)]),(59,[(0,1,3),(0,4,2),(2,5,6)]),(60,[(0,1,4),(1,5,3)]),(53,[(1,0,4)]),(59,[(0,1,4),(1,5,2),(0,0,2)]),(60,[(3,0,4),(1,1,3)]),(59,[(1,1,3),(2,5,2),(0,0,2)]),(53,[(0,0,2),(1,5,3),(2,4,6)]),(59,[(2,2,3),(1,5,1)]),(53,[(0,0,2),(1,5,3),(3,4,6)]),(59,[(1,1,4),(0,0,2),(2,5,6)]),(59,[(2,2,3),(2,1,2)]),(59,[(3,4,2),(2,3,2),(0,0,2)]),(59,[(3,1,3),(0,4,2),(1,5,6)]),(60,[(3,0,4),(3,3,4)]),(60,[(0,1,4),(0,3,0),(1,5,6)]),(53,[(0,0,2),(1,5,4),(1,5,3)]),(53,[(1,2,4),(0,2,4)]),(59,[(0,1,3),(1,5,4),(0,0,2)]),(59,[(1,1,2),(0,4,0),(3,6,5)]),(59,[(0,1,3),(3,5,4),(0,6,2)]),(60,[(2,0,3),(1,0,3)]),(53,[(0,0,2),(1,0,2),(3,5,6)]),(39,[(2,1,3)]),(59,[(0,1,3),(3,5,4),(0,0,2)]),(59,[(2,1,2),(0,4,0),(1,5,6)]),(60,[(3,0,4),(3,1,3)]),(53,[(1,2,4),(0,5,0)]),(59,[(2,4,3),(3,5,1),(3,5,2)]),(53,[(2,0,4),(1,5,3)]),(59,[(1,4,3),(0,0,2),(2,4,6)]),(59,[(0,1,3),(0,4,5),(0,6,0)]),(59,[(2,1,2),(2,4,3),(1,5,6)]),(59,[(1,1,2),(3,4,2),(0,0,2),(2,4,7)]),(60,[(0,1,3),(1,5,2),(0,4,6),(2,7,0)]),(59,[(2,4,3),(1,5,2),(0,0,2)]),(59,[(2,4,3),(0,0,2),(2,4,6)]),(53,[(0,0,2),(1,5,4)]),(60,[(2,1,4),(1,5,2)]),(59,[(0,1,2),(0,3,4)]),(59,[(1,4,3),(0,0,2),(2,5,6)]),(53,[(0,0,2),(1,0,2)]),(60,[(2,1,4),(1,5,3)]),(60,[(0,1,3),(1,5,2)]),(59,[(0,1,3),(0,0,2),(2,5,6)]),(64,[(0,1,4)]),(59,[(3,4,2),(0,0,2),(2,4,6)]),(59,[(2,2,3),(3,1,4)]),(60,[(1,1,4),(2,5,3)]),(59,[(0,1,3),(0,4,0),(0,5,2)]),(60,[(2,0,4),(1,5,3)]),(53,[(0,0,2),(1,5,3),(3,4,1)]),(60,[(3,0,1),(0,0,3)]),(59,[(0,4,2),(2,1,5),(3,5,3)]),(59,[(1,1,2),(0,4,2),(1,6,3)]),(59,[(0,1,2),(1,1,2),(3,5,6)]),(60,[(0,1,3),(1,5,2),(0,4,6),(0,6,0)]),(59,[(0,1,3),(2,4,3),(3,6,2)]),(59,[(3,2,4),(2,2,4)]),(59,[(0,4,2),(1,1,5),(1,5,3)]),(59,[(0,4,2),(1,4,2),(3,5,6)]),(59,[(0,1,3),(3,5,2),(0,4,0)]),(53,[(2,0,2),(3,0,2)]),(59,[(0,4,2),(0,5,0),(3,6,4)]),(59,[(2,1,3),(0,5,4)]),(59,[(1,1,3),(0,5,2),(0,0,2)]),(53,[(0,0,2),(1,5,3),(3,6,1)]),(60,[(1,1,3),(2,5,0)]),(60,[(0,4,0),(1,3,0),(3,5,6)]),(59,[(0,1,4),(3,5,2),(0,0,2)]),(59,[(0,1,2),(3,3,4)]),(60,[(0,1,3),(1,5,0)]),(60,[(3,1,4),(1,5,0)]),(59,[(2,1,3),(0,4,2),(0,0,2)]),(60,[(2,0,1),(1,0,3)]),(60,[(2,0,3),(1,0,1)]),(59,[(2,4,3),(1,5,1),(3,5,2)]),(59,[(3,1,4),(3,5,3),(0,4,0)]),(59,[(0,1,3),(3,5,4),(0,0,2),(2,4,7)]),(53,[(2,1,4),(1,5,2)]),(59,[(1,3,4),(0,3,4)]),(60,[(0,1,3),(1,5,2),(0,4,6),(0,4,0)]),(59,[(1,1,2),(2,4,3),(0,0,2)]),(59,[(0,1,4),(3,5,3),(3,5,2)]),(53,[(2,0,4),(1,5,2)]),(59,[(0,1,3),(0,4,5),(0,4,0)]),(60,[(0,1,4),(1,5,0)]),(60,[(1,0,4),(2,5,3)]),(60,[(3,1,3),(1,5,0)]),(59,[(0,1,3),(0,4,2),(1,6,3)]),(60,[(2,1,3),(1,5,0)]),(60,[(0,3,4),(1,5,0)]),(59,[(2,1,2),(2,4,3),(0,0,2)]),(59,[(0,1,4),(0,4,0),(3,6,2)]),(59,[(1,1,2),(3,4,2),(1,6,3)]),(59,[(0,1,3),(1,4,3),(0,6,2)]),(59,[(1,2,4),(0,2,3)]),(59,[(0,1,3),(3,4,2),(0,0,2)]),(59,[(0,4,0),(0,3,2),(2,1,6)]),(59,[(0,4,0),(0,4,2),(2,1,6)]),(59,[(0,1,3),(0,4,2),(0,0,2)]),(60,[(3,0,3),(0,0,1)]),(59,[(0,4,0),(3,3,2),(3,6,1)]),(59,[(0,1,3),(1,5,4),(0,6,2)]),(59,[(2,4,3),(3,5,1),(1,6,2)]),(53,[(2,1,4),(3,5,0)]),(59,[(1,1,3),(0,4,2),(2,5,2)]),(59,[(0,1,3),(3,4,2),(1,6,5)]),(59,[(0,4,2),(3,5,3),(3,6,1)]),(59,[(1,1,2),(2,4,3),(0,4,0)]),(53,[(2,2,4),(3,5,0)]),(59,[(0,1,3),(3,3,2),(0,0,2)]),(53,[(0,4,2),(1,4,2),(3,5,6)]),(53,[(0,0,2),(3,5,4),(1,5,3)]),(59,[(0,1,3),(2,4,3),(0,0,2)]),(59,[(0,1,3),(0,4,2),(0,6,0)]),(59,[(2,1,3),(0,4,2),(0,6,0)]),(59,[(2,1,3),(0,1,3)]),(59,[(1,1,3),(2,5,2),(0,0,2),(2,4,7)]),(59,[(2,1,2),(0,4,3),(0,0,2)]),(59,[(0,1,3),(0,4,5),(3,5,2)]),(59,[(0,1,3),(1,5,2),(0,4,6)]),(59,[(2,1,2),(3,5,3),(2,4,3)]),(60,[(0,4,0),(1,4,0),(3,5,6)]),(60,[(0,1,3),(1,5,2),(0,4,6),(1,7,0)]),(53,[(0,0,2),(3,5,4)]),(59,[(0,1,3),(0,4,0),(0,4,2)]),(63,[]),(53,[(2,1,4),(2,0,2)]),(53,[(1,0,4),(2,5,2)]),(59,[(0,4,2),(1,1,5),(0,6,3)]),(59,[(2,4,3),(2,3,2),(0,0,2)]),(53,[(0,0,2),(1,5,4),(1,5,1)]),(59,[(0,4,2),(1,5,3),(0,1,6)]),(59,[(0,1,3),(0,4,0),(3,6,2)]),(59,[(1,1,2),(2,4,3),(0,0,2),(2,4,7)]),(59,[(2,1,3),(3,1,3)]),(59,[(2,1,2),(2,4,3),(1,5,6),(0,0,2)]),(59,[(2,4,3),(3,5,1),(0,4,6)]),(53,[(2,1,4),(0,0,2)]),(59,[(0,4,2),(2,1,5),(3,6,3)]),(59,[(1,1,2),(3,4,2),(0,3,5)]),(60,[(0,1,3),(1,5,2),(2,4,0),(3,7,6)]),(60,[(0,1,3),(1,5,2),(2,6,0),(3,7,4)]),(10,[(0,0,3)]),(60,[(3,0,3),(2,0,3)]),(59,[(2,1,2),(2,4,3),(0,0,2),(2,4,7)]),(60,[(2,1,3),(0,4,0),(3,6,4)]),(59,[(1,1,2),(0,4,2),(0,3,5)]),(60,[(1,1,0),(3,4,0),(3,6,5)]),(59,[(0,1,3),(1,4,3),(0,0,2),(2,4,7)]),(53,[(1,0,4),(0,5,2)]),(59,[(0,1,3),(1,4,3),(0,0,2),(2,6,7)]),(59,[(0,1,3),(0,4,2),(3,6,3)]),(59,[(0,1,3),(2,4,3),(3,6,2),(0,0,2)]),(59,[(0,1,3),(0,4,5),(0,5,2)]),(59,[(0,1,3),(3,4,2),(0,0,2),(2,4,7)]),(59,[(2,1,3),(0,4,2),(0,6,0),(3,7,4)]),(59,[(0,1,3),(2,4,3),(0,0,2),(2,4,7)]),(59,[(0,1,3),(0,4,5),(0,5,0)]),(59,[(0,1,3),(0,4,2),(0,6,0),(3,7,4)]),(59,[(1,1,2),(2,4,3),(3,6,5),(0,4,0)]),(53,[(2,0,4),(3,5,2)]),(59,[(1,1,2),(2,4,3),(3,6,5),(0,0,2)]),(59,[(2,1,3),(0,4,2),(1,5,6),(0,6,0)]),(53,[(3,2,4),(2,2,4)]),(59,[(0,1,3),(3,5,2),(0,4,2)]),(59,[(0,1,3),(1,4,2),(0,5,6)]),(59,[(0,1,3),(0,4,2),(2,5,6),(0,6,0)]),(53,[(0,0,2),(3,5,4),(1,5,1)]),(60,[(0,1,3),(1,5,0),(0,4,0)]),(60,[(1,1,3),(0,4,0),(2,5,0)]),(60,[(0,1,3),(1,5,2),(0,6,0),(2,4,7)]),(59,[(0,1,3),(3,5,2),(0,0,2),(2,4,7)]),(53,[(0,0,2),(3,5,4),(3,5,1)]),(59,[(0,1,3),(1,5,4),(0,0,2),(2,4,7)]),(59,[(0,1,3),(1,5,4),(0,0,2),(2,6,7)]),(59,[(1,1,3),(0,1,3)]),(60,[(0,1,3),(1,5,2),(0,6,0),(3,7,6)]),(59,[(2,1,3),(0,4,2),(3,6,3),(0,6,0)]),(59,[(0,1,3),(0,4,5),(0,0,2),(2,6,7)]),(59,[(1,1,2),(3,4,2),(1,6,3),(0,0,2)]),(53,[(0,0,2),(1,5,3),(1,4,6)]),(59,[(2,4,3),(2,3,2),(0,0,2),(2,4,7)]),(53,[(0,0,2),(3,4,1),(1,6,5)]),(59,[(0,1,3),(3,4,2),(1,6,5),(0,0,2)]),(60,[(0,4,0),(3,5,4),(1,5,3)]),(59,[(2,1,2),(1,4,3),(0,6,2)]),(59,[(0,1,3),(0,4,2),(1,5,6),(0,6,0)]),(59,[(0,1,3),(0,4,2),(1,5,6),(0,7,0)]),(59,[(2,3,2),(3,3,2),(0,0,2)]),(59,[(2,1,2),(2,4,3),(1,5,6),(0,0,2),(2,4,8)]),(59,[(0,4,0),(3,5,2),(0,4,2)]),(63,[(0,0,2),(3,4,1)]),(59,[(0,4,2),(1,5,3),(0,1,6),(0,5,0)]),(59,[(1,1,2),(0,3,5),(0,0,2),(2,4,7)]),(60,[(0,1,3),(0,4,0),(3,6,4)]),(9,[(0,0,3)]),(60,[(3,0,3),(3,0,4)]),(60,[(1,0,1),(3,0,4)]),(60,[(3,0,1),(2,0,1)]),(59,[(0,1,3),(0,4,5),(3,6,2),(0,0,2)]),(59,[(1,2,4),(0,1,4)]),(60,[(1,0,4),(0,0,4)]),(60,[(1,1,0),(3,3,0),(3,6,5)]),(60,[(0,0,1),(1,0,1)]),(53,[(0,0,4),(2,2,4)]),(59,[(2,4,3),(3,5,1),(3,5,2),(1,6,2)]),(60,[(0,1,0),(1,1,0),(3,5,6)]),(59,[(0,4,2),(1,1,5),(1,5,3),(0,6,3)]),(59,[(1,1,2),(2,4,3),(3,6,5),(0,0,2),(2,4,8)]),(59,[(3,1,4),(3,3,2),(3,6,1)]),(60,[(2,1,0),(0,3,0),(2,4,6)]),(59,[(0,1,3),(0,4,5),(3,6,2)]),(59,[(1,1,2),(3,4,2),(0,3,5),(0,0,2)]),(60,[(0,0,3),(1,0,3)]),(59,[(3,1,3),(3,4,2),(3,6,1)]),(59,[(0,1,3),(0,4,5),(0,4,2)]),(59,[(1,1,2),(0,4,2),(1,6,3),(0,3,5)]),(59,[(1,1,2),(3,4,2),(1,6,3),(0,0,2),(2,4,8)]),(60,[(0,1,0),(2,3,0),(1,6,5)]),(59,[(1,3,4),(0,1,4)]),(60,[(0,1,3),(1,5,2),(0,4,0),(3,7,6)]),(59,[(0,1,3),(0,4,2),(1,6,3),(0,6,0),(3,8,4)]),(60,[(1,1,0),(2,4,3),(3,6,5),(2,4,0)]),(64,[(0,1,4),(3,5,3)]),(60,[(0,1,3),(1,5,2),(0,4,0),(3,7,4)]),(59,[(0,1,3),(0,4,5),(0,4,2),(1,7,3)]),(59,[(0,1,3),(0,4,5),(3,4,2)]),(59,[(2,1,4),(0,2,4)]),(53,[(2,0,4),(0,2,4)]),(65,[(0,1,4),(3,5,3)]),(59,[(2,4,3),(3,5,1),(0,4,6),(0,6,2)]),(59,[(0,1,3),(0,4,2),(3,6,3),(0,6,0)]),(60,[(3,1,3),(0,4,0),(3,6,4)]),(60,[(1,1,3),(0,4,0),(3,6,4)]),(60,[(1,1,0),(2,4,3),(2,4,0)]),(59,[(2,1,4),(3,3,4)]),(59,[(0,1,3),(0,4,2),(1,6,3),(0,6,0)]),(59,[(2,1,4),(3,2,4)]),(60,[(0,1,3),(0,4,0),(1,5,6),(3,6,4)]),(59,[(2,1,4),(0,3,4)]),(59,[(0,1,3),(0,4,2),(1,6,3),(0,0,2)])]
 def stop_t:Tabs:=(stop_C.map (mkCut true stop_Z),[],[[]],[1,3,5,8,9,10,12,13,17,19,21,24,25,26,28,29,35,41,44,45,51,54,55,57,59,60,61,62,63],[0,2,4,6,7,11,14,15,16,18,20,22,23,27,30,31,32,33,34,36,37,38,39,40,42,43,46,47,48,49,50,52,53,56,58])
 set_option maxHeartbeats 0 in
 theorem stop_tp:TabsP true stop_R stop_T stop_t:=mkTabsP (cutsGood stop_Z_ok (by decide+kernel)) (by decide+kernel)
@@ -2703,656 +2946,260 @@ def stop_QM:List Nat:=[1,4,16,64,0x80,0x800,0x4000,0x8000,0x10000,0x40000,0x1000
 def stop_C16:=toC16 stop_t.cuts
 def stop_K16:=toC16 (stop_t.kws.map mkKwM)
 set_option maxHeartbeats 0 in
-theorem stop_cfg:DagCfg true stop_R stop_T stop_E stop_t 491 491 0x7ffffffff 29 35 0x800000000 (ofL [0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x100000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fffffffffffff]) stop_PM stop_QM stop_C16 stop_K16:=mkDagCfg stop_B stop_tp (by decide+kernel)
-def stop_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (bif bt v 8 then (bif bt v 9 then (bif bt v 10 then (bif bt v 11 then (65540,12) else (65538,12)) else (65539,11)) else (99,10)) else (bif bt v 9 then (96,10) else (78,10))) else (bif bt v 8 then (bif bt v 9 then (77,10) else (76,10)) else (bif bt v 9 then (75,10) else (74,10)))) else (bif bt v 7 then (bif bt v 8 then (bif bt v 9 then (73,10) else (72,10)) else (bif bt v 9 then (71,10) else (69,10))) else (bif bt v 8 then (bif bt v 9 then (66,10) else (64,10)) else (bif bt v 9 then (63,10) else (37,10))))) else (bif bt v 6 then (bif bt v 7 then (bif bt v 8 then (70,9) else (67,9)) else (bif bt v 8 then (65,9) else (62,9))) else (bif bt v 7 then (bif bt v 8 then (61,9) else (60,9)) else (bif bt v 8 then (59,9) else (58,9))))) else (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (bif bt v 8 then (35,9) else (34,9)) else (bif bt v 8 then (33,9) else (5,9))) else (bif bt v 7 then (68,8) else (56,8))) else (bif bt v 6 then (bif bt v 7 then (55,8) else (54,8)) else (bif bt v 7 then (53,8) else (52,8))))) else (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (51,8) else (49,8)) else (bif bt v 7 then (46,8) else (45,8))) else (bif bt v 6 then (bif bt v 7 then (41,8) else (38,8)) else (bif bt v 7 then (32,8) else (28,8)))) else (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (27,8) else (26,8)) else (bif bt v 7 then (24,8) else (19,8))) else (bif bt v 6 then (50,7) else (48,7))))) else (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (44,7) else (42,7)) else (bif bt v 6 then (39,7) else (36,7))) else (bif bt v 5 then (bif bt v 6 then (31,7) else (30,7)) else (bif bt v 6 then (29,7) else (25,7)))) else (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (23,7) else (13,7)) else (bif bt v 6 then (3,7) else (2,7))) else (bif bt v 5 then (bif bt v 6 then (1,7) else (0,7)) else (40,6))))) else (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (22,6) else (21,6)) else (bif bt v 5 then (20,6) else (17,6))) else (bif bt v 4 then (bif bt v 5 then (16,6) else (10,6)) else (bif bt v 5 then (9,6) else (7,6)))) else (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (6,6) else (4,6)) else (65544,5)) else (bif bt v 4 then (18,5) else (15,5))))) else (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (14,5) else (12,5)) else (bif bt v 4 then (11,5) else (8,5))) else (bif bt v 3 then (65543,4) else (65542,4))) else (bif bt v 2 then (bif bt v 3 then (65541,4) else (65537,4)) else (65536,3))))
+theorem stop_cfg:DagCfg true stop_R stop_T stop_E stop_t 749 749 0x7ffffffff 29 35 0x800000000 (ofL [0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x100000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fffffffffffff]) stop_PM stop_QM stop_C16 stop_K16:=mkDagCfg stop_B stop_tp (by decide+kernel)
+def stop_code (v:Nat):Nat×Nat:=(bif bt v 0 then (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (bif bt v 8 then (bif bt v 9 then (bif bt v 10 then (169,11) else (122,11)) else (bif bt v 10 then (102,11) else (82,11))) else (bif bt v 9 then (bif bt v 10 then (81,11) else (77,11)) else (bif bt v 10 then (52,11) else (36,11)))) else (bif bt v 8 then (bif bt v 9 then (80,10) else (74,10)) else (bif bt v 9 then (71,10) else (70,10)))) else (bif bt v 7 then (bif bt v 8 then (bif bt v 9 then (68,10) else (59,10)) else (bif bt v 9 then (58,10) else (57,10))) else (bif bt v 8 then (bif bt v 9 then (31,10) else (29,10)) else (bif bt v 9 then (19,10) else (10,10))))) else (bif bt v 6 then (bif bt v 7 then (bif bt v 8 then (61,9) else (55,9)) else (bif bt v 8 then (54,9) else (53,9))) else (bif bt v 7 then (bif bt v 8 then (51,9) else (50,9)) else (bif bt v 8 then (49,9) else (48,9))))) else (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (bif bt v 8 then (47,9) else (39,9)) else (bif bt v 8 then (34,9) else (32,9))) else (bif bt v 7 then (bif bt v 8 then (30,9) else (26,9)) else (bif bt v 8 then (25,9) else (21,9)))) else (bif bt v 6 then (bif bt v 7 then (bif bt v 8 then (20,9) else (5,9)) else (45,8)) else (bif bt v 7 then (44,8) else (43,8))))) else (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (42,8) else (41,8)) else (bif bt v 7 then (35,8) else (27,8))) else (bif bt v 6 then (bif bt v 7 then (24,8) else (16,8)) else (bif bt v 7 then (9,8) else (6,8)))) else (bif bt v 5 then (bif bt v 6 then (bif bt v 7 then (4,8) else (3,8)) else (38,7)) else (bif bt v 6 then (33,7) else (28,7))))) else (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (bif bt v 6 then (23,7) else (22,7)) else (bif bt v 6 then (18,7) else (17,7))) else (bif bt v 5 then (bif bt v 6 then (14,7) else (11,7)) else (65544,6))) else (bif bt v 4 then (bif bt v 5 then (65540,6) else (65538,6)) else (bif bt v 5 then (15,6) else (13,6))))) else (bif bt v 2 then (bif bt v 3 then (bif bt v 4 then (bif bt v 5 then (12,6) else (8,6)) else (65542,5)) else (bif bt v 4 then (65541,5) else (65539,5))) else (bif bt v 3 then (bif bt v 4 then (65537,5) else (7,5)) else (65543,4)))) else (bif bt v 1 then (bif bt v 2 then (bif bt v 3 then (65536,4) else (2,4)) else (1,3)) else (0,2)))
 def stops:=Packed.states g_in6 g_bank 11
 def stoph:=Packed.hints stop_code
-def stop_d_4:=stops 6 [0xc219324a9a41021ce1,0xc2c8e0d59c2c820559,0x5cce0ff992c8207a9]
+def stop_d_4:=stops 4 [0x3cac0a0cc9d0185ece1d0c0b64e1d01848ce1]
 set_option maxHeartbeats 0 in
-theorem stop_l_4:LevelN true stop_T 4 stop_d_4:=levelStep_fast (nl:=0) (nx:=[]) (stoph 0 491 [0]) stop_cfg (LevelN_nil true stop_T 3) rfl rfl (by decide+kernel)
-def stop_x_4:=toC16 stop_d_4
+theorem stop_l_4:LevelN true stop_T 4 stop_d_4:=levelStep_fast (nl:=0) (nx:=[]) (stoph 0 752 [0]) stop_cfg (LevelN_nil true stop_T 3) rfl rfl (by decide+kernel)
+def stop_x_4:=toC256 stop_d_4
 set_option maxHeartbeats 0 in
-theorem stop_n_4:6=stop_d_4.length:=rfl
+theorem stop_n_4:4=stop_d_4.length:=rfl
 abbrev stopL5:=LevelN true stop_T 5
-theorem stopg5 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true stop_T 4 491 491 6 0x7ffffffff 0x800000000 (ofL [0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x100000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fffffffffffff]) stop_PM stop_QM stop_C16 stop_K16 stop_t.perms stop_x_4 Wp hs=true):stopL5 Wp:=levelStep_fast (nl:=6) (nx:=stop_x_4) hs stop_cfg stop_l_4 stop_n_4 rfl h
-def stopd5_0:=stops 40 [0x1ba0d912404f8f94ea,0x3644a00051ba0c9205,0x59541eee831d808804,0x20439560025432c126,0xd2081b22421030a3a4,0x81aa212029040c90,0xd1250855840c10e748,0x95a00c7c8f0d6821cc,0x21ce50cf425695b843,0xd30ca0018c7ccda450,0x8739410a1759885027,0x874904943103b29100,0x2182660851d9481100,0xa400845cea40126085,0xe0418c8530400880ce,0x48827c713a0c6427a0,0xe93a1472821ad14760,0xf8cba424a56ba1dd29,0xd421cad006464782a8,0x393020874844]
+theorem stopg5 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true stop_T 4 749 749 4 0x7ffffffff 0x800000000 (ofL [0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x100000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fffffffffffff]) stop_PM stop_QM stop_C16 stop_K16 stop_t.perms stop_x_4 Wp hs=true):stopL5 Wp:=levelStep_fast (nl:=4) (nx:=stop_x_4) hs stop_cfg stop_l_4 stop_n_4 rfl h
+def stopd5_0:=stops 56 [0x6584e861cd32c27430bd99613a1848ccb0819bbccb0c2f616274860b11233a435bc956185ec564e90c2b224674861cd38750617b3875063824675040c1ce710a,0xa940617b3a830052f3a94061233a98297974114060e742835be97410316d9d5c8b6cba0c38b6cf80d6f65b6750613f2db3a830e684f996185ec27ccb0c13e246,0xc2d224671dbf866078840c1ce2d2818628316938c30b38919d41030738b3a1418a0c59cea08185a459d22e42d22ce79061c2d22ce980613f1691674894061cd3,0xce30cb0c1ce246659428612332c434b64ab0c21a73274866f36f13c835c393770ac0abb830cc0e9d019809fa4370218abe4c0a0ccb0c398141a1218434a0ccb0,0xadc981b34830919d21839c4cccb0c1]
 set_option maxHeartbeats 0 in
-theorem stopl5_0:stopL5 stopd5_0:=stopg5 (stoph 11 491 [0x92f2f736ffd15fbf7e,0x6d7]) (by decide+kernel)
-def stopd5_1:=stops 40 [0xb10872b53020cf921,0x563849431d2189ccad,0x1e212610e569028819,0x908ea40821d21a5d8e,0xcb49d0439cb481067c,0xcb4bd0439cae830ee9,0xb3d831f39b21bd0ee9,0x334106a8f909ec72a1,0x334026686334019186,0xc40a20674861df087,0x818ee9d34840c21ce9,0x5133d0c1af0872b430,0x72b4026886a884800d,0x2421821421cec20708,0x31c16398e31c082c45,0x64a16228cd04162f8e,0xa24a1f25699293991e,0x9255827a32ac6c4515,0xd29560845cc9cea049,0x9a718a73e90872ac13,0]
+theorem stopl5_0:stopL5 stopd5_0:=stopg5 (stoph 17 752 [0x1593feddde0adc53fc56f24c]) (by decide+kernel)
+def stopd5_1:=stops 56 [0xa0891957c981cc9d3c848cab0de848ce908c3d0a0a1239816c9d21870919d2134066090e86028278e8e4c0f1d0182ad8243a03050b04843081233a42560cc109,0x1e718617b1074d60c26665dc6862ae90617b3a430e69449d22f650e55dc58612338c30bd9562f624655861cd2ac30e68919d21ae2448cea17b6055861cd60748,0xf474a1586c865a15861c658617b1c74860852d938f40613338f40642938f4066f538f4062d938f406187096ca13957a0316e9e21909465ccb0dc9094cb0c84b7,0x2b05da999975879581b262b73230e5315b97187298a9c187298aa818728e68a09561ae54abe439a55865313993a431cc9899d48561ae4cea0d722558617b]
 set_option maxHeartbeats 0 in
-theorem stopl5_1:stopL5 stopd5_1:=stopg5 (stoph 10 492 [0x55dc315371c547154]) (by decide+kernel)
-def stopd5_2:=stops 40 [0x812e410a1336028ec,0xf5207504201567500,0x921565684119207504,0x50c93a420648559d21,0xd427cad08f4e55840f,0xa13e748409f0ab3a43,0x707a91f382ac8f081e,0x88fb415647ce11923e,0x5599600226a9962336,0x8c99738207a9973820,0x6d19612d0559973820,0x4491e10466d196103d,0xa6b8de2322ee5684b8,0xb95611ea4b36811247,0x1ab29d90414728d585,0xdf186aca76411253b2,0xf4ea0819647a7526c8,0x97410411e9f011eac8,0x423d3aa811e]
+theorem stopl5_1:stopL5 stopd5_1:=stopg5 (stoph 24 752 [0x3252aeef0a9575e352ae46a062bab87d2151a8d58b]) (by decide+kernel)
+def stopd5_2:=stops 8 [0x6f9b9b2aeb1008c3342edbdcab1e5601ce6c8f2b013f3a42ed81419d23ca0181d2176dee20e9]
 set_option maxHeartbeats 0 in
-theorem stopl5_2:stopL5 stopd5_2:=stopg5 (stoph 2 491 [0xfffd]) (by decide+kernel)
-def stopd5_3:=stops 40 [0x58204ba1411eb4ba,0xd45820559d470facba,0xd458207a9d41061f59,0x20b384ba1458208c9,0xc2acea641059ce2600,0x2065853886a441059,0x710d3c82080a710d4c,0x75000814e21a91500a,0x1025c4350a083fe21a,0x4ba06104342acea00,0x8c5e420559c6005e42,0x812e14e81841ff0a73,0xe15671bd7843878800,0xfa12102a47fccb0814,0xaba0707fccb0820e0f,0xe96410e065a42f6210,0xb936f6a70ab7b30870,0x7274844dd4db3c823d,0xb32c2a46acab081525,0xb0812e15665904840a,0x1025c224cb0812e28c,0x6940e1b29820559d2]
+theorem stopl5_2:stopL5 stopd5_2:=stopg5 (stoph 7 755 [0x57570a990]) (by decide+kernel)
+def stop_d_5:=(stopd5_0++(stopd5_1++stopd5_2))
+theorem stop_l_5:stopL5 stop_d_5:=(LA stopl5_0 (LA stopl5_1 stopl5_2))
+def stop_x_5:=toC256 stop_d_5
 set_option maxHeartbeats 0 in
-theorem stopl5_3:stopL5 stopd5_3:=stopg5 (stoph 9 491 [0xcfbfbebef7ffbab77]) (by decide+kernel)
-def stopd5_4:=stops 40 [0x2120ab3a4034087109,0x4f87121641211c484,0xc8e06c9e2ca81c3c59,0x41015674806410e242,0xc581b2848838356748,0xab2ac22c0ab3a401,0x1b215655d03857274d,0xa83d4e15610464e1d2,0x8f7615675047b90ab3,0xa855956104642ace90,0x2ace37bd081567187,0x2ee7487a8f0956f7e1,0x10ab4c103d4e908232,0xd491d2d020449969ae,0xbb32c215dbe09c6103,0xe78842bb0fb32c2502,0x51c235665255b20847,0x37ce364106ace36410,0x224e36410cace36411,0xa20e909186ace36410,0x81e]
-set_option maxHeartbeats 0 in
-theorem stopl5_4:stopL5 stopd5_4:=stopg5 (stoph 16 493 [0x10722aabecc1838389,0x1859cc70b]) (by decide+kernel)
-def stopd5_5:=stops 26 [0x32d08f0cb32d0820cb,0xd411364ab081eab0e9,0x42b920b3a8cb423e19,0x40464ab087da572748,0xe51190d92ac23e2957,0xcd2752028e52752c28,0xa4eaf8e28e55435a28,0xa0b99c3649d5f2451c,0x4e12474b408b32f32d,0xe670f11731870e908b,0xb3a422ce0ff9d22f22,0xb1733812e6c8b99c0c,0xada0d98a33422d384a,0x4e31252]
-set_option maxHeartbeats 0 in
-theorem stopl5_5:stopL5 stopd5_5:=stopg5 (stoph 8 496 [0x1554310c6575]) (by decide+kernel)
-def stop_d_5:=((stopd5_0 ++ (stopd5_1 ++ stopd5_2)) ++ (stopd5_3 ++ (stopd5_4 ++ stopd5_5)))
-theorem stop_l_5:stopL5 stop_d_5:=(LevelN_append (LevelN_append stopl5_0 (LevelN_append stopl5_1 stopl5_2)) (LevelN_append stopl5_3 (LevelN_append stopl5_4 stopl5_5)))
-def stop_x_5:=toC16 stop_d_5
-set_option maxHeartbeats 0 in
-theorem stop_n_5:226=stop_d_5.length:=by decide+kernel
+theorem stop_n_5:120=stop_d_5.length:=by decide+kernel
 abbrev stopL6:=LevelN true stop_T 6
-theorem stopg6 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true stop_T 5 491 491 226 0x7ffffffff 0x800000000 (ofL [0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x100000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fffffffffffff]) stop_PM stop_QM stop_C16 stop_K16 stop_t.perms stop_x_5 Wp hs=true):stopL6 Wp:=levelStep_fast (nl:=226) (nx:=stop_x_5) hs stop_cfg stop_l_5 stop_n_5 rfl h
-def stopd6_0:=stops 40 [0x31683be58de226f8ab,0x7331d83167385680d8,0x15a006d4cf01b062ce,0x662bdf347f01b1d1ce,0xbf63e29c06c0db39f6,0x7e0cf11b7c53804e52,0x36fc19e15af88f0031,0x8ff1988f00ebc19e00,0xbe796fe1f11e0139c,0xa14828ee1c7145786,0x411ef8ea1c086dcea,0xfa637be88de106dcab,0xf546f7c7ca579f28de,0xab01c031d3c03643a5,0xf07c5580e180e9e198,0x61969d23780e019a74,0x1c0ccccb01c2]
+theorem stopg6 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true stop_T 5 749 749 120 0x7ffffffff 0x800000000 (ofL [0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x100000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fffffffffffff]) stop_PM stop_QM stop_C16 stop_K16 stop_t.perms stop_x_5 Wp hs=true):stopL6 Wp:=levelStep_fast (nl:=120) (nx:=stop_x_5) hs stop_cfg stop_l_5 stop_n_5 rfl h
+def stopd6_0:=stops 56 [0x9332c318b95617a7861dc44e30af11db9d2dc237e91e104b42dccf083ce16e67846fb2bc20618969ce21e1080ccf081863ce73a168618f39ce21e1030c79d07,0xae4c0e1f418730389c060e7387d0610d387d066027e712a22917d2b48a424c8f199ba323c20788409d21e374255840f127d3a6e7c3c50bccb081e285e65840f1,0x230cd0c2b226675864312ac30ac8c3a430559cd9d61030acb04a790acb03e431cdb03e430acb013f4a431c1333a831c1875060ab1c712a0dc801c4a820660712,0x461da13e16230cd09d0b11866860b11333ac30588c3a42066016294f2601627c866027e16294860ab39d3ac33039d3e50c4c64af159186327684ea1891e13a2b,0x4e8610d36e30588c3b50cc2c]
 set_option maxHeartbeats 0 in
-theorem stopl6_0:stopL6 stopd6_0:=stopg6 (stoph 16 491 [0x19c97fba7bb99f678b,0x2f1ae75caa]) (by decide+kernel)
-def stopd6_1:=stops 40 [0x78274956fafc0ccccb,0xc0051863b428c3643b,0x28c106c896051e62b,0x28c1064b028dd063d,0x598ee0014609d24c0,0xd0f17db23df646f0a3,0x7020d9242d01ee18a,0x440218f8741b2484b,0x3dc1063b003a0d212c,0x81a415e9f01a4663b0,0x3e0afc3483f0310697,0x3a813a2013c834c348,0x3a80022013a815e201,0xd1dc0a43e3a83dc702,0x4cb1bc3de611e1ee09,0x14ad0f70cd2b5f746f,0xe20ef8a77df1bc3dc4,0xec70bb17b7c53bf08d,0x40d90eb]
+theorem stopl6_0:stopL6 stopd6_0:=stopg6 (stoph 123 752 [0x9b7b748956f99c446a4e2225642b6e17edf218c0ef03f2eadf2354ac856dc1df6ed6e5bc6a9cefe2b79ac4e6dc6dfc0383bd7bd30c909308625c9ac474a2bcc,0xdfc40848e8354990af7cc8ae06]) (by decide+kernel)
+def stopd6_1:=stops 56 [0x4c027cdb0c39804fa321843427cdb09d0c2666584e861865860ab31b3ac27430558e42c274372008584e840cc10b09de4c0db0c636c0f909d0c39823219bbcbb,0x61cd2c758617b2c75861863275864331875860ab1bb3ac3161233ac30ddb03e42062c1ce858609f13332c304f8c32c30558e09f42c3720013e85840cc027d0be,0x652f2e94060ab8491280c156392a501b9004a82280cc12a51c981f4a030e609c280c1ce7d280c21a7d280cc04fd2a0c5b65d06605b67d040c12665840d70c658,0x80b3a701839c59cfa0c21a2ce7d0613f1673a833013f1674a830b48b39e41980b48b3a641a30c3ad4061333a9406187504501824d0a08a035c32141140684910,0xc059c504fae4c059cfa0c156c059d2a0c39]
 set_option maxHeartbeats 0 in
-theorem stopl6_1:stopL6 stopd6_1:=stopg6 (stoph 69 492 [0xc7c865954e7ef7aefd,0x9cd3fd8be0cf2a189e,0x864abb5162aed76a56,0xe557c19ec5fb41c57d,0xb4f7afddb5dbd669be,0xbf433d8473d863b867,0x15935e2b99]) (by decide+kernel)
-def stopd6_2:=stops 40 [0x31d212a17610474bb,0x40c75841018f9083,0xf9081b21d3482063c4,0xc74840d50f90818474,0x1051d6002563a40040,0x19a13315608224ab04,0x3cc7c7fb5988f001ad,0x872bc3ac317a00a543,0xdc3643b43141476940,0xb70c7695bbf1863b4a,0x18a24b483642892802,0x18c7cbd7e50c5e80a4,0x62810e76800c52a21a,0x80023d310a12528578,0x71604f8ea003814c42,0xe5810a1754a810a986,0x51da4021caf0150819,0x2906c841250c40]
+theorem stopl6_1:stopL6 stopd6_1:=stopg6 (stoph 203 761 [0xaf951aa553d6abb5b73c8462febcaab5578add7aa2bfd5a6a1b72f05b91ab27215b7b72df3bfa699c536fef2eadf2354ac856dc30bf6fbfdb8d5677f56c4e6dc,0xe12feeadf255289591adbcb8ac5653dc5ee928152afbcbfb9ac77dbe55b95539b73adbcc9d52a9cdba03b5be43a54a3bcc9945a35acebf72895d7c252de054ea,0x6b5ad4f3a8af2eb5e2575e6dcf6df596f36e52ce10eaace1459929ad640]) (by decide+kernel)
+def stopd6_2:=stops 56 [0xe758610d13f3ac3302833ac206602d291f2602d27986602d3e9310c3980b4a621803016948c30738b49e6184345a4f30c27e2d271866027e2d291840cc059d2a,0x860e72ec3086dd29d618435bccf30c21ade27d0610d0e736ca1430869b6c04fc504ebe4c04fceb0cc04ffd2521873013f4a433013f1094d20cc04fd290c27e1c,0x73ac206601ce85f2601ce6d861cc039d190c1cea726da9bb02ec329ab03e4a1420632ca142066085942f2606d942861cc1190818434eb0c15621a75860021a75,0x2129e4c041f3583303e42520cc1290b30cc0f9a5c981f21030739961030739d61839c65cdb0dc839cdb0c1561ce75860e7c86d861c1ce6d86001ce7586ba70e,0x6028275f200c0eb0c380304a42066]
 set_option maxHeartbeats 0 in
-theorem stopl6_2:stopL6 stopd6_2:=stopg6 (stoph 102 497 [0x9c7b33af34f753aaff,0xb4753dc712ff67f7cf,0xe3d958e326ebed7ba4,0x9b8e2471cf7cd3dedc,0xdb3dfbbbaa5eb88b8a,0x9e8738188ad23fbd7d,0xae33c9979726cbe331,0xe32f9e9e46062068f8,0xc70fee8cfbb2d8a8e2,0xac33dfdd15c30d]) (by decide+kernel)
-def stopd6_3:=stops 40 [0x1aa104340520c4125,0xc24a40af0c4021ced0,0x60df207e000550821,0x83101496022010e77,0x83104d29020d9082c8,0x8238029020c4164a5d,0xc000835420a6760d50,0xe0df2077020c4021d2,0x441f1d40841014965,0x12520770220285d52a,0x9821877023cfce7502,0x112149600133047709,0x84604e100d897c80,0xe9d67d2000126090e4,0x604a900258290c044e,0xe3a900e04292a40001,0x9097a00634119c8013,0x41064c01063213f031,0x43178122e831e83824,0x412443824415e489fa,0x20f0c68dc003824]
+theorem stopl6_2:stopL6 stopd6_2:=stopg6 (stoph 179 783 [0xc5f814ff0c678318e0c5f8313ecab0be0629c90c5bb7f0adbc15c6a316a4aa18af33bcb78629dbf81efe83db0c4f8a3bfde2dfc77875f78188f278625d6f95af,0x96eb5e1ab719ad121c1dfc0c5f8321e0c839ade7f87bf863fc1dadc31fe1a1c10c7b9597c8310c778319e62faba0c73a73431be0318e45f45f7790e08635cef0,0x947064fc5f0c9b8323fdd8325e0c9390b6eb0e8b5c2a7885874517cb0e890e88191f43a218a766534971870431ee57ee98704322e56913eddb4f4b5a26feb5e1,0x16888c92194f0651c1b064fc1]) (by decide+kernel)
+def stopd6_3:=stops 56 [0x6267d720ab6075840cc3d252c3d0a09f3c987a3e43055b0f494840c3982523980a09f3c87303e430558e6094861c142c1290c398042a63a03303c74061cc131,0x29e9b6182ad4f4eb0c50e30ebbab0c55f20050e75a9d861c6da9d86007586ba92ac3301333ac3301875861232ac3301233ac2301413ac2726075f239f6075f26,0x52ac3081333ac308187484ac18cbac1b91b75830559d615e1031961862caba4184cceba41861d2166182aceb08dfe55862891333aeeb43156182ac7144a521b9,0x1a030869e618016e9d618b7c01d21803809d61b95d89d61b9003134a8329b803ac309a8a09d61b909a9d61aebcab0ca7e32e7586e4a7e758642]
 set_option maxHeartbeats 0 in
-theorem stopl6_3:stopL6 stopd6_3:=stopg6 (stoph 40 513 [0x39ef1c3860e22b40c4,0xf747fe8186a06224b4,0x34315b3df1c4cb20cd,0xd47714dba99d77f9]) (by decide+kernel)
-def stopd6_4:=stops 40 [0x9020c691c0b10c68fc,0x3e431a3f01061ad3f3,0xcd431f838119a864e0,0x6348e527418d268e8,0xad3b81067eb3f09041,0x1a4b00021ad3b815e1,0x23485027c68ea04485,0x33c7499b822ac00938,0x860649693ac8738624,0xda9da3f80a4e8e7a4e,0x8774afa598afa40851,0x41b22c226a1b21da0,0x3e72ec2c43643b4726,0x3815442c160a87c82,0xd19e01d5433cc8c7f0,0x26a18eda9988f0153,0x586b04395a58218ad0,0xb13390c76801c98106,0x7de18bd0016218ed0]
+theorem stopl6_3:stopL6 stopd6_3:=stopg6 (stoph 198 810 [0x635ab523c26da8b2cb2184a34ab50b52b486145dba57291aa572fe7df26f18beb58d721fc87d2af0f97c3e551aa4ea94aa55d6a5f6aaca7292cb6fac7929ab29,0x857a217f35e09a6a37f49c99685fb71de65ffa3e29c0a445f0c2fdbe5fffbbff4e465da3d5b8c77c30d4efae443feef57fe65a96ae45aaffe2b55baf54a34bb6,0x6b78f18be977b08230b8d55b5bb2b756abe14aebe115815af8560a235af84c9677c1afb9a6a564cb7bf9b732d496e69b6eb5e7b]) (by decide+kernel)
+def stopd6_4:=stops 56 [0x8548c30508429c61340638f4061413cf406e479e80c15671e80c1563923d018284e30c156e0675860a14273af4064273cc30e2dd3e430508869d618434214f3,0x62e13a832a0e43ac35da95611c14ab0863a5598edd995663a15655861c26675861c85275861ca8275861cdea7598e8e2e430e797218716c9d61870c3a430558e,0xabbb0dc8fa0c156a6a7586bb92ad0ac31561bd0999d61bd0c3a4206f428285862ddf47c86f485275840c63e7598f8a0977c8c7cbb0c15663e758631fbb73ac20,0x1033839d210316f9d218b7ef04e9bbf0c5be7886e430ebbbd1ef916f973c84ccab0dc8e64eb0c73ea62758639f10d3ac31cf9899d418434c4cf]
 set_option maxHeartbeats 0 in
-theorem stopl6_4:stopL6 stopd6_4:=stopg6 (stoph 53 523 [0x5ab3638ee1886fbfdf,0x2c274d3d724dcde26c,0xaad556efd1c0fdfd97,0x67c806601893a42c5a,0x265d39a062a9e6a7b1,63]) (by decide+kernel)
-def stopd6_5:=stops 40 [0xced0c7e25ef20dd0dd,0xc276a60d98ed4c0821,0xdd0dd0c4f25e820c1,0xcba0df8fc0c7e65eb4,0x2f593a0c7a8e0c1be7,0x82d4fc2c30c5e8d886,0x7618bd0937418f5741,0x4cf4317a1277831da6,0x523810439d7db0063e,0x2bc1067c758e041852,0x872bdd061476ba087,0x7892862b437a1476fa,0x819779040caba440a5,0xe90a2b46061033a6a0,0xa53b481429caf1dd1b,0x55cf57ed0c5e860a70,0x3a424c30539ea1829c,0x1fbc315a1b262]
+theorem stopl6_4:stopL6 stopd6_4:=stopg6 (stoph 226 801 [0x916fe069bc1a4f5b81977065bd6ead868fcadc32ce1834ceb70caf80c34beb70cab915f8695c0693cadd5f10348e4db96e9d868fc1a3f662c14829fe1efe83bb,0x7782f72895945eeef0d37832fe1de1a672ba685de8350ea685de1a5f06a1cad24f7f7481987069dc1a570691c150cbf80d279309a069fc197f77c77efe01a770,0xbdc03edbeb19adfdd5bab7781a8f06a1ddf970d53ae010ffba0ccb8be1a9f0941a970665cac331e2f87ee118b443e1f574d0c5a25fb74b05c0206a3d4d0cfc22,0x5f0bfee94ab778263d53a2199f17c4fb89f70f94e8fbf2697fbe1abf0667c19a706adc350d57a9d10ccf8be06add6edb8fb8d62d1778d6fee1ee1aaf5]) (by decide+kernel)
+def stopd6_5:=stops 56 [0x33ac30998919d6185ecab0c2f630eb0c32f24ebbc70c30eb0c3048ceb0c30a2ceb0c64230eb0d084cceb1411332ac30a08c3ac2062dd3ac316ede29d61af0cab,0x18668470d23c238591e13e30c64cf09d1030cd08e124784e8c591e13b48619a13a10244cb09d186326784ea198c33c30e6956187344cceb0c26779a7586bcb13,0x51475e79f2a8a142558dd8c2b550c615a83230ad3a318578838c2b82083b8799c1041ce84ce0820e7427704107093338206b88399c20e30a70820e7426384f88,0x2280bb3aa928184b292859a818768c584991f48604999a1024424ccb081661fa7685997187e9da106ac24ccebd31857de88c2bd51c615ba0b0c395]
 set_option maxHeartbeats 0 in
-theorem stopl6_5:stopL6 stopd6_5:=stopg6 (stoph 58 530 [0xa837f708540428103,0x808315b7d872ea861,0xfefdc05c0a9f254216,0x4f89e6a12f5099e6ac,0xc2160b8a9124ff4d40,0xaa8b085c2ae085c2aa,0xaab5ca5cd345e9f]) (by decide+kernel)
-def stopd6_6:=stops 40 [0xba1261b21dafe218ad,0x45f433c31ba2fbc831,0x88e97f50c56bf9862f,0x18384ad4c10e56800d,0xb081c6063b44a4315a,0xb460ac863b46060853,0xe8cac0872b40049863,0xea408364587b06a828,0xd93d24b49d06c8928,0xd4bb064c69023878d2,0x3fb9ea007520419611,0x1925a458ae8324b483,0x8ed014837a49405274,0x43753b4317a58a1621,0x63b69020873b490437,0xba1ba0830ee9db4836,0x6a2987eee831ea7ea1,0x119f86a8a48004182d,0x418f5002fe1aa21a00,0xf9cf91afbc18ed1af7,0x418]
+theorem stopl6_5:stopL6 stopd6_5:=stopg6 (stoph 165 856 [0x3367355d035ffaaa281a33bed5154c43fee5f7fe79af5aa9669969b6a26f7f3b67b4f35ffaa6279a2455455aa36eeff71dfef946d5690be8da6663156e5f2b91,0x3317ba7294c085fde24628c7b04b5d2106fd69ec482b74a36344091440959f15828cb751c62b288da360902b2dd29db7046fe925b9b02054aa69a8dacffd037]) (by decide+kernel)
+def stopd6_6:=stops 56 [0x333c621b84999e1ae310dccf3a51857a815b1876aa4a1b95ea92126478e884991ea0a3440c49440c09333435c40c335440103125515861da110d48f09590d4cf,0x1c18728e7173873e81c70624a51a20e0c496b1c187684715ac67d23830965250b33830eda470648494444e0c3b4e9ce0c3b4238991f7ae30afbd51857b888c09,0x5ca16b18668e888895b7b2222569478c2b655618669918c2b50e4611e31a308f54b18569d48c2b44dce0c3b456ce0c3b473c214e1ea10a7061ce38214e0c4974,0x598c08933553c615a4562061ca2da2061ca105b4384c754d1856dee8c2bca4c611f7b6379488c2b4221d95664a8765]
 set_option maxHeartbeats 0 in
-theorem stopl6_6:stopL6 stopd6_6:=stopg6 (stoph 63 536 [0xc30fdf45fb2f2c30fd,0x425558a186a5bb66ea,0x5860b4955566e9095a,0x97449ba724f6a89490,0xb3dbc1c3c5c3844483,0xf697da0c30b2b0dfde,0x100661e5]) (by decide+kernel)
-def stopd6_7:=stops 40 [0x23bb06a88c823950f9,0x991862f400e041aa29,0xd53d21a01d06a886,0x4354cc66867f9a86e8,0x1c083043a53d831c3e,0xccd4cd0c5e820cf8e9,0xced741821ced001877,0x8edbc18214ec0de821,0x29da19fecbdbc2b21,0xce9a41b2081a534831,0xf22fa48218dd0d9040,0x4b1430819d21aa0819,0x20c20694920861033e,0x20872b40061033a405,0xd0c3ba56d20c3ba76d,0x1028539da2fa9de18d,0xc14e7a860a74f13d43,0xe1b21daffa18ad1af0,0x20429d840e1b21da35,0x2d6a21a2b21b21da1b,24]
+theorem stopl6_6:stopL6 stopd6_6:=stopg6 (stoph 107 858 [0x18b0890908a3084ad95cf625095ec4ae9083142497191183f9a20424119a114599ae2e7b1080ab273985cf8959f05630959171864a4918]) (by decide+kernel)
+def stopd6_7:=stops 56 [0x18b2b6f94244ab084fa12274a1edf184899687a10244cbbe10912ac22378489d2e3610244cb16b8c30cd08e3247857c610310d081c237a672a88c2b42cef7c8f,0x2ed54ceb0bbbed2eeb05db03e42bc205d9975853c619a62a30a53151856d271d1876df58c2b6fa4615a75630ad0bd18b2be905e8c3b42cef9c8fbc16630cd17d,0xf2803ac205da389d2102ed81d23cac0b90bb601ce7c85db013f3a479581761760181d21761ce5d85d885333ac2ec40c3a47958083e42560bb32eb05d8f29b758,0x4ac17a678e8d6106684ac22a6692d88187692dd610310d0af1d110668578411533480440c3b42bc80440c4342beb0c33425620133c2ed4ccab0bb185585d8]
 set_option maxHeartbeats 0 in
-theorem stopl6_7:stopL6 stopd6_7:=stopg6 (stoph 83 545 [0xcc0312ac85860e0b4,0x562bec580cc0d0d690,0xc26afbfb58538aee16,0xdd26b1c31033fc7358,0x6f9e861ab8a73d224a,0x2c30c57554d4561dbb,0xa9c95947f45a0b47fe,0x8d96187e860b378e2,0x2ddb3756387b]) (by decide+kernel)
-def stopd6_8:=stops 40 [0x5e1aa21a35e193cced,0x133cfc0035e18ed003,0xeb510d4d10d50f90d5,0xfe18eda810e56800c9,0x439da0081c31da40ef,0xb3f0afc34009f8a030,0xc0c7f22567e0ac8612,0x1fc8429f82b218214f,0x8ac863f00060853b03,0x218ed1598050c76c01,0x428ed0c8821ced002b,0x20891da26b98af1350,0xf0ad98e9ac4b31da58,0x35ad98ed2c11350476,0x23049ee5582acf8e91,0xc163d0f31c082c4ce5,0x21490801c082c5231,0x27c718e4c0b3246393,0xc10588a3b71662ad30,0xc4cf0b1cc57822732b,0x64a002]
+theorem stopl6_7:stopL6 stopd6_7:=stopg6 (stoph 173 858 [0xd6432981deae5f0ab17f20b315cdeae35f7574e55d5c6bee9c81bd21bc2baedd6b37e5253dca245748ca7282d250ab310249040945102cc41bd02048a227442a,0x144249494502a1500aa564f79746fcc59573aab718be1bc3df31de6f1057dcbe356fed401fd793797]) (by decide+kernel)
+def stopd6_8:=stops 25 [0xd4615b7e630ad16b1851676840bd1bd338239191f7e22de558e2e518769d699396e38ca461da64f7de5bb90881876b8f88187485e88187689c881876deac30cd,0x37c8c2aeff46fbfb1bc65fc95ee4a87e5585e8c2e73b8205e89799c23a308f0827225e675fb8c2b6f]
 set_option maxHeartbeats 0 in
-theorem stopl6_8:stopL6 stopd6_8:=stopg6 (stoph 64 553 [0xc343073cad239ba474,0xeddb37d0cf4dd35972,0x3846384189fedbb69e,0xafbf8e11c237bd54de,0x7e638788b0f1225d36,0x733846c8b0e1061d27,0x13ef0e]) (by decide+kernel)
-def stopd6_9:=stops 40 [0x3785893995e16228ad,0x13995e9b30439da4e6,0x416808de0f32792fb3,0x107c8a3b42549e4be3,0x8ad0f9385c87ce62bc,0x69988f680b319e1f22,0x5e24a48ad0424a48ed,0x91bc9664f93b734039,0x3621865f02d4f8e380,0xe7c86f8a2b53eff17c,0x6568ebc1be7582c01b,0x3f4af640851da1bf01,0xecaf3a39c6c6115ec9,0x4af1b180d2bef0d895,0x4205252cb315e006c,0x1082453ac47a14768e,0xe0843e3ac7161823cc,0xb0ef15]
-set_option maxHeartbeats 0 in
-theorem stopl6_9:stopL6 stopd6_9:=stopg6 (stoph 52 532 [0x784640232081811884,0xb16632a6ea846615f2,0x58b8eafd37542330a8,0x27fe84680c4e9fa654,0xa7fec42340ed3f08d0,0x3567f756393f754ca]) (by decide+kernel)
-def stopd6_10:=stops 40 [0x45fe03cafbce82d4ee,0x57849de74738bf8a2b,0x98af0930428edbc676,0x6abe3a8cf6f15e127,0x821172ac1077be3a81,0x31c09d0a48c160cc75,0xe2ac17a7c718274f8e,0xe4ff3a87021253ac23,0xe1173ac13e3273a813,0x27c11275822032ac13,0x15e3bf988f05022558,0x13cc57892fa2bc495d,0x875032bd40421caf8,0x62ae05f315f02b98ab,0xa30809cf032379f4e,0xbc40808a3b534c415f,0x619c687036579a1882,0x1e384c0ee602a]
-set_option maxHeartbeats 0 in
-theorem stopl6_10:stopL6 stopd6_10:=stopg6 (stoph 67 536 [0x7dbb9b770c3132434d,0xafbfbe7ed524411a85,0xffba0208d81673eeef,0x71ef1ddc23706c3fb2,0x7f72f08e011255dc23,0xec5535012aad577f77,0x6fee11c8f47342391,0x33efbafbe8474023a]) (by decide+kernel)
-def stopd6_11:=stops 40 [0xc080a4b2146604126,0x3024292c00266c0ee1,0x31ac0ce40b180a4310,0x9207d0438196412a00,0xc209c04097207d040a,0x38412aa07081f41041,0x412a09406104a8004,0x449d41080a3a827c1,0x9c2f4324e0659da108,0xc91476800c93876923,0x324224af0858e57840,0x39c3e420649c0cb4a4,0x49c4a680649c3e4212,0x51d213e1239d600206,0x893ac216395610324,0x8e47ce0c91466840c9,0x3d95e192289eced9c5,0x4fa7584384fa7c9639,0x112578409f147684f8,0x9f210e06584fa5213e,0x140e04f]
-set_option maxHeartbeats 0 in
-theorem stopl6_11:stopL6 stopd6_11:=stopg6 (stoph 63 571 [0x2d1dc37fbbac7570c4,0x77e777563864bfd5cb,0x35f7cbba0e19031df5,0x9bfba4750fdc33dc31,0x67742f1c2f32063bb3,0xafa9ec63ddddcc]) (by decide+kernel)
-def stopd6_12:=stops 40 [0x9f147480087027d29,0x3e28cd0813e1127584,0x3e28edb413e28cd9c1,0x5493ee027c51da68a1,0x9c00e19f3841c37670,0x8dd9c11247ce0828cf,0xd0a33c01cb46788396,0x1409733ed04491e12,0xaf28156578759c2f4,0x40a936c464a15e1ea5,0x8208388c844d52ee70,0x9d40e1b610924e1f33,0xc1280c42e70008710b,0x7c2493ae704f8210b9,0x3820449973820a32c2,0x41072d232102a6d1b7,0x10e5a42e81cb46d8,0x9f045a42c25019690b,0x4b41126584b428cb0]
-set_option maxHeartbeats 0 in
-theorem stopl6_12:stopL6 stopd6_12:=stopg6 (stoph 81 581 [0x23bab719c38640caf4,0xfa18dafd48388196ff,0xde2ab5d0bafb62291f,0xf0eea7c1c4c540931e,0x58f477bfc30b153d68,0xc59cdfdeff771c4bfc,0x8cee6f97741c32063b,0xe1332063ff7746741e,0x7285520]) (by decide+kernel)
-def stopd6_13:=stops 40 [0xeb387c80085025d0b,0xf81d67584281567584,0x144f67584345147584,0x1192875840f5287584,0xf843c28eb0831e5584,0xea00204b99e12e1f64,0x4495e102acaf6410e1,0x5e7162a3e791c2f4e0,0x28ed1770892bd41421,0x10384af4c11257a608,0x57842428ed00d0219e,0x5b9e610aecaf24112,0x16495e12105b9d6c82,0x7641151e6c824239fe,0x639c0320873b209f0e,0x6acaf082051da1214,0x57fc1912bc404495e2,0x6455176322a0e]
-set_option maxHeartbeats 0 in
-theorem stopl6_13:stopL6 stopd6_13:=stopg6 (stoph 78 572 [0x1228090422a813ce85,0xda6737e6128009342a,0x12700918048411dcc,0x3d425201278550251,0x1e1298d7dcdfa184a6,0xe9bd37095001263d17,0xfa12b0f7dcdc2551ef,0x182570c9ef412b037e,0x1abec425a012c80960,0xc8f425c012d809647a,0x25c012d009607bfa12,0x6a12d8f4]) (by decide+kernel)
-def stopd6_14:=stops 40 [0x68008b1521600644af,0x1475ac0892bc22c147,0x4411257aa0892ac22a,0x8285d4eb083ca28eb,0xb2bc208c95e103d4af,0xb2bd424224af0890a,0xe8432c464224af0895,0xe11e9f40024c32c004,0x21c0cb4a8211e97410,0x204b9f45820549f458,0x50387d160820e27058,0x4a0312a005821c4a8b,0xf889222c13e084a8b0,0xb044491043eb2e8b04,0x9310a0058274221400,0x449d45820a3a80160,0x7032d2a08e051d6582,0x9f41059c2a4fa082ce,0x1059c61c4a820b384b,0x82ce20e270]
-set_option maxHeartbeats 0 in
-theorem stopl6_14:stopL6 stopd6_14:=stopg6 (stoph 98 605 [0xcd5f4dd3d16dd57337,0xcf7dfdf7d7554dd927,0x737f7d024c7bafbf79,0x65494db25fab41ebdf,0x25a7bba1f74753354a,0xa7b960a9ee78ad0f13,0xd9b306161be4dcbafb,0x37ee858641cf7e5964,0x7e9efce3e7c7f72ff9,0x4179d59]) (by decide+kernel)
-def stopd6_15:=stops 40 [0x167387d0416738b138,0x10d4c8004167389550,0x5040a710d3c821c0a7,0x9621a75043819621a9,0x869f4102a4434fa081,0x541041c10d4e0204b8,0xa070434fa09f0e086a,0xe086a5470434364fa,0x4f3179087032d23001,0x45e4204b9e62f2102a,0x9f0e2462f21041c4c,0x364f3179a070f3179,0xd23002f210e2462f27,0x32c29ce3087032c29,0x70a73cc20548539e61,0x74c420c3814e918409,0x87029d62621041c0a,0x87029d23a07029cf3,0x521967584383fe7580,0x65a521032c25ceb081,0x4843819649294c10e0,0xe065ac4a4208381969,0x586c9d740e0659d610,0xe06]
-set_option maxHeartbeats 0 in
-theorem stopl6_15:stopL6 stopd6_15:=stopg6 (stoph 107 620 [0xfd132a3a582a47e7df,0xa3b85de5151dcbf3c2,0x7291f59e78af3cd335,0xbfb9b5f71ccf4772ce,0xa7bc7999f42ebce5a7,0xe8a9ac7bff58c8e382,0x51ab109eaad2ff8dfe,0x6e5864bfe315ab385e,0x5a69352cf7449e4632,0x9cdd5481a90b0dcdf5,0x372e290f3]) (by decide+kernel)
-def stopd6_16:=stops 40 [0x5484b9b6412102a4db,0x9b67d0481d0a93e820,0x9e703e102a4f308152,0x840a98213ac2054a6e,0x84f815275841815275,0x24208388c800815275,0x21c42c82681c36c8,0x1ce1f2412002196412,0x973fd36cfece17610d,0x9736c2083812e8c840,0x9d60021c09742e81c0,0x6c20c0973ac241184b,0xac204bbc36c2080973,0x6c25009736c27c0973,0x800812e75840970fb3,0xe5350387c800812e65,0x7c804c10e253c821c3,0x925340e123e5a0438,0xe1d61040c389480087,0x71311870364eba030,0xc821c3c59041]
-set_option maxHeartbeats 0 in
-theorem stopl6_16:stopL6 stopd6_16:=stopg6 (stoph 79 641 [0xc77ddd0bba475b6919,0x855ff5890bbfbc6ff0,0xcd255ffce2efce2eeb,0x9b334b48c9b3c5173c,0x891323647152e3498c,0xca8dfffd72a45c6bb0,0x2225ca9a6a025c3ff5,0x1911c49ba463cda651,0x4a7f25a224347746e8]) (by decide+kernel)
-def stopd6_17:=stops 40 [0x82211c4a4208391931,0x4041c3e427c1071290,0x820e25220e06c9f3,0xa07161f213e1c58948,0x438b12938b0364f9,0x469340e1f543e1c3ac,0x740b2ce1d740e1059f,0xeb0070364eb0140e1d,0x51d6102acab08702ac,0x94ab0870224eb0870,0xe1041b67fe1061d612,0x9c21574060f09d67f,0x27c34b3ac20f08a3ae,0xe081774a425034b36c,0x1770893ad414215613,0x4f209f0eb00a1a5584,0x2ad3040893ad304147,0x27c3af7000865840e1,0x6810cb681281b6d0]
-set_option maxHeartbeats 0 in
-theorem stopl6_17:stopL6 stopd6_17:=stopg6 (stoph 118 658 [0x864c1555c376c4324b,0x3fcccfdbe3458386e7,0xda0b166cdf58e27b4,0xe4b893ee98861c54dd,0x28f489284549092524,0x4e89549a8d9052a0d2,0x26232b2f3b0a1172c6,0xbe01260c918997b601,0x5732ddebcc16a5fecd,0xcdfdd009306c0930a5,0x8049849e944a31bc59,0x3457f990c9339bfbea,0xcee689df99b2f3742f,0x8ee648]) (by decide+kernel)
-def stopd6_18:=stops 40 [0x5842411275842428e9,0xceb0940d34eb085765,0x53ac241495610d343e,0x75840a50d93ac2500a,0x8d242501895043fb18,0x284159d61280c20b4a,0x92c61d21062879d61,0x820549e610611f9d61,0x210549d6102a631e6c,0x821949e610411f9f21,0x3e1649d61211949d6c,0x904f82123641211c61,0xf3641281e6c827c38d,0xc71806410e36410364,0x28e909f044648c2428,0x2925c8410356758410,0x10426f9d642220b908,0x1041959d61042009d6,0xe8847e1561040449d6,0x82d2112]
-set_option maxHeartbeats 0 in
-theorem stopl6_18:stopL6 stopd6_18:=stopg6 (stoph 109 652 [0xbc2a506c30c15304af,0x3cd415480aa0054e2,0x5e6a642a90f35530aa,0xcf3bbd3f7f765e6a6,0x966e6d40971cf4c2a8,0x118bc51bde37fbb677,0x2ab067777b055402aa,0x27e15680ab03b812e0,0xdd02af0ee910ab83ba,0xc005581dd2ee285541,0x4afd6ff0ac41aff0a,0xb1d818156031534159,0x31b36640ac4055a02a,0x5987d2b50ab8056619,0x6007350abc32fa56a1,0x1937a85]) (by decide+kernel)
-def stopd6_19:=stops 40 [0x55802112ac8460bcab,0x34ea08802f0eb00a22,0x9d61064541ceb00109,0xd92ee80c897613e0c8,0xcaceb0010644eb1910,0x3650b0847eb0f908b0,0x893ac22c14748008b0,0x906255996842ac22c0,0x2102a4fa09f0d1ceb0,0x49059f50661281f469,0x5275842cb20b3a8205,0xd610b2cfb4eb085961,0xb2e6804495612815c9,0x1094051d706a3dd024,0x125c1b9d24261092cf,0x45133a400424b3a42,0x847e758423f8393ac0,0x211255840d91475800,0x9fc51d61110449d61b,0x10510a9d610]
-set_option maxHeartbeats 0 in
-theorem stopl6_19:stopL6 stopd6_19:=stopg6 (stoph 101 692 [0xa37f7317e90a56a6d9,0xc74ea51ffed98569d4,0x48dd0c87c994050954,0x3a9e2657f285ffb368,0xb97e177943ee6e3fbb,0xdda93495a85dfdcda3,0x31b10e17a323747d2b,0x5e6cf4a37af4464888,0x9a597a423731b31bf6,0x8ed57bbff37366333a,0xd4dea6d11932637464,0x77]) (by decide+kernel)
-def stopd6_20:=stops 40 [0x83b0828eb08282aceb,0x81ea28eb082a0f4eb,0xc20448559d6103d4ab,0x112a1675845090893a,0x8c95610464224eb08,0x431465c1f840893ac2,0x44f667ce3451467ce1,0xce3c28cf9c31e47ce1,0x91f3930a336700c465,0x1214668051523e7070,0x467ce7c47c208827e7,0x667ce142ea67ce1e51,0x4648f00a2e47da144f,0xc7b4f88fb448519a01,0x3382fc514e002fcb34,0x7000bf98670009d0bf,0x2fcb34ce0017e59a7,0x5f8a2b8005fa8d99c0,0x80628ad2cf14578]
-set_option maxHeartbeats 0 in
-theorem stopl6_20:stopL6 stopd6_20:=stopg6 (stoph 59 670 [0x8300930a0d21947a2f,0x2a3015084cafc04d8,0x9301815a80ac8054c,0x48a1cd4bd41af66cdc,0x4c0e5f26a4a8e01261,0x57802ba015105ce702,0x5cce77bfccee7652b8,0x27b3e77f79934d65dd,3]) (by decide+kernel)
-def stopd6_21:=stops 40 [0xb1456c218fe80a28ad,0xa8e9a795f08d3caf0e,0x29f25a308ab2d18457,0x1472c251f2bcb44442,0x98a2b40169aa33d914,0x1f09228af847145796,0x33b40085cc33863e61,0x6580e416676f224f0b,0x6611e9854c33406298,0x850f3a4bc8b0a3b438,0xd44cf005822cea4c5,0x2cd051da00d448f00d,0x27490a334b28242925,0xc42e48524a4854c334,0x2bd01e611e253308f2,0xa611e13af88f407353,0x768a3b479454451d6f,0xd146a66796a8a2bcb0,9]
-set_option maxHeartbeats 0 in
-theorem stopl6_21:stopL6 stopd6_21:=stopg6 (stoph 27 601 [0xeeb855813d8f773772,0x2998da982bd06a71cd,0x9e6b446d3d93057a]) (by decide+kernel)
-def stopd6_22:=stops 40 [0x5211530cf146a730cf,0x142eb30cf1e51530cf,0xa3b6134515f09628af,0x2ea75884be2ac42440,0x4051da0148c8f10914,0x29724a1724051da5ae,0xa1e74979101476a620,0x51da01495a19e9880,0x4e5790b92202925684,0x49039d90820292584a,0xc40524ac880a394429,0x263103d63101473888,0xb480a3b42ec80a3b45,0x9408a2b431480a3b43,0x511e302f8ab4091456,0x28314569aa8a23c43c,0x8ed1331456a06828cd,0x92b613c2e4ad0dd242,0x21446f1290b]
-set_option maxHeartbeats 0 in
-theorem stopl6_22:stopL6 stopd6_22:=stopg6 (stoph 17 512 [0x57c0c15f0f74f74f4f,0x23b01020364617a7e8,0x6e4]) (by decide+kernel)
-def stopd6_23:=stops 40 [0x4004986e99e432c8b7,0xb0cf8531fd00498a33,0x572aca14d5cab00432,0x2be1546f21b1456803,0x80caf2d91457a0117,0x578c68a23c029591e8,0x2c515b0ae28af21914,0x871be2ac38c90a3b50,0x912428e50012215e63,0xe26e4851ca122f8a70,0x34669ac8a2b44ddf14,0x5435a67f285923f90a,0x51214690d1ad145680,0xc121486800af0b5339,0x24dc0a334029691fb9,0x2e5680c188e985b1bc,0x13e2ac7263029214c2,0x726117397]
-set_option maxHeartbeats 0 in
-theorem stopl6_23:stopL6 stopd6_23:=stopg6 (stoph 27 517 [0xe993d437aafb17193d,0xafc35341050655f63,0x57d0afc057e0c1058]) (by decide+kernel)
-def stopd6_24:=stops 40 [0x5a67c22e72a6c0f8e5,0x8cb85dc455a9780c46,0x56222a6388cb111018,0x28cd1050e12b4cdf11,0x14228ede50be47b6e4,0x96d8a2b4284384af4c,0x51db0c628ad8611456,0xa8a2949d4515a994cc,0x11665b40f3146693,0x170ca5db408b387cee,0xb17336da045a069d61,0xc247c806811665b408,0x65e758459214748b99,0x8b0972eccbc6f08b24,0x22e670bb08b1870e90,0x59c0cb3a45e422ce1e,0xe670b908b3812e7c84,0x22eb1d20022ce1d22,0x458a2ac22c5cc61d60,0]
-set_option maxHeartbeats 0 in
-theorem stopl6_24:stopL6 stopd6_24:=stopg6 (stoph 70 701 [0x5820c16004bff33b8b,0xd6efac585840c6cca8,0x206cc1618166161610,0x2c306d53058815542c,0x6e1628545aa6e0baf4,0xaacb0b180b54dc2c50,0x648166e16400b1c73e,0x8370b204b0b187bd61,0x16287737166f516164,0xb282a]) (by decide+kernel)
-def stopd6_25:=stops 40 [0x40341b333c22ccbcab,0xdc36648521bb9a0a33,0xdc00724cd1b32428ed,0x90ddcf88fdc25248cd,0x68f49214768f4b4242,0x7894b4246680683926,0x1466806814267b47c4,0x2921476a07922b5b34,0x92147687392147687,0xa92147486992147685,0x1f0ce37a9b921476a9,0xa46f64a725ba088409,0xaa7708af28786b2de1,0xe51cc851ca20a2451d,0x4f8a76448a53b23028,0x410e8a3b4b74a1cb76,0x3c20d58c73922c62bc,0x8a72458c538e2458c7,0x8cf]
-set_option maxHeartbeats 0 in
-theorem stopl6_25:stopL6 stopd6_25:=stopg6 (stoph 21 715 [0xfa2cc67fe186437c8b,0x8f1cc2d554de9ff5e]) (by decide+kernel)
-def stopd6_26:=stops 40 [0x102e228ed101aa28ed,0xe2ac56df15e5be28ad,0xbc2f4ab7d0da5785eb,0x14216a670053d23e1,0x510a9da0024c394cf0,0xdb0e237ac1172b424c,0xa2b504c515ab1f08b9,0xee28ad8751456c398,0xc568e5be2b4029f95d,0xf12891e372f88f35b7,0x4af543c056805412b5,0x17c4788bae2bc45c20,0x9018c995a1d2f88f11,0xc91e406b8af15d7c55,0x87c8f25321f23f443,0xd28b7c56c3d90f91e0,0xc559af90f91e6baf8a,0x3e97]
-set_option maxHeartbeats 0 in
-theorem stopl6_26:stopL6 stopd6_26:=stopg6 (stoph 15 491 [0x231a68fe3ff4c664c6,0xdabed9]) (by decide+kernel)
-def stopd6_27:=stops 14 [0xb1173272bd51445caf,0x4723c84c515b0faf8a,0x2288f001ce10a67005,0x2553b8005084299c18,0x3f95ea926c2558508a,0x8a2ae20c6f8811bc54,0x271]
-set_option maxHeartbeats 0 in
-theorem stopl6_27:stopL6 stopd6_27:=stopg6 (stoph 14 567 [0x55359cf31b8fd1de3f,0x1660548ca3]) (by decide+kernel)
-def stop_d_6:=((((stopd6_0 ++ (stopd6_1 ++ stopd6_2)) ++ ((stopd6_3 ++ stopd6_4) ++ (stopd6_5 ++ stopd6_6))) ++ ((stopd6_7 ++ (stopd6_8 ++ stopd6_9)) ++ ((stopd6_10 ++ stopd6_11) ++ (stopd6_12 ++ stopd6_13)))) ++ (((stopd6_14 ++ (stopd6_15 ++ stopd6_16)) ++ ((stopd6_17 ++ stopd6_18) ++ (stopd6_19 ++ stopd6_20))) ++ ((stopd6_21 ++ (stopd6_22 ++ stopd6_23)) ++ ((stopd6_24 ++ stopd6_25) ++ (stopd6_26 ++ stopd6_27)))))
-theorem stop_l_6:stopL6 stop_d_6:=(LevelN_append (LevelN_append (LevelN_append (LevelN_append stopl6_0 (LevelN_append stopl6_1 stopl6_2)) (LevelN_append (LevelN_append stopl6_3 stopl6_4) (LevelN_append stopl6_5 stopl6_6))) (LevelN_append (LevelN_append stopl6_7 (LevelN_append stopl6_8 stopl6_9)) (LevelN_append (LevelN_append stopl6_10 stopl6_11) (LevelN_append stopl6_12 stopl6_13)))) (LevelN_append (LevelN_append (LevelN_append stopl6_14 (LevelN_append stopl6_15 stopl6_16)) (LevelN_append (LevelN_append stopl6_17 stopl6_18) (LevelN_append stopl6_19 stopl6_20))) (LevelN_append (LevelN_append stopl6_21 (LevelN_append stopl6_22 stopl6_23)) (LevelN_append (LevelN_append stopl6_24 stopl6_25) (LevelN_append stopl6_26 stopl6_27)))))
-def stop_x_6:=toC16 stop_d_6
+theorem stopl6_8:stopL6 stopd6_8:=stopg6 (stoph 62 871 [0x198b2aec1f225101b2895d1b4ad3c4a4512128d8902440ad2090c9f6240988]) (by decide+kernel)
+def stop_d_6:=(((stopd6_0++stopd6_1)++(stopd6_2++stopd6_3))++((stopd6_4++stopd6_5)++(stopd6_6++(stopd6_7++stopd6_8))))
+theorem stop_l_6:stopL6 stop_d_6:=(LA (LA (LA stopl6_0 stopl6_1) (LA stopl6_2 stopl6_3)) (LA (LA stopl6_4 stopl6_5) (LA stopl6_6 (LA stopl6_7 stopl6_8))))
+def stop_x_6:=toC256 stop_d_6
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stop_n_6:1094=stop_d_6.length:=by decide+kernel
+theorem stop_n_6:473=stop_d_6.length:=by decide+kernel
 abbrev stopL7:=LevelN true stop_T 7
-theorem stopg7 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true stop_T 6 491 491 1094 0x7ffffffff 0x800000000 (ofL [0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x100000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fffffffffffff]) stop_PM stop_QM stop_C16 stop_K16 stop_t.perms stop_x_6 Wp hs=true):stopL7 Wp:=levelStep_fast (nl:=1094) (nx:=stop_x_6) hs stop_cfg stop_l_6 stop_n_6 rfl h
-def stopd7_0:=stops 40 [0xc00e1133ac44c294af,0x2a695f10a378054b2b,0xab28d18558054f23c0,0xa2478028d2aca3621c,0xc596e15bb062cf700a,0xb46d4bf0ad28f27f60,0xcf0ad01b0ef1b51fc2,0xe15a663b0ef0ad01b0,0xa449f1c71ff61b196,0xf80d9e0cf01b3c1dfe,0x1d16fb0d94bfd882a5,0x11dfb3a17fb3b17fb,0x77c448ffb036cb701b,0x1163fec0af2dd000d8,0x602d62347f01b1c1df,0xf01b0c1ce0076c39f6,0x40ca]
+theorem stopg7 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true stop_T 6 749 749 473 0x7ffffffff 0x800000000 (ofL [0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x100000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fffffffffffff]) stop_PM stop_QM stop_C16 stop_K16 stop_t.perms stop_x_6 Wp hs=true):stopL7 Wp:=levelStep_fast (nl:=473) (nx:=stop_x_6) hs stop_cfg stop_l_6 stop_n_6 rfl h
+def stopd7_0:=stops 56 [0xe16e65a4f9138fe1868865b887a168619de21e1030ccf10f08186779018fe21e4065f88799593e1863ce5b8878618f39ee11c9c8f0888255a20dff95688200ab,0x430ccb4ef081866567799599697e1030e41dedf63f840c38077e038ff80a3f840c38c77e018fe1861c25bca0818677e008fe18625a5b840c30b733c206185b9d,0x43c20f39e43c43c2403c87887840b733c79c2dcbfc0b1fc222295e19a30af0816e19a67840b70cd3bc43c206699e1201169de115548f0c31857840c332d3bf02,0x5b84993edfa3f844430b733c222395e1111c2dccf94102dccf12d0b72fc43c611f81a3f841e73c77a168f39e3bc]
 set_option maxHeartbeats 0 in
-theorem stopl7_0:stopL7 stopd7_0:=stopg7 (stoph 79 491 [0x5c5b3caa6d05a0b655,0x9ed3e88b0eaa97eaf8,0x2cf061e0bf0e57d2be,0xf3f3c33561acf97d5f,0xc1a07e8f4f729ff9e2,0x627b40e5c70df9930f,0xfd37fe1e7e7f3ee5f0,0x6c039091]) (by decide+kernel)
-def stopd7_1:=stops 40 [0x1fc06c5477d801b0ef,0xde9ca3f80d8a0ef88f,0xf3bca3ca44bf01b171,0x77c48ec2913bc06c28,0x82e47ec145780d8522,0x46ccf00a0654ef00,0x8d99e03c08d9de15a,0xe11b39c02a995e03c,0x7f006ce5788d8a2bc0,0x680f0678c5f82fe24c,0x5a443c2b4028488785,0x79988c5a43bc2b400c,0x7413f12a3f8018b487,0xf0ad0038cf8971fc2b,0x17e15a288f0ad0060c,0xa7c19e8007833c36fc,0x1b1f833c01b495e00d,0x3c7427dd782fc0]
-set_option maxHeartbeats 0 in
-theorem stopl7_1:stopL7 stopd7_1:=stopg7 (stoph 74 502 [0xe7fd9f0c4cfcf37afe,0x88bcf8f8c2fc18ea7e,0x86151d32bea0bd4d8b,0x9c35657c30d7919181,0x36ae82ccaeae1aa186,0x30c8eb89aacdd7aae6,0x8fe7a7bde7e7f8]) (by decide+kernel)
-def stopd7_2:=stops 40 [0x2613e9ce3f8005e0cf,0xf80f100cf005bc19fe,0x4fe0f05ec4d8ff1323,0x83067801de0cff0102,0x1e1719ed807833c07,0x52b4c56274bdf0288f,0xd2662bc03a48778031,0x678009d4867805552b,0xb4877803c32bc02498,0x989f2bd0241477800d,0xfcd94f17601064af41,0x60e395e36a30af8a11,0xcbf8a31fc6050a43b8,0x528fe2028521fc2071,0xa91fe29c7f00aae57c,0x106caf48f8af8]
-set_option maxHeartbeats 0 in
-theorem stopl7_2:stopL7 stopd7_2:=stopg7 (stoph 85 507 [0x199f60cd4152ce2c3e,0x5cff682e3e1862e7b2,0x17ea7e7f33c36e33cd,0x4733fccbbf32cf2bbc,0xdee6e7eb930d586fb3,0x6f85cacf2664316584,0x6eee2d7fd8b769e626,0xf618b9edf273bf264]) (by decide+kernel)
-def stopd7_3:=stops 40 [0xfe2bc7f8ad1fe2ac7f,0xb84ed0bb48a8f98b11,0x5591fd565217e2be90,0x54877aad8feab690bf,0xda95e36a6d65f801b,0xbf00aba57a40c12dc0,0xcaf1611c72bc31471c,0x43b831428521fc0071,0x90ee491665f0b0850a,0x1de2c22c690ee00142,0xad21dc0157caf48297,0xdd9f400111d9dc004,0xdcae00381047a54381,0xdb95c01811d9dc086,0xbb0832e5d805612bd8,0xb95e0020479d6106ec,0x2036e57803c52bca0d,0x158caf]
-set_option maxHeartbeats 0 in
-theorem stopl7_3:stopL7 stopd7_3:=stopg7 (stoph 86 496 [0x2baaf52fcd5f379679,0x41ff060cf3a9cb328a,0xcf3453796735d771,0xdb3ddfbf39eed3cc10,0xbf6ae9308047b9bce7,0xe62b3ef42010e08007,0xcfb84043dc20301010,0x1ef5fcd7b3cf35ecca,0x9b78a1020e69e6c204,0x1028153d]) (by decide+kernel)
-def stopd7_4:=stops 40 [0x5e01594af0060b8ceb,0x36e57805692bc02b39,0xbc02b595e11ef8af1c,0xb95e36f16a57981b72,0x5f0e85df00c5c8dbc5,0x812ef8602e4002e07,0x5f00cd2e400ee075f0,0x965cf00bb2e4070307,0x5d8036d2bd5b45fe02,0x38403ac016e075f098,0x76adbc09b400381d60,0xde075f033326f81999,0xe07580e0ade758036,0xc28c317a0382e3adb0,0x7e000a30477851ba2d,0x7705182747b051820c,0x5182e87f05182bc]
-set_option maxHeartbeats 0 in
-theorem stopl7_4:stopL7 stopd7_4:=stopg7 (stoph 92 518 [0xdb123f1c45c0c4e686,0x98c55535efcb6c757c,0x4a8196d3a867366dea,0x6525d9f273c9bc30da,0xe4b9b2c46c4dbe750c,0x60c0993d4d1def8baa,0x55005b08ef802b092e,0xedbc72eea7871d4f63,0x16fc]) (by decide+kernel)
-def stopd7_5:=stops 40 [0x146c0ee0014608ee,0xbcb78b91fc28c36cb7,0xe015c4af8bb1fc28c2,0x78036f23c00519b799,0xf4015d4af00146ae66,0x427c3c4317a4ae3811,0xbc3c6613f17a3f878f,0xb95e00dccaf3733712,0xbd6c1e26e2679b8ab,0x6001e267c5f8fe1e38,0x5e003483b43649076b,0xb2484b24662bc3dc11,0x3483f07020d2138041,0x691d0fcbc1a41d8e8,0x1829e41f8001069096,0xc17d0d20fc0d9241d8,0x12e800690760690b8f,0x3813a90990220]
-set_option maxHeartbeats 0 in
-theorem stopl7_5:stopL7 stopd7_5:=stopg7 (stoph 130 538 [0xba0d9a534bafe4169,0xd2d1acfbfec5400e40,0x47c05d099f18b2634c,0xedab9c285cda6a0174,0x3e98433523c6132e7e,0xc6732642d3c5999c31,0xda6956ae3b6f92fcd5,0x565f7dfe4b1577da58,0xdb62e5ec98fbe39e9c,0x95298e7b16939cfd6d,0xd4b7eb6acbf3f71f83,0xbe0be7eb68aa7d868d,0x1ecb1d4f690]) (by decide+kernel)
-def stopd7_6:=stops 40 [0x381484a8702bd212a,0x220d2f800275212e0,0xee0f70457020d3907d,0xec0ae20d605f029198,0xe1ee58af0122619e1e,0x257a00f72bc3de015,0x5f1823f80c120ed004,0x5792be43e2bc3dc71,0x17b1863f800cd90768,0xf18a3f87b982bd5ee4,0x2bc0082c83b402be95,0x695e2c241a57b60f7,0x1eeb8af0041a57c639,0xe1ef19657c6487b95e,0x9a3f805812bc02bf95,0x9cf19e3784294997d1,0x41cc1ce007083]
-set_option maxHeartbeats 0 in
-theorem stopl7_6:stopL7 stopd7_6:=stopg7 (stoph 102 555 [0x884c85f34f69176d25,0x36333ff5e32dcbec39,0x73553c5a7d30c2c0de,0xee878b99a1b7eeb099,0x265b484898137b861a,0xfda600b81210e23b86,0xb5e7dbd688ca9fbf1b,0xbe62189af114325fd9,0x2e8a4402e8345b66d,0xe17cfbe7fb2ca47eee,0x56ca47f]) (by decide+kernel)
-def stopd7_7:=stops 40 [0xd23c41c515e0160caf,0x107caf41f18578041,0x457801c2f673c688fe,0x7ac614e007acaf17b1,0x4a71839a53801eb29c,0xb570cf0012e1d60073,0xcafb8f8af00b0a5780,0x58b2bc02c495e0161,0xc130147580085b8770,0x40c5d82385df609f2f,0x4187584ac5c840c5c8,0x77d82176082083ec10,0xd68bd000821d613a1,0x2877800568cfb5d09f,0x694a85f88e942fc364,0x203143f4606287]
-set_option maxHeartbeats 0 in
-theorem stopl7_7:stopL7 stopd7_7:=stopg7 (stoph 134 567 [0xc5a0b36caa2e6d3f59,0x2c16cf3e4f32beb282,0xb4575845fa3d95590c,0xf3cb41539d7a3bdfb0,0xad3548a95692fbf644,0xe2a18e6acb33185e6e,0xeacd6667b16dced353,0xe360bf7cddafd4c2d7,0xef7fda17c74fb86738,0xbd9740c8f9f367a1a,0xa4bfc5fc564dd2ae64,0x23b3f9cfdb53f13da9,0x1dc717f1]) (by decide+kernel)
-def stopd7_8:=stops 40 [0xf52b70c5e800c50ef,0xe943f43642876d20c5,0x18a1da18a543f4308,0xef041d65f802958ed0,0x1e987d14cc57822828,0x203f4fe005811e4a81,0xa042261bc083f4be04,0x9c0071604950e0530f,0x2077960428ee000a61,0x6d4205f88e902fc364,0x81de203103f4606207,0x642076d20c40f50018,0x1aa103f4308e903f43,0x5f80ac40ed001881da,0x4051de4b240bf0df20,0xa00b1a40ee2198af04,0x41b2104b80023c412,0x423a40fe]
-set_option maxHeartbeats 0 in
-theorem stopl7_8:stopL7 stopd7_8:=stopg7 (stoph 187 575 [0x498024e17fb3fb153d,0xd42501df76d093c278,0xea4b09487b1861288,0x55425011c25404c253,0xc54095404a61c9a653,0xc2570aa27ba12b0771,0xf612486535542520a,0x68653984ae0258012a,0x12c80938739f552e12,0x5849c13f9c24f06a2a,0x284940509206a2e5d,0x7cc9a12d0665fdc25a,0xefcc43f3096c0b4cd1,0x309682b84b8025b1ae,0x612f0f7096c04ba29f,0x3bb4d5fb2e12e8559a,0xc7769c7b425f09ee86,0x97c7826011e9abf5d,0xfd8e131809884a1308,0xf75dc77426214cde65,0x99447098c2bf613204,0x980063993d5b213200,0xc013c26109e5e13300,0x5d3772fc879e65fd84,0x18eeebcd]) (by decide+kernel)
-def stopd7_9:=stops 40 [0x808606209602a840fe,0xbbb06207f021018827,0x29020c413400083104,0xc23a413c041b2104b,0xc1881f808354209e02,0xab104b00020c412ce,0x1be40fe043c620fe00,0x21104b81088c413604,0x4104b815e10412e042,0x903f800e04412a0008,0x4331dc0880a3b8112c,0x11e4a900218792a04,0xb12f900e4c0932400,0x133045f09982247f20,0x1124b900218492e,0x201c08625409084ae4,0x9d024232f9032047f,0x97c8024c11fc807021,0x80fa400012c438113b,0x8000e04952005]
-set_option maxHeartbeats 0 in
-theorem stopl7_9:stopL7 stopd7_9:=stopg7 (stoph 155 615 [0xfbb1cda76a27f33fdd,0xd9a8e58aef9dc76687,0x897513e9ebccb3c91d,0xd719ba59ab34cd978e,0x6f6ea53ddb33fdd771,0x29eacab9638ecd3c47,0x8e9189ead5c734710b,0xd58e3b00e43a94e3ab,0x5f080721d4770f2194,0x7313cf2f0d2fa69788,0x76dbb0ed3a9cf3e45e,0xc3638ed3dca4a02d8,0x35131cd4fb22bf3f74,0xe65fa1e5b59347639e,0x109a7b9b0c]) (by decide+kernel)
-def stopd7_10:=stops 40 [0x244870c6822fa34c7e,0x851dc0010cc9dc8000,0x4245d16e12218bd400,0x770258f347d19a862f,0x20910418fc12d09104,0xe09104e8f61c12208f,0xa0012208ee0910578e,0x831e349d096823c692,0xb1e349c020c78d2700,0x1e3495021878d2540a,0x6347e000478d2540af,0x24693c4c0831a4f035,0xcd431f8e831a3f8106,0xed349e520418d27808,0x68fc1c0831a4e01061,0x6349c0220f346f3a0c,0x92e0441f58d2380b85,0xd1fc0b11a3e8002886,0x11a3782c4d17c082c4,0x10d697dc8]
-set_option maxHeartbeats 0 in
-theorem stopl7_10:stopL7 stopd7_10:=stopg7 (stoph 150 642 [0x4c9c6e28d6430d4745,0xf69a99a9ebbeefd32c,0x4a0330351ba033037b,0x19c30e516224d4759f,0x219e6471df04f1d415,0x67be2f36f3655fbe2b,0xefd99670f3b728acf3,0x919f93c8ed3d35d8d4,0x980cc0defda8dd9b2d,0xf23b4f6c4d76480cc1,0xcb3df77b054c5c67e4,0x9a59188c5dccc77c79,0xa4d5ce785efce7bbfc,0xcb47df2dc65b4f8cb4,0x96]) (by decide+kernel)
-def stopd7_11:=stops 40 [0x15e24692e041f268fe,0x408dd4be000891a4b8,0x3e8121295c0896cd1f,0x2a1c09d1a4c810f79a,0xe003811a4a8702bc69,0xe1270468fa045ca68f,0xd60851a3b802804690,0x520010689d600a5411,0x2083643c94821818f2,0xa7b063c7c820d50f27,0x8002ac7929000831e4,0x7587c9e2ec104a9e3e,0x75820a53c75822433c,0xe3e861e1cf3add0c3c,0xcf1760837cf1f60bf1,0xe8f1d6d9d1e3cc37,0x765ce78b3007873ceb,0xe2ec10429e3e9644f1,0x8f663ac11e14758cd9,0]
-set_option maxHeartbeats 0 in
-theorem stopl7_11:stopL7 stopd7_11:=stopg7 (stoph 97 654 [0xe9f82950cf4fc14a04,0xb2cbae852c002b0cea,0x8179bbae360a2c474e,0x14c05799e0a600a14b,0x2990ee1d49852c299a,0xa97e14d0679b55362c,0xc5f3b450a6833c9094,0xcf3d483a166edfbd78,0x5fb31990a6873b66f7,0x45e4dccdcbcdcf3318,0xbc90542fdcd4d59]) (by decide+kernel)
-def stopd7_12:=stops 40 [0x55051cfb059051ceb,0xc28e7d82181851d29,0x4086064b6902c877f6,0xc57d2745bd27418f7a,0x477d2e85fd2ec5fd2b,0xede85ff61ed2fc0520,0x2d0d92b1da1890caf1,0xf1c083644ad3020d91,0xd3ec364f477ba0d90e,0xdf45fba11d2fc70211,0xc702a87d86a9d0df11,0xea7427ea7a2fdd542f,0x62f44d4317a0015433,0x81064c4006ac769078,0x4d7831da16218bd1c9,0x4b79020c7ea60dd0fd,0xbd0418254fc0098106,0x1f218]
-set_option maxHeartbeats 0 in
-theorem stopl7_12:stopL7 stopd7_12:=stopg7 (stoph 247 667 [0x9b45bf156d76797797,0x527eabe6c8b6679fdf,0xd0e3a86f6abf65d0dd,0x2e5a79d46ac33d9721,0xe9e1f85e3e44af6356,0xf9b3a783f63f70d3c2,0x2ec3f7a2fc90e5cb0d,0xd3b6ad097a97e6abe3,0xe0974375515cb9356a,0x7a88715564c84ae602,0xea2f6729cbebcc83a7,0xbfddf692563d357ecb,0x36df83771dd17f692,0x2362964d4481d2c033,0x782ec7fc89eadd326c,0xc738efa81838782e19,0x5a0e9a8d1133f7c9e,0x50d4fc91c30a1a168c,0x76a4ab58d5de4b6933,0xe869ec61a6b78909d6,0x769f1f60d3d6d58b96,0x8ed3c72da2723fede4,0x17e56544f44c37e6d8,0x17ec72d493aafb]) (by decide+kernel)
-def stopd7_13:=stops 40 [0x3f7b06247eb40418fd,0x90cad743031de18974,0xc0c768e0430325218,0xd041bf1f83037a3b5d,0x1939640831fa1837cb,0xbd1fae84063f470210,0xfe18bd04182d4fc101,0x741961fa1260831fa2,0x3ec1600c7cde0cb0ed,0xc77801c0832563bb06,0x429fc0037a3bc03a0,0x8cd862fc10ac97e083,0xc57820c28ed0410e57,0xbf17da45fd2c85786c,0xc2065dd21818eda550,0x397f9029caf0148af0,0xa73f46060a73b6a05,0x4c86]
-set_option maxHeartbeats 0 in
-theorem stopl7_13:stopL7 stopd7_13:=stopg7 (stoph 279 696 [0xfc9e8bf62d2da1ff6,0xd337bf47eeaaf98e7b,0x9fbaaaf993655abcec,0xc48edd799b4ddb3f48,0xdb3559771edfa4cc73,0xd3c3b226991aeaa2d3,0x3c796202b9c72c56ce,0x71ddc7e2069dc72c75,0x1981b6a43b468aced7,0x91e7964b2406608dd0,0x2e38e80cc193559e3a,0x329d545a58f12bdfd7,0xfdf3017073663c3052,0xacb9133e42a0716ad9,0xfde652d79088a4f716,0xd97d79a02f25feaca5,0x48f4d5fa6ff117491f,0xea5ed6e59528d4425e,0x2a5559becb16ddb58,0xaa3878d85c8f1338ca,0xdf8e1e362e2c646a27,0x5c911795ad2165451b,0xfbaf3b1a2b4fd456ee,0x7c2e82dd0f1b89dd54,0xc3070b1594dc68aabf,0xc6e563f85d05a062cd,0x3557069587146e9be4,0x3496aa3a1a63]) (by decide+kernel)
-def stopd7_14:=stops 40 [0xda18814af0c14eb0fd,0x587686c9a8ed4c1b21,0x36a3f45f53063f4364,0x606a876862bd2ec5f4,0x7a5e861532f005423c,0x8ede418bd0d88b90c3,0x6818bd0c12a5e004c1,0xa3b433c317b1aa18bd,0x60a52b4305295e0036,0x78303223b540c0c768,0x4346b97ac8317a1bf1,0xc4bc0c2ae5e860bd2e,0x849862f46fc317a187,0xe3f903862fc0065876,0xcbe4271fc321397e40,0x2bf1fcafc317e1858]
-set_option maxHeartbeats 0 in
-theorem stopl7_14:stopL7 stopd7_14:=stopg7 (stoph 179 728 [0xe60af532b3df43569e,0xe6db5523db454deae5,0xfa1da81cb36afaad32,0x6ab297342fa1cb49be,0x35e252a57af55a1a6e,0xf3b6436f9cdaa86a90,0x382d0357ec347ea65b,0xabb686eab60ddefaa8,0x50d72df933beefb186,0x515fe5364df7d416af,0xba1abe87eefabea4df,0xbe6f36f83f63bb6fa1,0xcefe2aad3204caa44b,0x43437c2a3860a96ef3,0x337d6e5ab763d315db,0x9d57ce6cb6454bea9b,0x566caacd306]) (by decide+kernel)
-def stopd7_15:=stops 40 [0x62fc304297c1a618bb,0x4568438de2b23f8ac8,0x474e4106c828e94861,0xa53d830a39f2083541,0x69020d912d000830a3,0xad27418f51d481064c,0x3b69058863f6906f47,0xdd0fda5d831fb4af06,0x63f69162820c96d20,0x64b41065933f49041,0xb4fd3f50418fd01481,0x91290c3dbd0fdec187,0x3d1dae83643b47020d,0x8475393f70418fd0d9,0xf47eba0c23a7e8e041,0x4e41060b5a89e0611d,0xa2fe1aa1fa08cfc354,0x8e041aa27235e0831f,0x1da1aa7a3f5d06a87e,0xbc1aa]
-set_option maxHeartbeats 0 in
-theorem stopl7_15:stopL7 stopd7_15:=stopg7 (stoph 268 553 [0xb1a0b985b94dcd951d,0x1f6dd8c60505ce2d6d,0xb883213004f09382a,0x6109e127855dfa1748,0xc6b93e4a97e1690642,0xcd91650ba80b159e76,0x1358d4f10b372c2ea1,0xec06ea85d615d39776,0x77055d970a9005da02,0x8505de02400ac2eb01,0x81d0a0a4433742f00e,0xe0bc805e202401a85d,0x7a0f530bb43b2c2f31,0x7435617a8f43976ba1,0xbbc5826c1eb6ac5cb,0xb0617b0f7b1a787e8f,0x5e43517e0bdc3b4f8f,0x615a00a481ff60bd40,0x4f7769ff6769e17b8b,0xc2f0017c0f04da31db,0x30ac405e802f306fc,0xae01ff60be82785f2,0xe0ae07a2fd8b0bec5b,0x609b3cce7b85f63d87,0xac9aae313c2410a85d,0xd4f090405d83d0a906,0x2fc01768a66eb2eaf,0xe385782ced3c3b057c,0xaf8782bb1609082bc,0x771f82420ee385f81d,0xd18cd01985a7fd9dc7,0xcc3c17f064dcff142f,0x82c2018000bfc7a680,0xc06063dc302160c045,0xf0b005830501820090,0x24306ab0c003a18308,0x3306430809ee860e0,0x1db0c043a]) (by decide+kernel)
-def stopd7_16:=stops 40 [0x434354e86ef60d50dd,0xc7c820c70f90008354,0x7cbd00381064a47760,0x190a4bd00e831da187,0x5ede0c88ed001bd1da,0x7e020c10a893c3770c,0x7e821590c7e820c10a,0x1ced19b0c5e8cd8644,0x51a18b90d98ad04182,0x1fb483643b4346c97a,0xcf9a41aa1fa2fb483,0x1431da1840cb9a4184,0x4317b4890431fb48b,0x865932f69068db3f49,0xc5e9fa862f40520c76,0x29cfd0d9029ced4ef0,0x39da1aa0539fa2fa18,0x2543b4310295a00305,27]
-set_option maxHeartbeats 0 in
-theorem stopl7_16:stopL7 stopd7_16:=stopg7 (stoph 304 622 [0x23c186080d0ba823be,0xe8f6301983a2866861,0x2c066017f8142fe017,0x18500c20060e030508,0x12c30301770b2bdfd6,0x8742ef16fb16c2c30b,0x8027ef9860839b2185,0x860a050c307b8b5617,0xaa1870efba1868565a,0x6a2c75730bc1878365,0x1c06202385e63d0ac4,0xe9ab6f7dd0c3c2b20c,0x405e8299bacbabf7d6,0xc4c06242dba18400c4,0xeda99a18a0f7bf8d50,0x8726a3159db8edb334,0x41898769f6d9f7a0c4,0xa8c56669df3334ea0d,0x51a5a0b3427aba9b6f,0xc40061802f8015706,0xb0be40b9646f7e1888,0x74bd0d57439550c282,0x8b0543150addbf15d8,0x72cdaa4e51b6c31701,0x5bbe868ddf0630034,0xa018b09707d7b18632,0x39d618e03618d8d431,0xb0c31d018c836a862e,0xe87e0c6c1b6fd0c680,0x3f431816fced91e3b7,0xb6c8c90a34d8a1ba1a,0x3841db0fda71eccb3a,0x80c700b0c782bf7bdc,0xb7be378640031f018e,0xc845bf20f5df743755,0x442d9aab6151f50dd0,0x8c4b5507a0c841be86,0x2d586ac32406f830c,0x864403150cfa6f8325,0xf55864c129ab66]) (by decide+kernel)
-def stopd7_17:=stops 40 [0x2f43644476a80d90ed,0x93c4bd0c57a5c9fb86,0x6374317a2fa00319a1,0x46bc3543f4305ad43f,0x76864f5a87e8d7862f,0x4334006a876864f3a8,0x14063b481c317a0035,0x5e861632f0321397a0,0xad11f81a618b92bf0c,0x429781821511f8184,0x8ac862f45643223f43,0xb40064476863f9447e,0xb78af135745b860872,0x83fa13e004d411de26,0x687cd62f4104ad63f0,0xed000ab124b6f56247,0xd62f4156fc7e3a1958,0xac5ca5e86f]
-set_option maxHeartbeats 0 in
-theorem stopl7_17:stopL7 stopd7_17:=stopg7 (stoph 178 807 [0xe86ae35536cdf515db,0xe0577fc6f281d0be86,0xd436c6aa28ba6d8caa,0x89f475696db3cec625,0xa1d4f51cf058eb9e9a,0x1b542ea8a1c5c7cf21,0xc61a4b5fa95d63a66d,0x357aa0dd17c9e862b4,0xab3510ca74dd7beeb3,0x6976da7be6f28653a2,0x1d63b068891aedbdfb,0x244965f6adfa589893,0x623a741a79d5fa9d2a,0xaefd45430f3cea5263,0xacdc404c9b349e7352,0x2199d092af06d99d0c,0xf4c4fdfabfc9bdaa6f,0x37269bcab29]) (by decide+kernel)
-def stopd7_18:=stops 40 [0xa3b4b04115e4b358bd,0xbdc2b1d35b315e0ab0,0xa00170ac94f0add0f9,0xa26b7ab1da26aeab1e,0x4b2b58ed0026a0ab25,0xe05592920fadd0dd7,0xc015bd1da01d563b40,0x1da33758bd0410b58f,0xa99dd5b315a5820ab,0x2cb95e0031c11d6001,0x2c4f38998af8df1fc0,0x744cc7260579231c08,0x42ec00e4c09231c981,0x5899c9de001623af17,0xf0b1e85fde0b12bc10,0xfc2c4ce4af00082c4e,0x2bc2c6384bf3250b12,0x238c7f4c6f25e800b1]
-set_option maxHeartbeats 0 in
-theorem stopl7_18:stopL7 stopd7_18:=stopg7 (stoph 157 685 [0x1544f1660d042279a6,0x1454182d3cc4e9867e,0x5f2fe5c34202ab0d00,0xb306863928eb99adeb,0x1a287798dfb0d10165,0x4b93068c3df492b332,0x3440389f2f7d9b79ba,0x1cc3430189e186274c,0xd1c0b8e2e38aac345,0x25b4dfe17ec717f0b,0x65ed2869403491a869,0x600d28069612c1a487,0xe106faedea1a68e61a,0x3481ce89f2e1a70d42,0xc27bc1a4895eaddb74,0xcb86a2035001a500d3,0xe96ef99f9d586396e9,0xd4c2bf06336e5c3520,0x6a4035501aa067e70,0x5b33a1cb55df]) (by decide+kernel)
-def stopd7_19:=stops 40 [0xc7fe40ba1be7de08bf,0x3f823f12ff97427cfb,0x60598ef4c0851da7e2,0xccfe041c257a6cc57a,0x48fe6808254fe68083,0x54ee0430254ee34104,0x30ef0008254ee05782,0x7c97f783e4af041f2,0x87c8c2bc0020f93bfb,0x2fc007c95e1161f25d,0xddd891beb323f82599,0x92fc913c97f1ca48bf,0xf680ba1be4f23f8227,0x1ce3f806808cf69d09,0x3a47f3f31fc11f997f,0xaf044b31de0890a3b6,0x2598]
-set_option maxHeartbeats 0 in
-theorem stopl7_19:stopL7 stopd7_19:=stopg7 (stoph 148 690 [0xcd6d25cd6cd1f4b5b4,0x301a783069602e2096,0xc34c089e1a800c5435,0xb80b8806ac035106fc,0xd387357ed3c35501a,0xb182e3081aa80d400b,0x625f43590e8b0d606b,0xa6ba1ac8f0b0d6800b,0xb755a2285fbf7e172a,0xd6c1858bf4aafd8e58,0xb31835d129835c010,0x6b7efc19adaa10d78,0x3d2d1f76da06b40358,0x9d0d8006be0c2ec19a,0xacb34d1a69acfcc9a9,0x61af00d6c06c403610,0x839fbf0bb79921412a,0xb184f161a100d7c06b,0x1586c03dec36401]) (by decide+kernel)
-def stopd7_20:=stops 40 [0x896ceb00089bcee,0x2d491c758fe0166caf,0xf1290457c768fe0070,0xc778dee890cafd598a,0xee7414a57821014a67,0x43123181be578219f8,0xb918478c1cb2b47027,0x29c614b95a30974ad1,0x4e4ee2e7185394c8c,0x10acaf1270430eb043,0x866c615e0860429dc3,0x81061884e99020c33f,0xf0285f8ee051bf1fc3,0xf1dc0af7e3b813afc7,0x106f9f70837caf000b,0x7de0df2bc37fd17e38,0x23bc006f95f1e21be5,0xc814]
-set_option maxHeartbeats 0 in
-theorem stopl7_20:stopL7 stopd7_20:=stopg7 (stoph 100 869 [0xab4e63ead3cae39bab,0x653c713e38e1054aed,0xf79b2cf26655b66355,0x6db37537b7adbe7cd9,0x462d0ff563a7a1014,0xe99fe56d13559a602d,0xb40d671602d067176,0x4f750c856d07750cc8,0xb3432d9f54e80b419,0xf4313f55a4f1d98543,4]) (by decide+kernel)
-def stopd7_21:=stops 40 [0x8b76409d1ee36220bf,0x778d88fe086c4bf64e,0xe9fc019023bd902bc,0x7d97e0888441f60841,0x8de8f71c084464cc42,0x5884fd2bc108147688,0xf9110bd1de38108849,0x1763813a1099821180,0x210958e05784256104,0x9d083bcb0c117e0070,0x23d1df1e63f9618ff7,0x15f1ea3f8011e8efbc,0xd8ff1f23fc7b8fe233,0xf027416a7f04785dc7,0x53b82d473cbe7416a5,0xf3ac0020b53b815e0b,0x3a17f2fc0021e]
-set_option maxHeartbeats 0 in
-theorem stopl7_21:stopL7 stopd7_21:=stopg7 (stoph 145 871 [0x306e02c5553836f064,0x8372076d06e225ca9a,0x101b80772e4c30dcc3,0x7f06e60cce1b680c37,0xc7fba18e6572e1ba01,0xae3baae3868eaa6f1c,0xa036d087b51aac732a,0xdc3d3405a01bb0306e,0xcac70ddc06ea3de386,0x585a1dd4ac70dd818,0xdd4e6ef6c16b9c70de,0xf20c1ba8171f9d9942,0xd3f0de806f00c56506,0x59941b80777f86f425,0x676eee9a2baa2a363f,0x86e83d34d30a1bb08e,0x9837b1e2aeaffaf795,0xedab263437b0cfeb62,0x13bf]) (by decide+kernel)
-def stopd7_22:=stops 40 [0x5f8bfc7e97f785fcaf,0xe578bfc8095e2ff1fe,0x6e8b709304e8f7002f,0x8ef33b1fc119d97e12,0x8bf0012608ef093057,0xccf47fbce961de67a0,0xb051da4bab0bd9031f,0x1c083552a5998af04,0xaf603ac00e041de950,0x582c1d0fb05db01f60,0x23003813a48c002c07,0x812ef4042ec00e05e9,0x22593ec00e0875840,0xb1c0b31d63810a3ac7,0x5ca5f827c558e04f8e,0x10ef99e3bfd09fec,0x15e09d0a3bcdddd16e,0xeb3]
-set_option maxHeartbeats 0 in
-theorem stopl7_22:stopL7 stopd7_22:=stopg7 (stoph 211 892 [0x765c06611bfdd75997,0x4ca88b1fdfeccbc6ff,0xc85e5192c5e521aed3,0xc84bd207560c1c2f28,0x23df2c85ed0056105c,0xfd14d14dce989eac3,0xc4d04aa658b84cd1be,0xbba1b7756384cd3b34,0xd6b7d6bdea2ed28539,0xbcf16a8b2fead56ca5,0x4f7f7cd3cd05a161b6,0xd9d4debcdca9efcd35,0xc4a0e65639b42fd6b,0x58a01189485d361355,0xa37f731683d7a8b498,0x6eeea1d2e2b7e5ed44,0x92ef389f741c36f918,0xb41d63a63a9c6a4526,0x2519347d522148f526,0x273536609594429644,0x41547173e6f45fa3e3,0x68c64d2a9e864d78c8,0x9ab34caa379aefcc53,0x73ca5d0b97d7]) (by decide+kernel)
-def stopd7_23:=stops 40 [0x8295ae8515e0077c8f,0x6e48f00396568e5c,0x6f16f14578dcace91e,0x17a147792cfa2fd67c,0x9072b7d0a2bfd662bc,0x25d2b4976424bd25d,0x853b873c515f216378,0xa6f25ede19b2bc15e0,0x52e5694bc8795b21,0x729c014c94e00a64af,0xb425d800427277002e,0x10acaf0024e08eb04,0x410a774888fea3315e,0xe0066caf913445e800,0x295e0850ba9d68b315,0x5f9821caf1251bc109,0x3327c9]
-set_option maxHeartbeats 0 in
-theorem stopl7_23:stopL7 stopd7_23:=stopg7 (stoph 128 715 [0x9717d7fa9f4cdea7c7,0x9f53dcc93f53cd17cd,0x89e6e75439408ee399,0xa69fe8bacb8b1c4f26,0xecf742aacf3343760e,0x4ff59f53e3ce22f987,0x676dba189076d9bdcd,0xd9eb8e6c5fff30e5aa,0xa06b2aca69bcda1732,0xf60b712a1cd3199c33,0xc985438b01b084ae49,0xe1b10ce49fd0839401,0xe03960ecd561ca8169,0xcc80e607b8b0d58072,0x1b20561]) (by decide+kernel)
-def stopd7_24:=stops 40 [0xa0657e65012be4546f,0xfc02d291e0168cafcc,0x9b4515e53628af9171,0x4ef1118404f79191fc,0xc6f0020404ef110840,0xe2e914578808a2bcd0,0xf23a3f911e22ee46c7,0xc33c9f91f1fc88da13,0xa72be48c7f9211fc88,0xfd605f080fd607f005,0xb80309867086130de0,0x26c3c62181fc5980a3,0x5c221302097088cc08,0x2f981014770010c082,0x815c800302497099b0,0x2c608713bb02f9085,0x635817c80]
-set_option maxHeartbeats 0 in
-theorem stopl7_24:stopL7 stopd7_24:=stopg7 (stoph 111 922 [0x4d45cb97fd1cd57d4f,0x48cc7e78c8b8e98ed9,0xedee357fbfbcee35a5,0xbd03e993eb8cc93f7d,0x984739f5dc293d3163,0xd0c7fa97f3c713d8fe,0xadb26f7dcb05dd4fdf,0xb3adb7fe6016c47ed9,0x83890c67dd195717cc,0x9e494329abfb867238,0x255c2ae81]) (by decide+kernel)
-def stopd7_25:=stops 40 [0x301993b900060890e,0xc0024581dc8180a3b8,0xee00a181a439095815,0xa3b40626075b01468,0x1a3033d807095e998,0x95e252c0af604851da,0x1981df0bf303ba12d4,0x96301476886028ed85,0xea087081f4002103b,0x83c3e8208207d04184,0x4a040fa09f081d410,0xb8004207504201f67d,0x472fc324e17a5080a3,0xc9387c800819277842,0x6116acbb0848e5d840,0x61280649f613e0649d,0xf86492497a0020649d,0x3ac7f9c48e4]
-set_option maxHeartbeats 0 in
-theorem stopl7_25:stopL7 stopd7_25:=stopg7 (stoph 135 936 [0xc5777263858c8594d7,0x357330deeef9961950,0xfb00e40e389a656326,0x6a64bfe929325f5492,0x3f79e879cf8054b5c3,0xbb2a5f61980d7380d5,0x1ad4d9f80d0e1e7b6c,0xfb4326035a96443af0,0x7d78f1c44ca61ca71f,0x32a4ba7b9bf340c97f,0xe6d39ebcd1f8f51625,0x78fd161b0cd64da975,0xa49b43819368df17a3,0x6a54e32a6cf4321b97]) (by decide+kernel)
-def stopd7_26:=stops 40 [0xc92828ed9c00324cf,0xd2ec213e97e50b1caf,0x4027cbf08b5a5d8427,0x10e04f9f200204f9df,0x12804f9f613e04f9d6,0x38004f99e00204f9d6,0x5027c51da02d04f99f,0xfc27c515a01c04f9de,0x12497f3820837e71c2,0x17f3800433e75027c2,0x41168df0832d1de72d,0x77800968cfb41f64f8,0x5cbf0a9285f9c0cb28,0x3850ef1070a1fa502,0x77840eb2fe80c28778,0x4387d940892bc21414,0x9c1041b73820c3ae70,0x4e08f0db]
-set_option maxHeartbeats 0 in
-theorem stopl7_26:stopL7 stopd7_26:=stopg7 (stoph 232 961 [0x5cdcf5dd3aeb9920ea,0xbfeda3cb0cb9b88586,0xc7d793362a53f8fb1a,0x3c95034f4df984374d,0x343929b8868dae7289,0xaeba430d10d1bf30c4,0x52bd0d0856a64341b5,0xea678e162a9938697f,0xf6694fea055dd0c32b,0xeec7f38e32e98b0348,0x5e7564b0536e47e8be,0x3748bb32b3f4c96430,0xcfaf8e62b46c56a9d9,0x5ee90ca42b9f7ef3e6,0x1804b8d79d5d86bd4e,0x666af52adf549e2dff,0x763af5397347e5c9c5,0x39bd16792ff674c8c5,0x4819cf4957bc78e73b,0xd7a0e17ae4e1797250,0x205975727352e49cbd,0x4dc093091e88d13b05,0x374e99b05d4bd31aa6,0x31ca362f3a266]) (by decide+kernel)
-def stopd7_27:=stops 40 [0xdb9c13e1d610924bb,0x875ce081f66dce094,0x6bc21d73800432e700,0x610e5a3ec221697739,0x86d841168db0832d1d,0x42d1b613e5a3ac25a7,0x968eb09683ecdb09,0xc24929c3ec004b4658,0x2a4a1f610e065944a,0x1070a27210a04b9f61,0x10e144ae81c287d84,0x840eb2ec25018512b0,0xac221797613e082895,0x1dc10a0449d610a0a3,0x1bd97623e10bb00582,0x9be842ec0041843ac2,0xc7d841878eb0833a5d,0x659de0021e3ac2083,0x10e]
-set_option maxHeartbeats 0 in
-theorem stopl7_27:stopL7 stopd7_27:=stopg7 (stoph 240 995 [0xa0257a7e4e68fd8a85,0xae70fa007ce356650f,0x8cd6a1f3043c966f18,0xa9109b3331c66b530b,0x989b0fa8183e918d56,0xa02be68c4fde7c4d99,0xb407d80c1f580e4552,0xf19151331bb21f700f,0x7d8322a307d633c3e,0x67c839157bcfe70fc0,0xfac7b961f80c8ab9f,0xa9b3f22ad43ef01f68,0x7dc23ecc1f660e455,0xcbd760fc8443f11915,0x9c25845ef080931a97,0x286ff0fac2e59d96aa,0xe483f30aba2770df34,0x14b0fb01e2a8083f40,0x681cd968d92a2d1e9c,0x700c54d12922f6e41f,0xed883f3060fd45fe1f,0xf5e68fb07e803ef085,0x92e8083f60d883f61c,0x1fc00fdc7bd5dc3f00,0x64a49b107f203f50ee,0x417d787e203e9062f3,0xa68939352f61fd00fd,0xebcd1fcb21f900fa86,0xa60fec1784debd9d4d,0x72f3737ab3d66f5ecc,0x337ccbe59998a0310a,0x4de9fb87f825f52f8f,13]) (by decide+kernel)
-def stopd7_28:=stops 40 [0xc3bc204b97e102a4bf,0x38b0fd0820e1fa1061,0xef381f65fd0385f84,0xd9c585ea6385e80087,0x5dcfd086965f9c545,0xe410bf00105dcef082,0x2477b4085f804c10ef,0x814a578434d2bc004,0x3aec041875841030ef,0x2dcfb094061de1062a,0xb9648fe10b24bf0820,0x4463dd9042dd904107,0x8410a8fb082211de10,0x8fe002083bc27c1077,0x3ec6447f083225f908,0x8b0ef09f161de1162a,0]
-set_option maxHeartbeats 0 in
-theorem stopl7_28:stopL7 stopd7_28:=stopg7 (stoph 244 1021 [0x7efcf1e6f43f77714a,0x67ffa1a47fb13748b8,0x7df071ea9b8f8b1fe8,0x53de21e6586eafac35,0x57df61a2b2d03372c1,0xee9a3c5867a5abac34,0xde61a7978ff4c2f2fe,0xcf8bc798f125cdfdd3,0x64f740cdf9c503f767,0xccdd0d9fd717f7c7fb,0x34e6f4d3dd32fe860b,0x679f62637a7ef4f4cb,0x9ff75599bb26e6e72f,0x3dcdd25a18564dc34f,0x25ea3a5869737b90e9,0xc525c93482e937bfd2,0x40621e9636461bdd3e,0xdfde3f9abcd996b861,0x9e18df9fb2f14c7c0c,0xb93eec8a8e1cf7b1a8,0x4cf31c3fc50188259,0x9c34c97f7378f0f343,0x925c3ede8705cdc3cf,0xba0e1]) (by decide+kernel)
-def stopd7_29:=stops 40 [0xcbbb00021d6102ecbb,0x22a3ac60c21661052,0x5e002223bc21a397e0,0xb0891bc204495e1051,0x5821d612617613a10b,0x8b041875160870fa00,0xea2c11e1f4582083e,0xfb3e8b04a07d1609f,0x27421f4582223c8b04,0x802c10ea2c1261f458,0x875840b92ed0041875,0xc70758413b2ed0000,0xa0011c1d6104383ec2,0x30870434fa082ce70f,0xb087029cf31790870f,0xb08702a4fb087032ce,0x17641210e1f6102a4b,0x8242]
-set_option maxHeartbeats 0 in
-theorem stopl7_29:stopL7 stopd7_29:=stopg7 (stoph 307 1055 [0x62eacf3ccdc9bd79a5,0x7bee6d50f11917ec53,0xa232f525e8ed45377,0xc34478bd5054f9ddea,0x9bd7a242175c3137cf,0x4fa9ecbcda024845fc,0xa5ef157bfbdf2b5af4,0xe5d8c9cbc244789116,0x307190f295eacdd905,0x329132d054e1e9132c,0x53e368d2d7058f264e,0xe3a8df1d5ef51b321e,0x9a96261b7c4a66c339,0x43638ef215c9b37214,0x4f2f254165d3664665,0x9109b4e4c9c9d6af88,0xbcd2f3d7b3c961e329,0x367b3cfbfbe43c9b9e,0x7a4bded6b467df30c7,0x253ad129951a0a85f9,0x50997a4bf429294e7a,0xc9d5089122965a5291,0x3245e8cbdc093094a4,0xe7372e29992bf4d182,0x6523270bc896a80498,0xc6d012b2d69a829129,0x970f9f8608dc09312c,0x8ea4c6cc4a7e49b240,0x678a89e4697009715e,0x128e3d394a9cb46993,0xd5aaf4466e3d930126,2]) (by decide+kernel)
-def stopd7_30:=stops 40 [0xf610ff4bb0870ff4fb,0xc3e4204b97610e04b9,0x1870eb087091f29821,0x61041c3e4208387d84,0x8758438b0f90871e1f,0x40e1761281c3ec27c3,0xace06c97610e07d9f7,0x292ee49c21760021c3,0x2b085d805b10875849,0x61060f09d67fe10bb9,0x3ae80f09761040f09f,0x965dc96842ec0041e1,0x5dceb08205dcf9086,0x5dceb09405dcfb09f,0xf69827c3ad4347b001,0x894bbe410bb4c1281,0xbbdc10bb009821d61,0x681]
+theorem stopl7_0:stopL7 stopd7_0:=stopg7 (stoph 295 752 [0x6598c9e278912e83ec1ac74105502590f9bd1464f24c64f127364fa293d8d68a3b5f0aa3a0540ea6f0421d103504abf92be2c87d16e820337fa3bc57ab87315c,0x504256a15f02a96aa3a88ea202a3092535b321d204c4a4ae5432f6860de213d20c422348131291bc433a15040e8c2e21b317b2a6fa746f80572c927a7b210c27,0x67627366419916d213ca204c409882341512512c87741866e7575588fb409c4ae905529]) (by decide+kernel)
+def stopd7_1:=stops 56 [0x2ab95eaaf82657ca3c30ef0825a78ef08a4257843c12667840d73c67847292bc220f95a83f8225e85b8c23c205bc833ef040b733f03c7f0816e90cf08a02dccf,0x2f4f1fc1089caf1d32272bc4dc89cbf08e56579e11d2dc210195e4068925f842033c77e0c8fe382f4f1fc3889cbfc171fc005e9e3b8011395e40600afc151fc2,0x95e62f83a579c3172bc229195e58c5caf08183a4eb0c75e5d862952ec239795e10754f1dc11cb4af3c3241de3a640a78ee0817a78ee3d8365f0e985e9e3b84dc,0x78a179361e285e5de108789372820789d6103c521d61140789d61e21265d98be0f]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl7_30:stopL7 stopd7_30:=stopg7 (stoph 365 1145 [0x9b3c5024c6a9025c6b,0xbf01a74d9ac2a6014c,0x41302764049837366e,0xbb22433f39ba2e47c9,0xb82655e9cf55feec7f,0xa2295294a4d4a9e404,0xc07905f30929492544,0x7380f2370c6ca2c08d,0x980970031044a3024c,0x9ce049897f9cff8d47,0x392af92b10a7163545,0x1b2c6a94932278468f,0x12e23c544a528d0a1,0xcec9918a04983c5915,0x272554b22a37df2c5,0x380f2250cf2d694f3b,0x7024c19236a48be397,0x80971ef5a1e3e4be73,0x24c192366ffbd4bffe,0x492afb9e564b14a0c0,0x4b16a6c4fca491e55b,0x96b93840899172444a,0x409318c5282025c0a9,0xafca36b3846eccbcf1,0x2429bb729452d22c62,0xec3488bee97346cac2,0x311825288c7a56f217,0x8f1262584b49812409,0x2e24e6e21723446e74,0xfa37af67537af347a6,0x894deb37af64d2992d,0x18df53aaf9686e804b,0x27c669404b8347a0e,0x6f21a8f37d52a5a31c,0x95a80f20dea188fdaa,0x47812e39ebd93664ea,0xf9d23f38a3279ebdd3,0x404b83618586f52a2f,0x37d4a91b31c029864d,0xf2d39437326a5403c8,0x2783aac8da17eb5ee,0xa88dc0a6004f08bb9b,0xabcdd7b386479809e0,0xa1b324b0dcbe28eea4,0x259d058f5856357]) (by decide+kernel)
-def stopd7_31:=stops 40 [0x3ac250247d84f848eb,0xa52ac21a695600212,0x61063c3ac208187584,0xeb37f0830eb094061d,0xfb0830364eb08303ec,0x27d8410f0f9082067c,0x25d84106527d841015,0xb20859b20820f30859,0x1f2104423ac2088c79,0x20fb09f041d6132104,0x4107584101b27d84a0,0x42112ec26427c3ac00,0x800875a888f64223d8,0x4d08f0eb087f65d84c,0xac27c78758458f0f91,0x912ec21269740023c3,0x1282c3ec27c5875841,0x11606c9f6]
-set_option maxHeartbeats 0 in
-theorem stopl7_31:stopL7 stopd7_31:=stopg7 (stoph 292 1208 [0xc5dd693a8636ee86f9,0x26e9af4bbad242c31b,0x5137a046027c2192bd,0x123485e9cd0debd968,0x972339d00a606e8b5,0xb9ebd9e7531d270495,0xf9bce014c0d5ec9ba1,0xf99cd014c23aa67145,0x31031be71cd9e6724,0x12e11320b9c09f0636,0xa1921013e13f4025c0,0x4a4af025c1bdd8dd25,0x6012402426e96361b0,0x2127e97fcbbc74c932,0x793979d89027c7b992,0xda59453d73436868c4,0x33de4773511ba013e0,0x6d794924027c73ae56,0x84bbc347812e006208,0x47f3813e2491b37029,0x5d61809f09f922025c,0x70df5973348237d3ea,0x9b46c027c472019446,0x673d7d8d939686f5ec,0x90c1c3664e50da3620,0x445ac80971ecd80d81,0x6cdd618d985af7739a,0x79d19f7167376409f0,0x7008f025c57a793661,0x9f079b151b875a520,0x804b8f7ad362a374c8,0x8ea991b46cc0a606e7,0xd928051091e0700e7d,0x12996bd46e787feb]) (by decide+kernel)
-def stopd7_32:=stops 40 [0xcab08802558008b0eb,0x3eceb0943e1d610ca,0x27c4475b609f0eb09f,0x25020b3e8d242503e8,0xd8450f2ec2500a93ec,0xceba01f65d84a07da7,0x111f66ff40bb0940b2,0x84965d800940eb094,0x43ac22899721092cb9,0x1f675843472ecdfc00,0xfb3ac3643ecbb92f08,0x81b2758423f2ec0040,0x2223adb000875800,0x4336c2044956105156,0x4332e70014332e7081,0x628eb0eb1432ec05a1,0xeb1855948028e72828,0x2eb2acbae4c4ab2]
-set_option maxHeartbeats 0 in
-theorem stopl7_32:stopL7 stopd7_32:=stopg7 (stoph 272 1255 [0x809646d7684ec06e14,0x3c8579b89de04f1027,0x19cd789e60dc727391,0xb814c2509bd6276837,0x3713d01b9728b9fa11,0xe58d6bad7b26eccbaf,0x7ca5fa329246c4f50e,0x88a4109ee04f606f59,0x13d47bd627c0940c40,0x1b814c25813c0c27b8,0x12e0d812e04f906f19,0xc7bd7935202f75f7f8,0x66e480a606e2750025,0x606f21a37389f40da3,0x204fb1ec4f805e6c0a,0xf513f01bc7213e809f,0xdd34b13f809fa0c6dd,0xc5cfccbd84bcdeaee6,0x513f033984ff005308,0x46a280094f91bd79a,0x45031a8a0404fd0614,0x580ad0c8a06050206e,0xe5f427a0dc55e04b83,0x36614c27f0366e6cc2,0x23025c1bd78a082537,0xa04ee0688f14b0380,0x14b57a8ea28a0a0d8a,0x3789b141c09de05061,0x80a123514203b95f46,0xd028608642858af142,0x6806c06143c0a1c050,0x5088aaa4da8aca2fa8,0x13fc09e03b16133276,0x44443214401bf62830,0x1ad78a280513028901,0xa2fa828d815a0bc515,0x59322d5b14124d68ab,0x80283813f009e21f1,0x64814582b8aae6145,0x19597af2ff7579e5cc,0x1a6f1458]) (by decide+kernel)
-def stopd7_33:=stops 40 [0x27e7141467ce0168cf,0x3c6fce0010667ce11f,0xf3b11773801e33e708,0x7004c67c998ff3b913,0x48cf5151fe73427e,0x7ced04fce1016e6fce,0xd0a33e70a23e7001c6,0xb60168cf4002d19e52,0x5ad19f6a613ea2e3f,0xd1233f75a27d4647f0,0xe0075a33ed04093e02,0xe9433c005f95f68511,0xf96696e00a4c33c004,0x4e202fcb71817e5385,0x41473940fd2dc005f9,0x17f30be09d0bf2f8b1,0]
-set_option maxHeartbeats 0 in
-theorem stopl7_33:stopL7 stopd7_33:=stopg7 (stoph 128 1303 [0x4a1d2954abd1a964de,0xb8a657976f3162ba5f,0x9c697434a8cea2aba2,0x63238735d78a3bba59,0x35d0333f36a99fc786,0xc9573515f536af2d5d,0x7f3b8cee898f938cb8,0x663c9bd33a52e955ab,0xe86f2182fe32be7cd4,0x7f573f7b8e247d032b,0xcf8fdae669e1a38b8a,0xaad3c18699031ffb29,0x9d9d1]) (by decide+kernel)
-def stopd7_34:=stops 40 [0x82fcb34be00582fcee,0x97c302fcae0bf51b2f,0x17e5705fbc2f8405f,0x4e944380162889260,0x41477002c52621c00b,0xf00862578c4312bcb1,0xcf2bcb3c417e59e30a,0x947028ef0eb705f802,0x9371fca0c795f26a3f,0xe14778759e2fe4e47f,0x4014c475804032bca1,0x52bca07095e98a0a3b,0x1a1433f70028678040,0x7e1d630af284851da0,0x15e1d616e5f8758cf9,0x669e5f8834f2fc3ae1,0xeb545f875a8e95e1d]
-set_option maxHeartbeats 0 in
-theorem stopl7_34:stopL7 stopd7_34:=stopg7 (stoph 160 1323 [0xbd276d4ac5f279f24d,0x70cccefede8ccc5a7d,0x33c3858efca3ede805,0xbd1f142c593276f54c,0xa69e987b572637cb87,0x4f75937dccc9830f5a,0xa0c767879d23e7abe7,0x6d46eab8d2d93d2960,0xb5e866f5c6cdc98232,0x80ad50ceffc8dcb926,0x92cabfcdedbcb919dc,0x48df092aa772c419f8,0x555b8cfc2153cee6e5,0x34186f6bddca91bc92,0x9e6ff456614257c125,0x619c937d341993d0cd,0xe192ff6506637431b8,0xab8da]) (by decide+kernel)
-def stopd7_35:=stops 40 [0x82ecb44417e003acaf,0x27620bf84b66579688,0xbd9140b73dc428f97f,0x1eeca11439e1140b73,0x6207b806450e764515,0x105051db08a4639c44,0xd3ac02da95e50524bd,0x5a657969aa2fc0140b,0x458a90f0049a50ee00,0xfe51f15e5160a3b401,0x5b72bca2a1477c9e8,0x4144f6779a29414778,0x41442a7793f9414779,0x4142ea778f29414779,0xc01098678009d20679,0x7387e902dc407e903d,0x9f8fe5a00a3b8b1014,0x11f984fc]
-set_option maxHeartbeats 0 in
-theorem stopl7_35:stopL7 stopd7_35:=stopg7 (stoph 157 1333 [0x3c0e81ee7374fa68de,0xe3c0e8060ffd08a702,0x8003707714e80a7239,0x1a3bb8bb8ca8a72053,0x30a76128adaeb514ec,0x14f06424969dd5d27a,0xf03bdf248a924a153f,0x6f12434cf1cc07d014,0x82950c02901b67a4ff,0xd17b30a780d1775c24,0x47eb9b408566817b66,0xd029f0f1b71a3714f4,0xa02880a7a059c5cc53,0xd14918a30a7c3d3519,0xb9eca11b2f6ae8dddd,0x5945a95655f9eae34b,0x54efda51e24fa965af,0x14fc1123a4aa7b5eae,0xb2acbd77150032b0bd,0x2244abdfd264aa275e,0x715964d64d00e41ac9,5]) (by decide+kernel)
-def stopd7_36:=stops 40 [0xd65863caf0010730cf,0x4af007a619e00544f1,0x2619e00276219e016e,0xb0859dc21730be011,0xc0260b33b7905997a0,0xa08fe00b623af14c2e,0x31fc0269867f2984fc,0xe458efe449e58ef94,0x5d160e12bd31614768,0x54ee2ca0254f62c116,0x1a897ed02ccbd00582,0x867802cd0ef3511fda,0x48cf005941249c0166,0x21476802530cf0013a,0x9df28a3f805bb2bcb1,0xe77867cc27cb067976,0x962bc06a9867802c19,0x94]
-set_option maxHeartbeats 0 in
-theorem stopl7_36:stopL7 stopd7_36:=stopg7 (stoph 121 1345 [0xee7ae5936186f95519,0xa0681868fd3df268f4,0x99c60c371fa4b98305,0x70e7348ffc794ccef7,0x8fea183130c8992e64,0xc961adf4e3f1c3c353,0xd9e81a67a0660c34a9,0x9e4f1870b003916f0c,0xa64bfa89e801c8cfcc,0xb2e6f471c3165bcf29,0x61a3b923d3319c634]) (by decide+kernel)
-def stopd7_37:=stops 40 [0xf4fd0fd1fcbbc3f4bf,0x7427440599ba202cc3,0x8009d0b333c4059cc3,0xa16614a56800b39867,0xaa040599faa060599d,0xe0140599de002cd61d,0x2f44113cc3756f6613,0x8af0044f30cf433227,0xc2d52bc607e95e80e5,0x97f28e20bf18b7e568,0xdf102a216e7d87e85b,0xbf2c203b4fd1016f30,0x7cc37c44a497e210d4,0x101fa6f8894b2ec417,0xe107e95eb8220bf09d,0xbe5343f4af5c10fd2f,0xa3b4b081477800fd2,0x805c32bc416a97e584,0xb2c1476]
-set_option maxHeartbeats 0 in
-theorem stopl7_37:stopL7 stopd7_37:=stopg7 (stoph 99 1363 [0xf3bcd67e343f00ee0d,0xbe9be9befffb2ef345,0x765199714c9e299931,0x4337169b26b2396f49,0x6c78c7f626f55d98f1,0x4c664d3764c6f8d30a,0xfe98cc9aec53334cd6,0x41ebbcccee152e6fa9,0x5dfe9a6c63e7b85c0a,6]) (by decide+kernel)
-def stopd7_38:=stops 40 [0xd7a0544bb0058354ee,0x3e00704e99e0070a89,0xe53c7f003a619fa261,0xc33c004e9833cb3e2b,0xf9511fc544515e00c4,0x1de00b54af00583b4e,0x28cf0058214ee2ca05,0x2a619e13a288f2c13a,0xf2c3ca28ef15308f2c,0xf2c2879cef2c285d4e,0xf2c28d4cef2c42e28e,0x86f2a640ef2ca4228e,0xb484aa95e010dc81de,0xdc00849e3ac0262293,0xbc4244423bc4244463,0xbc00e1093ac0084883,0x97d719ea463f8848a2,0xb903bcb5e55c81de00,22]
-set_option maxHeartbeats 0 in
-theorem stopl7_38:stopL7 stopd7_38:=stopg7 (stoph 114 1365 [0x2faa655c54369ecf31,0x3655860e5f546e3f65,0x39e64f59e69b289fed,0x832f0700570ef48e2f,0x4f75349b78e369a27b,0xec3054dbdac068c9f7,0x48fc3300af7dc7157c,0x9eb8d89e64ec4f3162,0xe39b8fe3ab32b3267a,0xfa47e191e99bd38e8a,0x598333d1c59cf4fd42,0x11599]) (by decide+kernel)
-def stopd7_39:=stops 40 [0xa3be5647f1c12028ef,0xa39db0018533c61480,0x481dc002fc81dd0080,0xa40ef804051dc007f,0x51de002e481de1725,0x2031e57b82028ef404,0xb80c440eb0025e40ee,0xef009882e49f9105c7,0x47680e440efe449e40,0xf32077100e12bd3101,0xa92b42ff7002067800,0x1da01a1033c0342077,0x1de19e5da40ef24405,0x8c2bc4a4815e0033c8,0x1881ce2064620938f1,0xbc429397e3c708af19,0xa40f784b8a57801e32,0x10789ac620f0f71039,0xc84]
-set_option maxHeartbeats 0 in
-theorem stopl7_39:stopL7 stopd7_39:=stopg7 (stoph 85 1381 [0xc01c835d9278e39c64,0x31a922b5666a464fe7,0x186430a9ef71fb3c98,0xa71f8e165bcd4e3a7a,0xfe80720710de466de6,0xe3ab32b30e5bcd4d0b,0x7a8672aa3c703e87b1,0xa798d4d5bb9b9370c3,0x478]) (by decide+kernel)
-def stopd7_40:=stops 40 [0x4f61103bc44620f135,0x7a1c88207b8895b2fc,0x3880ed207ec20b7207,0x27650881cec8442209,0x1ee0191039c0321041,0x24e210d631ee210d48,0xc4428c412743b11188,0x991118826b0a31039,0xe0231039c0088c4127,0x7e882028ed104051d,0x71caf149205e881492,0x2f481d600e0481dc01,0xcb080a3b402e495e00,0x81de41f15e003bc81d,0x3bc005d903bc2ecbc4,0xa40ef544051df6080a,0x4051de18240b7001d,0xa6c240ef003e640ee5,0x2971de0031481de18,2]
-set_option maxHeartbeats 0 in
-theorem stopl7_40:stopL7 stopd7_40:=stopg7 (stoph 114 1390 [0x778e9571e31d5c7e66,0x18ee8647e5918a0bd3,0xc3ab5ec7403e8463fb,0xb2c03e823bd1cea00b,0xf473d33bc705e3f3ea,0xb2ead12257d377b45f,0x5878ef5c339f580d0b,0xc77fecf3b26e73430c,0x6f1f9302900bba99be,0x9347fc9b00af65f224,0x2b655c31c9ce3805e3,0x874923ab3470c359f2,0x1f81]) (by decide+kernel)
-def stopd7_41:=stops 40 [0x95d2028ef0025640ee,0x27f2028ef202a57cef,0x1e52028ef2028854ef,0x202879cef20285d4ef,0x10172ceb2172028ef,0x9f02584af43d8028ed,0x1e3870051da00bce01,0xd14578e18a2b401799,0xb807851df0063caf1f,0x12bd3401476808188e,0x90a3b40348067c00e,0xf281845794085b97f0,0xa3b4014095e2258cb,0x5ac03b8020495e220,0x1df01f15f0160a3b40,0x9d70050ba9de3cb005,0xd15067cb28fa0070c0,0x4c228af1d11457801]
-set_option maxHeartbeats 0 in
-theorem stopl7_41:stopL7 stopd7_41:=stopg7 (stoph 91 1344 [0x18f7f55771c4f48ffd,0xc0ad223f158059942b,0xe6f53cd8ad80be6157,0xccabe9a5d3fd34deee,0xff266f4d9bdd5567dc,0x7b0c4fd4f77319df72,0xbb2615901680aee0d6,0xb146fa02d014577069,0x615e03b8acaa2bb836,0xc8f7f55d5dc578068a,0x1515901a2b]) (by decide+kernel)
-def stopd7_42:=stops 40 [0x1e2043c9f01282bccf,0xa33c006dca33c00879,0x21e47ae688793e8250,0x6710f2f973443cbe18,0xf4410f2fa5a443cbe9,0xcc17c3843cbe10f245,0xc41aa93f2890a3b443,0xa5c678035523e53e2b,0x99f2d63fa018f2be50,0x1d630374f1d68000ce,0x37a67cb68fe00374f,0x42cee00b9e57a00,0x374c1e68068442cee4,0x684a0caf400311d698,0xda00a0caf28396f2bc,0xb88fe80384af409851,0xccaf1331fd0006867c,0x6844]
-set_option maxHeartbeats 0 in
-theorem stopl7_42:stopL7 stopd7_42:=stopg7 (stoph 67 1402 [0x693173c31defe465de,0xae29b3dd64d9e2bb9e,0xf260c35190e38eee36,0xd6fdc7e75373373d4d,0x821ad9abf6dd300b20,0x820643043005e06017,0x726940]) (by decide+kernel)
-def stopd7_43:=stops 40 [0x23bc009995e26630af,0xa3b4006e923bc606e9,0x7699e80006799e8090,0x1725e805d12bd00679,0xea3b42e4a1751db2e6,0x5ea57a01292bc005c,0xe30374c1d65b230af4,0xb65bb20dd2fc864615,0x2d9105fa01180fd641,0xd2fc864417e31a209f,0x9333c24c36cb70930d,0x374cf2774eb2fd0000,0x36d619e432b0bf00b0,0x86c36cb740b0519a00,0xc86ca14af1a121b2bc,0x1b2bcd5c7b0b93572e,0x6cba8fe50aba657802,0x10fc36cb70b9145]
-set_option maxHeartbeats 0 in
-theorem stopl7_43:stopL7 stopd7_43:=stopg7 (stoph 160 631 [0x5f867e60e9425a6e64,0xac78dccdcc5d5371,0x5f80afa0de92342bf8,0xb763eb1c57f01d3041,0x58102d5aa616004730,0xcfdf98b043dc58111c,0x1bd57a737f7e6ae657,0x309ec185830edd68f3,0xa3dd160c3bd773f774,0xc0616101a3e5fd8fb9,0x51e02c2030b0a1dc27,0x7bb161032657304fa0,0x161c0bcbfbef116184,0x50635c2c3874451e06,0x1d3809f832e86e858,0xe65728b74d1051802b,0xb2985880a80723d56e,0x1628062c4831316202,0x17cab1cc2c5816240b,0x5378b1419159827995,26]) (by decide+kernel)
-def stopd7_44:=stops 40 [0xf3834412f46850fcaf,0x54af005b257a00180e,0xf40f8af403851de017,0x4ac7f0cd0dd2ee5dc7,0x5805d72bd00018733d,0x7800dd4467800dd307,0x48f0031a88cf0dd145,0x864af4088519e0063,0x57805d92bc36c515e0,0xacef4028954ef19914,0x94515a0102caf40288,0xabb6578968719e3ac5,0x38cf1d61c630f1d625,0x70719d60038c91de00,0x38718a2bc02ee95e00,0xc4b4e14af12d091307,0x700122e0cf0910af2d,0x12248e70012310e]
-set_option maxHeartbeats 0 in
-theorem stopl7_44:stopL7 stopd7_44:=stopg7 (stoph 136 639 [0xf7f79fa2c60434b6e5,0xb18190807239262c68,0xe2c7016303858d0aa0,0x9b9e4593379b40c7fe,0xae2c7830b1e15cdaf2,0xc32ef33be455732be6,0x45900e3075013ce15f,0x911efef316401a24ae,0xb95dd5a3788b0e35c5,0x47a6269fcf6f8ae8de,0xfa6ba9fae32bb95164,0x9301fa4d9c5921eba3,0x757145930caa6562c5,0x43bfb516506b9b9993,0x14cc985940ee3f165,0x8cfcc29281658722cb,0x2cb]) (by decide+kernel)
-def stopd7_45:=stops 40 [0xce0070489ce12318b7,0xa33c01c295e00244c1,0xa2bc0048a833c0048a,0x48e712d13730738488,0x9b9ce0177caf0026e,0x2d3872bc4dc515e007,0x381468cf0015e68cf1,0x785788797c27e21e5f,0x8f1a42e5e47f18f345,0xcd64c16e01784af00a,0x75e2443347d003592b,0xcd19e0391a33c06234,0xc268af4c28d1dbc893,0x67801ad2bd50d697e1,0x8ed00a891a43c03434,0xdd4af375305b92146,0x67805e32bc4a4d15e0,0x341299a33c06834]
-set_option maxHeartbeats 0 in
-theorem stopl7_45:stopL7 stopd7_45:=stopg7 (stoph 90 649 [0x1403906c59811fa1a5,0xb8274dde673a9b3c9b,0x323cefaabba9fb2e2c,0x72b8b341df5e6efa8b,0x580a4a0c28b32099bd,0x6a66cbfcff0af41916,0x7045745f9b762cd876,0x2cd8167045742ce816,0x519f9b8b3c2cec59c0,0x4fc2cf016780b3e029,0x5c0b28059f1e8b400d,0x62d000a5867e2cc816,0x5f97e2ab7]) (by decide+kernel)
-def stopd7_46:=stops 40 [0xbd8fe00e1caf7c68af,0xd50a3467801f53467c,0xc00939a33c00c6a833,0x3fa23a2297aa051a33,0xbce57857af296e4c6,0x2bc4fc515e017a4af0,0xc294af0089257a248c,0x15e2ae5bb20af2dc2b,0xbe97d1fc264005799e,0x2bc0057ac33c2bc2d4,0x98caf00bd6578578a,0xdc01c1243c013195e3,0xc7f1889657b82428ed,0x5ab833803815733e5f,0xd00126e0cf52d1fc00,0xf8af0089657b85828c,0x4c08fe017b4af70]
-set_option maxHeartbeats 0 in
-theorem stopl7_46:stopL7 stopd7_46:=stopg7 (stoph 65 1429 [0xb34059801cda1bbb77,0x9e5b0c6f9685377f50,0x55cbf6b9d7e45a014d,0xa35e7afbf3655814a2,0x445a10616846f23014,0x67fb3c9a7abcee015c,0xb4203bc85a2061688,0x70b4805a402d18168c,0x39755fbcf]) (by decide+kernel)
-def stopd7_47:=stops 40 [0x4af00bde57b67028cf,0x712579c4af895e00f3,0x895f32bc01c595e716,0x2bc63d715ed863caf3,0x2a60eb00bee57805f5,0xc3a7013a1d380bd005,0x3c4443a49f0e95f923,0x7ec8f0e91847800e92,0x3371bc0180d13ac3a5,0xbfa57cc18fe00e34af,0x71e78bb0033ab8cf00,0x28230f1d630394f1d6,0xb0188c1d61a630f1d6,0x29d307929002da78e,0xf0a3ac0066983c948,0x504f1d600394f1d66,0x15d3c75b600a8f2160,0x130a3f800d33c7580]
-set_option maxHeartbeats 0 in
-theorem stopl7_47:stopL7 stopd7_47:=stopg7 (stoph 41 1403 [0xc6f537aebc9a2cd8b4,0xac9bcddc542dff862f,0x7331b31b66cf26d62e,0x1b11596791793]) (by decide+kernel)
-def stopd7_48:=stops 40 [0xa2bc02ff95e24628af,0xcc38e497a9ee378a98,0x2bc00e495b3123925e,0xc0657806012be23e,0x5f07288597c018148f,0x45c85088597c1ce216,0xb79602f53605c7ae0c,0x5d801c98c246013603,0x3163f801d88ebc4102,0x15e38384af1c9851db,0x9b024a9b00409ea99f,0x933e39c7261472801c,0x4af4c6051da99f14e3,0x5f88bb4c6051ca6038,0xe63711760313039d6a,0x4d888e22ec0624433a,0x1d3889b111c4]
-set_option maxHeartbeats 0 in
-theorem stopl7_48:stopL7 stopd7_48:=stopg7 (stoph 79 839 [0xb457d17753f639b4fd,0xbc45bbf2667299ca31,0x38962d30d79e2d28f1,0x5a616c38b5005a602d,0xf8716a00b4e2d8b520,0x6c5a901c9861c5a711,0x1a5816a80b5605aa1,0xee1c5ab02d508fc5a8,0x630b50153069a05ac0,0x16b45b16b42a2d40a6,0xaf02d70d7311bdb36b,0x5b016c5]) (by decide+kernel)
-def stopd7_49:=stops 40 [0x5b60188eb0188344eb,0x8414ed98f1fc0625c7,0xe449e67b601c8cf009,0xfb60e12bdb261476b6,0x4af0098284efe41425,0xa5c76802db2bcb6e64,0x49ec1257870ae2bd30,0x9da98512a9dbc8515a,0x9ca9850f39da98510a,0x9ca9851159da9850f3,0xa57870cc995e985115,0x2e3f07091595e1c332,0xcccf999685fb058ff3,0x28af0f32428ed00d03,0xee08b2ed82da17e1e6,0x33c2546ccbedc89a4f,0x165db408b2ff700095,0x682d09f681]
-set_option maxHeartbeats 0 in
-theorem stopl7_49:stopL7 stopd7_49:=stopg7 (stoph 119 1446 [0x2e3c9bd45af02d884,0x402d9801740b6605b2,0x4406a02d98880ba05b,0x8b6a0decf8c5c616c8,0xf1adab3338b6c1c6f9,0xc2da801741bc5b716f,0x602e830b6c1f90b6e0,0x2d9801a8563e2bc467,0xdc837be4500bc05b80,0x7a5748c2dd8f45ba02,0x2bf3d7a02e870b7815,0xba01730ee02f002e0,0xde837a2de830b7fe18,0x2cc0b7c0d87efeaa2,0x767eeb30b7c05cb9e6,0x5c002df8d661660c51,0x9b42e181708338b820,0x334]) (by decide+kernel)
-def stopd7_50:=stops 40 [0x403409533c7a4254be,0x45a06923ac22ce123e,0x11648eb08b173247d8,0x12a4851db33648bf00,0x85d8008b2bc22c615e,0x22eb17211670b908b3,0xbb08b105d8458c2ac,0x2e65d845a06956116f,0x11655845cce976116,0xc12b18b71812aa8ef0,0x5e14212a5f07384a97,0x2f400e1553ac25451,0xfdc1d24f888b427da6,0xe7222fee39127ce447,0x6ccbf0ff1456a278f,0x366490fdc01a19ed,0x6648ef60d1b32477ee,0x1b8724bd003]
-set_option maxHeartbeats 0 in
-theorem stopl7_50:stopL7 stopd7_50:=stopg7 (stoph 145 1475 [0x45530dccd5299059a5,0x618a9618d8b3c37c8b,0xc54deca91638d86371,0x97acda785f22fa9951,0x7f58b493431b816615,0x5984d5126d54d525f,0x5985659a3d5d4c8f8,0xb31c8166099bcf17ce,0x3061e3e2a0620d62c0,0x2816635367cb02cc1b,0x86402cc0e160b21e83,0xfb2e79a594c6eae136,0x792c035007ff0cc38a,0x78cacd9e8386cf40c3,0xd5843216]) (by decide+kernel)
-def stopd7_51:=stops 40 [0xbb890a3b7700d4490d,0x9fdc4a67ceddc48519,0x3067ee0038cfdda0,0x4879c8b427f70a23f7,0xf400f4923bc00f4b42,0x1da01a6a2486b41c92,0x96867b42428cd68485,0x1024f8068c1e67801e,0xc0343067801cd0cf68,0x67b40a12fc0049b433,0x2793ed803433c0345c,0x23b5a0a23da0a2b5a2,0x52477894922b400e49,0x476cd18ff3423f8c0e,0x6090a3b493e2bc7121,0xa71fec121476cd28fe,0x2a2428ed001ca48ef9]
-set_option maxHeartbeats 0 in
-theorem stopl7_51:stopL7 stopd7_51:=stopg7 (stoph 114 1496 [0xe8f552c6e464cf5034,0x564cc02883c32a9802,0x6a80ba3d36ae82d5d5,0x45fc64f7c6700ba192,0x71097a4cb270dea062,0x896379905c7cc63c56,0x8607e42ec44a5190c1,0xf93c8c3264e180390a,0xd3f63f322a654cecd1,0x94dcba6a6a9e461b37,0x154b7fbf18051002d8,0x14e19183]) (by decide+kernel)
-def stopd7_52:=stops 40 [0xda18248b7001ce48ef,0x2477b62428ed504851,0x5c76800d32477800a1,0xe4851da8890a3b490a,0x64851da8a24851da4f,0xe4851da7264851ca72,0x30895e42e4851ca42,0xc33c2049f2ed6132bc,0xa7c73ea7c578948e2b,0x57b61292bf53e29c76,0xc57894cd595f352252,0x319e18620294cf0a58,0x68c2bf405291e20296,0x78e1918e7221185791,0x4095e39044af182b65,0xbcbd5715e8223797a8,0xa30af1818247a298c2,0xd9e115e72]
-set_option maxHeartbeats 0 in
-theorem stopl7_52:stopL7 stopd7_52:=stopg7 (stoph 69 1508 [0x2b825a831691905fc6,0xe32266798d4c3cf220,0x55437a02b80c30e7a9,0x585efc225e91611bdf,0x9262c38b8fab48fe37,0x9b805100ef08f1a0eb,0x10181d5d03db54bf64,0x321c05]) (by decide+kernel)
-def stopd7_53:=stops 40 [0x72e5f1cb8ff09854af,0x7f6178c5f9cb8fc186,0x9864bf0c32892f985c,0x28ed9ad1fd922a96ec,0x56115e18628af0c310,0xbf539105fc23992bd1,0x9b11fc01cc95f35e20,0x6e45b08af22d85f8ef,0xb845797bc22bcbde31,0xf8e5ff17c39bf8b761,0xfe2bc47e147696efe2,0xaf149fc5efe1457cd9,0x9b51fc017b95e008b4,0x229c7ae115e143f8be,0x8734af6439a5b8f5c,0x1cdc22be10e694f]
-set_option maxHeartbeats 0 in
-theorem stopl7_53:stopL7 stopd7_53:=stopg7 (stoph 75 1515 [0x23b4fb479b59833066,0x1787a065001781993,0x861a3eccd37764c9e6,0xd9f5dcfddd97f63eee,0xb8c2f2eeeccc66552f,0xd016817e616d9a633b,0xed8b9fe3007235176f,0x2a89f1]) (by decide+kernel)
-def stopd7_54:=stops 40 [0xf2fc01cd95f09874af,0x71b08af84c4257b261,0xe3fc26232bd0e6115e,0xbf2871dd914396e50,0x4495e2211449dea762,0x840a3b40082893be11,0x9495ec8515ac8515ec,0x6508c1ce3994239d92,0x2d590a497b08be4af,0xc8c1ce0073239d96,0xf2dd907297e00be4af,0x8af18b76536e57b244,0xe7b943c62de122b95e,0xe87620874ef2dd8c1f,0x2bc44221d3be6e4417,0x8c77801043a77c221d,0x2218457910c2]
-set_option maxHeartbeats 0 in
-theorem stopl7_54:stopL7 stopd7_54:=stopg7 (stoph 91 1517 [0xe015802940b379a9c7,0xbdfad0c2e3fa9e6b1f,0x18ce1c77437b2fe0a1,0xea82af7d343081a306,0x7a911ca66a6937f22c,0x7c98056003909e9f8e,0xd3cd63fcd96216061c,0xef74c60ccf990d4cce,0x1cc1868eee86f5c18f,1]) (by decide+kernel)
-def stopd7_55:=stops 40 [0x8af9bb8c57888c28ed,0x7428c738e8518ef8c2,0x3dc526317b0a31839c,0x2bc40b8c63dc406ac6,0x2c62dc00e8c7380221,0xe20c0a3b4708147684,0xe3841229de22106a9d,0x2bc74215b3bc412295,0x845788842e277c215b,0x99bf2f45266f4bd2df,0x8e1492f4526704bd14,0xa9de8b220bd149305e,0x2bc73128ad9de00406,0xcbf003856cef0d715b,0x6caf62515b2be70c56,0x80204fd1180c1f2005,0xc7087c7788c0b8fd11,0x9c51fc43e2b]
-set_option maxHeartbeats 0 in
-theorem stopl7_55:stopL7 stopd7_55:=stopg7 (stoph 100 1525 [0xa780ae084a01a821a6,0xa71d32dd247321074a,0x939371cb0c4351abfe,0xc6bc77cbb46a50b4a9,0x5c85c55b0b0d98934,0x8f97943513f7540b90,0xc553e38e193c0b909,0x931b57afd7fc69bd3f,0xcc9eaa79900b902cb3,0x1605280cd458619bd6,0x334c54cd6f285a67f7]) (by decide+kernel)
-def stopd7_56:=stops 40 [0x3e00b7caf00205c4ef,0x7ccf9c745b2fc40609,0x5e9360189caf00a0a,0x804592bc00e0bd3af4,0x495e132f8af0073a57,0x15733c005e983ac031,0x3a75800bd62b3ac02a,0x4af00a055ccf0017a7,0xd6312bc031795e018b,0x8039f2bc534e7caf14,0x78a6b1a95e29ac6657,0x18e4af00c6e57be785,0xec000b533c031d95e0,0xd4cf53d1fc005aaa33,0xae33c2842d4be00a02,0x3d2bc00f7983ac005a,0x24ccf00c7e57806,0x49aa33c24c394bfb,0]
-set_option maxHeartbeats 0 in
-theorem stopl7_56:stopL7 stopd7_56:=stopg7 (stoph 70 1532 [0xe67005613f417e48e6,0x300006007a2ff867ca,0x28bfe039bc18011ffa,0x8aab95c60106c5d736,0xc01c877ab2c9b166e7,0x78c04060214d9f6637,0x300fe8cf180c13f72e,0x3679b02940a6931460,0x3d8c08060406]) (by decide+kernel)
-def stopd7_57:=stops 40 [0x126b8cf00126a0cf,0x32bc032095e12628ad,0x960a3b406058768064,0xa3b4020995eb1f15e3,0xe55867ce48feb0c0,0x8fe00505619f3963f8,0xa1585e800e75867ce6,0x1a6b0cf00142b0cf3,0x828854ed5828954ed0,0x8288aced582879ced5,0x78016f0d53b94fc7e5,0xe595a1aa28af0d57c5,0x3872cedd03965e86b8,0xe35b3b435cd6cad00,0x27e73c7f1b90d723c0,0x1c67801b91c67e8251,0x4cf0038944cf1b959d,0x5bdf15f3a23894]
-set_option maxHeartbeats 0 in
-theorem stopl7_57:stopL7 stopd7_57:=stopg7 (stoph 97 1541 [0x12202a85a3247e02e8,0x848fdc188052802946,0x8621802b1e26588052,0x9844c2b2676b9e74c6,0x4c570b107f479b0501,0x218d4f4d5c327ae363,0x1546cbe83a37770c47,0xc9a488bc5dd5fefed,0xc8622b8aca3282c039,0xc374cb0f0bf1f86328,0xc1]) (by decide+kernel)
-def stopd7_58:=stops 40 [0xc00778809dc3967caf,0xf8af1017c579a18e2b,0xbd5411f43bc515e1de,0xc1d60099701dac8b80,0x409fb81174ad0180,0x2779afe00813bcbef,0xc0f8af1c22e5780c01,0xe98fe22e3780c0b8ef,0x13e3a754af2657c57c,0x8e33c44400e33c4474,0x719e1d21024f888a98,0xae478748c993a003a4,0x13b43a57ec719e1d21,0xf8af3371c57801930d,0x68ba56b2384093e1a2,0x9d71c5797d8c997a32,0xd60070b69d6326f8af,0xe30f8eb1c6051]
-set_option maxHeartbeats 0 in
-theorem stopl7_58:stopL7 stopd7_58:=stopg7 (stoph 90 1549 [0xb2ffb8072105a61e3f,0x135c87773655d1bfb9,0x861203090349fb9bed,0x2803b61f8613060f9c,0x30a0c64a8c283d778c,0x95f46151ee22378716,0x76c6150f998881aa22,0x7215c61602d5c3e421,0x185c0b8fab8c2c0580,0x366c3c7e3090185c0b,0x7e2c38b318617030b0,0x1b0e6ca54c39318604]) (by decide+kernel)
-def stopd7_59:=stops 40 [0xae9d6a1f15e38304b7,0x94ccf6c03419e0070,0x78e14b8ef6cf8af6da,0x7c57801c34675be5c5,0x5fa19248f5431c57a2,0xb2f48bf412999fa1f1,0x45e03419e43e3fe828,0xe2fe821f27f41ae93a,0x1c5167692990595e43,0x22f7c57801c6ba7680,0x9084099e3a764204ef,0x49f00242102679af8,0xbe2bc70a0813bc87c2,0x3bd03c6f1c81e57890,0xfe578e2032bc73e117,0xdf19395ea8af8af7c9,0xf8af7c22e57cedbe2b,0x13ba]
-set_option maxHeartbeats 0 in
-theorem stopl7_59:stopL7 stopd7_59:=stopg7 (stoph 104 1561 [0x7d753691ff2052857,0x50f91fa260b3698a86,0xe1b0c48faba4db80a,0xb7c0c1c574574165fa,0x84c3686ddf6c1910a9,0xc955706442a18ae052,0xa2138a81721de3f16f,0xf4b53bfbe4bd0dddc1,0x16efc9223601c8168e,0xb77f72fa7b77a5e939,0x205c7e38584cd9bc38,0x13171f9d2f254bd032]) (by decide+kernel)
-def stopd7_60:=stops 40 [0x31bc80df15efa77caf,0x6192ccf0074660cf20,0xbc5b4515e00e8c8f00,0x25794e9814768b88a2,0xa60cf45f0060cf313c,0x334bb0cd3028ed005f,0xbf48f0cd3a52ec22c,0x578064d2bc334515a0,0x2568af90995e2be74e,0x4e5791685d9761768c,0x5e25785dcf197e5e27,0x4265785d97c976426,0x785d8a2b4bc593caf0,0x568afb2995e2beca25,0x8fd60004299e5c28c2,0x33d51c7f00caa57cf2,0xae578728a2bc0072a2,0x46228af00c]
-set_option maxHeartbeats 0 in
-theorem stopl7_60:stopL7 stopd7_60:=stopg7 (stoph 94 1558 [0x1b0f2e0d1016ef1f8b,0x8c34088aa1e959777a,0xa9fbfaea6cfacd364d,0x4cd4cd98dfe98d10bb,0xb4cc6d794dacbd332b,0x77979d65e4ff37d332,0x2601cbeeaee17794bf,0x1898145469a3814a06,0x189c2bb3c9bef97777,0x5993bcc0650e46271e,0x15e3f3]) (by decide+kernel)
-def stopd7_61:=stops 40 [0x30628af9e91de79c7d,0x19ed950a33c504515e,0x65e873b2c97c002155,0x446787384297c8c66d,0x44e4b70e71457800e7,0xd1391457804532bc30,0x99ed8009399e1da28a,0x91e0140d299e014042,0x86091ed940a33c0060,0xe86093e182cb64f919,0x597cb750182cbe7bb2,0x596cb79eb0c12dc30,0x7b4304b765d0c12dc3,0xa2be7c47d0c19ef2de,0x15194ad1f314578d28,0xe8ce8ca568828a2b44,0x4bd0a14692f8574515,0xa13012f8bfce8]
-set_option maxHeartbeats 0 in
-theorem stopl7_61:stopL7 stopd7_61:=stopg7 (stoph 80 1576 [0xad9f6c9beb202b8e79,0xe27108c0650778312c,0x18ea6c96746851bd8f,0x533062399d75cde67c,0x14ce98ceb2665df533,0xdcdf5971a6f2adbd45,0xe7b2e3780d41955c4f,0x4b9ecbb2]) (by decide+kernel)
-def stopd7_62:=stops 40 [0xc0050a233c284214be,0xa4af16314578508a2b,0x314bb1613012bc5851,0x8a28ad3613012bd524,0xc34c515e0034d119e1,0xc0042ae33c0060a233,0x7784286096e8852e33,0x3f0a22b5c778a2555c,0x803952bc4ac515f3e6,0xb8a2be7d47d0851457,0xc9fc954af9f91457cf,0x28af9fd1457cfd8a2b,0x512152be804515f3fe,0x2be80c515ea6a28ab4,0xe28af5331457d028a,0xfa0914579c98f395f4,0x8a2be834515f41628a,0x507]
-set_option maxHeartbeats 0 in
-theorem stopl7_62:stopL7 stopd7_62:=stopg7 (stoph 122 1578 [0x7a32e416bc1884c5cf,0x7fa6f7080401941dea,0x5d7e5cd2718bb138d7,0x1556ee6268aca6ab16,0xcc75165cb6a34ca983,0x63c3725883d1bc68c4,0x2b875ffedbcdf4b1c8,0x2aea7eaaecdd9f6de0,0xce6f45cda7ea79bd43,0xa6faaba39067aafa9f,0x5cafa863395e84ef32,0xbb915f7dfd5]) (by decide+kernel)
-def stopd7_63:=stops 3 [0x57a9b8a2bc85c8acaf,0xa1114]
-set_option maxHeartbeats 0 in
-theorem stopl7_63:stopL7 stopd7_63:=stopg7 (stoph 4 1583 [0x2391bd4]) (by decide+kernel)
-def stop_d_7:=((((((stopd7_0 ++ stopd7_1) ++ (stopd7_2 ++ stopd7_3)) ++ ((stopd7_4 ++ stopd7_5) ++ (stopd7_6 ++ stopd7_7))) ++ (((stopd7_8 ++ stopd7_9) ++ (stopd7_10 ++ stopd7_11)) ++ ((stopd7_12 ++ stopd7_13) ++ (stopd7_14 ++ stopd7_15)))) ++ ((((stopd7_16 ++ stopd7_17) ++ (stopd7_18 ++ stopd7_19)) ++ ((stopd7_20 ++ stopd7_21) ++ (stopd7_22 ++ stopd7_23))) ++ (((stopd7_24 ++ stopd7_25) ++ (stopd7_26 ++ stopd7_27)) ++ ((stopd7_28 ++ stopd7_29) ++ (stopd7_30 ++ stopd7_31))))) ++ (((((stopd7_32 ++ stopd7_33) ++ (stopd7_34 ++ stopd7_35)) ++ ((stopd7_36 ++ stopd7_37) ++ (stopd7_38 ++ stopd7_39))) ++ (((stopd7_40 ++ stopd7_41) ++ (stopd7_42 ++ stopd7_43)) ++ ((stopd7_44 ++ stopd7_45) ++ (stopd7_46 ++ stopd7_47)))) ++ ((((stopd7_48 ++ stopd7_49) ++ (stopd7_50 ++ stopd7_51)) ++ ((stopd7_52 ++ stopd7_53) ++ (stopd7_54 ++ stopd7_55))) ++ (((stopd7_56 ++ stopd7_57) ++ (stopd7_58 ++ stopd7_59)) ++ ((stopd7_60 ++ stopd7_61) ++ (stopd7_62 ++ stopd7_63))))))
-theorem stop_l_7:stopL7 stop_d_7:=(LevelN_append (LevelN_append (LevelN_append (LevelN_append (LevelN_append (LevelN_append stopl7_0 stopl7_1) (LevelN_append stopl7_2 stopl7_3)) (LevelN_append (LevelN_append stopl7_4 stopl7_5) (LevelN_append stopl7_6 stopl7_7))) (LevelN_append (LevelN_append (LevelN_append stopl7_8 stopl7_9) (LevelN_append stopl7_10 stopl7_11)) (LevelN_append (LevelN_append stopl7_12 stopl7_13) (LevelN_append stopl7_14 stopl7_15)))) (LevelN_append (LevelN_append (LevelN_append (LevelN_append stopl7_16 stopl7_17) (LevelN_append stopl7_18 stopl7_19)) (LevelN_append (LevelN_append stopl7_20 stopl7_21) (LevelN_append stopl7_22 stopl7_23))) (LevelN_append (LevelN_append (LevelN_append stopl7_24 stopl7_25) (LevelN_append stopl7_26 stopl7_27)) (LevelN_append (LevelN_append stopl7_28 stopl7_29) (LevelN_append stopl7_30 stopl7_31))))) (LevelN_append (LevelN_append (LevelN_append (LevelN_append (LevelN_append stopl7_32 stopl7_33) (LevelN_append stopl7_34 stopl7_35)) (LevelN_append (LevelN_append stopl7_36 stopl7_37) (LevelN_append stopl7_38 stopl7_39))) (LevelN_append (LevelN_append (LevelN_append stopl7_40 stopl7_41) (LevelN_append stopl7_42 stopl7_43)) (LevelN_append (LevelN_append stopl7_44 stopl7_45) (LevelN_append stopl7_46 stopl7_47)))) (LevelN_append (LevelN_append (LevelN_append (LevelN_append stopl7_48 stopl7_49) (LevelN_append stopl7_50 stopl7_51)) (LevelN_append (LevelN_append stopl7_52 stopl7_53) (LevelN_append stopl7_54 stopl7_55))) (LevelN_append (LevelN_append (LevelN_append stopl7_56 stopl7_57) (LevelN_append stopl7_58 stopl7_59)) (LevelN_append (LevelN_append stopl7_60 stopl7_61) (LevelN_append stopl7_62 stopl7_63))))))
-def stop_x_7:=toC16 stop_d_7
+theorem stopl7_1:stopL7 stopd7_1:=stopg7 (stoph 378 760 [0x6b310276645b42f4a249fe9236bcf699d10d5295041b198114660f9436154fcc8c10cac56e235e21588d788931084ae8a309e298813a44cb6213d2cc57913c12,0xe73999fe08dcba7b33b13c3ca4ffcc974f6cfa5b2864f3609ad82364b8c6c0e261856e22d88a3194896a0813a080e96a81367d2c6ca468de996b42b652e24485,0xef101512b1818c9441ff56cb311463de16d67d0ac4c2048dc2d815d7acfa29ef99fe77c25c18a31df572e4b9df57ac562288a23dcc41ba3d854746a01f51bbc0,0x19649fe4107fd5a44b824898]) (by decide+kernel)
+def stopd7_2:=stops 56 [0xdcaf0889e57a27a2695e3321264fe138fe106a5cd4cf0889647841a944b33f0947f1a90e12df08c7f1a912d2dc2078c83aef040f13ac2078b999d611cc43c4eb,0x29c2d2bf0ac8a4af2299057843b12bf0a4ec4af1d33b12bef11495e105f43fced08e7257ca2292bc8a5215e452a0af081fe12667de0833267de19944d33d135c,0xc38e1f41801c3a8330387d0412f74770473d2bc239d95e1027dd19e1033a3ac211794e008bca7084ba5392e8029c212e95e29230afc2f1fc22ac91e37230af2,0x18e6cbb0c2b2c0f92c7061dc1031c3a831c1973e8372387d060ab3875063990fa]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stop_n_7:2523=stop_d_7.length:=by decide+kernel
+theorem stopl7_2:stopL7 stopd7_2:=stopg7 (stoph 412 768 [0x80a9b15b8c26114ca1abaf0d823bf2883bfccc8913184f00c1080c4298ac49436cac6110308a211df815024a0d6929af318b63bca2cc4190dcf760ea1924cc88,0xa36cf82108a24571097b4511bc114d7362e21817bcc6b70efc531089a91df9a6306c53109ad89064241f60d82657e5c483cc0aa453295b401823d490499327f8,0xe913d13e0a1861a87503e9aa3463ac6407d0549f065ca227c106107c13c328ea4f62c2111eb548ef4e4a4f42059918ca724ea2b399ac1311262288531274c971,0x679e77c64c7d4e2550b320b399ad20d45c65688b080fe509399f0477a2a81fa098dac9f041d]) (by decide+kernel)
+def stopd7_3:=stops 56 [0x61b90589f6182ac2c4eb0cc02c4f90ce825d8639d2ecb21895e2b25861da13a10564cf1bb1fc274e6c9f15931b2f42061593ac3721593ec30558ac9d619cfcbb,0x584e8619736c27437236c27430559d618c6cbb09d0d90db09d0c38db09d0c00eb09d0cc0fb0b11856848c16277960b118768409f0b133c274205899e1030589d,0x33013f2c95840c13e65840c13e758609f19736c37209f36c305584f9d61827f21b618704f9b618004f9d619804f9f61956cbb09d7430c7584e840c6584e840c7,0x1824cbb0d70c5d862c26675862c30eb0caba5d860ab1c592b0c3765d86e400b256103302c95f26058fb0c398164e43160e73ec3086963ec]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_3:stopL7 stopd7_3:=stopg7 (stoph 645 788 [0xb5dcd32848dcaa916bb9a7b56f95999063dcb69c92c259e290ea48ae913cc89c8332002830e50711a9ea0e25fa30523dcaa04aa158f75977820c24788ef820f7,0xc9df32849e1a21de212902ca49f8d3dcb605a0aa4964290b14444f4b211ab6b55a09ee30590a3dc3acb8162c941a9ad1df0617b85b02cafc64850da6294c5548,0x95e79df10c479658a411308b0bdc2daca54980580ed54b0ef2a91328a4be20ac67ff92d856564b2c4132cac038802a90db1606f7904f481a9550953684486e7b,0xb59f619140c55a5e0a586107c13c34bdc4ab41b086ca12733109ee8ea07e8c97b895683cc44c420ef4db44c4398ef2aa548ac787bb149884e78541abbd5eb0c8,0x30f88c8aa0680fa7d108a203e9f410c943e20ef4a790f8e63bc6a7516a07e3d08105487c65c3e1a6fa221f16107c13f27521e164a5413d39290e8b20fb156c64,0xa821c2c1a554e77f1abf536d50d052c460d4f520db604e354b6cf162d498a926ab9f6e58b72aec5b6ecae61b6dbf8f524d0ffec9a0ef0db54b411d119b72c1a3,0xe0d99ee07cdb97281c22a41a218fb55359343e5be52aef45c422a41a92bc13ed56d64d3275b72c1007c1df6ed5fa9bd0342a30699e79df4a4ac6f411ab5b8d5f,0xc8a623b]) (by decide+kernel)
+def stopd7_4:=stops 56 [0xc37e5dca0818eb0c2225dca0c00eb08a031d4a030499f4a035c31f4a03423c94061973e9406e47d280c15675280d90fa501871f4a03003a9406607d045018eb,0x20f9a41981f21839cbb0cc039cfb0ca725d8660a727d942862eca143303ec30869761980869f619809f9d61980b49e61980b39f4103463ac30e8c7d860118eb,0xd6a7618bbc350c5d847450c7586c332ef0c43176103303ad80a09761980cb9f7c981761b9303ec3055b03ac330f47c866190fb0c3981f2187303ec3006075866,0x182aca24eb0c38a24f90ca7a5de1b862ec2062873af91439761871439f61801439]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_4:stopL7 stopd7_4:=stopg7 (stoph 862 834 [0x3dd208b24564451de5512a7bbd72323dd82b2f63887bab1c4108c28447ba73328ea58c2c223d6a90352e9c94b144c94c9923cca725802b25948f2d58244cf65c,0x1452e13fc3e0992ed992e9130c77d921ac6e79df5612e82a9d558950dbd632cc24e6cc13dc7ae48fcd6316589eab281c47ba72aca6bc9ee3540714c4592212e2,0x9acb38c58b2c4d95798abbe6aa70a5939e17d8c6d46d0a7108348b453453ff2cb3219496efc935aaeb291f92cb18ca796b2594d690d956c9883eb5fefbd253d9,0x2ad227db7fec8bffe6b10613bf96619fdd11e2b04f3dffe4cb3c7e4ea45502156913ed9659d5b51efe439949f7dcd5cd327ff2db017afd5b9effe3d27dcc37ff,0x7f08a108589234a64d6594c94485a1af25965acfe6be6fff24defe6221dfc5323c0f81f25857ab0f89669e6a769602ffcbe7bfbaef82c620718f74880f6f22c4,0x879a9511fff1e9c96b286c96cf918a351b6a922a1ac5ab3131e470ce683b69822292255e7bff8f6faae7e2029a3d3ffcccc72585f1ff97f0adaa4db435ed0bed,0x9a8608b788553ff32df72fe3831f9c08c7ff407f5e4ac1d5eb1fcf2fbff32df752d10714d8689ec66eb325994f3d7b5c3517c2a8894f717512cd39ead2cf6dff,0xc868dc0995acd5106a497dab44c864345c844684a2759b685f56ada7eb7feb90a769ffc4998f594b2562abea49a59a0c85aca1ab80b46bd6acc413636db903f1,0x8f592fe597ff42f7d65f3beac5313ac13903e44a17c10c511df56ef477d9211e92ab5c84572b9459a65a17ce34eb52b55b52b1abda5bff0dfb5304e8dd681f5e,0xfc888f10b30a42f9e77c43263fffa3be307b8918cb0c3196b05de87ffee2778559c42bfb8bd8c7f3dac18f671ab6522b10fff4c79910c081aa445f6ac4663be8,0x13054a20abee24d7886e821c]) (by decide+kernel)
+def stopd7_5:=stops 56 [0x643ac30e0075861352ac329f956103083ac372107d860ab1075d60c5d857862ec2520c758632f2ec2cc3177483723ee9060ab3adbfc7b0818a24eb0dc8a24fb,0x60ab1c7588f861c7c861c14275861c10a79e80c59e80c38f30ce065d861c84e7d861c21a7d861d90f90c387a4fb0c00504eb0c0065ceb4510c00eb0dc801d618,0xb0c157e8eb0c63e5d862e12e8206c875860abc87586f590f91eb0d90eb0ca6e5d88f840c75b828f663a3d8631d2ec47c30559d61030e3ac30e1413ec3721c7d8,0x17830559d6182ac65ceb0dc82aceb0c85255865412ac206f47586f42827d86e5e8f]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_5:stopL7 stopd7_5:=stopg7 (stoph 710 948 [0x8ef8a5e1dcf47a748148d2fe582da40876feeb4810e95a31ee0773c08cc04a3bcefdb84781dc704b81dbf320be240edb9ae11ff9cf6b8533ebcb6562bf0ffff7,0xa2497c0edd0b583877fc27dd5b880efbbdc9703c0e060effa5e1df716e3d226a0e9477c03bde48f7048779c77c60eef83b8e62fcc6218775d6e8da511df041ee,0x8e78797d96097ca81d0d03cae186114c40793c5f11df561f681882fbb6a41332d103c8e4878fc77c3c6e00f178be1e270787c77c03c2e0f07add0343c0e0ef78,0x149ee6a0227df9fef28913d21d68791cba8996081bbca079dc85d445b9885f0f17818cb0528ef895822f81e6f279e77d5cb83bc674a54f343cce1db43c7e0f13,0x7c07b5c90f6783d8e0db403d7e0e343d6e60387a7c1e7f2436443d5e3be7a7ff481f1b612f87a9d1e1e9f256b968d7e07a5dffdf210f4783d0e0f3f92c6f3f2d,0x2f0f5f830f57874d0be1f1765a3ee538e7686bc0f87bdc3e0e499687b9c1eb707a9c1e8f080f7f80f7b965a289fe9281eef1a695f81ee76fe4787a1c07cc487b,0xbb2e12cd2c81030f6f82fba69af485da5f5d863c3dae4e5c35f87a5c7ff23f9f970986fbb17f2d103d9e48479ffcd4443e4e47b9930d0f8fb2d1e781eef07b1d,0x6c477d860389508793c346b1ffc3fee1f572b407d3c1f477ba40fa789703e8e3dc3e7e41f0f088881f3714477d83dc4444e751e07cdcc5f3beac3dc03e5e00f7,0xcc289ee55a65c207ddc861442f9e9ac0fc783f0e0fbf83eee625214fff3be07dbc1f674b890c7ba6de673c3ebe561f41cbd90c17d59970fb94f70f8392863dd3,0xfbf1df2f940fd380fdb9203f5e449a246144407e3c5f3d0fb380fd389b57612f87e1c1fd6c28eea21f9f28f94879ec28946fbb3abf2d12f87dfc7ff107f587e5,0xa3bcefab04c2fab8f65df02f81fcf1ee11e510c208b79eceda5fcb451efbeb00fcbbdc3e4e97ef87f1c5f03ebe03e3e97041]) (by decide+kernel)
+def stopd7_6:=stops 56 [0x430cb9d6194d4bb4510818eb0ce0e5c862df2e4316f976103723ac372847da28f22ec37239f3af90cb9761b92989f619c04bb0dc8434fb0dc8c4cfa0c15708eb,0xb327c274244bb09d2c30cf09d0813e67844532ad14f0ecab4530055964830e70c26655861855840d08ebbc1031d61030a09d618b74bb081865ceb1411972ef0e,0x84f8c23c204f8833c2bc27c9f70d1fc22809f33c27c24c9f70b1fef0409f33e50409f33cb04f8c33c274611e13a10419ee123f84ed627c27425233f0f47f09d0,0xb0d696e1041ca71c20e5b8010729c41ce84b7085824ccf081ae58cf0820e57]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_6:stopL7 stopd7_6:=stopg7 (stoph 606 846 [0x8c25f0fbfbff87f58c1e6707d77c4528a5bfa3fffbb31821fef7b8717c5fb1863ee214b07f7dffc3fac0ff39861879043cae03a5e41fdf07f5defac15be4a3bc,0x840e9fb9e1bdf07cf4b287dc77dbfbb074c78805c0803c9f72dc77880400e48be01d3707fdc07fbc1fff307c3fce2ca1f7b1843dc27c53cf0ffbbdd9d5e1da75,0xe82f9ee9b601fcf0701c184277c63ffa438c20472b28203f080dc997101f9de080dc200f0910179de20276b281e6f6617cef8849d650400e1081897890403eb1,0xd081bd6e1a87662497c0ca7b88103380fd38102f90751c0c21e250377a2d80815c7b8205707e7c1e9701e7747b3d62bff97dbbe204f6b482f9ee92d9448805de,0xbf082dc1d57082bc1f494440be100f803f5e0f7b83c1e0eeb83b2e0eaf8355e680d0d4f8a54e2aab1289220a70827c20970823c1d570821ddf103f840ee2893b,0x1e6c182adad9a1b106f841ae11a62b4fa51144210c8d881bc020670801c01fb701f2f0785c1ddf3bc3b7e0eb387ed41aa71449443dcac059debbe20cf0831c20,0x48420e10778a864e94e74c182ac0d82107020ff05f9449f7041fe2fd81323d09d28409107b87441ce3dc15b0c41deb7061d23d290ea4a0ff80839c946b48dd2,0xd7944c8991889fe20424e040849d98211f20afe62108f811b097cc6108b8629af1a4945686f9b0422e2895a0c1310b325ca240c1669482a9a1bf3c7536e210f2,0x482137084bcaf312b56084bc842972312045d75e50d8845c90617bf5c2d995]) (by decide+kernel)
+def stopd7_7:=stops 56 [0x578055f2bd416187704505824d0e08a035cb21c114168493041072b841f217c3841cbe0020e57083b8797c20e7425f045020e7708384997c1ae20e5f282c30e7,0xbb0a12bc6ec7a4bf1bb0057961030ed0958b19e15e10b19e1150caf2c31657d22c30ed0858244eb0883257968c30ef1bb8c5f843a32bce8c717e74600af08abe,0x861da10b84b1dc1151caf08585bceb08e9257961cf2f471618768509608539c70429c3dc2682c73e80a12c73e208e2fc285d1caf5451c5d841bb2bc6ef0fcaf1,0x386b4e1ee10e04999e1035ce19e5861459de6425861de58618c9de8665861de11d2caf2de]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_7:stopL7 stopd7_7:=stopg7 (stoph 582 1062 [0xb61e624ad99024e618105c0ac6352adbcb8c0cea1810fa0457a44fc86052afb62e4302650c2217115bc15b08cb10a5c8c2a35360c6566322141376f6cc6c651b,0x66bbc106448adc475697c420566c0a0e282a274613fd0419f789eaded9f03ab60de62113fc49166256b312150d911759f04a9b432e24365235a86d8b02450dc1,0x62920885d7ea8dcd65040aa51ed977c56fae41a937b59810ca82b3936d86461876dd317c46e41a9393599156e848dc8b582a746b3626fec93da2891b926a6dd7,0x115f992dd1ae92e354712dc5ef056fae3a906ac68a3731b702d8a4642947ab9ec20be202b210a4a7b0432ec2484284e90745dc464260ca6411047b4e0913d05f,0xf522fc22fa22180dca6ab608a2102b1129a1f1025690d4da1f4941546f5c74aad6584573a9bd0a572133ec0deca22bb54d144bfde0951e8880a88d7b72c35441,0x46c3fa10d8262b6056276fb6b7c8ac4edf6b24da65aae7a8fb4685add42428d34f6143c5bd944205621b5c750fdacd88900aa3db2363121baf042fc2658]) (by decide+kernel)
+def stopd7_8:=stops 56 [0x451fc25209333c2cc24c9fc431fc2280913ac24424cbb09483f4ed0b30fd2f42281ab3b86ac24cbe080824ccf081ae08cf08e9a57a84830ee507061ce35a70b7,0xc3b420809333c206b8833c22880212708a2b19e114563bd0d47fac86a5fd60fd2f42281053b94401053d9405d974a062cafa4a061da102cd41de1665c6a0efc,0x95a103f424ccf081ae1fa678e0fd09337435c707e9ba383f46b4fd1ad1fced46b4bf1d1505784a01266784502e2778b884993ea05c4eccefc471fc23a795ea04,0x1525415e10a5c24ccf5612972f4714b8499baea21264f84801fa77840fdf476c01c1fa7ec0001fa7687e89a]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_8:stopL7 stopd7_8:=stopg7 (stoph 414 1079 [0xf896591d43535ed9ff048cea0ba48ea108a0ff488744b200afb8bfc1186329320ff89060a94379913e590154ff229b3981f14c974910a67bd810c958932360ac,0x17e324c888c1066348d4aa510079c1b89d309493db2c9f29ecb227612015612246b6ce64b855486e02e007dc0d43aa46185fdec7b325425055254a84aca4aa0f,0xd94b68753f36af23362751ff62c836301548bde3098a21dcfbc5c4890948742a4b0922ccd6083fe25930e8bde3300d521551d405d2a1b9ef2b3f9000f385313,0x354190dc5698a641588cfb22d8933ec8b62413158911b0f69301b5ed8367b28aca2b24c4aca2b1308]) (by decide+kernel)
+def stopd7_9:=stops 56 [0xa11d54af1c74a5fa81c30ed503861de106b4afc4d1ad2bc2846b4af0d71c35a6f8ec4b2ec71da8499be3b124bf1cac65fa81c2b67e807532b401d295e006b4af,0x845653877ab2e279c3bd43888c3bd40c4373bd41468c3bd40c2593bc604991ea0604999e1ae308f501ae30cf08a04bcee510061de10e94af08a056cef51e861d,0xef0822270ef1113253877a43830ee0820e70ee487061cf7820eb99e3ae7061df8aa3f92f9c1877843a738779d3e299c3bc2174c833dc4c7f0948a64ed398a257,0x7062cafa47061da102cce1de1665c670ef0948e4849c2cce483dc20489c3ac20ca9c3ba31c1877ca3830]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_9:stopL7 stopd7_9:=stopg7 (stoph 378 1098 [0x8c0c37bc4f1d35ce405332f69f89562c221b9bf79f13229ed2204ab11b0f04d6f312ac5c3651281856c06c3688f30db24b631b5ef6f79ed20d2ded01b64098ac,0x66b9f12c45b900fb89a936946e713f4bb633fc33e9d17458c6c8a821d362e261b39f184ceb0562a350043e13f33ef0b6244b89e27290cbd944ad27e6e7b3650d,0xb7a056f482668959f652f18079cc1b58d059f01a9440e88744b20a88c835bc6482b7a41b3182a9f9cc4007dc898bde8b7a06496f40c90aa6fef3e754a8d9f4b6,0x323748ba00fb90352a8c8dd22e7bd64f684151922c8c92de631203e01f72640ac12055334c82]) (by decide+kernel)
+def stopd7_10:=stops 56 [0xee142eae57843312bccc4284af0010a70e71c00214e24e66200af1d138578417138778b89d99c3bc41c187684ac70cf0958e1dee2b58bf0af0870cf0829e70ee,0x738e0a10853893ab38e08538938e5630853dc72b19c3dc268387384d038e24fa0284e1cfa070509c49c70ad9c3f470429cc89ae81c73226a10a7321ee388bce1,0x11d385b8415b3877fa3830ed08eb6578416f3875844553877047592bc73ce17a3873ce1fa38e0c3b471c1877840853873841c10a712711f1c10a71350a108538,0x448eba759469c18779c184b2779c18516779909c18779c198b277e2b9c1877841d538771c1920ef0826e70ef13743f3877842613877403830ef]
+set_option maxHeartbeats 0 in
+theorem stopl7_10:stopL7 stopd7_10:=stopg7 (stoph 332 1111 [0x79f4324a3091745bedc2a610997040c839e246e07de084699ef6af4440877dec499ef62de0c92de819230d506e917cb0fe7b40c01e730d58ceba4a4664a2b618,0xd81bd8d583db244fc6a235fdf2e7bb7954b0c52ca7f91800a396bb5a27bf7e52b00520fde7b4def03815664007dccc15506840664646b8b96e7bcb116f4bde90,0x50a966995ef45bd399ef02a1b04c5647956f4739d309ae9d61760d9ed0a67bd815a640ac562616673d5895cf36154c92a9d53f5a8c941ae6dc51570f6973c41f,0x298bde2a3fa4926dd403ee22db758dcfab6b007dcbd8331b]) (by decide+kernel)
+def stopd7_11:=stops 56 [0x837a90ee08a96578e4830ed08752579d485095e9040c3b42564867a418b2be924187684481227584d8c2b421db91e1369061da10edd219e9316caf5694830ed,0x105f0218d2fb17c634bec5d18d2f9d7c634be0031a47baf8c693f28234619e104b4234cf0831a478e18d27c204687099e5d630af2311857842318067a4f430ed,0xa3fca18b2be5521876843232bcc8f18caf1ed3232be5040913ae50f68d59dd2820d59dc11d84af941098ccfc611fc23464833c221c91e390e49f08d1030ed18d,0x250b89d999f2820b899f2840c3b4214795e51e00af1ed28f2bca3c7f9412b19f8c]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_11:stopL7 stopd7_11:=stopg7 (stoph 409 1071 [0x8462e36095a3b310118b83689835486edef3f6e298916624656e532511bfa4b2f6298bdd28562ba06f65102493106e67d7b36c989481327f8cadc1318f667c49,0x823273a94ff24c8c11938158c3a298902621946085704813120451e2885310c231f02368b621925108c7c30c2b7116c4512b57118b9229026d81bd9d98b08b69,0x248b325c37a4af862426b48704824c90fb6607d0267bd81325d144b318465e3608cbc0ac1d4698912624a7b5260715a4a278b32db20e8604f46d0c22de627a59,0xef047bf310301fab76ac4468e108cfc96f628c2546b8863c411a38bf49464c788c9432224b8275fc825124119f84812418a7a80466e3ea148547d42842982337,0]) (by decide+kernel)
+def stopd7_12:=stops 56 [0xc7b11143b2eca44c94af1ed2912bca444b4b795e8619a104b7d19f2820b599e2d625a5b9498e27f409696f28744af0822340ed111325a076e3388897a11d8caf,0x4384b726518568454d2be50c29d3be50c2e73bca6c615e25a30af9508619e10a4c8f0852708cf45756d2f47b55acaf56b12d2dc444615a64aeca57842912bd0e,0x78449f41153caf08ece578708c697c33631a5f461811267840e108933c8ac615e108ac41ce2da30af082db00cf16d0852dc20b68839c20b68239c20b6c633c5b,0x47692bc40c0893b425608933c22a895e31611257d2181127685997184499e102cc224cf0812211275848ab]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_12:stopL7 stopd7_12:=stopg7 (stoph 503 1129 [0xb0de98038929ad99005dc893453a022f0540a818486d33a86605d40731a92931a091b36e326e0523a864b262b302a1ef1204e40df6f14c574e7de93787483de8,0x1178a8465d4a14c8cc347311868a126b2fc5316b494d6803f1ab25671b9f4abb0250ae53de513928350de6413991848c1557d69c8ae01e71ed16f0b7136f046,0x845fb3024185328b50565f22ccb632060aa15a5745125bc0de65387be7697e57b3777de7b663690e8b8c7b6744a0746c04f63279f3e73cdc043e4fb4e9460aa4,0x22f211401078114f72880fccca04203c606184f62324c22d04098acaa536a413182a306e25bdba6464eab73dc7417cc63d86e1540982e5192eba2648a66b6591,0x101e08484301b85fa556a3d420155ed1a62042320c9f21d74db8f90826203c103504c2a94403510022f06514c8240]) (by decide+kernel)
+def stopd7_13:=stops 56 [0x11db4af0e11857840e1f4678708de97d8d23f88f840e133c38499cb7d01c25b87089a95e33630af0e176b2dcbb47f5735712f600c08933c2149c033c744224af,0x2a56e3888a97b8de22a5e8ff8c2bc624615f8da3fde8c30cf8de8619a105ae319ee323f841bd8c67048c4ce67e358ff1840c3b42bc2461087842ed2bc017695e,0x76840919075de08122758409150d3af1d42449b43d09126d0f4244bb08122ade75e3984897610245dcceb71b0912ec2f46acbe1391ab2f823b891e11dbcaf082,0x10eacaf3abc772bc2520bd3bc2cc2f4bfbc31657dea430edbc1665c667de081666784a42fa]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_13:stopL7 stopd7_13:=stopg7 (stoph 383 1136 [0x840989008f7c864a11ef993ca21d193c10b318e733e215c4c2e7ba021f22880d847ae1208f5c540a6b528131662cc5989024c53592667316621897408132de08,0xee042cc5ac4fcc408a060953132cc56ed2e2480c581312203104b023dad7745d7b41b10baf606d917514c4861d11f7908fbc08f9d98908f9c8047ae3d429935a,0x121b90977e50486e4090bc50de0689311ee93bf3120120780484e0483e114424170c20ffa50903c08530480e677a047fe0be8107fd2535a011fbb31020ffa447,0x8efd0c5107e24571ba51a440081cef0de52de925e244f3befaf1223920551a786ce89cc121784062042ff0486e14c406977e0243f14]) (by decide+kernel)
+def stopd7_14:=stops 56 [0x1feb17eeee3fe3e8fc31653a578c5e3d95e3178f257d21853a72d21853a76d2184b272d2184b276d21851676d2185ce768598c2b4b8ddd4af18b9057d21920ed,0x63ca20fb0bb553107585db0107c84ac20a6792d88297cef3589fac1765d8578410533c414804be0af57527c2bc2ecbb777ac5f8a78c2bc53c40c3b425614f33f,0x4615e17a20a5f09c88297c20a10a5b840bb2ac2ef204bb0bb1e52ec2ed54cab0bbc85d85d8e2ec2ec01561768e25c85db02e42ed817620a2061da102ec41d617,0xef640220ef0af08402210f0af0958cfac4025f8ae8c2b55dc7f45917c2bd1649f4591fc41]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_14:stopL7 stopd7_14:=stopg7 (stoph 536 1160 [0xe7129ed1dfa1d288123f85740cdb2da90123b8183d891bc0982467324af6810df08801178122f841d45fe49a346cc6a501e08477e0c09c82634680915c204e52,0x5a4a249412478de08d609e92891f7880923c914f74e204c4227faf684515c124392bd8921c8d3121bc4e27642760477e089ec45996e810022f02047a822ba061,0x23c5124be73cde24bf30ff125784fba37881253bdc9711bc497e15e3d30925deeca0210d6092092dc6f128629ac4e9451bd1125b81092bcc24a70927c90925cb,0x849be29f788250f03bc4a0e127f9093ddeeae24ef3bc808444be3ac378939ccc0917c49be04c4849ae49cf3ef157ccd6240931cae257b0499e126380de24b709,0x943c084a0e37ca6fa299ad1f7883bd2278c8fbc5bdd2584a2e127f90939c0cae63e3ac6598c6f3ef19704c47de20c2f704f286f29cf3ef1610c98f571de9128b,0xf094bc964f1b3107e25371b894bc92918252f01c42ff40989909d9309f310262120947cae0bda114423589e94314d6c218d692bd18f712939902410251f7de20,0x16f4b278253]) (by decide+kernel)
+def stopd7_15:=stops 56 [0x758cfac20619b5840c3b4256a0210dac22a5e8425b10778425bac210f459ac4f8578c23c2bc46419da15e20619a15e2061da15e128084342bc454bd0840220ef,0xa20efbc2061db0040c3b4474416e104e441df90e3fe428fe3a220ad0822a20edac308fac30adacaee4fde0958cf095a419f582f4bf082d758cf0959df4cf084b,0x4cf13b1c26a6789a84295e3a391657e448e895f78744af3b377f2bca3440c394a3440c3b516c40c39516c40c3b55e440c3b4c8440c3b61081876881920ed0817,0x4ecca4be7831fde0c214bf45d1f84ed174be45d1fc285e04af4450a12bc008e91e384d421]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_15:stopL7 stopd7_15:=stopg7 (stoph 414 1189 [0x4c25676bc651244abe04d1a413a53bf42be7575dffb4257b78c90103841948ae82a77fec15c4a8e056d4ac82f69025572710953c22381012a792c25471975208,0xc054ae812c387780d27b72b528a204c12c396620604895fc095fc07cc429884510309492a10957ccae0d40bb7da06296e25670d4d313ed095dd9884ade04ade0,0x5cc0dec4b2e04afe4f28929185c7704b0e4060c0087c84191a30963c75a9598984b1ed78ca24a4945740c981848bde34b825770955c24b31412b784a9e48079c,0x3002ee10e8081c4988a21dc10f78906516620416f450c34f68539b85a212d38cb520b33da44c47b04842b8967c09890c24133d944993122dc010f861f3104896,0x6b4a4e909284e25662042190262cc451081]) (by decide+kernel)
+def stopd7_16:=stops 56 [0xf922212578e10918769d688497c8ba2125f11788496ef0a142579dc85095e77210a5be478fe1117caf0a145f2bd5ec284af13b185789d8e1876e468ffa15ecb7,0xca4ef0a13292bc70509949de64e3be83272dcc9c7f0a17872bc2848bca70a122f2bf411796e4ba1425392e85095e17a2125f6498fe10ee4af1cf1092f4424615,0x841c5ca7785097295e38284b94ef5671c5ca779d68428ae9ee64e10a5b850abe95eafa10a5be8c952bf42bb96fa073cbdd0e2e57e81856e81857e81c30ed0838,0x1cfc9d2f473f26cbd1cfc992f44bc214b71cf0852f4214615f92e10a578e0851876]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_16:stopL7 stopd7_16:=stopg7 (stoph 374 1205 [0x7b16600f9d9a0041e0409895996cafe6242360c9048c52dc1d49aec0071c52dd31457a410ad8a2b172dc158273e0848022f091ec2a01334022f2415a04325e61,0xd830a267b4510262288f69091b0adc6825015451925184dbeb8e8fb896e6514648d9486fcc40b310d9f63de09c10211265b13c108752200f3861315fcc42988a,0x52d350ae261367c043e0a840c82db536102054da50550c974cf796e650c910c92890aa66f8302739886120b890c24a20042ecc4842e24309289843264da69062,0x157f310abec461bcc4c25596a6be88c4]) (by decide+kernel)
+def stopd7_17:=stops 56 [0xde97c1200de99ee463f847972bc23ca95e3d6f26578f5bc895e11184af1eb4612bc7ade3caf090099ccf082def1a758416f78b3ac23c495e1201dd99e384749f,0x225e5f2bfa2497a272f325f7a1853a76fa184b276fa1851676fa185ce76840bdf467a31fa2f4209cfa33f27c7f16b18568416b90678416b8067841bd906785e8,0xf94223a5b88ebcf96f00475e7cf779d11d27c475e6c9f2ef11d23ef4018678411d23c24023333c24012f33c56c615a3b230af11d1d92dc4e4615e104e6119e27,0x2f4ef4be4654632f42f5614be5835812b45f4615a2fab02569308c2bc8cc615ef3a23a5b88ebcd96]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_17:stopL7 stopd7_17:=stopg7 (stoph 419 1209 [0x2198477e51661b6b61570c53f2b9c0f9ac4f34c0aa33989874600f390c9b315b08131080de62040810309e512751440ac3208d33dd856261144298823430ee62,0x5dd8c2a67310ed8b7e62cc43a532212464c6ccb7b0d8d44c09465bd82621d041b10eab669880c710631a94b6080d88c131662049fb5a8b59584221084e5001f7,0x2036867a10748cf481f31589056078c5c120b8c960a9a6242cba2cc40c0987796d2462b24c8c1302a228ea0c0decd49ed0a6214c4988c18e74bea2125582b31a,0x114423589e0ac0e205ac4f10eb007e2ff42b4ae8624c40836cbda56510e826]) (by decide+kernel)
+def stopd7_18:=stops 40 [0x1f8614ec83bc6173c83bc4bc474b78432419e104be419e10476119e26e30ad43f3bd2bdc944dcbb1d33bd2bc74d614af205185785e8c2bc205ec233c2f44bcbe,0x8b64b257e5b8c2bdc74615f96a30afcb31857b8f8c2ad5e4a2cafcb11857e578c2bf2b4615f95630af3212e72bf2a4615f94e30afca51f44bc615e3aa30afca3,0x198230af721185794694e95f97e30afcbd1857e5d8c2bf2e4615e]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl7_18:stopL7 stopd7_18:=stopg7 (stoph 356 1218 [0x3758da6d2ae248155745bedc4946cabeb046c2deadb11e57ca0071d098906d14e722d76d74d89f8907b04cff7206af1063de7f225798874280630a996629ac4f,0x6c5c4302f62988467d09283da429994252cc432571d185c4302f68931257102623d94420dc043e777ff6931b9bf6551dc8c24603aa45325caa8a214e630e82cc,0xdd32aebda044993fcf60988574843a24ae2281f88a7bca48848c99d04ae819cb44fd0255c0dfbcc42b8243a09891368204c628155ec5729ec4d9f39e6e9f61ae,0x14c42060a344a04cf60350598cb5]) (by decide+kernel)
+def stop_d_7:=((((stopd7_0++stopd7_1)++(stopd7_2++stopd7_3))++((stopd7_4++stopd7_5)++(stopd7_6++(stopd7_7++stopd7_8))))++(((stopd7_9++stopd7_10)++(stopd7_11++(stopd7_12++stopd7_13)))++((stopd7_14++stopd7_15)++(stopd7_16++(stopd7_17++stopd7_18)))))
+theorem stop_l_7:stopL7 stop_d_7:=(LA (LA (LA (LA stopl7_0 stopl7_1) (LA stopl7_2 stopl7_3)) (LA (LA stopl7_4 stopl7_5) (LA stopl7_6 (LA stopl7_7 stopl7_8)))) (LA (LA (LA stopl7_9 stopl7_10) (LA stopl7_11 (LA stopl7_12 stopl7_13))) (LA (LA stopl7_14 stopl7_15) (LA stopl7_16 (LA stopl7_17 stopl7_18)))))
+def stop_x_7:=toC256 stop_d_7
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stop_n_7:1048=stop_d_7.length:=by decide+kernel
 abbrev stopL8:=LevelN true stop_T 8
-theorem stopg8 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true stop_T 7 491 491 2523 0x7ffffffff 0x800000000 (ofL [0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x100000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fffffffffffff]) stop_PM stop_QM stop_C16 stop_K16 stop_t.perms stop_x_7 Wp hs=true):stopL8 Wp:=levelStep_fast (nl:=2523) (nx:=stop_x_7) hs stop_cfg stop_l_7 stop_n_7 rfl h
-def stopd8_0:=stops 40 [0xb8768c4970edf170bf,0x5a2265fec1132fc024,0x5fa4a132fc44fc17e1,0x4cf17691984bfa1548,0x7f1c2265d8898c2bc4,0xc44e864afa171fd52c,0xb61132fd9847fa1b1f,0x68fe0044caf113445f,0x72bc60a395ea9e3faa,0x23f9468f651a3f8014,0xf8046b2bc623595eaa,0x4860f7d9e0bf0add85,0xfd8d890ff482065fec,0x225f947a42ff624547,0xfec045f80d890ef485,0x20d85]
-set_option maxHeartbeats 0 in
-theorem stopl8_0:stopL8 stopd8_0:=stopg8 (stoph 245 491 [0xac4d2ac84587b3687e,0x59371ea8a2c5c69854,0x4b27563c21164f2f18,0x7b5ec5aa2f1dbf6a15,0x38be55155176abce79,0xfd9b550f5b55d6a155,0x753b26a1978d98a73e,0x6da87bfd6a8b9682e1,0xb96a9b65c1d6dac2ee,0xf845db4e699d50cba8,0xa4b09bc548860e73d,0xc1774470586db2aa4b,0x2a117a85caeb14de10,0xd3bad3c5522148f48a,0x55f610c1774438e0b0,0xf9542a44a7c94ece99,0x6efa891757d934174c,0x4b2d5682bdabada0af,0x58d152a2fb2a05df1a,0xe445a606ce2d973d99,0xa4ad153beb7961e464,0xf20654f634854aa576,0x154295a5d]) (by decide+kernel)
-def stopd8_1:=stops 40 [0xd848b7d910b7d8e0bf,0xd8f0bfd820bfd830af,0xc40c7fd860b71db0b7,0xf6282ff62a2fec6c2f,0x51e3fec28f2ff62e2f,0x1b0afa1d1ff614897e,0x654af4171fe87c7f0,0x5faa1952fec0ca97e3,0xca95e32ab8bf5032a,0xbf494465fa4a212fc0,0x307bf811b2fc2b446c,0xa63f804823677a411b,0x6caf11b245bd128fea,0x88dbc2fc408d97e304,0x46caf1c2365b]
-set_option maxHeartbeats 0 in
-theorem stopl8_1:stopL8 stopd8_1:=stopg8 (stoph 204 523 [0x953a0ec1a785c2995d,0x2eef552915753b349e,0xf68d75207e552950fc,0x35ca63f0bd3672a6b4,0x953c92a0bd3d7672ab,0x1c76c819e4f85d5da4,0x44efe0952b50b161a4,0x2cca7b88b154b8bfc2,0xcf0b9e2e3e4e565e30,0x8e5cff69dc8e845eb1,0xcf417f3e3becffd717,0x5dcb2d0b087e1879ac,0x12cf4c4f8567860470,0x6925aa6f1b461879b2,0xf70c839f2d567f7e40,0x6f0b5a28f5af6a9fe9,0x412a22d54f6a183858,0x4d5f45a094aa7fa995,0x5a88e0b0f93532094,0xc3220b42c31e498bf9,0x41ab51]) (by decide+kernel)
-def stopd8_2:=stops 40 [0x3074caf3671fe89c7f,0x6578e9ae2fc74cc17e,0xa3121de15be0bf003a,0x2b54243fd215e97e15,0x18b485f8568c5a43fc,0xad0090cf0ad0090ef,0xc2b4f17e15a66290ef,0x209f0ad245f856c42f,0x856982fc2b4717e15a,0xad0047d148fe57a3f,0x6198cbfa2d1fe8ac7f,0x77a43632fccfd217e,0x93c19e012783bc624f,0xf82fccfc7f41e0bf00,0x2fcd8fc17e6d23f9b4,0x3c402fcb782fc178]
-set_option maxHeartbeats 0 in
-theorem stopl8_2:stopL8 stopd8_2:=stopg8 (stoph 186 550 [0xf4cf771ba7fa3a176b,0xb56be930aad5447039,0x33526455f4624af22e,0x44cf3626652b3a5d2c,0xc218cfe3c4c3332161,0xb0f8b160a4cdc6442,0xcb36a8aefe1caf9989,0x55f434cfcca86a861f,0xbaae6361d1215736e1,0x3b5d7d710e8af2c5f7,0xa8a38588e162ba9417,0xdaaf3af3cd8755d76a,0x67fbd373db17366a4e,0xece635560435848999,0xbcfa790d1c89322179,0x4f68b1e1f267a3a8ee,0x3c54c7c9d190af7e8e,0x8ce2f922e2853]) (by decide+kernel)
-def stopd8_3:=stops 40 [0x19e0aff048bf89e0bf,0x1de0bff0f09f11e09f,0xf0b8bf6de0bff060bf,0x4c547d01e08f01e0af,0xde0921e3ec0047a43b,0xec90bf7490bf043121,0xaa3f800490ef49d0bf,0x43bd24c2fc275217ea,0xc02480779e18fe00b2,0x8487fa01890efa2f1f,0xd000487786da42fd00,0x91c1de15e90bf4191f,0xd2183c7d8048e0ef18,0x43b448d217c9151e3e,0x37242fc3cd217c3222]
-set_option maxHeartbeats 0 in
-theorem stopl8_3:stopL8 stopd8_3:=stopg8 (stoph 202 576 [0x6969ab2d35134340d5,0xecfa1e2477da63e95a,0x83848a24083e4bff3f,0x9982d70afc22412441,0xf0502ef92c78989193,0x315b2b2a9bcfdd990c,0x3b18bded29ec44bcae,0xa56cf0cd755b7cec3b,0x8d8f1083cdde6449d8,0xc96f590319c3c5b240,0xa3b112f61b3d891793,0x313c1838448d2ce686,0xb9fa6f376c44bcefcc,0x870bd20a394a1f3a7f,0x3a336f3846c78e5cc2,0x9b9024eea7ec38cfef,0x9476cf5724bdc82753,0xbb04d8f1c8333d3e8f,0xd5556fa0e54f76f7ce,0x1a7b3d50]) (by decide+kernel)
-def stopd8_4:=stops 40 [0xc1de90294af6890bf,0x6245477d81890ef189,0xbe189171dea06243bc,0x9171fe92317e18690,0x1fc7dd217e4ce90be1,0x4bfd090bfc090bd557,0x3690bf003921de9020,0x7e94ea4307ea0d8fe8,0xd4bf0cd485e866a430,0xa446d2fcea5217e907,0xa5f804860ef187485f,0xc05da43f50547f4882,0xdd8485c27e85da42f6,0x4877950a42fec24547,0x2a42fec0afa43bec00,0x42fc52d217a6ca3f9b,0xa0a]
-set_option maxHeartbeats 0 in
-theorem stopl8_4:stopL8 stopd8_4:=stopg8 (stoph 217 491 [0x3344da7562c9a9e87e,0xd5679cd33356defc9e,0x4b202580684ae31eac,0x5425a0efa19adeb3e8,0x9707825b01d38b983,0x7bf17d412e8f499b5f,0xc061210083c2b60978,0xb38a1300f061178097,0x2101dfa1ba36424301,0x8c46b84bc10584480,0x32bdba13080f09107b,0xaafbb2ae84c43df9d6,0x6307f864dd56defbb3,0x861320a79ef8b9f42,0x87b343e7db04ca33dd,0x310f62d39a27b53099,0x2808c84421114c3e21,0x77d2840414baf77e12,0x5ab6f55161338973f9,0xffe97fe878c2671cfa,0x44a1338e79c2681e31,0x1669821319e135009a,0x551da09a00be73d50f,0x2a865db0a4ecca1018,0x9ac3acab6f4e953aa1,0x39665f49ec2f213600]) (by decide+kernel)
-def stopd8_5:=stops 40 [0xf8daa8487f8048a8ef,0xda8fe36aa0bf1b5485,0x1ee24e90bf514625f8,0x84877b65090f750917,0x97e20a90bd55d1fc02,0x1d717ed80243bd20ae,0x717e38e3f8e3a42fc7,0xa42f828522e3f9995,0x2a45c7f8b1a45c7f05,0x16148b8ef0d3485f86,0x1fc0245c77a444b8f7,0xc68d217e25690be55f,0x1d97c90515e012223b,0xe0411e7d021bb2f811,0xe604765f000411e770,0x8fe0023d81dcc06ecb,0x811e5dab0]
-set_option maxHeartbeats 0 in
-theorem stopl8_5:stopL8 stopd8_5:=stopg8 (stoph 213 532 [0x4da35e123852ea82c5,0x25fe82571609b84ae8,0xf65d67faff41378f1c,0xbc04da0509c03a10ed,0xc1150087c042c22109,0xf2b609c40be8f670f9,0x7101091879dfd8bac3,0x9c83aa151a287864c2,0x667f6e9a1398616b90,0x2873d85a27165b67bb,0x13a0096c30b412c027,0x3a8cf74d0c3cb0b59e,0xee84ee2cc84ec1df21,0x4b81d84b209db3fcc,0x13c80f36742780ef3f,0xb3fcd0c2750e84e43c,0x4ec0309cc67bacf22e,0x701e373d9f99709e40,0x565c2780109d067f82,0x91c1b9e10c08b3dbc5,0xf05827b1e8f2613d00,0x27c0109ec7ab056b09,0x61c112808742a1feb8,0x1290261e1240b7846,0xe0e84fc3c13e87427a,0x140009f407f04fe027,0x502398a14089427f0,0x1006be50a0c7b90a08,0x286014280a]) (by decide+kernel)
-def stopd8_6:=stops 40 [0x43bca0dd97e32e50bf,0x32e40bf3c51fc00479,0xfc0047903bc80dd97e,0xc7f5631fe8d47fa331,0xf545c65d982e32ee8d,0xf4723fab28fe00b8ca,0xe8ec7f5671fc033395,0xd1f8fe008ecafa3d1f,0x2e5f8cbd2195f4823f,0xec0cb93e32e60bf1c3,0xb89f5032e4f8cbaa27,0x7fa451fc00cb95e32e,0x303765f8e1bb2fe91c,0x91fd40dd93ea86ec9f,0x15ac7f003823cef56]
-set_option maxHeartbeats 0 in
-theorem stopl8_6:stopL8 stopd8_6:=stopg8 (stoph 136 644 [0xa7652bf9f735eca4be,0xba5fe7c9e4af65392c,0xe6e150bec864a5f369,0x3ce5d92daeb4c6ee7e,0xc303c3e8a638b83072,0xf0654562d8dfe35ea5,0xf5bcd4a973c0c3730f,0xb68e01c80f67308113,0x3a61d9e66fac177376,0x783e2bb676d1450eee,0x7d757fc0faeed6cbe5,0x74c0cfc4c7cdd28ae8,0x129eb48]) (by decide+kernel)
-def stopd8_7:=stops 40 [0xb1fe9247f0011e60ef,0x9447fa4f1fe9347fa4,0xc1702ec6dc6fa531fe,0xec702ef8182ec7702e,0xbd9a47f36d1ff82a2e,0xef8402ecb702ec0702,0x9b6f02ef8382ed0702,0x49774abc0bbe0ade5d,0x2edb702ed4702ef833,0x2fc0702af8222ef82e,0x46c0be0a3045f05182,0x3f851b82fd005197e1,0x851aa2fec05197eae2,0x717e146a0b70a3505f,0x28d]
-set_option maxHeartbeats 0 in
-theorem stopl8_7:stopL8 stopd8_7:=stopg8 (stoph 179 657 [0x370a6d25db03a738ab,0xd3c2ee450fb2173a2f,0xe2de6e122e6509da43,0x44e351292d0ca58b81,0xd4e52d4d69b6151ead,0x9170badd6d4d61532a,0x4c6ce405c019cd6dd6,0x154e939d69f4d5310c,0x75a534e154eadcce6c,0xcb758558ab73394dcb,0xd421f9658559a4975b,0x7025083d29c3e8d59a,0x58781e02e07c56aa32,0x403204ba10860e2b54,0x4019025a9f63353a53,0x953a8649535d3c8ee3,0xebfbe5a69ad4a9ad29,0xc9ad2b0f87f1]) (by decide+kernel)
-def stopd8_8:=stops 40 [0x3f8519b797e14688b7,0xf4ae3f851ab997e6de,0xe9647f5751fc005195,0x8be008de57a37a22d,0x92b8e2fc95d817c4ae,0xba227e96c7f257305f,0x12fd007897f4ba3f92,0x1e300bf2c1e25f820f,0x98fe6e61e25fd2f8fe,0x789b895e1e2aee5f9b,0x97e1e260bf1c1e25f8,0xf15c5fb60f127db078,0x3b4007895e1e2889f0,0xeea417e1a417a02e48,0xd20fc000a41df23a17,0x6905e020]
-set_option maxHeartbeats 0 in
-theorem stopl8_8:stopL8 stopd8_8:=stopg8 (stoph 213 698 [0x21937a9aa91db207ed,0xe1079bccefe0c64e76,0xb7b830de1c2c4e28f0,0x4b8607f21f4531c5c1,0xce1d5c3054f1bfc835,0xf839f09a6d7587d736,0x23e4e609bec9e60a40,0xd0bb5b39a617c86a19,0x1a174533f9e81767d1,0x7cd0eefb8f87448616,0xd6c4d367fc1f3ccfa0,0xecff2f0431cea8ae07,0xd59eefddba749a15bb,0xeda5a73c7e769ea376,0x78c8ec62f567880640,0x6f0d7766a59f6cd365,0xe32135239d217cda10,0x6cddeff8f15b643338,0x4c6b952334db1f9547,0x4e345da92cfdb6c9e]) (by decide+kernel)
-def stopd8_9:=stops 40 [0x3b813a907f0e0520fa,0xb8fe0523a1fc0af48,0x2182e3f80029077029,0x20ef9130bf012181dd,0x6dc82fc0409077802d,0x3f857c82fd00090778,0xbe404097f82417a402,0xcd905eabc8fe007483,0x7f0120c1df211b4bf0,0x7b4c63f85dc82f6984,0x4ca3f8a0c82fc52e41,0x120ef105905eabe8ff,0x2fc8347f20d5c5fb60,0x5c778b0c85c77869c8,0xe2ec3dc6fa671fc048,0x237185791b9]
-set_option maxHeartbeats 0 in
-theorem stopl8_9:stopL8 stopd8_9:=stopg8 (stoph 262 729 [0x6c9ed19c29586c91bf,0xe98cb0399e58403207,0x56b6ef8b332dac2e72,0xf18cf5eda7dfbbc56,0x3e99e260633711610b,0x2e2080b8198b6d33d1,0x91aeed08a5e9a22f2,0x396f351dc94ae70891,0x4eda59a8ef08b99314,0xdce110653395b1260,0x6c0ad2d793a49d053d,0x12a0496c2eb7b23ba5,0x23645a6716895b4f22,0xea167e2164a2017050,0x5d4f76a45ea7bf0bda,0x422cf713c3558baeda,0xd2ea17a17736401705,0xab1654759a65ed85e6,0x2ca24f3ed494e173ac,0xf299d756870b1611a8,0xaafca1f74d274636ab,0xd32a464850f93b918e,0x933c8bacff642929d5,0x6ab16567b72e58674c,0x780ba0d430b34833c,0xf8d132284588264969,0xd0edd658d898cec244,0x67]) (by decide+kernel)
-def stopd8_10:=stops 40 [0x8dcafa691fd5fc7f,0x614995f4d63fac08fe,0x47f0052657949a22fc,0xf008e2578c4712be9b,0x16e20f10b70020f70e,0x7105f8838c2bc41c9,0x2dc708396e20ef0bf1,0xdb08396eb063f88398,0xd388ff4de3f883ae2d,0x2a32bd0747f0020e57,0xdecd770bf00546578c,0xcd63fa0f8fe005eee1,0x65f8c17b2bc5ec916e,0x70bd96e2f6f0bf102f,0xc7f002f657b617b2dc,0x7a]
-set_option maxHeartbeats 0 in
-theorem stopl8_10:stopL8 stopd8_10:=stopg8 (stoph 169 764 [0x5456cc43398b417e6e,0x628d5effd737d3ddb8,0xc4b39f7feb725d25d3,0xd5663ce22fcaf9c81,0xd3aad39b4e21a0fd6,0x6621ae757c18b9bcf1,0xef97d77d64751d4f73,0x54b8b643ee6d69559a,0x896991c8c2ca678912,0x2fc6b387e93d6f0bab,0x5d6c8b89a9d0c744d4,0x2fcac5d4178bb5b451,0x27e6553d662e3d1a38,0x9fa5b2e451357ce45,0x2fe7268b05cb87d115,0x4f3954c8e191c9a16]) (by decide+kernel)
-def stopd8_11:=stops 40 [0x3067caf1cd1dc7ac77,0x4f9819e2fc00cf95e,0xfd398fe60660bf3031,0x8ff4f23fd3b8ff4ea3,0xe209a49f184d257d3d,0xd257934982fc9a5e13,0xefb570bf0970bb004,0x1532f805c207780297,0x4af6970bf095b85f5c,0x1970ef1970c1df7029,0x47f1f1b85f5cfc5f28,0xfe0075c3bf45c2fd61,0xb860ef187b85fac38,0xeb123fd3f8ff4fa3f8,0x2a047f00a2e1d]
-set_option maxHeartbeats 0 in
-theorem stopl8_11:stopL8 stopd8_11:=stopg8 (stoph 98 780 [0xc3913c4f4c6c9e7696,0xdd57f6dcbe8644b133,0xae77376bebe61d1fb,0x922691d4e7c2da6f37,0xd0d5f43648ea0c6473,0xb22a721fa6c5954d0f,0x94161858b9ce112e49,0x248991710c57cdd415,0x2ba386792557e6]) (by decide+kernel)
-def stopd8_12:=stops 40 [0xb163f8b1dc2faa0c7f,0x15e02e223bc216e17c,0x210c0fb043181d7705,0x5d8209f2fc00260758,0x5e86285f82b45f8208,0xc10c287794ac5e8628,0x3a17fd8a17e084143f,0x7160478fa0008a1de5,0x11f4581083f8b02187,0x802c08ee0530be1c58,0xd6205e86205e86205f,0x17e084103fc10c2077,0xe000881de43a17fd88,0x6d2f8704117cb1a40b,0x83103f811e207d026,0x41881f8]
-set_option maxHeartbeats 0 in
-theorem stopl8_12:stopL8 stopd8_12:=stopg8 (stoph 290 790 [0x678710b927a535d379,0x930fb7bb70992a1fe8,0xf7730f39be36d36dec,0x6eaa4d9cb016c04d44,0x86bf515294c786c641,0x5d676a63e95bd05d44,0xaf477be8f1fb9d64b5,0x732052fd47513ce9e4,0xcd39f142b2253df9cf,0x39b33c509270bcd285,0x2652cd13bcefad4e06,0x6453beafd43fccb1be,0x165f0fe32489dafd4d,0xc8c17df61a5fe644b5,0xcf34db2a17c741ce72,0x33a45d4b699a9662da,0xe0a58ecda6d9afeff2,0x85f0f12c6513db39a0,0xe89a69e4765f4efba3,0x97ab4f2729e4ab477b,0x31d2b3c031074d8c2f,0x936f0597df38148230,0xbf909b9e5fe51df17f,0x40ca85f42ce73c8c64,0x9e42fa5aea4be379d7,0xa4bb7ad753e47692ec,0x89f255]) (by decide+kernel)
-def stopd8_13:=stops 40 [0x3f810c207702ac40fc,0x440fa0441e1fc08410,0xbb103f815e20770e0,0x7d800440ee0443a1fc,0x434a2f434a2fc14a3c,0x11e3e9d4a2fe5562f,0x7200448fe409811fc8,0x61fc801083f9002187,0x20ec5f201c08fa4009,0x477021992f9002447f,0x91045f821652fd0000,0x45e86345f823c68fb0,0x47f3a345fd6345e863,0x45f02165347f023ab3,0x208be0910468fea853,0xa08d1dc26e08d1fc12,0x478d1f425]
-set_option maxHeartbeats 0 in
-theorem stopl8_13:stopL8 stopd8_13:=stopg8 (stoph 257 862 [0x3107503585f34bd1d,0x297fc947b85f44ee0a,0x5f1617f5b7a5dd4d43,0xf17f53673f11932b7a,0xc9584be6fb2fab151d,0x6539cfc2c5ef69e5e5,0x2d7f4cd48ab2c09e24,0x5766bbeefbbc66f7fc,0xc4a91dafd2d4e6ccfa,0x27d6e5016c3aad3d25,0xe310de64e96ab4016c,0xb40d7505666da858a,0x8d0d0198474175b348,0x52c9ae98f85fa6e3a8,0xd44fec5650b9a3a93,0xa28665a1c2c0eb9cdf,0xfc9b0bb16a4b2116a9,0xd47dfb07ce2abeb450,0x7bfdfbb74b05f53cec,0x7456405c0ec5766a37,0x6b9b6c9cc5eac7317a,0x4c72929a628a13450a,0x614575c16db3ef150d,0x292947286c19565333,0x1054ac]) (by decide+kernel)
-def stopd8_14:=stops 40 [0x3f8106347e020c68fe,0x868fe0558d1f80ab1a,0x891a3f9302347f028,0x7f021868ee05a8d1fc,0x8d1f40961a3f810834,0x17a347f027468fe1c0,0xd17dd8d17c0af1a3b8,0x488d1fca011a3f88d4,0xbb295045d800468ee0,0xc78f90418f1f608344,0x8f123ec1563c7c820,0x7d821078fb0430f1d6,0xe1cf2edd1e2ec11e78,0x760bb1e3ec15e3c759,0x88d4bb047ba1f7d8f1,0x5823c88fb6c08f1f67,0x1061473ec0023c7]
-set_option maxHeartbeats 0 in
-theorem stopl8_14:stopL8 stopd8_14:=stopg8 (stoph 343 907 [0x846915d9aea3159dbe,0x23761c980e483a1c8,0x3911df7c143951e0e5,0xe603b3439701cb074,0xe4425839a06d821cc8,0x761c880e6c3315d930,0xe482b0e743ac87380d,0x6db0e80073e039e160,0xaca77dfe0e88074202,0x1d200e4c63f3387462,0x2aec1d38f074c03a50,0x68cf3661d40351e334,0x520d12309aeb32e5e4,0xe605a3339a342287,0xf83ac0c875619c21d5,0x50075a11ca2be6474e,0xbe0ea8583c9a1cc80e,0x7481d76ae82b65bf4,0xe0ac9978a17ade0eac,0xccd6cf1ae875e35c3a,0x1d800e941bc39d09af,0xb2843b112875e03ac0,0xe61d55c96db6b0ec86,0x6a8bc6a876625db8c5,0x543b41aa65b29f756d,0x5b6c1db80ed8076a05,0x1dd00ee44a1dc0e4f2,0x96272659daa8b9718a,0x662d0ef037c3bb01f9,0xf16671877c03bd1a87,0xe61e5878203c00cc3b,0x696666a87e62d85995,0xe180f0853983bd1adb,0x183be1cd3cbb5b1e1,0x61c725e58feb9eb0f1,0xea1c3b612d7fac3dbe,0x5583eaad7e6f9ceead,0x2878a25dadd59c67d,0x3c712ea1e5878c03c2,0xb101e7cd7309b87900,0x80564b917ec3876403,0x80ee04b876e0313107,0xc3ca01e200f0c6a1e4,0x2f30f2c2bdfb5a29b,0xb0f38079a03cc]) (by decide+kernel)
-def stopd8_15:=stops 40 [0xda5fd2045fd20418ff,0x423a5f820d90ef043,0xac5e82a85f820d50ff,0xe083123f53020c7e86,0xc7e821818ed043031d,0x831f60832c3f41080,0x18af0de8bf7418bf1c,0x88ff0dd0bfec18bfbc,0xe9062fc0020c77820c,0xbc305397e3da3fd21f,0xe2fa18bf11d1fc3642,0x2f62062f6a0fe1aa17,0x2bc36a2f43122f5306,0x2f44062f46062b4606,0x6785e84c86]
+theorem stopg8 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true stop_T 7 749 749 1048 0x7ffffffff 0x800000000 (ofL [0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x100000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fffffffffffff]) stop_PM stop_QM stop_C16 stop_K16 stop_t.perms stop_x_7 Wp hs=true):stopL8 Wp:=levelStep_fast (nl:=1048) (nx:=stop_x_7) hs stop_cfg stop_l_7 stop_n_7 rfl h
+def stopd8_0:=stops 56 [0x8bf0c30057861882dc30c116e18718bf941865f840c33c779e32d2fccacf17e18616e5f88786197e1025caf0012e57b938fe8823d843ce8ed0079d1da16ee8bf,0xe16e19a5f88786697e7b31cbf3d98a5f8422d2bc8b6417f008b4bf0045a57aaa8fe1030cafcc31fc30ccb4bf32b1fc30ccacbf0c3905f861c02fc30f217e1863,0xe10f1de3ce78bf10f1e73c7f887c03c7f887803c7788785b97e109a4af269905f802692bd1147f0819a57866e42fc706697e00334af0cd105be648fe10f0669d,0x10f105f887822fc43d0b4f1de21e10f19e21]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl8_15:stopL8 stopd8_15:=stopg8 (stoph 558 975 [0xda88d5a2b2f6ea4755,0x15da92f70a75da7fa1,0x380c802ea7b1a7a59d,0x1e90aa974f48b55df3,0x5257592fd8ab28ecd2,0xb40d748cadfebc894a,0x8cd771feb6c2d12a80,0xfb7c82c0660b0852a5,0x73aa23e8d019847278,0xdfbb75152ab5a98fa2,0x2e0fc76ea3b04cd3d,0x4d7f2c13b6a7347ec6,0xba9e44f4c76d52792a,0x45db8093c92c05b08a,0xe11aad547ccd669f6a,0x9455ef6bb4476c2264,0x5529efcd5698955246,0x2d1202d035d494d49e,0x66680cc23a458f4b7c,0x57536ab61b49019823,0x488854c5cc3a923ae9,0xb24eba1633b23d1d34,0x93626e56cbe849c533,0xf6d976485e504ecbd5,0x4c676d267a73f1d922,0x2f282765f564cedf5d,0xd1527341d9273f29a4,0x9e74e93befedf9d6e5,0x77cf08b4ab5bf3b16b,0x589db7da8563599362,0xc335d462ab6f833c76,0x84a09db226a4ea7158,0xce6b34b554d8a91c24,0x52755ec76d59a8e58a,0x24e48adb94b845b25b,0xeaa8b8d8f887892157,0x9d83f630d354a4b512,0x862fea76417d569d4d,0x995a4aa1563f06adae,0xd6946a5469dcbf7e94,0x59136d72f15434dca3,0x2a935e0b9d37ebc7c5,0xb6a92ae3b628d36e7a,0xdd46adbeb7a1a3752d,0x354edbdcd525bacfc0,0x56c8efa871578fba77,0xd989d4e7aafbf6869e,0x8a577f6a3561a5adc6,0x269eb55b277ddf53c9,0xf39b53ddfbbd51d0dd,0xabe351b6fb6a63ccf7,0x355bdf9b6a73c66c51,0x9cc2c46c9534eda768,0x63c2bc84d2a9dfb7a8,0xbd16d0fd8ed77dfba9,0xaefd1d4b5a94e51a68,0xf77eedd456dea7a9f]) (by decide+kernel)
-def stopd8_16:=stops 40 [0x6c18bf5018bf0cb0bd,0x18af0c88bf0cb8bf,0xed20418fd041851cf9,0x3f4106c876820c3da7,0x31f2083543f410611d,0xad0de8bd7418bd1c08,0xfd0dd0bdec18bdbc18,0x872f40020c76820c88,0xbd0c3da5ed20c5e86a,0x308e97a1b215a1829c,0xbd0d5125e8be862f4,0x8bd6c18bd5018bd0d5,0x8bf0018ad0c88bd0cb,0xab123f4110797e26a0,0xf821158fd0432b1da0,0x3aac5]
+theorem stopl8_0:stopL8 stopd8_0:=stopg8 (stoph 832 752 [0x3a645f2f0458835d9e25183e8f4602bae3a0620623537fb98c0bc7505089d55cc88450311eaca291eb21e621644afeab5e82037bb8a62ba2389ca24098b33d82,0x2d601fd2511b7e4c871d5ae8ce623d3591a3700a8d5aaf54061bc180ab9884e12f15b10eca1d48f32ab99150459946ba28ae1fe7c88a6be44f41ad8924725816,0x56108a20382c854772d91d35ca225810c9adb23a6b864d6c271d4c5112a88c981315c4e3ab5ca312a89904c571d05eaf1d31254104e23d613b6474d7cc632532,0x18109c6970aaa79928cdaee8f50ec8f6c0bc758c880e23d04206aead73a8b51eac21d01cc6332e8a420dc101be6b95b71088c133d1cf104c63dc954625c1c8c3,0x62348de3131885a18c31f4389e1862469bd0c31111890e008646291e2ba53a8430cc7b8933826309cf65c43b2ad4f44c34d15d429e153d06bae3a4c026ff413,0x97084a31bc53107a1cbf3b6b8e86e10885e043794611e948c5989221c2139c4ae8629ec3794618708415d132bf10ef4aba1c2104c0c406f05714c4082a350aa9,0x569bfd4673184aba81434a25686b97961caa929da923557f2512369262185718457d652323092535b189a840c6a7ab31926f830653f31190394661c311791649,0x4513a066c85f82415ca27b4c57131445bc63540d5f128da6ff48d8aa511380a56ea91a6ff4a0565f19d50325584a]) (by decide+kernel)
+def stopd8_1:=stops 56 [0x4f800b72bc2dc417e082dcbf0b7485fa80b72fd10c2dcbf4471fd11c2dcbf9416e5f843c16e67843c16e77803c16e779e4432ff3347f10f0847e658fe21e389f,0x8ef12d3c5fca1c78ff9400f1df99e3f843c90ef5211fc2283c779e0932fc35cf17ee523f840e93c76a0f8fa102dc8f0816e5785bc82fef05b97e16f909f1c16e,0x29f3c5f9789e2f871e907f9e0852fc4ecf17c00f483be0003c779e1352beb1e2fc2bcf17e29e78be0008f1da31278be087a31de00f463bc384f17eaae3fca087,0x80e017e40678bf2038078ff]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl8_16:stopL8 stopd8_16:=stopg8 (stoph 577 1082 [0x293f7bfd0a9d4effad,0xe929db8fda151b23e4,0x9a2abccf6db7ea5dd0,0x513676f9a0edbe693e,0x26cad6ca6619a92edf,0xfe8b450ad8b8e9dbea,0x2d02a46e96ea5eebdd,0xf9923c48c85dc91604,0xdf95b3ab6bf4dfb89d,0xb4f4a66ea245553547,0x3f6d26a8aa3fae8b6a,0x27a2a9e4a92d479491,0x6629602d8ce4aba9f2,0xb9b1b49e9168cc2a4f,0x80b8081a245908d40a,0x20958c95f225957d8a,0x785a27180b40d75311,0x11dc6496e38f417112,0x42a1758d53406611ff,0x913f0d2522aa033038,0x1223743e46ad4acf55,0xf4eb41564aa54f82f6,0x7e1325684bd212a59a,0x33f26b6faea554a8cf,0x39b47564ac22454919,0xf3bdfd679d444180d0,0x2444edbeaa2466bd64,0x77df963ad96ac7669b,0xad2577eedd417de65e,0xa224552ed61a6c9113,0x7b7aa6cd45666a5b25,0xc048d2f2651eae6d45,0xc656667e2474642c05,0x3080d3c8ad82b3a9df,0x148abbdf4ea952a660,0xfb7a89f27bf44694f8,0xe86e934f00c215c05d,0x5b8a753ddfbbd40610,0xed62a6ee9c6aefd29f,0xedea2530892a86a954,0xfba8a6d7965a570977,0xa2b7f5e0f1fbeda77d,0x7505fb6b4ea35f0a17,0xedd457015bda8d77e9,0x64977f2aefa7adf77e,0xb757ed5ef7e8044842,0x224667e1c255955abc,0xc57ea4ae8112121e30,0x728d74567e4f7db5ee,0x36775daeffefa653dd,0xefab73ebbf35da4bf5,0xaba37f8a44449f5364,0x563eae8c11acff8a77,0x7569e2aeffaca457fc,0x890e923216b25797ca,0x6353a1763999d9f85,0x19a9d9d1580c81005b,0x2f8322917a661f27b,0xef931c7cc8c05a06ba,0x6a1a9d1d46afa9a5a8,0x88fe5a01701acfbfe7,0xb32301681aea334f2a,0x58c5eaeb006416971d,0x119e2]) (by decide+kernel)
-def stopd8_17:=stops 40 [0x558efadd0bfbd58af,0x4d41563f4170ac7c80,0x1107d63f412cad63b4,0xd17aeab17a381563e4,0xa17bdab17b7ab15b5b,0x800558ed055911fb5b,0xd65c5eb6ac5ea8ac5e,0x42a65f00ac56d6445e,0x7a5facb8fe18e08bb0,0xff6885f821910ef043,0x3023cc0028877c4e85,0x1fc105897e0b117639,0x4734c5fa60578ef0b1,0x45fa6e85fa605d0ff,0x1079923f80260477f2,0x104a923f8]
+theorem stopl8_1:stopL8 stopd8_1:=stopg8 (stoph 731 800 [0xbaa069bd927cbc3f11f16afa205eb5432a85a5127881823453da262406c48a213c123414b8876511b40eeb211f132ee61bd1262b76d0fa843ad98eab6515ca7b,0x289f04453d44f8251019441b42754cca13a74c5728b39a9796e93231646c9ae84082dfb913ca6bab6d914c64fc81ca26164483944c21beb288cc884897bca2cc,0xc661d89580563f4467d281d30a647943b432cb01bb29f84ea95f4ea13793f0bd66a7b554151aa0aa9a632038a9e91ac944b7f6426f8988c437cc9424d28844f8,0x3f3e21a329af47b288a0bc0d9af040981c43b4c982aa11dbb266bc4153246330546a812ccaa81b2a9af32819d94aa8c01f138308421d94ba91e5132305928ec8,0x2d34c0aa7a54c4093e204c43b66133681f28c9a1f28196bd0c8773e8c1d93e87603597a29ef9f9562286e049a237ef62d35fea3398c126ba81934a31686b49d7,0x324e0ae53207f69d258a810ec6f669895a5ec4192990daa664166306e1b0de13d82714c4a3048a274984192304f05713e62b8262ba2041138309bd0420da5ef6,0x109301f25182435818ba444699904099ed06d02afb4791dca4e2f66d74e63]) (by decide+kernel)
+def stopd8_2:=stops 56 [0x71d33d20ef1373d20ff2053d20fe0bd3c5f05e9e907f3d0c82fc89c7f2273c5f913c82fef043c778be9e2f5cac7f0900f1df7a01e3de01e907bc0cd12fc80c7f,0xf4657e6b8ff9aa3fe698fe103a4e1de70ebcbf295385fa918fe103a4b1de58ebcbf2952c5f860e92edcbc7f3c30af087a11de3aa78be72d1fc21e90779e8520f,0x9761e318bb941e25d878a42ed407897662e37e748ff9ce3fe728ff9c63fc03af27f3847f0852a5794ac827e014a93e52b9be57e6e8fe114a4afcdb1ff3647f08,0x398878]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl8_17:stopL8 stopd8_17:=stopg8 (stoph 365 1200 [0xb82d5f7539ebd52f6,0x12ec00be3c25a875d8,0x9ac259035dc3556b66,0x7823a0b866b980b81d,0xb60acc7a3e699a6689,0xe55ad12f8189897a04,0xb6df12fc728b54b0,0x6c09660c9a744c1026,0x4c4c30ac4b40261001,0xcfbfe7689883d8cd4f,0x5784c508fe0a01701a,0x5d12e422b4cc4b8064,0xbe131863b664602d03,0x8404b416944c70ca53,0xa7f329563098a1589,0xe0e625f8b09923c264,0x6affb9db97130c3a02,0x76e8a25c8f3b01701b,0xd644c606984c0002e0,0xb7fed09961d132859,0xc41df98f42608e602e,0x98e153a644cc11c4,0xbc899a005c02648132,0x7c05c0ef90fbb01701,0x5c0cacf4bfd730ff0,0x2678d432899c08ca74,0xba134405d13403b4ec,0x99d561ba6a7555c7c8,0x5a2951c4ce1e57aba1,0x1e0158f09a039899e0,0xc18d4a352b35bc4d20,0x4d61613543a26a0134,0xfb956a45522752dbac,0x6a254e89b004d716db,0x63569e26c8134c18b5,0xa26e0136c747426d0f,0xc5ab511a5169d67f7d,0xc31f474e13744b93d8,0x2ee89c01d27137c09b,0x7c75016409a80c4ab7,0x74b016409c21d13682,0xe9db62718f5b13882b,0xf77189b623ec26a830,0x7db139478de13903b4,0x83613983b709ae2cee,0x9ce2c62268c2a442,0xee9389cc04e411f13a,0x13a42b2228c1af0429,0xb82226c0e626b067e7,0x9e2c4eb02750138009,0x16a89da3ccf2844ec0,0x78f789dc3db380c81d,0x5aa27]) (by decide+kernel)
-def stopd8_18:=stops 40 [0x23fea2c917e08254be,0x1f25f87c922fc107c9,0x47f820ff2fc3e47f04,0xd0117ed01123ff7022,0x7f82bc48ef043091de,0x39922ffb122fc17624,0x22fc9742fc112e87fa,0x226f2f8002247791a9,0xcf2fd66c7f044b65d8,0xbf5742fc702d479820,0x431bc112195e0016a3,0xeb042061de08294af2,0xc2bc13a18778e0430,0xbc10cf4778b78c2bdd,0xf618578c1cf2bc67a2,0x280430ef1846a57]
+theorem stopl8_2:stopL8 stopd8_2:=stopg8 (stoph 802 833 [0x2d1d56e07c138210ae3b9296c61988f10844bd1e8463aa1a316ba6867a30d4ea5b599904c4513140e29895d8209b29bd94d6654c614c426a315663de5033a66b,0x1b06139ecb88b4453f2d988131314626b680e579c35db94c47a4631680b11f86bb6ccbda781c1310ed301f0388d8364b3c65cc81c93c4d8267713873854a23d3,0xd9935230379894be5d23fe153a89c1aa9e1c36213a12a077aa2894651b27b2e21d807c87940e30c6543feaced931084f8d8a0732ec158262c81f2e641027871,0x18a5c4556451931a6f3a7744d3717b5d72d7ed571dfde621d34c40153d01a886ca28861de4a31eb14623ca73e53020686c13e0b434a5e2b6ae6e0353d05aa7c6,0x8235826207f362eb3038240fe204c6104bb047923130b277c131840ac60acb9d413130bc158d463be12e28c112e77d1464212b0455d69823c8c59e9df41af231,0xaf0da8d3b63d1d1308a7bd933b8324298948a2988c3604dc448a23b888cf73358214c4503f230c211b311dd326331e9186498a335e3ac5b10a62c83f8a62b60a,0x7bac4fe4531de22c6061854447756c45512aa88a101e58eed9f14c4acf4765c5ac8f82b3d1d610260741ac13b988444020991a04d1f6296f303821d81d66229,0xc96645e7a284263a26e6b149710ed214213293]) (by decide+kernel)
+def stopd8_3:=stops 56 [0x8d4b9a97e8963f8d4a2597e35308b71a9905f8d4c02dc6a6017e35318bf943525f840f12ac3c611761e320bbbc1e25dc00f12ec3c73b4bbceb0f12ec3c5cccbb,0xf199844f8ccc82fef0cc93f78664bf19944d2bc665cdcbf44f1fd13c664bf199485fa81992fe50cc97f9e63fbd2c227c22c395eb0f08b7cf11fc20d495f9de3f,0x103fe41de3a61ff20ef3b11fcec6417f78207f9de2fa1fe5eb9c8ff9ea3f87087f97f28207f9de25a1fe5f84481fe7784501fe7787f84997e11d07f9da10664a,0x103ecaf001f657e7c8fe45237e7b8fe]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl8_18:stopL8 stopd8_18:=stopg8 (stoph 413 953 [0x3f10aa00c83def56c1,0x44f00259846e88540,0x79027f6113c42b0190,0x6a80c81d16a80c80c2,0xb13a032033380c81d1,0x279812d0230fc82b2c,0x309ea28fa13d07b1ea,0x2d8333fbc064027b0,0xaed84b408dd5500640,0x113e000c8290a13dc2,0x403613e4785cd4853a,0xbb8cdefc2d513ec09f,0xc4fd0613f07a1cb67e,0x5faef8c277013b42a2,0x980d859abe27f0a7b6,0xe2c4e6cc2a3c42b01f,0x8a04050111f140009f,0x798544f00ec5030e93,0x8816e9a5963344f702,0x14b6fc27a0d405b027,0xeb8f76cfebfe896a0b,0x54587e81db6684f501,0x9f83c6c6edbdbb4f5f,0x9b3fb72fa193db34e8,0x5d079fcb0ffd141013,0x8307b03dd85f85050f,0xb3f7aeb3f0fd43a280,0xb3c3cffdb669d14181,0x696e8a0433fb76cd5,0x89e403e161c7d94507,0x2b1e9713e409ec2339,0x5b02a528a9b38a0600,0x80a1222ce2840561e2,0x50b14e176d54d6f142,0x5d9db4dc50c04c9db4,0x42d017450d16db0b9,0x88030a1e258fa78a1c,0x60142c795b9dbb6fc2,0x85c13c51102868e628,0xc6687e69e2890143c0,0x2775507ee03d908cd3,0x9b4e1f98a281be2898,0x85e119a66f737c26,0x83451604c5150df10c,0x518028a8572ba6628b,0x3203f801e51195568c,0x28982f379b35e4f50a,0x5b8461fc80fd82b6ea,0xb076ccbcd146413d42,0xdf7539b5e5fec4c828,0xf40bf15628d8146832,0xe0f5cdf4f2fd39a687,0xbe9edf75a6a1b1e628,0x28f888a3c03f147439,0x148408622dab14801a,0x385220ad9]) (by decide+kernel)
-def stopd8_19:=stops 40 [0xf820c3107f021888ef,0xf17c0847e3f8108fc7,0x1080df3fea34417e0b,0xc7f041be5f880df2fc,0xfec8117ec81083fc37,0x107d821108ef042231,0xee8417e09d083fc702,0xd17e0847a3fc5bc417,0xe0af083bc40e797e23,0xd17e082f4bb000841d,0x7c0855cbfa8f1fc265,0x37e08bfa911fc10f89,0xf0bf74f0bf1c09e1f6,0xfc10f7976082d4bef4,0x24c117e2fe3f8217f2,0xe9617e09d2c3fc]
+theorem stopl8_3:stopL8 stopd8_3:=stopg8 (stoph 774 865 [0x22553aa770667a8a48c566a1ed862cee2989df917a8f8c0c2902ef47ac47c35c79e8a40e46604cd68a31d5a64426b47a28e2319109fda4bac82631d9a64226b6,0xc422304cf496c4131652a98846072910659108a20382c8947c9316631ea46cc422c36f06447f310947c13102667332098908a0944070ca46464d335fa0546a29,0xbc0da4b709918b2301bc8928c0de886f8308f43692098b3166204c0fc7432c47284774e992e1e9186510a62f5802a9750d4aa9191498a225b14c30ee0981fa6d,0x40cea953230f4751447a84061b49664326f88188c8fa1a8210df32251f060d82c854aa51214c361e8ea101e44d98864df10309f9114f4744c20437c1b2839444,0x26bcc34f530906b19244e85bc0834a7d438ec8f619930de6dc30dd7c368350dd08a1bcdbbf69af30d632298b5036078ecc3441ff01728d52356109b1fa0549e0,0xd83251fb1906004afeb481c8a07306a2985528f50de445b2ad464132329516c82f114f4758422880e08131171896f437d587647b14ea8760604c7cd453d33f91,0x5a3159afae40b3be6204c453bf0de4496cc34430a60548d14423622d8249fcb883fe05548760c728485f6f623ed6e5e4f0247e3f4ee5811afb13b8c7ca074308,0xcc4066f8d5315c4098984556a9639023bb3d4a4]) (by decide+kernel)
+def stopd8_4:=stops 56 [0xf149105bbd38fe10525d1def4ee8bf0866657803332bd5647f0837257e7e8ff9f63f8dcc82def0dc96e37390bf1b91c5f8dc802bc6e4416e37208b708372e8ef,0x8bf0ce8bb0866a5799ae427c719a93e00cd4afd031ff4047fcff1fd624713e107a4af003d2579178ee4ba3b92e8fe10524afbc2925b8a4e42fc70a497e00524a,0x3a1857847508ef12f745f39e8fe40ae8bed071ff4147f0901d1dee763f99bba2f9d08497d0003a3bdd09a95f59d17e20ae8be743fe5f047470ef0859d1de13ee]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl8_19:stopL8 stopd8_19:=stopg8 (stoph 425 1315 [0xb40d7503e3caada4d,0x7fd09a647e176466a8,0x51aa149380be2db3f5,0xa4b6955a6805f1ef78,0x531850d427225c08f5,0xf0b32a02d034c02f81,0x8f9bd6d5016800be0d,0x5a11dd1405f006604,0x49852ab650ae656334,0x2f8033024c802d0e6,0x602774c02f8b762f2a,0x5f0cbcb42ab8dc806,0xa3a6cc403301825be8,0xd4e052a2fd0fc8647e,0xcc2e03504b2527fd26,0x152745a193e47429f8,0x8b11a864a7571ccedd,0xc8ac7ec284ac921772,0xe15258e85736ac7090,0x12d20a8a25130e38ea,0x11968a753cccf15913,0xfd32d8a6949a771ca,0x44fc0621eb193f4c7e,0xc28bb97006205e54bd,0xae17f7aea76faef350,0xd32794ba8e7496aa33,0xbea1bc85fac77b3d4d,0x9210bf00b405cf9a2d,0x2dba588f900b4197ae,0x8e93d548cbc58b98e3,0x83867cfc1604885654,0x18d6fbb5466a5b45d6,0x51d99fad015c17a4bb,0xcee46a8d4b43e0b8d7,0x5b4462bc17585466bc,0xae29c53790393745b,0xfd3f5380ae0305f178,0xd3e493aa556f82ced2,0xbacfd69ba35f52da98,0xac84a355ead1406606,0x25d11ba96566adf5a0,0x5ca7a692df63056439,0xc7cc2ff5d259294969,0x355b6663a91e44ac8e,0x7c434b6648ad4d162a,0x232f8d3]) (by decide+kernel)
-def stopd8_20:=stops 40 [0xef057961deb073cbf,0xde7d0e041aa7d0004b,0x702747982c05d8e041,0xf1d63821763817a3cc,0x2e87d8e05d8fb1c0a,0x3b4023ec706b823ac7,0xf003811d63810409f6,0x3a2bc10ef97e08b94b,0x3a3bdd742ffb3a2fef,0xd16e3be3f9728fe001,0x963e8e58fe01d15ed9,0x9288be3722f8dc8fe3,0xd15e090a4bf002de57,0xd1dfeba17fdbd17f7b,0x47f4291fea4c7f000b,0x2a5]
+theorem stopl8_4:stopL8 stopd8_4:=stopg8 (stoph 585 895 [0x7a5239704c61da1d86b0452de6d3f1b59ec3c63b198565114909cf41f312b846c9c5ae1b39e524290241ca2b881786c5ca484138c467ac2715d959a62419af18,0x446af988345101d02b24c3794a082624510811260704510547514a09be3cc36af24d13252310ec1088db5c6446adec21fd1cc633490a420dc130de3256519084,0x91088c4c2231fb11e0164997e84a237eb918fd08ef886f0dd326331e91865b642cc56087e84e712b8bd82190fd0857e212457299f6189b08fc882f0d89b081bc,0x91315b96944150563534c9768d328988930382c8a64b926468a21d04083651309d6cc758a7b10150caa95234206a1875467d1967e40376d944696bd33c3f2877,0xfed5310548c06a21b398c176392310c331ac46d140e6f325c46996cd31874f7940a948d3652266b10264e2060f60b3101b048986c1394453de6213895c3d89c1,0x1b63728c857ce3b86e3b55daab8e]) (by decide+kernel)
+def stopd8_5:=stops 56 [0x747f08582c4ef09f0b12fc2742c4bf0c1625d967412fcb1ce97e10564b1de59cfcbf39b2c5f84e8ac97e18564bb0858e1dc58e643f8716387f002c70ee0c70ba,0xb5018ba5018bb0818b1d618b0cb9f61b9163ec3055963ac316c87d861c58fb0c00b1d6198163ec304f97613a18bb0816257800b12be305897f282c4bfd091fce,0xd08bbbc18bb0c2825d861972ed14431761b9176182acab0de8bb0d90bb11f0c5d861c5d86005586105dd20c5d862892ec3143976e8a18bb0cc0bb0d18bb9418b,0x2c90e70818ab0]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl8_20:stopL8 stopd8_20:=stopg8 (stoph 375 1385 [0xbf8d88b1ecca167d3e,0x9bad9f80330663c994,0xbc1489122f1e13596a,0x97d3e554cd03a4475c,0x568535753595c86268,0x9ab25a2805612a53eb,0x25ab9152d31564c7a4,0xab22635faa4a82ae2b,0x4a30a3a0fcdcca969c,0xa662a516d5e1c98ac,0xf2bd07e6cbe6342297,0xb2f851d4bec3ea82d7,0x73679ac3eb5f2caf5a,0x62327661d9e66f59b8,0x1e507e74e55f35d6d1,0xa7329feaacbc0c275,0x53669228a8b1a42297,0xe8dd722d8ac56448e3,0x6d2ef1d940e1af2c95,0xdc7e01904b46155de6,0x6b0174c82cc2a73e9,0x8bd5872f2d931f4328,0x4f2fcedb3f5e60bcd8,0x2f1797eb5351b3f459,0xfd58bd5a3a035814de,0x2c72fabe751d78b3d2,0xe5c5190ea5de85cbea,0x85e58697fb39cbf489,0x871016c189aa2fe8fa,0x26ce28d706858f922e,0x40e5dc0a2f67d1097f,0x3d45ebb778705dd5e6,0x1dbbd64779d3f5da58,0x2c0f9f3b393dcf6159,0x5d71e217d944f0f97,0x3facb86ec7d17a01ac,0x57e96d9d5a9be22ffb,0x151df17f5343f6a685,0x65c5f8be699b3a2fab,0x861522f4c0d533621d,0xb4b60dd4304]) (by decide+kernel)
-def stopd8_21:=stops 40 [0x1e8aff4b8b76de8b7,0xbea5c7f25d1f49747f,0x5e4477f6bc57801cf2,0xa9d2bea6c7fa991fc1,0xec57f65c4fa8ec4ff6,0x53e3f9bc8fa6f23f80,0x23f9bb822fc112c97f,0x2e3fa8e84f9bb8fe4b,0x94c8ee5323f94b8fa5,0x1392f8011a95e5ce3b,0xfe24e08bb041da5f82,0x21052fc0280477a158,0xc52fc10b197cb223f8,0x2a847f041a65d820]
-set_option maxHeartbeats 0 in
-theorem stopl8_21:stopL8 stopd8_21:=stopg8 (stoph 261 1422 [0x797e5c3097d5b328b6,0xb2b82485fa6cabf0ba,0x60d217b914551777b1,0x30c0c3fce8d93ef523,0x6c5b239d5cfce44f8f,0xe90525b48fbaec0b01,0x4aec21cdf582e707cc,0xbed80b001fda9b2c5b,0xdea3b676e9694abb73,0x7017c4615e0aaee6ed,0xde18f11b7402d035d2,0xdc680d60b124142845,0x382e749e4aaf195f59,0x4f5db79276ef6daab7,0x564f3bf6564f27b9bb,0x11c2c3c0ff27b28bab,0x6a0ca0742cb808b019,0x7ba9d16ad5976753d9,0x8fe17b5f5d40fc2374,0x60a387ed3e151cf3c9,0x2fbede16a84d545720,0xeb1383320da7ebb54,0x3f2960a962ba174199,0xa2c3eacd496285574d,0x4d567dd2bd42cb6153,0x171aafd9628]) (by decide+kernel)
-def stopd8_22:=stops 40 [0x410a88fe0425688fe,0x22fc10c497e08214be,0xb445f8219b447fd51a,0x4778cd8fe0866cbf19,0xbc1662bc10a2bc0024,0x5a57d528feb463fe61,0xc01d695ea0eb4bf187,0x8c29b2bd6947faa71f,0xd95e536f0bf105365f,0x7e4da30afaa91fc014,0x9b4afaab1fc9b441,0x608095ecde3fd568fe,0x4af101785f881012fc,0xf2e91857d578fe0040,0x5d257d588fe5d220b,0]
-set_option maxHeartbeats 0 in
-theorem stopl8_22:stopL8 stopd8_22:=stopg8 (stoph 297 1191 [0x7863e8c0806b0ea1a1,0x59089da386806b1ef,0x452314c4ca08daaa46,0x516886308b280d7718,0x58763e2d1801ac3a2d,0xa035874d67b6bcbc03,0x65846b889cab55962b,0xde0358d9285951a9a2,0x20a68fd31c34035867,0x64a35d2701ac6c9429,0xb443db250b4815c7f,0x4459c4ad0965531690,0xc444dd0b4c03aae169,0xd32341dd845a802d38,0x9552854ae52d749eba,0xa3091354a9c147cd1a,0x53f0284013a407897,0x100b0205790c8d0ad6,0xc0b1c058c02c484f16,0xdc8a35c4dd279ae164,0x97c16113346fd2835c,0x7a0284813a82b13340,0x442d484f16340b0405,0x5a05ac01c5ab02d50c,0x5cddca976b97a7668b,0x404eb026900eadd2e9,0x40056c02a7814480a1,0x16b80bf370b616940b,0xab3116b80b0fcc566d,0x62fa766bc5af11086,0x405713151400c405b0,0x1a7154c178a5e9f80c,0xec845af02ee2f8d786,0xeccb30ac862985b105,0xc1645b21ef2e1f395d,0xa764bedf0b99087e85,0xcc547ecfd3f45b306,0xb602f397c5b512c5b4,0xb71ee5f0c2cfa5f145,0xb6a2db016e05317145,0xe5e21f99364566d0c5,0x322dc8f70]) (by decide+kernel)
-def stopd8_23:=stops 40 [0x80a94beab51feacc7f,0x85f802a52bc615295e,0x88c917e44698bf2238,0x5c8ff56e3f911ea2fc,0xa7345f55e8ff5763fd,0x245f953c42feafc7f2,0x57ad38fe54e30af2a7,0x8607f1618c0ee0054e,0x7c00b303b984c2f8b0,0x81fc318103b870581,0x3020773020f0fe10c,0xee40c091fc813303f8,0x303f9008607f2018c0,0xc0664be40c111fc816,0x1dc122c0be400181dc,0x86068fe18c0d]
-set_option maxHeartbeats 0 in
-theorem stopl8_23:stopL8 stopd8_23:=stopg8 (stoph 146 1466 [0x5c802c80cda8a14159,0x80b610c9e016c5b430,0xaee6e77db5b4323821,0x6f31525fb66c15c172,0x2dacb310c0fcd39ba3,0xbc79a067357152d652,0x29b25f57e4702ca7bc,0xa0bce5f49682b3d795,0x5388a5ff797097cbe2,0xfa5e7dc05912ea28e2,0x570a30abba2a736532,0xc4c4f76ce454953ae9,0xaef8ca5a9ae11c2]) (by decide+kernel)
-def stopd8_24:=stops 40 [0x3bc0303477286068fe,0xfc9817f89817602230,0x48ef68c0bf009981d,0x80d4c0ef0cf605f806,0x778818c0ef0a56057,0xb525fd60882fd40c6,0x88fcc0fe0c310c0fe1,0x1de221303bc446607f,0xb181de17ac0bb00218,0xb00a181dec03b4bf00,0x223bc315817e2bac0b,0x17410817cc0515e018,0x82840fe185081dc108,0x7e00a103b8a10787f0,0x1925f840c92ec20649,0xbca2d597e48e50bf9c,0x64943]
-set_option maxHeartbeats 0 in
-theorem stopl8_24:stopL8 stopd8_24:=stopg8 (stoph 253 1490 [0x9ab8bac0de1c22ec04,0x7983cc58bb005d904f,0x7b0bb435972b790f3b,0xe00e2ed0176c730f38,0xc0a1e62c5dd054ac2e,0x61778261bcc2ee800a,0xc87177c079ea1e5265,0xbc023e28be6c9857fe,0x145e102a376cba2f38,0x32ac5e2138e8b3c46,0xbc603182f083a46178,0xdf0e118228bc409f38,0xc1145b45e3005e0d59,0x5545e4038c93080561,0x149b228b61760045d7,0x455dd0705b807551c1,0x7aee9dee688d92124,0xc05db02ec817543e66,0xbca25b22f20178c0bb,0xbd005e712c5e61108,0x40bd805eb02f5017a4,0xf40a62f3866084817b,0xc0848a79e08484fcc2,0xb40bca22104240bd23,0x897ecc2f7004245317,0xd4c28be0035f4ec2f7,0x96bf8be405f106a797,0xbea05f402f980d793,0x5c5f80617dc6a617d8,0xda2fd017e4182e272f,0x5f002fd034b8bf625,0xc98beaf97617e40be6,0x7dc0be2030d38be82b,0xfe0b78bf60c0c08971,0x30bfa35e62]) (by decide+kernel)
-def stopd8_25:=stops 40 [0xf2fca2d697e509f4bf,0xc27cbb0813e5d8409,0xefb413e5fce09f2fc5,0x1e11feb0c7f005027c,0x8027cbfac51fc9f47f,0xe5f8c09f2bdc04f97e,0x4f95e13ea8bfb013,0xe142fc25a2fe7042fc,0xbf0820a1fe106143bc,0x10a1de503ecbfa050,0x850fb0968bb9c10bb0,0x104143ec20c2875843,0x7d84f850eb0851e1f6,0x43ac2140fb3ec25028,0xc20c217658217c0021,0x21c2fc21e2e]
+theorem stopl8_5:stopL8 stopd8_5:=stopg8 (stoph 1335 909 [0xa3bce4796cca72877a4b2cf4efb11e4643943249cc3222405580fd28d409a625511a219101704f4432215f8922d584cc086aabc86472810642d2c85a23d640fd,0x9226632c8afc43202075482720932239646e1548be889564044e7a0817e63d51df0e715b146091df0afd8648aab9d1154ec4601aa507fc32311e95eb33236527,0x10219068a203a3280a8d5225e282ab2821ea4a5e23282232311e2b8246e723c44624270c8c47a574210847bcc4b11e5bca12b258546ac478ef332c77c39cb621,0x1156a7d3bf92c30779ad897ef9599d5164b4e511eb207e88c81a0aa45ce1e8c3a0631bcf464ea98ae20c824ae51875297663d8717a27b7b086ccd68423da5297,0x8f6a8754d34636514ed0ca5cb477a7253bfb532d34311cb42cc8c65393be6423c51528d4075aada535e168d2d1477a0b0fe508b4e532c8dea60d0c2111e6ca39,0xbe8618ea2d59d4554c2236d43e186fbbbca6be295ac5ae5bac65cf0f8d4ef945d532d14f177a66b26ba6fa099f541b6895b3b69df0603e0a1b94865254efa108,0x3929afdc99459e9932665cc990f288f2c2c408133dd699203f948cf7d2ef4a82aadd4ab4b34ef8668e291ac1addbee62165582ed1958ce1ac77c1de09d7a48a3,0xe6875e4b3d3be823f2819d0585ebe392face272228b325a2c8f672cb2cbd3c7bf97fe1e530266be7acd24d288a372297b937f1ca2da2cf452f900e8ef9961965,0xcb0d8b2cd499a5f7fd68d70d2186134a6a62650962d134b6257123f2168ef94640945b648f37d10336dca1264b23cb3be7a8e80726591ee6564191677cbe8f58,0x3cb122d4a281ed9c609e9df2c8fc99f7c895c94c85acc8aa727543ed48d66d68d67ce07bf9e74435932d90c998f1c373bd8e5e353ce470ca694ee44594074822,0x1520d28d52d60d68d23373dfcc2a472b45335fb93292d2b09a7a4277d85923cf4b11ef9453289b53c70865a843e6ab2846eb40fb3aefe78d110ce8c948ff788d,0x3295ed97cac815564535779c40b77f3de8c7af647a71ce558e3786156def058b5c353c6c26935b39a1633db6e4130af1d6dd632f72cbd414229ac3e596b2212b,0x4b5b35596b7cc277cbe5033c41c86bcb32165557dc8b531d888d1aad15db988bc1f0dd693d977f3d8091ede609f10cd7df2512713456fcb13af13d3bf95ae459,0xae50c1c6a26a76ac6e5416c66a98da4db0db6de6deed3be066089e9a42887822668a043ee43424ca946fc68cc544247a3bf99786ef1bdca351e28e44550cb7dd,0xad0e954ea255ab55e]) (by decide+kernel)
+def stopd8_6:=stops 56 [0x7c274417e13b48bf09d7432c7784e842c6784e842c7798d962fc274b6437c27471637c2740163bc27427cbf08b16578058b2bd14c7bd0b1fc21648738e2c90f7,0x9f27c004f95e13e20bf5013e5fde09f2fd56c7f9413e5f842c13e67842c13e779609fc86f8e2c13e6f802c13e779655b2ff43c7bd0d1fc274211e6363f84e8e2,0xc7f282d08f6505b21fca07163f94002c770838fca041cbe08a0b1cea07163dd4002c738838ee114163bcb04997e1ae58bf1071fc204f91e1027caf09fc84f8e0,0x4a0058ef55f1fc2282c77282c1267f280d72]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl8_25:stopL8 stopd8_25:=stopg8 (stoph 409 1530 [0x2a2ff817f827f2ec86,0xfe04e5d860015e4c53,0x8186010182583d145,0x30300017fc1397618,0xb546060618140c0806,0xc60712d5f4c4e5eb8,0x46bcc60812d531397e,0xb40b18180c0402606b,0x7518240c1006070606,0xb06aeb1770755758b5,0x15f73eba10d5cbe9b9,0xf597d96a8b372a8c14,0x1610c5ca2fe5412c0c,0x9460b11182818987d1,0x618380c1a02c8c1805,0xbfc021af18400c1e03,0x8c61100760e65dbd8,0x30a00e7fd8c260612,0x1800790ade01000615,0x30b8af18584b18440c,0xd002000c32118c303c,0x86c6a61848325fce30,0x183400c405fe030e01,0x86406bcc30b8963098,0x4c818044bce09f01,0x13c00c4030781409e,0xdeafd461b01ffb185c,0x8c281902b44b5fa9a,0x3080f712f18084e152,0xf01874738c3406150,0x210618804b187c4423,0x62403000188c0c4406,0x71196bf8c4c062506c,0xfe0c1af18a40c50062,0x80c57f96076018a80b,0x7818b80c5a062c0315,0xc0c64063103180f631,0x6010017f18d014218c,0x44a3158187c13180c4,0x8e00c6e0c31b0af18d,0x62005e4c863a031c81,0x18916a618ec578c580,0x62104c06202ff818f0,0x818e057cb18d80c5a0,0xbc9fb18000c7c0c31e,0x84082317018883244a,0xe3178189007d46040b,0x814267e4bcfec63d15,0xb18941bd409e0bf9b1,0x3908c6360062018c07,0x2d7eabf9a5d78c7606,0xf37023188189833d9,0x62803138af8978c0c,0x8af36a31d018cc0c64,0x31e320897ec640031f,0x19100c86064201afd4,0xc8e064603228d6db6b,0xcf58c9229d19b19200,0xc960debc64a12c0800,0x64d12d18100064c028,0x94000f203193c0c9c0,0x652032881]) (by decide+kernel)
-def stopd8_26:=stops 40 [0xd3042fc20bb97e707f,0xc2082fc20c2bc2122f,0x4585f84785f84c842f,0x4f85784545dd8085d8,0x103ecbfa03f84a05f8,0x84445fb6085f86c8fe,0x96085d16085d800857,0x84385d84705da0085d,0xb97610784bb5b1085d,0x2ac2122ed3042ec20b,0xd84c842ec2082ec20c,0xd84f85584585d84785,0x3ecbb37f085d84a05,0x1b042ec206c9761]
+theorem stopl8_6:stopL8 stopd8_6:=stopg8 (stoph 896 1112 [0xb4c566468b4c501d2d7182b47781048229698886cc2b8558c37f208a215a7d11f38818ef8854f566222d12aa322c86859137a7b988a667fe6463a1942a5657e2,0xac2986da7d43264e6d314de68ab137d02152d310c2987cd12d04bd1f440c096b8546158538db4fa5b477c2bf10c0b9d0558bcc22b98023017c2928817815836c,0x114f474afc4ad94570407f6990c8e0059c6f45d0afce005ad9a6462509c320647a1feb221642fca24c7a0ff86459991b29031d97a043ff24782b61a06049be30,0xd7e22c204a3f1140739c2a85c2104c43a93f11105588456280d94422b443e2b82fe703e30875208607588f56fd451847a3a0ae2431975054ea1faa2ae5323f73,0x912535ed81d8437cc8203944204cf698437cc826244b9441964c25f88861483e8097821ba03e93d619afa86cc9a9e9f88a3d01294448303e9051a19e54887d88,0x8c4629712196582a6ecdfd081a3afb22728a6fe840daa7af54335581ea498c80311e91a18fe840e8fe840e229ea18fe841200ca20dac8a6645332b22c8c899cf,0x1fb99ce6f226d8d730d9572905a34c8ccebc2a354308f4131ea06caa1443af3290a627a8241442cc77c2de515b101ca4548f2b335a0388431b6f8461442ef2c9,0x625d111b0ed9365359350a916c8840985488ff0c1306a0568b296c4108010f857a73112d88249542b8580c96c43a8578b650262c990f28b971b2581c1b2ac06b,0x11df14c1a82b0ab1d7991393d9711ec38352a9b3a865137aaab112732f0a03acd42a46aa10cca29350a916]) (by decide+kernel)
+def stopd8_7:=stops 56 [0xc7002c77961352bc2161077d62c5f857962fd50c7f0948b1de58cbcbf0b32c5f960912ed0647f085a31de38b463fc0168c77961bf2fce8c7f9410b1de22258bf,0xae962fc47c2163bcb0b7976e923f841c58ef11f1c58fd1c14258ef1c58214f7d058b7d038b1ee38b643f47161e93fc73a397e3763f8dd8e2fc6ecb17e00b643b,0x141c39d40e387ba80070e708a0e1de7024cbf0d7385f961857842d08efd111fef042c77ba58fe10b7a3bcb84b17ca8e3f842d90ef2deb21fa3d65b21deaba3fa,0x2284877281c90fe500121dc1]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl8_26:stopL8 stopd8_26:=stopg8 (stoph 638 794 [0xa6a83ad15efface99a,0xd0ca8065302f50d39d,0xbea1ab47868c6550ba,0x4f2e32b88f4632b016,0xdbdf688ca6258cb00d,0x1465911afe727353cb,0xa70fd196c0b69632d0,0x5d0ccbc31e1cc65c06,0xf464d03238197837c6,0x6103300897b232f837,0x31f16466ecd38cc406,0x8f466311e615980c40,0xc6660e8cca06640325,0xabc6691119a00cce09,0x9387a3240018823ad6,0x616b5a197c5a32b81,0x6c02ee19ac0cd40062,0xabe58cda0db31f6146,0x749e9cdc780c405aba,0x86d57533e8acebeaea,0x6215fce337819b847,0xce00ccc519500c9e0,0xc3300e467202ee19c4,0x751aed5e33a008ce60,0x330819545b519d8046,0x2f94677033801466a0,0xc67106c66b12e5c337,0x9f2a509bd72d9cfc4b,0xdc66214e3280463258,0x28dd0359fd6bc59f28,0x3ec33c01681a70799f,0xae6da64c3288afd45e,0xe35f68b32ec2b83697,0xe1910e6119e40bbad2,0x324819100bca064105,0xb42232c097370c6520,0x1466c033d0af19700c,0xc0ce80bc57706e3390,0x88a2e6c67c033d819d,0xfe067e033e80ca33c8,0x682111a044b1a000c,0x1a180d0a06841c8d06,0x34501a240d10068701,0xf1a340d180c3458942,0x8d20068f01e468e16a,0x34985fc6921ac69102,0x258bcc06800a8677c2,0x96150d446950bf8d28,0xa034c81a600d2e2bc6,0x9e034e81a700d36069,0x101a840d40069f08c6,0x75a1a940d4806a3035,0x6a9035401a9c0d4c1,0x6ac01af8f1aac0d54,0xc57eb50d6b1ab80d5a,0xc6b2035884635801ab,0xb515f50d0d6806b306,0xc81ae00d6e258d6c06,0x47aff11a7c0d740c35,0x2be5986bd035e01aec,0x9d7f9636001afc0d7c,0x6c3035001b080d821,0x20bc31e0362830d88,0x578468f03458179c0d,0xd6206a1036381b18,0x1b2c0d942236481b2,0x31f03670b186cd0366,0x6262f401a0800c40,0xd3006d015750d9e069,0x1b4c27e36901b44478,0xd613dd446d5036a027,0x35181a8823ad6abc6,0xc36b81b200d6e06b2,0x606da036c81b600d9e,0x36e83636e01b5c0db,0x41af1b800dbe23c6de,0xd382b5a1b3c1ac2d5d,0x2aea4761d0dc223cd8,0x8bd206831ed1d78dc4,0xd9e0d5750d9206a40c,0xe6037283637201b8c0,0xa2b5aafe71b9c47846,0x8186e9037401b8c0d4,0xbd406841ac237581ba,0x446b8035301bb0578,0x900db806d8036181af,0xe06ee12c6ed037401b,0xbc86bf637881bc00dd,0x7ac0d0a2508de617f1,0xec06f508c698037a01,0xd7206b3035401a9c0d,0xa1b284e9436201af40,0xdb437b81ba40db2281,0x578df0274a9f289e5c,0x6f7037c81bb86b40d,0x7e030d96391bec0df4,0x37f81be40dfc06fd03,0x1869c1ac59b6835e,0xdb44f2e81a1bdc1b1c,0x7b00d0c25cfaf1c044,0xdde26da1b303235481,0xd638181c080dee0d8,0xa06abcde32c6760382,0x503636d01b340d5425,0x36378088e0a0702037,0x2bc70611d57f]) (by decide+kernel)
-def stopd8_27:=stops 40 [0x850cbb0010ab0888bb,0xc6141433aed0a19773,0xca0a1bc3ec4141433e,0xee30a4039c0141433a,0x8e3f802900e7105201,0x23a95e5d63d9758ff5,0x877ceb45f804752bc6,0x51e1bf3841437e70c2,0xf9c00a1de49250bf9c,0x5fce5af2877ce0050c,0xf9c98bf9c78bf9c106,0xfc9247f9c209f9c48b,0x7f9c008fac91fe70e2,0xd2fd9c47b6711feb2c,0xa5a37c614b4779442,0x2969e1be2]
-set_option maxHeartbeats 0 in
-theorem stopl8_27:stopL8 stopd8_27:=stopg8 (stoph 300 1671 [0x130df406f108cebfcb,0xfd96b77a0a18047071,0x3468af8935434508c2,0x35a01ab80d5606910,0xb038401b140d8006ba,0x21437581b940dc006d,0xe0606ff037d81c242,0x15714707038301c14,0xc304421c70b115470a,0x6500310278d9af2f1,0xa7f8c70a04d51c3418,0xf19301b07b2f642297,0x1c2c6b97c45cb86bcb,0xa61c38178470c00158,0xc23878f7f3a2ca7ecd,0xc480e22223880085da,0x7b110e38900da38801,0x339321cf8e26193780,0x98e1435f317a230230,0xca4282303c08c0745c,0x790bc92a47d11b46a7,0x9867010a608b5f2c52,0xbe5dc880a232822e38,0xd81c4c0230223858d7,0x4c130e2801181ab203,0x547150157173ecde21,0xff47170afa8b2e38b0,0x8e3225ebc431c60583,0x38071b038d0345ccf6,0x8e3c071d19f9a5cb8e,0x390017c60c71f11976,0xf4c38b8d7460e1873a,0x39088abea1727e2ab6,0x67c176bafac38e442c,0x38f81c7044718038b0,0xe3c50b951c880e461c,0xfc68ba3f5c3aeb85c4,0xa96bccdba5ed5a727e,0xd174271807b06c76cb,0x4bdf807b0601ec3a4e,0xc76]) (by decide+kernel)
-def stopd8_28:=stops 40 [0x2fc014b467802968ef,0xa2feb347f42d1fd05a,0xa2bed122fcb5a2fdb5,0xa2fed3c27c45a27c65,0xf1fc05a23c05a2bc75,0x1de52617e13a50bf0b,0x5861439c2fc770058a,0x5f002c50e72c20a1ee,0x586143b82fc7e2c17e,0x7b1628f0fe2c20a1fc,0xc3f8b04e943f8b1444,0xd0c47f0058a1dc58a4,0x43bc2e4a17e806143b,0xf282765f9678fe8001,0x83bc414707f8c28e0e,0xa3]
-set_option maxHeartbeats 0 in
-theorem stopl8_28:stopL8 stopd8_28:=stopg8 (stoph 241 1586 [0x89801ec0056123ecde,0xff6604600e2603ec23,0x22386000ac21d25456,0x1c9000f635052000f6,0xf1c983bafdcf8e4a39,0xa40e50098e4e0c2bb9,0x2268e58072b039501c,0xb00f61d01ec3b680f6,0xe4a221f0e5c072d11f,0xd888e4c0239281c980,0xe5807291875645403,0xa2c3980f7239701cbc,0x3938f0e622574df0cf,0x640728033f0af562ba,0x8e520d1cc00cfe398e,0x787331cc732039880,0x68e680736039a81cd,0x61e093347370614735,0x39d01ce43a39c06473,0xe7c073d039e0e473b0,0xa040e820740039f888,0x9f81a0844183039f01,0xc18015c33303060c3,0x406871ef88e8006830,0x74306ca39c81a200e8,0x4039d01a2403060d74,0x2073b0345019044474,0x108a61d140306298e8,0x7d7474403a18347421,0x1a2c731d1c1874601e,0x6346097d4fd78e8c19,0x7250c8d1a399835e6e,0x2023a40e7f6508e8e0,0xe12abcfb9e3a50f0e9,0x1e391d202b479fcc68,0x1a400e9633c7490c8d,0xa4adfec74a0ac31c5,0x263a6064691]) (by decide+kernel)
-def stopd8_29:=stops 40 [0x6f65f88f942feb3c7f,0x6fa50bf0010650ef28,0x1fe30a1e3bc674a17e,0x8063f802878ef1050f,0x11297fc8a17e531176,0x85fa028fe013143bca,0xbc0142477b4285fee2,0x3c3bc40c2877940a52,0xc28a8efb030a1de30a,0x8fe1d620bf0eb285f8,0x5067cff10b665f875,0x882816e7f8828f0fd1,0x463dd9142dd908287b,0x91050fd1108a1de20a,0xc00828778828a8ff09,0xa1de502f4bb5b51f,0x132]
+theorem stopl8_7:stopL8 stopd8_7:=stopg8 (stoph 1047 989 [0xf278913d98af229710911d6f4ce513d6bc16758ae3225c611ed3c10915cc0c460913de8911cc7b0d7e926090fc233f0accebd2de823bec218126bf3ac423d89f,0x8bfcb9edf0118392081bcc30891dc2117bb9c6040ae8f35611091bcc3bd3df08c3a6bcbc102ba3d3b5ce246702185790f8d9a6f49918915c9fefbd8416f2c245,0x36f0240821d6c491e61de9ef8461d628c478212438ef82123b8a444123f848dc461e4db891bc081fd48889902f048103b998ef84bc56c5182477d88fd30c2150,0x831ae1b0416e57c4ef80929c5046ee1193840829cb9880927c90492e8edc5cc4491e0493e186b050839508c5ca5edf0118f920823cd60a3be024976608d9d982,0xcd088496e40748ce243a84092fd918ae6850c024b7251df0afd0839c32de68464e6205e020c709588ef8c236080c61671159443e02b9d874105f9671180495e4,0xfbd8d7b620ef7b125b8489e24e7024df21e414cc3a91be7b6049ae7904e684499ec8c4afce6844518d761d1263b2314315f8cc646224af1cd0a1087448be4f39,0x4049be125f8f69f01ca45257e0941dbf8a6081d3090849ca60946127f862304a127b86190211f3182b9d024ef5b95f8c9288108b98c10ab5c56083dd6c4f0487,0x17747a768a0943cf809b4881893dc302246bdd71d1f01042ae60444e024cf1e9b28a44a2e28c084dd6d22507093bc2e422b100943c9f0141b5cfd71d0425e5c8,0x25237158218f0239e5b10841ba631840723598dce90cf2ed0f919b08884a4e35e106128f8a23d46e0ac10bfad825270c47ce302177479d18884a3e15919ef382,0x61058129f95a16d71d61810eb9841122b42218410129b8f404a5e10253730860435e76252f0bd09ecf50bd0891b8ac10d3811cf2d88420dd318ac432e0f82517,0x134f60ff35ab61128c9cec75e112b384abe1204aae612a7bd9449de8482e5ae91d408abcc80edc5d848d132d8609825470234702b0454eb60951c2b186623c48,0xdf0a0391895bc813105bc2360129f84a1e1253848fe10919cc22c74d6890bc23c719d8b08dfc8466e28232f3a22ef24dcde44458e0456e2cdcec46cd4e1a51de,0x656259767c4722207af1b313f36adb0c2b43a30963cace447dcc6362587095fd6c6102b1d12bb84ade48347a2b170304aee36515f098c0fe16f29]) (by decide+kernel)
+def stopd8_8:=stops 56 [0x3bc404997e1ae20bf510041ee1fa20bd5158bf5020a5f04a4a0ef0b3505fd20932fd4048977483f4bd503565f045008ef041265f86b822fdd347fd151ff44c7f,0xe97e1fbe8bd1c1fa5e800fd2b4007e95fa2e3f9da8fe11407e9de1fa1265f86b87e97ea0707e9faa0007e9daa0ed4bf08a281df4024cbf502e25fba78fe11408,0x8bf5038ed4ff5038214ff503881cff0077e5786b802bd4400077a81c00ef5026a57845052e7794b84997ea0714b9faa0014b9daa1d44bf081fa5787ec82fe007,0x35a3fa81ad2fc70d697ea070d69ffa323]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl8_29:stopL8 stopd8_29:=stopg8 (stoph 360 1602 [0x131d341923c5aa0960,0x7a7652bf5f57cb1c54,0xd385bc716062f16143,0x4024bd6bc74f0ca4b1,0xfa7574d7da64f2fb1d,0x84463a8866280c43d2,0xf3f61875e65f2cc38b,0xd481bc71805e8acb97,0xa6f7f85d9c6bb11f61,0x71904c6bb12ed1d4c6,0xe360c35f019640ea80,0xc57b38beaf9761c680,0x8ea606c0032d0a71af,0x6a5fcc755038e033b,0x1a9bdfe963ab0771d5,0xe54072b0360814757,0x78186c2032d8af1d60,0x81d641bdf2ec38e81c,0xcb8075903ac036a3ab,0x39601c7c3b8b1b140,0x26871b1c0cbc2bc75a,0xf070d90065f03ad833,0xd38d9219af363ab209,0x37397e30b2330031bc,0x3246e2d230cc215d59,0x903ae0357cb2638680,0x5f03af001b80eba00c,0x32462d43ae0b191b87,0x3a8803247a3a583130,0xd3f1d804780dc075b0,0x6e08ed70ec2006e08,0x6e03b181d8801920,0xb03a038d9f1d940ec8,0x80eb80d9e3b381d984,0x91b3c0b9e6771c51b3,0x8963ae8f4c28ed005d,0x4076906171c805a331,0x91ef30da606661a8ed,0x6d4033381dac137476,0x1db878c3b681db018,0x2ff960e50746d50334,0x3d04f801480c9f8ede,0x546d6033481d980ebc,0x8323b8004f81bce2ee,0x6d7029876f03b581da,0x884b140621ae3b8864,0xdcd91db00b8cd4151d,0xdb6066c011d8c01480,0x223b68d79f82e04f80,0xbe23ec3b8004f80142,0x6f89768ee419f0498d,0xb7b23700147731e263,0x34c0ee60bc77201]) (by decide+kernel)
-def stopd8_30:=stops 40 [0x47877a178fe85e50bf,0xa3c3bca2c787e8a69,0xa8ff24d285f1698fe0,0xf4142fc01458779458,0x11fc00e2877940812f,0xfb000a1de17650bfad,0x83285b8a5942feb4c7,0xa1deb6e3f8028a8ef1,0xe00a223beb547f6c00,0x84c2fc274817e50515,0xf72c3081ce00b103bc,0x403b80162073961040,0x2d00ee2c2201fc586,0xe92e3fd6c8ff5ae3f8,0x677841cc2fcb08f97,0x15b63f802c1]
-set_option maxHeartbeats 0 in
-theorem stopl8_30:stopL8 stopd8_30:=stopg8 (stoph 256 1598 [0x6e21ce29bd6f134f7e,0xcc8dc63d8ee20d6f64,0xcfd1f6f646e51ce29b,0xec06e6161dd40ee80c,0x9ff28ee805d701880e,0x8eea077703380679,0xb033903036839ea3bb,0x703bc006d00bba5c6e,0x908d767b1b326a3c77,0x99155fadbd5fed1ca3,0xd7f72f31e8dc72d0c,0x7609477903970f6391,0xaf27d467303bd034a0,0x6daf2f36467406e6cf,0x9d84bab233a8f6557d,0x3bd86467702f51451,0xc8e0c051df0332c777,0x88b3af8588ef807260,0xa1073b80560707033c,0xfc0efc077d1ec75263,0x30f04078105e3c001d,0x83e117a0398a040698,0x84019e822122f664d4,0x4301c3c071c3811d43,0xe4807230e1c501ade0,0xd140e700bf0ba1cbc0,0xa075203a601c3c5121,0xf6077803b801d680ea,0x665f57ef77c3c18f0e,0x1e0c442cd388f080d,0x9a3c301e140acda3c2,0xf34566d1e1c3203900,0x8ac8f1013c07211e6e,0xd71e28323c48362dff,0xb1e2c0f1439abda5d5,0xe2c5bcd8f183de5f98,0x7a8b61]) (by decide+kernel)
-def stopd8_31:=stops 40 [0x8f1de7a617e2a278bb,0x5f84ec42fd6e47f005,0x610b2f80168877c498,0x30bf2d88bb4c1665e9,0x5f004c58efe458bf4d,0x16648bd2cd0bf2c12a,0x17e13a48bf2ca091ee,0xfd6ec7f005891de4a6,0x16d477ea985f960cf2,0x961816676962ef2fc0,0xe13a1665f96101667e,0x1fc0160b33bc2ce617,0xccafadf1fcbbc7fadd,0x880b32f4605995a302,0x517f602ccbf0b3585e,0x280b32fc2cd]
-set_option maxHeartbeats 0 in
-theorem stopl8_31:stopL8 stopd8_31:=stopg8 (stoph 220 1933 [0x33e6c1abb3d7ae91f6,0x1c0cdc332e1f340cd8,0x50ccad9ba8ea3a186f,0x64861872df1cb119fa,0x59b09e5d3c64a41521,0x113d0b10cd8933b716,0xe83e73a691fcbc67ab,0x178f16227a61ade102,0x9d6c0e9a659264a520,0xcf2230fdf7e7e9e437,0x87864cf1323f0f0d38,0x327870c596f3ca691f,0xc339dcbd3f1e1929e9,0xc35bcb3c9e91d71251,0x1c37c9353df336a451,0x60c1c65070d0e9abe4,0xa90e7e9aed85abcdd,0xb795b7a8ca02a43d66,0x7dca7bd05480680a90,0xfbd75916d4d5d62d53,0x83859e]) (by decide+kernel)
-def stopd8_32:=stops 40 [0xd2fc005995e166b8bf,0x44e7e961844e76965b,0x5889cef227985f9610,0xf2c2061de58294af00,0x30af2ca061de30544a,0x9e883fc618295e13a,0x81c53fcb080b73fcb,0x5841779fe584463fcb,0xfcb080fd3feb84417e,0x3f47f2c1fa5f880fd2,0x3fc40a897e584423bc,0x413e5827441be59408,0xe22613e5844c37c274,0xe97658a7cbe005841d,0x2c2ae5b964772dcb05,0x13af09fae51feb8c7f,0x165877ae18fe]
-set_option maxHeartbeats 0 in
-theorem stopl8_32:stopL8 stopd8_32:=stopg8 (stoph 262 1941 [0x161f066bbc50f9f5d,0x3de8054820bfa205d,0x1efc1a3da033bc7be,0x4f4cd353fbfdf32073,0x97a63e081ed0787c01,0x901f080f8007bf06bb,0x647c216f647c309e0a,0xb8df47c40635be3dd0,0x347c514e3dd8362cfb,0xe3f5934b1f185a0758,0xeb23e40963e3815de6,0xa3e601f2c0f9407c91,0xdeba68f9a29fd8c733,0x5de68f660de174e51c,0xbe9a3da030a3e70a7f,0xa81ecc1bef7ae1f3c5,0xc3e883787d00408c3d,0x9005204e9506703c8d,0x191ecc00ee07d2068f,0x3b8763c7d30cfd37bf,0xce4791da1fb87d400,0xdc0f8829b3f9789d1a,0xfae07d606647d50601,0x40efb7bbc7d206f638,0x3f647c914e3cc2b80a,0x3ec01ef00f961de699,0x331ed83bcd1f400a2e,0xde6987ce02f80eb167,0x833a1e7531f000f6e1,0xd30708387ca06d7742,0xf03080faa0c2fec4c2,0x7d703eb036df2e1fae,0xacdafffce1702903bc,0xfb23c3ec8f01d63c28,0x385c7da12e3de835d8]) (by decide+kernel)
-def stopd8_33:=stops 40 [0xd2fc70a897658354be,0x77e82c5f8e985f8e09,0x8985f84e982fc00e2c,0x44bbae71fc01630779,0x960bb2fc00a895ea85,0x2c1da5fd758ff5d23f,0xd297c00b283bcb547f,0xf2c18a5fb609d27cb0,0x9d444f960852fabb47,0xa67802c88ef45309f0,0x7d788ff5de3f802c13,0x398fe002748f0013a5,0xc8665fd798f6ce63eb,0xa8fe8663f802d30cf2,0xb7e3f809847d7]
-set_option maxHeartbeats 0 in
-theorem stopl8_33:stopL8 stopd8_33:=stopg8 (stoph 219 2011 [0x1f5e546520e98b24b1,0x4b10da6279ab86762c,0x64bfca607e6d819e06,0x3ab66efbf5d1d41c3c,0x7db5d61838c97e294c,0x75c990c43e7cd9a62c,0xb165b7da66a1a58c4a,0xeba863651a7ecaafce,0x871df1e529fe222f73,0xac1be70e21b6f54500,0xeca2faef343e6f6503,0x9867a9b9db20b135df,0x8a7ae6e172a2a3f706,0xe97ced04ca27dbd917,0x4ce822eab9849c05e6,0x676e9cec403ac422b6,0x80ee0de8aedd6e6edd,0x2b981d63c2ab2f5de6,0x55b7ba4913d513322a,0x3b5e6ea7af1f60b9d1,0x9e833d1cc2e41e093c,0x4cae15f2c45a48bba8,0x141567623c2865]) (by decide+kernel)
-def stopd8_34:=stops 40 [0xc817e58515e00c14af,0x675207790af72fd0d,0x8ff5f23f8022920778,0x525ed7e8fecee3fd7d,0xc611495e45248bd4c4,0x5d801092077802292b,0x8848c2bebfc7f1093c,0x4976212f0bf109105f,0x92bec0c7fb011fc708,0xe57d838ff60a3f8010,0x12f95e4beb8bf184b,0x7044103fc7046103bc,0xf8e080207796b902fc,0x6b8fe38248bf1c14c5,0xb1fc705113f6123f9,0x2c347fb]
-set_option maxHeartbeats 0 in
-theorem stopl8_34:stopL8 stopd8_34:=stopg8 (stoph 206 2031 [0xa894fba781d600ef1e,0x45b419f04f05bc24bf,0x80861b0b6915f45e5,0xa478a5fd92558a9b3b,0x480730cfe4d74688d3,0x66eb63e3a32df3979b,0x618652f9b4dd4a65f4,0x542e8f4c3e1c42fc7a,0x210fd0e9d92ce86e8b,0x2ef56182fe881be05f,0xdb24b6d32f87d80720,0xcc5b53b25f0c5fd677,0xd98a82e2d32fa7d74c,0xbfce986ced3b258bf4,0x9b8b8e0452c4970d30,0xab0c34299f4cfd74e3,0xba0520e78ee98be6d3,0xd0d17e4c14f3bcbe92,0x697432b74baee84739,0xbeb0b9d155b7a1d3ba,0x142ee5dae]) (by decide+kernel)
-def stopd8_35:=stops 40 [0xfe30a3081de419e4bf,0x7e0061481de30a2081,0x30a30af6791fc61491,0x6149f6c30a5fd878fe,0x7801852bc615113ed8,0x81ee3201039c040207,0xbf205f008040e71100,0xfe190081dc3fa40be0,0x103ba010787f088040,0x1040ff403081de020,0x5fa00040ef0b9205fa,0x8207f8c7040ef13b20,0x5fa4c8fe01c103bc43,0xc81de40decbf11f20,0x8840ef007881de002,0xb8f7c440bb12f205f0,0x72205fa620]
-set_option maxHeartbeats 0 in
-theorem stopl8_35:stopL8 stopd8_35:=stopg8 (stoph 156 2053 [0xcfe78fe763bb9cfe5d,0xa535d0fd348f9e6f21,0xef01f2b0bb9f46c0b,0x268d3269505935a830,0x5832e92ea7b9a15e0b,0x570ccc0c58319540c,0x7d3322a23864d03160,0x99018b14c322afd1fa,0xe78e60d18be61532c,0xab90a7b9cbe92ba052,0x8f4af3f974739d0d30,0x98d4ac31f3dd31bc9,0x3652ffb945ba86fbe7,0xb0e5c29ecbe2e5c25f,0x9cfa3e320d4017cb17,0xe23cfba68a4566ea4a,0x42fa0e0]) (by decide+kernel)
-def stopd8_36:=stops 40 [0xbe009881de40894bf,0xded0817fb8817e1e64,0xc817e60e40bf004881,0xc294815e035103bc33,0xef1841e1de206103b,0x6103bc62a2077d8184,0xe31040ff184171dea0,0x8a5f8f18fe3c620bf1,0x1040ff10cee40ff10b,0x20f0ff1033e40ff0c3,0x4f44103fc410787e88,0x40e2903fc405b903fc,0x81fec8816ec84103dc,0xc6205b888c40f71118,0xfc2644103f44422077,0x40ff10a881ff604103,0x4103bc4105c7fa810,0]
-set_option maxHeartbeats 0 in
-theorem stopl8_36:stopL8 stopd8_36:=stopg8 (stoph 309 2040 [0xdbcd1f81be0285fa7e,0x105f205847e40800b3,0x3c40a8205c1026081,0x7481a05f20643ac903,0xbf078481c040d8466,0xf530903019ede600e4,0x920741038081b040c8,0x81f14cbe40f066e97d,0xd207c78be41008fa48,0x320520664108317c5c,0x7cd3332f9a41182088,0xd35997d992b8e6f2c9,0xaf874c052022a9df1d,0x16ab209047959c6141,0x6564108a7ecbeb8825,0xfb4dd3104c39a7685c,0x8e45567ba6209c23cf,0x520016847b12346e7,0x20f3b8e4140cf74dce,0x9fe06d81a4148f4c05,0xe0db020ac10541954d,0x4014829905825b3307,0xa6417820b80ace520b,0xa84639154418032b2,0x54083204188748aa2,0x1480cb088341620cc1,0x7ae98836041a88e9f8,0x6e00fa01ffa44a1fe8,0x820ac45f41b0875190,0x20e44720e04b66414,0xd820ac10740822007d,0xe07d0208c0bf3eba41,0xf381480c41e020a407,0xa1fec7a413820901a3,0x520345d41b10e76643,0x417820b0107c083d00,0x820e010641de41888e,0x83f1ce41d064c41c,0x75c0a414cd97ef3108,0xef8fe37364567ef9,0x159a38b980a4080883,0xcc8543fe05430904c,0x7d9a2da0d90045c0a4,0x107608340017820cc4,0x7a00a41ce055020f0,0x20f81]) (by decide+kernel)
-def stopd8_37:=stops 40 [0xd205d9c0902f971c7f,0xfec447f0990040ef0b,0xf453483c3bc7dc83c3,0xf0ef5041e1feb083c3,0xe00b081deb923f8020,0x4097fa0817e1de40b,0xf006081de007103bc8,0x207785d902fec4c7,0x816e29640bfb151fec,0x2a20778a0902dc60c,0x3bdb28207b876902fc,0x103bc7cc817c01410,0xe8882e3dc314817ed8,0x81de25640be004171d,0xf0172cbb2028af0088,0x2fc021ec03bec5e017,0x179c0]
-set_option maxHeartbeats 0 in
-theorem stopl8_37:stopL8 stopd8_37:=stopg8 (stoph 237 2113 [0xe38581b7b29e4e7c9e,0xcff7a3bae812c030b,0x25832acbc7778a052,0x4802afde8eeb279ee7,0x32acbe7f3c402f0281,0x3622984311de70258,0x909814801b101e7177,0xfc922fd397c5ff72a7,0x23df340c086ca3df32,0x73d3c5f4965a710807,0xc5e7d77914729a1bee,0xe7d8acf22ca2d85955,0xf1147594365cbb4d19,0xf5341ce7e5d1cde421,0xb10c03bc06493294dd,0xafccd31d4f3bcbe92b,0x91df10b44b3f90cd24,0x53efa210c00e4391de,0x4075136d012c1292fa,0xe40d4aa8eae95397f,0x380d3473d627582b78,0x550899a9536d51f41b,0xe91e27c514a694e2a2,0xb9cdc204448b1012c0,0xe227f30fcce6985f26,0x84c5f20]) (by decide+kernel)
-def stopd8_38:=stops 40 [0xb1fec647f0038700ef,0xbfb1f1c32fec747fb1,0x70caf2f31fc70cbcc,0x578e1aa2fec0e197e3,0xf4417e3fa30af00386,0x18fe007f4afb211fc7,0x7e011e4af188f257d9,0xfec9c7fb251fd1ecf1,0xcafb2d1fecac7fb291,0xfb2f1fc01d795e30eb,0x17e0020e01de23f00b,0xf1fe3201e3bc6760,0x5fc0c45d808078ef11,0xda402fc0268077f280,0x3be005295e020123b,0x2064]
-set_option maxHeartbeats 0 in
-theorem stopl8_38:stopL8 stopd8_38:=stopg8 (stoph 150 2143 [0x17517cddaab64bb8be,0x69cd551df06af83143,0xc3e0d5d45962d1aa6e,0x2b29177f060bba32e2,0x60f1653dc3b25cc9b2,0x5ca8769bd6d1f453e3,0xf7376b6746ced75f58,0xd94f717cc9b32c58b6,0xcccc5f321df0d798b2,0xd681e20f590f5e7cfd,0xdd0fa8b3a7cbb27e64,0xcbb67e632278e6bcd1,0x3b8678daa2d48667f7,0xc9a6a]) (by decide+kernel)
-def stopd8_39:=stops 40 [0x6625f9408fe50220bf,0x88500ef11002dcff11,0xf4bbb331fc00880778,0x7fb351fe00ab96f002,0x40587785ac02f9024,0xb8fe007403bf4402fc,0x23bece47f0bb805fd9,0x8604d17d00515e0202,0x67a3fd9d8ff28c1a3f,0x613595f6823fd9f8ff,0xbf26b585e8826b2f4,0x1812f8013595e4d66,0x922fed0c7f1813c5da,0x638604bb18118578c0,0x2d1c7fb451fc605517]
-set_option maxHeartbeats 0 in
-theorem stopl8_39:stopL8 stopd8_39:=stopg8 (stoph 153 2155 [0xda1747fae42686a185,0x314d173fea7e29bc8c,0xde426c9618dd5931e3,0x1ec8a286015c0d1470,0x88a19e1c4671aa467d,0x25f167645962a385cd,0xf7a57d4df6aada6f23,0xba0327de5c9fa9ee64,0x2a41e60bd01c81db40,0xa859aae2a244aa7932,0xacb711db4b353ade03,0x1f6b9e361af3b08133,0xba5fb68fb79f2b615c,0x3acd46df71ace1cb0,0x16f05d4ed4f58dd]) (by decide+kernel)
-def stopd8_40:=stops 40 [0x3f801812bc606d24af,0x8e8882fc744615f696,0x8a82dc745417f69a3f,0xfe00744af1d1445b8e,0xfc613095f6a23fda78,0x984af261445b882612,0xe0253833e505797e00,0x44a37c43c7f1929c19,0x786dca2fc2e6517e80,0x1928cf10f17d000946,0xa3f843c7e9421e5f20,0x1d28fe412891fc8224,0x4bfb531fd04a307f20,0xed547f9460f1f728aa,0xac45ddab8fe0224a3b,0x72944fc]
-set_option maxHeartbeats 0 in
-theorem stopl8_40:stopL8 stopd8_40:=stopg8 (stoph 109 2166 [0x343ec87ee6e46432c5,0x18b6348781dc85d6ef,0xa81d60878043c836de,0xb2287e266f996750fc,0x10f61c43d8f3a43d08,0xd0c90f81c1745f7cef,0xfa577b9dc43e0f0487,0x87f1ee43e80f887e0c,0x408e6e8a4400f10fc0,0x830291043de22041a4,0x87110c08850c910808,0x88850e9110088700ec,0x1100557221c6b22181,0x16f99d6e9]) (by decide+kernel)
-def stopd8_41:=stops 40 [0x5945fdac8ff288949f,0x17d6b63f809448ef15,0x4a3077ca0a52bcc5e5,0xc6fca8c5f861ca2f86,0xf282f4bbb5d1fc44a5,0xed847f24d945f5af8f,0xe9477ca08127f44a27,0xf0cd9460ffb631fc00,0x28cf0128c1de19b28b,0x94a8cf0e5945f5801,0x3f805128cf0e7945f0,0xcf0c5945f9aa8ff6ca,0x428af12b945f0094b8,0x7f4023e5fa07048fe9,0x19d2fd0000833bed9c,0x16d23fa0]
-set_option maxHeartbeats 0 in
-theorem stopl8_41:stopL8 stopd8_41:=stopg8 (stoph 102 2185 [0xe4f67fce8aca7bdac5,0x33be4143942f58577c,0x6f63de362bb8fdf1a5,0x977f13203ac3851438,0x20e03ae09b3617df3b,0x646500ba0d1433d5ff,0xb2862676132284e42,0xee55b0be7cc8cbf573,0xd3cb3ce2d3dcc28be6,0x1ab8f5f5b67]) (by decide+kernel)
-def stopd8_42:=stops 40 [0x8ef0dd3c5da01878ef,0xd73c7f4037a5fa0007,0x43bc2e6217a806443b,0x7263dd008597c8004,0x4bf4188bb4098c1ee8,0xd014197e83917e9837,0x14c77a00098ef2831f,0xf40d0bf401fe5fa01a,0x6b245fb3d8fe819ecb,0x1fd009997e26648bfb,0xdd245fa01848ef133,0xfa01a12477a00048ef,0xe88fe8033c9f4019e5,0x37a001a8ef0b9d45ea,0x8070c3bc2e4615e842,0x30374af4030c1de]
-set_option maxHeartbeats 0 in
-theorem stopl8_42:stopL8 stopd8_42:=stopg8 (stoph 277 873 [0x235d7976224427bcf3,0x448057e7991242d912,0xa0224c1a80a2248206,0x3a4cdef244a8773e44,0x891283d1cdc86afbeb,0xb04fca127c878644a8,0x5a5b78952112e0244,0x8b288991ca7f5db226,0x1b571130312a964edf,0x409d5b8c9f973e4e17,0x3889b15f4fcb2dd113,0xc44b00913809d3f2dd,0x889e0e22647322741b,0x5444b834bce44e0c36,0x13e0dcf5f22682b762,0x2841a5cf91400d6cf9,0x74322841a50f3f0e52,0x4fc9a5c6aad0db41a5,0x173406dc1dba688a20,0xba688a304fd34a02d8,0x229067e2f74d4a02d8,0x5be86de08a319f98bf,0x14a25f5b016c4b2294,0x3f379be66f048a61a9,0x73806e008a40191403,0xace4530548a716f671,0x6aea948a2019b3fafc,0x484fcb9f22a02356e9,0xa857c2ee53f2a35645,0xc4560e7d291561d22,0xaa045407115c15915a,0x1b8876e6ff3915a08,0x9f8f372a9ff5d4c5cf,0xae1c8af1ee1b90e6,0x83530eaecf9c4d1c8b,0x3d48911cd98fbee458,0x458822946]) (by decide+kernel)
-def stopd8_43:=stops 40 [0x22fc60cc95e1b630af,0x1fe8463f884232fd03,0x2111be20374bf40384,0xfc40cc97e1b620bf40,0x606e97e4ee3fa00932,0x2fd000586786dac2fd,0xcc97e1b61725fa021b,0xdb68fe3421725785c8,0xa65f90d8fe4361725f,0x1725f85c94295e172b,0xfc2e5517e17260bf1c,0x2e4af0b9445fa80b92,0xdb3832fd021f97e00,0x82fd0602fc684e0caf,0xe3bd7547f2d91fd06,0x201872fd006697e800]
-set_option maxHeartbeats 0 in
-theorem stopl8_43:stopL8 stopd8_43:=stopg8 (stoph 334 2226 [0x73b9a1bd0fe2ee6ef9,0xd182e674eb35821b98,0xa03740e0c7b806a0cc,0xe2d05ebe84fdcce86e,0xe4327ccedd3c8f64da,0xdc788d9ca34bd7f58c,0x586ec1dee66e9ad44f,0x1e4f82f2119d9ca49b,0xec391ba91e6bae8377,0x90fcd1fae647ae9f06,0x33f46b4b433b74f23d,0xb4c080bc12d474499e,0xd1c6fbba83781ee773,0x33a00b20328e1e38c4,0xeedc389f34a89f32b7,0xc3a181d89ba5779f53,0xf376aad9cedd16e026,0x753467630684d1d545,0xeefd16ad0c1aaea5a1,0xa6c83131c69794656b,0xae8bf538b4f930e8ac,0xba6e61fdf2d8c9ff7a,0x6e469f34b6c6e975f5,0x2fc1b8c2fa9f37a9fc,0x64950d905d12c2f28c,0x3958e0104254740820,0xd83791adcedd1c97b2,0x79450d0b97a2e5fb89,0x2e67489fb2e7c9cbf5,0x1cd05ddcd05ddceb97,0x789c8b269ee6cb037a,0xe86ad2d953d566d658,0x67d15a0b]) (by decide+kernel)
-def stopd8_44:=stops 40 [0x307786e982ed75c7f,0xf001ba5786ea22fd00,0x3125fdb78fe803b4b,0x44678c68fe31a88bf4,0x421b657a04412fd000,0x6d95e4323fa208fe3,0x1fedc47f1a11992bc0,0x7e80515e00664af5d9,0x17e25a756578719d59,0x594af0e31652fd63cd,0x165705fb3e9a2fc4b4,0xfd02c7f67d1fedcc7f,0x28c2bc596ddcafb751,0x7e2caa8bf165305f8b,0x1c65f801652bd40b29,0x9687195e122]
-set_option maxHeartbeats 0 in
-theorem stopl8_44:stopL8 stopd8_44:=stopg8 (stoph 262 2262 [0xdf147eb9e3b6457af6,0x1472258ae656864a4a,0xc887cd25d703f80607,0x238587091916b18999,0xe0751d5ff4cee6bfef,0x2a3207583bd361141b,0x837d1e0c1c700bc029,0x5e81040dcc53394c22,0xbc55f5cac39794320,0xa425451f650e202d83,0x6094420bc5dad8f16b,0x1c1cbebcef9383e8f2,0xf60dd7732e1ba387c9,0xf7204186970fc1457a,0x4327a69e1741bf026e,0xbc25201f2e1f41c90e,0xc646ad1b0da0dfc7bd,0x1100bc1ceca2918dee,0xc6c9c37922307992f5,0xb0bad865c2e8fd72c4,0xbd70b89c7eb87062de,0x42ed5deb21f2102ec0,0xa5a17078f5f55758b5,0xefbccaaa172ae0879f,0xa185dee377be58b10e,0xae97de2a3b7443058,0x135c2e261a]) (by decide+kernel)
-def stopd8_45:=stops 40 [0x76bb668bf0e33c68fb,0x9838cbfb791fc38cf1,0x5f8718c2bc38c917e,0x70719761c6b0bf0e31,0x71a22fedec7f5dd1fc,0xdc4b4244af001c6578,0x5f9c29a2fc244c1a3,0x244916e12310b70917,0x4417e12230afb7d1fc,0xf091305b8e0912dc24,0x91505f848aa2fce147,0xb89689b95e00244af0,0xc916f6fe3f89b98347,0xf137105f89b8c2bc4d,0x26e578e1372dd77c7,0x2d3068ef12d3c68ef0,1]
-set_option maxHeartbeats 0 in
-theorem stopl8_45:stopL8 stopd8_45:=stopg8 (stoph 202 2277 [0xb75f5a73ef357e9c9b,0xd797696ad854c69acb,0x7d2ce6ca199f5e5eae,0x75e3cc8f5c2e971e2c,0x2a0b85c86fe0cbd770,0xc2c47166a19e0baf1e,0xc6774db935d0384111,0x4524ae8bac319e3c51,0x707ea67f6a793c126e,0x70c2df5ca353a86d7,0xc8ed7672a6b417c9eb,0xe538c70722a0e24791,0x85879d898b892e1b63,0x15fbf5dd72132e6383,0x80f50279fcb0f3f543,0x682f176ae4fe5ebc5c,0xcb03978b21f728cfe9,0xa06483b639ae588ebf,0x19e6b848b5cc921838]) (by decide+kernel)
-def stopd8_46:=stops 40 [0xa37c2bcd17e27668bf,0x7068cf00e0d19e21c1,0xfc55668be10f705f0c,0xfc15ee0d1fc27ee0d1,0x346f382468fe88e0d1,0x60d1fc39c1a3f8438,0x347788f9a2fee047f7,0x5268bfb83345f80083,0x5f85b9a2fc9c4d17e5,0xe347d8c3c68ef19d34,0x78d1dea8f1a3ecc1,0x434778e29a2fd7847f,0x1ee25e68be3591fc04,0xfc468bbc468bf4c60d,0x4c68efe4689fe468b,0x1a2fc554d17e35a3f8,26]
-set_option maxHeartbeats 0 in
-theorem stopl8_46:stopL8 stopd8_46:=stopg8 (stoph 172 1831 [0x2b02b23bc0a8ed7fd,0x8f73bbc43e024001b6,0x104c24800648f0043e,0x240c12043c44083490,0xc088504818f120405,0xb9522200aae4438711,0x2bf317ae4d5f3f28b0,0x6dd0c99b76deb2410,0xce5cff24478376c905,0x337ccd11ce3d27673e,0x35ebfcd8d983f28f5b,0xcc2f34c8e801eb920c,0x8241c589061cbd1bd9,0xe215d43241c7b3e449,0xd1e4840e4dc552b891,0x6b6484030a4848af85,0x27e39dbfaf89ab5bd7,0xf4f921629fd9214358,0x21a386a4f921839dd9,0xe4870f0410f04848f1,0xf1e4860243c3890b1a,0x2444122001b01c2d67,0x9f227c185f3ef5759b,0x9121]) (by decide+kernel)
-def stopd8_47:=stops 40 [0x1fc0123477aa2468ff,0xc33cd17e4b668bf375,0x46f01a8d1dfa8c1a3d,0xc9dc417e30c1a3bd09,0xa346fc6345f89e9a2f,0xc7bcd17ea041a37c42,0xfd0689fd068bf5e31f,0x1c7f387345f801c68e,0xbf1f5345f8669a2fce,0x468cf0060d1de30e68,0xe1da68bf18d505f805,0xd17e0141a33c49cd17,0x4470af2fc51a2bc68c,0xb2fdc2f297ee2e14bb,0x7f2fc2bc4ecbf13f13,0x5c48ff70e3fb86]
-set_option maxHeartbeats 0 in
-theorem stopl8_47:stopL8 stopd8_47:=stopg8 (stoph 228 2320 [0xfc9131af5fd405b1e4,0xc0bd0588f92aa0834c,0x386542450074a10de6,0xdc7922c091501d3077,0x648a8373bb3ee874e2,0xd7122e15f891616b,0xae1c9c69b7dd9e5075,0xe3fceb06ec3b5cd166,0x1f02b4052acd4e855,0xe3dd709ccc53237079,0x4600b85c06d80ea447,0xc105048c86757cfeb2,0x11f20ea48dd9c91a1a,0xdc3ac1cc9180a0b5cb,0x4d9f5dd2464123615d,0x7a48e83123835dd285,0xe460384064e3ef0384,0x6d7cf99d24783b9f7,0x524782bf33c42c491c,0x23e0339dc247832708,0x7583a22bfe92401d29,0x9080414055c3ae11f9,0x75e3c6c9c112401c4,0xf924781242092219dd,0xc9797a1eefd0f747e3,0x8035c4cc6f39523449,0x247c191709167541d,0x12d89240e92460c491,0x8249073add81580925,0x7372b624902aeba492,0x35b]) (by decide+kernel)
-def stopd8_48:=stops 40 [0x304ecaf67f1fee2c7f,0x65f89dac2f4409d97a,0xb09d97e27660bf1c27,0x8bf002765789dae2fd,0x55aa2ecaac615e5564,0x383bc015595ebce3f9,0x3f2dc009fb83bc4fc6,0x2bee347f13fd45ba61,0x7ef0bf13f105f89f8c,0x88b713f505baf48fe2,0xb84452fc009f95e27e,0x800af70778c0af7077,0x4c15e5ba248fe88a3f,0xf2fc405797e302bcaf,0xbd617e15ef0bf0990a,0x15e57857a22dc2]
-set_option maxHeartbeats 0 in
-theorem stopl8_48:stopL8 stopd8_48:=stopg8 (stoph 157 2342 [0x55d16afbd9f6f5d87e,0xcf0334075f55daffb6,0x43194c7cdd6162ccbe,0xd305a806edad157e8c,0xe6e82d43cef05a83a6,0x80b500edec87dcda54,0x54c37816a03858acde,0xef8ada03bc2b4f5572,0xf63ec1c71991fa2abb,0x3b8d95c5357734c71,0xfd1402b0133473d02b,0x265da02a74c056044f,0x2b000ae3c02b802b0,0xde1f47c805608a3a86,0x1ec780ac001587c0e,0x44dec48b6af736fcf,0x1c4c402b]) (by decide+kernel)
-def stopd8_49:=stops 40 [0xc88e0ef5eb1fee3c7f,0x88bbb911fc04470778,0x4c648bf2637048ff71,0x648bf2631fc98dc17e,0x8c7048efdce091ff72,0xee0beb951fc0382477,0x7867b827cc1dc13e4d,0x30778e18e0ef7014a5,0x37d9382fdc7e2f8638,0x1572fdc05e976d8438,0xb5705f04c807067b8,0xc7f00e1619e126e0bf,0xfe007383bf0382fd12,0x7060ef0cd705faf68,0x17ee04e4be231705f0,0xd803833c415c]
-set_option maxHeartbeats 0 in
-theorem stopl8_49:stopL8 stopd8_49:=stopg8 (stoph 125 2355 [0xe75bbe0c315fa8ef36,0x1c09e5c7e99d7659a5,0xe0804704c7ca3f5381,0xbf0431c31657d33c08,0x7ffdd456ce01783062,0xd47d33031576d330db,0x1999e4cc83eb915c57,0xe76185810334226b02,0xfd46cc62f3eeb42798,0xf50cea3a81864b9e76,0x450acc558e63323e6d,0xf4265b51b116bfebbc,6]) (by decide+kernel)
-def stopd8_50:=stops 40 [0x233c215c17c18ae0bf,0x3faf78fee0515e01c2,0x7f3cd1fc018795f72e,0x5f7363f801a72bee64,0xbee7c7fb9d1fc03409,0x897f74223e5f803d32,0xc58fe71623e5f88faf,0x88f9c495e23ebe65f9,0xf95e23eb8bf6c23e5f,0x71fee947fba31fc008,0xbeea47f6c0020cefba,0x63c6fbab1fc0041ae3,0xd78febea3fdd69e2fc,0x8ff76278bf00d0657d,0x1f195f7663fafb]
-set_option maxHeartbeats 0 in
-theorem stopl8_50:stopL8 stopd8_50:=stopg8 (stoph 152 2344 [0xbc5c101ec06bea87dd,0x46a93ddca24c8239db,0x78943049f024dc272,0x11624a20161fceb251,0x2cd8928a3987928a3c,0x2e1f0b963e37983e16,0xdca2f964ca9bccee2f,0x2ecf928e25f3928c2,0x4609fa929233f29290,0x4a48251c37c3ecd989,0xc1f6aae6cf8b9f96ae,0x42e940d81125207b14,0x85cacba8b25282b8b5,0xb7c3aa4a585730b145,0x8c4a46699ca76a8387,0x7a8a4a58252824226a,0x6c4a608f30fc4a60f0,0x53407879d64a68f5bd,0x112]) (by decide+kernel)
-def stopd8_51:=stops 40 [0x55257dda8fe18e78bb,0xfca54c17600aa4af18,0x554f17600a54afbb71,0x89f1113c4f8889e2fc,0x50d12ef006897a1d27,0xbfbb91fd7e4344af15,0x45f1110d127c444344,0xa43449f0e90d12fc44,0xd12bc3a45f0e91fc3,0xfe00344af301a25d8c,0x27a78bb004e257ddd8,0xe27a16e5d8a585b97a,0x82dcbf1816e579c68f,0x3f9bea827c005b95ed,0x7fbbf1fcab4f17777a,0x2819d27d7f4]
-set_option maxHeartbeats 0 in
-theorem stopl8_51:stopL8 stopd8_51:=stopg8 (stoph 145 2382 [0x3e8faacdeabb0602b0,0x7821d889527f362e2c,0xd61b3d450f5da18786,0x3ee0876874d32edac3,0x818004c08a0e0864d3,0x8a018e0600068d31b,0x7e3c06003a98bc864c,0xc700c50e0c2cf430cb,0x18a125403143a5eb0,0x834b7d1ca766e02d42,0xee1d904c17724b8b0f,0x76c43e7402f06f1c36,0x4d45e62ca4be6d6ebd,0x172baed77311c08b9f,0x8a092c08a0]) (by decide+kernel)
-def stopd8_52:=stops 40 [0xd2bc675713e33ab8bf,0xbdc78bf0953c5f8019,0x78eb0a53c57aa3c48f,0xf2e3bc62a3c758c30,0xfb1060f1f7f8f17e3,0x16d3c5de2305d983cf,0xcd3078f929d3078f9,0xe3ac61cf1763ea78bb,0x729e2ec2f5517600c1,0xa5aa3c7ca3eaa3c7c8,0x75b65478fb1413c5d8,0xfef0c7fbc11fc02a3c,0x78ef15d3c5d8d29e2,0x3bc34cf17778a3fb60,0x853c5fde38fe00f2e,0x6217e78515e34678bb,0x1a1]
-set_option maxHeartbeats 0 in
-theorem stopl8_52:stopL8 stopd8_52:=stopg8 (stoph 168 2393 [0x1f4ace592b629e7d05,0x47b97d48a1934cd3f6,0xa6cca81c7fb4c50ee,0xafca6d0e60ef85a1de,0x60efc5b8ff59ea8cfa,0xb495254d61cd87971e,0xcdee079e53b4bd76a6,0x18381e202cdc2a52e1,0xaf5d681cc6c3f22cde,0xcbaf2d9d6ca737c96d,0x63abe80290152bef9a,0x408a0e0eb0cc25c8e1,0xe074c54d76c78a1ebe,0xbeb0f966ed55d7a860,0x618287ae98e735976e,0xda1e380bfc4bafb35a,0x5c412a9c2f41e48f75,29]) (by decide+kernel)
-def stopd8_53:=stops 40 [0x5e0048e21df12f24bf,0xd0a3f891882fc48c61,0xfc0441533bc009195e,0xf8c1532bef2c7f5ff1,0xa995e2a6f0bf102a65,0x23b5a442ff7442fc00,0x8848fddd1091fa3221,0x78638c2bc0442476b4,0x79e3fde68fe18e6265,0x714afbd11fc006395f,0xec40443bc00e295e30,0xea8ff7a63f9d88827c,0x95f7ae3f808837a77d,0xbd784f881bd27c60de,0x88768e48fa006f4af1,0x440a52bc026]
-set_option maxHeartbeats 0 in
-theorem stopl8_53:stopL8 stopd8_53:=stopg8 (stoph 152 2410 [0xe11710ffd286656cdd,0x1e61f8d4f40e6069ad,0xab3074fcc86289f4c3,0x755f029829dcea5b5,0xcf05303bd5f43a60a6,0x9c058b829823e0c161,0xfd37a3fb4053053889,0x9983a660fd3f6d0fd0,0x62af3747930b8b830e,0xc3e133c0b7042e9765,0xb8bb5bbcd9bfc81e26,0x54576bf7d0e31c3e8b,0x49b544e21f5b587e8f,0xd3782e60303e3ca479,0x1d4f]) (by decide+kernel)
-def stopd8_54:=stops 40 [0x2dc6445477d81910ef,0xfe8885f8dfc42dd944,0xb23f801d10ef881025,0xff600443bc2ee217b7,0xfbdd1fc0445477ded8,0x1111dec023fb60110e,0x51fd80c7f8828af01,0x2fec08597e21660bf6,0x16b8bf502165f885aa,0xbcafbdf1fc008595e2,0xb1c98c1e69b017a004,0xee45f8e4cb8f71d88b,0x1de98204bf1c44a5f8,0x74c738e4d80f500393,0xe4c738e4c1027b8e0d,0x39182fc00]
-set_option maxHeartbeats 0 in
-theorem stopl8_54:stopL8 stopd8_54:=stopg8 (stoph 154 2418 [0xcd2bbc3961abcd3579,0x78bf721abeba5320b0,0x91f43122e8ebf2aea8,0xb4c1ee01c4189aad91,0x11cfb752c14c6eb065,0x1d40824729ae7f8417,0x43f3d182e203ca0418,0x9e0bb81711e02e8260,0xb679738a81710f2d07,0x4206f8e61f6cfb7bbf,0x3f0996a074a568a0f3,0x4cc7aeb96e5a6db7c1,0xe35b0faf1f00bc07d7,0x984e05287166ba3b69,0xb8e5b0e948b2c0e988,0x3a7e64879c40c13586,0]) (by decide+kernel)
-def stopd8_55:=stops 40 [0xe70098c1de60894bf,0x77631176d0e3f804c6,0xf130397603115eab11,0x1cbbc41a25de24432e,0xed4622ef15f097789a,0xaf1222ef12e2edb622,0xe98394bfbe31fc0622,0x5a247f4c1ce5fdf28f,0x6e44fb6e45fa61052f,0x5fa60a12fdb004c77b,0xbf92e2fcb6c7f4c1a6,0x2227d30c497a0132e3,0xbfbe7e45fa222527f9,0x7b2e45fdf48ffc9824,0x1c8afe449e5]
-set_option maxHeartbeats 0 in
-theorem stopl8_55:stopL8 stopd8_55:=stopg8 (stoph 211 2441 [0x7cc497e7ec5c4d87d7,0xd61d05ee5389bd1490,0xe0ebaed6f827e39b75,0x6acb339ec684d802e3,0x27e1bfa884e2dd69d,0x7e1be589084ab75d3a,0xfc37f5ebad254a7482,0x7c3f2cb6f827e12504,0x364625387c9c13f1ab,0xa6129fea90683cb1a9,0x860e11547e5027e12f,0xf016421f2942eb656f,0x244a02c874f95a2ab4,0xa07dc9e03f43b14f08,0x40f11cd9ae7881f4cf,0x8561060951945d880d,0xfc658bb5e32a5c02c,0x731b59f31e207dc9ef,0x199fd9ec650644b13f,0xbb4f35a02e8475e6ba,0x4fc2e979d33f627cf,0x63aa06a367c02f0035,0xdfac700d41095a0c4f,0x403097a0f98ea81a8c,0x5e00d]) (by decide+kernel)
-def stopd8_56:=stops 40 [0xf0e11bd30a2b6fac7f,0x952f905c917f7da48b,0xa0ca97fb8654bf0f31,0xf800f32477b40f32fd,0x80f32fc607995f7de3,0x17f7e248bf001e6578,0xa8cbf0952a32f90749,0xdc12a5f8aa84a97ed0,0x22ec22c917ed0254bf,0x89a48bf341245f8459,0x25491de12aa891fe,0x7a268fe1163d8458fe,0x5e17e20254bf1812a5,0xfb012a5f84a982fc25,0xae2fd404a97e12aa8b,0x1b8554bf0012a5784a]
-set_option maxHeartbeats 0 in
-theorem stopl8_56:stopL8 stopd8_56:=stopg8 (stoph 265 2468 [0x7509d203c0cf094a45,0x194a15327505d4a95e,0x710789012325044dd2,0xdf402e007a5b273f00,0x95a836a56af4284ec0,0x49112a227690ea5129,0x40d33c340fc1e7f784,0xabaec613b4068c5cde,0x85679a061bc2c21a33,0xa1990f0b335cc32669,0x997120fa0d703f079f,0x6047032338a86cd1e1,0xe08ce041032412b09f,0xa986c06412d159504e,0xc8c13e04b5459a9c5a,0x4106ccfcc6d0c893,0xc023833879fcbb44ef,0x1c5cac30b0fc8aca6b,0x6a8cd852ca80c8254,0xa63d31250505c2e019,0x4f00eb5b2f2c14a754,0x12b08d8af90ca82560,0xae99b012b04d5f4c4c,0xac6327372032095534,0x1902bcfbae7fca104,0xa494cce15b07658e7b,0x4609580f2815c07630,0x4ac783c3a6760b0985,0x4ac1a30a13c80b170,0xba71eccdfb674]) (by decide+kernel)
-def stopd8_57:=stops 40 [0x22fefcc917ed0554bf,0x38554bb1551857b459,0xaa95ed163fdfa8fe,0x244f888922ff0122f4,0xc3a4913e1d248bf111,0x48bd681a25fee0d12f,0x7f707f97ec8916e312,0x3fcbd681fe4fee0ff2,0x5ec83fcb7bf71fc624,0x1fe5787fae2fc607f9,0xfdc36648ffdcd0bf00,0x48efdda891fa36648b,0xd2923ff72a247fee18,0xf70024779d2922ff71,0x3fb983491dfb801233,0x1b8c17fb8717fb841]
-set_option maxHeartbeats 0 in
-theorem stopl8_57:stopL8 stopd8_57:=stopg8 (stoph 161 2516 [0x3b975c5e334a2f5aa6,0x5ebae9d92dc6e54bf3,0x2a637fa32e186f90f8,0x30ccfc34cfc3a69efb,0xb80a301867a1a01200,0x760c72deb96078c30d,0xc05580d3e86860ede8,0x2ac00d403ecfa1adae,0x9d2386cfafa4de4770,0x649e799e5544047075,0xaa602400bd7f41bf08,0xf6f5c3783172812005,0x40b5a5e0c5a1615b4c,0x507170cee05586c017,0xe155168b8cf5f3783f,0x47eb9b0e98d00a30ae,58]) (by decide+kernel)
-def stopd8_58:=stops 40 [0x770023f72227ce947f,0xccbf1bf245b882922f,0xffbf91fda1d993ed0e,0x91fa3d248bf1e96848,0x8d245fb41848ef69a8,0xfc0342467806848ef6,0x830af68c1e5f8f4b42,0xcd0bf68f09f68209f6,0x9b42fda347f6860bf1,0x684fb6685fb45c5f84,0x6847806857b4444fb6,0x780d448ed1c9245e80,0x2477d81848ef0a5245,0x84971dea06123bc62a,0x917f18916e18648bf1,0x99c]
-set_option maxHeartbeats 0 in
-theorem stopl8_58:stopL8 stopd8_58:=stopg8 (stoph 185 1880 [0xc841405d01bb576beb,0x13d209e804f5073240,0xebe4ec0b7a1e7fefb,0xe30a0558276813d63d,0x6702084a4dd8749ec1,0xf7827b813da11ca2fe,0x277867e60c5cbee7e4,0x33793e02dece4f68,0x9dc4ef0b78b26f0136,0xe98c4f8827bc13d81,0xb3f02ac3b27cc589f2,0x47d5c9d50055802ac5,0x11e4f6cfcc4fa827d0,0x9f719f811402e949f6,0x6c13f231bb9f313f00,0x802ac13f633e4fd027,0x4003e206c0f4c0c055,0x209fa01e4fe0244811,0x807a708bdd4ab4193f,0x5609f304f9021a4103,0x3ee09f604fa827f401,0x13fc09ee04f1027e41,0x183072f4c9711127f8,0xf24ff806fc449ef04f,0x9ab8f3f373f73f37bb,0x80fbb940009cf1cd5e,0xcca94021d8999fa028,0xa0202f19a2a93a03d0,0]) (by decide+kernel)
-def stopd8_59:=stops 40 [0x4097fa0917e3ee48b7,0x6091de007123bc90,0xd1e3fb47922fefec7f,0x1df615123ecabc917e,0x48ffb02be48efb0009,0x9c78fe71e48bf38f54,0x5123bc394917f7fa3f,0xf873922fcb6c917e01,0x2477b65048f7127245,0xa24917ed80123bc028,0x8f70d3245f850922fd,0x1123bc0125c77a224b,0xf8fe48515a48515e01,0x11fd8447f0062e57df,0xfc96d5176009bcafc0,0x96cafc031]
-set_option maxHeartbeats 0 in
-theorem stopl8_59:stopL8 stopd8_59:=stopg8 (stoph 249 2535 [0x401d3cfc02f01a07d5,0xac26b8b970e4c89f,0xbca04050180f264fa8,0xc9f6092e4950737335,0x2ca503034a694a0502,0x3985955281c1bcde17,0x8a0ee0a646d33e8ae9,0x5b04fefabf294100ce,0xdfb5c5941215940000,0x414059ad516728243b,0x3a01780d19a3ef7699,0x639472fcce15b094c1,0xf043e0a0c19f872941,0x6890699ca0b0e9446,0x4c3ede4fd037803905,0x3aec4d4c3c3283847e,0x3c13f03ccf285700b9,0xf283018a1018f5e528,0xebfb3ca10068941e33,0xb8a110ce4fc8cfcdfa,0xa9626e41fe94240587,0x101e6f31327f45bd1c,0x50a854a1405098f407,0xb900f2860142e0a160,0x827c02e36762827240,0xa17780a1009fc04f8,0xe961a6029cda8fea9,0xe0a05050182ce8d6a5,0x220a0e050682828140,0x7687b210f8f3284814,0x21ee94323185dadadd,0x1603c5c1a411f14320,0xbae5dbaf3e3f26f88a,0xf1e43e14306]) (by decide+kernel)
-def stopd8_60:=stops 40 [0x51fcc1d513e60e38bf,0xcf6132ff01c33cbfc0,0xda57b60cf2ff0247f0,0x80cf27c706797e19e5,0x97e0033caf0cf544fd,0x5f51ce0076a3bf5040,0x3b51ce3b50409ee383,0x17b8163f80d460e700,0xb601a8efc0d1fc2ef5,0xa523c405295e25237,0x5e38294af0a5784788,0x14a57852aa2bc294c1,0x1862061de14a88af50,0x15e2067e3bc30c615e,0xc840c3bc4f4615e33f,0x18af103231dec8615e,25]
-set_option maxHeartbeats 0 in
-theorem stopl8_60:stopL8 stopd8_60:=stopg8 (stoph 170 2586 [0xee7f94f36bac588757,0x313f3f1705daf9d33e,0x1bc45cb8d3f9536544,0xba887d6cb2a47e9870,0x378301e2173a7f2a6,0x10e82c31c0528b78fc,0x2e943c531143c0bb69,0xc0a2203e256d392594,0xba5d2930054dd51177,0x19c37cb00cf0d88c90,0x3851508df477f39ae0,0x2e1dcdfa64d96fba9a,0x967a02d034d643b28,0x1300df51c42e653e6,0x5c1a804c0766e701f8,0x84406a1167cddcbb14,0x8168de9aea7a7101a,0x1f037ddc4b007d003e,0xf8205ae4987e81f0,0x1140fae]) (by decide+kernel)
-def stopd8_61:=stops 40 [0x2bc40c30778e1030ef,0x5a30af183e2578c267,0x778fb8c2bc6fc615e5,0x6a95e30c3c3bc70c78,0xf1c5ea578c0ef2bc60,0x386183ac6602bcbd46,0x778e18b8ef1ca061de,0xc0813bf40c2bc76818,0xf182da578c1212bc70,0xf52bc606695e305c4a,0xe30c24af18718578c1,0x7630afc0f1bc615795,0x578c30b2bca84615e1,0xa595e308c4af181ca,0xef14118578c18c2bc6,0xc9de1ce30af0e75030,0xa0609]
-set_option maxHeartbeats 0 in
-theorem stopl8_61:stopL8 stopd8_61:=stopg8 (stoph 116 2601 [0x40b70689a977aa0608,0x5ec875550ee76cc5dc,0xa0e8df4668e67997b3,0xeda7edacc09d098d7e,0x78f870cc61d5d5e3e1,0x37cb3187578c6fb995,0x5b6cdebb2fd3b26f37,0xee6fc53d9bb8b3ee37,0x7ec59810e1cccdebb0,0xa75668d730fe3eb317,0x71342bd8b2aecabae2,0x35deb31e]) (by decide+kernel)
-def stopd8_62:=stops 40 [0xc2bc607695e304e4af,0x940c33d40c44678938,0x378c1f32bc60d295ed,0x8c15d2bc414615f822,0x98de3058caf1814257,0x9e1a630af0c51857e0,0x4295e304acaf188971,0xf1a318578c1892bc60,0xd32fc430a97e6ce20b,0x9c62fc30c74cbe0c31,0x7e187f8bf843a6578e,0x8ef0c30ff2fd90619,0x30c97e18708af0c311,0xef107325fa2a882fc4,0xe3830c41fe18782a20,0x445f9cc8fe0030c41d,0x30caf0c3]
-set_option maxHeartbeats 0 in
-theorem stopl8_62:stopL8 stopd8_62:=stopg8 (stoph 184 2607 [0x148447d05340a400d4,0x3cd948b83f8b7dcef9,0xd96604e07399b2e6fb,0x996628fd363cc2590e,0x29433172aefd7536fb,0x3519e618e8b3f4d1a0,0x44fd1d66ec14e02918,0x1b007e19f48664869e,0x2600a6bb14981ae17,0x42c037049ac82928e7,0x47668686769fac980d,0x19f53c05e0632403f0,0xbad91e615202f03785,0xc976460370f58c676c,0xd9ba646e6513f1c4f5,0x130008316fc1bbc713,0xf4f79fb99d14986330,0xc017801060c1f2a2c3,0x89e2879f4753c0aa85,0x14f70e4405e0d]) (by decide+kernel)
-def stopd8_63:=stops 40 [0x7e45a20bf22d11f8ff,0x8fc77b0d882fcbdc41,0x33ff8be19ffc5fe0b8,0xf8bffcf0bf11f9e1fa,0x8e2fe2fff05b97e27b,0x7e2bc442fc77c6fc5f,0x47e3bc26447e3f61,0xff8c17e5ee3f9168fe,0xea3f17ff9517f63f17,0x7ac417e03f15ff9717,0x4b71039a5f8f5882dc,0x219f2bd90cf97e2073,0x8787ec6785fb2785fc,0x1c21e1fa2233c3f590,0x8af6427a5f8830f0fd,0xe6c417e27b0]
-set_option maxHeartbeats 0 in
-theorem stopl8_63:stopL8 stopd8_63:=stopg8 (stoph 239 2629 [0x2c9c05f11e2850c2c5,0xedf500770863235429,0xa84c9e583cc13f3385,0x7db2a4934a900fc059,0x9a3cffaf81303d9f36,0xffcb6ce5985081302d,0x809c531596e80ee0d9,0xa4e009802cff4300f,0x6810611df9d0204183,0x9e9b2e8a1780464e2a,0x3a013005e1029405c8,0x7e00ab83792be626af,0xa922761405f1acf00,0xe992c82dba80be25e3,0x303d1f3479fe1c0a20,0x2c11eb696fdf2c5081,0xc3c16136204c067150,0xc2958162e04c07712,0xdb23a100ac33ae0130,0x5e3271a7f1751bced1,0x3e848b2289f8e76461,0x7a0350f43070f1313e,0x1f000ae1d0fdb0714,0x8f67c5f468c2abf9fe,0xb17567f3fc6763e0e2,0x23d514ff666362cc2a,0xd326178027c7e980d4,0xb547006f09e716]) (by decide+kernel)
-def stopd8_64:=stops 40 [0xb1fc4f5517621874bf,0xbf13dc1b2bf0647f39,0x61f2fc009e95ed84f4,0x7e2052cbd10c425f88,0x16e5fa1c882fce3441,0xff074417f082dcaf64,0x714bf101da5e886232,0xfc21c52bd90e296ec8,0xa317e2307cbf105125,0xfd6508af642211dec,0x307b8e6420f7099642,0x6911077882f92fd908,0x2dc7322dc0321077b2,0x8bfb0c8bf2f91fd918,0x8bf64a0b764a0bf64a,0x6488b764b]
-set_option maxHeartbeats 0 in
-theorem stopl8_64:stopL8 stopd8_64:=stopg8 (stoph 205 2651 [0xe1a6ed764fd23e667e,0x7d1fc74d5f5143ad23,0x2d035d437b9ba219c8,0x6f118d78c92ed153c0,0xa7fdef403783c4fd00,0xc6af6a0c1c2c645ed8,0x8ef83f300b40d74de8,0x36d22ec6354b51adce,0x9006e003e08e789f6d,0xe9ce88cfff7e7ac233,0x32301a827e4cd17c99,0x69646f46327e03e017,0xafea14c83b80fa11de,0x8901a81a42a4f2c8de,0x5610a12a9b7fb4e2,0xc78b13f37a791b68e3,0xb40ba638cd193eb01b,0xf4647b4617b603e001,0x368b202c81f006d11,0xc4f6cff79935a1923e,0x26b5d2980d423f1f8c,0xf3e99f26a85edd8ffc,0x58ce4603504f]) (by decide+kernel)
-def stopd8_65:=stops 40 [0x1097e01915ec9a44af,0xf103125e884572fc46,0xff2be307f96f183fcb,0x5ba5f882dd8c7fc20,0xe20874bf1043b18ff1,0x3bc884417e4422231f,0x315e221463bd0ec446,0xc2231fe1322231fb0a,0xbc446307b8e1118f71,0x8e8c5b9108fe004463,0x881457808c57c6445b,0x183bc7088477881456,0xfd1491f440a497a221,0xbf0991060fd0991c20,0x6932fc407797e20354,0x7e3840ad9fed263f8e,0x40ad9]
+theorem stopl8_8:stopL8 stopd8_8:=stopg8 (stoph 877 1203 [0x221b2903c74aa3b446d58fc41ff29910ea59163031660223b62c1980aa41a9b8a67bcaa0c64615e3a90dac4e26decaf6281f20988a0705904c0ec98b6274cb62,0x7f914c4a304652519462f03b3544e095173d2c48165121b231619600a388cab933e25521b88f4600b2e4f535e2f900fb8378a91d55364cfe42aa1194890cd51b,0x835e60d5251d03c60ff80b8874ea9c99618cf9624a3036474606606a90aa6e1d45f201f70ee27e74754a8c01f70ee518f45e2a46640ab310cec273d941fe24c1,0x61b13081310813101d0546a49895b031901a81b04c427185d5c43148f203503609918984581bc9ed844723181591c1922cb633035486e5182ac667f3ef5ab194,0x611e91a704c369f94b62714ba423d940e64a0d4aa8f6c3a323d87130b28758f66542c2744664465223147546515d01fd9956d9c9c41229ed5e964e2099af14cf,0xac1a86e698acce7ccc058c80d4530aa06c0f107fc05cce66548f20bc1736942f1fe23d91e62b3b0132301baa8928c0c9fb0546a6582a5a6b9181805971bd0a62,0x62cd496c6c8bfda7e6cb3526335e735997bd27b41cd9905edec3f7a460e5e63648f988fe04360893323205f350da00c61d05e06c8e2c8929ec130d83021bf9a8,0x26733eb88cfd3b9ed04467e07004ce1d4948c82d28ac634d63b41326c20b50099d18ce233f1d3d8026711d211e6035259a061a1b668c74d7610ee457188e3a1b,0x644b24c511da89554215c26fb680]) (by decide+kernel)
+def stopd8_9:=stops 56 [0xa3fa815b2fc228f477baa8fe1af909fd1d1ff46c7f504ce5ba858d2dd40b7976a0eecbe08a071de3824c9f503824cdf0d71c4fa80d71c6fa88038ff5038284ef,0x22809333d42b097fa463dbd48faf523f840d723c206b95fa423f84501ae67845108ef841264f86bc227d409797da3e3fa81372fef06b93ea08ccbe08a201de74,0x92bcba6417e00ba4afd291fc214c95e00a64af299105ed22992f749c7f7ad1fc214c9c3bc23d59c3bce69297eaca70bf5030af0877e57ba98fe1024c8f5611fc,0x12f803877842e]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl8_65:stopL8 stopd8_65:=stopg8 (stoph 356 1337 [0x83403b684700d4039f,0xa6a003500cde677f04,0xa730539000bc14d60,0x53b801a814e82994b8,0x829e07899be00bc7a2,0x80a7a19f29881ac53c,0x909f6cc53d829e014c,0x627701302ac00d40a7,0xca7b0e81f43d3405a0,0xb7d01dc0a526037a31,0x337805a08dd723343f,0x68c746e81f43d29f01,0xadd67a3a6f1329f43a,0xb315000a7f053f097,0x80de23fc87fbb12a04,0x814f80d31958950419,0x34c03e820dc47d501a,0x801f41070006d053f0,0xe3b30300ba0a250541,0xfe80da0a84053f84f8,0xe314b60a820540856d,0x620e40ede05e20afa,0xba15288c150a007c,0xd5ff15100c54382a18,0x62543030b2a2410740,0x816d01514053d0e8bf,0x6545831b1c4a870037,0xd40a801e327e54406,0xba007d041d8f9e858,0xf8e25140a7eeb2a0c0,0x194523d9625460d7d1,0x176f0fa254708951a3,0xde18b80f8009405460,0x389bcc2f1c83c11e6,0x344405d16f2a1400f8,0x93c147c00c6001582a,0xa0a6a041e81f581bd2,0x4147a03c0c61e87950,0x5c0ee005e3029f8293,0x5829a43886f041f01f,0x4802a3c150609dc053,0x5b506952205411ee5,0xc0a6d054982a48151e,0x2a0a94052d02a1c150,0x6c152e0a960698ca95,0x15100a6e14ca901129,0x44829c0107e0c5280f,0x6815323c54c0e4a9c5,0xc1080077102bb92a2a,0x953a15ca9b054e02a6,0x10f1301946b315380d,0x2979522252a280a03,0x98701bc4499a2f8a9e,0x9400378166c2e76c2e,0xa95068fabe56dbbca,0x1f8172]) (by decide+kernel)
-def stopd8_66:=stops 40 [0x8c07e8ad8fe3856cbf,0xc7081933f44602f470,0xef1c2171fe384183e,0xef1c20204ff1c1ae2,0x5c4bf102da5f801c2,0x8c7f2df1fcb7c417e2,0xfc407297e004183bf0,0x220bf183105f882312,0xe1ce20bf6c2151be28,0x297ed940837c409c97,0x108b65f881f32fc40d,0x1425f8815d2fd16c7f,0xfda54417e2058cbf10,0x8971be1a620bf6951,0x1fc404297e204acbf1,0x14f982ff09c7fc25]
-set_option maxHeartbeats 0 in
-theorem stopl8_66:stopL8 stopd8_66:=stopg8 (stoph 246 2719 [0x936302e42230e80378,0xfb900b902c06f0a9ac,0xc8f246260378478cc1,0x8d0a8615f505a2a805,0x3a7e6b6a86838d49cf,0xcb162e1915733a2cb0,0x5734b17af8edbe3bc3,0xb61e9c151c73c638ef,0x6083c6c96468a2d485,0x2ba9a1998a93182160,0x5f284e9f217d4dd31a,0xc6b0ba6509566ef8c8,0xc9443073c6a7648f85,0xd035d6e4614e1016e1,0xe615deaf2f9d5d3e02,0x2d035d30ae962a7ea,0x4727fce0a68753e8dc,0x19d9ff1370bee715de,0x8d19f0f9a3d1de0634,0xde7478aea61f151b81,0xfa160846e1425c1688,0xbe4602d02775c687f6,0xf1e2869b9deed7e770,0xfa9b9d1c31b5e2e77d,0xb2dbce0a704049f266,0x2f8d0bb5b0]) (by decide+kernel)
-def stopd8_67:=stops 40 [0x71fc014f95ea0a7cbf,0x7c705e97600e04af62,0x79ce8fe8b23f84ce82,0x4c176c523f84c801c7,0xa1572fc2640183bc2f,0xb0017a5784c805467a,0xbb0bdc2b2ec2f70a4b,0x4bb0bd39d2ec2f58ac,0xbd2ac2f51176a02f,0x2833d40ab97f85a3f8,0x2bd8b47fc2f1fc2640,0xc00ab95ec5e3f80477,0x17ec62f0bf14d2672b,0xe0099caf39f1fce7de,0x198ff8623f8a68f895,0x7c4af1f1305fe]
-set_option maxHeartbeats 0 in
-theorem stopl8_67:stopL8 stopd8_67:=stopg8 (stoph 155 2735 [0xcc3d3c181ee08a1e9e,0x69dbeeb66ea0f36219,0x98bb8296c2eb4a90e2,0xd80d503859ae8581d0,0xc723ae6f369aed4b62,0xc0e2a0bae06c8a6181,0xb0b451758e36264450,0xca7737d35dae6fea21,0x7ad1e83c3070595258,0x98e2e0cccf23bce367,0xfc14d6e0c0f643e8f2,0xe852c74bce061b5c3,0xf259f4b171c01c80f6,0xc8b21a7833c3802b8,0x3c114d0bac2fbd]) (by decide+kernel)
-def stopd8_68:=stops 40 [0xdc7fc351fc534ab4af,0xe29a37e57802ad2bf0,0x305b8e1bf2dd8cde17,0x57801bf2bf0e47f1bf,0x3b1fd8d5e17e29a3ee,0x3bc00fb95e387dcb7c,0x3f4534c3c3bc53473c,0xf4bf5861e1fa3963c,0xbf6971fc734b97e3b,0xaef0ef1c61e1f61aaf,0x7f87e3f801cf0ef1c1,0x5e17e00c3c3bc5c5e1,0x95ec6e3f842bc2fc4e,0x2fd8ec7f6391fc0126,0x6aa8bfb016a5f85a98,0x5aae2fd405a97e1]
-set_option maxHeartbeats 0 in
-theorem stopl8_68:stopL8 stopd8_68:=stopg8 (stoph 126 2753 [0x90ebb0679941450b85,0x5887d2c5d2867a3a79,0xa6257d74e46e9aaa98,0x70b6dde1d55458714d,0x687015c1b01b0178a1,0xa1b30b8c58737b66cd,0x29a3c6e9eb97c5a62,0x43f4eae69cfac0a70f,0xc6176b6b75da1ec864,0xbdf2ddf62ab0752c14,0x14fff7cb1420ce8437,0x3419d0ce2a04783c89,0x223]) (by decide+kernel)
-def stopd8_69:=stops 40 [0xa2ec7bcc176002d4af,0xfc00f795ec7a3f8f7a,0x24d517f6024cbf63f1,0x8bf093505b849a82fc,0x932bc24d116e126b,0x7f2bd1fd116ec823f8,0x613f81617ac863f804,0xe0072c3bd604093fa1,0x2c33c02c3077a098f,0xf8a5ac2f4395617f60,0x585f8058a8cf141585,0xa1619eb03b4bd0e7,0xe33c34d617e142b0bf,0x960a2b4625617a0162,0xfc35c354af16f0d52f,0x1aa1025fe80d52]
-set_option maxHeartbeats 0 in
-theorem stopl8_69:stopL8 stopd8_69:=stopg8 (stoph 245 2757 [0x3c0cd1e067445210f,0xdb3cbb1742f2ad0ab0,0xbacacc1e2b280bbba7,0x22805d6cbb6b2b345,0x8159a390f855905670,0x19ffbcc5678d712b3,0xc7feb95a22982f20ad,0x5101f2b4c07cad218e,0x8aca2c56a0302f200,0xf203d8ba178368cefe,0x2b3c159c39d32b5402,0x2b4c15a40ad000158,0x67e05583468179056a,0xf21f44ad618e2e2b50,0xb83cde04a0972b5807,0x1140ad81ef4ad711f0,0x3bfe56b82b385370,0x60ced9c56d02b6415b,0xd1ef9bbdcf12b6c15b,0xe56801c2b7044c1cac,0xd11afacadd1e75333f,0x52b7807e63406611ca,0x5c005578d39656f814,0xe56900c2b8015bc039,0x3302b84799a7a8d3f,0x5582b2845d2b881a,0xacb1e7132b8844ad3,0xe40571815d12628478,0xd0e2b940ae8d38f14a,0xd4056602b9415c8005,0x5ce0ae60ea6e262c4a,0xce0ad501e57482ba01,0x57756a142f2015ac00,0xad90c5541152b5507,0x97f35e57582ba815b8,0xceb159cbcdeb15d447,0x57605f]) (by decide+kernel)
-def stopd8_70:=stops 40 [0x31ff1047f0038354ef,0xf470e597a00354afc4,0x417e2de1ae578e35b2,0x1b91c4f8dc8e2fc5bf,0xe3bc712893e38944bf,0xf1c5fe228e2fc00b78,0xd71012bc3bc404be66,0x788084097fa0404bf0,0x7e1ae1de57801c2027,0x71fc00e0ef3bf40779,0x5e800ef2bf1247fc4,0xe1af80afc060bb265c,0x7603bf004097fa3017,0xbfc4d1ff062595e00,0xcaf0180afc0b8bf518,0x38bf2650812fc99435,0xc8a]
-set_option maxHeartbeats 0 in
-theorem stopl8_70:stopL8 stopd8_70:=stopg8 (stoph 233 1399 [0xc012bac561bf72f437,0x7dcbebc30f3ac3e4ae,0x4a9e05768263ed8171,0xaf00295de3995dc391,0x20aee0579017995e20,0x5de1c5798343d2515e,0x40be7d92bd01b1f701,0x9814af61cc3c7c52bd,0x39aba30fae57b8e657,0x15f20af51e2be015ea,0x57902bc0732bac737,0x15f6192be87b97c7dd,0xf8a1c5c2ae57c02bd8,0x7d97657e02ba81b878,0x5e833cbe6f3ec97c9e,0xffb8ffa19029417e99,0xfd32bf004d97cafd11,0x8f30ececca6f257f02,0xd664aff1ee57e09c2f,0x4c8460c843f30fc1db,0x581025e416020b000,0xe58202a9400ac0b03,0xf07edbd72c140604e8,0xa1dae1960e29aa5830,0x96100aa604c208f814,0x202c0c130a0b0902c3,0xfa5828096100b0a058,0x30f5565f6debb82cc3,0x6160aa704bd01776ba,0xde46685c1747507c19,0x4056c025f078b0c01c,0xc0b5009f82c2c3bcb0,0x14a1c4bf0b65868357,0x6e1e3fe2c080]) (by decide+kernel)
-def stopd8_71:=stops 40 [0x7e0099471de3b13cbf,0x91c5f8888e27c44471,0x8c986897a1d2389f0e,0x2ff406897e1ae1a257,0x8bf0038344ef0d1081,0x71932bc732397f8a23,0xe1933bc64c204bf0d,0x8e0d730758e16d2ec0,0xac7180813ec768307d,0x283dc707697e007183,0x38574bb003941ded87,0x71dedb413edb417e,0xf1c8971ee38314bf6c,0x3465d801cb8efd0b8b,0x1de882049fd0889f1c,0x32495e39174af00391,0x680d72bc7680d73bc7]
-set_option maxHeartbeats 0 in
-theorem stopl8_71:stopL8 stopd8_71:=stopg8 (stoph 191 2819 [0xe587016c2522b87d7,0x231962001800ae5878,0xb12058800600383962,0x280dc3962623fe6d28,0x2c5816260b150d9d16,0xc60162a0b0b1700628,0xb0d01932c5867dcdf2,0x80a5019b370cb1016c,0x361cb1902d2fa2c4c3,0xa0d6d16300b1405888,0xe98701bc45de1d5cb1,0x2c7023afb9ff2c6c47,0x14a2de32c747806f06,0x58c00e58f01658d870,0x1cc1cd87716400b1f0,0x5230d46c3c4b201afc,0x2e2a9b2c8818b210d7,0x47ac592057e55cb230,0xcb2719f2c984b572c9,0x964c0b280ae59280f2,0x4e2c3eef0e03785658,0xabe7c557f1646222fd,0xc1bc02f00158d458ba,0x8b16541de5948572c2,0x5c396561d2c04f0595,0x8e042cb43fe1716583,0x2cb80b87705d5f665,0x97001c02bebb6ae038,5]) (by decide+kernel)
-def stopd8_72:=stops 40 [0x6b89095e3835c204ef,0x9dfa0204bf1cd325f8,0xe827c8bf417e3b4129,0x801da0efd02424f917,0xc8ffa082cbfc53d05f,0xcbd01a0afd04a657b4,0xc00e3bc71ae97a38a2,0x813fca2c7d28b1fc8b,0x204ef1c5f65f8e2fb0,0x24f89084097e6be38,0x7d8fe0070409de2421,0x9778aa3f801c242779,0x95e3062425b8d1890,0x1c28af0024257e2b89,0xce8cc17ef86f1cf8af,0x3f8016d30779864b2f,0x1d18ff8b2]
-set_option maxHeartbeats 0 in
-theorem stopl8_72:stopL8 stopd8_72:=stopg8 (stoph 269 2863 [0xbe8570294238f8757,0x2857371f145aa1d5b6,0x6247d2ae9574364e05,0x78f80380d73602784a,0xeb3a67d927cf97ecca,0xb4189e6fd930228383,0xea08bee7024095c3c3,0x6fb91b01370e2241e1,0x43e22b9420c1c44ca7,0x26e1d4c5e41370e023,0x3441a13bd5cd2c5eb8,0xc62ce93bc380de22a8,0xa2b9b6656e3e2c517e,0xc0a511fac368046877,0xf00ac0b14b2310dd15,0xa58046877a2b9b6c46,0xfab942068839d155b7,0x71808a1b582e3c40ef,0x1aa12d09b90755ddc0,0x16e00b122a90af2038,0xaa7f4de53835395422,0x3c719242484b491674,0x215ec011a03a3a2477,0x4d4ded1b8a518a5158,0x4444e5252544d89d12,0x252980468ac2a5aa22,0x2341320294074a5e92,0xc4c05d80290013080,0x6d560d5b5d7a942be0,0x3b7506d46553e55855,0x49752614a4d38b4e55,0x4a4a4b9911544c5149,0xb66efbf5d057509232,0xd60c1c657906294c3a,0x9e0f]) (by decide+kernel)
-def stopd8_73:=stops 40 [0xfe005c4c1de005b4af,0xfc00b895f8ba3fe2d8,0x18cbfc61305fe2f982,0xa6cc17e00a74c1de63,0xef2fd305fa2f982fd,0xb2ff194334bf0019a6,0xfd2fd17c334bf0cd69,0xf800cd2bcbf47f0cd2,0x34982fc00fa95f8ce3,0x8ff8d63f9d4803077e,0x30e60ef30d3a5fabd,0x18769d2ff1b461cbf0,0x5305f801872bf1bc7f,0xf085305fb60060ef1a,0x61257981457803088e,0x495f8e63fe388fe2be,24]
-set_option maxHeartbeats 0 in
-theorem stopl8_73:stopL8 stopd8_73:=stopg8 (stoph 206 2896 [0x2537be9c86865c38f3,0x6174377d807223cd89,0xa294f494e22e2f32f8,0xec5c4d87d70e9f9bdb,0xdd323e741d25df0a57,0xff66743a4bd7a66cda,0x797802838b3538a538,0xfa6f5d48be741861cd,0xaeefa6300c83d323a1,0xe676c1fb4fc67434c6,0xe637c4585dc03e0d3d,0xa8e1163e9922182ee0,0x6f42e1558d3362c63d,0xc55cd99d8b85e42f01,0x1aa9c43ea7ed3773ee,0xb9eb98500ac44d8bea,0x4180d914c3ab100ac1,0x607c62b382c98ac16c,0xfa61d5338de1dd1062,0x974ab53a14e953ef46,0x3c137ce8bf91]) (by decide+kernel)
-def stopd8_74:=stops 40 [0x347fc751fc57cabcaf,0xbfb074e5f802af2bd9,0xbb2bc2ed51776084c,0xb3a72ff1dc2ecbf15f,0xbf2131fc84c2ecbf0b,0xcaf0bb2f12bc2ed93c,0x86532fec32897e002e,0x3ec04297e2be5c257d,0x23f8af95095f600223,0x15f30b2bc015095f8f,0x814578030b2bf1ec7f,0xfc394a94beb08c257d,0xfb2a8fed3e3fb4faa2,0x5517a00394af0e5445,0x7299545b94baa2f71f,0xe3f91891a97c5cea8b,0x18f]
-set_option maxHeartbeats 0 in
-theorem stopl8_74:stopL8 stopd8_74:=stopg8 (stoph 170 2908 [0xff3add10cf27bdb73e,0xe7b9099c247e9ca148,0xf9b2fbe4021c067218,0xf4c14f63e86f07cfa5,0xd3b33747d3da692a33,0x37ab89faa47e540bb1,0xf7a1878f80438c7a8d,0x503e6e88e63b5e3061,0x680e7fe5860e79254e,0x2f2e0c0829c1254e42,0x34cffbb87d2ba21f3b,0xe415a01e98b253b21a,0xa9fcefb6e75d051ccc,0x50734b2218a9753c1d,0xd63849522cd56f5705,0x7ca60baebd75ebaf5]) (by decide+kernel)
-def stopd8_75:=stops 40 [0x16e5e802312bd95c7f,0x4b6a12f5564097e8fa,0x545d8014b2bf20c7f1,0x7c851fc60c7d4b7127,0x832bc60d116e306a0b,0x504484b71a3545d801,0x5116ed463faa6a32fc,0xf105545f801412bc50,0xa8bf0c5545fb600a8c,0xf5428af00a9119e10a,0xbf0e70ed2fd18c39cb,0x3a83bc39d117ea0dac,0x7e0039caf36b1fc007,0x77b6502727b87689c9,0xa298ff90e3f8050272,0x4976a1964bf0027257,0x1464]
-set_option maxHeartbeats 0 in
-theorem stopl8_75:stopL8 stopd8_75:=stopg8 (stoph 170 2929 [0x76524d98866b8614d7,0x25b4a1c50bac19ae5d,0xaec8af6f0c5b4b0f5d,0x567aeabbef3aea8e4b,0x92d48ae683e831450c,0x1d4e0fa88acebe2c43,0x706074f78b4f5fd795,0xfb45878d918fff319c,0x8ea0e2dd52cd65b4cf,0x258faec53c09512da2,0xfc8e477d0c025404dc,0x7986eabe77db38302a,0x1a1713746a2786b8d4,0xb0f9747f245d03ac0e,0xbae30a9f44fd06506,0xb3805c14d0e143030a,0x5f0095080a68266f88,9]) (by decide+kernel)
-def stopd8_76:=stops 40 [0x1da57b60ed2ff22c7f,0xa57b61272fd6847f00,0x852fc009395e24f91,0xe0142233db28446ba8,0x823fa81052fd40d297,0xbed83049f6c01419e1,0x1825bb623350678608,0xa52bd40a2bc3047750,0x4afc911ff23c7f2331,0x9263f9198f995e0069,0x7f2331052bc00f995f,0x414af105c972bf254,0x4662ba57919a3395e0,0xc28af002ba57e4c8fe,0xf97f85097ed9194af6,0xb085095e18a1425]
-set_option maxHeartbeats 0 in
-theorem stopl8_76:stopL8 stopd8_76:=stopg8 (stoph 245 2023 [0xc09102ac075f8faaeb,0x175b992abdb1702084,0xcb8214d5e5b3141a50,0xe249080fb992683cc7,0x82e0c16f61dccb8201,0xa5c20e7d296f81c5c1,0x51c5daf2fdfe99daff,0x87141829e2cc84d1e9,0xcc4b8512f5cb230556,0x97040b8606f717083d,0xc407625c3875c5c288,0x71128c0465fbcb8905,0xb05bf0f38ce97140b8,0xe0b8e05c682e3078b8,0x607321380572e40171,0x7e9062e0016fa220b,0xa0d05c080f2488109c,0xe447a2cbe5452e1838,0x5c9026e142e09b4ed2,0xbc730fc1dbd614b840,0x4e02e4c13213c1a103,0x8b542e03f417281c0,0x2c2f401f06cdc5ca0,0x172a09970e8dbc06a,0x8862d8514b960e025,0x8c6964a0b970ea64b4,0x5c90250c324c3e3eb,0x951e941c099a14cb93,0x18172e0b7714c3e5cb,0x32e581728014a16f2e,0xf204782e6417301d73,0x43f284ea0b9a0675c2,0xd2e1fb909d83ae179f,1]) (by decide+kernel)
-def stopd8_77:=stops 40 [0x1445f9d08fe742b8bf,0x8628b197e00284af0a,0x3a3fe4d8fe2c22c657,0xf0d32ff2fc00b195f9,0xa5fa34ae2fc584bfca,0x5c7f8b086295e1a618,0x6297e602b8bf0c5665,0xe508fe18a6025fe4f8,0x2bc315117e18a6c257,0x518fe2c21a657800c5,0x17e0034caf0d3445fe,0x895c5f842ae2fc3051,0xb70c1444f8044b8cf1,0x715e10a8971ee18288,0x12b447789592f97c29,0x52f8009595f94a3f80,0x68c214bf08530]
-set_option maxHeartbeats 0 in
-theorem stopl8_77:stopL8 stopd8_77:=stopg8 (stoph 253 2969 [0xbdb321f2aa011e33dd,0xc9c17361d0d1f9d2da,0x363cc2781e2e704591,0x3a18aa7f2a2e0c65c3,0x3749b8574b9c05ad17,0xd8f17dcb82791ee65c,0x73c1c2842ed4509a4f,0x71e65cb9f1174b6629,0xe2e7c0791c023c3aeb,0x88a2cba00e87176bcb,0xf74d0dd09c845c0590,0x6caafa68a5d000f281,0xa2060d52e844b74356,0x8827fa2f50b95d64cb,0xf43f197769546c552e,0xa5f49af44587c1dbd7,0x54574658a5d1805283,0x7be5c78a0d28d7b76,0x4a1cc554438c6852e9,0x5d3073a5d200e5ad17,0x9460a700f283938762,0x98391d7fd015c174e1,0x174e39ca2e9021622e,0xba91ea6e9750390174,0x1e905287a1ee2ea418,0x634baa05d282e8c7a,0xa6519909e8039a0bab,0xa402e86369fea76235,0x1dbd6704bac05d40e,0x684f33821e975cc27c,0x23cbac05d]) (by decide+kernel)
-def stopd8_78:=stops 25 [0xfe0021511de72a88bf,0xf4004295e72a3fe538,0x117d95288be6a50ff2,0x12d4e5ee56a22ef2ad,0xc47f0031257e578fe3,0xa57a21457801a32bf2,0x510a95e4fe28af144a,0x4af1e51457a288a2bc,0xc98a2bc50f395e285d,0x42e28af14456579]
-set_option maxHeartbeats 0 in
-theorem stopl8_78:stopL8 stopd8_78:=stopg8 (stoph 173 2947 [0x94355c9e8fea03588f,0xac4bc6154aa9fa0358,0xeb80612eb8630bb501,0x40317003d805381ae2,0x5d78053818dfccd0b4,0xbb005d380cbc304ce,0x360b90fbdb06171760,0x89b83da7a2ebc175a2,0x5408c1e9750171aa9e,0x4b008cc38bb205d88,0xd3bf46fa8a8984bb30,0x3c77f1e97660baa04e,0x3d5c28bb505da0cb69,0x16f7176e0bb60a80f4,0xa99cb293c7800ecbb8,0x1cbb91e977009ca77,0xf02155be8997760bba,0xb4c03fb87d6575ca50,0xf70eacaab93a1e080,0x83adea80e20bbd05de,0xca776b29ae4a8d12ef,0x17800bbf05df026e9d,0x5e08f7d02e02db4b75,0xccd3adea81080bc20,0xf50d13052817860096,0x305d5826a9daa76e8d,0x45723462f1417880bc,0xf56ba5b280cf01f9]) (by decide+kernel)
-def stop_d_8:=((((((stopd8_0 ++ stopd8_1) ++ (stopd8_2 ++ stopd8_3)) ++ ((stopd8_4 ++ stopd8_5) ++ (stopd8_6 ++ (stopd8_7 ++ stopd8_8)))) ++ (((stopd8_9 ++ stopd8_10) ++ (stopd8_11 ++ (stopd8_12 ++ stopd8_13))) ++ ((stopd8_14 ++ stopd8_15) ++ (stopd8_16 ++ (stopd8_17 ++ stopd8_18))))) ++ ((((stopd8_19 ++ stopd8_20) ++ (stopd8_21 ++ (stopd8_22 ++ stopd8_23))) ++ ((stopd8_24 ++ stopd8_25) ++ (stopd8_26 ++ (stopd8_27 ++ stopd8_28)))) ++ (((stopd8_29 ++ stopd8_30) ++ (stopd8_31 ++ (stopd8_32 ++ stopd8_33))) ++ ((stopd8_34 ++ stopd8_35) ++ (stopd8_36 ++ (stopd8_37 ++ stopd8_38)))))) ++ (((((stopd8_39 ++ stopd8_40) ++ (stopd8_41 ++ (stopd8_42 ++ stopd8_43))) ++ ((stopd8_44 ++ stopd8_45) ++ (stopd8_46 ++ (stopd8_47 ++ stopd8_48)))) ++ (((stopd8_49 ++ stopd8_50) ++ (stopd8_51 ++ (stopd8_52 ++ stopd8_53))) ++ ((stopd8_54 ++ stopd8_55) ++ (stopd8_56 ++ (stopd8_57 ++ stopd8_58))))) ++ ((((stopd8_59 ++ stopd8_60) ++ (stopd8_61 ++ (stopd8_62 ++ stopd8_63))) ++ ((stopd8_64 ++ stopd8_65) ++ (stopd8_66 ++ (stopd8_67 ++ stopd8_68)))) ++ (((stopd8_69 ++ stopd8_70) ++ (stopd8_71 ++ (stopd8_72 ++ stopd8_73))) ++ ((stopd8_74 ++ stopd8_75) ++ (stopd8_76 ++ (stopd8_77 ++ stopd8_78)))))))
-theorem stop_l_8:stopL8 stop_d_8:=(LevelN_append (LevelN_append (LevelN_append (LevelN_append (LevelN_append (LevelN_append stopl8_0 stopl8_1) (LevelN_append stopl8_2 stopl8_3)) (LevelN_append (LevelN_append stopl8_4 stopl8_5) (LevelN_append stopl8_6 (LevelN_append stopl8_7 stopl8_8)))) (LevelN_append (LevelN_append (LevelN_append stopl8_9 stopl8_10) (LevelN_append stopl8_11 (LevelN_append stopl8_12 stopl8_13))) (LevelN_append (LevelN_append stopl8_14 stopl8_15) (LevelN_append stopl8_16 (LevelN_append stopl8_17 stopl8_18))))) (LevelN_append (LevelN_append (LevelN_append (LevelN_append stopl8_19 stopl8_20) (LevelN_append stopl8_21 (LevelN_append stopl8_22 stopl8_23))) (LevelN_append (LevelN_append stopl8_24 stopl8_25) (LevelN_append stopl8_26 (LevelN_append stopl8_27 stopl8_28)))) (LevelN_append (LevelN_append (LevelN_append stopl8_29 stopl8_30) (LevelN_append stopl8_31 (LevelN_append stopl8_32 stopl8_33))) (LevelN_append (LevelN_append stopl8_34 stopl8_35) (LevelN_append stopl8_36 (LevelN_append stopl8_37 stopl8_38)))))) (LevelN_append (LevelN_append (LevelN_append (LevelN_append (LevelN_append stopl8_39 stopl8_40) (LevelN_append stopl8_41 (LevelN_append stopl8_42 stopl8_43))) (LevelN_append (LevelN_append stopl8_44 stopl8_45) (LevelN_append stopl8_46 (LevelN_append stopl8_47 stopl8_48)))) (LevelN_append (LevelN_append (LevelN_append stopl8_49 stopl8_50) (LevelN_append stopl8_51 (LevelN_append stopl8_52 stopl8_53))) (LevelN_append (LevelN_append stopl8_54 stopl8_55) (LevelN_append stopl8_56 (LevelN_append stopl8_57 stopl8_58))))) (LevelN_append (LevelN_append (LevelN_append (LevelN_append stopl8_59 stopl8_60) (LevelN_append stopl8_61 (LevelN_append stopl8_62 stopl8_63))) (LevelN_append (LevelN_append stopl8_64 stopl8_65) (LevelN_append stopl8_66 (LevelN_append stopl8_67 stopl8_68)))) (LevelN_append (LevelN_append (LevelN_append stopl8_69 stopl8_70) (LevelN_append stopl8_71 (LevelN_append stopl8_72 stopl8_73))) (LevelN_append (LevelN_append stopl8_74 stopl8_75) (LevelN_append stopl8_76 (LevelN_append stopl8_77 stopl8_78)))))))
-def stop_x_8:=toC16 stop_d_8
+theorem stopl8_9:stopL8 stopd8_9:=stopg8 (stoph 741 1268 [0x918263a2e49a6da9f9b4c555b10c118078f0eca203a1d65782f38d04fcdb54d72d8c6be5156d553f3694c15f8e8c00fbc27e1b8c0993f4a8906f62f7816212ac,0x4986c0f0a918cc648c60610078f148d14b60545b0567b18346303460c3a6bb003ef327e352a9b03713b7b4fc0cae3a8935dbd8c189b6150bc9c2e8c940951e39,0x1ef59456d863da7e6e3e24a7bd630078f1b28a3061d185310d59b26cdcc357341ab01cbe520ea41a4629711ec3e4488da8631ec42e2f1253deb1d1666506e59a,0x316009903c798364b52b0a0d23075e9cc104cb68932343b41aaf39f3740d8cf2dd7830e9ae0907a682600fb87463d170a9182e51d039443b059181856ca066d9,0xd2346fc1d7b1a31b9a2ee623d1d03895b28ae080feca2d339f30d10b57a6ebc401e3d182b68cb4f69f9b01338494f65b180f7476c6bc0f750ec108a203c7584c,0x35a6d1fcf8072a1b3ea41a841b9edab6134615949a034f526d36ff691827c02604296506e7b2db3ee0cff0cf830078f1f4891a0b37310652a6b16c16ca6a18a2,0x7a54c97ccf464f99ec4c204e2e8f72c09890ec03a64cf78b87a2188c6b907f34cf78b89cf411ac13103f9b175981c119607f6ca57d260742545a8e8d5377a831,0x303f9b102fb7b015106cf51904c649be0c194fcc4098813fb7854d71d0300ece3]) (by decide+kernel)
+def stopd8_10:=stops 56 [0xfde1d727ef0eb97e3ae00af7af1fc75c417e1075ce1de3ae38e1fe3ae00e1de71ebcbfd2b1fc97e113e74e3f92f882fc97e917e4be10e1de74e70bf25f1c70ff,0x118e1de37e70bf9410e1de22270bf9438e1ff2801c3bc2243877243990fe1c90e1fc0121c3b841ce17c1121c39c724387b804870e70890e1de1075caf1d7844,0x3bc4d4e15e1281c3bc5c4e17eb1e70bf0820e1df58e17e15e70bf14f385f04a470ef3865e5f8599c2fe91c907b8489c2ec654e17c1011c3bc24638778e8c70ff,0xcc471c3fc01c9077c00070ef007321de3801c]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stop_n_8:3145=stop_d_8.length:=by decide+kernel
+theorem stopl8_10:stopL8 stopd8_10:=stopg8 (stoph 701 1291 [0xa3ac209704308a7a3a30cae95310203fb427060642f03825907fca20ca6de3a6b2db0073d184035e7e4d9ae098a5d3e998c1fdb22d7e981c02e7b9fef46ba0e9,0x2a31fc894f474b7a288f501ca210df591aa09884204c41b05988a07598947c11440bacfbc4f04c60dcbb7a9fcff7893a01cf7e621d97613cd31a5f30382cc47,0x2b10c92736b894c5443b7c601f767c5c244430a942484656b880087c2bd28b5c4124624c4b5c418941c8260762999fe04d0c7ee62564d8ab09c1047a498aca01,0x6f9323102097623c53fdf7a424f281c49b052e274c2406de9e0a5ed303884035e7e4d81162098825dbd331881fdb22d7e981c02e7b9fef44508c9040ff984588,0x1fcea96a0177c6403ee4b53d97b1ba403ee00ece28c7ac55a224c40fe02e28c1641ff2351a8ce2186fa0e960cb2db2625781f2535830b212e46c99ef68ed39f2,0x3fe4533dedd1a2cb303fb652be9303a07f11445101c15b194cc151a8758d85cf52b2f46e900f38de22328ee7a1633a491be07cb207fc94407cc56d9066232ae4,0xb9e23053ff7a4c1c11ba4c57a07f0509b6fccf7a42372ec511262bc40fe308d8202d959402e78cd95e3194e6303f9ae1b624c606b18]) (by decide+kernel)
+def stopd8_11:=stops 56 [0x47c71c3f470509c3bc214e16e38214e1ee38214e1ffa0e16fa071c3dc71039c3fc71cc87e8e3990ff1c3d270ff13b1c70ff1cf5a70ff1ceae5f9988fe66238bf,0xde8070f715b385f84f470ef75b1fc21cc877c03990fff47321fa3d67321de53e7321ffa5a3f88f8438778b79c2ed154e17ceb23f841c70ef1c7241ff0071c3fc,0x26cedcbfd3309b2ff4c47f0813690ef3b7485f845694877e97a42fd23ae97670615e1211c3bc754e17c10e483be11c907b89b9c2fef0438779309c2f82403877,0x22c895e01644afd351fc204d95e0026caf3b71fc]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_11:stopL8 stopd8_11:=stopg8 (stoph 888 1324 [0x61d41fef05913ca0713cf02e7807cef78074490b279fef447889e071264a26674b7cf62e67039971711ae7a3a309b79d5843bacf63a316f33ef49966c3ed20e9,0x80767cf3a39fc68d0c7da10761259ef55f8173cc9932db91846b8edb295c990e4a08550a9841fbc941ca64c56acfea212c4ad5d29e11a2a01037960f6c900b9e,0x42f9e25584ad9230b51ab954ff6befb4055b058173cc24b02e7823767094f6c88b4626d4fbd73c0b9e64e51d5cffa2126d35e5cf61ccdd72049ad96cd562ba20,0x944311830b212e4792313088d154ea05cf1cf01f792a2d72a01476d4340937e882f45ae05cf1bbf455c64ede8c59ad6f6493de8d74805cf135a41a9ffbd911b2,0xe7a0c028eb78008841ba7c6a3f7b203acc5607551a39e0143c32b573763de9fdb00b9e108374f8e3f7b0901d0260740143c82a0177c086a33154a23d46e0ad8c,0xd140e88c4985f286bcf974eb0def0dcbb47021ac8266b28ad8c855a514bda607134665b9c01f78b284f4e79ae3a59422e23d0a88c82607639e0143c32b57374f,0x32d9f6223101a3d0ab0c30079c228e88c8866cc4fd67de99b42dc469a6214b815551a9f1944afb4c4a81ccc60fed916bf4c0e19441519008bf08f478d056c645,0xe06d25b84c8c594899adea5d575402878ab4b358b5c341fb60361b62b4a517044042b928ed13b25a6e6ff2944042b8450dcf600b7ce088050f656410ae1fcb12,0x60558740c37379e91a714c605e1b15cc880e5111a1388a214c5723451394430245bcc4644502a0adcb6c99188cae72dd2646206c8206a08ce7cd79a6249c8c25,0x288a06468a0667d1442031da4c8c81a56e4]) (by decide+kernel)
+def stopd8_12:=stops 56 [0x7977a7e3f841c90ef1c14290ef1da7a5f9d48fe75238bf1c0121de904d4af089041df59217e129243bc2cd217e90244bb088ce57804672bf4ec7fd391ff4dc7f,0x8b7231805b918c02fc8c4717e46200afd471fc219c95e673e8bd1c6725e803392bf5147fd431fd20c2bc22484778449e8ef1bd485f2a58ffa823fa42672dd20b,0xa50008d33c6345f9410234cf12d08d2fc444234bf9438234df18d1fc0046c633c2046c633c234384bf085d657975c22dc717597e00bacafd491fc211895e4630,0x6347e08d18d2f]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_12:stopL8 stopd8_12:=stopg8 (stoph 638 1374 [0x7dcd41324bdb307f8ee3d20e89882fc42048813933e353dc16bd66dcd30cd103104bccf91e3b44c457e21024594899ac93235988131661503a1bbcc47a3a0ae2,0x8365b1380d531a1194b9c13159ec06a936836c5b66f9eebf2da4a479158c6b9e8eb1ac8898f63a8d644e7326d2b581b6095ba61b12261b28b36ea9882a46512,0xdfe5b0ad444a73a4158e9fe19f2b20ddbda4a30e8c298acc0115b0c8c3a6b9a61b032d8548c06a232c218a44722b186623c598815c6913359a65b00a88027f81,0x5f69440989f86d47c131662b04e462610a63465108a7ab3114b6c0840153aa5ab350158eccaadaed2d8510127ff3a28e86e9016f910140ac75d56d4a3b9069ec,0x75992267a071ad9ec2311475148c02a3ab2898815a2303e40d58d6c4e346511ce1b1148c10a62b102728c0bc8c15c03c786a559366e84e5b04c63d0de62c826,0x2d0c51550ba58ac2ede5a304c8d66054de532d7a0ead99231ae469fe03504cf6332c0c993102230d651027535a646cc73c74a206b991af723095a0659]) (by decide+kernel)
+def stopd8_13:=stops 56 [0xfc7046c837c234214bf13b08d2f82344d4af42108d2fb5447f0811a20efd4f1fc234cbc9f0b308d27c234244bbd4d1fc20208d3bf52c7f9411a20fe9408234fe,0x477888822f65000477bb08ff2898cbf951841fc11a30af1d508d2f82046c833c4dc234bf4391ff55c7f0900234cf13908d2f8b84234bed551fc2345bcbbd531,0x883be5041077ca0020ef28f1fe514797e51e20bfd59105fbd88ff29ec4bf9558bf942ba5fca1eda477ca0948ef3231fe519197f282ccbf941225dca1ab2fa504,0x88d02f5d8c7f942e24fca1712fe50f6]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_13:stopL8 stopd8_13:=stopg8 (stoph 681 1398 [0x78f0eaccb6b310c0723598b310e881313198cd31984df0009784a30394b68531026204649310b31148c48996f31088eb3166264c421118856261644912a6643a,0x11ed5325f20981d8437cc82665208a21666b4153add4441a45a3a81310b2b9d7069df9b35ed856318afb4a64790a95008958c07b623dc6e9a64b8845b9190680,0xc489fd6c21be223f63d1d04c4a8fc6fce784041eca49f06d79f7281310204c84f8c2679afde7977713854a2031a8eaf7891a5c4f99ec5ac7438c847394649442,0x1be2999482e795f04a96f1d10ec531aa9d7cf4c8602ab008bc191d2892a6bf25125235a9ea6ca8fd3e811de7735f54c604c613e9033a66b6408ef6511f96f1dc,0x1c012f84c0bbf679d8f6910953038025f205dfb284a5db313ac4210025f25840097c0742711460aa51ac4e31ae17ec84e204c6ca51ac437d652192228810742,0x621be65213385bc7731b5803c7204cd675109d25fd7f5cbd19f0992fc3752fcf442a213a542fc3733d1491fa323d8a62661a85f824c8846ca417e6b80bbf0843,0x19139971dd790f9115f3d1d9713e36b619edf9109f06d]) (by decide+kernel)
+def stopd8_14:=stops 56 [0x11129b2fc4b4444bf945225fca09e8cf12df45fbda8ff285acbf1c5365f8968e2fe50e846fbd98fe39eccbf95a0bf0053657896802bc444015fab637ca0940ef,0xbf9412119e5263f949c22fe50f797faba3fca15b2fc7b515caf12d4572fe52b597e10444af111845fc01112fc444c94af1117652fca447f2911112fc7b4444af,0x9e08b695e10994af804ca5f932802bc99758cafd611fd5347f2658c5f9e093295e782f6e57ca18578429b2bf57c7f1ed29b2bc209695eada3f8f689695f295b4,0x5b4416e2da08b716d8c5f]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_14:stopL8 stopd8_14:=stopg8 (stoph 1082 1428 [0xbcca446c226b81cf4d844121d61d3ef1127b33f0c133a0cb5e51662101e12e213e3018c235ece8c2ba289ff619a629c20a1d6fce7e60d45312a81aa51dc94b7a,0x62513f07461215e69884203a4611828a1d043519d3612bf30516b651a303a5228e82329427d662015ee1d3d402bdc518421144511443a90bfca218135149e8ec,0x2f2107eef39fa8f3c740f1a9e808bc651870b663a07ce03503826a2930e10106e13e60c2ea19c0e961d498e74c08370327e5e69839482fc134114cca44228c67,0x509f221663650728ae0e81e07378e8048701c2a9dda173ba2d7e981da5d31ec4fb301e0e8c35184fa75b6508427d36f1d9799043b24c47a6b1aba97ec2c8c802,0xdc8d3a1d494ad94678847b13f9893d89f6783a3389f4eb453ea0154a8eb01b234592ae22be07fb0df988b7e41313091927057cc0f91d35cf4028e1b23b578ea,0x9d54c97115f288f60988412e91af674603a768740f038d4ff8ec13190d621d2dec03512012f835992880e2004be48c8caa66b299ea9447a3a063504460b24de2,0x309c11d4f6090097c302512e80d9264650991f808151aba07e50045e29e9900c2e20d2dd1779d08673da59d24c0e0185d924c40ea00c2e422be51084211ed398,0x64621d012ce1143713888cf41381c4c214c765c3fe270f9880487820dcba270dd0243ce5ae88f48c3974ce822748a30748235c40625710ded08a3b6f1387ff5b,0x4511e9440181c06f047a3a315f3d000e38aa754aa065b9dc5553d9268022f3a7da9da90fc64ea78d6258524196e9fea771770dcf4f65d02ee4494cfac8b2c90a,0x8a6204cf46146129916b00eea280aff14c880f1d030a9bd1a65b049cf45988610e88f6089315c47a3a698ae3a7a09c635c2fdb231ae7a3ac098e9262123d8262,0x32305f9eb64741b2e]) (by decide+kernel)
+def stopd8_15:=stops 56 [0xc6c62f804608933c24608933c74608937c384224bf1bf0892fc211595e45638bf22b0057915882df59c7f3c122b2bc20b695e2db00bf16d1c5f8b6802bf5947f,0x97eaa23f84a41127785984493e1661125f84884497632a1125f2a78fe1010449de40e1125fbb38fe3a30449bd1840449fc0a30449fc1c318224fe19b8c1127f0,0x637e5fc676b2fe36b5976ae61c25f8c0892bc24008933c56c224bf293805fc01c1126f84284497ef6a38bfd691bc2500893bc5c4224bf7691fc2080893beb044,0xdffa2f470df97a006fcaf7b91ff5b47f8cf725f8708df97e33]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_15:stopL8 stopd8_15:=stopg8 (stoph 799 1459 [0x30e8d91080bf33e11394635c2fc15dd402cdc351aa00dde596420dc4e553a8ba55dcc422304cf403778c8a63a0d98c473d8e8710880f94ab6303a0c2729ec4c2,0x8e944466992dab2498815888d0049716f61454b6514e10e49890262afe62123d826012ae465ddfc2a270dc328ad93108f48c69724c41ce0e8842184923edb006,0x96f2315f3d1d47f0284698918b781dd4d2044e0153d04c409bf9901ab23a3030263a85322350a6456a130056314c1aa02c8d0264769bc9ce7a1557151a5363e7,0xe0f5a0b253a6135c2fd1d3081d723a511d4b79062319210275c25447a239f91081be610227cc9cf1d04c484df109f04b22017a34c0f94c9acf6879e86fd1ac59,0xc5b11464a606fdd3b2104c43b9288b7823d0a8818e78ee63206137c1200eb2219e0367c0651d3d40367c964a2105410c801e39bea4da6d822701a85f9928909b,0x78cba01fa18a2291dbc072782ad44d0aba5105f0209891455fcc4247b05914c7508a6b40e8a6326824826240e8a5c1002af16f602ad35943dc43e630c66c23a0,0x6a842b9a621007598803944502a898354099ad01e0125c64358ec4cfc880f94854492b15488b50c9d29ce96037cf26d2ad013ee0e37da1dc1907fb43bb3a2072,0x111a42991a781cf508604cf607a138c7a3ac08d30]) (by decide+kernel)
+def stopd8_16:=stops 56 [0x2070c63bc0070c63be32b897e1066caf19b845b8cdc02dc66f217e33638bf19b0057eb78fe33740b7a43365b8419b8c778cd808c77841bf2bc6fe417f786fcbf,0x2ed1fcbb6317e5da20bf2ed8c20ff8c1225deb88fe101463bc0028c77bb68fe10384af0e1845b870fa2fc387217e23e1c25f8e0e12fc007095f48384b75711fc,0x19e2d718bf1bd8c5f08f848c67c62672fe30b79777874637f4462fe308497d184d4af1718c4fac7c627d08e317daea3f848c20ef011841de15f1841ffae620bf,0x17824633c5f6317f18764be091bd]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_16:stopL8 stopd8_16:=stopg8 (stoph 723 1486 [0x8a465109f9ec8a4090728836510b9463d9104e071876c2cc4098ed21853120d3c8d020304c4853234f1005771262742988157c42b89090307115f2884511eca2,0x95c407f629888ca626820117e4f4090233e81310ae7505ad1544a111a5ed0882af7a0117e183f33ec8a1084e50dc64aca32108f4a472e0988f44535a11ec88c,0xf8024bb26581323c76819641101d28640125c0d904462419f5f8ea0d0805e964092e485303c64df18fb04f620092e18407863b2de0c189c03619e9cc671d41b,0x97b04c5903898429886a95320497140c3f3add2d94c64f01d388c024b8055784e1b9e9186848a46b2518024b80f319f945038652510219004970021f22646801,0xfca064f14c48075e4d94084c801d7b22067e64bb3a28e82f403af311f88d699e847b481c9303a188f484b096b1081335a04c4503a043a89892700a85bd0a6210,0x20997544c5c050266b598e82663682620042e24cce65d413114f56665441b5988f40e81303a04c0e81303a592de4bd200a3848c156b791fa2710d44a94c2aa55,0x4c9320ff2b9cced36076c457c931091ec131140eb273dd4740f0a855f402bb91904cc9262ce64d4f505732ea46b]) (by decide+kernel)
+def stopd8_17:=stops 56 [0x7822fc20ff95e3ff90bf1c3fe5f801ff2bf5e47f08087fcef0831257bdd8fe31238bf189005784189047782d772fdeec117f18615e1234233c4be317c26f18bf,0x84d4af094811da22a3e842632bc98f213e3898c9f004c65784044c677a348e27d1a42023bc210395e0081caf080841db581083f42bc1083f40021076d6045f85,0x47604bb091d7f2ec245434bb09156f2ec245dccbb0832a57ebe8fe106acaf1ab905fc01ab2fddc47f0430af080a11deede3fde0808efd7b1fcbcc116fa0116e0,0x12320bbbc1225dc00912ec2]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_17:stopL8 stopd8_17:=stopg8 (stoph 719 1486 [0x51b92625e86f281867e3a90dac4e26decaf6281c131140e085e2e178785dbe2ad0b71cfa8422eb764740f45b819474f401d396623d45115f04c42bb240c47c3a,0x5ec109c1701afe41c1319331457188d00d7f302f1d614c0e8d318a35bd2271723159e81b0205e4ecf82e8f4603d7944e2991a5988360bc7c53db0804cf8360c2,0xe0912289d0b8923e2e7b43a27108a229ec12289c47b48843a261037bd308127179781afe17406037fc1bcd71806bf80c8c06ff8378de88a213c100d7f09f895c,0xdc34c6992e0bd1c18a6228a5c5e7e179b98545ab9c0311e91a04c4511ea04c42289c531874533dfb1084e2610067bcf48d0194407a00da5d250dec063a9c1382,0x996608217ab8a20388f525027743a3002bf30c9e75742f2f0bc9c07ed226217a7817a780c75848a204c0c4c224c4084e330e885c63d8840c0c83f48f00417a39,0x6905b08ee6cf403b3b5e93b8862890263b97a13cdd8183e53da76c28b88ee0bd5dae3a76c2060165dea060f90ee224c4f0476c234b80bd9c52c91038a60bd7c2,0xe10c214cd6863eb11bf29ac10266b42fa71ac17cf85e2f970be3c7d6237e8e044617c3901069400ff98617bf8fac4be86fd95e82200ff8d685eee18a30bdbc8d,0x778bedc2f447c6063eb177a1bf623e1ae3c6fcfac45f5]) (by decide+kernel)
+def stopd8_18:=stops 56 [0x5997e166eea5fec185997f08cbc9f0b3844fd21ef2f42529077859c82fceac7fa417a5fde0948efbc1664fde0b32fe90be97af7a3fd21392fc204895612308bb,0xf9564417fb1220bf0829e578e14f2fc00a795fb0e3f8414f1077d614f2feb11697e15e45a5f8a791697caaa20bfd85105f8c58df48615a102ccaf0b32e32bf40,0x4082dc7bc417a10414af105905fc01052fc417217e38414bf0020a57aba8fe1763d841051077aba882fdde4417e17620bbac20a5f85788297f58cccbf1053332,0x5615d27c2bc5749f0af15d2ff]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_18:stopL8 stopd8_18:=stopg8 (stoph 892 1518 [0x210df05f8e447c1877310befc3a01c3cc21144503a0333e176094d63b5981cea5137e0bedc2faf084bdbb5a03c7c12026a8a662b00bb82fa702cbc2f872ce62,0x8bf9c2fff268f8e8bfdc8f4c61fe47c34819d335a17f7902fe70eb08769091748a1b588aa065038621842ff402fc70bf7c3a510bebc5b05f7e05fae411f42fcf,0x8c05c098909be2038223f437c603ccfa048262cc45111d020efc0601e1d2885f6e2d8c01c249791b279a62900bffc262818bfbc15f8ee63080d411937c108604,0x629dc0c5e18278608e181f8606e181790c09c3085f8e185fe301f2e69e918688a5a294df8bf3c3a2ff180f96b4602e33e1a42970a5021be01470bfd57e0988e7,0x9893a09144e56d7cc2fd8601e17ef84256dd0d08e133c52b15787c91186fc183380b5e1dc60be430570301f0c01c2fd73002bf024b1ba5a911e2680a582af8fa,0xa7a233875e5138261b64b265b05699335f98818478930610e49181bcf44e0c21c4bc614c2a10b3120e93a5113b33eba48c60fe6451380c1dc9ec2706183784e2,0xc77aa2805f780617e109030b70c01f0075e488185790d2f4adb030a77b89d9b5d230770c27cc93889c1860de138a6251824513a6635f30bf6184b9094ac61dc,0x930615ecc48075e52f1397ec0cfc488097c5100c33c91d4712230ff212c30f70c3bc30e70c31c30a730039f11e30df084030d70c7aa22186794bdbe2004be483,0x5c623100bef0c0bc741893bfb1cc40711ea18ab902018a7818a38627e48626e0625e189390c47c47831170c43c950fa0c41c29830ff14186f8617e488de09c8c,0xc55c09e706f1bd064a45b28805f78697018b78a50e2074210948a18b3b5a65e08a51221c623c490626e100bef1ce25717b04939c05f7818af81319331418979,0x801538109c0631e18c3985ec4e511418bf92084e31ae7aded3e631efa0c32062ee05f784a1281013ce0de6b8e80bef018ee]) (by decide+kernel)
+def stopd8_19:=stops 56 [0xe108f0af844f8578e27c2bddec41de15e10419e15e1041de15e0041de15f4041fa40220bf0af201107f857d62fc20ae95e2bb20bf002ba57e815d2dc7bc574bd,0xb17f5a417e2d758bfad909fac389fac00afacefa5f92dd62fc256106784ac20efac0041df5a8083f496c417e4b75841ff591ac9fac8d65f979882dc5f4417a15,0x820ef090041df7a0083dc4e4417e75620bf29f105b978882fc214416e27620bf002241df000083bc4d4415e128083b4454417a12b11e12b15f5a113f7ab13f7a,0x41120ef842241ee17a20bf7bd105fde0]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_19:stopL8 stopd8_19:=stopg8 (stoph 728 1586 [0x6a098931a7629ed3308e604329616565146198eaecbcd685a2403af0797960d592c9ec22beb22067e52523c96e0137c2ff3d234c989be0c194e6204c47a2063d,0xe3fcf501107365d14c665608e0b5636cefd3e63ad98e895b28aed988df965aa97d7c1312634fec32354b54db804df354efcde91a469c6cc46fcb15430354bcdd,0x2d68d4e083fc81b94979543aa20bf14c4a7453d882fc11914c45a19ca36bd78e5e804beccd699a07c826251a46009be5d5c8bd89c48a2af87d4123d17b4e8417,0xdf2c94421beb21868262c833d00764df042181258917e098840137c08026f8f731082fc40137c203c1192880e0b2c5180e084a659894646a992b2f1dfa86e6f5,0x8add4b99eb443ca956a539b8b99da1854c8654ab59255aa3194518026f9aaf50ec14a458216e841fbe064e752a8c3be48713104f48c4a458214a288015381004,0xed1faf1b1768e66b4cd03a139509610ff03b2b9a664106f667a46281b32ba66fb12138262415cc807034a262bcf6020721026223e084323d86e17ec519803f59,0x12620bf11d52b2498c6d5d63597789452d039a62041d06245ddc4e6403eee71dc60deaa91d00f39813325131024bc6a8742ab40fd31e8439991202ff31649705,0xca25fb50bf0dcf5c48d27a3d714940c2a903]) (by decide+kernel)
+def stopd8_20:=stops 56 [0xe009a95e26b908f1c26a478e1352bc7446fbc1281de105c4af1713b32bef0b897e2e2efe5fec78b897e1108cafd8d1fc221095fb163f881856881857848420ef,0xd92be0001d93bc4e4015e2730001de53e00af2f30057803372bc017895e00214af1c00214efd000afd03801de00424af1c00424ef13b005789d8e007789ac22b,0xa4bf1cf025fa228e2fc00f795e004bcaf003aa57808520cf1370057ec98de00814af0017a578be802bf6446f004c257802332bef400067c00108cf002b657801,0xa12692bc9a4214bf13b2692f84ec9]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_20:stopL8 stopd8_20:=stopg8 (stoph 787 1625 [0x9ce27e8a742c80b962110f1269a69b6a36a46ac689fb6734082f8772cb572c3d80afcc8131dd83f4f38c5d4dc36d744aeadb1da3bfb2992898de3ba166228e88,0x86137c1200eb310df9733e90902414bd27fbc0407877107e060203c3b9ae31fa08191fa8101e43b885303a43bb2b3d1877180f5e51144d57acd6aa4209322690,0x1818bc304dac04d899e25a4e458b10c1f1e6770f33c350ee41020105e10c69089c8b18219e91a2887730d1113a1638430a99f4c21be810060c3a08473f25130,0x1b0f620670318423d1d12b64f944af41aa3da006ae0d8214c40845106d02e51073ab40dfba9b3328751d4082c8dfacc5913f66cc41cf0d8e8024f0dfa10ee8aa,0xd8b0c98601bde23e20055e437ec203c3182a00bdc00abc278209437b60363a505e2e20317f880c131090bfd086400ffc2186f8c04c1c00ffc078a62007fecc64,0x8acc8188a21d450310267b49900d8f0861be1b025fecc40846c106c643a867a3da6450d81ebc4200c13a5101e8a204c40c06503d0bc301bde51f2a80abd6f489,0x3e28ad4266bc5302a3a08430c3080d3a2b8203fd8ea17640dfba0ad931581514628c06c339ecd81ebf2c10f2895e2008ae1d1d4af2a28ad0eb7e5159266bc489,0xc015dcb56a802d7224c49be8b13892d09d204c63318b25115f821b2838262cc421900e570861be1b026]) (by decide+kernel)
+def stopd8_21:=stops 56 [0x91092ff65c70849def0a38bf3b91c5f8413b2bc4ee117e8be3f8413b1c7789deca8e3bc722f97eaf638bf13b0a12bc4ec70509de2762ba5fe813b2fc4ec424bf,0x2f2fc974716e4ba38bf0821257884c82fe008497e7723f841c2127788f8e1093f4284424af1c1422127784288497e40e2125f884e42fc7084e43f47a4424be1e,0x509dfa0214bf1db365f8e3292fc28481cafd040e5be82072fc70ad97a39e1cbfd991c5f8e085c87ee81d90fd085c85fe8c85f8508f495fa07a4bf1c45e5b8e2,0x1a2417fa2016fa2017e1340e3bf43df8e3bc47f40e3f7405095fa07]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_21:stopL8 stopd8_21:=stopg8 (stoph 985 1647 [0x22f22883f18f72acf79f420045e4a29b5005ae5903c3684e0ca9994b01e67c1011c71ce2ff0388012386ca58180f9411c7239e00ffc86b69662180da0f4ad82,0x3201f24b91b00e371463a8022f00357095e84684004bc09403ff000f9c1b0378469c0aa038909245c601f5e19c744206a15fad57ec2ce20048e06231bd81d258,0xe041b9453208379841a9002d70204a37b20d92623208647e035f88648e9ae0c473de50026708a07c89236623dcfa7586a06008bcc2573e51215b064e21be9146,0xd83600d5d9b7431cfc9ee6204035709598c3003ff020232e3224015780f9c64a81197203880133920937f32ea848457ca2ba007fe1b3114f62426f824827822b,0x818801ff81856c32531812304c457c53320b23a3031d4016b8a201c5e1246b2855fcc4906ef8d315f9f901ff8dc6d740ddf15097b406d96aa88b55e41606ef95,0x13101e4afc6acfda87b564634a32083233cafc42ae224532303f2204c407436520483945e821925407fe12c98055b8379ae2007fe03c0caa02adc1bc5e89130d,0x255c537c1927c6903a0042e11e90b1189eac0a5228ac895f430324f8d002af0021f08a07111f484e31e909ed0bfc6453d9440151a9d52a67d002170261b68154,0xad8a621026462c88b60a0b93c0f35221de740505c300247002af1ef3a99f4272f3109ca64a203038ab8b3e293d473f283a26251a633f49007ce0da0e2604248d,0xf437cc8b31228e89220181e1083704cf62e0792d7f9ba4163133e555705f410181e2dc4330c805ee6c8c8d9555c119224afc01578d740967042ffafc1914e736,0x1221d10ce085ff5f8321bf9cc421be0998da5100e97092a009fc80c446b557c46488d74021720055e4009fc06]) (by decide+kernel)
+def stopd8_22:=stops 56 [0x4214af1c14210a77ab38e0853bc717297e38b94214ff1c75a5f8e3ad0853fc284574af08515d2dc214574bf1c3de5e8e57d2fc76ce97e13415fa1efcafd108b7,0x8bf1c40a5f8e0bd2fdf047f1cf825f8e2612fc711997f7a00e37c70ec97e27238bf1cf1f470e797a38615a38615e10214af085845b841c10a7788f8e0853f428,0xbfda51fc20b79562df08bb802de5d8b7bc69762def165d8b7ed19762dfb425d844552bde247f0877657c03bb2ff67c7f1c25e5f8e1d52fc742906fbe18fef863,0x1099caf08b1a57ed38fe23e12019f0099c]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_22:stopL8 stopd8_22:=stopg8 (stoph 946 1182 [0xd17c911e8218699e0698e44c4a347386c13111e6200a39914759018d2fc8611c188349f0d25cbfd0840989c0fd36e21119e8a6fd93821074617f9e8df6cc47a2,0xec3a339b33f4c94763da013390c2b60cfbc98c3f78d37c1d355027b198d80f9c24633e2dc026f85fe34cf19f415f4091a6f81a63868de1a6b9126326f832a60,0x8a07e5004fe069de369288017b814eb810085cae2ff069ce3691a7f8434f70d3bc92791a8a0e949de7446a23154887ef670eaa81f6869ce61246212601f39867,0xbc9afb11896bd85077e095c664e1a8b8055e37126b8a79c250717b08ae31ed914753ae8bd855d06fec013f86a1e1a7b8a67fde7549df88666e1a838017b814ef,0xdc6a2e01578138607e24d7f7a429ff072e1ba7d71900abcc00fdc64421bc373d230c06a4e034098350723bf400bdc5053eecc45a2206f17f834ff4694351f0a7,0x8618771a838633e1a4f8691e1d0565e150784f5e1287a62119fb8672e1877288fb841bd94772886a2e1a4b8150384f4e494f634070ce7c53ee14018cb2210efc,0xaa3b31087557e511cf2ed141d13124fa0619d9d67803e706c41ae307136d4ca230a87c25175b64ec4c2353f0d4dc4686a5e22611d1a8f8695e42a17248d03c46,0xe9b33f128e8f62662c338e8adac020d09c98ddcc850240996d9d897459bf1fcc85d291944825d11142acc48eb7d8a46539dd56dd32310cc539ecad8875532301,0x9e04c4204c4460a31308639e5a820d49cc98927d1ce1b04c4479885c741318101c13035472411e8c2e30ee621027e3a22da29cf755b94c8c424ce03e7311f874,0xc9044a3a37e0c355f1266b642232801ff30c51d2fa1bf64eb88803fe35accb68d6902a2f0ee6c0c6aaed7a4ee206aae2313086a9e61dc1310e9267b6d0ee206a,0x614c8c606ade7446a023b888cf474c7850eeac47a461cb944356f086a9e111a06adecc408a3a08a2291a746362151b90949cee35670d57cd6f310266b435671a,0xd5bcc9dd985dde]) (by decide+kernel)
+def stopd8_23:=stops 56 [0xb84af7951fc4bf217e3b390bf0853e57bc9e42fc7aca7caf085e657bc8e42fc7acbccaf0866e57ed48fe3d666e57842f12bd1847f461c85fbc7e42fc7acbc4af,0x8568f7fa2f427a906785efa2fc240f467fa15b2f44e7d17e1164caf593845b8416b2bc5ae116e2d720bf16b805b8b5c02fc20de95e37b20bf8037a5fbcb8fe10,0x797e1056cafbc2b65fc0dad2ee03cc97e10764afdab1fc2401d93bef401d93dc56c764bf0827257a248fe104e601de27308bf808925f89c8ad97eafe2725ffa1,0x1008ccbf0902119f7a04235e009]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_23:stopL8 stopd8_23:=stopg8 (stoph 772 1710 [0x6054614c4118847bf2468a2b47a2cc40802a30a6208c45159910a6467a8365181813233da02a062b13ac9ac8db302a3662cc8c4510210350043e44c8d162b3da,0x75f21dc46553101337030ad864a720247974cc82c8e9ae8f461dd58c15031dc5068ebca233992e468a3b04c40395c30a6208c45100d8f0c2988231140cf48d6,0x20122e63212673b9b43ae910a6dc42233d0122e04c63dca4d31012670081c0c88f82c944a3e514bd0158c2a96e8646d0ebaa2201d7c3b80577118133701a57d4,0x296ca3a06c5b397128d5231d182a0695009be7aa060303ac9460d81a321188610ee9908d7007ee0176e1dd1a64bb1e91865137ec0d4bf6026fb9b440d4d72a8c,0xc42cc0e80ccf88015b8d63b03467303e4a2108e2112917456c57b172c61c108af90093d1577c9665d4098209e2b2cce7b680d2d5eac1ae0413c0153bf7720999,0x3101c26070401e3c3536de8edd519cfa13ae8d3756c0f5e2740c1d5c623038bdbb1d04c60aaf413116f8d64d3193a086c81ca23d8559300addc20eb450347b04,0x6f89313a115f288640608f609881335a14c6ae62402b70229ef4814be03f4641b1e6e72b0180a5f1ae201b1e1d23014be138bd1027cc97122621d05ef8d66651,0xcb03228902cc4088c35884b51d0aacc5914c5a8a624e82c946045d110c02]) (by decide+kernel)
+def stopd8_24:=stops 56 [0x8417d2bc5f76ccaf2ef17d2bc213095fb623f97793095e108ccafdaf1fcbbc8ccaf8030af11d1de008e96f78bbe019e23a2fde11d27ef04806788e8ff005f4bf,0x3a626e57ac2c82fc74d194af0840a57eda8fe3a640a5789b90297e102f4af0bd845fa318fe8c720bf1d30bd2bc4dc2f4bf4650bd2fef2c095f78615e5deb0657,0x1de3aa5d25f0c9057897c2907b88ec22dc476113e1214833c7be417e25f20bf11d845f841372bc4de117e26e87e5789b9de97fb6e26e5f9dec82fc4dde8641fe,0x2097c23bc4bcefcbe083aa57edc8fe107561]
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stopl8_24:stopL8 stopd8_24:=stopg8 (stoph 979 1354 [0x80e18da1c320eeb00d9dc06b6f106cfe420fdd1b37b31148e5c06cee628042f261aa381d195381786af421863246b5b386ea0217908f6903826218a22be23d82,0xcabc365f0ee2e57199ed48d95c364701a3641066065038ba042f0dafcc36b70dabd18da9c364f11b3c30217921c6d3e1b4380d8667e12120c42021786d2e1b47,0x544f48d3e62578e8db5c7b9836d70e804573086d9e5ce64d9e808bf6bc4e34609ca3b3d2343b94cb630d9bc21b639b9ca21d34cb637a46698ae274cb6367f0e8,0xdae29d30830d9fcb921770dc6dbe3db0cadc2fd70ba06d9e1b6385e2e6057ceee3019edd28c24a1b4510db9c30e803f73141b6f85f7e1d03106e2ff37a14c667,0xe2f6ef3159461384bab836f7030801db93c3e63a0c1ff13c72f0188734c74b72e23da8fa185ae04106dfe48707516d4ba0076e01b7b85306dde0383aaf1b7386,0xfc4e1c39dd2d827e981c6e1e4206bfe1b8b90cafc2fef069d629e81b06e273607af804631b8790a622880c13158718941b8380e2740c806bee1da54c4c31e880,0x81c41140c74600afe032d88de372f01d3e6460c37271ecb80dbbc2403b701c10874600e3abe0608a2973fe3727021b8f9d694cb637a47992e2cc74a40031cb87,0xc5c423d91f042180c3fe3a8326c3571b9f8cffb4738dcfc2640949f306e6e5703b213a10845bc36b582570f60988d88b65186e5e3d9701b7f84a3e070da49d07,0xb86e9e74d3199c2be33d211eca0087c3757214c48158238411a5c06e0e2872881c31ba7b319303a301c10dd1c314475023a306e0b31866f3d234e5114759e841,0x8494360ddbc31bc0837477b43bb0dc7c37172ea07da1dd9d62837672410986ece231d40602e0701baf99b325f9dd1729df9b8dd5d2f88d00a380ca4c46e1e1b3,0x82621bbf990c2181bc3b3ec910c228e9e884e2cebe001102728ec1791a1d8874d311e881310ddfc375f23791477ec32c70c01c321d15efb2255a80468b161bbb,0x1443b98366766311]) (by decide+kernel)
+def stopd8_25:=stops 17 [0x1468c2bc614e95e8b630af184b257abc8c2bc614595e64230af185ce57c21857841ef2bc7bdf1cbddc1845dedfc22fb6f6117cf8a2ba5e8412f2bf6ec7f]
+set_option maxHeartbeats 0 in
+theorem stopl8_25:stopL8 stopd8_25:=stopg8 (stoph 249 908 [0x861d1dc633e1bc786f0e4298840c9ca21bcb85310a6214c4086f2e97a06eae61b338452a20de3ce10890fc4fce2951c98b8887044363a52822717a204e698ae2,0x8371d1be786f8e5732c11bd8cb5c37bf0dedc0aa7d9f12af8f637af21bb7921b0390c09c07e2d5f739e8debc61626c6ba37a70de7cae638237b1baf8659e16a3,0x1c039081b0b8607e181b9030aabc280f240c700e10e86eae66a237ff0dfddec65be39c6fde1bf3844046fbe3d8df5c840d83c302f325630aa9d9f12b380f1beb,0x716388ee0aadc281724707e1c1b8705e4377724361f20609e1823803f16b3b9c7984705e5858a063ee74375731d11c138703ef67b2d711977865ce1c0b81c078,0x3d8cbfc32f]) (by decide+kernel)
+def stop_d_8:=((((stopd8_0++(stopd8_1++stopd8_2))++(stopd8_3++(stopd8_4++stopd8_5)))++((stopd8_6++(stopd8_7++stopd8_8))++((stopd8_9++stopd8_10)++(stopd8_11++stopd8_12))))++(((stopd8_13++(stopd8_14++stopd8_15))++(stopd8_16++(stopd8_17++stopd8_18)))++((stopd8_19++(stopd8_20++stopd8_21))++((stopd8_22++stopd8_23)++(stopd8_24++stopd8_25)))))
+theorem stop_l_8:stopL8 stop_d_8:=(LA (LA (LA (LA stopl8_0 (LA stopl8_1 stopl8_2)) (LA stopl8_3 (LA stopl8_4 stopl8_5))) (LA (LA stopl8_6 (LA stopl8_7 stopl8_8)) (LA (LA stopl8_9 stopl8_10) (LA stopl8_11 stopl8_12)))) (LA (LA (LA stopl8_13 (LA stopl8_14 stopl8_15)) (LA stopl8_16 (LA stopl8_17 stopl8_18))) (LA (LA stopl8_19 (LA stopl8_20 stopl8_21)) (LA (LA stopl8_22 stopl8_23) (LA stopl8_24 stopl8_25)))))
+def stop_x_8:=toC256 stop_d_8
+set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
+theorem stop_n_8:1417=stop_d_8.length:=by decide+kernel
 abbrev stopL9:=LevelN true stop_T 9
-theorem stopg9 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true stop_T 8 491 491 3145 0x7ffffffff 0x800000000 (ofL [0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x100000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fffffffffffff]) stop_PM stop_QM stop_C16 stop_K16 stop_t.perms stop_x_8 Wp hs=true):stopL9 Wp:=levelStep_fast (nl:=3145) (nx:=stop_x_8) hs stop_cfg stop_l_8 stop_n_8 rfl h
-def stopd9_0:=stops 40 [0x2690bf4970bd4970bf,0xa358fe28e3f8898fe2,0x2fc6547fd83fec485f,0x5f8e98fe2363fa411b,0xbf6631fc2b47f0ad48,0x2fc23d217be07f49e0,0x2fd2402fcb242fc124,0x2fd21e2fd2382fd024,0x2fc6242bd2122fe224,0x2fc7242fd23c2fc424,0x2fd22a2fec242fd218,0x2fd22e2fdb242fd424,0xf0208f2f80242bd222,0x8f605]
+theorem stopg9 {Wp:List (List Nat)} (hs:List Nat) (h:ab9 true stop_T 8 749 749 1417 0x7ffffffff 0x800000000 (ofL [0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x80000000100000,0x40000000,0x10000000020,0x4000000008000,0x2000000,0x800000001,0x200000000400,0x100000]) (ofL [0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0xfffffffffffffff,0x7fffffffffffff]) stop_PM stop_QM stop_C16 stop_K16 stop_t.perms stop_x_8 Wp hs=true):stopL9 Wp:=levelStep_fast (nl:=1417) (nx:=stop_x_8) hs stop_cfg stop_l_8 stop_n_8 rfl h
+def stopd9_0:=stops 56 [0x78417e08f17e7a317f28f17e79217ea0f17e1d278bd0b71fcf05b97fb863f8878fe21e78bf2691fc3347f3c19a5f9168fe1863f8619e2fc25c7f3ce8bd3ce8bf,0xc22fc3a6417f783a4bf801d25f9d78fe52a3fa948fef463f87484497e1d211a5f8749c2fc3a4b17e10f15e7a117e7a417f78f17f00f17e7b217e38f17e00f15e,0x7fc22fc3fe417f783fcbf801fe5fc60ff2fe507f97e903fcbf501fe5fba0ff2f46647f7a51fd61c7f1a91fc3c47b081d257874]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_0:stopL9 stopd9_0:=stopg9 (stoph 753 491 [0x36b70fd0a5ba789dad,0xd213b7e9968156d474,0xdfdad08b27f7ca42bb,0x16fd258494a456d968,0xa2754747a13141d13,0xd7d426dfda8e8a37f6,0xa34551d10e936e8281,0x5294a5a8a4c4264925,0x2526cd25ad4be929b0,0x21fd4144b9290a2519,0x3be9129f529a38e8ab,0xd14a4280d4a9677656,0x41e832a34722135686,0xbea296445682894689,0x4e0a890a14c7d24d55,0x2f64e8aa7d74a0c422,0x9f0b9f489304890a50,0xbb65486fd2253f670a,0x232f4139683a62964e,0x3a28a10509aae0f14b,0xb08299ea4b1922a8fd,0x509b5f4589394e2ce5,0x70922a156d90290fbf,0x5f113d082c9523b24c,0x106d6a3a960a25294a,0x50a13b76fd2df9e76f,0x9792c84fe752fc5259,0xe7749582860bd64a4a,0x352051df6de4934405,0x13b53f9dde49ea06d0,0x8a5664852b6d9bf4f2,0x2b6682821a7d942c6e,0xbf410d0288c9d94791,0x1a727e558bb12554b2,0x5512d4adb93f508d5a,0x494e2aa590ba910b44,0x444fd5bc234989993a,0xe851294cefd233b2d3,0x17884eb45e895b3ed5,0xcd253942b70a34b2b2,0x52cc4d07d0d29edc30,0xa775e2fc56f0e52235,0x94151fe87ea7149af2,0x2499d09fa0dd2fa4df,0x5985d44861eab745e5,0x8b274dba5aada25652,0x9911544d537e89668e,0x7653caa97bcc4c5d47,0x2e8b92b6a33e4dfdb6,0xfecc6520b27f6adbf6,0x6ead7d25489a266a56,0x324adb6e52e2ce83ec,0x63f72188dfdba25d7a,0x8a1b46948eed24e13a,0xdfb625bab62d68bda4,0xa5a95bfb5afa427204,0xf9169dafa226952568,0x56fdf1afa464aac26f,0xba0a253195d6c2929c,0x9d774274688ea26a88,0x824b3a34a091fa84d5,0x148388cee9d3d149c9,0x4c4b5ba0a8e0d22f18,0xb489cf0baf750646a4,0x53120b6447ea6c9712,0x7c9e50a47de9e2afc7,0x9174fc513f455d4a28,0xc4fc539227287ef967,0xaaa40bf549204cf3e6,0xa9ddef34a9e8a67b24,0x2251c74187a265b86e,0xc0a3268cea34a85f7f,0x95a896a27a8a4a2b28,0x5dcbf13888a226890a,0xd91c758483f19642ec,0x7f30a814ad554ab906,0x789212c26c492b507f,0xa243dad08e2e1122a4,0x318b2f34dad4c7e779,1]) (by decide+kernel)
-def stopd9_1:=stops 40 [0xa2fc23c817e11e50bf,0xfcb8c7f08f345f847c,0xc7f1971fc8ec7f6671,0xf08f305f8e08f2fc6e,0x8f2fc23d517f6023cb,0xe11eb8bf6c11e5fa80,0xe03f8008f2bc23d117,0x8fe8de3f8518ffc07b,0x417f72417a1e23f92b,0x417f21817c0a417c0a,0x417e82417f02417e5a,0x417f20c17e3a417ee2,0x417ea2417f21517f62,0x121117f21717eda]
+theorem stopl9_0:stopL9 stopd9_0:=stopg9 (stoph 1687 752 [0xca02394fd0ec8e44e25a62d0843b04cf4a407216228c1680cf4a2c7232067f794cb23a199a3c49dc7dca060e37ac81dc7138c53d9ee44471b246c212263b2b01,0x5bc48307dc8c659f25b15108070f5033ac8e9508910891cf4761e4a20b0f445b14e094a8c72c58c0bdac8bb6474a78433044c07dcac99742d0512dbd297157e4,0xa1ae24fe581ab1858974721a82ee53f9b0c53b751315b4ffa58a392fd09342c8f230a62f6b3cec27caf442b9caa6695d896fdf7264d71b3126cf3abb15c881e4,0x8659e2525f1238c24ced3b9f51684f5ed982cf29ed9679d0baa69ad1a5962f1beaca7c7e71a2fb2855c6f65923b5f5870059866e7571d27f292103c8df89628f,0x758acfa9067303823dbb2332d9e7614ccb1669181e53477ee413188348d3263b2cb04c6da91ac8ef2818394cbbf4b0b498b1b25a5a96ad2186d3d1d210caa685,0x22c6d2f412389c530eb56b47edaad28582b86461d92f89e89f33269886c865aa5a8a2a2d15c0c44ee27ad9446c9332cf3e63b282f2303d06830b223d88cfaed1,0x2732c2f238c7a5f2391217fd4188e7a33e4761e6eb8bdaec06d66ab8ec45183efd0596c89518c8326ae549544c6d8e5e821c6a7683ad5ae5af9b25b51b7da4aa,0x3d9620b12621087651b303a13b05ac4862155b79a0cd49adee51658622bf140717b4e88d85e322df3a644d178ec46da691c62fc11b233ab88cbb1874a244f7db,0x3fc40733d09690ed43d8e28cb3fb164a65de4a3653b69ad92d3fd0395f89e9838e4ea223e4a587251d3d52d23452a3940d5665f22095d0e43d88248637510867,0x9bfda544260a2418a777c9d4a302f1d1c912d71610e4886435b727b3e8e4de4eadbc6230b367b132de7b205adb26223e346a7c751a4f6218dbb1a076b206dc7e,0x5967a63a32e519c17919afcebcfa354afd49359302338a894776499aa9a62a2bdac5bed442418a6ad776ed70d8cd8ed096d768b6936c34c544571b89b9dbb1be,0xac882ca0e20d6f51c634c60764f222ca13a1f22ac289dc588e21d9ee4591d208123a2898a23d1d86acf47476098860440f45bc9e98d09a622cb3d07f04c0e46c,0x5186ab518cd8461064760798c1f2c47676dd58c936b018e4fe5e620792af1239e8edd5932b3aeca281764a42227fc883aacb07af130a23943735daa146efd68e,0xe88cdd9875ea641911baf54663649b1966cfc2642345aee318408bf9a6364a3bca8866ac6063a2447e3190103e5f221d23e01d80f18f12899d946cc662023a0c,0xa398b093fe40f2d550c776e9a647ed542d1cb164748c048e8d33587a3b0f2b265d0b5f84b2f7911474c5a10876099e9488e4b2c2d2ea2c5eae282cb0f6e618e1,0x769ff7251da2636548cd5440f42a6bbfad2c179460ba919b5881fdda3b52d6ca060e53e35dfa64b2d9a861ddc4af4444ff90cdd42c3188e8aa5b50023b43b9f5,0x54a3a68a26ea29dac223e523f1d81cdac7310350b40c327a09da64a28a2c91f88d4c40f03a068ed5b4f7d357a4e43923f32940edb339b57d4a3a07b01cfb454d,0x318113727b3d0e442f10c21842292f588881c83413a13c8892b442c6c79908c7e3f9e8733c0d7d6202c308a3b190e81cb8f91f3d2771c82f23e4a33e4a23dbae,0x2631169d68bf9a1087da99a888056b7]) (by decide+kernel)
+def stopd9_1:=stops 56 [0x45f807457ba105f82745fba0892fc235d17ee8e17e59d17e66a3f99aba2ff7147f5891fd625d17e3d23f8a48fe292e8bf3331fc6e47f1b9745f87d8fe103fcaf,0x162dd4162fc27c7f2c13e5fee38fe13a3f84e962fd62c7f2c90b70c3d862c5d8588fe582c4bf1592c5f96385f047457ba845fba905fde745fc0745fbac85f8e7,0x28385f842c5796845fde2c5f96f45f96c85f88f962fc7162fc0162bcb082fe9162fcb462fe5162fd4162f94]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_1:stopL9 stopd9_1:=stopg9 (stoph 518 729 [0xa4332d728e9fdcd254,0xd8a8198e9290cd75e4,0xe4e691b6cc85d65e29,0x968e4b70da298c5d52,0x1239175a8c476dec14,0x36e8bbd4b4edec608e,0x1bc174b73481142f58,0x45d0544d9e1a0e8989,0xd6e1e70a8a6dc36722,0x22b24a4d91f2484a0a,0x7cd95a4cdc7fc39c2b,0xb9d913841d2d17505c,0x7cd99ab2763feee6c8,0xf3f1ff3c41f94b1f2d,0x4e54e7cfca4292d175,0x3be51c1f75db39564f,0x9636440bd1707fcced,0x39f689aa0f9de80740,0x2120e6a82584c49a17,0x2739b889233d4688f1,0x3fa4f3515052df1bdf,0x217cb6dd19ea8e8a26,0x8294a52992a9356d25,0x92d6d225292856b74d,0x4cb475a96f286d144b,0xa0e914a6dece0a45b7,0x315e487889b206deb0,0xc144a536c9341d24c9,0x6137f68256851d376a,0x8d484e960fe783bb75,0x6c97937e1ed4f2630c,0xfa44e369e91db34852,0x55a39271a226c5686e,0x9a934e70bc03907670,0x852c74bd6b53b90563,0xca424e76eba290564f,0x8271d0657a4274358d,0x42427b5e9dbaecad24,0x951077fd2815b7bd5,0xa5a9b6196aad4ec467,0x4bc83c6d137e94e968,0xe115a26fd2feaf7642,0x51e5a84fcd92d73ff2,0x8af137e9b5a24b4331,0x2a1ab04ae6c1dff971,0xf1514a31452d013c52,0xadaac5aa9107c9eced,0x9a6929d11a5a989393,0x56f7105b39d487c3e1,0x14ba8e83e4f36d24a9,0x8f10aeac274b2c8eac,0xa4125b2b5253d35670,0x1d05cb510a616ff64,0x1693d2]) (by decide+kernel)
-def stopd9_2:=stops 40 [0xf2931fc8dc7f0120af,0xe20e3f883dc2fd1c47,0xc5ec7f17bb85f9518f,0x9818fe60770bf19f1f,0x2691fc9a6e17f9663f,0x9570bfb840bf2970bf,0x8970bfb878bfb868bf,0x1170bf1970afb848bf,0xb860bf1d70bfb8f0bf,0x5170bfb8a8bfb170bf,0xb888bfb8b8bf6d70bf,0x450bf04c0bb0170af,0x440be0440bf2c08be,0x528bf]
+theorem stopl9_1:stopL9 stopd9_1:=stopg9 (stoph 1681 927 [0x6f2344c4063b183cfe35eccf1fb0f3b841e6f0e8655a2efd03cae0f1b894050eec1f8783c4a021dff077ddeb0779c1ddf0e81e674a021d6f0755c66fe133e177,0xce4fd07b7c3a1e512258e2ec3dae60f67909d41ec70d30807afc07adcadeeca2455e1eaf01ea734c21e9f73d1e91c71843d2e0f4784698c8423d28ef587a1d99,0x43ca07d3c187d1c1f3f1670bb0f9b83e5e101f273387c7c1f1707c3c20f83874a904c9048ea13198f476187bfc2183dee23664c7651221eef07940e302f683d,0xdd0f69f0e89fdd58308061f7716a0bb15a127f0fb780d4da31cce843ece15a1779c9b444211ea263b0f32f136c2278124c76c1f5f3466bd80f0fab8f62f0e89e,0x64ba8687edc5183f5e2335e1fa7664ba36b07e7c88cad3c0a0fcb83f1e183f0e067a76e40807b3c1f7f01a9e042921238e8993108767a6ca2e764c7630e9af03,0xb2145709978a8e2724c0f8783d2e041fd71182b87f3c518f4c904762734c401fc70c51083d1e15c61d8e30819b84c465e207a2d9f69b04c4cc98ec479a1fbf4a,0x20712b6088e1fef0ce3b0381f8f6b81f673a1f1f07a9cae7a233a11dfb41b03fce6c8526483fbe604cd791cae132f10fc3909d03eaef61f1707b9c1e9f079dc9,0x5b8b630801c88f9e5c60ff38f63394679ae3b6f288761fff01eb30210e204c41f970e81f2707abc4665e20781c675703fee8ca3b114908efb64e462f2381e65e,0xad14eee080dc6c61d35c603b0b98880bd981ecf0809c3bcc3688fa030f5f917b8c665e207cb9ec6100f8a3b0100b874381e65e26c1318401e28e8ec1303e5e0f,0x47301fa512d10f0406e0400ecbc489c5810203f65e2298ccac60fdf83f6ed78779cee15a283f3e28ec61f5f1978883e6e0f7f83dde0f6b83d0e0f3f889c4cfc4,0xa471964828a3b3d105f8420b7082bc81053983d104f8412e63241238823c2181043840fe468828640bc40ee6040de8ec4c904f440ce10205f30815c204f09020,0x9392108f8108b8421e447b0841c5041fe107b8333b11053840de1023bd107790323241606061ce11073bd80690837c20d72324129e8833c84eb0831dedce10c,0x8438e10df91890821b7086bc21a70867cbb88219777c431e10c3810bf842ee10b7842ce10af842ae031023810a78428e0c4843f4e4edf4427e4080426e0425e1,0xc25a60888dc223706083dda30882bc20777a222f14678889cccb4c10c110fb331110b88fe8883c322361103843fe04c76470c43ee043de10f3810ef843ae10e7,0x308608a9d8e888a7c47f456c40452e17f06346168e228f08a1c2b62c227f089dc1e8c2eddb4c8fd34411137844ce112f86598209f0ce22570893c224724447e4,0xbbc8d304611738a471063933b4e88b7dea116b8459e1022c708afc9115b922822373020ff698220b702ff4334c1115786104b9268c222377b98cd8e8fae93f98,0x9e77e88d1c233f08cdc525c9311e8c22f711a1197810a39d88c9c231f2045de64b4c1118b8461e1d411183845fe1308b7c32117bb4c10fd797a842120d7f4e88,0x867423c724477ecc611db845be2335e21576b106b84ffa23af023a7308e7c23971e8811c7811c3846fe1008ddc236f0214f1e22188d9ccc46846be11ab813046,0x37090bc879c4484e120f8482e120784688206024070c3089dc847fe0430ec4c447ee4cf188fbc23e71e8c3119af10af841be05e29711ef8047ae0e8d10411e79,0x911da20a5e88f9c23bf087fc204f08dfc23570c08c1c22b703a223f0889c66c221ff021970843d6f08839c52395426882807f10278487e0117f844fe0431e424,0x3b11091fc80e99c461e422bf1411439d11238d732612f41110390867c2117676284511ec106390825c091dc091bc24670917c9f58c88440ae041824570913c90,0x5f8a3a7a0bc8d021a7486224b7086598248724495e0489e46762ce688224a764c21a124f8a0925d1f8923c57eb3b1c784490e11f793cf1103840ae11c3846be3,0x10d78423ec0c445239ecbf8440be675a208939d8f0886735c1581886762248732281e317ac9d104fa3049be126b85e9f48cc784f4d104499e1263890c4495e12,0x49de35c779c10dba76133b13441e7889d8404a0e111c49fe3d127b84322824ef21243938f082457230314ac102f811c78199c462e61163923a224f30bd63c26c,0x19b08883c1887dc213f6162083bc20bf03b8823c54883f8819de894bc18c23971ae3a087bcc0687b444a4e46882251f018c251708bbc46810f3b111128789d84,0x4a1e127b8499e125b84a6e6121f8483e6611fb8479e34410441e61033811d7846ce11a3b0b10fdb9237d11938463e116b8459e0114b9d1133844be111796882,0x254f0951c253f6ee2698ce803767bac8c5c0c4a5e128f842]) (by decide+kernel)
+def stopd9_2:=stops 56 [0x5fa8845fa8905fde505fa8805fa8f45fa8c85f88fa82fd40e2fd4002bd414b97e1fa3fa80fd2fd4502fd4082fe9282fd4022fd404497ea0234bf5090be5070b7,0xfc6385fca385fa4385f24385ba4385f8eb8fe3ae70bfdcb1fc97c7f25f385f9748fe5323f94c9c2fdeace17e11415e77e3f8498fea024cbfdc91fc35c7f501ae,0xad290bf0870af8470bf3920bfbc70bf8070bff470bf3990bf11f385f8e385f803857d0385f88385fd2385f82385]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_2:stopL9 stopd9_2:=stopg9 (stoph 570 786 [0x66003863e1297a0f,0xc01a58706f020aa0cd,0x5c35a01ac00d400434,0x786be20aa0d7406b82,0x5506d0036401e02e03,0xde45b6086ec037110,0xe886f615e61bd0261,0xe0dfd837d08c5d437c,0xda1bf87077743d4437,0x807023cef30e007ae,0x870803830e8bd3560e,0x182bf46c1c28e68fde,0x7b2838801c380da50e,0xc07141daa0e247386d,0x37b01c680e30330e2,0xc880e40071e2d2871c,0xd5459560e4c07241c1,0x77d0e543bc3940e76e,0x72e3dcd9daa0e583b,0xe0e643d75686d10e60,0xe80e70073625d839a0,0x40740039f01cf0461c,0x221d180e8840f560e8,0x1d28f69dd7ba9d8748,0x46937baac1d30f7376,0x2e74e261d380d9dd0d,0xa01d48476b657a0ea0,0x9deacb9d070eac443a,0x9bb77a9f743ba21d60,0xd68f3db56d82693b3b,0xdd41c900eb84437c01,0x403b101d800ebc63b3,0x98768396841d98f076,0x76e397241db00ed47b,0xc6d0d4ec56046d9790,0x583c61d380de4721b6,0x30ee05a21c38542f65,0x7743ca877202f5d58,0x93550d56861cd80e20,0x2038401c00f437a16e,0xc383a501ce00e54071,0xeec73b749aa86a0eb,0x432bd5bd0ef4321de0,0x170ea03839d01c505,0x1a9d16dc3be08ec1d8,0xc05edab783f53dbbba,0x38b1ea1a9dba8d50ef,0xf80e304a1d887073c0,0x3a1ab90f0006f62c1c,0x87861db0784050f047,0x4438d0df878805e558,0x42a1de0b5a1d900ea4,0xe6d0f183bdcb7f60f1,0x7c01e3816dce86af4d,0xb4b15d3acdbcb7fac3,0xbd1edb8c5dcae21e40,0xe3c0a1e48f13e43,0xcebba1a8d0f283ac1d,0x86a77cfa1e60707962,0x3458d0fc439012057a,0x8f793943ce01c900f,0x92d061e1e7865c2e1c,0x140704037d1cc3d314,0xe60072c039301c300e,0x661de0e9850d41d080,0x3b61cc34c01e92d07,0x1e100f4050d4c876e,0x6f60bb0f3c079203c5,0xe87a61df07a403d11,0xe561ea8961ea0b4054,0x8c3d801eb8b043d61,0x53b5e0f6c07b403d9,0xd0f7c583de01ee80f7,0x43e216f07c21d87c02,0x1f18a7e75d80a803c,0x3e512d9dafee843e4,0xfa407d003e701f87cc,0x1f580fa8069fa47e0,0xfe1f6874202a0b43ec,0x80015007de03ee01b2,0x987e61987e403f101f,0x87ec03f50c6d07e82,0x41fc07717405401fb8,0x7f63de1fd00fe431b,0xff807fa03fc0286bff,0x149d08000d0ffc230]) (by decide+kernel)
-def stopd9_3:=stops 40 [0x468be0468bf4008be,0x7a187f0418bf0478bb,0x62f41562fc30fa0831,0x6045f82885fd61f415,0x2185782d45f82245fa,0xf0bf099045f82105f8,0xe8bf1c08bb04b0bf04,0x82f45f8b78fee87f04,0x2fc15e2bc73c7ff43f,0xba17e8e63ff61fc176,0xf5008bf2351ffa0fe0,0xf0488bf04b8bf6c08b,0xeb47f0008a]
+theorem stopl9_2:stopL9 stopd9_2:=stopg9 (stoph 1654 1194 [0x51c311ca31eabf23bc91e40f37fe41788f4400d7d91988f91de46c960981e41a31d9446ff03d64b684511e8a664b7904c6446c58237f81bb1b288d8bd79bffd,0xc919bfc0f3fd16c995966c82c99e7072106976a3f61594275b3ef99163d006be033f4184c421d9ee4b2c764792383160bcd792337f81f96c96d9447cb3ac918,0xfbc9960f960618b40abe62d68ddede8d406476647928ee418cb268fe60e21b32950ff123dd49b72aafceff1846bc362d680d3cb5ac1badbc1a60a2160bcb04c6,0xd8e81c6b60191d1b01e6ff610e8b2d92c66231de46cb2326474cebe50195c4794fdeb407de00c8e23595620d422385da7dbed5e06576ffc9b2cb421de51569b6,0x8ee42343bc8d961d35c432119d688dbea6dac2f4ad72dc880f5e474d762d91d2359c03238dfe07e4a3b23b0ee50050f5b33f2f21371d1ef3f20c56ff0bc87251,0xb6c7e07b661a079b178e1a3b6c611e2ef265d33ae01471b08d18fd0700a3860068e28c7aafc8ec1315b2819b51f54d6637f8680f6cebc80703cdfe6c76511c70,0x30099e18e805b25182ec239607ba8765a1d892a45635ce0fac8e58630c03f7bea65a738299a1923b66c36d06b3d1441e851af4b8d2745da70472503c750a6245,0x47779ba88fb4b305476cb6d36d86a18c8d29440d9e76a78c6e4893f96608180347006cf648e7a3b77230c626a3cd03698b47edcfc96146ff00f00fde038ade42,0x6591a3fe76b196889b9dfe0d5a9908ee3a6c36c96cd6d46da6b2bc0d01a7b034c6dccd2684a3129c40f3ed7aa231b9621f944621933d2f6a7e803f783c02f7b2,0x35bd680298605ef3b1cf3cb57e509dcff266c230ecff840ccec46481325ca2108767b944c0e2e1e91f259e83f826071733713d0f4350ea2d476ab75da87542cd,0x34700907648fe967893f9de881e5803979a3e4b3458b603979dba09880397b303fbe83fe432b3f8cb9711fb09a607f564ce6267ac8bb1f989d689be8e48fee50,0xc826322883cf55325ccd1593d3621ceb976f1d8802f780c04a398d7c721923976e419e093b10e8b5b7b96613d16b267e510eeb1bd10cc2e009070e93f804cf00,0x5bcf0116e28c7a3fd6b48f944c0ec400e511a2c13297c89933d32443fa0ff90ca2362e5f30c1154c0fee520ca2ca56428a071876af0c910cb1911a2ca1942efd,0x8a902308daa1a0eb26b569bfca7136a170d291e46107f4002df2903928c583f9e940ec4e0e40b47b90f353345d93443b291cf7259e83fa2c02ab8164f4a205e8,0x143c59b6a06f3d235434b2154c4047f83207ca4c5a275db75c01f7803238b01408ff211447b68cd6595962c3e7d60064e53072642d2c8fe97a41a55a65a75a53,0x2339f8700ade403ef106916a281c17a2f67546b21c5e9fe918050f1e83f960155c96b9199f251d3d05e46d945808ff4566b911368bb03fe407dec85979f87cb0,0xf0dd651a6a10f90eace00fbc0fe7a31ae3a2e470c9eb641b22c849a4da050f1d68ba6ed4b30a02b7b31093d85e80a1e36015bc2291cf60103cb30b3a1ff2050f,0xb9626b75cb0d745c7620169e3d2d2bc26d4cd6ad23bed23f37891f83f9ecbe408210e1c607fc95564f63f00bde288f64b6534758b1084aafaa26ac99fb0e8d6f,0x9b4bb7297b5935b35e353d6c168d15b29b35a6a09ae2ba0805df3123008939b55a0ede6e26a1fc5bfcd4135c40bbe33376341df6b6721005be5d07dc95440747,0x64d791e40c01a798cca6200f2e1da1a9d5ab150baed4]) (by decide+kernel)
+def stopd9_3:=stops 56 [0x4be0890af4908bfbc90bf49e8bf4990bf11f485f8e485f804857a4105fd2485fa40892fc235217e8ce3fa33a42ff7347f7c91fdf25217eb223f84d8fe13690bf,0x4695e11b40bf08d105fd208d2fc104697f28234be9411a4fca08d2fc236313e11b18bf2eb1fc234bacbf2311fc8c4234bf3391fc234ce4bfdcf08d2fc23422,0x12bd17f28717f28015f2a817f28417f2a917f28117f2a317d282249f0811a57846c22fc236417f78234bf8011a5f846fa2fc237217e23e11a5f8e08d2fc]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_3:stopL9 stopd9_3:=stopg9 (stoph 1056 1025 [0x9d0e9b5a9e4bb4ba96,0xdba9dbd0a96fabf44f,0x96a782e43511a2421d,0xb25fd48a093e05257e,0xf48ed1214a5294a6bf,0xb748ead6863d129f61,0x9a17380544a5b38149,0xa6afa40e94962444bc,0x15023c2adb25294a65,0xac9f23b0e9552e8513,0xd93c97689752d2e460,0x756b5bf4f9d4fd9494,0x92b64ef99103483521,0xbf4b93fad0744a63ec,0x5bf4a7ffa4efd29b51,0x84e4950bf123f5644a,0x3404a6c9e4bb4ba034,0x6a4b2931a6fd3e7520,0xfa53b8880a764c558a,0xb00d211294a406809d,0x99a783bb751bf606ad,0x51f92ed1d8856cadc4,0x6125806909e4c7e152,0xec8a6a4f23bb51d6fe,0x8ab5ba7cea7cca4a6d,0x1a412145153b2ea8c,0x3f91156a59d44a7d0a,0x5e80ac13cad2d1497,0x4c40840aa2bb6dc3f9,0x9658c88ea2b295da14,0x3de6bfba4b249e2964,0xe4df283abb67f2744e,0x5d888ba9fdd4d9029,0xcfef4f9205b0b5129c,0x4a92153f947460d3a,0xf4605b04b76a56e02f,0x4a40b6003884171767,0x9e0eed5a6d4b3a84e9,0xd36e206784d8457d5a,0xf4a3ea903ae76cc741,0x892c68d0a34e0a3b28,0xf5c0889ae244551454,0xf41cd4244b0ade392a,0xa89b278289725294a0,0xfd483521948ad0ff6a,0x1414a98747151a7951,0x203a56925d4a6c844d,0x444514345d50ff6812,0x8f50ffe0244182b7be,0x156f91d8c067094a52,0x9d87476c8df71a9b12,0x43f6f4ea6ce147f4b7,0xe8db725a9532690aab,0x44a436b7baa72245ed,0x2a359a31fc381d21d,0x8fa69292768b8a38e9,0x41ecdd547348ec6074,0xf51d348452428b5257,0x8e0a47a580ba913145,0x51e91477f0f976b4dc,0x5a7b9a4e610280227b,0xce80540eb8d564a49d,0x5113451d193496cb3,0x9651a8917949412564,0x6aba91314b27805415,0xea482ad10aff2ba55,0x4989714624b4e8a5fd,0xded4d912e02801723e,0x7602a0b33f322944ee,0x25c9022c0700bc79d,0x33f22b886d3969d015,0x111f45951b152d03ab,0x792086847664bcd8a7,0x21a2c969a94101502,0x4f0810d150a9d91cea,0x588a6dec895602a05e,0x7a095923feac8e0e04,0xff48852834f2559169,0x4e514d45fd1cb4ec39,0x1292d2f412e644353a,0xff593ceb9370e10116,0xa39aad3d2900a50aab,0xaecde858dd276a9cc0,0x9d8749d87204eb9310,0x8202a816c8a740b003,0x3499d58d54695fa446,0x11214969bb54e7fd22,0x74cc4f440b0170ba,0x77822369db27c9602c,0xfc08b01d23ceded4bb,0xf0a0eedd4015425bea,0x9519547852134a6559,0x930237e11234e94f45,0x5c1f57ee82241c6093,0xad6a5070448452bf4b,0x2a26eabf57696ba7e6,0x4a6dec80890ea5f489,0x247402a80eec08b091,0xb3a9eda441553ba885,0x8c8a392a5809e124a4,0x5a20278457bc92d2ba,0x7fac714217880ec15a,0x473d22b42acb56f27b,0x2716d405401a58d197,0xfeaec80a8072226451,0x4724b4b52ce82a003e,0x28eca16580ebc1ddab,0x44e4c5135596d41f34,0x2665bfa5a4e526c813,0xa66e823a0d4a6c8ead,0xd290ca48eb7f4da95a,0xbea30e9e2a3628e6a3,0x362e93e3047410154c,0x8456ec608e801d0282,0xca852a8faf5df408e,0x5e2980a61a991a0fce,0x90ca48e936a566969a,0x3e9e2a0f3628e6a3d2,0x97a2b28b6a2fa8c3a3,0x94b264aac16c242428,0x892b098136276504a2,0x3687b3b3c264609c9,0x1054f509a3b9c5]) (by decide+kernel)
-def stopd9_4:=stops 40 [0xfc4047f26d1fca6c7f,0x47f2231fca947f2e91,0x40be2cc0be2a71ff2d,0xc0bf6068be40c0be60,0xc0bf6048bf4cc0bf88,0xc0bf10c0bf18c0afd4,0x17eb1817ec1e17e132,0x17ec1717ed9817ea18,0x17e50817c01815ec11,0xe13e3f9409f2fc324a,0x1ec20fe10a17610a17,0x47f2900b7282865d84,0x96e3fce1fe7142fd1d,1]
+theorem stopl9_3:stopL9 stopd9_3:=stopg9 (stoph 1529 1413 [0x8423d44c7618034f1b61009371263bc9467e52049b83c91dde503200f2e606063ae1cfb00c03cb9931d8583a59d4881948e3203cb908767b928d923684c7647,0x4718b65021325d90e79c4cf76762290c2fe3a068126e59291eaac98843b3d8c401b263b187731276e93f804cf07923bb33b128bf940d0295d1f26742ef380a57,0x7cad080c57754a4772c401a7816ff3b0732f0dde91fe4981e48d87647a30394479400d3c3228c2ed923ca3b14c44040c46e1310034f01e8b67209b04c4cc98ec,0x594cadd2d3c055e124c4ce8a3a6bc604ff00c9caf0a02af9148e50bb592cb16ce1fb8c0c8e3b441068379018ae4b2034f66616e569d82ad09af6aa13aaea180b,0x45739a9a6ca0103c7b23a01a785c6880087c33db00abe030c8ec60600d3c6d640d647651b251d0314cb62ca06afd988c4aa00abe67027f900d3d9619ebf02af9,0xb7cb38860a2f071a89a0ee91aec89bfcf918f25159a606330ac8f414430069e614c40c4532d8d9296c74d70149e00abe0069ee7180527b23b111f206308e3,0x6f228ecf4a241e946239e97fc5319e021bc7a30c998f50c3a8a7f620d53218aa4d72034f2fa916b028bcaf6b7937ab4f9116716d7bd233109469476332d4034f,0x1fbcbe11c9196de80b772bc8ccfba394fc5a91f2af4c8421d8267a5b1144c80cf4b7ee0e51182f010de0c82caf6473ceaf6dd317a093f1476377efd810b03408,0xe98c8b20eb33b94ccba647e89679cf4bfeed364665e8ef32316443a8b1206745b1456083d6d6ce09370e809df648e7a3b0ca241ea265b280b777c43936eca3a0,0x71a26b8eb08e34412b727a59e97fc5900bcecc6c948e7a2c8c3a6b9d309540fce23a61030c9ea0623917f8a2d965dca765230188e40b2965dfbe97fc3f219180,0x236d44d4ed10eca473d1d43a97b020cecfcdff14c4bd2ad17f55d1900ddc55a2f36d2dc51358f13d714ed291eb812ffa749318bfe206786440793dc89ea0189c,0x7fd0a66732de48fc62de51b24609daa1a06200fde3d1d59896b48ec5ff1033c3230ec049f8f4d318bfe7a09918651e97fc5900bceccc82c8c5ffc81569ce51b2,0xf8262b6bd01bb92b4bfe27686208b1b1b3a202cfccda51dec516741314356b41319e191876024dc7b914d4df8573a5661881c8fd882aff86fc237ede4331b1e9,0xc0f94ffa0131cce0600dfd9238d95ed3913f92880f23b2e50078e38dd68d7b01eee45e1c8e3aed0c0ea6760167defa82ab354402cfc6588b4bb43f4ad1d3ed2f,0x404bf1468189c51a1d7b65e012fcd92d90c3ab216b292ff200f1c27c025f842039ec7e016bc5a02c59013ae1d4fcbd088fc0d36f60078e0ca0263803b00bf9ee,0x5a465a2a9f34d65910801bb9db58c4118910473b5e9fae05d670300c5ec864a302fc94431651d03e5d3e1d002bf16c8447e068025f98a210c7b480f1d9e749f6,0xe0c01a1cce6731d41ec07c806871e91a7c071780127b25b01afccf47b13e038bc84b3cb13e038bcea0a37290e80d7eb602f76234d98e2980d7e1855d8a498fd4,0x37e0379d9165d034399027d099]) (by decide+kernel)
+def stopd9_4:=stops 56 [0x84495e4563f91584497e2da3f8b684497e4ca3f93284497ef6e1125fca1ed2be5042bca6c7f945365f8968ff284b4bf9508bf9500bf948ae5f8888ff28444bf,0xcd8fe33718bf1bf1fc6fe317eae718bf0811257c20892fe004497fe8224bf1c1125f800892be804497e20224bfa41125f820892fe304497d182249f8c1125f9e,0x21ff2fc6247f189045f848c57c6845fc6905fde8c5fc08c5fc6f45fc6c85f88fc62fc7462fc0462be3502fe3082fe9462fc1462fc3847f0e18c5f8]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_4:stopL9 stopd9_4:=stopg9 (stoph 598 1389 [0x94695fd1d1028025a1,0x96851c9a8454f3b52c,0x44d34707022c580540,0x462a26d887b26a02a0,0xa134b450055096852e,0x3a46d4e6e4a6c14171,0xc08b114afd2d081160,0xa74da81ec1713afec1,0x454f3b636414314e69,0x1015025ad080a813a8,0x5d3cd329a2b26a89a7,0xabfb25a1afc289b53,0x534490b5b053ae9266,0x4b6e5b4e90b9ec1b52,0x7f4159e7fb05054087,0x4e5a86d6a1023c49ca,0xece83a4a8d050e1b63,0x5274500a293c7528ad,0x23a4f1d5a809dcd713,0x447641428ca6f09118,0x8524918fef3d5aadbd,0x2c8e17181781c93e28,0x8c11e24643fbd35685,0x7cb40bc01d28e5aa44,0x6511dad08a82e31fc5,0xe0b70968c7fb045087,0xdc09a1266194e2b7d0,0xfe1ed0db1b8986d682,0x676b60d52950536568,0x8a82e3d6b09a5a5483,0xa1f54b065843b2960,0x776ff2b3eff60b335d,0x7f3f0e821d193e5ef1,0x86520a715327caac90,0x4f954d7576d2f273e2,0x99152304648f126256,0x1b708e26360b188448,0x46d4824e0292d134d3,0xa6a6669080ea09cbb2,0x258112aa429272ed6,0xded8a7a80960b05353,0x14ab055051c9e824e2,0xfff0b91d20a2412709,0x8901d42ffed132d315,0x65a262bf9623c49082,0xa58122ff10d582894a,0x280257a6287cad8f4,0x47a43a257f3c2a3d29,0xe38a966b33a0a26297,0xa0095e94a5318e495f,0x17f4a5295fd09a4a40,0xade294a6334ad08140,0x8c11c110e89b429e4d,0xee6bc529a568b19053,0x234499258a08e00c48,0xcef040750899761719,0xe9ae96a4187098a75e,0xc443a26d0830e03a6f,0x2e272f5c2e022]) (by decide+kernel)
-def stopd9_5:=stops 40 [0x6e58a17f687f2968bf,0x7e80a17e58a17c58a1,0xca1e2fc20ca17e51c1,0xc6142bca122fd3142f,0x4785f84c942fc4142f,0x8285f8e285f94585f9,0x4445fb6285f94545fd,0x6205b96205f8028579,0x6345f96945f96805f1,0x10bf2c78bf2c1065f9,0xa8bf2c48bf4c58bf2d,0xe5f8598fe582ccbf2d,0xbf2c20bf2c30af2c44,0x59e17e13258]
+theorem stopl9_4:stopL9 stopd9_4:=stopg9 (stoph 1791 1551 [0x32f8750048714685da09734032f993eec70090e113fe43281a161fb032f90ed16879a82cd088613eefdf60121d92d8d7b27c0f752507769f03d838dca438ebb,0xbae653532d3d914267b6621922c0ee805d764a27d6b44073d030058e29918649aa5bdd5913e36b1bfc99fe50c8180ec3aed90197c27403c0f94f8ec090ec9632,0xa9d904b3f2adcc4063b2e27d9b43e442fe21830d74e3513724760537874c4d11e8ec3d732087b6840f20805a7814549b40f6c89fd63aecf6845ff247e065bd80,0xa6c0681c1cc00ddcee669b3a846c040e0ed7cd031dbc20aa764116f402d3c0e879a0aa72468b8c698c0ec05a7933861d97f40aa73a805a79b2523b3688767a02,0xc2e748019787720181c20065e0f48e2181084ce9005a70ee46fd802d3801978f402678ead5432ea98681e97b5d3438ebb015ae1aa562a93b9169c6e5296af6b,0xa47c96afcba8421d8267a00d1c819d20068e1dc808cf2033d0068e0303b20b2324032f0ea00c0ec944c99dd8fec0c0e669ff2c1606cd9750032f144210ecf731,0xe5af54039b8b34bb7dc885fc60067e4cee96591d8019f81b33d1d87ad84cec9d0067e03e40c3d0068e0067e0467b297f1906154511961003470cb208cf32ca26,0xca230d0173e030c9ea0763964e1c58b3d2c076398811cba2ca598410bbf7dc8c074cb20ea612267a2c89b23380377083d80fb5b655a3106318c32e74861d00c0,0x6193dc8654590bf01c0e1002bf003c73186a0680e07286864f7222cf475064064b99c67e4f4064b84f805af0dff3f25239e80c976443b903a80b9f01c01bfb9,0xec45a65ac090163d991b38024f00e371d6a468058f1ec29372ea12663d2cd42673ad48d0109e58d23864bfeee4433c050fb251d3de70143e038062f73c40287c,0xa8118f20c8ce49acf03b0a6460145cce00b1c0463c074cd80dc805172e689d166218a31e808970e80de70dfa0112eb2dcb0163c330c819ece038dceaca59feba,0xa03c01bbb207c946c8c01a3c3b4350c8f5aaed49b58eb585312031fb323f4052390b53b4031f9834772ffbb988420208e1d17f0089e40411d15b9292f4051722,0x8b310b2454a0bf5a968ce1e063baa807325b301a3cc580c8f640a86494b441e960be220ed7b01878a3a7a0323c232b2c1fb034784217bbf7d8b3320728583b23,0xec359101f905ada3462318436417a30443c1d946986805ef07c838fdea19d604a39038fd9299b7b3b00bde57e4c838fd94fcba91f2588d3190847a51deb6cb11,0xe00ddc0189d91d8845bd1ec7f9291c7655430bb509f590c8cf1d00c4e7ed1a5cf6308779030e5a0408b2cb409eb431443077aebf10f9a080a7c3a01e1d9239e8,0xb006ee03ca643947619034d9420409986c944cf90d0b0174c4c0abf083c7e18062708676f600f1c58087433b90157eafa0313980e2288f52ca4cd50d4596ed01,0xd44d5ad11e948e3b1d4300fbf354834c80ddc511af54dae86e0a564487858a2d3073f7fcdc12ed36d6ec51353b50c101f7e5ad291eb01006ee67731140d23418,0x68ced1a471d006ee03c0f9328a31e8030f0ed027436d4ed1801bb80f04c8cc91407803771607c8ec598620996888d640f006ee03e67b6bb45686387c7231462e,0x8e994518f4014f876b31d04dda47e3006ee03e5f2319221c091f801bbb2301d5b33f2f50247e4c18c26ca062b6d5a11e62c8c22894b438c3b0128e0303ace61c,0x9aca061e86a255d100cc73d6aa658a34f35191aea3b45302ce3160ebcd6c6ff9da200ddc3216aa6b362b5ad9a8d880cc73869477afc59dc81ca210b4316b63f2,0xc8a62281807171de5b3f8c3887721e7a06ec8cc87e45d8f4036380ddebc390b18d311e]) (by decide+kernel)
+def stopd9_5:=stops 56 [0x82fef522fe9402fc2447b1951fc6ac7f0808af0508bfbc08bf0590bf1c08bf0008afa408bd2631fc113197fba23fa348fe8d208bf2071fc1082f41082fc7fc7f,0xbf0020afa020bdac3fd6105fa358fe211acbf0af1fc2bc417e2ba3f8815d2fc4147f105105f883332fc53c7f14f105f8822d2fc2522bccbc7f0b31fe9422fe94,0x940afa108bfbd40bf1711fd63c7f4231fd0847f0820af8420bf1120bfbc20bf8020bf1190bf1c20]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_5:stopL9 stopd9_5:=stopg9 (stoph 771 1587 [0x3b00c8e30118187081,0x98e294d2b454e18cb0,0x9241864812c0ec019b,0x26808c98064b032501,0x524327819385b58ac3,0x25da9fa831dfdc3280,0x806530329019340ca2,0xa00656032a81950023,0x659094ac32c0195c0c,0x32d81968721194478,0xcbe065e032e8b0465c,0x3308484f0a23300f0,0x19940cc8066314c662,0xa40cd00667033300cb,0x347b9a3296a127dd19,0x6336030cd602335019,0x6f0337074075033684,0x819c007dcd11532e46,0xafeeca3c67208fc338,0xa25d38c76098ce62d0,0x58cec0675033a0080e,0xe00cee355fe5ae5686,0xc631e0d57f745eb319,0x85fd9fb19e80cf217f,0xc7a067c169d26c433d,0x1d44698cfa25aff688,0x1a040d00067f033f00,0x84d486830341067b4b,0xd4def19480c7c27f3,0x40c007500398d44342,0x4a364d0a194b2a4568,0x390b00861181f30bcc,0x197817cb5432981920,0x4670033589cd643318,0xd0c06790342801d40,0x43510d120688111a1c,0x1a300d16068a060815,0x1432965ed72c243468,0x307fcc018818946c9a,0x63f0e4170284015c2,0xb543470b2319500c92,0x39ac8664032f801884,0x2006981a3c0ce20dcf,0xa48138d22069012c06,0x3a81a50027c2234981,0x180cf4006208c0a100,0xb81a580d1e0c34a81a,0x6981687d69b268434,0x4d01a644b5fec28d2a,0xc53983e034c0407503,0xf16f05d84bc34e01a6,0x698472c5b0142068,0xf40961a89180ea069d,0x8cc3128d1332865eed,0xc940ce4a7034c1a029,0x8f6ceb219942319540,0x34f01a3c180d30343,0xda58d42023500b469f,0x769a2664050801d473,0x8c0d440d4c69e02ee2,0x80c822365fd23a8f1a,0x980d4a06a4003a8195,0xc383ed57f64550a51a,0x7f46354030d10391a9,0x86aa0196101d40d521,0x5b6d6235601aac4ab0,0x1a242fe2e2afec4a99,0x256435681a880a34b0,0x51ab80ca03d1016014,0x58001d40d5e23a93d8,0x5ddbf932544cf6963,0xa88235888ea6f78ccc,0x457083f21040e00731,0xc4a244a4a014a22fa,0x4c01d4010c27221f3,0x3258190c38639031c,0x56b34119600cae064c,0x903300197017cb1540,0xc80cda0075139a8866,0xa100d00067b033b019,0x1a7c0d340697035901,0x81ab40d5206a603518,0x38d832fa9c46b10357,0x8d6a06b40359800bc2,0x786b7035b0e603900,0x35d01ae400e42361ae,0x6bd02846bc028d763c,0x90b6c35f0f580720ec,0x81b00538a35f8e603,0xc312bd17f68d842c36,0x111b180d8a06c418c6,0x2c36501b240d9006c7,0x14f6827a06cc168d96,0x678f0d9c1d80e406cd,0x1e00bc5b8598da02c3,0x500da62dc6d208c6d1,0x41d8dae06d6036a81b,0xd01b6453ca36c0f00e,0xb740db82de1b6c5a36,0x11608dc006df036f01,0x7300827a223610f46e,0x1b2c586e30e1b887a0,0x1b9401cc06e403690,0xdd206e814c6e70373,0x7301bb00637581ba8,0xdc2c3768f00e400e60,0xec6f103780a71bbc0d,0xd80cc6065e04fd4ad4,0x4398d720086035c81a,0x36e01b90331bc800e,0xbcc5b8ddc2a1ab46e5,0xb001cc3237a056a8d1,0xbc37b870dec06f5035,0x5b819900cbe09ea956,0xf0191ae8015c06ba03,0xd80fdd1be80df2358d,0xa06e2036d8f46fc037,0x40e0006ff037f0b0df,0x6061001c80e040d1c0,0xb8dde2d1b980dba3d6,0xc28556818406f306d,0x7040ef1adc0154191c,0xe1c3830171c1401840,0xf5870a038481c200e0,0xd1c380e1a070c03858,0x2ce745030879d80e42,0xfc6650039005bc0e1e,0x2580a1f82de0db7d0,0x1c3880]) (by decide+kernel)
-def stopd9_6:=stops 40 [0x2c60bf1c58bf2cb0bf,0xcb2a2fec162fc5447f,0xcb2e2fdb162fcb282f,0x13a3f9609d2fcb222f,0x7f983f96985fe5c8fe,0xfb3a902fc0162bcc14,0x84902fc8a47f229205,0xc1205f92f8fe2123f8,0xa40bf66d1fc7047f1,0x205bc0205f8c28fe3,0x8205fa0205fc0205f4,0x40bf3c40bf083205fb,0x40bf2440bf4c40bf88,0x1840afd4]
+theorem stopl9_5:stopL9 stopd9_5:=stopg9 (stoph 1804 1716 [0x519f9481dfe01a1e00dee637b452e0bfd9e8ec3590c5318a21b325cb610ff2389ca301e4453d884591db2c5185932b22e8601c8eaf0723a06300e4700ecf0efd,0x4020f8451d9ee4a21140c5c74a06c0819269723fed89fc026783017ee006de3d1dba04b1c517f281a066fa38070f640963985d3b74f732db0037f64077f80db2,0x6b54275aabec66ea8037f3e69c4202e1c47de04bec4a34d37d41c944049bc5331c334cd6d94084c8b16419e6f0a6403bfcc183a1c8617f1d1903bfc0075711c7,0xcab48c6006fe28c673f57031007570e8dec3a1389291c610037f0199cfc5aa22ae95f0083e10070f01b0bd2515d47101ca34d37d83060b877d63825901bf8130,0x1bf864ee09a7002bf126911a4009ce282880dfc98c186c4304d38de3ba7c044c34eb4f35137da10f2244c5981b650037f6432503664e25148e3550e89817a79,0x9034bb201ff16d1fc61d30420b22247c8e8794f4045b9dc7c998ff2816de0e8187048f91d03006bef405b788e353a86c0269c51196024d1eaee4d76a0efd4834,0x8fe66430c6fc02d7b2472880173845803f70e82f176a802770ff23e4400b1d999035a8027714b79f5299592cb09cd2244f1143c528e2cb0c4832e0c7cac83d3d,0x465de7d158169863419b4412ee68e58044f0bf8b2a0357c0cf00dbe28c0107c3648f942ca1d485e0185550247c51126251f1156a68856b6700b5e1bf328048f8,0x20b2f33bad58172e10920a6a86711b71c9fc026780c036f805cb88e7a3b75648e89fcca55eb75caa03bb8083e43d405cec86025dc4726c49c14105221407772,0xbbc8834350614519648e5e037dc7a3b2a89c0b11ee4b6fd847fbba23b6fd0e954c889aed402d798015f809b53232953513a2820805af238d3cd4ae0b5231c0ce,0x725010073ec4c723a064732039f003df0efdca2882d1960b978801cf86a7a3b138b2462c8ecb6cb847fc8427b90f281c62332b3ce87721e4729e807973623d50,0xe3d8db81a5da52346d6c9910041f2678383d94fd984a065ec0107cc02a71575c1c1e005ceca020f800eaec88a3b3d1388ceb9620054e6c8ffc8ee5162c9959e,0x3fada038f3b74f4dbb034f8db8ffa228015fb2049f142d3a1080f310038f00bb0a620093ecfbcc7f1b531625020448a65e00e3cc150153b2975aaf50093e23e0,0x6a56a76b06b1688069b985c132db393f80d37006df00b8f0070f1e8edd1388b1d170071e0057e0078e6c8ffc8041f0049f13fe48e0794038f30036f64024f982,0x19d06ab10153b3715ee8969003bf2262125830054e4af628c00efd9108cfcf79383467b4bd826858b0054e670a8d5755251bae00efcdd501c7928015399716ee,0x6ec6305a185f658531148fe5c0834f346238ff3b343c968020f923432552d00efc9198f90c01538b0077ec91c037b8740c3cb4db1504500efc919779f46645e4,0x78e0057e3218bda564e633e4daa0eb5d2beae063a00dbc0107cd1b0dbef2b2a390a2964057e48078e2a8546101a9ee72ea41a0e9e6a568806a788e420802bf32,0x95122186435b3a28ea415e6e4303e3981b340e186732712c2020be23b3279c20d64ea2bedda4667e00afc0417c6430e352b91fe4020f8401bdc3bec4e24a4700,0x5d9c455a92fd9340c8f8077f03c681c30de8fc015f801e3803bf8f7999d2dc861803c7002bf646a8489ace47288020f88348b475b264028e00f8e07a8c7b0ac0,0x9b4a34fb503414b5d5ad5cd68d0057e193b826bc00dfc490be6c66ee6341b51a187727c8d44069e348ec146eb8a5ac2e21d238041f1601dfc26ea1a8f82bf32,0x60201c47c8e818efd0100e23e599e30e88e87721e7a2197f103764701e38aa757ac55862882d045aee49085d09ee2ab0afe202bf0db8c043470d92209af1bc77,0x85f0082f216532fe9dc860217c472f84fd156c55c160417a081a5043042f848cbbcfad1c02678a2fe5036054ba3bb3d2f45d3703881db68f9f423f10c917a20,0x371a8062f083cd776640455d1370317a0c1a5c43051f8aa3a640c5e006fe0147e6ac55dd14617f0089e14c4478a00c5ec818c460954a3a00fdccd961a8]) (by decide+kernel)
+def stopd9_6:=stops 56 [0x1fc704297e38574bfd03fe81c5f8e2072fc7642f47642fc70f497e2123f8e1092fc4ec7f13b1c5f8e2692fc0422bc0482bef002be0002bc0642bc7002bc4d46f,0xcf217e66e3f99be42fcbc47f2f1c85f88f842bc99c7f58d1fc47e117e23f00bf16f1ed1547f3bb1fc20e2bc7422fc7482fef0e2fe00e2fc47c717a38284af085,0xf520bfbde8bf81e8bf5931fc5ac7f1bd1fcb847f0990af8590bf8190bff590bd1ebc85794f8fe53f90bf2f31fcb]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_6:stopL9 stopd9_6:=stopg9 (stoph 526 1809 [0x5123030800e41da5ad,0x4a81ec99852385c5b5,0xa08a0a803904f30150,0x72730c6db25644ca02,0x54d52305324a0a9d92,0x603907272cd399ad8a,0x3f366d7052a59305d,0x1e25a4e0a792465e53,0x604a0393d64b85d25f,0xc83b8a4a8ebb01c81b,0xdd016696343ef48501,0x2f0698744ee805e00,0x671512f18b564b905c,0x8edde489dd15393b3,0x2c6efc1f4469d58277,0x101ea1c125b2cac966,0x40f449921523247894,0x759365c9cf01ea0209,0x54f01b8103daded4bb,0xfccda01c81a07a874,0x1b39081a5c4ee29562,0xed5827801e206e84da,0xf044251bb4cfd6ab5e,0x64c5f2c65acb81742,0x7784b6c9b878911302,0x769ec70c9de07a8760,0x3435abd73f7ebc13c8,0x441d10d46951b746fd,0xbb17a26480a0218101,0xf9e56cb09652d85c8,0x2544cc90072128ba5a,0x9821e8f142541d0924,0xd7999f8408c1109403,0x8769824c02ec70f1b1,0xf360a3b4c36a242039,0xcd1c1fa024c0138114,0x3b60a4be824c139d2,0x7396a4054166614015,0x6716015020520b384a,0x4c40250136852e7501,0xf93c82621d0a71a530,0x815b6d3a1080e6121f,0x114da80cb04cbaf673,0xe9c1c0dd09b421c0dc,0x28533d121fba50d3dc,0x11324809884da9092d,0x48104c420ba55d80ef,0x4f928955828ec3ca2b,0x4e8525a52ed99a2351,0x12a74203984f93ca15,0x20398952d0a793ca05,0xa4e529d14b08ad0a24,0x704e007df04ad474ae,0x80e61202a040d3aa2e,0x2525e54e315adc2890,0xa4480e602e9954890a,0x15a113801cc00ea1ca,0x40390376a19a8e4ce6,0xaeaeb9d512f273b27c,0x919233769caa7deb9f,0x44a520398095234478]) (by decide+kernel)
-def stopd9_7:=stops 40 [0x1e17e13240bf1040bf,0x817e38817eb0817e4,0x817ea8817f60817e6,0x8817e41717ed8817ea,0x2fd0f6017e00815e8,0x23f8fe8fe3863f8e1c,0xc7f47b1fd1ee017e8f,0x17e75e3f9d7c02ff2e,0xfc20e017f00d17f2a0,0xbe0122fd3402fe01e2,0x84cc02fc4402fc6402,0x8e805fc0585fc0785f,0xb6805fc0545fd8805f,0x8057c0445f]
+theorem stopl9_6:stopL9 stopd9_6:=stopg9 (stoph 1927 853 [0x79a912387d5c3b370ecbc3b270ec7ce9ad8608ec5c8761e40ec1c875fe1d7b8740e43657034df30ba9c2cd70aa5c26df0911ce1087f7cb33f8a62294889475bf,0x1d838190aa9c6c48ae4876ee1db7859848e4fe59423b670ed7ce8c321a38ed5c3b4f0e35c3b470ecfc35ff0d48b21d7f875ee2dc1c3041d059be154f84dce122,0xb023bbf3a3bb702b0774e43baf25fc774e67535223a0f20c1dcf88e35ff03b0f5fc2210e82aaf09bbc18b1dc3b970ee3c3b870edfc22270d4887f9cd9bf45314,0x8a471c6b85fc780e137f877fe1473877ee43274742e41bc62c300aadc06adb25fc23c423bef11f27f1df3877be1deb9d17f1dd785b8528e3bcf257b0ef1c4fe5,0xdbb230788e48f0bc3c27210f0fc3c371447a30f0bc3c271e68f07c3c170b5bc3b2fd143bf703ba72612bc762e5fc5312b38590cf0b095fe23ba70bdd19e11e07,0xd145662228e9ae5da2b0e11e3f938b3dc3c7709c7c3c6f26b31234c3b1f3a67b4f976883c6767c78be40f15c3c4f2439598b0f11d7e8b14d7362ae724d662c0b,0xe23cb75fc23caf0ab5c3ca7091dcafb14218f656823c47250f27c8792e8c3ebcf48e5dc24fe8791e0376c46aee11d9383c743e4f873d28d11757b2ed0f21c22e,0x2fb12f311dfb7f08f41dae92fb1283ccf21e7f861d978576079eebf8479de43ce70c879be181e6b8799e05afced7d8ab8bd8f31c3cbf21e239bd23f451d35d61,0x3d570c3d4f02aef46247f0f31c3cbf0ec0e1f8f0f51c3d3f0f4dc3d2f0cddc7a568287a4e43d1f0f45c03cd7150ecddce0d39c5f621fef11c749fcbf840c7a1e,0xe6f80e3d870f5fc934631caa050f5dc3d6f326157f8124398799e8fd8d18ba47115408e94572395408e8f59c3d5f2157b99253d8f35c464730f12a8124c7501e,0x223dbf30e33cc3d9f0f65c5f823d5f0f5bc93ce87b6e156b84e3e1ed78561e12478bf041ea7981e279203da7018f67c3d970d8bc5f223d8f16a882b0709c1c91,0xe4ee238a70d97caf1a778605e978843b3d158b8492e2fc161ef391475918788f77cc928645f820f5bc0f75c861d9f9084099ed5e61220f73d8588f71cc3dbf5f,0x1f87c6e0719ecc61e2b8735e2fc11f1780c7c4e1f0f90f85cc81eff9d68e378f13f83e0f0f81c3dff03df70f7bd848b0e33d6a897e0b0f57c61223b4727e8748,0xd7be84564e158f84e1e124f9af91571bda43ce701c1e1b914753af8788f9bd7d0a4e32be45840bcf65f823dbf0f99c3e5f0b3dc3e570f93c24772465c47c8e1f,0x2eb70acbcdae3f98e3a4fe5f425f225d6247cf4761a1f4784ebb5f2203d7721f43930ed3d98af1f2fa1181f3fb0311f3b87c7e1f1b90f6fcc18c0f59c3d7702,0x69c3642303aff0ebdc3eaf0fa9d88097008e82cff0acdc27470929cd9094f63d570f3dc3cef0f19c3c5f0f0fc620287d3e1f4b903d67321dab8744e45f4232ff,0x47031983815a384e9e48fb3c3ec70f45c074c996161f5f87d6e8e1222e8fa1c3dd732b159f8495eb603cff46861b2143a8a2b8ee3e7f0f9dc3e470f73c3dc70f,0xc3c3f070fbfce8c609880887dae26314267a3da18171f7b87dde33f18c1759273f0f5e631b63ee70fb7c34f73aa9918fb5c3a3d8f0c23011187bee1ef7845ac2,0x747c5e101948e5ae23f2f0fc9c87e3e69cc5a3e3102c259f1f1881741c6f87bfe2bf273164e8bafc6c569e1ad88320f47c98deb58c40461c4627213d8c3f170f,0x682c3e9f0fa3c38e70f85c3de70d81c31474c4441683856ae13bb8496e8384a270faf87a4e1e838793e1e439eb50fc7c5a222fe0fa5c183e070304714671e4b8,0x88fd7cc3f570cee87d7a1856ce239e8e87940c7e9e771d0fd1c47ec3f3f270050c277f11c763a063f377a380247b8450e98889070a1d607d5e1f5398a1bc7745,0x1af101fd7810198108fe9c3f9f0c03f970e8fdfc1fa2071f9f8a22340fe3c3f8703f7f210d3fc0bb3cc85a2e15b784f0e1263a38ecf62b808fddc3f6f0fd9d8d,0x611fdf810fe7d990b328ecc35073b2f168f84f2e229160c7f3e65fd20c2e8ca29162388a3b3d1fdb842fe01b0876c48e1dd6713c78f4761eb2d1117f2887f0e,0x6be1d1785e1d87460f1fef80cf4a284772ec7fae1fe788c43fc701e511e8ea2cf11fdf87f6e1fd3990fe3ca351433bb21fab87e8e1a879d3602b770933d6d9dd,0xbc421d9e940094561003cce400712088194757a3fff03a21933d0ed9dce8624610ffb8763a063ff7123092708efd04c8c43fef1e8a62750ed21ff38746432187,0xd1b89f848eccf1d179e8ec3d6b208570e49201388d1007c0608a004a3aa411200b85fc740da411288a30e9400a67c822876de7516c091c9c44729e1b33999eec,0x40f307f5e28ea492888572e1277ada283ebf47750eb88ee5a22c09890842b8f0939d6c37f65b62401f1001c3ae262623fef0ff1ce900bc217f1d20111876ee1,0xdbe12839d91c7584772d11604c66180574e127bad86e9c8584805e200b87584c4c47ffe1ff39d074e70201f88c5fcb4c4131d01fcb90263a8573e49201b88cc1,0x810e203f880ee444a31c6a3e182fa5e210ecf4894480de080ce8fc80be4206a2e169b898848e5f623a0640577a4c42472027999e30e88ec7a46a21e404701885,0xc3a40b711ca33902bc608398407f101dc311cc2040c80be03a20538813e111d32fa23a3ce2475992ec7a3b0d2d104409722036c8840873ab0811cdf92d120478,0x1033c2766012a04cb6ce51d03039021c4c02406711c7d868046fc6f930088a2206381f7ba3ee8df8d009445181f8b8a3a5bc2c40bf0]) (by decide+kernel)
+def stopd9_7:=stops 53 [0x4bf2611fef13097e4663fde2332fc2402bef402def4027ef402fe04227e0422fe0482dc56c7f802b65fabfc02fc7647f803b25f89c8fe27300bf09e8aff508bf,0x4bf0920af8520b785209f8520bf1d3905789b8fe26f20bf465905f9028fe40b20bf0bd1fc2f6417f78bbcafbc10afbd08b7bd08bfbd209fbcb065f8be8ff785f,0xc1bc2422bc7bc7f1ef845fc27c72fdf16117f08574bf12f1fc4be117f08efcbf1d51fc756117f08ba]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_7:stopL9 stopd9_7:=stopg9 (stoph 637 1482 [0xa079c0e8f360205084,0x3f474303cf81e780f3,0xa006101adc4f21d343,0x3d00463b2870eb200a,0x8cd693ab4f0d0f422c,0xd0e71dd80ee206b701,0x4b01e8c0f44077f03b,0x4e07a603d28947a400,0xf5607aa03d481ea00f,0x8154007303d6002900,0x7a303d101eb40f2a29,0x7b103d801ebc0f5c0,0x1ed0231ecc5a1f0f64,0x81ed80f6a005403d68,0xc3b4f9e1f012c02039,0x7a303d10b069dde1ed,0x12c07b801fca281540,0xfa069844603981ee40,0xd3812c199e43a70676,0x79603bb80c5a4ead67,0x7ba03d181e88012c0,0x75308f7a2d1ef00f76,0xf7411815400730117,0xa952d805403a781ef8,0xf040f80007303df80b,0xa3a947c31176c3e101,0x7ae03cb81f10383ee7,0x3981f1800a807c50cc,0x3d150ea207c7128420,0xf9407c903e40662f,0x4e8f9607af03cc0015,0x3e600fdcac72812f43,0x3e681eec0f6007990,0x1de023b601dac387ce,0xc0fa007cd03e780938,0x1e47d10391875d01c,0x47875601fe8289c073,0x7d20cc7b103cd01e2,0x8ec01d4ec06e008fa6,0x3e907423ea01db40b,0x8e7e3a0a01d42047d5,0x80e920be3a401d0007,0x72035c01ad44f21d4,0xecc1c3ad81d5c00e60,0x469e0a856aeba1db80,0x76f035c01ad4062d27,0x78003be01de00ee40,0x78c03c301e140f08,0x6c07b203eb01e4c0f2,0xf8607c203df01ef00f,0xfa007ce03e581f180,0x1f5c02522c3ea81f4c,0xf6473f0fb022043067,0xb047db03ed0f33dad1,0x4a446ded1f740fb815,0xf081f80387df03ef00,0x1f8c025207e21156c3,0xba2d1dd0587e503f20,0x1e228fce398fcc098f,0xa16d87e904e28fd01c,0x3f60c63f5804cc447e,0xed01b010c0d882662c,0x93dad1fb803381c4c7,0x5b6067007dfc7ef0e8,0xa36759c1c08b111fc0,0xfe43c3f88b47de160f,0x78ec0998dfdd11fa00,0x1af40fe8013303f982,0xb6340860ec51af01b6,0x28fec39810c351fd45,0x802ea3ee8976d87f70,0x8c7ed1ab2756facc7f,0x223fd86628ff407f91,0xce3fe097601640d02,0xcf807fe1e1ff444086,0x7be23ff8f3380b6258,0x3901ae4100019f53,0x3f3088fc42d9228086,0x387eb003a818ac1db4,0x770035c818ac731fcc,0x7f90400802180eea0,0x6101ae82366269004,0x40282010100611dbc,0x316035687e71ef47de,0x18b02370b815c00a10,0x12ccc8eec0771035d0,0x2b8010c080708c806,0x852020100407fa02a3,0x1a405889014080916d,0x40ae0e20305bd10218,0xdb408600ba0015c231,0x5817404c7770681a63,0x10c224e5901c2d2034,0x3c0ae17306ad02b80,0x2052040010c25aff12,0x348120ef6a3f18b102,0xa0976e60430464098,0x2b3a8fc82d147e804,0x6658d5c220430346b0,0x8f403901aec7881511,0x61c7e503ed80f1f644,0x7503168892743f48e,0x8d0fe81de1fb0010c0,0xb781aec0c5a39cdf5a,0xf607f70c8ef0077203,0x2c0086040001ff80f,0x102a08110407820201]) (by decide+kernel)
-def stopd9_8:=stops 40 [0x3597f97b28bf9468be,0x8fe30328bf26b1fe51,0x2fc7447f1d1945f8c0,0x3f29c17e4c23fca261,0x7c82513e82517f29c1,0xe51e2fc20e517e8251,0xe5122fd34a2fe24a2f,0xc44a2fc64a2be56a2f,0xa585fca785f84cca2f,0x8945fca305f8e945fc,0x6945fa8945fca545fd,0x9457ca445fca5c5fb,0x1065fa0705f20344f8,0x4110bf4078bf40]
+theorem stopl9_7:stopL9 stopd9_7:=stopg9 (stoph 1529 2074 [0xf5b7e82aa4aebb0ce9906f39dd976120c1775da731a907231de44138e0049e01bce00c3e6ac5404e3b6a45aeeb319e2fe0113cf59aa5ae2f928c0107c03bfc47,0x3fa58d2ec2f662c85b2339ae50361d35ede3bd601b0f0b27a01fbc1ec5565e81b656392d2c443e3e436053e1244103761e58758d708f28f50315e22fc966b940,0xf71d006f7063219d8bfdf6e98d5ca81888e070d8790801638401bdc2c80277026065bcc94baacb0cc0c81206935ac5a0f3a4c08818071f00947080c7601c7d92,0xb221843146da8ee40e8130366056d04b8bc362e748e1b6564037b9136f86a04ff82d8447b4cce38c1822f04ffab21cc443037b95c5ec054e28e8041f009ff0c8,0x5645a16d06c7d97a97985e88625792e801638320950c830027733196aad074e6112d4cfc367a7432210c315b08831088c35b17422067cb818d58058e5fd19031,0xbccb61aaaa6ab217faa802c733ac097f216c469901638ed1419951dd7711d41765a10058e2be1cf443aa04834934ab4bb7f21012fe1003906c9c5c54405a9cea,0xf2c5038c3185a8c61e761586230e8794f402f7b2477607e502621d11e8a65b1b2c2ba8c518bed631079c141eb62cfc4763a0602ddc0283d923fa7b9409887443,0xfdcc045764a106a00e1e42e3a90115c638a302ae0b0070f321d68fec08ae113fe460083e005ce034ccc8bbce01c3c1e2f06cdc210ecf46ce622388022b87583,0x613dc55b15d04104e4957ab362e9bb1c79f1b61e37461b3f010973acf15b0425ce956a0c084b85fcab5d101b02606e8b88b64ba01fb831bfc8a630ce01c3c3a0,0x8b5b534cf147e0ac221d87441e7a311f23a061b6f3bcc74111fc806d9d1e40f972cf43ba0133c2fff50197e02aad72c2e87abb55ccb602b3c2fe45a93b95728e,0xfe59d646fc300e8e4036f047c2aaefb918401adc081874dcd634c79d98740c035b8403e18740c7601add923fa4981b77088f86d7c2c9ecbe46074761d16c30c9,0x1fdc7d99ae17676102bfada1d644301b795c8f8919779f7d8a63303303060adb4b806dfc6521c36becac8057f0600dbc523eb5baba298e8063007470c08a2978,0xfd85fc0a3b8300a5e2ae6106a96e5d14c60c15b52e1e4f070dc39004cf060289cf59ae54935d02bf8b031900dbc3ac015fc6d0a4241e6347dd8e80afe44ff94d,0x51dc8b4ab5d028ee752b0406e3c1998d94372eb1c022f2ecce8ff15372199600a5e4de5a0ea1c20bc357a10c316f89186519c3ba014bd9291fcfd401c81f3d18,0x46e410dd39d9948a2b49987584235c6407978102f1e8ec2a2988f726602558230ed2a84486e591115d45812be27f16b8840ed8795d186e5c00fdc00b1c0257cf,0x5e0053e1d030068e0080ec91fd6ca6a8860080e635c750c3a6cbc40101c153d1d8a62c8ecd9447a4463dc87940e3118400a39479d8f4049b83c05a78f48f9a0,0xd54c60aaac24714c5923b30022fe0113c5c6a1658b0083e060089e17f42178b8075711c2a498a90e44b842a44623e56d5e34585a10628e81e71bf1da44020384,0xe0a947754c5ab15d806ab95d44503cbd909341780757546822a4503cbc768ab62c10826077f919b7b4510861d00dbe03603ab8083e55845f278f3807570843b3,0x8dee3b40fa42c203f01bb70117cee040f165833fc13e71658113c89b5a134431948f8b3e2e289268ba31638dde3b68f94208a7080dc06ebc02c74168bfa74114,0x8a976b56c06abad11462520a4c2938b08234e2e68c283270d2a367]) (by decide+kernel)
+def stop_d_9:=(((stopd9_0++stopd9_1)++(stopd9_2++stopd9_3))++((stopd9_4++stopd9_5)++(stopd9_6++stopd9_7)))
+theorem stop_l_9:stopL9 stop_d_9:=(LA (LA (LA stopl9_0 stopl9_1) (LA stopl9_2 stopl9_3)) (LA (LA stopl9_4 stopl9_5) (LA stopl9_6 stopl9_7)))
+def stop_x_9:=toC256 stop_d_9
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_8:stopL9 stopd9_8:=stopg9 (stoph 444 2071 [0xfe0125014278d1d6e1,0x5b604942629b043680,0x234824a11514209207,0x82101fc13d8359e4f2,0xd0265d65a901545e25,0x74374c5005508104,0x88454c7ed6c02a804d,0x25010d2256a33b045,0xc07a804a02242ca362,0x86d108a094004a0259,0x94696432a304cc3936,0xa13080aa2c81b791c,0xc1080fe1da5d4bac9e,0xed044b92deafe91126,0xcc4ad08407f0968520,0x721fe096cd4957e8d2,0xb9659f1d276cb140a,0x101fc200aa12d0a5bf,0x80798b581791c12052,0x400fe1c03f840a5a9b,0x389ead2a644ecad08f,0x381100d921240e9512,0x78d007f01364e284cf,0x34444ac9e15adc2e44,0x7f0802a8480fe10e11,0x20920b407f01f2040,0xaa1d147c22b407f18d,0x80154192b33a382080,0x53de285d4f905c203f,0x32946689db07de4f17,0x15a11f0afe8163046c,0xf102363de4ee80aa24,0x1b1d98cd900aa2d408,0x4b00aa0203f84b7901,0x80f5017200aa219321,0x841509dcad22e89d95,0x801fc0340054f8203f,0x68013651ba743e11f,0xa28058d2c09980a142,0xb2a3907a441e120073,0x1fc3924729f97a41ab,0x31201fc0a102203720,0xb2f3f10e924237b727,0xeb3ac04d8084b1b232,0xbb94fdb9bb7253bb6e,0x8b53afcd91b7c3a279,0x5afdff0e9b7d4c6200,0x44fa5a29ee40bd0d8a,0x471021025ba7a6]) (by decide+kernel)
-def stopd9_9:=stops 40 [0x41a8bf4048bf4098bf,0x40b0bf4020bf4030af,0x7065f85c8fe802e4bf,0xa8bf4060bf4038bf40,0x222fd0282fc3747f40,0xc97e1b63fa00db2fd0,0x4af4000af1991fd00c,0xb29a2fceacd17e8068,0xe31fc38cd17e2ca3f8,0x345f8488fe12268bf0,0x5f8969a2bc4dc7f137,0x5fb8345f38344fb834,0xf8868bf3c68bf08334,0xd468bf2468bf4c68b]
+theorem stop_n_9:445=stop_d_9.length:=by decide+kernel
+def stop_d_10:=stops 26 [0x41be10ff207fbc3fc01ffd0ff907f11f1fc70fe006fa03f881fe90fe087f8c3f8448ff287f08d1fd20fe707f503f961fdd0fe1fe3f8748fe787f]
 set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_9:stopL9 stopd9_9:=stopg9 (stoph 792 1026 [0xf3d888309f08b4011d,0xb7534442822104aed3,0xd168887025a0c64430,0x88179d393ece4f132b,0x88c044582228111208,0xd27e5016c3a127d2a8,0x11e088e06cfc88d1a2,0x24c11242c448822401,0x504240168423a44a02,0x9f9405b043a8c42887,0x280b63d368d444a826,0x67e4f15644b013245b,0xfbbc951130346a225c,0x44d8226811321cef94,0xc8e39a5113a089c14e,0x66b02d104e69f61a9,0xec113c37ca21100ef2,0x280113e08950440021,0xa40451822885a45082,0xf405a302a30d46f048,0xa50eeb353b883f068e,0x8229827eaea7111a08,0xa818fd4fd5d46c6453,0x5808ab0455022a4188,0xa2dac3e4fd5d5cf511,0x4813c8c8ae0e76e915,0x4116008af0e327f18b,0x459033aeb37ee3a22c,0xa7ddb8ced93eec88f0,0xed7445a822d0116639,0xec77b033604fd83e,0x5b8890f408b60ab884,0x45d022e4112008b804,0x80881164fbadf6ba0e,0xe022ec3b6ba227c113,0x60022fc117c08bd045,0x6dae9cedd230427ec4,0x2cdf230c07e461075d,0x34f918825221010921,0xee48bb1ae454022807,0xe4640231c118c08c50,0xd7e48c909f749dff0,0x88504250232c5a2465,0x119803da45e0311420,0xff5d858502d7f12334,0x7a167fc3e322f43b9a,0xc87c0e0fcc8c711b48,0x45482288112c088712,0xa46782338119808af0,0x1a208be0adc46804fc,0x34827c88d0e863c8d1,0x11a808d30eb95e5d72,0x115426cac62d281024,0x46a8278919c3922fc,0xc8d609f95d69b28074,0x48d7195d118408b30e,0xc42080c652a6acc454,0x388ab0451823605b2d,0x23686ff2ec46c822c0,0x7e45a08bb94f911e1d,0x5a4480b072ba236c0,0xe5756231c11ba1d237,0xd85a60205047175dbf,0xe1cb88ac195d114829,0xc0816399515e61e88d,0xc42103477c03368169,0xc1104087d043c0dfe9,0xc411be089d044b8222,0x3919a08c801e460022,0x88de046d02354119e0,0xec8980446075d6c8e,0x9446d8235c118608b5,0x8e1016f91c034ca0ef,0x7180da4710d7104c38,0xd71050388e41a652a4,0x239839510305824728,0x23a423891d008e716,0x2375be9941c8eb0475,0x477023b43b4ca23b0,0x88e304700091e008ef,0xbf148f218454b23c45,0x8247a0711ca1191e62,0x16c791ec35c8f515fd,0x7c8711f008f712c8e8,0xc8fc047d823e861144,0xfed84511fc08fd11af,0x848f10480023fc3b5a,0x902020b07120232aa8,0xa8020b81034120635c,0xc09050cc9040eb045,0xaa242011d42d241c12,0xfa2c48582428121232,0x21c090e04868243011,0x59654b955121e37f89,0x8dc20c074910110e55,0x5941b465244411e82c,0x8a824501226091216e,0xdd965122e091608dc4,0x11c808e10124606ff2,0x6994488024040723c8,0x891a048c847ae20c87,0xedd24100a473020f87,0xa1c12470123611eff4,0xe08431608491e0e923,0xc12420846049007123,0x82490049230491010a,0x280493824984654492,0xb076f9324a45a1afc9,0xfa495824a805d8ebf,0xa323a011ca35da4960,0x7699cb5f91ea08f31e,0xd125c092d160e48c8c,0xe08c93018f5c92f18e,0xc768931020d0afc40,0x9a80926835c9330499,0xde0e89920a278a9624,0x26c092d162490083e1,0x91ee09371c9a78af1,0x8027f4fae76f92702d,0xfec49d0478c9390110,0x24f405d8c93c049d8a,0x475025000493f049f0,0x699c91304830b48f80,0x7f6250423d2ab96ad4,0x8c9a89250210825086,0x939424a28b494404a1,0x4a38706c4a307738a8,0x1292094818c4220]) (by decide+kernel)
-def stopd9_10:=stops 40 [0x5868bf1068bf1868af,0x5468bf3068bf1c68bf,0x68af4468bf5068bf,0xb1fc4edc17e88ee0bf,0xe3f89fb82fcaac7f13,0xbf0af1fc2bdc17e27,0x7f11c17ee0f17e106e,0x5ee3517ee0917e99c1,0xc265c17e21c17e31c1,0xc7382fdc2c2fdc3c2f,0xdc2a2fec382fdc182f,0xdc2e2fdb382fd4382f,0xf30f1fc0382bdc222f,0x6811fc69c7]
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_10:stopL9 stopd9_10:=stopg9 (stoph 617 2378 [0xc508a895e2b5007f0e,0x24ae1565d0d08460d6,0x1b9432a45e93d48e43,0x4542120f23019c02aa,0x1919723c49ae989797,0xfd522a6926460aa872,0xa51e21280d91c09186,0xff674a8417451cabfa,0x217235642130afec1d,0xfe89e38c829ef43451,0x3b5fea2b4255002a84,0xe901fc2318a617bea9,0x1fc15d11aa2b13ba1d,0xabf645650a99ebf48,0x5b201fc3f09922404a,0x15808706304b9c5b48,0x60a9e5504c96235842,0x889a497693933018c0,0x216075180ec019213c,0xbf60324113963f7654,0x447d233b81051cb626,0xb42ba3807400490c2,0x9107c25c483c07f0e1,0x76b42170f040fc124a,0x749112a25a4d8b5e19,0x410b162c6c7cdc4304,0x3ea3a9b5aec08808ea,0x3343ad082161314d8,0xb09449dbdf57ed5bd,0x38e5d65b4cac894a41,0xd26564c62ea17453cd,0x53c844a9e5ae48ddc5,0x40ef08ef2456a24369,0x2e04c426d2a4e599a,0x763c48880ef0ea01de,0x8a3b497197929d4aa7,0x160a0802381c9b436,0x6d9294a65ee253e836,0xf872a4adb730220729,0xe03cc702e7d8a59d10,0x24e96daf226893e9c7,0x12536022001e612cac,0xf900f316e57428c09a,0x495a8fd02f42534e93,0x494d01e61d27889981,0x20440768eda964e3f2,0xb95a1d2802203a29c9,0x69292a26e684e10b89,0x83003f859e8c11d2ab,0x85a72cf51356695cc2,0x727241b7b392d84090,0x5445d4535ecde90d12,0x95470bc8ec0880ea10,0xefca7d3b022025d4b2,0x6819a2ce3c4b080880,0x91c02b5c044076ea43,0x9155cd1c14b00ac87c,0x291476c82811033131,0x98ec46d00aa2215a2f,0x1edcc088002a8e6c9d,0x9d082622cec02e502,0xe148a3622c62f25a2d,0x5c011011d671a76032,0xff80880ef9452e9d06,0x8227720411c1674820,0xe4907874c1c8eab28b,0x4e0a113a342a788841,0xf860680880ac9a9505,0x351ed6975cc284003,0xe7611243a49c89fa73,0x7474502dfdb8e26465,0xd1cee296b7427e5bfb,0x2ddd461b465447e76d,0x9700ac]) (by decide+kernel)
-def stopd9_11:=stops 40 [0xfcdec7f11f1fcf4c7f,0x6b8bf6c1065fa80832,0xf800832bc20d117e10,0xe2932fda0c7f3c28e5,0xa91fcf15497e7c63f9,0xa23f9e0d12fca547f2,0xdc7f3c16e5f9388fe1,0x48fe79aa4bf37d1fc2,0x8917f10f17e33a3fb5,0x9e17e20f17e30f15e7,0xf17ea8f17660f1767,0x9117e79717ed8f17ea,0x31fc48e217e00f15e7,0xa98ff1054cbf12]
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_11:stopL9 stopd9_11:=stopg9 (stoph 551 2503 [0xf28e9680c109fedec1,0x408ff6e0c104173fdb,0x80ead49358656af496,0xb1311fedca1a55680d,0x16e1b3913681b003a5,0xbd42db87022c450053,0x1d825b19405312856,0xb6f874a7b51300940e,0xa425461dbfaa383f2c,0x25a44929db22e0f80,0xe8a91820e1e049001d,0xea5869e2a956b18ad8,0x9be5898e8c42044c8a,0xf5b75db8d3507d047d,0x3ea63f2b723b48db60,0x6c681dffd4379166fc,0xf427e51d14b7b421db,0xac27f0da21da9ae7,0xf16a4b7a662b9b7d47,0xb3fdba5b8e567b0442,0x63824bbad4063813e,0xad31a43bfe802b0d71,0xb67f48f015825821db,0x808f44a5c890e805a8,0xf816a13db75b3cfe21,0x9b4ee3886d6a13ea93,0xb586dd500531adc971,0x3040925c47f4014c25,0xd482a610d2ae7db415,0xe914b775826b3e36a,0xd9d6877fd358fe0458,0x7d0e0ad08a00a607f0,0x90a0dad014c02b439b,0x6298fa1705984214cf,0x544b34171fc1661143,0xfe1b3f5515b3f80ac2,0xa21a0b7dc68909258c,0x9070e0004022d0d11c,0xa67cbd086a1dd85c95,0xffea526fd32b58e17,0x4374cf9ba10d825ad7,0x7a3f80a611ff0f2cb9,0x1b2cfd886e2d0efffe,0x89895a1f59e2b74b53,0xe857214284a4439087,0xd2d46c7c06985e1d74,0xdb1221f0475a1f5bad,0x44c8f0aa7e4286092,0x87090925b19520d402,0x2659043f0eb51190b5,0xf654b5d2e5bfe1d31a,0x1212700a41987d5ff4,0x3d34ca96bc24c66090,0x52208080622000e041,0x528e52883c3ce20e08,0xed6844108c9cb09993,0xcfca6cea35aaaeb6ba,0x8658bfe98f9984c903,0x694ed039846c143844,0xc81ff9d723b0c6de47,0x8e8a024c2c148bb4e,0x92a269894e03b8]) (by decide+kernel)
-def stopd9_12:=stops 40 [0x8f10bf8848bd8848bf,0xc6217e38a3f8638fe1,0x1bd2ff2fc7f3b11fce,0x2215e9a217a37a3fc4,0xa217f11e17e22217e3,0xa217f11517f62217e3,0x858fe02215f11117ed,0x39316e39317e25e3f8,0xef10fe98c16e98c17e,0x5fa6545fd84c5fe21,0x45fa65c5fb64c5fa65,0x262bc8947fe43fa64,0xc7f0f3245f921952fc,60]
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_12:stopL9 stopd9_12:=stopg9 (stoph 580 2624 [0x94fbefb70e296fea6d,0x23c5aa0420b628ac7,0x402b0d64ec10158095,0x2b08aa0b184b67fc4,0xda2914707e80b180e8,0x78b201ca114ae69fd0,0x420404bc4531a2a09,0x681381019e14ece08a,0x40367033c03eff14a7,0x234dd1e43fe878a016,0x5623304c85a0588b05,0xd3312a82304bc477f7,0x304a696f19529c6ea,0x16e14400e101d24841,0xe404203129d9ab44ab,0x10822b8edce85e9322,0x9f24c5ec52ccc15ba0,0x8162009c11a732b6ee,0x6e04208a07ef9b8eaf,0x207eac41320ef5d0cd,0x6f18ea7313405e0210,0x6b3fca89021046d0cd,0xac2dc3f4f5f11d1f,0x3feaa9c248cb102102,0x804204c527005618dd,0x64c4991362081c4522,0x6b4095c0587861c285,0x4543740420b92ba1a1,0x20e03884a46a52674f,0xe38474808401e42520,0x235889488907932304,0xc09e8b206dc70f171f,0xa52927b5eaae8eadd1,0xbb6add1cec209c0b5b,0x8e9a074da84fe753ba,0x181701208389fed0e9,0xc2077c47e684af16a7,0x584eac994ff14e3041,0xe27fdcb7df144e920f,0x60da81d4aa7feb1834,0x6b809601c805f89fe3,0x4817e3717629758f91,0x74817e139925a997ef,0xed5255835785433e8b,0x14a8949ed4a9541151,0xfdd1279ff303896812,0x2a5bf9146f81702d47,0xad3123ff3ff6074c5,0x7bed401d82463004f,0xda1204a0753d39c016,0xa43e918b7c0b809680,0xfad2c5aa54605c06f,0x97471f64b01486ba62,0x40b7fc606d002c425a,0xf025b8b74812400740,0x353d6355eb50cfc05a,0x69a87aa54a03b82590,0x1228491212c2b75a29,0xb9d8077002c44600da,0xa096e1b392d0e8b919,0x5641433f816dc3c40d,0x8012e007be2826052c,0x2ab6b1faf72868002d,0x912d9510501701b138,0x24641d39282564bc92,0x3c4bc20405c001c419,0x13e842a3dfb3d59bee,0x2e42799e50d8b03485,0xe4caa2d51155a25e01,0x70da0948c9e8289164,0x11dbbe493723bb]) (by decide+kernel)
-def stopd9_13:=stops 40 [0x51fc254917e48a8cbf,0x25f8aa8fe2aa48bf09,0xf87f8fe483fcbf241a,0xfe48eccbfdc3fee245,0x48bd683fb4245f9d98,0xf0bf1048bf1848afd4,0x48bf3048bf1c48bf24,0x48bf5048bf5448bfb0,0x48af4448bf24b8bf6c,0x96c7f26f1fcc5c7f00,0xc76a2fc33c7f3071fc,0xec6a2ff5182dc76a2d,0xf5222fdb6a2ff52a2f,0x6a2b]
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_13:stopL9 stopd9_13:=stopg9 (stoph 816 1746 [0x2ae815723dd2abde81,0x5d80d832af078abb16,0xf82af83380c80abd05,0xac213f95820ac0055,0x12b1415880d0c51586,0xb70e56382b18024e2c,0xc80b217ac668ac80e,0xcb056502b24141c118,0xacf056702b3415980a,0x13f957a252b4415a00,0x785a8ad305690b49ef,0xbb551656a82b504a62,0xa84fe4a0821547360e,0xfc15c056b056d67127,0x874795b00ad704f789,0xf2b6c5a56d0f7ea56c,0xba0adc0038802d87be,0x4f788f4656f82b7815,0x70657082b807b6cfe,0xc800851e95c63de571,0x7160865730172b9415,0x413e20ae80a82640ae,0x15cc05c0b1003682ba,0xc64468675611a0214,0x15d80aeb14c0b10575,0x290014860abe1e2ac4,0x603e57002b482a0480,0x2bb419c57282b90014,0x8199d58428aed00428,0xc15de0aee04488267,0x3028c15e20af001f29,0xbd015e60ad40579035,0xe00a3057b02bd40712,0x502143e145001c415e,0x141e03faf6704d1e38,0x2c815f01c05182900,0xbec01200afa057c8d7,0x1460395fa2de257e02,0x1e95fe3de57f002c40,0x3a9a3028c00e200b6,0x8013803670658082c0,0xa50a62a30e06d02c0,0x55f82af015660ab20,0xc57082b4c14820a44,0xae602e04282bb40146,0xf48cb01058002bb418,0x8d9c99d058202c0c41,0x82c1807fe960a0a441,0x28344ad50583866042,0x18a0a2c16120b08004,0xe078f0393c921a83ab,0x21416162c585008ff,0xca2d89482094204470,0x61c0b0d004282c3001,0x15b20b11058802c3c1,0x1416262dcb12110228,0xc5816260b15058a002,0x2c60162e00b1057302,0x15e02df794b02258c8,0xb0089c163409f92c14,0xa42003882b2467b455,0x575027e415ac15b6dc,0xda2658602c1838af10,0x71005b0267c112a20,0x82c7033b7290816360,0xab71e963e0b1e058e,0xbeac5c059002c41594,0xc8cb20058682be03a,0x816c007105908895c6,0xb10072877a19add9,0x2c8c44aff0a939644,0x57cacb1e0fc07100b9,0x19817216e62658707,0xd82c3c15f22d9fcad7,0x82c90016c007116e56,0x13f95981db4b260592,0x74c4f12c4015f409fa,0x9fcacd069422805938,0xe2b50165033f04285b,0x9a27372a96540b290,0xa76fa08502c7016562,0x165a2262cb0165827f,0xc13e20071059700428,0x99054b311ae59802cb,0x882508a415b20ad505,0x1293b8af215f2b3815,0x8cfe5960b5581a8b33,0xe4a18a7e6d541161ef,0x6580116058e828404f,0x500458166829fdf3f9,0x9f059a88cb2b3c3a11,0x1e1ea44b3612a3718a,0x38b39059c0f7966e0b,0xe08edc0b1058a82c50,0xb6003882ce816700af,0xe96780a98059d88c40,0x609c071005b0b4b3d1,0x887fdf2f5cad00e845,0xecf9465898367e5758,0xb3f059f0a662c7c443,0xb0172bf05375b81620,0x5a002cf844ae216e58,0xcf68ab8055a008b006,0x70210148a0ad105628,0x3880f27ec15b4058,0xafd0e2bd815ea0aec,0x3cb18058b82c241610,0xf2006d613c921a81a8,0x12880897042b020000,0x816820b1a052282680,0xd0165a0b27059302d0,0xd00167e0b3a059c82c,0x8761216046d6e05b02,0x36e5a2047e76ddc5a1,0x2d5b968c1d1b168a0,0x2ad2d1c049ede49a21,0xcb4811251863e43681,0x2fe0b4a18d996921c1,0x93461c68f22222db8,0x3416981d12d2c5b6f6,0x2d3806dc08b01f7f2d,0x1b604520a80a8b4f16,0x82268113200f103c90,0x4905a80b6dc9a404a3,0x4072d486fee2d4444b,0x4416aa0b5405a9803c,0x60382b0005605ab02d,0x31819e236a32d4c169,0x700d00ac2d2d6016ae,0xb43182b00b5911b652,0x25203b8ed0f12d6c16,0x5d1696a81cffca5ae0,0xb5f16c40cf05af094b,0xd303fe1cb481296920,0x3482d443809405aa82,0x9205338033c16c0225,0xa05a382d100780e800,0xe2d84019e008401cb4,0xb68451fa7fea5cb560,0x4822745bc0cf03c981,0x2d6c16b00b1a01e4a,0x2d80019e0de5ae]) (by decide+kernel)
-def stopd9_14:=stops 40 [0xc63c2bc40c2bc2946f,0xec0c2bc6182bc70c2b,0xdb0c2bd40c2bc62a2b,0x81d32fc6222bc62e2b,0x7e2fc30c7f0c3105f8,0xf0bf1033e5ffe1fc4,0xe8fe27a20bf10f0bd1,0x7e20714bf1016e5f89,0x5f880ff2fd90fec841,0x20bd1108af8c3f888c,0x17e20c17e38417e132,0x17ea0417e21517f604,0x15e21117e21717ed84,0x14f8fe004]
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_14:stopL9 stopd9_14:=stopg9 (stoph 1017 652 [0x3bb081e00a68a9cdf,0x806f20342816d409ae,0x2209a5042c820040f2,0x6c60b62058d8296814,0x16ce0b6605b282d901,0x6d427944b45b482da0,0x874a0b6d05b602dac1,0xde6068602db013605b,0x5b107ee9c40101e540,0x4980a0205b70b4b630,0x16e20aea05b802dbc1,0xd438b7405b98b72dc8,0x16ee2dc3be545bb02d,0x3cb01a1c325bc82de0,0x364072dec16f40b640,0x2df40af404dc05be01,0x7f05bf07fc9a604500,0xcc13f20b801696ca0b,0xe0817020b8105bd02d,0xc307170a0b8405c182,0x82e203315bc44b8705,0xc50b49e501cb89026f,0xc085c60717160b8105,0xa704a58228410b403b,0xec16e82d284816cc09,0x79703440651c5c082d,0xb8f01dff2e38171a0,0x2e4417200b1c1694b6,0x384172615c58605c90,0xe2e545a50100e5ca01,0xcb82e1c172c15cb8b0,0xe03bfe3cc01a243285,0xd38b1d052e0284c16c,0x8816dc09c403bd090c,0xcd82e6817320b98031,0x1c3cc81bd4447eb05,0x58f0897382d293016d,0xb9e0e2e0817160b9d0,0xe80325cf02e7c00e80,0x332e88077f28ba10e2,0x3a02e7c17482d2e8c,0x1f0e5d382e98174a1c,0xd08b290d517520ba80,0xd502e0c163e0a1403c,0x5d601bdc1756075505,0x75c0bad1695d400740,0x271886e8b9e0e2e1c1,0x5cf0665b4801d03ff4,0x175e081e1684e8baa0,0x6025d902ec42b22ec0,0x418bb205d882ed0176,0x616e80a2720f6de2ed,0x62976a213a17347a00,0x797703d2edc176c1dd,0x2be2da827e0ea2ee42,0xfd05dd8317740513a0,0x55177a032014177806,0x10752a5df070bc1d51,0x7ddb5f7a216c258bbf,0x1b7a0fa2dac3b2c802,0x3cef30dbc1f41cbc01,0xd83e8bb5062f081782,0x68d02dc82f1017863,0x1c42945e301e78178a,0xbc805da8093ba2ba2f,0x61189cc04e51e97920,0x46745e582f281898b7,0x179e0bce05e682f30,0xe902db017a2214a2f4,0x503af56097a60bca05,0xc077c2dec1e25ea82f,0x4142a11c6744d40139,0xeb82f581796214a2db,0x5ed82f6817b20bd805,0x17ba0bdc04b700c1f4,0x2f20583b005ef82f78,0x5f001e847868e05e48,0x5b15d3995ebb2f843a,0x60be203d1037a5e58f,0xd6ee65395b5cca717c,0x1e8c0d1e052f287add,0x5f30b77328be505f20,0x6e409d00bcc1acbe70,0xa0003f8f4806f8061,0xbea0e5d17d22597d0,0xd18f9b075ab15d17d6,0x745b7055c4ff01fc94,0x688f897d80a0003fb9,0x7f72e8397de0bee05f,0x60bf205f88965f80b4,0xb2fd817ea0bf41697e,0xf4a06f9034802f346,0x4b2fdc0fe50002018,0xc1d2fe817f213fa2fe,0xd878687a6037d03179,0xbfd05fe0295442b45f,0xb417c00bb6062ff844,0xbf417fe07a70348813,0x2f8817c80c0003cf01,0x7fa0bfc05fb82fa033,0x300442b460082ba41,0xd6712d1806006a0601,0xc0505f20301016de3,0x18100c60382fa8180c,0x349013b818121d15d,0xa09a90452867b047a8,0x8b700eb5f6a2b8c14b,0xb418160c0a05f10896,0xf0d181c0c0d060602f,0x60883040181e0ae90,0x875b95500398260c12,0x113058182a0c140608,0xd20bb7058688968c17,0x7868c1a060c8306015,0x402830701836068d06,0xf625a3004183c0c1d0,0x165f583080183e15a7,0xcc38c2f15d1842215a,0xde013bc2be979e1d2e,0x3d501ea40df6069302,0xc4745f182f940bc2b4,0x440c19060c03004465,0x42a1f8568c2310b518,0x98184a0be5061202dc,0x615a30a047cc270630,0xdc1ec614878283e1b4,0x53810b807ab1287d2d,0x7e16a2dc81642224a2,0x85625c49461502f8c0,0x82ee0176822ca30b01,0x3d2f8417a20bd005dc,0x80702034a016f409e0,0x7030b44054e201c0f5,0x17d20396c60b62061,0x6818060c0205ff02fe,0x2f0e543cc230611030,0x81a540a5e90f18600c,0x2ee9c61203010323d6,0xd018660c3206188b7,0xc35027881fec5df03,0x45402661b015ec09e8,0x280fe23f80a60be60,0x61503098184a0c0a06,0x5f682fa818700c370,0xc061d830e8187209f1,0x3d0ab374a83985e0c3,0x545b98b730fc187c0c,0x31000fe5f3030cc3a,0x61d16518840c410620,0xc450cc570063110188,0x38671f53f311809ee0,0x2d312417d60c48062,0xb55233b1bb943f988,0xce31bb94ccc3faa5eb,0x83018334fc7f014c17,0xee50730c044c270605,0x7728b740cca1603fda,0xa7e3f98800be7061a0,0x1e317ae2cee5189405,0x1655affcb3034387ae,0x6f68fe6260312c4055,0xbd8163138189a0bf41,0xfb0129e07af028d2c0,0x313c3fe1e5981c07f2,0x80c6288314017b21d,0x878aade24a801ec00e,0x41c5fd88768c100607,0x315018a609aa0ef18a,0xd38c1fc4a0305f80d7,0x4f1fa62b0315407e9f,0xea2ca314818ae0c4f1,0xd8316818b20c580e4f,0x5428b292fa31707a62,0x1741a3d88150bda06f,0x8538aeb060881796e2,0x18c4101f4c28d8c3e9,0xb778e8c5f062f03174,0x22a8232f0438c1711,0xa202a01d0185622609,0x5e982f08177e2a118b,0xb7c04f901874c0bdb0,0x101007b2038481a5c0,0x93414080bf101dd16d,0x30a015d80c14060482,0xb8185a0587bd746160,0x36f01d18940c440e30,0xc285bba26308b18c00,0x8c80c630c98c409ed1,1]) (by decide+kernel)
-def stopd9_15:=stops 40 [0x9305f84c8e2fce047f,0xa3d85e8fe132a8bf09,0xf84ca22fc265417e17,0xf09900578ab8fe8ee3,0xf1785f9338fe4cef0b,0x5a3f956bc2fc7c47f1,0xf0bf1bf1fc6fde17e5,0xbd14d78578fb8fe3ee,0xbf30f0bf1cf0bf58f0,0xaf44f0bf50f0bf54f0,0xc7f0b51fc9347f00f0,0x2c2fd1fc7f0931fc7b,0x2a2fec2c2fd6182fc7,0x1b2c2fd42c2fd6]
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_15:stopL9 stopd9_15:=stopg9 (stoph 604 3173 [0xf31ed05b85cee296b7,0x534edf720766488fce,0x5ab12d88a02987fc3a,0xd00a605014c4521dc1,0x83646c1b5ff0e99727,0x5e45bf027d070702f,0xd4e3d651a7017c0f27,0x1a645bba56a02f8226,0xa217c101407b503858,0xb8b004f0e952f226ca,0x3a05cdfd2203b044,0xdd7231c3006d194092,0xdf6f60a6ff2dd6a46d,0x8e2b8edfc18805493,0xd399c80b03868b44fd,0xe0c4045c204ea76f69,0xad3a71a3db01a680a1,0xc0e408911520f34470,0x1d85c04d00c2c5c8cf,0xa46d042c38295164f9,0xb2790fa58aa9dd705d,0xbf0e8a4125160f902e,0x6b854a2544f189fc03,0x298e6c115515013b1,0xe04ec2294ada3fd094,0x14c5a09d84c7c40530,0x288d00da117253bb50,0x3235195399ec114003,0x1b4118a701622d04c8,0x440da0e46cb27bd318,0x792206d0701b4137f7,0x5386d19429603dc032,0x7251da5ce80e516e37,0x1fb006704c8c13937f,0x1a740b6ff409609958,0x4addc9543c09a03dc8,0x6f4ad923dd01a780ba,0xc8b9984f15405303f9,0xa8c3b601aa124889d,0x27a5457c0802981404,0xc3100530b85dd01aa1,0x7be2a81aa135f1b935,0xfcbea385609542b172,0x22cc997bc057002981,0x331457106b43d601b2,0xd7c606c8014c265aaa,0xd5b47d00a619666155,0xa6270bfa540d9095,0xfb805302da86015c26,0xc9e01d845593850ef,0x80740049072f270f76,0xd900ce0f92427389a7,0x2dbc303b41022a41c,0x5cd70f02680f78069f,0x3b4890c206a116b72c,0x640dba23f3b6e10490,0x4407014105b819a229,0x1b0a0a2d4a524f6dff,0x7f702f62289d8ab1f2,0x115a19ec11420233d4,0x817c0894a472d6f845,0x5e40162071c04286b2,0xeb52df90da20be040,0xe1dff4ccb532edc12f,0x82edf048c282b5118f,0x345670b8a162296a5c,0xf22b2c66463fc43942,0x399987f73ff2c811a2,0x36a341fc3dadf048c2,0x20ffcb2641cc11d215,0x8810a2d3a4ea32cc6a,0x8e4b51a00ec091132,0x6f82463b138094]) (by decide+kernel)
-def stopd9_16:=stops 40 [0xb0af5888bf58b8bf,0xf1c5f86a8fe38354bf,0xfc707797e38404bf16,0x717f807f1d80bf0ef1,0x1c3265f8e0d12fc994,0x6c38bf1ca0bf1c60bb,0x835caf1c88bf1cb8bf,0x178e2ff40fe3b417e3,0x811fc704097e45e3f9,0x1c578908fe38484bf0,0x82fc5b47f16d305f80,0xfca74c17e2e23f8b89,0xf8fa8fe19a3f866982,0x46d1fcea47f3a9305]
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_16:stopL9 stopd9_16:=stopg9 (stoph 753 3158 [0x230df334c19a4103ee,0x265e8d7966590f07c1,0x4bc5a66a0753151ba,0x20cbe02f4ccd500588,0x5580fc603a00248198,0x8197e03996e0cb306,0xa1a25c0670064033,0x3c0f7c071203518170,0x3ea6ae969c2e091820,0x9920cc70e335802460,0x2460cce0015833281,0xf8a2623dbe66a03344,0xc0099ae050e1ad9ecb,0x5a1336c19b40cd9066,0xcdd0eb2fe05003370,0x39328421236a898e26,0x19c00cdf16335c19bc,0x21ccce106e02a01c50,0x419c80ce30ff8714ce,0xfb0e9e0ce706730339,0x75009399d20ce801df,0x677033b419d80ceb06,0xbc726750143c06360e,0x42db19e20533c07333,0x44c7bf06798704399e,0xb033d03b77c809d9b3,0x5193c0f9013a03da02,0x833d81929a28cf50ec,0xc133e819f20cf8067b,0xc510002b00d8805302,0xec5b3fcd1552572544,0x19f81c78bd02740733,0xe835a97ba782ad0158,0x7b0015819880c17a04,0x3a0cff0199fc0cfd06,0xde7f77aad33d401,0xd020ff8734045b6f9a,0x5a8b57fa34101a060,0x4201a0e0d06068280e,0x68509728d091345233,0xac2d34341a180d0b0,0x45a8cd0f068700eff8,0x6888b6df3440172342,0x83bf4e8789a260d120,0x3288162356a5ca33d,0x25345c1a2c0d15068a,0x7014844d4a33f41a30,0x1a341d8c076068c82,0x25038d19068d8016,0xff0e68f0dfcd1d068e,0x61dff8809e0d1f12c5,0x5234e83e67f0776a54,0x691034843b534806b9,0xe80d2008e2edfcd230,0x1a4a1c692017024800,0x1066c00e28b88f3498,0xb4ebd6b33bc19d60ce,0xa140d00067b8349c1f,0x4068a0328c14234401,0x2a0694834a03ff2cd1,0x51811e696034ac38d,0x6760338819b235809e,0x2c19f00d2d07c8cf00,0x68a8345400e00d2a34,0x6978c6029034b81b96,0x1a540d2906e03800e,0xd320697036698834c,0x8004f01e080a641a66,0x481003e001c5c0d4,0x35f9d00e00d351634d,0xf12654fbd605581d72,0x662831a01a3469b0b4,0xd1d068e071a42004f0,0x9900e69b834901a420,0x60d3a069c834e06fe6,0x98834c002fa1dbf9a3,0x707901483fe1cd3b06,0xf69a7a0d3c00be8a76,0x6beb05f407dfc05816,0x580a40d3f069f03278,0xa000234009e0d2e06e,0x4cda002901464230e6,0x20cf907e53ad467681,0x83429de688834301a0,0xc0d1600290d7264046,0xb81b023438d2b1a9a2,0x3671a860d4206a0834,0x702344405206a20b4,0xc103528143631e0a68,0x34ed53ed40290fca87,0x3494198c008d07fd26,0x3013c077fc05806918,0x820d3202e071834b02,0x5b32d5826a2835081a,0x35206fe6a388f3518,0x6405c39a9200e3002c,0x1c60cfac7ca3013c1a,0x6c80301014d835280,0x718035301468070f08,0xcde066d820440f840,0x2057d0677014a819ce,0xb01ae3abf1a33d019e,0xa4c29d5a7669f5aa8e,0xa080cff067d03ee8fe,0x52c1a2425ba3434079,0xe0cc70652031ac1223,0x440d1e068d0345c1a2,0xa660d4d06a6034981a,0x5141a861c69d834e01,0x7094d13018bfe6a503,0x4d5111b1aa00d4f06a,0x675538f69c6a90761b,0x36354c3b74d131e224,0x805406aa8b426aa076,0x4c08119b54e26ab075,0x6ac00a784ff1355c19,0x35645b1f5078f291f2,0xc1ab82d6c4d5b06ad0,0x45b2e54fee9befa0a7,0x26af88c7746af0357,0xb300a807a6b08b1ac0,0xd5c6d7dd40a108cfe1,0xc6b10dc05085b50d5f,0x4206655b135901ac61,0x882840d6501c67ff41,0x508dfc04f06b30b436,0xc7540278c77ed734e1,0x6b40177f89ace0cba8,0x26c450a884439ad22c,0x1605a6b50066853b38,0x58b4367033403eff10,0xa8c07022c4405206b,0x88bc86ce1d]) (by decide+kernel)
-def stopd9_17:=stops 40 [0x6305f8c38fe30e60bf,0x6125f80305798445fb,0xe3fd82af2fcc247fb0,0x4bf0bb1fec05d97e55,0x7f61417f61517760b8,0xf2a11fec15097f6111,0xd800579858ff60c2cb,0x517ea8a94bfb02be57,0x7ea88d4bf0e51fc395,0xa82dcbf2311fc8c551,0x45faa6a12fd1f5517e,0xfaa1f52fc52c7f14b5,0xa1212fc60c7f183545,0x2a2fc5047f141545fa,0x1b2a2fd4]
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_17:stopL9 stopd9_17:=stopg9 (stoph 502 3436 [0x7f0f10054810da59d1,0x3280b82863df14b207,0xb59a4d5a956fe4ad02,0x30edfe9c1430f25534,0x801d2364dfe22a4414,0x889290ae4229147405,0x1e68b8fa3c48485390,0x231d99d978839022c4,0x3c501b400c0c054a13,0x8cd043481f0c0e360,0x5e1578d6af5dfd12b6,0x67d211496524335275,0x8428eb7870f2f915b4,0x8deca26eb450055096,0xb8a6db7347079b053d,0x93cedefa94ab1ba173,0xd2ed021c23b90aa025,0xa01548f52c81021c25,0xf8a071f035401fc36,0x3a65ea4c5c0438204c,0x515564b5eda3f810e0,0xe131be0fee021c3f1,0xe42aa03fb9ff969f01,0xc15ee42ab01f5d6df4,0x440761bfcb780e9074,0x92003a0477202784f,0xc368ca15608a3b7f94,0x51dbf809e1ffa4b5d8,0xe96cd5560824211d19,0x201a77f3196090876f,0x55a012108edff18242,0x3886a068f8c06a9028,0x61974933d6614588d1,0x215707fc7131f0387e,0xac284933d1a271e2f7,0x4d48281aecffa63e07,0x657e69d3586c182ea1,0x77aa0877691b5086b1,0xf5e53ea07a99eb05a7,0x1dff4cb25dc26c1499,0xe75f58606daa580550,0xa27f655a295fa5a157,0xb8ad76a079d755ea0f,0x2500a62d0c17a6a4d5,0x1ad63fbfe1d25f0d5c,0xd1754b758fe1dffd4f,0x7de169c02980cea2a,0xc8035581436c01588b,0xda92202981ffa8a647,0xb084ebd014c5a09b09,0x535efe9ae6e5369409,0xaabd3c719066bcb14d,0x55a8cd823e481ab04b,0x80b015fa058042d53d,0x1c02c00580275c85bf,0xd602780e0718d535c5,0xa9686440581af2a682,0x9436886da1d0ac82be,0xcae428052096b23e50,0xf809e254b8e6a596a1,0x1482bc7b2a16f2319b,0x5e3459a819514f91a0,0x19501d2]) (by decide+kernel)
-def stopd9_18:=stops 40 [0xa8af5488bf54b8bf,0x2725f8738fe1cea0bf,0xa5fa31a82fc4e47f50,0xf893a82fc3b47f501d,0x3ea1117ea1716e24e3,0x6ed9413ed9417ea111,0xdb0d297e01415ed941,0x8f98fed87ccbf1a51f,0x4672fc4147f6c20a5f,0xe27c5747f6c2ba5fb6,0x2bdb222ddb222fdb2,0xf0a15c5fb62332bdb0,0xe2c63f8b1ae2fc2847,0x8a3f862ae2fcbfd717,1]
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_18:stopL9 stopd9_18:=stopg9 (stoph 577 3512 [0xcb0ee7fd29c501604b,0x23784e78a71058effa,0x42a783c5ae2c384e57,0x5794c9c4483fb6a2c,0xf2c0d5a050acc075ce,0xab54ae56895c043601,0x95ff1c4c3b694ba4a1,0x368a385fc8189a9131,0x8a776a515594d10da2,0xa87658189e55e5c6a2,0xc5c2eaed2857010207,0xb26d0a79a78a69118b,0xca026e00aa0013111,0x4cc447e976a8b289ca,0xec00e50802788ab,0x92360faf9b91b5d0ae,0x816200e511b7f6de96,0x88b8205511e810a1d6,0x234001ca07cc03910,0x259d1f74e8545f44af,0x6b0ae400ec22027895,0xe3197f60ca02781548,0x784635d455a94b512b,0xc04f01d290a2027805,0x88bcd385741d6f14df,0x7004f1bfa45099391d,0x20f9a23e9636ac7cc4,0x23074ea76a703f8e37,0xec1131232cbdaf7be,0xa15d847c4c735167c8,0xaf026301db0e64b90,0x218c80b84055401e48,0x48223f602a4608d91d,0x803886e003b01f380e,0x3b0a92a24083f90a25,0x25772dc0e86d2c7480,0x1ac6c01d05600ec1c6,0xeb02501368428eb0b,0x4c754835dcd2314725,0xde12db3b470454ccde,0x42a43a263e7873b081,0xf85829681381ced1d6,0xdc87135455501b800a,0x1b407f1f02900fd04,0x3f75b813803a7a0588,0x9c122d5d55a7d01fa0,0x94004e04244c8a9b80,0x475856fa230270380,0xe4b7c4ab7bc31e080,0x57e005800800dfc058,0x48aa7e1d722e181598,0xa02c03469ccad02002,0x5d4c5e405811040026,0xd144175003a071a28c,0xb0002ea1d8d905d438,0x347d003578143711e0,0x5e1d13ac232f09ba0e,0x1eb8946d5675a8d70b,0xd01621c0edcbd91a14,0x4e253bc77e0a071001,0x7011600740509303ae,0xe0fa058a3c8ef9485d,0xe9d73b0da8e8858c2c,0xa948a99ca93eab8ad5,0x58e03e162040f28eb3,0x5155c07981d1b26d08,0x1fbc7234352a51394,0xd7e43e88d1bf6d00b2,0x2c845540fbe6e39d1,0xc45e42c8086742c409,0x17100ab0150fa5903e,0x438802c80fa2072711,0x4b70fc7daa4b13761c,0x212f5443eeb702c807,0x1641338a273d380b]) (by decide+kernel)
-def stopd9_19:=stops 23 [0x15c578698fe1a6b8bf,0xb8b744b89f44b8bf16,0x17e8897cbf00b8af44,0xe88c14bf12b1fc4ad1,0x83fcbf0851fc215117,0x5fa26a72fda95117e8,0x8d1a22fc6247f18944,0x222bd109097e3463f,0xa1bc]
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stopl9_19:stopL9 stopd9_19:=stopg9 (stoph 372 3580 [0x27222029071bfe105,0x80dd00a164874b3824,0x8500a439b0405202ac,0xabfad7abd1ab4e0a1e,0xbc529a6828139129d3,0x8301c161c09c801482,0x439c120e00089958e3,0x1790dd43a1650022c4,0x2c1c0e231311c1a1d1,0x4ee8eac007400d0838,0x2f5ce0f01fc4a8e0e0,0x54f1663e90f4a8e2af,0x808cbd73769a0a757f,0x54f977bd191c222270,0x44e131e404709074a7,0x1e58f8e06843990b2c,0x25000ec039c180e080,0xfa622286ec3c16600,0x7d5ae57a144ec021c8,0x2c708036e929a38505,0x1c2a0270a81db41066,0xde2af817156c33ca1b,0x3ea00b3858e160cbb,0x61d81b80369c2e0873,0xeddf33f5295130826,0xc322c3950261004e18,0x6701ac1c340e1901b1,0xc47c55c02ee386c2b2,0xe1e070e8b4270e0384,0xaba03ce008e0b01ba0,0x9d48c06b04de01ca40,0xb811134aa533d528d7,0xebab4e1f0707056510,0x2d388062d47100b9e9,0x40e210058801d00264,0x403a04feb7f388c1c4,0x9c48316ab4e2416eb5,0x88c5a88d204c55e160,0x701b423e7d1c4a2c05,0x212856375add025e3d,0x7078b74d28a79a813,0x6adfce1a1282640e26,0xb075859e09c55f14cb,0x9c4e3cdadfc96118f9,0x56fe0b2893ea9f9f56,0xb18f05943a691b545b,0x213cb7f05941c5031e,0x71bf96d46cd00e8009,0x1c039d838601c2c075,0x1ce2601f88d1c3e0e,0x760a480740e2ce8e28,0x5c502b200f3c05a000,0x81503ea81cb00d620,0x148af6b93a26f411aa,0x149432de44451af47,0x580e2b0715002481c2,0x717838b80738b41c,0x960719838c81c620e3,0x501e800b44013403c0,0xd6039e01ac80b8c056,0x962046f821d0102c07,0x795a8d7255e65137c0,0x59524f4e7d3a155dd5,0x70a0fc3e508b4110f4,0xe290]) (by decide+kernel)
-def stop_d_9:=((((stopd9_0 ++ stopd9_1) ++ (stopd9_2 ++ (stopd9_3 ++ stopd9_4))) ++ ((stopd9_5 ++ stopd9_6) ++ (stopd9_7 ++ (stopd9_8 ++ stopd9_9)))) ++ (((stopd9_10 ++ stopd9_11) ++ (stopd9_12 ++ (stopd9_13 ++ stopd9_14))) ++ ((stopd9_15 ++ stopd9_16) ++ (stopd9_17 ++ (stopd9_18 ++ stopd9_19)))))
-theorem stop_l_9:stopL9 stop_d_9:=(LevelN_append (LevelN_append (LevelN_append (LevelN_append stopl9_0 stopl9_1) (LevelN_append stopl9_2 (LevelN_append stopl9_3 stopl9_4))) (LevelN_append (LevelN_append stopl9_5 stopl9_6) (LevelN_append stopl9_7 (LevelN_append stopl9_8 stopl9_9)))) (LevelN_append (LevelN_append (LevelN_append stopl9_10 stopl9_11) (LevelN_append stopl9_12 (LevelN_append stopl9_13 stopl9_14))) (LevelN_append (LevelN_append stopl9_15 stopl9_16) (LevelN_append stopl9_17 (LevelN_append stopl9_18 stopl9_19)))))
-def stop_x_9:=toC16 stop_d_9
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stop_n_9:783=stop_d_9.length:=by decide+kernel
-def stop_d_10:=stops 34 [0x707f903f8478fe907f,0xe587f283fb01fc10ff,0xfe807f943fc01fc80f,0xfcf0fe1063fb81fcd0,0x1bf50fe487f4c3fc41,0x3fbc1fc2647f103f8c,0x43fd81fcc0fe387f58,0x443fae1fdb0fea07f5,0x6f]
-set_option maxRecDepth 18000 in set_option maxHeartbeats 0 in
-theorem stop_l_10:LevelN true stop_T 10 stop_d_10:=levelStep_fast (nl:=783) (nx:=stop_x_9) (stoph 1220 491 [0x691294852df9af49b7,0x4a524088925ba52941,0x63ee8a15ba5294a529,0x496f4cc52243a5da53,0x5d6a4a6956e894a536,0x5c9a44a429b512d3d2,0xea79502b744a528352,0x494a52ea4a5290f652,0x94a5294a4f15bdd2bc,0xca5e4c0a595af92252,0x5695ba25294bb44a60,0x4a26a4a53da40e894a,0x744a5294bfb494a526,0x298ea96925bd89aa08,0x4a5a964220292954a9,0x2d69aea40a5294a529,0x465da442494afe9b74,0x4450d05294b214afd2,0x94a533848912bfd62d,0x5a4899ab1954894a52,0xc5f2912448911326a,0xe41094ab74a5294bb,0x244e320e9b252e0520,0x882894a5292c4f4d17,0x480a8136e87c539b51,0xa52fcd3b3498939632,0x622256896a2ae8e2a4,0x4a5294a529584b4a89,0x43469f8a885644a529,0x97d6b294496a40e9b7,0x44538b591d348d5252,0x469299a4a52ed01212,0xd135a91e90294a5297,0x92481a286936cd26d,0xa3aa921a8529321526,0x527899d889385a88d4,0x72aca6d25294a5294a,0x62774c895a2e28eaa4,0x4a521916d25c508a91,0x744d9113ab74a65aa4,0x3525330be122526ed0,0x6ea9d69e104c950757,0x124baa36e935fa6dd1,0x3ad23275e14946527d,0x6e90ca436924a56e83,0xa528ca31562292abf3,0x7a68564a529a5e9294,0xcc903a40e9b744fea8,0x33554ab14d34927e93,0xab112146952b34c555,0x94a525c8c119278554,0x39e93a7d5ba5294a52,0x9672982885a2968d3a,0x525294e45492a4b0a8,0x529b7d7a9170a4dade,0x54a5b29b8a4a535952,0x5fc89da2f68eba3fe9,0xd514a5294a569442d2,0x52f756ee3d319494ba,0xd46651f5499d2b95ba,0x7c525e1532f044755a,0x88649294db556e7893,0xd4b7d5b6e894a53395,0xa498146fd21b491528,0x9bca25a088da28ead4,0x538a526daa4f2941d2,0x496ca912fed253b5d2,0x5bc5244cff80d29254,0x214d853f9494a53925,0x70d20149752874b3d3,0xa510b8110f45651854,0x1d136e894a5294b426,0x15e29a1ab53c7d6394,0x17b469d5c5488d27f5,0xe669294a48910344c5,0x2ff4d4507726ade15a,0x46d51f548c52874ae5,0x2bc49c7d11144fd189,0x253185225294a4c945,0xc50feecd5bc4b4f3d2,0x1549452a74b6531f4d,0x4c515f46a51d55c152,0xa244e224f4489e4e92,0x9342c05e4adfb6a44b,0xdab6dd1294a6f3310d,0x7e93da5a2981a6929c,0x89bc495b4e3feb54a4,0xa4a5c9add27f6ab70e,0x92608a4ca94eecebcc,0xd13549014c75149092,0xadfd7a4ef6935c9240,0x3754f1d00a6205a946,0x5df526b4a9d2fd4cbd,0xb2a84405133461d22b,0x90e89b744a52ac9613,0x2d3dd56f775f1d7394,0x394a052bd4c4d3454e,0x4de19d473d21949057,0x3351d54a3532d22529,0x9a991a6aa9f6a01404,0xfa4bc948fb522548a5,0x6a8dca3d6917a4bab6,0x137cb016e2246892a2,0xc4d09f95a2431292dd,0x5294ffb48948621323,0x7436e9306525fca8a2,0xe9294e95454805009b,0xca6dea3fa982a77aa2,0x528fca456937a53a98,0x2ea5fc88ea2c28b1a3,0x8da449b25c4e4a795a,0xa740280906a62a9e6a,0xa857434b8d31d4dc53,0x30693045431493fa9c,0x42c05ec885a2528b4a,0x12424948624e4ab74b,0xc4f489866900810949,0x1320140226dd0f8a44,0xd55b5d952581225212,0xd4ec53e7530d50554c,0xf52714ad52e14c8d35,0x4345851a146ed1ef48,0x32540ae1722f844bd1,0x265aa1aa9daac69129,0x4a60ea8c3b51c5009e,0x978af229b6a7829ada,0xa3fe91ba49a940a586,0x451517746dd26dd0f2,0x4c26e49b659cbd910f,0xe22409209f96937131,0x954ad559560521e262,0xea07a8b2a47a01604e,0x7307404a06969c1a7a,0xa92aa4bb74f452531a,0xea2e68c7a39e8f5a43,0x6490d5ab74e7224e8a,0x44d65e6626911a27e5,0x9fcd0102121804901c,0xdd10da4b8d498a69c9,0x3eba3a51a449014826,0xe80941d8e0204201c4,0x500a428baab2ac3ab5,0x99aa762a02a8c8752f,0xa36a8faa48693da522,0x51692f4453501c40c1,0x80e912fcd2253d8789,0x892277f44dba1ed489,0x4bc8092004a03c47cb,0xcaaf6ad4aba2bfea5c,0xa6a13a8c2a54a9bea9,0x59a5d6996a6ae9cea7,0x3ae90ba46a932a53a9,0x899a2b68b7a34a8dea,0x12f276558b097a222e,0xa293f0811123c47c97,0x54df41e9caaf6ad4ab,0x10e753d3506d46152a,0xa959a5d6992a6ae808,0xea3ae909a46a932a53,0x888ca26a8aca2e290d,0x1023e4b09e1532c45c,0x22c0e]) stop_cfg stop_l_9 stop_n_9 rfl (by decide+kernel)
-def stop_x_10:=toC16 stop_d_10
+theorem stop_l_10:LevelN true stop_T 10 stop_d_10:=levelStep_fast (nl:=445) (nx:=stop_x_9) (stoph 1092 752 [0x3e4b2d55110597eb64b53f829c25999b4498863e4b2d31624e24fe58cc587e5de60512041eac7c965a590b6cac859631b5eae63965962d025965fb1d0bd225c7,0x88c965b169164d57d4c976109a6c26fa59658b6891c8e432eb9141611f345a53239f725969642db265964ca2c2ad8f0db11a59658d5096596ee2019c45bb5c36,0x7ab4b2cb1f116a8c4eb4f36d3141611f24289768b76fb90b2d8b2cb6fad8a241b4a8b165bb639c644cbd691c2cb2d9161e15944721795daf568417cd777db945,0x1f25a097b0e7dca2c464b2d8b6a4472651969a69b6be6959a7e6bb27c4b2cb1b5130c1a0d0e891105847ced695e0b56bbc965864b2d165992cb46d48d80d1a6b,0x649f123e4b33428e5d2cbc54582b650e4cbbd5fa90687bf69cdb8989482ecc51c965864b2d8b2c3aa572b92cab69b46fcd298556e25c4c25b369795aaf314161,0x4ed7616650d959a405642cb592cdb59b360b7fb4cb04aa13487dcbc4db5d9ff34389779a59202b27141611f26f898f0ae6fa4db920a27fc992dcb7037259964c,0xed9ed9f47fb4a4159f899e31d05137c4b2d1210f2596192cb4596c45a49a4dab9a416c26adcd2884d3147a0e74305b09b31097eda5d8697a0882c23e4c0133c1,0x1f5b1d784eb4f34b3e4725a5a2585a27f02cb634e10c8a2a216b26cf6df6d00259d5a4689642610e8a31f216c9642d9eb15cb3165964fe2474c2cf84b22d44d7,0xa7433fe58b119564a1369b78348019c04b0135443c0c4b53f84dc26e2260225c7c965a590b59495a99a366c76e46f46a2304a413244d9147a88958965965df43,0xfca2d4b725c46e56f225d06e16fe691c3d3094e25f09c027a0ef02880c751851d1c965a9e392cb0bfab2e6ac9d30a88daade4d20849b12c84d413a065f141063,0x753fe7e012de34bb2d5c908726265a69a5a6625ad02e9c70889fd2c85ac9965919ea5b5e6ba4e0e2a25a89982770a043be0c7c965a5159ae428d48da426b4727,0x392cb43d51d5a44094a2598f6226609c62828a3238b89d00a9fc3b112cc544b8e16d94d90f34fb5854d4e5ad61ab7342b07e1146289b827f0a243cb8a5e2b28c,0x79e152056215c457e1c8754aad564b3fa12d8ecc72317524d42d52d7ad698dcad285c7cf26a5f5a48095425d8dde2758a1a2718965a5e21f6629d8aaa2b20ae2,0xf3042c23e48912cf812d461752be28a27fcac815022786b92c8acd6aac98ce0691cb2ad19b5476939b59bbdbd9a8b42051312c86174c4101fb8de13d051614ac,0xfdc65a69be40e4b8f9fadc96950e4b48872c59795469a3248d509ba10959ab2b7f3522644d710641c52910fcd156c5751610591101fbb2aecff9d044f504cb43,0x1c58569160c592167c7395daf54cb4d353b54341935db6536837234d8de6d23049410a712f04d61394520028a8a6e2a68b2d22c18b242cf8fc829daa1a044f00,0x133c35da9a6a568336bc6c96d16e4d8de6d22849410a712f04d2139467f40051514c454d]) stop_cfg stop_l_9 stop_n_9 rfl (by decide+kernel)
+def stop_x_10:=toC256 stop_d_10
 set_option maxHeartbeats 0 in
-theorem stop_n_10:34=stop_d_10.length:=rfl
+theorem stop_n_10:26=stop_d_10.length:=rfl
 def stop_d_11:=stops 1 [63]
 set_option maxHeartbeats 0 in
-theorem stop_l_11:LevelN true stop_T 11 stop_d_11:=levelStep_fast (nl:=34) (nx:=stop_x_10) (stoph 19 491 [0x94a52b4d252967a929,0x94a5294a52]) stop_cfg stop_l_10 stop_n_10 rfl (by decide+kernel)
+theorem stop_l_11:LevelN true stop_T 11 stop_d_11:=levelStep_fast (nl:=26) (nx:=stop_x_10) (stoph 20 752 [0x32596192cb0b2c2cb9784b2d8412cb]) stop_cfg stop_l_10 stop_n_10 rfl (by decide+kernel)
 set_option maxHeartbeats 0 in
 theorem stop_L : LowN true stop_R stop_T 12 := lowSearch stop_B stop_l_11 (by decide +kernel)
 
 def T_raw : Nat := 18070748515690755882
-def wit : Circuit := ⟨[⟨.or,[2,0]⟩,⟨.or,[2,3]⟩,⟨.or,[0,3]⟩,⟨.and,[6,1]⟩,⟨.and,[9,7]⟩,⟨.and,[3,6]⟩,⟨.not,[10]⟩,⟨.not,[5]⟩,⟨.and,[12,8]⟩,⟨.and,[5,4]⟩,⟨.or,[11,9]⟩,⟨.or,[13,16]⟩,⟨.or,[14,15]⟩,⟨.and,[18,17]⟩],19⟩
+def wit : Circuit := ⟨[⟨.or,[3,1]⟩,⟨.or,[0,2]⟩,⟨.and,[0,3]⟩,⟨.or,[8,2]⟩,⟨.and,[1,9]⟩,⟨.not,[10]⟩,⟨.not,[5]⟩,⟨.and,[7,6]⟩,⟨.or,[3,0]⟩,⟨.and,[4,5]⟩,⟨.and,[11,14]⟩,⟨.or,[13,12]⟩,⟨.or,[15,16]⟩,⟨.and,[18,17]⟩],19⟩
 theorem wit_legal : PEqualNP.MetaComplexity.FanInTwo wit := by simp [PEqualNP.MetaComplexity.FanInTwo, wit]
 set_option maxHeartbeats 0 in
 theorem wit_ok : ∀ x : Fin 6 → Bool, wit.eval (List.ofFn x) = fOf T_raw x := witOK_sound wit_legal (by decide +kernel)
