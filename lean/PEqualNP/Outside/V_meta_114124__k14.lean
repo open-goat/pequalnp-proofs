@@ -3813,515 +3813,2387 @@ lemma i1 : ∀ e ∈ rt1, Imp [] e.1 e.2 := okAll r1 (apI i2 i3)
 lemma ir : ∀ e ∈ rt, Imp [] e.1 e.2 := fun e he => (apI (apI i1 i2) i3) e (List.mem_of_mem_filter he)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
+
+lemma aN {α : Type} {P : α → Prop} : ∀ x ∈ ([] : List α), P x := fun _ h => nomatch h
+lemma aC {α : Type} {P : α → Prop} {a : α} {l : List α} (ha : P a) (hl : ∀ x ∈ l, P x) : ∀ x ∈ a :: l, P x :=
+  fun _ h => (List.mem_cons.mp h).elim (fun e => e ▸ ha) (hl _)
+lemma ltN {P : ℕ → Prop} : ∀ t < 0, P t := fun _ h => absurd h (Nat.not_lt_zero _)
+lemma ltS {P : ℕ → Prop} {n : ℕ} (hl : ∀ t < n, P t) (hn : P n) : ∀ t < n + 1, P t :=
+  fun t ht => (Nat.lt_succ_iff_lt_or_eq.mp ht).elim (hl t) (fun e => e ▸ hn)
+
+def foldOr1 (M : List (ℕ × ℕ)) : ℕ :=
+  M.foldl (fun acc p => acc ||| p.1) 0
+
+def mFullFast (M : List (ℕ × ℕ)) : Bool :=
+  let u := foldOr1 M
+  (List.range MM).all (fun r => hb u r) && M.any (fun p => Nat.beq p.2 1)
+
+lemma hb_eq_tb (x k : ℕ) : hb x k = x.testBit (k % MM) := by
+  change ((x >>> (k % MM) &&& 1) == 1) = x.testBit (k % MM)
+  rw [Nat.testBit, Nat.and_comm 1 (x >>> (k % MM)), Nat.and_one_is_mod]
+  have hlt : (x >>> (k % MM)) % 2 < 2 := Nat.mod_lt _ (by omega)
+  rcases (by omega : (x >>> (k % MM)) % 2 = 0 ∨ (x >>> (k % MM)) % 2 = 1) with h0 | h1
+  · simp [h0]
+  · simp [h1]
+
+lemma foldl_or1_mem (M : List (ℕ × ℕ)) (acc r : ℕ)
+    (h : hb (M.foldl (fun a p => a ||| p.1) acc) r = true) :
+    hb acc r = true ∨ ∃ p ∈ M, hb p.1 r = true := by
+  induction M generalizing acc with
+  | nil => exact Or.inl h
+  | cons p tl ih =>
+    simp only [List.foldl_cons] at h
+    rcases ih _ h with hacc | ⟨q, hq, h1⟩
+    · rw [hb_eq_tb, Nat.testBit_or, Bool.or_eq_true, ← hb_eq_tb, ← hb_eq_tb] at hacc
+      rcases hacc with ha | hp
+      · exact Or.inl ha
+      · exact Or.inr ⟨p, List.mem_cons_self, hp⟩
+    · exact Or.inr ⟨q, List.mem_cons_of_mem _ hq, h1⟩
+
+lemma mFull_of_fast (M : List (ℕ × ℕ)) (hf : mFullFast M = true) : mFull M = true := by
+  simp only [mFullFast, mFull, Bool.and_eq_true, List.all_eq_true, List.any_eq_true] at hf ⊢
+  refine ⟨fun r hr => ?_, hf.2⟩
+  rcases foldl_or1_mem M 0 r (hf.1 r hr) with h0 | ⟨p, hp, h1⟩
+  · rw [hb_eq_tb] at h0; simp at h0
+  · exact ⟨p, hp, h1⟩
+
+lemma subset_step (d : Bool) (l : ℕ) (w : W) (ws : List W) (c : ℕ) (h : List W → Bool) :
+    anySub d l (w :: ws) c h =
+    (anySub d l ws (Nat.lor c (sp d l w.s)) (fun r => h (w :: r)) ||
+     (Nat.beq (Nat.lor c (cov d l ws)) l && anySub d l ws c h)) := by
+  change Bool.rec (motive := fun _ => Bool)
+    (Bool.rec (motive := fun _ => Bool) false (anySub d l ws c h) (Nat.beq (Nat.lor c (cov d l ws)) l))
+    true (st (Nat.lor c (sp d l w.s)) fun c => anySub d l ws c fun r => h (w :: r)) = _
+  rw [st_eq]
+  cases anySub d l ws (Nat.lor c (sp d l w.s)) (fun r => h (w :: r)) <;>
+  cases Nat.beq (Nat.lor c (cov d l ws)) l <;> rfl
+
+lemma subset_witness (d : Bool) (l : ℕ) (ws : List W) :
+    ∀ c (f : List W → Bool), anySub d l ws c f = true →
+    ∃ r, f r = true ∧ ∀ g : List W → Bool, g r = true → anySub d l ws c g = true := by
+  induction ws with
+  | nil =>
+    intro c f h
+    exact ⟨[], h, fun g hg => hg⟩
+  | cons w ws ih =>
+    intro c f h
+    rw [subset_step, Bool.or_eq_true] at h
+    rcases h with left | right
+    · obtain ⟨r, hr, covers⟩ := ih _ (fun s => f (w :: s)) left
+      exact ⟨w :: r, hr, fun g hg => by
+        rw [subset_step, Bool.or_eq_true]
+        exact Or.inl (covers (fun s => g (w :: s)) hg)⟩
+    · rw [Bool.and_eq_true] at right
+      obtain ⟨eq, right⟩ := right
+      obtain ⟨r, hr, covers⟩ := ih _ f right
+      exact ⟨r, hr, fun g hg => by
+        rw [subset_step, Bool.or_eq_true]
+        right
+        rw [Bool.and_eq_true]
+        exact ⟨eq, covers g hg⟩⟩
+
+noncomputable def launch (Q : List (ℕ × ℕ)) (Z K t H ph : ℕ) (v : List W) : Bool :=
+  startv (lz Z) (mz Z) (pL (Q.map fun _ => 16)) (pL (Q.map fun e => 16 + (K - e.2)))
+    K t (pwr [] Z) H ph v
+
+def sector (v : List W) (n : ℕ) : ℕ := (v.foldl (fun h w => h * 97 + w.r) 0) % n
+
+noncomputable def component (Q : List (ℕ × ℕ)) (Z K t H ph n i : ℕ) : Bool :=
+  anySub (pos t) (lz Z) (avl (PZ Q) (mz Z) (rawL [])) 0
+    (fun v => Nat.beq (sector v n) i && launch Q Z K t H ph v)
+
+lemma chk_at (Q : List (ℕ × ℕ)) (Z K t H ph : ℕ) :
+    chk [] Q Z K t H ph =
+    anySub (pos t) (lz Z) (avl (PZ Q) (mz Z) (rawL [])) 0 (launch Q Z K t H ph) := by
+  simp only [chk, frc_eq, st_eq]
+  rfl
+
+lemma components {Q : List (ℕ × ℕ)} {Z K t H ph n : ℕ} (hn : 0 < n)
+    (hc : ∀ i < n, component Q Z K t H ph n i = false) : chk [] Q Z K t H ph = false := by
+  cases h : chk [] Q Z K t H ph with
+  | false => rfl
+  | true =>
+    rw [chk_at] at h
+    obtain ⟨r, yes, all⟩ := subset_witness _ _ _ _ _ h
+    have eq := hc (sector r n) (Nat.mod_lt _ hn)
+    have test : component Q Z K t H ph n (sector r n) = true :=
+      all _ (by simp [yes])
+    rw [eq] at test
+    contradiction
+
 theorem root_p : pOk 0 rt = true := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t0c0 : chk [] rt 0 13 0 (0x6f) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t0c1 : chk [] rt 0 13 0 (0x6b80) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t0c2 : chk [] rt 0 13 0 (0x758000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t0c3 : chk [] rt 0 13 0 (0xb7000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t0c4 : chk [] rt 0 13 0 (0x7b00000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t0c5 : chk [] rt 0 13 0 (0x3d8000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t0c6 : chk [] rt 0 13 0 (0x2bc00000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t0c7 : chk [] rt 0 13 0 (0x1f200000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t0c8 : chk [] rt 0 13 0 (0x580000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem k13t0c9 : chk [] rt 0 13 0 (0x10) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c9_0 : component rt 0 13 0 (0x10) 0 12 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c10 : chk [] rt 0 13 0 (0x400) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c9_1 : component rt 0 13 0 (0x10) 0 12 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c11 : chk [] rt 0 13 0 (0x1000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c9_2 : component rt 0 13 0 (0x10) 0 12 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c12 : chk [] rt 0 13 0 (0x20000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c9_3 : component rt 0 13 0 (0x10) 0 12 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c13 : chk [] rt 0 13 0 (0x80000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c9_4 : component rt 0 13 0 (0x10) 0 12 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c14 : chk [] rt 0 13 0 (0x800000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c9_5 : component rt 0 13 0 (0x10) 0 12 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c15 : chk [] rt 0 13 0 (0x8000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c9_6 : component rt 0 13 0 (0x10) 0 12 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c16 : chk [] rt 0 13 0 (0x40000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c9_7 : component rt 0 13 0 (0x10) 0 12 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c17 : chk [] rt 0 13 0 (0x400000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c9_8 : component rt 0 13 0 (0x10) 0 12 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c18 : chk [] rt 0 13 0 (0x20000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c9_9 : component rt 0 13 0 (0x10) 0 12 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c19 : chk [] rt 0 13 0 (0x4000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c9_10 : component rt 0 13 0 (0x10) 0 12 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c20 : chk [] rt 0 13 0 (0x10000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c9_11 : component rt 0 13 0 (0x10) 0 12 11 = false := by decide +kernel
+theorem k13t0c9 : chk [] rt 0 13 0 (0x10) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c9_0) k13t0c9_1) k13t0c9_2) k13t0c9_3) k13t0c9_4) k13t0c9_5) k13t0c9_6) k13t0c9_7) k13t0c9_8) k13t0c9_9) k13t0c9_10) k13t0c9_11)
 set_option maxHeartbeats 0 in
-theorem k13t0c21 : chk [] rt 0 13 0 (0x40000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c10_0 : component rt 0 13 0 (0x400) 0 12 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c22 : chk [] rt 0 13 0 (0x80000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c10_1 : component rt 0 13 0 (0x400) 0 12 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c23 : chk [] rt 0 13 0 (0x100000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c10_2 : component rt 0 13 0 (0x400) 0 12 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c24 : chk [] rt 0 13 0 (0x400000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c10_3 : component rt 0 13 0 (0x400) 0 12 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c25 : chk [] rt 0 13 0 (0x800000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c10_4 : component rt 0 13 0 (0x400) 0 12 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c26 : chk [] rt 0 13 0 (0x20000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c10_5 : component rt 0 13 0 (0x400) 0 12 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c27 : chk [] rt 0 13 0 (0x40000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c10_6 : component rt 0 13 0 (0x400) 0 12 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c28 : chk [] rt 0 13 0 (0x200000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c10_7 : component rt 0 13 0 (0x400) 0 12 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0c29 : chk [] rt 0 13 0 (0x0) 1 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t0c10_8 : component rt 0 13 0 (0x400) 0 12 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t0full : mFull [((0x6f), 0), ((0x6b80), 0), ((0x758000), 0), ((0xb7000000), 0), ((0x7b00000000), 0), ((0x3d8000000000), 0), ((0x2bc00000000000), 0), ((0x1f200000000000000), 0), ((0x580000000000000000), 0), ((0x10), 0), ((0x400), 0), ((0x1000), 0), ((0x20000), 0), ((0x80000), 0), ((0x800000), 0), ((0x8000000), 0), ((0x40000000), 0), ((0x400000000), 0), ((0x20000000000), 0), ((0x4000000000000), 0), ((0x10000000000000), 0), ((0x40000000000000), 0), ((0x80000000000000), 0), ((0x100000000000000), 0), ((0x400000000000000), 0), ((0x800000000000000), 0), ((0x20000000000000000), 0), ((0x40000000000000000), 0), ((0x200000000000000000), 0), ((0x0), 1)] = true := by decide +kernel
-lemma k13t0 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 13 0 p.1 p.2 = false := by
-  refine ⟨[((0x6f), 0), ((0x6b80), 0), ((0x758000), 0), ((0xb7000000), 0), ((0x7b00000000), 0), ((0x3d8000000000), 0), ((0x2bc00000000000), 0), ((0x1f200000000000000), 0), ((0x580000000000000000), 0), ((0x10), 0), ((0x400), 0), ((0x1000), 0), ((0x20000), 0), ((0x80000), 0), ((0x800000), 0), ((0x8000000), 0), ((0x40000000), 0), ((0x400000000), 0), ((0x20000000000), 0), ((0x4000000000000), 0), ((0x10000000000000), 0), ((0x40000000000000), 0), ((0x80000000000000), 0), ((0x100000000000000), 0), ((0x400000000000000), 0), ((0x800000000000000), 0), ((0x20000000000000000), 0), ((0x40000000000000000), 0), ((0x200000000000000000), 0), ((0x0), 1)], k13t0full, fun p hp => ?_⟩
-  simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
-  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · subst h; exact k13t0c0
-  · subst h; exact k13t0c1
-  · subst h; exact k13t0c2
-  · subst h; exact k13t0c3
-  · subst h; exact k13t0c4
-  · subst h; exact k13t0c5
-  · subst h; exact k13t0c6
-  · subst h; exact k13t0c7
-  · subst h; exact k13t0c8
-  · subst h; exact k13t0c9
-  · subst h; exact k13t0c10
-  · subst h; exact k13t0c11
-  · subst h; exact k13t0c12
-  · subst h; exact k13t0c13
-  · subst h; exact k13t0c14
-  · subst h; exact k13t0c15
-  · subst h; exact k13t0c16
-  · subst h; exact k13t0c17
-  · subst h; exact k13t0c18
-  · subst h; exact k13t0c19
-  · subst h; exact k13t0c20
-  · subst h; exact k13t0c21
-  · subst h; exact k13t0c22
-  · subst h; exact k13t0c23
-  · subst h; exact k13t0c24
-  · subst h; exact k13t0c25
-  · subst h; exact k13t0c26
-  · subst h; exact k13t0c27
-  · subst h; exact k13t0c28
-  · subst h; exact k13t0c29
-set_option maxRecDepth 100000 in
+theorem k13t0c10_9 : component rt 0 13 0 (0x400) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c10_10 : component rt 0 13 0 (0x400) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c10_11 : component rt 0 13 0 (0x400) 0 12 11 = false := by decide +kernel
+theorem k13t0c10 : chk [] rt 0 13 0 (0x400) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c10_0) k13t0c10_1) k13t0c10_2) k13t0c10_3) k13t0c10_4) k13t0c10_5) k13t0c10_6) k13t0c10_7) k13t0c10_8) k13t0c10_9) k13t0c10_10) k13t0c10_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c11_0 : component rt 0 13 0 (0x1000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c11_1 : component rt 0 13 0 (0x1000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c11_2 : component rt 0 13 0 (0x1000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c11_3 : component rt 0 13 0 (0x1000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c11_4 : component rt 0 13 0 (0x1000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c11_5 : component rt 0 13 0 (0x1000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c11_6 : component rt 0 13 0 (0x1000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c11_7 : component rt 0 13 0 (0x1000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c11_8 : component rt 0 13 0 (0x1000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c11_9 : component rt 0 13 0 (0x1000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c11_10 : component rt 0 13 0 (0x1000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c11_11 : component rt 0 13 0 (0x1000) 0 12 11 = false := by decide +kernel
+theorem k13t0c11 : chk [] rt 0 13 0 (0x1000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c11_0) k13t0c11_1) k13t0c11_2) k13t0c11_3) k13t0c11_4) k13t0c11_5) k13t0c11_6) k13t0c11_7) k13t0c11_8) k13t0c11_9) k13t0c11_10) k13t0c11_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c12_0 : component rt 0 13 0 (0x20000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c12_1 : component rt 0 13 0 (0x20000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c12_2 : component rt 0 13 0 (0x20000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c12_3 : component rt 0 13 0 (0x20000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c12_4 : component rt 0 13 0 (0x20000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c12_5 : component rt 0 13 0 (0x20000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c12_6 : component rt 0 13 0 (0x20000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c12_7 : component rt 0 13 0 (0x20000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c12_8 : component rt 0 13 0 (0x20000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c12_9 : component rt 0 13 0 (0x20000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c12_10 : component rt 0 13 0 (0x20000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c12_11 : component rt 0 13 0 (0x20000) 0 12 11 = false := by decide +kernel
+theorem k13t0c12 : chk [] rt 0 13 0 (0x20000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c12_0) k13t0c12_1) k13t0c12_2) k13t0c12_3) k13t0c12_4) k13t0c12_5) k13t0c12_6) k13t0c12_7) k13t0c12_8) k13t0c12_9) k13t0c12_10) k13t0c12_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c13_0 : component rt 0 13 0 (0x80000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c13_1 : component rt 0 13 0 (0x80000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c13_2 : component rt 0 13 0 (0x80000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c13_3 : component rt 0 13 0 (0x80000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c13_4 : component rt 0 13 0 (0x80000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c13_5 : component rt 0 13 0 (0x80000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c13_6 : component rt 0 13 0 (0x80000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c13_7 : component rt 0 13 0 (0x80000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c13_8 : component rt 0 13 0 (0x80000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c13_9 : component rt 0 13 0 (0x80000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c13_10 : component rt 0 13 0 (0x80000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c13_11 : component rt 0 13 0 (0x80000) 0 12 11 = false := by decide +kernel
+theorem k13t0c13 : chk [] rt 0 13 0 (0x80000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c13_0) k13t0c13_1) k13t0c13_2) k13t0c13_3) k13t0c13_4) k13t0c13_5) k13t0c13_6) k13t0c13_7) k13t0c13_8) k13t0c13_9) k13t0c13_10) k13t0c13_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c14_0 : component rt 0 13 0 (0x800000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c14_1 : component rt 0 13 0 (0x800000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c14_2 : component rt 0 13 0 (0x800000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c14_3 : component rt 0 13 0 (0x800000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c14_4 : component rt 0 13 0 (0x800000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c14_5 : component rt 0 13 0 (0x800000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c14_6 : component rt 0 13 0 (0x800000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c14_7 : component rt 0 13 0 (0x800000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c14_8 : component rt 0 13 0 (0x800000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c14_9 : component rt 0 13 0 (0x800000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c14_10 : component rt 0 13 0 (0x800000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c14_11 : component rt 0 13 0 (0x800000) 0 12 11 = false := by decide +kernel
+theorem k13t0c14 : chk [] rt 0 13 0 (0x800000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c14_0) k13t0c14_1) k13t0c14_2) k13t0c14_3) k13t0c14_4) k13t0c14_5) k13t0c14_6) k13t0c14_7) k13t0c14_8) k13t0c14_9) k13t0c14_10) k13t0c14_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c15_0 : component rt 0 13 0 (0x8000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c15_1 : component rt 0 13 0 (0x8000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c15_2 : component rt 0 13 0 (0x8000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c15_3 : component rt 0 13 0 (0x8000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c15_4 : component rt 0 13 0 (0x8000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c15_5 : component rt 0 13 0 (0x8000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c15_6 : component rt 0 13 0 (0x8000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c15_7 : component rt 0 13 0 (0x8000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c15_8 : component rt 0 13 0 (0x8000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c15_9 : component rt 0 13 0 (0x8000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c15_10 : component rt 0 13 0 (0x8000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c15_11 : component rt 0 13 0 (0x8000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c15 : chk [] rt 0 13 0 (0x8000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c15_0) k13t0c15_1) k13t0c15_2) k13t0c15_3) k13t0c15_4) k13t0c15_5) k13t0c15_6) k13t0c15_7) k13t0c15_8) k13t0c15_9) k13t0c15_10) k13t0c15_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c16_0 : component rt 0 13 0 (0x40000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c16_1 : component rt 0 13 0 (0x40000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c16_2 : component rt 0 13 0 (0x40000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c16_3 : component rt 0 13 0 (0x40000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c16_4 : component rt 0 13 0 (0x40000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c16_5 : component rt 0 13 0 (0x40000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c16_6 : component rt 0 13 0 (0x40000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c16_7 : component rt 0 13 0 (0x40000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c16_8 : component rt 0 13 0 (0x40000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c16_9 : component rt 0 13 0 (0x40000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c16_10 : component rt 0 13 0 (0x40000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c16_11 : component rt 0 13 0 (0x40000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c16 : chk [] rt 0 13 0 (0x40000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c16_0) k13t0c16_1) k13t0c16_2) k13t0c16_3) k13t0c16_4) k13t0c16_5) k13t0c16_6) k13t0c16_7) k13t0c16_8) k13t0c16_9) k13t0c16_10) k13t0c16_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c17_0 : component rt 0 13 0 (0x400000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c17_1 : component rt 0 13 0 (0x400000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c17_2 : component rt 0 13 0 (0x400000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c17_3 : component rt 0 13 0 (0x400000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c17_4 : component rt 0 13 0 (0x400000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c17_5 : component rt 0 13 0 (0x400000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c17_6 : component rt 0 13 0 (0x400000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c17_7 : component rt 0 13 0 (0x400000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c17_8 : component rt 0 13 0 (0x400000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c17_9 : component rt 0 13 0 (0x400000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c17_10 : component rt 0 13 0 (0x400000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c17_11 : component rt 0 13 0 (0x400000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c17 : chk [] rt 0 13 0 (0x400000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c17_0) k13t0c17_1) k13t0c17_2) k13t0c17_3) k13t0c17_4) k13t0c17_5) k13t0c17_6) k13t0c17_7) k13t0c17_8) k13t0c17_9) k13t0c17_10) k13t0c17_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c18_0 : component rt 0 13 0 (0x20000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c18_1 : component rt 0 13 0 (0x20000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c18_2 : component rt 0 13 0 (0x20000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c18_3 : component rt 0 13 0 (0x20000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c18_4 : component rt 0 13 0 (0x20000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c18_5 : component rt 0 13 0 (0x20000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c18_6 : component rt 0 13 0 (0x20000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c18_7 : component rt 0 13 0 (0x20000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c18_8 : component rt 0 13 0 (0x20000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c18_9 : component rt 0 13 0 (0x20000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c18_10 : component rt 0 13 0 (0x20000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c18_11 : component rt 0 13 0 (0x20000000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c18 : chk [] rt 0 13 0 (0x20000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c18_0) k13t0c18_1) k13t0c18_2) k13t0c18_3) k13t0c18_4) k13t0c18_5) k13t0c18_6) k13t0c18_7) k13t0c18_8) k13t0c18_9) k13t0c18_10) k13t0c18_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c19_0 : component rt 0 13 0 (0x4000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c19_1 : component rt 0 13 0 (0x4000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c19_2 : component rt 0 13 0 (0x4000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c19_3 : component rt 0 13 0 (0x4000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c19_4 : component rt 0 13 0 (0x4000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c19_5 : component rt 0 13 0 (0x4000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c19_6 : component rt 0 13 0 (0x4000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c19_7 : component rt 0 13 0 (0x4000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c19_8 : component rt 0 13 0 (0x4000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c19_9 : component rt 0 13 0 (0x4000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c19_10 : component rt 0 13 0 (0x4000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c19_11 : component rt 0 13 0 (0x4000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c19 : chk [] rt 0 13 0 (0x4000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c19_0) k13t0c19_1) k13t0c19_2) k13t0c19_3) k13t0c19_4) k13t0c19_5) k13t0c19_6) k13t0c19_7) k13t0c19_8) k13t0c19_9) k13t0c19_10) k13t0c19_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c20_0 : component rt 0 13 0 (0x10000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c20_1 : component rt 0 13 0 (0x10000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c20_2 : component rt 0 13 0 (0x10000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c20_3 : component rt 0 13 0 (0x10000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c20_4 : component rt 0 13 0 (0x10000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c20_5 : component rt 0 13 0 (0x10000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c20_6 : component rt 0 13 0 (0x10000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c20_7 : component rt 0 13 0 (0x10000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c20_8 : component rt 0 13 0 (0x10000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c20_9 : component rt 0 13 0 (0x10000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c20_10 : component rt 0 13 0 (0x10000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c20_11 : component rt 0 13 0 (0x10000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c20 : chk [] rt 0 13 0 (0x10000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c20_0) k13t0c20_1) k13t0c20_2) k13t0c20_3) k13t0c20_4) k13t0c20_5) k13t0c20_6) k13t0c20_7) k13t0c20_8) k13t0c20_9) k13t0c20_10) k13t0c20_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c21_0 : component rt 0 13 0 (0x40000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c21_1 : component rt 0 13 0 (0x40000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c21_2 : component rt 0 13 0 (0x40000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c21_3 : component rt 0 13 0 (0x40000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c21_4 : component rt 0 13 0 (0x40000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c21_5 : component rt 0 13 0 (0x40000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c21_6 : component rt 0 13 0 (0x40000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c21_7 : component rt 0 13 0 (0x40000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c21_8 : component rt 0 13 0 (0x40000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c21_9 : component rt 0 13 0 (0x40000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c21_10 : component rt 0 13 0 (0x40000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c21_11 : component rt 0 13 0 (0x40000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c21 : chk [] rt 0 13 0 (0x40000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c21_0) k13t0c21_1) k13t0c21_2) k13t0c21_3) k13t0c21_4) k13t0c21_5) k13t0c21_6) k13t0c21_7) k13t0c21_8) k13t0c21_9) k13t0c21_10) k13t0c21_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c22_0 : component rt 0 13 0 (0x80000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c22_1 : component rt 0 13 0 (0x80000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c22_2 : component rt 0 13 0 (0x80000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c22_3 : component rt 0 13 0 (0x80000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c22_4 : component rt 0 13 0 (0x80000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c22_5 : component rt 0 13 0 (0x80000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c22_6 : component rt 0 13 0 (0x80000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c22_7 : component rt 0 13 0 (0x80000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c22_8 : component rt 0 13 0 (0x80000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c22_9 : component rt 0 13 0 (0x80000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c22_10 : component rt 0 13 0 (0x80000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c22_11 : component rt 0 13 0 (0x80000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c22 : chk [] rt 0 13 0 (0x80000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c22_0) k13t0c22_1) k13t0c22_2) k13t0c22_3) k13t0c22_4) k13t0c22_5) k13t0c22_6) k13t0c22_7) k13t0c22_8) k13t0c22_9) k13t0c22_10) k13t0c22_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c23_0 : component rt 0 13 0 (0x100000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c23_1 : component rt 0 13 0 (0x100000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c23_2 : component rt 0 13 0 (0x100000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c23_3 : component rt 0 13 0 (0x100000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c23_4 : component rt 0 13 0 (0x100000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c23_5 : component rt 0 13 0 (0x100000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c23_6 : component rt 0 13 0 (0x100000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c23_7 : component rt 0 13 0 (0x100000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c23_8 : component rt 0 13 0 (0x100000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c23_9 : component rt 0 13 0 (0x100000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c23_10 : component rt 0 13 0 (0x100000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c23_11 : component rt 0 13 0 (0x100000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c23 : chk [] rt 0 13 0 (0x100000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c23_0) k13t0c23_1) k13t0c23_2) k13t0c23_3) k13t0c23_4) k13t0c23_5) k13t0c23_6) k13t0c23_7) k13t0c23_8) k13t0c23_9) k13t0c23_10) k13t0c23_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c24_0 : component rt 0 13 0 (0x400000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c24_1 : component rt 0 13 0 (0x400000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c24_2 : component rt 0 13 0 (0x400000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c24_3 : component rt 0 13 0 (0x400000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c24_4 : component rt 0 13 0 (0x400000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c24_5 : component rt 0 13 0 (0x400000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c24_6 : component rt 0 13 0 (0x400000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c24_7 : component rt 0 13 0 (0x400000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c24_8 : component rt 0 13 0 (0x400000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c24_9 : component rt 0 13 0 (0x400000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c24_10 : component rt 0 13 0 (0x400000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c24_11 : component rt 0 13 0 (0x400000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c24 : chk [] rt 0 13 0 (0x400000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c24_0) k13t0c24_1) k13t0c24_2) k13t0c24_3) k13t0c24_4) k13t0c24_5) k13t0c24_6) k13t0c24_7) k13t0c24_8) k13t0c24_9) k13t0c24_10) k13t0c24_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c25_0 : component rt 0 13 0 (0x800000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c25_1 : component rt 0 13 0 (0x800000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c25_2 : component rt 0 13 0 (0x800000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c25_3 : component rt 0 13 0 (0x800000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c25_4 : component rt 0 13 0 (0x800000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c25_5 : component rt 0 13 0 (0x800000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c25_6 : component rt 0 13 0 (0x800000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c25_7 : component rt 0 13 0 (0x800000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c25_8 : component rt 0 13 0 (0x800000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c25_9 : component rt 0 13 0 (0x800000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c25_10 : component rt 0 13 0 (0x800000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c25_11 : component rt 0 13 0 (0x800000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c25 : chk [] rt 0 13 0 (0x800000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c25_0) k13t0c25_1) k13t0c25_2) k13t0c25_3) k13t0c25_4) k13t0c25_5) k13t0c25_6) k13t0c25_7) k13t0c25_8) k13t0c25_9) k13t0c25_10) k13t0c25_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c26_0 : component rt 0 13 0 (0x20000000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c26_1 : component rt 0 13 0 (0x20000000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c26_2 : component rt 0 13 0 (0x20000000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c26_3 : component rt 0 13 0 (0x20000000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c26_4 : component rt 0 13 0 (0x20000000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c26_5 : component rt 0 13 0 (0x20000000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c26_6 : component rt 0 13 0 (0x20000000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c26_7 : component rt 0 13 0 (0x20000000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c26_8 : component rt 0 13 0 (0x20000000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c26_9 : component rt 0 13 0 (0x20000000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c26_10 : component rt 0 13 0 (0x20000000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c26_11 : component rt 0 13 0 (0x20000000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c26 : chk [] rt 0 13 0 (0x20000000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c26_0) k13t0c26_1) k13t0c26_2) k13t0c26_3) k13t0c26_4) k13t0c26_5) k13t0c26_6) k13t0c26_7) k13t0c26_8) k13t0c26_9) k13t0c26_10) k13t0c26_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c27_0 : component rt 0 13 0 (0x40000000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c27_1 : component rt 0 13 0 (0x40000000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c27_2 : component rt 0 13 0 (0x40000000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c27_3 : component rt 0 13 0 (0x40000000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c27_4 : component rt 0 13 0 (0x40000000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c27_5 : component rt 0 13 0 (0x40000000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c27_6 : component rt 0 13 0 (0x40000000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c27_7 : component rt 0 13 0 (0x40000000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c27_8 : component rt 0 13 0 (0x40000000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c27_9 : component rt 0 13 0 (0x40000000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c27_10 : component rt 0 13 0 (0x40000000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c27_11 : component rt 0 13 0 (0x40000000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c27 : chk [] rt 0 13 0 (0x40000000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c27_0) k13t0c27_1) k13t0c27_2) k13t0c27_3) k13t0c27_4) k13t0c27_5) k13t0c27_6) k13t0c27_7) k13t0c27_8) k13t0c27_9) k13t0c27_10) k13t0c27_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c28_0 : component rt 0 13 0 (0x200000000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c28_1 : component rt 0 13 0 (0x200000000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c28_2 : component rt 0 13 0 (0x200000000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c28_3 : component rt 0 13 0 (0x200000000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c28_4 : component rt 0 13 0 (0x200000000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c28_5 : component rt 0 13 0 (0x200000000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c28_6 : component rt 0 13 0 (0x200000000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c28_7 : component rt 0 13 0 (0x200000000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c28_8 : component rt 0 13 0 (0x200000000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c28_9 : component rt 0 13 0 (0x200000000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c28_10 : component rt 0 13 0 (0x200000000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c28_11 : component rt 0 13 0 (0x200000000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t0c28 : chk [] rt 0 13 0 (0x200000000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c28_0) k13t0c28_1) k13t0c28_2) k13t0c28_3) k13t0c28_4) k13t0c28_5) k13t0c28_6) k13t0c28_7) k13t0c28_8) k13t0c28_9) k13t0c28_10) k13t0c28_11)
+set_option maxHeartbeats 0 in
+theorem k13t0c29_0 : component rt 0 13 0 (0x0) 1 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c29_1 : component rt 0 13 0 (0x0) 1 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c29_2 : component rt 0 13 0 (0x0) 1 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c29_3 : component rt 0 13 0 (0x0) 1 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c29_4 : component rt 0 13 0 (0x0) 1 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c29_5 : component rt 0 13 0 (0x0) 1 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c29_6 : component rt 0 13 0 (0x0) 1 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c29_7 : component rt 0 13 0 (0x0) 1 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c29_8 : component rt 0 13 0 (0x0) 1 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c29_9 : component rt 0 13 0 (0x0) 1 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c29_10 : component rt 0 13 0 (0x0) 1 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t0c29_11 : component rt 0 13 0 (0x0) 1 12 11 = false := by decide +kernel
+theorem k13t0c29 : chk [] rt 0 13 0 (0x0) 1 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t0c29_0) k13t0c29_1) k13t0c29_2) k13t0c29_3) k13t0c29_4) k13t0c29_5) k13t0c29_6) k13t0c29_7) k13t0c29_8) k13t0c29_9) k13t0c29_10) k13t0c29_11)
+def m13t0 : List (ℕ × ℕ) := [((0x6f),0),((0x6b80),0),((0x758000),0),((0xb7000000),0),((0x7b00000000),0),((0x3d8000000000),0),((0x2bc00000000000),0),((0x1f200000000000000),0),((0x580000000000000000),0),((0x10),0),((0x400),0),((0x1000),0),((0x20000),0),((0x80000),0),((0x800000),0),((0x8000000),0),((0x40000000),0),((0x400000000),0),((0x20000000000),0),((0x4000000000000),0),((0x10000000000000),0),((0x40000000000000),0),((0x80000000000000),0),((0x100000000000000),0),((0x400000000000000),0),((0x800000000000000),0),((0x20000000000000000),0),((0x40000000000000000),0),((0x200000000000000000),0),((0x0),1)]
+set_option maxHeartbeats 0 in
+lemma k13t0 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 13 0 p.1 p.2 = false :=
+  ⟨m13t0, mFull_of_fast _ (by decide +kernel), (aC k13t0c0 (aC k13t0c1 (aC k13t0c2 (aC k13t0c3 (aC k13t0c4 (aC k13t0c5 (aC k13t0c6 (aC k13t0c7 (aC k13t0c8 (aC k13t0c9 (aC k13t0c10 (aC k13t0c11 (aC k13t0c12 (aC k13t0c13 (aC k13t0c14 (aC k13t0c15 (aC k13t0c16 (aC k13t0c17 (aC k13t0c18 (aC k13t0c19 (aC k13t0c20 (aC k13t0c21 (aC k13t0c22 (aC k13t0c23 (aC k13t0c24 (aC k13t0c25 (aC k13t0c26 (aC k13t0c27 (aC k13t0c28 (aC k13t0c29 aN))))))))))))))))))))))))))))))⟩
 set_option maxHeartbeats 0 in
 theorem k13t1c0 : chk [] rt 0 13 1 (0x3f) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t1c1 : chk [] rt 0 13 1 (0x2bc0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t1c2 : chk [] rt 0 13 1 (0x35c000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t1c3 : chk [] rt 0 13 1 (0xb6400000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t1c4 : chk [] rt 0 13 1 (0x7b00000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t1c5 : chk [] rt 0 13 1 (0x3d8000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t1c6 : chk [] rt 0 13 1 (0x2bc00000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t1c7 : chk [] rt 0 13 1 (0x1f200000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t1c8 : chk [] rt 0 13 1 (0x1c0000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem k13t1c9 : chk [] rt 0 13 1 (0x400) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c9_0 : component rt 0 13 1 (0x400) 0 12 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c10 : chk [] rt 0 13 1 (0x1000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c9_1 : component rt 0 13 1 (0x400) 0 12 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c11 : chk [] rt 0 13 1 (0x20000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c9_2 : component rt 0 13 1 (0x400) 0 12 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c12 : chk [] rt 0 13 1 (0x80000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c9_3 : component rt 0 13 1 (0x400) 0 12 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c13 : chk [] rt 0 13 1 (0x800000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c9_4 : component rt 0 13 1 (0x400) 0 12 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c14 : chk [] rt 0 13 1 (0x1000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c9_5 : component rt 0 13 1 (0x400) 0 12 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c15 : chk [] rt 0 13 1 (0x8000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c9_6 : component rt 0 13 1 (0x400) 0 12 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c16 : chk [] rt 0 13 1 (0x40000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c9_7 : component rt 0 13 1 (0x400) 0 12 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c17 : chk [] rt 0 13 1 (0x400000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c9_8 : component rt 0 13 1 (0x400) 0 12 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c18 : chk [] rt 0 13 1 (0x20000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c9_9 : component rt 0 13 1 (0x400) 0 12 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c19 : chk [] rt 0 13 1 (0x4000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c9_10 : component rt 0 13 1 (0x400) 0 12 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c20 : chk [] rt 0 13 1 (0x10000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c9_11 : component rt 0 13 1 (0x400) 0 12 11 = false := by decide +kernel
+theorem k13t1c9 : chk [] rt 0 13 1 (0x400) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c9_0) k13t1c9_1) k13t1c9_2) k13t1c9_3) k13t1c9_4) k13t1c9_5) k13t1c9_6) k13t1c9_7) k13t1c9_8) k13t1c9_9) k13t1c9_10) k13t1c9_11)
 set_option maxHeartbeats 0 in
-theorem k13t1c21 : chk [] rt 0 13 1 (0x40000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c10_0 : component rt 0 13 1 (0x1000) 0 12 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c22 : chk [] rt 0 13 1 (0x80000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c10_1 : component rt 0 13 1 (0x1000) 0 12 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c23 : chk [] rt 0 13 1 (0x100000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c10_2 : component rt 0 13 1 (0x1000) 0 12 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c24 : chk [] rt 0 13 1 (0x400000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c10_3 : component rt 0 13 1 (0x1000) 0 12 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c25 : chk [] rt 0 13 1 (0x800000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c10_4 : component rt 0 13 1 (0x1000) 0 12 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c26 : chk [] rt 0 13 1 (0x20000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c10_5 : component rt 0 13 1 (0x1000) 0 12 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c27 : chk [] rt 0 13 1 (0x200000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c10_6 : component rt 0 13 1 (0x1000) 0 12 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c28 : chk [] rt 0 13 1 (0x400000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c10_7 : component rt 0 13 1 (0x1000) 0 12 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1c29 : chk [] rt 0 13 1 (0x0) 1 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t1c10_8 : component rt 0 13 1 (0x1000) 0 12 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t1full : mFull [((0x3f), 0), ((0x2bc0), 0), ((0x35c000), 0), ((0xb6400000), 0), ((0x7b00000000), 0), ((0x3d8000000000), 0), ((0x2bc00000000000), 0), ((0x1f200000000000000), 0), ((0x1c0000000000000000), 0), ((0x400), 0), ((0x1000), 0), ((0x20000), 0), ((0x80000), 0), ((0x800000), 0), ((0x1000000), 0), ((0x8000000), 0), ((0x40000000), 0), ((0x400000000), 0), ((0x20000000000), 0), ((0x4000000000000), 0), ((0x10000000000000), 0), ((0x40000000000000), 0), ((0x80000000000000), 0), ((0x100000000000000), 0), ((0x400000000000000), 0), ((0x800000000000000), 0), ((0x20000000000000000), 0), ((0x200000000000000000), 0), ((0x400000000000000000), 0), ((0x0), 1)] = true := by decide +kernel
-lemma k13t1 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 13 1 p.1 p.2 = false := by
-  refine ⟨[((0x3f), 0), ((0x2bc0), 0), ((0x35c000), 0), ((0xb6400000), 0), ((0x7b00000000), 0), ((0x3d8000000000), 0), ((0x2bc00000000000), 0), ((0x1f200000000000000), 0), ((0x1c0000000000000000), 0), ((0x400), 0), ((0x1000), 0), ((0x20000), 0), ((0x80000), 0), ((0x800000), 0), ((0x1000000), 0), ((0x8000000), 0), ((0x40000000), 0), ((0x400000000), 0), ((0x20000000000), 0), ((0x4000000000000), 0), ((0x10000000000000), 0), ((0x40000000000000), 0), ((0x80000000000000), 0), ((0x100000000000000), 0), ((0x400000000000000), 0), ((0x800000000000000), 0), ((0x20000000000000000), 0), ((0x200000000000000000), 0), ((0x400000000000000000), 0), ((0x0), 1)], k13t1full, fun p hp => ?_⟩
-  simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
-  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · subst h; exact k13t1c0
-  · subst h; exact k13t1c1
-  · subst h; exact k13t1c2
-  · subst h; exact k13t1c3
-  · subst h; exact k13t1c4
-  · subst h; exact k13t1c5
-  · subst h; exact k13t1c6
-  · subst h; exact k13t1c7
-  · subst h; exact k13t1c8
-  · subst h; exact k13t1c9
-  · subst h; exact k13t1c10
-  · subst h; exact k13t1c11
-  · subst h; exact k13t1c12
-  · subst h; exact k13t1c13
-  · subst h; exact k13t1c14
-  · subst h; exact k13t1c15
-  · subst h; exact k13t1c16
-  · subst h; exact k13t1c17
-  · subst h; exact k13t1c18
-  · subst h; exact k13t1c19
-  · subst h; exact k13t1c20
-  · subst h; exact k13t1c21
-  · subst h; exact k13t1c22
-  · subst h; exact k13t1c23
-  · subst h; exact k13t1c24
-  · subst h; exact k13t1c25
-  · subst h; exact k13t1c26
-  · subst h; exact k13t1c27
-  · subst h; exact k13t1c28
-  · subst h; exact k13t1c29
-set_option maxRecDepth 100000 in
+theorem k13t1c10_9 : component rt 0 13 1 (0x1000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c10_10 : component rt 0 13 1 (0x1000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c10_11 : component rt 0 13 1 (0x1000) 0 12 11 = false := by decide +kernel
+theorem k13t1c10 : chk [] rt 0 13 1 (0x1000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c10_0) k13t1c10_1) k13t1c10_2) k13t1c10_3) k13t1c10_4) k13t1c10_5) k13t1c10_6) k13t1c10_7) k13t1c10_8) k13t1c10_9) k13t1c10_10) k13t1c10_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c11_0 : component rt 0 13 1 (0x20000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c11_1 : component rt 0 13 1 (0x20000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c11_2 : component rt 0 13 1 (0x20000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c11_3 : component rt 0 13 1 (0x20000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c11_4 : component rt 0 13 1 (0x20000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c11_5 : component rt 0 13 1 (0x20000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c11_6 : component rt 0 13 1 (0x20000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c11_7 : component rt 0 13 1 (0x20000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c11_8 : component rt 0 13 1 (0x20000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c11_9 : component rt 0 13 1 (0x20000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c11_10 : component rt 0 13 1 (0x20000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c11_11 : component rt 0 13 1 (0x20000) 0 12 11 = false := by decide +kernel
+theorem k13t1c11 : chk [] rt 0 13 1 (0x20000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c11_0) k13t1c11_1) k13t1c11_2) k13t1c11_3) k13t1c11_4) k13t1c11_5) k13t1c11_6) k13t1c11_7) k13t1c11_8) k13t1c11_9) k13t1c11_10) k13t1c11_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c12_0 : component rt 0 13 1 (0x80000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c12_1 : component rt 0 13 1 (0x80000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c12_2 : component rt 0 13 1 (0x80000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c12_3 : component rt 0 13 1 (0x80000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c12_4 : component rt 0 13 1 (0x80000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c12_5 : component rt 0 13 1 (0x80000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c12_6 : component rt 0 13 1 (0x80000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c12_7 : component rt 0 13 1 (0x80000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c12_8 : component rt 0 13 1 (0x80000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c12_9 : component rt 0 13 1 (0x80000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c12_10 : component rt 0 13 1 (0x80000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c12_11 : component rt 0 13 1 (0x80000) 0 12 11 = false := by decide +kernel
+theorem k13t1c12 : chk [] rt 0 13 1 (0x80000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c12_0) k13t1c12_1) k13t1c12_2) k13t1c12_3) k13t1c12_4) k13t1c12_5) k13t1c12_6) k13t1c12_7) k13t1c12_8) k13t1c12_9) k13t1c12_10) k13t1c12_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c13_0 : component rt 0 13 1 (0x800000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c13_1 : component rt 0 13 1 (0x800000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c13_2 : component rt 0 13 1 (0x800000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c13_3 : component rt 0 13 1 (0x800000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c13_4 : component rt 0 13 1 (0x800000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c13_5 : component rt 0 13 1 (0x800000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c13_6 : component rt 0 13 1 (0x800000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c13_7 : component rt 0 13 1 (0x800000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c13_8 : component rt 0 13 1 (0x800000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c13_9 : component rt 0 13 1 (0x800000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c13_10 : component rt 0 13 1 (0x800000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c13_11 : component rt 0 13 1 (0x800000) 0 12 11 = false := by decide +kernel
+theorem k13t1c13 : chk [] rt 0 13 1 (0x800000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c13_0) k13t1c13_1) k13t1c13_2) k13t1c13_3) k13t1c13_4) k13t1c13_5) k13t1c13_6) k13t1c13_7) k13t1c13_8) k13t1c13_9) k13t1c13_10) k13t1c13_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c14_0 : component rt 0 13 1 (0x1000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c14_1 : component rt 0 13 1 (0x1000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c14_2 : component rt 0 13 1 (0x1000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c14_3 : component rt 0 13 1 (0x1000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c14_4 : component rt 0 13 1 (0x1000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c14_5 : component rt 0 13 1 (0x1000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c14_6 : component rt 0 13 1 (0x1000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c14_7 : component rt 0 13 1 (0x1000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c14_8 : component rt 0 13 1 (0x1000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c14_9 : component rt 0 13 1 (0x1000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c14_10 : component rt 0 13 1 (0x1000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c14_11 : component rt 0 13 1 (0x1000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c14 : chk [] rt 0 13 1 (0x1000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c14_0) k13t1c14_1) k13t1c14_2) k13t1c14_3) k13t1c14_4) k13t1c14_5) k13t1c14_6) k13t1c14_7) k13t1c14_8) k13t1c14_9) k13t1c14_10) k13t1c14_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c15_0 : component rt 0 13 1 (0x8000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c15_1 : component rt 0 13 1 (0x8000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c15_2 : component rt 0 13 1 (0x8000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c15_3 : component rt 0 13 1 (0x8000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c15_4 : component rt 0 13 1 (0x8000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c15_5 : component rt 0 13 1 (0x8000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c15_6 : component rt 0 13 1 (0x8000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c15_7 : component rt 0 13 1 (0x8000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c15_8 : component rt 0 13 1 (0x8000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c15_9 : component rt 0 13 1 (0x8000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c15_10 : component rt 0 13 1 (0x8000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c15_11 : component rt 0 13 1 (0x8000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c15 : chk [] rt 0 13 1 (0x8000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c15_0) k13t1c15_1) k13t1c15_2) k13t1c15_3) k13t1c15_4) k13t1c15_5) k13t1c15_6) k13t1c15_7) k13t1c15_8) k13t1c15_9) k13t1c15_10) k13t1c15_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c16_0 : component rt 0 13 1 (0x40000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c16_1 : component rt 0 13 1 (0x40000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c16_2 : component rt 0 13 1 (0x40000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c16_3 : component rt 0 13 1 (0x40000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c16_4 : component rt 0 13 1 (0x40000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c16_5 : component rt 0 13 1 (0x40000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c16_6 : component rt 0 13 1 (0x40000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c16_7 : component rt 0 13 1 (0x40000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c16_8 : component rt 0 13 1 (0x40000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c16_9 : component rt 0 13 1 (0x40000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c16_10 : component rt 0 13 1 (0x40000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c16_11 : component rt 0 13 1 (0x40000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c16 : chk [] rt 0 13 1 (0x40000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c16_0) k13t1c16_1) k13t1c16_2) k13t1c16_3) k13t1c16_4) k13t1c16_5) k13t1c16_6) k13t1c16_7) k13t1c16_8) k13t1c16_9) k13t1c16_10) k13t1c16_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c17_0 : component rt 0 13 1 (0x400000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c17_1 : component rt 0 13 1 (0x400000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c17_2 : component rt 0 13 1 (0x400000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c17_3 : component rt 0 13 1 (0x400000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c17_4 : component rt 0 13 1 (0x400000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c17_5 : component rt 0 13 1 (0x400000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c17_6 : component rt 0 13 1 (0x400000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c17_7 : component rt 0 13 1 (0x400000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c17_8 : component rt 0 13 1 (0x400000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c17_9 : component rt 0 13 1 (0x400000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c17_10 : component rt 0 13 1 (0x400000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c17_11 : component rt 0 13 1 (0x400000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c17 : chk [] rt 0 13 1 (0x400000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c17_0) k13t1c17_1) k13t1c17_2) k13t1c17_3) k13t1c17_4) k13t1c17_5) k13t1c17_6) k13t1c17_7) k13t1c17_8) k13t1c17_9) k13t1c17_10) k13t1c17_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c18_0 : component rt 0 13 1 (0x20000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c18_1 : component rt 0 13 1 (0x20000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c18_2 : component rt 0 13 1 (0x20000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c18_3 : component rt 0 13 1 (0x20000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c18_4 : component rt 0 13 1 (0x20000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c18_5 : component rt 0 13 1 (0x20000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c18_6 : component rt 0 13 1 (0x20000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c18_7 : component rt 0 13 1 (0x20000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c18_8 : component rt 0 13 1 (0x20000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c18_9 : component rt 0 13 1 (0x20000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c18_10 : component rt 0 13 1 (0x20000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c18_11 : component rt 0 13 1 (0x20000000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c18 : chk [] rt 0 13 1 (0x20000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c18_0) k13t1c18_1) k13t1c18_2) k13t1c18_3) k13t1c18_4) k13t1c18_5) k13t1c18_6) k13t1c18_7) k13t1c18_8) k13t1c18_9) k13t1c18_10) k13t1c18_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c19_0 : component rt 0 13 1 (0x4000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c19_1 : component rt 0 13 1 (0x4000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c19_2 : component rt 0 13 1 (0x4000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c19_3 : component rt 0 13 1 (0x4000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c19_4 : component rt 0 13 1 (0x4000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c19_5 : component rt 0 13 1 (0x4000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c19_6 : component rt 0 13 1 (0x4000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c19_7 : component rt 0 13 1 (0x4000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c19_8 : component rt 0 13 1 (0x4000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c19_9 : component rt 0 13 1 (0x4000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c19_10 : component rt 0 13 1 (0x4000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c19_11 : component rt 0 13 1 (0x4000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c19 : chk [] rt 0 13 1 (0x4000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c19_0) k13t1c19_1) k13t1c19_2) k13t1c19_3) k13t1c19_4) k13t1c19_5) k13t1c19_6) k13t1c19_7) k13t1c19_8) k13t1c19_9) k13t1c19_10) k13t1c19_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c20_0 : component rt 0 13 1 (0x10000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c20_1 : component rt 0 13 1 (0x10000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c20_2 : component rt 0 13 1 (0x10000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c20_3 : component rt 0 13 1 (0x10000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c20_4 : component rt 0 13 1 (0x10000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c20_5 : component rt 0 13 1 (0x10000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c20_6 : component rt 0 13 1 (0x10000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c20_7 : component rt 0 13 1 (0x10000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c20_8 : component rt 0 13 1 (0x10000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c20_9 : component rt 0 13 1 (0x10000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c20_10 : component rt 0 13 1 (0x10000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c20_11 : component rt 0 13 1 (0x10000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c20 : chk [] rt 0 13 1 (0x10000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c20_0) k13t1c20_1) k13t1c20_2) k13t1c20_3) k13t1c20_4) k13t1c20_5) k13t1c20_6) k13t1c20_7) k13t1c20_8) k13t1c20_9) k13t1c20_10) k13t1c20_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c21_0 : component rt 0 13 1 (0x40000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c21_1 : component rt 0 13 1 (0x40000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c21_2 : component rt 0 13 1 (0x40000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c21_3 : component rt 0 13 1 (0x40000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c21_4 : component rt 0 13 1 (0x40000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c21_5 : component rt 0 13 1 (0x40000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c21_6 : component rt 0 13 1 (0x40000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c21_7 : component rt 0 13 1 (0x40000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c21_8 : component rt 0 13 1 (0x40000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c21_9 : component rt 0 13 1 (0x40000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c21_10 : component rt 0 13 1 (0x40000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c21_11 : component rt 0 13 1 (0x40000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c21 : chk [] rt 0 13 1 (0x40000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c21_0) k13t1c21_1) k13t1c21_2) k13t1c21_3) k13t1c21_4) k13t1c21_5) k13t1c21_6) k13t1c21_7) k13t1c21_8) k13t1c21_9) k13t1c21_10) k13t1c21_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c22_0 : component rt 0 13 1 (0x80000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c22_1 : component rt 0 13 1 (0x80000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c22_2 : component rt 0 13 1 (0x80000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c22_3 : component rt 0 13 1 (0x80000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c22_4 : component rt 0 13 1 (0x80000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c22_5 : component rt 0 13 1 (0x80000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c22_6 : component rt 0 13 1 (0x80000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c22_7 : component rt 0 13 1 (0x80000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c22_8 : component rt 0 13 1 (0x80000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c22_9 : component rt 0 13 1 (0x80000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c22_10 : component rt 0 13 1 (0x80000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c22_11 : component rt 0 13 1 (0x80000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c22 : chk [] rt 0 13 1 (0x80000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c22_0) k13t1c22_1) k13t1c22_2) k13t1c22_3) k13t1c22_4) k13t1c22_5) k13t1c22_6) k13t1c22_7) k13t1c22_8) k13t1c22_9) k13t1c22_10) k13t1c22_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c23_0 : component rt 0 13 1 (0x100000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c23_1 : component rt 0 13 1 (0x100000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c23_2 : component rt 0 13 1 (0x100000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c23_3 : component rt 0 13 1 (0x100000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c23_4 : component rt 0 13 1 (0x100000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c23_5 : component rt 0 13 1 (0x100000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c23_6 : component rt 0 13 1 (0x100000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c23_7 : component rt 0 13 1 (0x100000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c23_8 : component rt 0 13 1 (0x100000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c23_9 : component rt 0 13 1 (0x100000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c23_10 : component rt 0 13 1 (0x100000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c23_11 : component rt 0 13 1 (0x100000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c23 : chk [] rt 0 13 1 (0x100000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c23_0) k13t1c23_1) k13t1c23_2) k13t1c23_3) k13t1c23_4) k13t1c23_5) k13t1c23_6) k13t1c23_7) k13t1c23_8) k13t1c23_9) k13t1c23_10) k13t1c23_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c24_0 : component rt 0 13 1 (0x400000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c24_1 : component rt 0 13 1 (0x400000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c24_2 : component rt 0 13 1 (0x400000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c24_3 : component rt 0 13 1 (0x400000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c24_4 : component rt 0 13 1 (0x400000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c24_5 : component rt 0 13 1 (0x400000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c24_6 : component rt 0 13 1 (0x400000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c24_7 : component rt 0 13 1 (0x400000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c24_8 : component rt 0 13 1 (0x400000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c24_9 : component rt 0 13 1 (0x400000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c24_10 : component rt 0 13 1 (0x400000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c24_11 : component rt 0 13 1 (0x400000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c24 : chk [] rt 0 13 1 (0x400000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c24_0) k13t1c24_1) k13t1c24_2) k13t1c24_3) k13t1c24_4) k13t1c24_5) k13t1c24_6) k13t1c24_7) k13t1c24_8) k13t1c24_9) k13t1c24_10) k13t1c24_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c25_0 : component rt 0 13 1 (0x800000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c25_1 : component rt 0 13 1 (0x800000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c25_2 : component rt 0 13 1 (0x800000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c25_3 : component rt 0 13 1 (0x800000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c25_4 : component rt 0 13 1 (0x800000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c25_5 : component rt 0 13 1 (0x800000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c25_6 : component rt 0 13 1 (0x800000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c25_7 : component rt 0 13 1 (0x800000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c25_8 : component rt 0 13 1 (0x800000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c25_9 : component rt 0 13 1 (0x800000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c25_10 : component rt 0 13 1 (0x800000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c25_11 : component rt 0 13 1 (0x800000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c25 : chk [] rt 0 13 1 (0x800000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c25_0) k13t1c25_1) k13t1c25_2) k13t1c25_3) k13t1c25_4) k13t1c25_5) k13t1c25_6) k13t1c25_7) k13t1c25_8) k13t1c25_9) k13t1c25_10) k13t1c25_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c26_0 : component rt 0 13 1 (0x20000000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c26_1 : component rt 0 13 1 (0x20000000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c26_2 : component rt 0 13 1 (0x20000000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c26_3 : component rt 0 13 1 (0x20000000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c26_4 : component rt 0 13 1 (0x20000000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c26_5 : component rt 0 13 1 (0x20000000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c26_6 : component rt 0 13 1 (0x20000000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c26_7 : component rt 0 13 1 (0x20000000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c26_8 : component rt 0 13 1 (0x20000000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c26_9 : component rt 0 13 1 (0x20000000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c26_10 : component rt 0 13 1 (0x20000000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c26_11 : component rt 0 13 1 (0x20000000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c26 : chk [] rt 0 13 1 (0x20000000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c26_0) k13t1c26_1) k13t1c26_2) k13t1c26_3) k13t1c26_4) k13t1c26_5) k13t1c26_6) k13t1c26_7) k13t1c26_8) k13t1c26_9) k13t1c26_10) k13t1c26_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c27_0 : component rt 0 13 1 (0x200000000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c27_1 : component rt 0 13 1 (0x200000000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c27_2 : component rt 0 13 1 (0x200000000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c27_3 : component rt 0 13 1 (0x200000000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c27_4 : component rt 0 13 1 (0x200000000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c27_5 : component rt 0 13 1 (0x200000000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c27_6 : component rt 0 13 1 (0x200000000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c27_7 : component rt 0 13 1 (0x200000000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c27_8 : component rt 0 13 1 (0x200000000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c27_9 : component rt 0 13 1 (0x200000000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c27_10 : component rt 0 13 1 (0x200000000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c27_11 : component rt 0 13 1 (0x200000000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c27 : chk [] rt 0 13 1 (0x200000000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c27_0) k13t1c27_1) k13t1c27_2) k13t1c27_3) k13t1c27_4) k13t1c27_5) k13t1c27_6) k13t1c27_7) k13t1c27_8) k13t1c27_9) k13t1c27_10) k13t1c27_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c28_0 : component rt 0 13 1 (0x400000000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c28_1 : component rt 0 13 1 (0x400000000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c28_2 : component rt 0 13 1 (0x400000000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c28_3 : component rt 0 13 1 (0x400000000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c28_4 : component rt 0 13 1 (0x400000000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c28_5 : component rt 0 13 1 (0x400000000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c28_6 : component rt 0 13 1 (0x400000000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c28_7 : component rt 0 13 1 (0x400000000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c28_8 : component rt 0 13 1 (0x400000000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c28_9 : component rt 0 13 1 (0x400000000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c28_10 : component rt 0 13 1 (0x400000000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c28_11 : component rt 0 13 1 (0x400000000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t1c28 : chk [] rt 0 13 1 (0x400000000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c28_0) k13t1c28_1) k13t1c28_2) k13t1c28_3) k13t1c28_4) k13t1c28_5) k13t1c28_6) k13t1c28_7) k13t1c28_8) k13t1c28_9) k13t1c28_10) k13t1c28_11)
+set_option maxHeartbeats 0 in
+theorem k13t1c29_0 : component rt 0 13 1 (0x0) 1 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c29_1 : component rt 0 13 1 (0x0) 1 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c29_2 : component rt 0 13 1 (0x0) 1 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c29_3 : component rt 0 13 1 (0x0) 1 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c29_4 : component rt 0 13 1 (0x0) 1 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c29_5 : component rt 0 13 1 (0x0) 1 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c29_6 : component rt 0 13 1 (0x0) 1 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c29_7 : component rt 0 13 1 (0x0) 1 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c29_8 : component rt 0 13 1 (0x0) 1 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c29_9 : component rt 0 13 1 (0x0) 1 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c29_10 : component rt 0 13 1 (0x0) 1 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t1c29_11 : component rt 0 13 1 (0x0) 1 12 11 = false := by decide +kernel
+theorem k13t1c29 : chk [] rt 0 13 1 (0x0) 1 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t1c29_0) k13t1c29_1) k13t1c29_2) k13t1c29_3) k13t1c29_4) k13t1c29_5) k13t1c29_6) k13t1c29_7) k13t1c29_8) k13t1c29_9) k13t1c29_10) k13t1c29_11)
+def m13t1 : List (ℕ × ℕ) := [((0x3f),0),((0x2bc0),0),((0x35c000),0),((0xb6400000),0),((0x7b00000000),0),((0x3d8000000000),0),((0x2bc00000000000),0),((0x1f200000000000000),0),((0x1c0000000000000000),0),((0x400),0),((0x1000),0),((0x20000),0),((0x80000),0),((0x800000),0),((0x1000000),0),((0x8000000),0),((0x40000000),0),((0x400000000),0),((0x20000000000),0),((0x4000000000000),0),((0x10000000000000),0),((0x40000000000000),0),((0x80000000000000),0),((0x100000000000000),0),((0x400000000000000),0),((0x800000000000000),0),((0x20000000000000000),0),((0x200000000000000000),0),((0x400000000000000000),0),((0x0),1)]
+set_option maxHeartbeats 0 in
+lemma k13t1 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 13 1 p.1 p.2 = false :=
+  ⟨m13t1, mFull_of_fast _ (by decide +kernel), (aC k13t1c0 (aC k13t1c1 (aC k13t1c2 (aC k13t1c3 (aC k13t1c4 (aC k13t1c5 (aC k13t1c6 (aC k13t1c7 (aC k13t1c8 (aC k13t1c9 (aC k13t1c10 (aC k13t1c11 (aC k13t1c12 (aC k13t1c13 (aC k13t1c14 (aC k13t1c15 (aC k13t1c16 (aC k13t1c17 (aC k13t1c18 (aC k13t1c19 (aC k13t1c20 (aC k13t1c21 (aC k13t1c22 (aC k13t1c23 (aC k13t1c24 (aC k13t1c25 (aC k13t1c26 (aC k13t1c27 (aC k13t1c28 (aC k13t1c29 aN))))))))))))))))))))))))))))))⟩
 set_option maxHeartbeats 0 in
 theorem k13t2c0 : chk [] rt 0 13 2 (0x3f) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t2c1 : chk [] rt 0 13 2 (0x2bc0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t2c2 : chk [] rt 0 13 2 (0x35c000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t2c3 : chk [] rt 0 13 2 (0x3b0400000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t2c4 : chk [] rt 0 13 2 (0x1f800000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t2c5 : chk [] rt 0 13 2 (0xfc0000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t2c6 : chk [] rt 0 13 2 (0x2ab000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t2c7 : chk [] rt 0 13 2 (0x5f000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t2c8 : chk [] rt 0 13 2 (0x580000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem k13t2c9 : chk [] rt 0 13 2 (0x400) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c9_0 : component rt 0 13 2 (0x400) 0 12 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c10 : chk [] rt 0 13 2 (0x1000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c9_1 : component rt 0 13 2 (0x400) 0 12 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c11 : chk [] rt 0 13 2 (0x20000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c9_2 : component rt 0 13 2 (0x400) 0 12 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c12 : chk [] rt 0 13 2 (0x80000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c9_3 : component rt 0 13 2 (0x400) 0 12 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c13 : chk [] rt 0 13 2 (0x800000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c9_4 : component rt 0 13 2 (0x400) 0 12 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c14 : chk [] rt 0 13 2 (0x1000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c9_5 : component rt 0 13 2 (0x400) 0 12 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c15 : chk [] rt 0 13 2 (0x2000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c9_6 : component rt 0 13 2 (0x400) 0 12 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c16 : chk [] rt 0 13 2 (0x4000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c9_7 : component rt 0 13 2 (0x400) 0 12 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c17 : chk [] rt 0 13 2 (0x8000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c9_8 : component rt 0 13 2 (0x400) 0 12 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c18 : chk [] rt 0 13 2 (0x40000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c9_9 : component rt 0 13 2 (0x400) 0 12 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c19 : chk [] rt 0 13 2 (0x400000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c9_10 : component rt 0 13 2 (0x400) 0 12 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c20 : chk [] rt 0 13 2 (0x20000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c9_11 : component rt 0 13 2 (0x400) 0 12 11 = false := by decide +kernel
+theorem k13t2c9 : chk [] rt 0 13 2 (0x400) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c9_0) k13t2c9_1) k13t2c9_2) k13t2c9_3) k13t2c9_4) k13t2c9_5) k13t2c9_6) k13t2c9_7) k13t2c9_8) k13t2c9_9) k13t2c9_10) k13t2c9_11)
 set_option maxHeartbeats 0 in
-theorem k13t2c21 : chk [] rt 0 13 2 (0x4000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c10_0 : component rt 0 13 2 (0x1000) 0 12 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c22 : chk [] rt 0 13 2 (0x10000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c10_1 : component rt 0 13 2 (0x1000) 0 12 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c23 : chk [] rt 0 13 2 (0x40000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c10_2 : component rt 0 13 2 (0x1000) 0 12 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c24 : chk [] rt 0 13 2 (0x100000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c10_3 : component rt 0 13 2 (0x1000) 0 12 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c25 : chk [] rt 0 13 2 (0x400000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c10_4 : component rt 0 13 2 (0x1000) 0 12 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c26 : chk [] rt 0 13 2 (0x800000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c10_5 : component rt 0 13 2 (0x1000) 0 12 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c27 : chk [] rt 0 13 2 (0x20000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c10_6 : component rt 0 13 2 (0x1000) 0 12 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c28 : chk [] rt 0 13 2 (0x200000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c10_7 : component rt 0 13 2 (0x1000) 0 12 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2c29 : chk [] rt 0 13 2 (0x0) 1 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t2c10_8 : component rt 0 13 2 (0x1000) 0 12 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t2full : mFull [((0x3f), 0), ((0x2bc0), 0), ((0x35c000), 0), ((0x3b0400000), 0), ((0x1f800000000), 0), ((0xfc0000000000), 0), ((0x2ab000000000000), 0), ((0x5f000000000000000), 0), ((0x580000000000000000), 0), ((0x400), 0), ((0x1000), 0), ((0x20000), 0), ((0x80000), 0), ((0x800000), 0), ((0x1000000), 0), ((0x2000000), 0), ((0x4000000), 0), ((0x8000000), 0), ((0x40000000), 0), ((0x400000000), 0), ((0x20000000000), 0), ((0x4000000000000), 0), ((0x10000000000000), 0), ((0x40000000000000), 0), ((0x100000000000000), 0), ((0x400000000000000), 0), ((0x800000000000000), 0), ((0x20000000000000000), 0), ((0x200000000000000000), 0), ((0x0), 1)] = true := by decide +kernel
-lemma k13t2 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 13 2 p.1 p.2 = false := by
-  refine ⟨[((0x3f), 0), ((0x2bc0), 0), ((0x35c000), 0), ((0x3b0400000), 0), ((0x1f800000000), 0), ((0xfc0000000000), 0), ((0x2ab000000000000), 0), ((0x5f000000000000000), 0), ((0x580000000000000000), 0), ((0x400), 0), ((0x1000), 0), ((0x20000), 0), ((0x80000), 0), ((0x800000), 0), ((0x1000000), 0), ((0x2000000), 0), ((0x4000000), 0), ((0x8000000), 0), ((0x40000000), 0), ((0x400000000), 0), ((0x20000000000), 0), ((0x4000000000000), 0), ((0x10000000000000), 0), ((0x40000000000000), 0), ((0x100000000000000), 0), ((0x400000000000000), 0), ((0x800000000000000), 0), ((0x20000000000000000), 0), ((0x200000000000000000), 0), ((0x0), 1)], k13t2full, fun p hp => ?_⟩
-  simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
-  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · subst h; exact k13t2c0
-  · subst h; exact k13t2c1
-  · subst h; exact k13t2c2
-  · subst h; exact k13t2c3
-  · subst h; exact k13t2c4
-  · subst h; exact k13t2c5
-  · subst h; exact k13t2c6
-  · subst h; exact k13t2c7
-  · subst h; exact k13t2c8
-  · subst h; exact k13t2c9
-  · subst h; exact k13t2c10
-  · subst h; exact k13t2c11
-  · subst h; exact k13t2c12
-  · subst h; exact k13t2c13
-  · subst h; exact k13t2c14
-  · subst h; exact k13t2c15
-  · subst h; exact k13t2c16
-  · subst h; exact k13t2c17
-  · subst h; exact k13t2c18
-  · subst h; exact k13t2c19
-  · subst h; exact k13t2c20
-  · subst h; exact k13t2c21
-  · subst h; exact k13t2c22
-  · subst h; exact k13t2c23
-  · subst h; exact k13t2c24
-  · subst h; exact k13t2c25
-  · subst h; exact k13t2c26
-  · subst h; exact k13t2c27
-  · subst h; exact k13t2c28
-  · subst h; exact k13t2c29
-set_option maxRecDepth 100000 in
+theorem k13t2c10_9 : component rt 0 13 2 (0x1000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c10_10 : component rt 0 13 2 (0x1000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c10_11 : component rt 0 13 2 (0x1000) 0 12 11 = false := by decide +kernel
+theorem k13t2c10 : chk [] rt 0 13 2 (0x1000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c10_0) k13t2c10_1) k13t2c10_2) k13t2c10_3) k13t2c10_4) k13t2c10_5) k13t2c10_6) k13t2c10_7) k13t2c10_8) k13t2c10_9) k13t2c10_10) k13t2c10_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c11_0 : component rt 0 13 2 (0x20000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c11_1 : component rt 0 13 2 (0x20000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c11_2 : component rt 0 13 2 (0x20000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c11_3 : component rt 0 13 2 (0x20000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c11_4 : component rt 0 13 2 (0x20000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c11_5 : component rt 0 13 2 (0x20000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c11_6 : component rt 0 13 2 (0x20000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c11_7 : component rt 0 13 2 (0x20000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c11_8 : component rt 0 13 2 (0x20000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c11_9 : component rt 0 13 2 (0x20000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c11_10 : component rt 0 13 2 (0x20000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c11_11 : component rt 0 13 2 (0x20000) 0 12 11 = false := by decide +kernel
+theorem k13t2c11 : chk [] rt 0 13 2 (0x20000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c11_0) k13t2c11_1) k13t2c11_2) k13t2c11_3) k13t2c11_4) k13t2c11_5) k13t2c11_6) k13t2c11_7) k13t2c11_8) k13t2c11_9) k13t2c11_10) k13t2c11_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c12_0 : component rt 0 13 2 (0x80000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c12_1 : component rt 0 13 2 (0x80000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c12_2 : component rt 0 13 2 (0x80000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c12_3 : component rt 0 13 2 (0x80000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c12_4 : component rt 0 13 2 (0x80000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c12_5 : component rt 0 13 2 (0x80000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c12_6 : component rt 0 13 2 (0x80000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c12_7 : component rt 0 13 2 (0x80000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c12_8 : component rt 0 13 2 (0x80000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c12_9 : component rt 0 13 2 (0x80000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c12_10 : component rt 0 13 2 (0x80000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c12_11 : component rt 0 13 2 (0x80000) 0 12 11 = false := by decide +kernel
+theorem k13t2c12 : chk [] rt 0 13 2 (0x80000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c12_0) k13t2c12_1) k13t2c12_2) k13t2c12_3) k13t2c12_4) k13t2c12_5) k13t2c12_6) k13t2c12_7) k13t2c12_8) k13t2c12_9) k13t2c12_10) k13t2c12_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c13_0 : component rt 0 13 2 (0x800000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c13_1 : component rt 0 13 2 (0x800000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c13_2 : component rt 0 13 2 (0x800000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c13_3 : component rt 0 13 2 (0x800000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c13_4 : component rt 0 13 2 (0x800000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c13_5 : component rt 0 13 2 (0x800000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c13_6 : component rt 0 13 2 (0x800000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c13_7 : component rt 0 13 2 (0x800000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c13_8 : component rt 0 13 2 (0x800000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c13_9 : component rt 0 13 2 (0x800000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c13_10 : component rt 0 13 2 (0x800000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c13_11 : component rt 0 13 2 (0x800000) 0 12 11 = false := by decide +kernel
+theorem k13t2c13 : chk [] rt 0 13 2 (0x800000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c13_0) k13t2c13_1) k13t2c13_2) k13t2c13_3) k13t2c13_4) k13t2c13_5) k13t2c13_6) k13t2c13_7) k13t2c13_8) k13t2c13_9) k13t2c13_10) k13t2c13_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c14_0 : component rt 0 13 2 (0x1000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c14_1 : component rt 0 13 2 (0x1000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c14_2 : component rt 0 13 2 (0x1000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c14_3 : component rt 0 13 2 (0x1000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c14_4 : component rt 0 13 2 (0x1000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c14_5 : component rt 0 13 2 (0x1000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c14_6 : component rt 0 13 2 (0x1000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c14_7 : component rt 0 13 2 (0x1000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c14_8 : component rt 0 13 2 (0x1000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c14_9 : component rt 0 13 2 (0x1000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c14_10 : component rt 0 13 2 (0x1000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c14_11 : component rt 0 13 2 (0x1000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c14 : chk [] rt 0 13 2 (0x1000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c14_0) k13t2c14_1) k13t2c14_2) k13t2c14_3) k13t2c14_4) k13t2c14_5) k13t2c14_6) k13t2c14_7) k13t2c14_8) k13t2c14_9) k13t2c14_10) k13t2c14_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c15_0 : component rt 0 13 2 (0x2000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c15_1 : component rt 0 13 2 (0x2000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c15_2 : component rt 0 13 2 (0x2000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c15_3 : component rt 0 13 2 (0x2000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c15_4 : component rt 0 13 2 (0x2000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c15_5 : component rt 0 13 2 (0x2000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c15_6 : component rt 0 13 2 (0x2000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c15_7 : component rt 0 13 2 (0x2000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c15_8 : component rt 0 13 2 (0x2000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c15_9 : component rt 0 13 2 (0x2000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c15_10 : component rt 0 13 2 (0x2000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c15_11 : component rt 0 13 2 (0x2000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c15 : chk [] rt 0 13 2 (0x2000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c15_0) k13t2c15_1) k13t2c15_2) k13t2c15_3) k13t2c15_4) k13t2c15_5) k13t2c15_6) k13t2c15_7) k13t2c15_8) k13t2c15_9) k13t2c15_10) k13t2c15_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c16_0 : component rt 0 13 2 (0x4000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c16_1 : component rt 0 13 2 (0x4000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c16_2 : component rt 0 13 2 (0x4000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c16_3 : component rt 0 13 2 (0x4000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c16_4 : component rt 0 13 2 (0x4000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c16_5 : component rt 0 13 2 (0x4000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c16_6 : component rt 0 13 2 (0x4000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c16_7 : component rt 0 13 2 (0x4000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c16_8 : component rt 0 13 2 (0x4000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c16_9 : component rt 0 13 2 (0x4000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c16_10 : component rt 0 13 2 (0x4000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c16_11 : component rt 0 13 2 (0x4000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c16 : chk [] rt 0 13 2 (0x4000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c16_0) k13t2c16_1) k13t2c16_2) k13t2c16_3) k13t2c16_4) k13t2c16_5) k13t2c16_6) k13t2c16_7) k13t2c16_8) k13t2c16_9) k13t2c16_10) k13t2c16_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c17_0 : component rt 0 13 2 (0x8000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c17_1 : component rt 0 13 2 (0x8000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c17_2 : component rt 0 13 2 (0x8000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c17_3 : component rt 0 13 2 (0x8000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c17_4 : component rt 0 13 2 (0x8000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c17_5 : component rt 0 13 2 (0x8000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c17_6 : component rt 0 13 2 (0x8000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c17_7 : component rt 0 13 2 (0x8000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c17_8 : component rt 0 13 2 (0x8000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c17_9 : component rt 0 13 2 (0x8000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c17_10 : component rt 0 13 2 (0x8000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c17_11 : component rt 0 13 2 (0x8000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c17 : chk [] rt 0 13 2 (0x8000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c17_0) k13t2c17_1) k13t2c17_2) k13t2c17_3) k13t2c17_4) k13t2c17_5) k13t2c17_6) k13t2c17_7) k13t2c17_8) k13t2c17_9) k13t2c17_10) k13t2c17_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c18_0 : component rt 0 13 2 (0x40000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c18_1 : component rt 0 13 2 (0x40000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c18_2 : component rt 0 13 2 (0x40000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c18_3 : component rt 0 13 2 (0x40000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c18_4 : component rt 0 13 2 (0x40000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c18_5 : component rt 0 13 2 (0x40000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c18_6 : component rt 0 13 2 (0x40000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c18_7 : component rt 0 13 2 (0x40000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c18_8 : component rt 0 13 2 (0x40000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c18_9 : component rt 0 13 2 (0x40000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c18_10 : component rt 0 13 2 (0x40000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c18_11 : component rt 0 13 2 (0x40000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c18 : chk [] rt 0 13 2 (0x40000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c18_0) k13t2c18_1) k13t2c18_2) k13t2c18_3) k13t2c18_4) k13t2c18_5) k13t2c18_6) k13t2c18_7) k13t2c18_8) k13t2c18_9) k13t2c18_10) k13t2c18_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c19_0 : component rt 0 13 2 (0x400000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c19_1 : component rt 0 13 2 (0x400000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c19_2 : component rt 0 13 2 (0x400000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c19_3 : component rt 0 13 2 (0x400000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c19_4 : component rt 0 13 2 (0x400000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c19_5 : component rt 0 13 2 (0x400000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c19_6 : component rt 0 13 2 (0x400000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c19_7 : component rt 0 13 2 (0x400000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c19_8 : component rt 0 13 2 (0x400000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c19_9 : component rt 0 13 2 (0x400000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c19_10 : component rt 0 13 2 (0x400000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c19_11 : component rt 0 13 2 (0x400000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c19 : chk [] rt 0 13 2 (0x400000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c19_0) k13t2c19_1) k13t2c19_2) k13t2c19_3) k13t2c19_4) k13t2c19_5) k13t2c19_6) k13t2c19_7) k13t2c19_8) k13t2c19_9) k13t2c19_10) k13t2c19_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c20_0 : component rt 0 13 2 (0x20000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c20_1 : component rt 0 13 2 (0x20000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c20_2 : component rt 0 13 2 (0x20000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c20_3 : component rt 0 13 2 (0x20000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c20_4 : component rt 0 13 2 (0x20000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c20_5 : component rt 0 13 2 (0x20000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c20_6 : component rt 0 13 2 (0x20000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c20_7 : component rt 0 13 2 (0x20000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c20_8 : component rt 0 13 2 (0x20000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c20_9 : component rt 0 13 2 (0x20000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c20_10 : component rt 0 13 2 (0x20000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c20_11 : component rt 0 13 2 (0x20000000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c20 : chk [] rt 0 13 2 (0x20000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c20_0) k13t2c20_1) k13t2c20_2) k13t2c20_3) k13t2c20_4) k13t2c20_5) k13t2c20_6) k13t2c20_7) k13t2c20_8) k13t2c20_9) k13t2c20_10) k13t2c20_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c21_0 : component rt 0 13 2 (0x4000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c21_1 : component rt 0 13 2 (0x4000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c21_2 : component rt 0 13 2 (0x4000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c21_3 : component rt 0 13 2 (0x4000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c21_4 : component rt 0 13 2 (0x4000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c21_5 : component rt 0 13 2 (0x4000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c21_6 : component rt 0 13 2 (0x4000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c21_7 : component rt 0 13 2 (0x4000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c21_8 : component rt 0 13 2 (0x4000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c21_9 : component rt 0 13 2 (0x4000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c21_10 : component rt 0 13 2 (0x4000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c21_11 : component rt 0 13 2 (0x4000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c21 : chk [] rt 0 13 2 (0x4000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c21_0) k13t2c21_1) k13t2c21_2) k13t2c21_3) k13t2c21_4) k13t2c21_5) k13t2c21_6) k13t2c21_7) k13t2c21_8) k13t2c21_9) k13t2c21_10) k13t2c21_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c22_0 : component rt 0 13 2 (0x10000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c22_1 : component rt 0 13 2 (0x10000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c22_2 : component rt 0 13 2 (0x10000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c22_3 : component rt 0 13 2 (0x10000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c22_4 : component rt 0 13 2 (0x10000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c22_5 : component rt 0 13 2 (0x10000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c22_6 : component rt 0 13 2 (0x10000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c22_7 : component rt 0 13 2 (0x10000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c22_8 : component rt 0 13 2 (0x10000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c22_9 : component rt 0 13 2 (0x10000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c22_10 : component rt 0 13 2 (0x10000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c22_11 : component rt 0 13 2 (0x10000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c22 : chk [] rt 0 13 2 (0x10000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c22_0) k13t2c22_1) k13t2c22_2) k13t2c22_3) k13t2c22_4) k13t2c22_5) k13t2c22_6) k13t2c22_7) k13t2c22_8) k13t2c22_9) k13t2c22_10) k13t2c22_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c23_0 : component rt 0 13 2 (0x40000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c23_1 : component rt 0 13 2 (0x40000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c23_2 : component rt 0 13 2 (0x40000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c23_3 : component rt 0 13 2 (0x40000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c23_4 : component rt 0 13 2 (0x40000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c23_5 : component rt 0 13 2 (0x40000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c23_6 : component rt 0 13 2 (0x40000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c23_7 : component rt 0 13 2 (0x40000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c23_8 : component rt 0 13 2 (0x40000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c23_9 : component rt 0 13 2 (0x40000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c23_10 : component rt 0 13 2 (0x40000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c23_11 : component rt 0 13 2 (0x40000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c23 : chk [] rt 0 13 2 (0x40000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c23_0) k13t2c23_1) k13t2c23_2) k13t2c23_3) k13t2c23_4) k13t2c23_5) k13t2c23_6) k13t2c23_7) k13t2c23_8) k13t2c23_9) k13t2c23_10) k13t2c23_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c24_0 : component rt 0 13 2 (0x100000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c24_1 : component rt 0 13 2 (0x100000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c24_2 : component rt 0 13 2 (0x100000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c24_3 : component rt 0 13 2 (0x100000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c24_4 : component rt 0 13 2 (0x100000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c24_5 : component rt 0 13 2 (0x100000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c24_6 : component rt 0 13 2 (0x100000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c24_7 : component rt 0 13 2 (0x100000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c24_8 : component rt 0 13 2 (0x100000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c24_9 : component rt 0 13 2 (0x100000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c24_10 : component rt 0 13 2 (0x100000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c24_11 : component rt 0 13 2 (0x100000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c24 : chk [] rt 0 13 2 (0x100000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c24_0) k13t2c24_1) k13t2c24_2) k13t2c24_3) k13t2c24_4) k13t2c24_5) k13t2c24_6) k13t2c24_7) k13t2c24_8) k13t2c24_9) k13t2c24_10) k13t2c24_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c25_0 : component rt 0 13 2 (0x400000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c25_1 : component rt 0 13 2 (0x400000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c25_2 : component rt 0 13 2 (0x400000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c25_3 : component rt 0 13 2 (0x400000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c25_4 : component rt 0 13 2 (0x400000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c25_5 : component rt 0 13 2 (0x400000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c25_6 : component rt 0 13 2 (0x400000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c25_7 : component rt 0 13 2 (0x400000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c25_8 : component rt 0 13 2 (0x400000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c25_9 : component rt 0 13 2 (0x400000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c25_10 : component rt 0 13 2 (0x400000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c25_11 : component rt 0 13 2 (0x400000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c25 : chk [] rt 0 13 2 (0x400000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c25_0) k13t2c25_1) k13t2c25_2) k13t2c25_3) k13t2c25_4) k13t2c25_5) k13t2c25_6) k13t2c25_7) k13t2c25_8) k13t2c25_9) k13t2c25_10) k13t2c25_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c26_0 : component rt 0 13 2 (0x800000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c26_1 : component rt 0 13 2 (0x800000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c26_2 : component rt 0 13 2 (0x800000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c26_3 : component rt 0 13 2 (0x800000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c26_4 : component rt 0 13 2 (0x800000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c26_5 : component rt 0 13 2 (0x800000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c26_6 : component rt 0 13 2 (0x800000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c26_7 : component rt 0 13 2 (0x800000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c26_8 : component rt 0 13 2 (0x800000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c26_9 : component rt 0 13 2 (0x800000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c26_10 : component rt 0 13 2 (0x800000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c26_11 : component rt 0 13 2 (0x800000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c26 : chk [] rt 0 13 2 (0x800000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c26_0) k13t2c26_1) k13t2c26_2) k13t2c26_3) k13t2c26_4) k13t2c26_5) k13t2c26_6) k13t2c26_7) k13t2c26_8) k13t2c26_9) k13t2c26_10) k13t2c26_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c27_0 : component rt 0 13 2 (0x20000000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c27_1 : component rt 0 13 2 (0x20000000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c27_2 : component rt 0 13 2 (0x20000000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c27_3 : component rt 0 13 2 (0x20000000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c27_4 : component rt 0 13 2 (0x20000000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c27_5 : component rt 0 13 2 (0x20000000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c27_6 : component rt 0 13 2 (0x20000000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c27_7 : component rt 0 13 2 (0x20000000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c27_8 : component rt 0 13 2 (0x20000000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c27_9 : component rt 0 13 2 (0x20000000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c27_10 : component rt 0 13 2 (0x20000000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c27_11 : component rt 0 13 2 (0x20000000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c27 : chk [] rt 0 13 2 (0x20000000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c27_0) k13t2c27_1) k13t2c27_2) k13t2c27_3) k13t2c27_4) k13t2c27_5) k13t2c27_6) k13t2c27_7) k13t2c27_8) k13t2c27_9) k13t2c27_10) k13t2c27_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c28_0 : component rt 0 13 2 (0x200000000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c28_1 : component rt 0 13 2 (0x200000000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c28_2 : component rt 0 13 2 (0x200000000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c28_3 : component rt 0 13 2 (0x200000000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c28_4 : component rt 0 13 2 (0x200000000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c28_5 : component rt 0 13 2 (0x200000000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c28_6 : component rt 0 13 2 (0x200000000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c28_7 : component rt 0 13 2 (0x200000000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c28_8 : component rt 0 13 2 (0x200000000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c28_9 : component rt 0 13 2 (0x200000000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c28_10 : component rt 0 13 2 (0x200000000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c28_11 : component rt 0 13 2 (0x200000000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t2c28 : chk [] rt 0 13 2 (0x200000000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c28_0) k13t2c28_1) k13t2c28_2) k13t2c28_3) k13t2c28_4) k13t2c28_5) k13t2c28_6) k13t2c28_7) k13t2c28_8) k13t2c28_9) k13t2c28_10) k13t2c28_11)
+set_option maxHeartbeats 0 in
+theorem k13t2c29_0 : component rt 0 13 2 (0x0) 1 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c29_1 : component rt 0 13 2 (0x0) 1 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c29_2 : component rt 0 13 2 (0x0) 1 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c29_3 : component rt 0 13 2 (0x0) 1 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c29_4 : component rt 0 13 2 (0x0) 1 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c29_5 : component rt 0 13 2 (0x0) 1 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c29_6 : component rt 0 13 2 (0x0) 1 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c29_7 : component rt 0 13 2 (0x0) 1 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c29_8 : component rt 0 13 2 (0x0) 1 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c29_9 : component rt 0 13 2 (0x0) 1 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c29_10 : component rt 0 13 2 (0x0) 1 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t2c29_11 : component rt 0 13 2 (0x0) 1 12 11 = false := by decide +kernel
+theorem k13t2c29 : chk [] rt 0 13 2 (0x0) 1 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t2c29_0) k13t2c29_1) k13t2c29_2) k13t2c29_3) k13t2c29_4) k13t2c29_5) k13t2c29_6) k13t2c29_7) k13t2c29_8) k13t2c29_9) k13t2c29_10) k13t2c29_11)
+def m13t2 : List (ℕ × ℕ) := [((0x3f),0),((0x2bc0),0),((0x35c000),0),((0x3b0400000),0),((0x1f800000000),0),((0xfc0000000000),0),((0x2ab000000000000),0),((0x5f000000000000000),0),((0x580000000000000000),0),((0x400),0),((0x1000),0),((0x20000),0),((0x80000),0),((0x800000),0),((0x1000000),0),((0x2000000),0),((0x4000000),0),((0x8000000),0),((0x40000000),0),((0x400000000),0),((0x20000000000),0),((0x4000000000000),0),((0x10000000000000),0),((0x40000000000000),0),((0x100000000000000),0),((0x400000000000000),0),((0x800000000000000),0),((0x20000000000000000),0),((0x200000000000000000),0),((0x0),1)]
+set_option maxHeartbeats 0 in
+lemma k13t2 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 13 2 p.1 p.2 = false :=
+  ⟨m13t2, mFull_of_fast _ (by decide +kernel), (aC k13t2c0 (aC k13t2c1 (aC k13t2c2 (aC k13t2c3 (aC k13t2c4 (aC k13t2c5 (aC k13t2c6 (aC k13t2c7 (aC k13t2c8 (aC k13t2c9 (aC k13t2c10 (aC k13t2c11 (aC k13t2c12 (aC k13t2c13 (aC k13t2c14 (aC k13t2c15 (aC k13t2c16 (aC k13t2c17 (aC k13t2c18 (aC k13t2c19 (aC k13t2c20 (aC k13t2c21 (aC k13t2c22 (aC k13t2c23 (aC k13t2c24 (aC k13t2c25 (aC k13t2c26 (aC k13t2c27 (aC k13t2c28 (aC k13t2c29 aN))))))))))))))))))))))))))))))⟩
 set_option maxHeartbeats 0 in
 theorem k13t3c0 : chk [] rt 0 13 3 (0x3f) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t3c1 : chk [] rt 0 13 3 (0x2bc0) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t3c2 : chk [] rt 0 13 3 (0x35c000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t3c3 : chk [] rt 0 13 3 (0x1a3400000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t3c4 : chk [] rt 0 13 3 (0xfa00000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t3c5 : chk [] rt 0 13 3 (0x7d0000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t3c6 : chk [] rt 0 13 3 (0x2aa800000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t3c7 : chk [] rt 0 13 3 (0x5f000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t3c8 : chk [] rt 0 13 3 (0x580000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem k13t3c9 : chk [] rt 0 13 3 (0x400) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c9_0 : component rt 0 13 3 (0x400) 0 12 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c10 : chk [] rt 0 13 3 (0x1000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c9_1 : component rt 0 13 3 (0x400) 0 12 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c11 : chk [] rt 0 13 3 (0x20000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c9_2 : component rt 0 13 3 (0x400) 0 12 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c12 : chk [] rt 0 13 3 (0x80000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c9_3 : component rt 0 13 3 (0x400) 0 12 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c13 : chk [] rt 0 13 3 (0x800000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c9_4 : component rt 0 13 3 (0x400) 0 12 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c14 : chk [] rt 0 13 3 (0x4000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c9_5 : component rt 0 13 3 (0x400) 0 12 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c15 : chk [] rt 0 13 3 (0x8000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c9_6 : component rt 0 13 3 (0x400) 0 12 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c16 : chk [] rt 0 13 3 (0x10000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c9_7 : component rt 0 13 3 (0x400) 0 12 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c17 : chk [] rt 0 13 3 (0x40000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c9_8 : component rt 0 13 3 (0x400) 0 12 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c18 : chk [] rt 0 13 3 (0x400000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c9_9 : component rt 0 13 3 (0x400) 0 12 9 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c19 : chk [] rt 0 13 3 (0x20000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c9_10 : component rt 0 13 3 (0x400) 0 12 10 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c20 : chk [] rt 0 13 3 (0x1000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c9_11 : component rt 0 13 3 (0x400) 0 12 11 = false := by decide +kernel
+theorem k13t3c9 : chk [] rt 0 13 3 (0x400) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c9_0) k13t3c9_1) k13t3c9_2) k13t3c9_3) k13t3c9_4) k13t3c9_5) k13t3c9_6) k13t3c9_7) k13t3c9_8) k13t3c9_9) k13t3c9_10) k13t3c9_11)
 set_option maxHeartbeats 0 in
-theorem k13t3c21 : chk [] rt 0 13 3 (0x4000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c10_0 : component rt 0 13 3 (0x1000) 0 12 0 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c22 : chk [] rt 0 13 3 (0x10000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c10_1 : component rt 0 13 3 (0x1000) 0 12 1 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c23 : chk [] rt 0 13 3 (0x40000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c10_2 : component rt 0 13 3 (0x1000) 0 12 2 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c24 : chk [] rt 0 13 3 (0x100000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c10_3 : component rt 0 13 3 (0x1000) 0 12 3 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c25 : chk [] rt 0 13 3 (0x400000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c10_4 : component rt 0 13 3 (0x1000) 0 12 4 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c26 : chk [] rt 0 13 3 (0x800000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c10_5 : component rt 0 13 3 (0x1000) 0 12 5 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c27 : chk [] rt 0 13 3 (0x20000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c10_6 : component rt 0 13 3 (0x1000) 0 12 6 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c28 : chk [] rt 0 13 3 (0x200000000000000000) 0 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c10_7 : component rt 0 13 3 (0x1000) 0 12 7 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3c29 : chk [] rt 0 13 3 (0x0) 1 = false := by decide +kernel
-set_option maxRecDepth 100000 in
+theorem k13t3c10_8 : component rt 0 13 3 (0x1000) 0 12 8 = false := by decide +kernel
 set_option maxHeartbeats 0 in
-theorem k13t3full : mFull [((0x3f), 0), ((0x2bc0), 0), ((0x35c000), 0), ((0x1a3400000), 0), ((0xfa00000000), 0), ((0x7d0000000000), 0), ((0x2aa800000000000), 0), ((0x5f000000000000000), 0), ((0x580000000000000000), 0), ((0x400), 0), ((0x1000), 0), ((0x20000), 0), ((0x80000), 0), ((0x800000), 0), ((0x4000000), 0), ((0x8000000), 0), ((0x10000000), 0), ((0x40000000), 0), ((0x400000000), 0), ((0x20000000000), 0), ((0x1000000000000), 0), ((0x4000000000000), 0), ((0x10000000000000), 0), ((0x40000000000000), 0), ((0x100000000000000), 0), ((0x400000000000000), 0), ((0x800000000000000), 0), ((0x20000000000000000), 0), ((0x200000000000000000), 0), ((0x0), 1)] = true := by decide +kernel
-lemma k13t3 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 13 3 p.1 p.2 = false := by
-  refine ⟨[((0x3f), 0), ((0x2bc0), 0), ((0x35c000), 0), ((0x1a3400000), 0), ((0xfa00000000), 0), ((0x7d0000000000), 0), ((0x2aa800000000000), 0), ((0x5f000000000000000), 0), ((0x580000000000000000), 0), ((0x400), 0), ((0x1000), 0), ((0x20000), 0), ((0x80000), 0), ((0x800000), 0), ((0x4000000), 0), ((0x8000000), 0), ((0x10000000), 0), ((0x40000000), 0), ((0x400000000), 0), ((0x20000000000), 0), ((0x1000000000000), 0), ((0x4000000000000), 0), ((0x10000000000000), 0), ((0x40000000000000), 0), ((0x100000000000000), 0), ((0x400000000000000), 0), ((0x800000000000000), 0), ((0x20000000000000000), 0), ((0x200000000000000000), 0), ((0x0), 1)], k13t3full, fun p hp => ?_⟩
-  simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false] at hp
-  rcases hp with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  · subst h; exact k13t3c0
-  · subst h; exact k13t3c1
-  · subst h; exact k13t3c2
-  · subst h; exact k13t3c3
-  · subst h; exact k13t3c4
-  · subst h; exact k13t3c5
-  · subst h; exact k13t3c6
-  · subst h; exact k13t3c7
-  · subst h; exact k13t3c8
-  · subst h; exact k13t3c9
-  · subst h; exact k13t3c10
-  · subst h; exact k13t3c11
-  · subst h; exact k13t3c12
-  · subst h; exact k13t3c13
-  · subst h; exact k13t3c14
-  · subst h; exact k13t3c15
-  · subst h; exact k13t3c16
-  · subst h; exact k13t3c17
-  · subst h; exact k13t3c18
-  · subst h; exact k13t3c19
-  · subst h; exact k13t3c20
-  · subst h; exact k13t3c21
-  · subst h; exact k13t3c22
-  · subst h; exact k13t3c23
-  · subst h; exact k13t3c24
-  · subst h; exact k13t3c25
-  · subst h; exact k13t3c26
-  · subst h; exact k13t3c27
-  · subst h; exact k13t3c28
-  · subst h; exact k13t3c29
+theorem k13t3c10_9 : component rt 0 13 3 (0x1000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c10_10 : component rt 0 13 3 (0x1000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c10_11 : component rt 0 13 3 (0x1000) 0 12 11 = false := by decide +kernel
+theorem k13t3c10 : chk [] rt 0 13 3 (0x1000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c10_0) k13t3c10_1) k13t3c10_2) k13t3c10_3) k13t3c10_4) k13t3c10_5) k13t3c10_6) k13t3c10_7) k13t3c10_8) k13t3c10_9) k13t3c10_10) k13t3c10_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c11_0 : component rt 0 13 3 (0x20000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c11_1 : component rt 0 13 3 (0x20000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c11_2 : component rt 0 13 3 (0x20000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c11_3 : component rt 0 13 3 (0x20000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c11_4 : component rt 0 13 3 (0x20000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c11_5 : component rt 0 13 3 (0x20000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c11_6 : component rt 0 13 3 (0x20000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c11_7 : component rt 0 13 3 (0x20000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c11_8 : component rt 0 13 3 (0x20000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c11_9 : component rt 0 13 3 (0x20000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c11_10 : component rt 0 13 3 (0x20000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c11_11 : component rt 0 13 3 (0x20000) 0 12 11 = false := by decide +kernel
+theorem k13t3c11 : chk [] rt 0 13 3 (0x20000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c11_0) k13t3c11_1) k13t3c11_2) k13t3c11_3) k13t3c11_4) k13t3c11_5) k13t3c11_6) k13t3c11_7) k13t3c11_8) k13t3c11_9) k13t3c11_10) k13t3c11_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c12_0 : component rt 0 13 3 (0x80000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c12_1 : component rt 0 13 3 (0x80000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c12_2 : component rt 0 13 3 (0x80000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c12_3 : component rt 0 13 3 (0x80000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c12_4 : component rt 0 13 3 (0x80000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c12_5 : component rt 0 13 3 (0x80000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c12_6 : component rt 0 13 3 (0x80000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c12_7 : component rt 0 13 3 (0x80000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c12_8 : component rt 0 13 3 (0x80000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c12_9 : component rt 0 13 3 (0x80000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c12_10 : component rt 0 13 3 (0x80000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c12_11 : component rt 0 13 3 (0x80000) 0 12 11 = false := by decide +kernel
+theorem k13t3c12 : chk [] rt 0 13 3 (0x80000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c12_0) k13t3c12_1) k13t3c12_2) k13t3c12_3) k13t3c12_4) k13t3c12_5) k13t3c12_6) k13t3c12_7) k13t3c12_8) k13t3c12_9) k13t3c12_10) k13t3c12_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c13_0 : component rt 0 13 3 (0x800000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c13_1 : component rt 0 13 3 (0x800000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c13_2 : component rt 0 13 3 (0x800000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c13_3 : component rt 0 13 3 (0x800000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c13_4 : component rt 0 13 3 (0x800000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c13_5 : component rt 0 13 3 (0x800000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c13_6 : component rt 0 13 3 (0x800000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c13_7 : component rt 0 13 3 (0x800000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c13_8 : component rt 0 13 3 (0x800000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c13_9 : component rt 0 13 3 (0x800000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c13_10 : component rt 0 13 3 (0x800000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c13_11 : component rt 0 13 3 (0x800000) 0 12 11 = false := by decide +kernel
+theorem k13t3c13 : chk [] rt 0 13 3 (0x800000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c13_0) k13t3c13_1) k13t3c13_2) k13t3c13_3) k13t3c13_4) k13t3c13_5) k13t3c13_6) k13t3c13_7) k13t3c13_8) k13t3c13_9) k13t3c13_10) k13t3c13_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c14_0 : component rt 0 13 3 (0x4000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c14_1 : component rt 0 13 3 (0x4000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c14_2 : component rt 0 13 3 (0x4000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c14_3 : component rt 0 13 3 (0x4000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c14_4 : component rt 0 13 3 (0x4000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c14_5 : component rt 0 13 3 (0x4000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c14_6 : component rt 0 13 3 (0x4000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c14_7 : component rt 0 13 3 (0x4000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c14_8 : component rt 0 13 3 (0x4000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c14_9 : component rt 0 13 3 (0x4000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c14_10 : component rt 0 13 3 (0x4000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c14_11 : component rt 0 13 3 (0x4000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c14 : chk [] rt 0 13 3 (0x4000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c14_0) k13t3c14_1) k13t3c14_2) k13t3c14_3) k13t3c14_4) k13t3c14_5) k13t3c14_6) k13t3c14_7) k13t3c14_8) k13t3c14_9) k13t3c14_10) k13t3c14_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c15_0 : component rt 0 13 3 (0x8000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c15_1 : component rt 0 13 3 (0x8000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c15_2 : component rt 0 13 3 (0x8000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c15_3 : component rt 0 13 3 (0x8000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c15_4 : component rt 0 13 3 (0x8000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c15_5 : component rt 0 13 3 (0x8000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c15_6 : component rt 0 13 3 (0x8000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c15_7 : component rt 0 13 3 (0x8000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c15_8 : component rt 0 13 3 (0x8000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c15_9 : component rt 0 13 3 (0x8000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c15_10 : component rt 0 13 3 (0x8000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c15_11 : component rt 0 13 3 (0x8000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c15 : chk [] rt 0 13 3 (0x8000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c15_0) k13t3c15_1) k13t3c15_2) k13t3c15_3) k13t3c15_4) k13t3c15_5) k13t3c15_6) k13t3c15_7) k13t3c15_8) k13t3c15_9) k13t3c15_10) k13t3c15_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c16_0 : component rt 0 13 3 (0x10000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c16_1 : component rt 0 13 3 (0x10000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c16_2 : component rt 0 13 3 (0x10000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c16_3 : component rt 0 13 3 (0x10000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c16_4 : component rt 0 13 3 (0x10000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c16_5 : component rt 0 13 3 (0x10000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c16_6 : component rt 0 13 3 (0x10000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c16_7 : component rt 0 13 3 (0x10000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c16_8 : component rt 0 13 3 (0x10000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c16_9 : component rt 0 13 3 (0x10000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c16_10 : component rt 0 13 3 (0x10000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c16_11 : component rt 0 13 3 (0x10000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c16 : chk [] rt 0 13 3 (0x10000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c16_0) k13t3c16_1) k13t3c16_2) k13t3c16_3) k13t3c16_4) k13t3c16_5) k13t3c16_6) k13t3c16_7) k13t3c16_8) k13t3c16_9) k13t3c16_10) k13t3c16_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c17_0 : component rt 0 13 3 (0x40000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c17_1 : component rt 0 13 3 (0x40000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c17_2 : component rt 0 13 3 (0x40000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c17_3 : component rt 0 13 3 (0x40000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c17_4 : component rt 0 13 3 (0x40000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c17_5 : component rt 0 13 3 (0x40000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c17_6 : component rt 0 13 3 (0x40000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c17_7 : component rt 0 13 3 (0x40000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c17_8 : component rt 0 13 3 (0x40000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c17_9 : component rt 0 13 3 (0x40000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c17_10 : component rt 0 13 3 (0x40000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c17_11 : component rt 0 13 3 (0x40000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c17 : chk [] rt 0 13 3 (0x40000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c17_0) k13t3c17_1) k13t3c17_2) k13t3c17_3) k13t3c17_4) k13t3c17_5) k13t3c17_6) k13t3c17_7) k13t3c17_8) k13t3c17_9) k13t3c17_10) k13t3c17_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c18_0 : component rt 0 13 3 (0x400000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c18_1 : component rt 0 13 3 (0x400000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c18_2 : component rt 0 13 3 (0x400000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c18_3 : component rt 0 13 3 (0x400000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c18_4 : component rt 0 13 3 (0x400000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c18_5 : component rt 0 13 3 (0x400000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c18_6 : component rt 0 13 3 (0x400000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c18_7 : component rt 0 13 3 (0x400000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c18_8 : component rt 0 13 3 (0x400000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c18_9 : component rt 0 13 3 (0x400000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c18_10 : component rt 0 13 3 (0x400000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c18_11 : component rt 0 13 3 (0x400000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c18 : chk [] rt 0 13 3 (0x400000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c18_0) k13t3c18_1) k13t3c18_2) k13t3c18_3) k13t3c18_4) k13t3c18_5) k13t3c18_6) k13t3c18_7) k13t3c18_8) k13t3c18_9) k13t3c18_10) k13t3c18_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c19_0 : component rt 0 13 3 (0x20000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c19_1 : component rt 0 13 3 (0x20000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c19_2 : component rt 0 13 3 (0x20000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c19_3 : component rt 0 13 3 (0x20000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c19_4 : component rt 0 13 3 (0x20000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c19_5 : component rt 0 13 3 (0x20000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c19_6 : component rt 0 13 3 (0x20000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c19_7 : component rt 0 13 3 (0x20000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c19_8 : component rt 0 13 3 (0x20000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c19_9 : component rt 0 13 3 (0x20000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c19_10 : component rt 0 13 3 (0x20000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c19_11 : component rt 0 13 3 (0x20000000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c19 : chk [] rt 0 13 3 (0x20000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c19_0) k13t3c19_1) k13t3c19_2) k13t3c19_3) k13t3c19_4) k13t3c19_5) k13t3c19_6) k13t3c19_7) k13t3c19_8) k13t3c19_9) k13t3c19_10) k13t3c19_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c20_0 : component rt 0 13 3 (0x1000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c20_1 : component rt 0 13 3 (0x1000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c20_2 : component rt 0 13 3 (0x1000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c20_3 : component rt 0 13 3 (0x1000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c20_4 : component rt 0 13 3 (0x1000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c20_5 : component rt 0 13 3 (0x1000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c20_6 : component rt 0 13 3 (0x1000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c20_7 : component rt 0 13 3 (0x1000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c20_8 : component rt 0 13 3 (0x1000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c20_9 : component rt 0 13 3 (0x1000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c20_10 : component rt 0 13 3 (0x1000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c20_11 : component rt 0 13 3 (0x1000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c20 : chk [] rt 0 13 3 (0x1000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c20_0) k13t3c20_1) k13t3c20_2) k13t3c20_3) k13t3c20_4) k13t3c20_5) k13t3c20_6) k13t3c20_7) k13t3c20_8) k13t3c20_9) k13t3c20_10) k13t3c20_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c21_0 : component rt 0 13 3 (0x4000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c21_1 : component rt 0 13 3 (0x4000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c21_2 : component rt 0 13 3 (0x4000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c21_3 : component rt 0 13 3 (0x4000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c21_4 : component rt 0 13 3 (0x4000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c21_5 : component rt 0 13 3 (0x4000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c21_6 : component rt 0 13 3 (0x4000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c21_7 : component rt 0 13 3 (0x4000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c21_8 : component rt 0 13 3 (0x4000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c21_9 : component rt 0 13 3 (0x4000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c21_10 : component rt 0 13 3 (0x4000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c21_11 : component rt 0 13 3 (0x4000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c21 : chk [] rt 0 13 3 (0x4000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c21_0) k13t3c21_1) k13t3c21_2) k13t3c21_3) k13t3c21_4) k13t3c21_5) k13t3c21_6) k13t3c21_7) k13t3c21_8) k13t3c21_9) k13t3c21_10) k13t3c21_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c22_0 : component rt 0 13 3 (0x10000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c22_1 : component rt 0 13 3 (0x10000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c22_2 : component rt 0 13 3 (0x10000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c22_3 : component rt 0 13 3 (0x10000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c22_4 : component rt 0 13 3 (0x10000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c22_5 : component rt 0 13 3 (0x10000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c22_6 : component rt 0 13 3 (0x10000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c22_7 : component rt 0 13 3 (0x10000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c22_8 : component rt 0 13 3 (0x10000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c22_9 : component rt 0 13 3 (0x10000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c22_10 : component rt 0 13 3 (0x10000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c22_11 : component rt 0 13 3 (0x10000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c22 : chk [] rt 0 13 3 (0x10000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c22_0) k13t3c22_1) k13t3c22_2) k13t3c22_3) k13t3c22_4) k13t3c22_5) k13t3c22_6) k13t3c22_7) k13t3c22_8) k13t3c22_9) k13t3c22_10) k13t3c22_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c23_0 : component rt 0 13 3 (0x40000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c23_1 : component rt 0 13 3 (0x40000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c23_2 : component rt 0 13 3 (0x40000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c23_3 : component rt 0 13 3 (0x40000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c23_4 : component rt 0 13 3 (0x40000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c23_5 : component rt 0 13 3 (0x40000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c23_6 : component rt 0 13 3 (0x40000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c23_7 : component rt 0 13 3 (0x40000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c23_8 : component rt 0 13 3 (0x40000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c23_9 : component rt 0 13 3 (0x40000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c23_10 : component rt 0 13 3 (0x40000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c23_11 : component rt 0 13 3 (0x40000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c23 : chk [] rt 0 13 3 (0x40000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c23_0) k13t3c23_1) k13t3c23_2) k13t3c23_3) k13t3c23_4) k13t3c23_5) k13t3c23_6) k13t3c23_7) k13t3c23_8) k13t3c23_9) k13t3c23_10) k13t3c23_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c24_0 : component rt 0 13 3 (0x100000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c24_1 : component rt 0 13 3 (0x100000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c24_2 : component rt 0 13 3 (0x100000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c24_3 : component rt 0 13 3 (0x100000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c24_4 : component rt 0 13 3 (0x100000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c24_5 : component rt 0 13 3 (0x100000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c24_6 : component rt 0 13 3 (0x100000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c24_7 : component rt 0 13 3 (0x100000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c24_8 : component rt 0 13 3 (0x100000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c24_9 : component rt 0 13 3 (0x100000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c24_10 : component rt 0 13 3 (0x100000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c24_11 : component rt 0 13 3 (0x100000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c24 : chk [] rt 0 13 3 (0x100000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c24_0) k13t3c24_1) k13t3c24_2) k13t3c24_3) k13t3c24_4) k13t3c24_5) k13t3c24_6) k13t3c24_7) k13t3c24_8) k13t3c24_9) k13t3c24_10) k13t3c24_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c25_0 : component rt 0 13 3 (0x400000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c25_1 : component rt 0 13 3 (0x400000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c25_2 : component rt 0 13 3 (0x400000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c25_3 : component rt 0 13 3 (0x400000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c25_4 : component rt 0 13 3 (0x400000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c25_5 : component rt 0 13 3 (0x400000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c25_6 : component rt 0 13 3 (0x400000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c25_7 : component rt 0 13 3 (0x400000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c25_8 : component rt 0 13 3 (0x400000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c25_9 : component rt 0 13 3 (0x400000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c25_10 : component rt 0 13 3 (0x400000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c25_11 : component rt 0 13 3 (0x400000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c25 : chk [] rt 0 13 3 (0x400000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c25_0) k13t3c25_1) k13t3c25_2) k13t3c25_3) k13t3c25_4) k13t3c25_5) k13t3c25_6) k13t3c25_7) k13t3c25_8) k13t3c25_9) k13t3c25_10) k13t3c25_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c26_0 : component rt 0 13 3 (0x800000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c26_1 : component rt 0 13 3 (0x800000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c26_2 : component rt 0 13 3 (0x800000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c26_3 : component rt 0 13 3 (0x800000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c26_4 : component rt 0 13 3 (0x800000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c26_5 : component rt 0 13 3 (0x800000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c26_6 : component rt 0 13 3 (0x800000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c26_7 : component rt 0 13 3 (0x800000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c26_8 : component rt 0 13 3 (0x800000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c26_9 : component rt 0 13 3 (0x800000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c26_10 : component rt 0 13 3 (0x800000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c26_11 : component rt 0 13 3 (0x800000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c26 : chk [] rt 0 13 3 (0x800000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c26_0) k13t3c26_1) k13t3c26_2) k13t3c26_3) k13t3c26_4) k13t3c26_5) k13t3c26_6) k13t3c26_7) k13t3c26_8) k13t3c26_9) k13t3c26_10) k13t3c26_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c27_0 : component rt 0 13 3 (0x20000000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c27_1 : component rt 0 13 3 (0x20000000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c27_2 : component rt 0 13 3 (0x20000000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c27_3 : component rt 0 13 3 (0x20000000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c27_4 : component rt 0 13 3 (0x20000000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c27_5 : component rt 0 13 3 (0x20000000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c27_6 : component rt 0 13 3 (0x20000000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c27_7 : component rt 0 13 3 (0x20000000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c27_8 : component rt 0 13 3 (0x20000000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c27_9 : component rt 0 13 3 (0x20000000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c27_10 : component rt 0 13 3 (0x20000000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c27_11 : component rt 0 13 3 (0x20000000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c27 : chk [] rt 0 13 3 (0x20000000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c27_0) k13t3c27_1) k13t3c27_2) k13t3c27_3) k13t3c27_4) k13t3c27_5) k13t3c27_6) k13t3c27_7) k13t3c27_8) k13t3c27_9) k13t3c27_10) k13t3c27_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c28_0 : component rt 0 13 3 (0x200000000000000000) 0 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c28_1 : component rt 0 13 3 (0x200000000000000000) 0 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c28_2 : component rt 0 13 3 (0x200000000000000000) 0 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c28_3 : component rt 0 13 3 (0x200000000000000000) 0 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c28_4 : component rt 0 13 3 (0x200000000000000000) 0 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c28_5 : component rt 0 13 3 (0x200000000000000000) 0 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c28_6 : component rt 0 13 3 (0x200000000000000000) 0 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c28_7 : component rt 0 13 3 (0x200000000000000000) 0 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c28_8 : component rt 0 13 3 (0x200000000000000000) 0 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c28_9 : component rt 0 13 3 (0x200000000000000000) 0 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c28_10 : component rt 0 13 3 (0x200000000000000000) 0 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c28_11 : component rt 0 13 3 (0x200000000000000000) 0 12 11 = false := by decide +kernel
+theorem k13t3c28 : chk [] rt 0 13 3 (0x200000000000000000) 0 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c28_0) k13t3c28_1) k13t3c28_2) k13t3c28_3) k13t3c28_4) k13t3c28_5) k13t3c28_6) k13t3c28_7) k13t3c28_8) k13t3c28_9) k13t3c28_10) k13t3c28_11)
+set_option maxHeartbeats 0 in
+theorem k13t3c29_0 : component rt 0 13 3 (0x0) 1 12 0 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c29_1 : component rt 0 13 3 (0x0) 1 12 1 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c29_2 : component rt 0 13 3 (0x0) 1 12 2 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c29_3 : component rt 0 13 3 (0x0) 1 12 3 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c29_4 : component rt 0 13 3 (0x0) 1 12 4 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c29_5 : component rt 0 13 3 (0x0) 1 12 5 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c29_6 : component rt 0 13 3 (0x0) 1 12 6 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c29_7 : component rt 0 13 3 (0x0) 1 12 7 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c29_8 : component rt 0 13 3 (0x0) 1 12 8 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c29_9 : component rt 0 13 3 (0x0) 1 12 9 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c29_10 : component rt 0 13 3 (0x0) 1 12 10 = false := by decide +kernel
+set_option maxHeartbeats 0 in
+theorem k13t3c29_11 : component rt 0 13 3 (0x0) 1 12 11 = false := by decide +kernel
+theorem k13t3c29 : chk [] rt 0 13 3 (0x0) 1 = false :=
+  components (n := 12) (by decide) (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS (ltS ltN k13t3c29_0) k13t3c29_1) k13t3c29_2) k13t3c29_3) k13t3c29_4) k13t3c29_5) k13t3c29_6) k13t3c29_7) k13t3c29_8) k13t3c29_9) k13t3c29_10) k13t3c29_11)
+def m13t3 : List (ℕ × ℕ) := [((0x3f),0),((0x2bc0),0),((0x35c000),0),((0x1a3400000),0),((0xfa00000000),0),((0x7d0000000000),0),((0x2aa800000000000),0),((0x5f000000000000000),0),((0x580000000000000000),0),((0x400),0),((0x1000),0),((0x20000),0),((0x80000),0),((0x800000),0),((0x4000000),0),((0x8000000),0),((0x10000000),0),((0x40000000),0),((0x400000000),0),((0x20000000000),0),((0x1000000000000),0),((0x4000000000000),0),((0x10000000000000),0),((0x40000000000000),0),((0x100000000000000),0),((0x400000000000000),0),((0x800000000000000),0),((0x20000000000000000),0),((0x200000000000000000),0),((0x0),1)]
+set_option maxHeartbeats 0 in
+lemma k13t3 : ∃ M : List (ℕ × ℕ), mFull M = true ∧ ∀ p ∈ M, chk [] rt 0 13 3 p.1 p.2 = false :=
+  ⟨m13t3, mFull_of_fast _ (by decide +kernel), (aC k13t3c0 (aC k13t3c1 (aC k13t3c2 (aC k13t3c3 (aC k13t3c4 (aC k13t3c5 (aC k13t3c6 (aC k13t3c7 (aC k13t3c8 (aC k13t3c9 (aC k13t3c10 (aC k13t3c11 (aC k13t3c12 (aC k13t3c13 (aC k13t3c14 (aC k13t3c15 (aC k13t3c16 (aC k13t3c17 (aC k13t3c18 (aC k13t3c19 (aC k13t3c20 (aC k13t3c21 (aC k13t3c22 (aC k13t3c23 (aC k13t3c24 (aC k13t3c25 (aC k13t3c26 (aC k13t3c27 (aC k13t3c28 (aC k13t3c29 aN))))))))))))))))))))))))))))))⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem k13t4ok : chk [] rt 0 13 4 FF 1 = false := by decide +kernel
