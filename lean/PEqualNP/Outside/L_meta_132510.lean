@@ -1,0 +1,13 @@
+import PEqualNP.Defs
+import PEqualNP.Library.Helpers.ReplayCol
+
+namespace PEqualNP.Outside.L_meta_132510
+open PEqualNP.CircuitLowerBounds
+
+def wit : Circuit := ⟨[⟨.or, [1, 3]⟩, ⟨.or, [0, 5]⟩, ⟨.and, [2, 4]⟩, ⟨.and, [2, 6]⟩, ⟨.or, [7, 9]⟩, ⟨.and, [5, 8]⟩, ⟨.not, [10]⟩, ⟨.not, [6]⟩, ⟨.or, [3, 13]⟩, ⟨.and, [0, 14]⟩, ⟨.or, [12, 15]⟩, ⟨.or, [11, 16]⟩], 17⟩
+
+end PEqualNP.Outside.L_meta_132510
+
+set_option maxHeartbeats 0 in
+theorem PEqualNP.Outside.L_meta_132510 : PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => (18082702519791234871 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12 :=
+  PEqualNP.Library.Helpers.ReplayCol.hasCircuitSize_of_colReplay PEqualNP.Outside.L_meta_132510.wit (by decide +kernel)
