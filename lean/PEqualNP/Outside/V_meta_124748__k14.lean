@@ -1658,7 +1658,7 @@ structure Layout where
   colLut : Nat
   height : Nat
 
-def atlas (m : Nat) : Layout := if Nat.beq m 57996438912 then ⟨9,0x1ff,0x4020100804020100,0x40201008040201,0x2059140e2c7,0x2389f5d44cd288,7⟩ else if Nat.beq m 65447120640 then ⟨12,0xfff,0x800800800800800800800800,0x1001001001001001001001,0x81b59140e2c9,0x8e285d71a5d550f288,8⟩ else if Nat.beq m 67628687360 then ⟨14,0x3fff,0x800200080020008002000,0x400100040010004001,0x81b59140e,0x8e285f75c6995d55133cd,6⟩ else if Nat.beq m 31632656192 then ⟨10,0x3ff,0x802008020080200,0x4010040100401,0x81b592246,0x8a179c698554288,6⟩ else if Nat.beq m 62174764608 then ⟨11,0x7ff,0x4008010020040080100200400,0x10020040080100200400801,0x1b59245030b246,0x238a179d7185d53ca,9⟩ else if Nat.beq m 59993193920 then ⟨15,0x7fff,0x20004000800100020004000800100020004000,0x8001000200040008001000200040008001,0x81649140e30b1c6,0x2389f79d71a6585d44cd288,10⟩ else ⟨0,0,0,0,0,0,0⟩
+def atlas (m : Nat) : Layout := if Nat.beq m 65447120640 then ⟨12,0xfff,0x800800800800800800800800,0x1001001001001001001001,0x81b59140e2c9,0x8e285d71a5d550f288,8⟩ else if Nat.beq m 67628691328 then ⟨16,0xffff,0x800080008000800080008000800080008000,0x100010001000100010001000100010001,0x206d645038b247,0x8e285f75c6995d55133cd288,9⟩ else if Nat.beq m 65447120700 then ⟨12,0xfff,0x800800800800800800800800800800800800,0x1001001001001001001001001001001001,0x81b59140e2c91440c2,0x8e285d71a5d550f288,12⟩ else if Nat.beq m 66537905984 then ⟨14,0x3fff,0x200080020008002000800200080020008002000,0x100040010004001000400100040010004001,0x206d649140e30b246,0x8e285e75c6985d550f288,11⟩ else if Nat.beq m 59993193920 then ⟨15,0x7fff,0x20004000800100020004000800100020004000,0x8001000200040008001000200040008001,0x81649140e30b1c6,0x2389f79d71a6585d44cd288,10⟩ else if Nat.beq m 67628691390 then ⟨16,0xffff,0x80008000800080008000800080008000800080008000800080008000,0x10001000100010001000100010001000100010001000100010001,0x81b59140e2c91c5103081,0x8e285f75c6995d55133cd288,14⟩ else if Nat.beq m 66537906045 then ⟨14,0x3fff,0x80020008002000800200080020008002000800200080020008002000,0x40010004001000400100040010004001000400100040010004001,0x81b59245038c2c9185103080,0x8e285e75c6985d550f288,16⟩ else if Nat.beq m 57996438912 then ⟨9,0x1ff,0x4020100804020100,0x40201008040201,0x2059140e2c7,0x2389f5d44cd288,7⟩ else if Nat.beq m 62174764608 then ⟨11,0x7ff,0x4008010020040080100200400,0x10020040080100200400801,0x1b59245030b246,0x238a179d7185d53ca,9⟩ else if Nat.beq m 31632656192 then ⟨10,0x3ff,0x802008020080200,0x4010040100401,0x81b592246,0x8a179c698554288,6⟩ else if Nat.beq m 67628687360 then ⟨14,0x3fff,0x800200080020008002000,0x400100040010004001,0x81b59140e,0x8e285f75c6995d55133cd,6⟩ else if Nat.beq m 14176801600 then ⟨6,0x3f,0x820820820,0x41041041,0x81b38c246,0x85e6983c8,6⟩ else if Nat.beq m 66588503936 then ⟨12,0xfff,0x800800800800800800800800,0x1001001001001001001001,0x81645038b247,0x8e285f5d55133cd288,8⟩ else if Nat.beq m 57996438966 then ⟨9,0x1ff,0x4020100804020100804020100,0x40201008040201008040201,0x2059140e2c7144081,0x2389f5d44cd288,11⟩ else if Nat.beq m 494262080 then ⟨8,0xff,0x8080808080808080,0x101010101010101,0x6d649038c246,0x71a61550f288,8⟩ else if Nat.beq m 22554170709 then ⟨5,0x1f,0x2108421084210,0x210842108421,0x81649038c184080,0x22794288,10⟩ else if Nat.beq m 971480697 then ⟨7,0x7f,0x40810204081020408102040,0x1020408102040810204081,0x1b59245030b2461440c0,0x1d7185d53ca,13⟩ else if Nat.beq m 65514495869 then ⟨10,0x3ff,0x20080200802008020080200802008020080200,0x100401004010040100401004010040100401,0x2059245038c2c9185103080,0x8e285e5d550f288,15⟩ else if Nat.beq m 31632656221 then ⟨10,0x3ff,0x8020080200802008020080200,0x40100401004010040100401,0x81b592246103080,0x8a179c698554288,10⟩ else if Nat.beq m 66588503998 then ⟨12,0xfff,0x800800800800800800800800800800800800800,0x1001001001001001001001001001001001001,0x2059140e2c91c5103081,0x8e285f5d55133cd288,13⟩ else if Nat.beq m 392000960 then ⟨9,0x1ff,0x4020100804020100,0x40201008040201,0x1649038c1c6,0x1c6996144cd288,7⟩ else if Nat.beq m 51266911168 then ⟨15,0x7fff,0x20004000800100020004000800100020004000,0x8001000200040008001000200040008001,0x81b49138c2c91c6,0x2385f79d6996175544cf348,10⟩ else if Nat.beq m 494262109 then ⟨8,0xff,0x808080808080808080808080,0x10101010101010101010101,0x6d649038c246103080,0x71a61550f288,12⟩ else if Nat.beq m 528349151 then ⟨11,0x7ff,0x200400801002004008010020040080100200400,0x801002004008010020040080100200400801,0x6d649038c2471840c2040,0x1c6996155133cd288,14⟩ else ⟨0,0,0,0,0,0,0⟩
 
 structure Mark where
   tt : Nat
@@ -1719,6 +1719,45 @@ def block (m t k : Nat) (ws : List W) : Bool :=
     (match hint m ws with | none => false | some v => validate t ws v)
 
 
+
+def validateCross (m t : Nat) (ws : List W) (p1 n1 p2 n2 : Nat) : Bool :=
+  m.testBit p1 && m.testBit n1 && m.testBit p2 && m.testBit n2 &&
+  t.testBit p1 && !t.testBit n1 && t.testBit p2 && !t.testBit n2 &&
+  ws.all fun w =>
+    !(w.tt.testBit p1 && !w.tt.testBit n1) &&
+    !(w.tt.testBit p2 && !w.tt.testBit n2) &&
+    !(!w.tt.testBit p1 && w.tt.testBit n2)
+
+def negCuts (ws : List W) : Nat :=
+  List.rec (motive := fun _ => Nat) 0 (fun w _ ih => Nat.lor (Nat.land w.hi w.s1) ih) ws
+
+def crossHint (m m60 : Nat) (ws : List W) : Option (Nat × Nat × Nat × Nat) :=
+  let c := atlas m
+  if c.width == 0 then none else
+  stT (ncuts false ws) fun posCov =>
+  if Nat.beq posCov m60 then none else
+  stT (Nat.xor m60 posCov) fun u =>
+  stT (negCuts ws) fun negCov =>
+  let low := c.high - c.col
+  stT (Nat.land c.high (Nat.lor u (Nat.add (Nat.land u low) low))) fun rows =>
+  stT (Nat.sub (rows <<< 1) (rows >>> (c.width - 1))) fun rowSpan =>
+  stT (rowCol c u) fun cols =>
+  stT (Nat.mul c.col cols) fun colSpan =>
+  stT (Nat.land (Nat.land rowSpan colSpan) (Nat.xor m60 negCov)) fun bad =>
+  if bad == 0 then none else
+  stT bad.log2 fun pos =>
+  stT (pos / c.width) fun i1 =>
+  stT (pos % c.width) fun j2 =>
+  stT (((u >>> (i1 * c.width)) &&& c.low).log2) fun j1 =>
+  stT ((u &&& (c.col <<< j2)).log2 / c.width) fun i2 =>
+  some (cellAt c.rowLut i1, cellAt c.colLut j1, cellAt c.rowLut i2, cellAt c.colLut j2)
+
+def crossBlock (m t m60 nu : Nat) (ws : List W) : Bool :=
+  Nat.beq nu 1 &&
+    match crossHint m m60 ws with
+    | none => false
+    | some (p1, n1, p2, n2) => validateCross m t ws p1 n1 p2 n2
+
 end ReadOnce605
 def noptF (cell target ngoal m60 guard : ℕ) : ℕ → ℕ → ℕ → ℕ → List W → Bool :=
   Nat.rec (motive := fun _ => ℕ → ℕ → ℕ → List W → Bool)
@@ -1730,7 +1769,7 @@ def noptF (cell target ngoal m60 guard : ℕ) : ℕ → ℕ → ℕ → ℕ → 
           Nat.rec (motive := fun _ => ℕ → ℕ → ℕ → List W → Bool)
             (fun nu _ _ ws => reach2W (!Nat.beq nu 0) cell target ngoal ws)
             (fun k2 _ nu ls pz ws =>
-              if ReadOnce605.block cell target (k2 + 3) ws then false else Bool.rec (motive := fun _ => Bool)
+              if ReadOnce605.block cell target (k2 + 3) ws || ReadOnce605.crossBlock cell target m60 nu ws then false else Bool.rec (motive := fun _ => Bool)
                 (stepF cell target m60 guard (Nat.succ (Nat.succ k2)) (ih nu) (ih (Nat.sub nu 1)) ls pz ws)
                 (stepF0 cell target m60 guard (Nat.succ (Nat.succ k2)) (ih 0) ls pz ws)
                 (Nat.beq nu 0))
@@ -1739,7 +1778,7 @@ def noptF (cell target ngoal m60 guard : ℕ) : ℕ → ℕ → ℕ → ℕ → 
 
 theorem quad_step (cell target ngoal m60 guard k nu ls pz : Nat) (ws : List W) :
   noptF cell target ngoal m60 guard (k + 3) nu ls pz ws =
-    (if ReadOnce605.block cell target (k + 3) ws then false else
+    (if ReadOnce605.block cell target (k + 3) ws || ReadOnce605.crossBlock cell target m60 nu ws then false else
       Bool.rec (motive := fun _ => Bool)
         (stepF cell target m60 guard (k + 2) (noptF cell target ngoal m60 guard (k + 2) nu) (noptF cell target ngoal m60 guard (k + 2) (Nat.sub nu 1)) ls pz ws)
         (stepF0 cell target m60 guard (k + 2) (noptF cell target ngoal m60 guard (k + 2) 0) ls pz ws)
@@ -1981,7 +2020,7 @@ theorem expand_refute (cell target ngoal m60 guard k nu : ℕ) (L : List St)
   rw [List.all_eq_true]; intro s hs
   have hng : isGoalW target s.ws = false := by simpa using List.all_eq_true.mp h1 s hs
   rw [quad_step]
-  by_cases hcut : ReadOnce605.block cell target (k + 3) s.ws = true
+  by_cases hcut : (ReadOnce605.block cell target (k + 3) s.ws || ReadOnce605.crossBlock cell target m60 nu s.ws) = true
   · simp [hcut]
   rw [if_neg hcut]
   cases hnu : Nat.beq nu 0
@@ -4043,6 +4082,118 @@ theorem block_sound {M t k nu ls : Nat} {ws : List W} {zs : List Nat}
   | none => simp [e] at hbad
   | some v => exact noWitness (by simpa [e] using hbad) c
 
+
+theorem mono_and_bit {a b c d : Bool} (hp : (a && b) = true) (hn : (c && d) = false) :
+    (a = true ∧ c = false) ∨ (b = true ∧ d = false) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> simp_all
+
+theorem mono_or_bit {a b c d : Bool} (hp : (a || b) = true) (hn : (c || d) = false) :
+    (a = true ∧ c = false) ∨ (b = true ∧ d = false) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> simp_all
+
+theorem mono_trace {M t : Nat} {zs : List Nat} {s : Finset Nat} {p n : Nat}
+    (h : liveTrace (bopM M) (uopM M) t 0 zs s)
+    (hp : t.testBit p = true) (hn : t.testBit n = false) :
+    ∃ w ∈ s, w.testBit p = true ∧ w.testBit n = false := by
+  induction zs generalizing s with
+  | nil =>
+    change s = {t} at h; subst h; exact ⟨t, by simp, hp, hn⟩
+  | cons z zs ih =>
+    rcases h with ⟨_, isU, ⟨A, rest, hok, _, hs, rfl⟩, tail⟩
+    cases isU
+    · simp only [stepOk, Bool.false_eq_true, ↓reduceIte] at hok
+      rcases hok with ⟨a, b, _, rfl, op⟩
+      obtain ⟨w, hw, hwp, hwn⟩ := ih tail
+      rcases Finset.mem_insert.mp hw with rfl | hwr
+      · have hop := (Finset.mem_filter.mp op).1
+        rcases Finset.mem_insert.mp hop with rfl | h2
+        · rw [Nat.testBit_and] at hwp hwn
+          rcases mono_and_bit hwp hwn with ⟨h1, h2⟩ | ⟨h1, h2⟩
+          · exact ⟨a, by rw [hs]; simp, h1, h2⟩
+          · exact ⟨b, by rw [hs]; simp, h1, h2⟩
+        · have heq := Finset.mem_singleton.mp h2; subst heq
+          rw [Nat.testBit_or] at hwp hwn
+          rcases mono_or_bit hwp hwn with ⟨h1, h2⟩ | ⟨h1, h2⟩
+          · exact ⟨a, by rw [hs]; simp, h1, h2⟩
+          · exact ⟨b, by rw [hs]; simp, h1, h2⟩
+      · exact ⟨w, by rw [hs]; exact Finset.mem_union_right _ hwr, hwp, hwn⟩
+    · rcases tail with ⟨h0, _, _⟩; omega
+
+theorem mono_step_bit {a b c d : Bool}
+    (ha : ¬(a = true ∧ c = false)) (hb : ¬(b = true ∧ d = false)) :
+    ¬((a && b) = true ∧ (c && d) = false) ∧ ¬((a || b) = true ∧ (c || d) = false) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> simp_all
+
+theorem cross_trace {M t nu : Nat} {zs : List Nat} {s : Finset Nat} {p1 n1 p2 n2 : Nat}
+    (h : liveTrace (bopM M) (uopM M) t nu zs s) (hnu : nu ≤ 1)
+    (hm1 : M.testBit p1 = true) (hmn2 : M.testBit n2 = true)
+    (hp1 : t.testBit p1 = true) (hn1 : t.testBit n1 = false)
+    (hp2 : t.testBit p2 = true) (hn2 : t.testBit n2 = false)
+    (h1 : ∀ w ∈ s, ¬(w.testBit p1 = true ∧ w.testBit n1 = false))
+    (h2 : ∀ w ∈ s, ¬(w.testBit p2 = true ∧ w.testBit n2 = false))
+    (h3 : ∀ w ∈ s, ¬(w.testBit n2 = true ∧ w.testBit p1 = false)) : False := by
+  induction zs generalizing nu s with
+  | nil =>
+    change s = {t} at h; subst h; exact h1 t (by simp) ⟨hp1, hn1⟩
+  | cons z zs ih =>
+    rcases h with ⟨_, isU, ⟨A, rest, hok, _, hs, rfl⟩, tail⟩
+    cases isU
+    · simp only [stepOk, Bool.false_eq_true, ↓reduceIte] at hok
+      rcases hok with ⟨a, b, _, rfl, op⟩
+      have ha : a ∈ s := by rw [hs]; simp
+      have hb : b ∈ s := by rw [hs]; simp
+      have hsub : ∀ w ∈ rest, w ∈ s := fun w hw => by rw [hs]; exact Finset.mem_union_right _ hw
+      have hpres : ∀ (q1 q2 : Nat),
+          (∀ w ∈ s, ¬(w.testBit q1 = true ∧ w.testBit q2 = false)) →
+          ∀ w ∈ insert z rest, ¬(w.testBit q1 = true ∧ w.testBit q2 = false) := by
+        intro q1 q2 hq w hw
+        rcases Finset.mem_insert.mp hw with rfl | hwr
+        · have hop := (Finset.mem_filter.mp op).1
+          have hstep := mono_step_bit (hq a ha) (hq b hb)
+          rcases Finset.mem_insert.mp hop with rfl | h2'
+          · simpa only [Nat.testBit_and] using hstep.1
+          · have heq := Finset.mem_singleton.mp h2'; subst heq
+            simpa only [Nat.testBit_or] using hstep.2
+        · exact hq w (hsub w hwr)
+      exact ih tail hnu (hpres p1 n1 h1) (hpres p2 n2 h2) (hpres n2 p1 h3)
+    · simp only [stepOk, ↓reduceIte] at hok
+      rcases hok with ⟨a, rfl, op⟩
+      have ha : a ∈ s := by rw [hs]; simp
+      have hsub : ∀ w ∈ rest, w ∈ s := fun w hw => by rw [hs]; exact Finset.mem_union_right _ hw
+      have hz_eq : z = M ^^^ a := Finset.mem_singleton.mp (Finset.mem_filter.mp op).1
+      rcases tail with ⟨nu', hnu_eq, tail'⟩
+      have hnu0 : nu' = 0 := by omega
+      subst hnu0
+      obtain ⟨w1, hw1, hw1p, hw1n⟩ := mono_trace tail' hp1 hn1
+      have hw1z : w1 = z := (Finset.mem_insert.mp hw1).resolve_right (fun hr => h1 w1 (hsub w1 hr) ⟨hw1p, hw1n⟩)
+      obtain ⟨w2, hw2, hw2p, hw2n⟩ := mono_trace tail' hp2 hn2
+      have hw2z : w2 = z := (Finset.mem_insert.mp hw2).resolve_right (fun hr => h2 w2 (hsub w2 hr) ⟨hw2p, hw2n⟩)
+      rw [hw1z, hz_eq, Nat.testBit_xor, hm1] at hw1p
+      rw [hw2z, hz_eq, Nat.testBit_xor, hmn2] at hw2n
+      exact h3 a ha ⟨by cases a.testBit n2 <;> simp_all, by cases a.testBit p1 <;> simp_all⟩
+
+theorem validateCross_sound {M t nu : Nat} {ws : List W} {zs : List Nat} {p1 n1 p2 n2 : Nat}
+    (hnu : nu ≤ 1) (tr : liveTrace (bopM M) (uopM M) t nu zs (ws.map W.tt).toFinset)
+    (hv : validateCross M t ws p1 n1 p2 n2 = true) : False := by
+  simp only [validateCross, Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true] at hv
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨hm1, _⟩, _⟩, hmn2⟩, hp1⟩, hn1⟩, hp2⟩, hn2⟩, hall⟩ := hv
+  have memW : ∀ w ∈ (ws.map W.tt).toFinset, ∃ x ∈ ws, x.tt = w := fun w hw =>
+    List.mem_map.mp (List.mem_toFinset.mp hw)
+  refine cross_trace tr hnu hm1 hmn2 hp1 hn1 hp2 hn2 ?_ ?_ ?_
+  · intro w hw ⟨a, b⟩; obtain ⟨x, hx, rfl⟩ := memW w hw; have hx' := hall x hx; simp_all
+  · intro w hw ⟨a, b⟩; obtain ⟨x, hx, rfl⟩ := memW w hw; have hx' := hall x hx; simp_all
+  · intro w hw ⟨a, b⟩; obtain ⟨x, hx, rfl⟩ := memW w hw; have hx' := hall x hx; simp_all
+
+theorem crossBlock_sound {M t m60 nu ls : Nat} {ws : List W} {zs : List Nat}
+    (tr : livePor (bopM M) (uopM M) t nu ls zs (ws.map W.tt).toFinset) :
+    ¬ crossBlock M t m60 nu ws = true := by
+  intro h
+  simp only [crossBlock, Bool.and_eq_true] at h
+  have hnu : nu ≤ 1 := by have := Nat.beq_eq.mp h.1; omega
+  cases e : crossHint M m60 ws with
+  | none => simp [e] at h
+  | some v => exact validateCross_sound hnu (livePor_to_trace tr) (by simpa [e] using h.2)
+
 end ReadOnce605
 
 theorem noptF_complete {M target : ℕ} {avM_fn : ℕ → Finset ℕ} {pairs : List (ℕ × ℕ)} {lanes : List (ℕ × ℕ)}
@@ -4077,7 +4228,11 @@ theorem noptF_complete {M target : ℕ} {avM_fn : ℕ → Finset ℕ} {pairs : L
         exact reach2W_complete hnd (fun w hw => (hwf w hw).sub) ht0 ht1 (livePor_to_trace hpor) hle
       | succ k =>
         intro nu ls pz zs ws hnd hwf hinv hpor hle
-        rw [quad_step, if_neg (ReadOnce605.block_sound hnd hle hpor)]
+        have hnb : (ReadOnce605.block M target (k + 3) ws || ReadOnce605.crossBlock M target (2 ^ pairs.length - 1) nu ws) = false := by
+          have h1 := ReadOnce605.block_sound hnd hle hpor
+          have h2 := ReadOnce605.crossBlock_sound (m60 := 2 ^ pairs.length - 1) hpor
+          cases hb1 : ReadOnce605.block M target (k + 3) ws <;> cases hb2 : ReadOnce605.crossBlock M target (2 ^ pairs.length - 1) nu ws <;> simp_all
+        rw [quad_step, hnb]; simp only [Bool.false_eq_true, ↓reduceIte]
         change Bool.rec (motive := fun _ => Bool)
           (stepF M target (2 ^ pairs.length - 1) (packedGuard lanes.length) (k + 2)
             (noptF M target (M ^^^ target) (2 ^ pairs.length - 1) (packedGuard lanes.length) (k + 2) nu)
@@ -5085,26 +5240,26 @@ def j1 : Job := ⟨0x71c71c000,4433461248,0x614308000,0x7ffffffff,0,0,6,[]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem g5 : SubRefute 0x71c71c000 6 1 := j1.cert (by decide +kernel) ball_nil (by decide +kernel)
-def j2 : Job := ⟨443025024,0x8400280,304612352,0xfffff,0,0,5,[]⟩
+def j2 : Job := ⟨0xb2c000b00,4429187584,0xa24000100,0xfffff,0,0,5,[]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g6 : SubRefute 443025024 5 1 := j2.cert (by decide +kernel) ball_nil (by decide +kernel)
+theorem g6 : SubRefute 0xb2c000b00 5 1 := j2.cert (by decide +kernel) ball_nil (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g7 : SubRefute 443025024 5 1 := Sym605.transfer [(7,8),(8,10),(10,11),(19,20),(20,23),(21,24),(22,26),(23,29),(24,30),(25,31),(26,28),(28,32),(29,31),(30,33),(31,34),(34,35)] (B := 47982840576) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
 def j3 : Job := ⟨0x79e780780,4433379968,0x696380500,0x7fffffffffffff,32,33,7,[(443025024,6)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g7 : SubRefute 0x79e780780 7 1 := j3.cert (by decide +kernel) (bc g6 ball_nil) (by decide +kernel)
+theorem g8 : SubRefute 0x79e780780 7 1 := j3.cert (by decide +kernel) (bc g7 ball_nil) (by decide +kernel)
 set_option maxRecDepth 100000 in
-theorem g8 : SubRefute 65446874880 7 1 := Sym605.transfer [(7,11),(19,23),(25,29),(31,35)] (B := 32723437440) (by decide +kernel) (by decide +kernel) (by decide +kernel) g7
+theorem g9 : SubRefute 65446874880 7 1 := Sym605.transfer [(7,11),(19,23),(25,29),(31,35)] (B := 32723437440) (by decide +kernel) (by decide +kernel) (by decide +kernel) g8
 set_option maxRecDepth 100000 in
-theorem g9 : SubRefute 477216768 5 1 := Sym605.transfer [(7,14),(8,14),(9,16),(10,15),(11,14),(12,16),(13,15),(15,16),(19,26),(20,26),(21,28),(22,27),(25,26)] (B := 443025024) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
+theorem g10 : SubRefute 15267267456 5 1 := Sym605.transfer [(7,10),(10,11),(25,28),(28,29),(31,34),(34,35)] (B := 47982840576) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
 set_option maxRecDepth 100000 in
-theorem g10 : SubRefute 7456512 5 1 := Sym605.transfer [(7,14),(8,14),(9,16),(10,15),(14,17),(15,18),(16,19),(17,23),(18,24),(19,23),(20,25),(21,24),(22,23),(23,26),(24,27),(26,28),(27,28)] (B := 443025024) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
-def j4 : Job := ⟨477218560,0x8414200,338724096,0x7ffffffff,2080,2080,6,[(477216768,6),(7456512,6)]⟩
+theorem g11 : SubRefute 234939264 5 1 := Sym605.transfer [(7,10),(10,11),(13,16),(14,17),(15,18),(16,19),(17,20),(18,21),(19,22),(20,23),(21,24),(22,28),(23,29),(24,30),(25,31),(28,32),(29,31),(30,33),(31,34),(32,34),(34,35)] (B := 47982840576) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
+def j4 : Job := ⟨0x38e00e380,4429202048,0x28600a100,0x7ffffffff,2080,2080,6,[(0x38e000380,6),(0xe00e380,6)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g11 : SubRefute 477218560 6 1 := j4.cert (by decide +kernel) (bc g9 (bc g10 ball_nil)) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g12 : SubRefute 15267324800 6 1 := Sym605.transfer [(7,10),(8,13),(9,14),(10,15),(13,16),(14,15),(15,16),(20,25),(21,26),(22,27),(23,25),(24,26),(25,27),(26,31),(27,32),(28,33),(29,32),(30,31),(31,33)] (B := 477218560) (by decide +kernel) (by decide +kernel) (by decide +kernel) g11
+theorem g12 : SubRefute 0x38e00e380 6 1 := j4.cert (by decide +kernel) (bc g10 (bc g11 ball_nil)) (by decide +kernel)
 def j5 : Job := ⟨0x980026980,4295116928,0x880002100,0xfffff,0,0,5,[]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -5121,47 +5276,59 @@ def j7 : Job := ⟨0xf3cf3c000,4433592320,0xe34b08000,0xfffffffffffffff,0,0,7,[]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem g17 : SubRefute 0xf3cf3c000 7 1 := j7.cert (by decide +kernel) ball_nil (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g18 : SubRefute 477218560 6 1 := Sym605.transfer [(7,14),(8,15),(9,16),(10,14),(13,15),(14,16),(15,16),(20,23),(21,24),(22,25),(23,29),(24,30),(25,29),(26,30),(27,29),(28,31),(29,32),(30,33),(31,33)] (B := 15267324800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g12
+set_option maxRecDepth 100000 in
+theorem g19 : SubRefute 954207744 5 1 := Sym605.transfer [(8,10),(21,24),(22,25),(23,26),(24,30),(25,31),(26,28),(28,32),(30,33),(31,34),(32,34),(34,35)] (B := 47982840576) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
+set_option maxRecDepth 100000 in
+theorem g20 : SubRefute 30534647808 5 1 := Sym605.transfer [(8,15),(9,14),(10,15),(11,16),(12,14),(13,15),(14,16),(15,16),(26,33),(27,32),(28,29),(29,34),(34,35)] (B := 47982840576) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
+set_option maxRecDepth 100000 in
+theorem g21 : SubRefute 477216768 5 1 := Sym605.transfer [(8,15),(9,16),(10,15),(11,14),(12,16),(13,15),(15,16),(20,23),(21,24),(22,25),(23,29),(24,30),(25,31),(26,30),(27,31),(28,32),(30,33),(31,34),(32,34),(33,34),(34,35)] (B := 47982840576) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
+set_option maxRecDepth 100000 in
+theorem g22 : SubRefute 47983017984 5 1 := Sym605.transfer [(8,15),(9,14),(10,15),(11,17),(12,14),(13,15),(14,17),(15,17),(16,17),(26,33),(27,32),(29,35)] (B := 47982840576) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
+set_option maxRecDepth 100000 in
+theorem g23 : SubRefute 954433536 5 1 := Sym605.transfer [(8,15),(9,16),(10,15),(11,17),(12,16),(13,15),(14,17),(15,16),(21,24),(22,25),(23,26),(24,30),(25,31),(26,30),(27,31),(28,32),(29,30),(30,33),(31,34),(32,34),(33,34),(34,35)] (B := 47982840576) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
 namespace N1
-def job : Job := ⟨0xf3cf3cf00,4433594880,0xe34b08500,0xffffffffffffffffffffffff,0x20820820820820,0x238a18628e18a2,10,[(0xb2c02cb00,8),(954437120,8),(0xf00f3cf00,9),(0x71c71c000,7),(0xf3cf00f00,8),(0xf3c03cf00,9),(0x3cf3cf00,9),(0xf3cf3c000,8),(477218560,7)]⟩
-def w0 : W := ⟨3840,0xffffff,0x3003003003003003003003,0xffcffc,0x3003003003003003ffcffc,0x40000040000,0,0x40000040000⟩
-def w1 : W := ⟨245760,0xfffffffff000000,0x4004004004004004004004,0xffbffbffb000000,0x4004004ffbffbffb004004,16777216,0,16777216⟩
-def w2 : W := ⟨0xf00000,0xfff000000000000000,0x38038038038038038038038,0xfc7000000000000000,0x38038fc7038038038038038,0x40000001,0,0x40000001⟩
+def job : Job := ⟨0xf3cf3cf00,4433594880,0xe34b08500,0xffffffffffffffffffffffff,0x20820820820820820820820,0x249249249238a18628e18a2,10,[(0xb2c02cb00,8),(954437120,8),(0xf00f3cf00,9),(0x71c71c000,7),(0xf3cf00f00,8),(0xf3c03cf00,9),(0x3cf3cf00,9),(0xf3cf3c000,8),(477218560,7),(0xb2c000b00,6),(954207744,6),(0x71c01c000,6),(477216768,6),(0xb2c02c000,6),(954433536,6)]⟩
+def w0 : W := ⟨3840,0xffffff,0x3003003003003003003003,0xffcffc,0x3003003003003003ffcffc,0x1041040000040000040000,0,0x1041040000040000040000⟩
+def w1 : W := ⟨245760,0xfffffffff000000,0x4004004004004004004004,0xffbffbffb000000,0x4004004ffbffbffb004004,0x1040000001000000,0,0x1040000001000000⟩
+def w2 : W := ⟨0xf00000,0xfff000000000000000,0x38038038038038038038038,0xfc7000000000000000,0x38038fc7038038038038038,0x40040040000040000001,0,0x40040040000040000001⟩
 def w3 : W := ⟨0x3c000000,0xfff000000000000000000,0x1c01c01c01c01c01c01c01c0,0xe3f000000000000000000,0x1c0e3f1c01c01c01c01c01c0,4096,0,4096⟩
-def w4 : W := ⟨0xf00000000,0xfff000000000000000000000,0xe00e00e00e00e00e00e00e00,0x1ff000000000000000000000,0x1ffe00e00e00e00e00e00e00,0x1001000000040,0,0x1001000000040⟩
-def w5 : W := ⟨4363141376,0xfff000000000000fff000000,0x49049049049049049049049,0xfb6000000000000fb6000000,0xfb6049049049049fb6049049,64,0,64⟩
+def w4 : W := ⟨0xf00000000,0xfff000000000000000000000,0xe00e00e00e00e00e00e00e00,0x1ff000000000000000000000,0x1ffe00e00e00e00e00e00e00,0x1001001001001000000040,0,0x1001001001001000000040⟩
+def w5 : W := ⟨4363141376,0xfff000000000000fff000000,0x49049049049049049049049,0xfb6000000000000fb6000000,0xfb6049049049049fb6049049,0x1000001000000000000040,0,0x1000001000000000000040⟩
 def w6 : W := ⟨8726282752,0xfff000000000000000fff,0x214214214214214214214214,0xdeb000000000000000deb,0x214deb214214214214214deb,0,0,0⟩
-def w7 : W := ⟨0x410410400,0xfff000fff000000000,0x482482482482482482482482,0xb7d000b7d000000000,0x482482b7d482b7d482482482,1,0,1⟩
-def w8 : W := ⟨0x820820800,0xfff000000fff000,0x920920920920920920920920,0x6df0000006df000,0x9209209206df9209206df920,0x1000000040000,0,0x1000000040000⟩
-def s0 : St := ⟨0,0x238618218a0860,[w0,w1,w2,w3,w5,w6,w7]⟩
-def s1 : St := ⟨0,0x228608218a1820,[w0,w1,w2,w4,w5,w6,w7]⟩
-def s2 : St := ⟨0,0x228608618a0821,[w0,w1,w3,w4,w5,w6,w7]⟩
-def s3 : St := ⟨0,0x228608228a0820,[w0,w2,w3,w4,w5,w6,w7]⟩
-def s4 : St := ⟨0,0x228a08218e0820,[w1,w2,w3,w4,w5,w6,w7]⟩
-def s5 : St := ⟨0,0x228608218a0820,[w0,w1,w2,w3,w4,w5,w6,w7]⟩
-def s6 : St := ⟨0,0x22861821860861,[w0,w1,w2,w3,w5,w6,w8]⟩
-def s7 : St := ⟨0,0x21860821861821,[w0,w1,w2,w4,w5,w6,w8]⟩
-def s8 : St := ⟨0,0x21860861860822,[w0,w1,w3,w4,w5,w6,w8]⟩
-def s9 : St := ⟨0,0x21860822860821,[w0,w2,w3,w4,w5,w6,w8]⟩
-def s10 : St := ⟨0,0x218a08218a0821,[w1,w2,w3,w4,w5,w6,w8]⟩
-def s11 : St := ⟨0,0x21860821860821,[w0,w1,w2,w3,w4,w5,w6,w8]⟩
-def s12 : St := ⟨0,0x22861821860860,[w0,w1,w2,w3,w5,w7,w8]⟩
-def s13 : St := ⟨0,0x21860821861820,[w0,w1,w2,w4,w5,w7,w8]⟩
-def s14 : St := ⟨0,0x21860861860821,[w0,w1,w3,w4,w5,w7,w8]⟩
-def s15 : St := ⟨0,0x21860822860820,[w0,w2,w3,w4,w5,w7,w8]⟩
-def s16 : St := ⟨0,0x218a08218a0820,[w1,w2,w3,w4,w5,w7,w8]⟩
-def s17 : St := ⟨0,0x21860821860820,[w0,w1,w2,w3,w4,w5,w7,w8]⟩
-def s18 : St := ⟨0,0x228618218608a0,[w0,w1,w2,w3,w6,w7,w8]⟩
-def s19 : St := ⟨0,0x21860821861860,[w0,w1,w2,w4,w6,w7,w8]⟩
-def s20 : St := ⟨0,0x21860861860861,[w0,w1,w3,w4,w6,w7,w8]⟩
-def s21 : St := ⟨0,0x21860822860860,[w0,w2,w3,w4,w6,w7,w8]⟩
-def s22 : St := ⟨0,0x218a08218a0860,[w1,w2,w3,w4,w6,w7,w8]⟩
-def s23 : St := ⟨0,0x21860821860860,[w0,w1,w2,w3,w4,w6,w7,w8]⟩
-def s24 : St := ⟨0,0x22861821860860,[w0,w1,w2,w3,w5,w6,w7,w8]⟩
-def s25 : St := ⟨0,0x21860821861820,[w0,w1,w2,w4,w5,w6,w7,w8]⟩
-def s26 : St := ⟨0,0x21860861860821,[w0,w1,w3,w4,w5,w6,w7,w8]⟩
-def s27 : St := ⟨0,0x21860822860820,[w0,w2,w3,w4,w5,w6,w7,w8]⟩
-def s28 : St := ⟨0,0x218a08218a0820,[w1,w2,w3,w4,w5,w6,w7,w8]⟩
-def s29 : St := ⟨0,0x21860821860820,[w0,w1,w2,w3,w4,w5,w6,w7,w8]⟩
+def w7 : W := ⟨0x410410400,0xfff000fff000000000,0x482482482482482482482482,0xb7d000b7d000000000,0x482482b7d482b7d482482482,0x40000040000000000001,0,0x40000040000000000001⟩
+def w8 : W := ⟨0x820820800,0xfff000000fff000,0x920920920920920920920920,0x6df0000006df000,0x9209209206df9209206df920,0x1040001000000040000,0,0x1040001000000040000⟩
+def s0 : St := ⟨0,0x228638a28638618218a0860,[w0,w1,w2,w3,w5,w6,w7]⟩
+def s1 : St := ⟨0,0x218628a18628608218a1820,[w0,w1,w2,w4,w5,w6,w7]⟩
+def s2 : St := ⟨0,0x218a28e18a28608618a0821,[w0,w1,w3,w4,w5,w6,w7]⟩
+def s3 : St := ⟨0,0x218628a28a28608228a0820,[w0,w2,w3,w4,w5,w6,w7]⟩
+def s4 : St := ⟨0,0x228a38e18628a08218e0820,[w1,w2,w3,w4,w5,w6,w7]⟩
+def s5 : St := ⟨0,0x218628a18628608218a0820,[w0,w1,w2,w3,w4,w5,w6,w7]⟩
+def s6 : St := ⟨0,0x228a28628a2861821860861,[w0,w1,w2,w3,w5,w6,w8]⟩
+def s7 : St := ⟨0,0x218a18618a1860821861821,[w0,w1,w2,w4,w5,w6,w8]⟩
+def s8 : St := ⟨0,0x218e18a18e1860861860822,[w0,w1,w3,w4,w5,w6,w8]⟩
+def s9 : St := ⟨0,0x218a18628e1860822860821,[w0,w2,w3,w4,w5,w6,w8]⟩
+def s10 : St := ⟨0,0x228e28a18a18a08218a0821,[w1,w2,w3,w4,w5,w6,w8]⟩
+def s11 : St := ⟨0,0x218a18618a1860821860821,[w0,w1,w2,w3,w4,w5,w6,w8]⟩
+def s12 : St := ⟨0,0x22862862862861821860860,[w0,w1,w2,w3,w5,w7,w8]⟩
+def s13 : St := ⟨0,0x21861861861860821861820,[w0,w1,w2,w4,w5,w7,w8]⟩
+def s14 : St := ⟨0,0x218a18a18a1860861860821,[w0,w1,w3,w4,w5,w7,w8]⟩
+def s15 : St := ⟨0,0x218618628a1860822860820,[w0,w2,w3,w4,w5,w7,w8]⟩
+def s16 : St := ⟨0,0x228a28a18618a08218a0820,[w1,w2,w3,w4,w5,w7,w8]⟩
+def s17 : St := ⟨0,0x21861861861860821860820,[w0,w1,w2,w3,w4,w5,w7,w8]⟩
+def s18 : St := ⟨0,0x238628638628618218608a0,[w0,w1,w2,w3,w6,w7,w8]⟩
+def s19 : St := ⟨0,0x22861862861860821861860,[w0,w1,w2,w4,w6,w7,w8]⟩
+def s20 : St := ⟨0,0x228a18a28a1860861860861,[w0,w1,w3,w4,w6,w7,w8]⟩
+def s21 : St := ⟨0,0x228618638a1860822860860,[w0,w2,w3,w4,w6,w7,w8]⟩
+def s22 : St := ⟨0,0x238a28a28618a08218a0860,[w1,w2,w3,w4,w6,w7,w8]⟩
+def s23 : St := ⟨0,0x22861862861860821860860,[w0,w1,w2,w3,w4,w6,w7,w8]⟩
+def s24 : St := ⟨0,0x22862862862861821860860,[w0,w1,w2,w3,w5,w6,w7,w8]⟩
+def s25 : St := ⟨0,0x21861861861860821861820,[w0,w1,w2,w4,w5,w6,w7,w8]⟩
+def s26 : St := ⟨0,0x218a18a18a1860861860821,[w0,w1,w3,w4,w5,w6,w7,w8]⟩
+def s27 : St := ⟨0,0x218618628a1860822860820,[w0,w2,w3,w4,w5,w6,w7,w8]⟩
+def s28 : St := ⟨0,0x228a28a18618a08218a0820,[w1,w2,w3,w4,w5,w6,w7,w8]⟩
+def s29 : St := ⟨0,0x21861861861860821860820,[w0,w1,w2,w3,w4,w5,w6,w7,w8]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem valid : job.valid = true := by decide +kernel
@@ -5169,275 +5336,202 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem recover : job.roots = [s0,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15,s16,s17,s18,s19,s20,s21,s22,s23,s24,s25,s26,s27,s28,s29] := by rfl
 def v0 : W := ⟨249600,0xfffffffffffffff,0x7007007007007007007007,0xff8ff8ff8ff8ff8,0x7007007ff8ff8ff8ff8ff8,0,0,0⟩
-def v1 : W := ⟨0xf00f00,0xfff000000000ffffff,0x3b03b03b03b03b03b03b03b,0xfc4000000000fc4fc4,0x3b03bfc403b03b03bfc4fc4,0,0,0⟩
+def v1 : W := ⟨0xf00f00,0xfff000000000ffffff,0x3b03b03b03b03b03b03b03b,0xfc4000000000fc4fc4,0x3b03bfc403b03b03bfc4fc4,0x40040000000000000000,0,0x40040000000000000000⟩
 def v2 : W := ⟨0x3c000f00,0xfff000000000000ffffff,0x1c31c31c31c31c31c31c31c3,0xe3c000000000000e3ce3c,0x1c3e3c1c31c31c31c3e3ce3c,0,0,0⟩
-def v3 : W := ⟨4363144960,0xfff000000000000fffffffff,0x4b04b04b04b04b04b04b04b,0xfb4000000000000fb4fb4fb4,0xfb404b04b04b04bfb4fb4fb4,0,0,0⟩
+def v3 : W := ⟨4363144960,0xfff000000000000fffffffff,0x4b04b04b04b04b04b04b04b,0xfb4000000000000fb4fb4fb4,0xfb404b04b04b04bfb4fb4fb4,0x1000000000000000000000,0,0x1000000000000000000000⟩
 def v4 : W := ⟨8726286080,0xfff000000000000ffffff,0x217217217217217217217217,0xde8000000000000de8de8,0x217de8217217217217de8de8,0,0,0⟩
-def v5 : W := ⟨0xf3c000,0xffffffffffff000000,0x3c03c03c03c03c03c03c03c,0xfc3fc3fc3fc3000000,0x3c03cfc3fc3fc3fc303c03c,0,0,0⟩
+def v5 : W := ⟨0xf3c000,0xffffffffffff000000,0x3c03c03c03c03c03c03c03c,0xfc3fc3fc3fc3000000,0x3c03cfc3fc3fc3fc303c03c,0x40000000000000,0,0x40000000000000⟩
 def v6 : W := ⟨0x3c03c000,0xfff000fffffffff000000,0x1c41c41c41c41c41c41c41c4,0xe3b000e3be3be3b000000,0x1c4e3b1c4e3be3be3b1c41c4,0,0,0⟩
-def v7 : W := ⟨4363370752,0xfff000000fffffffff000000,0x4d04d04d04d04d04d04d04d,0xfb2000000fb2fb2fb2000000,0xfb204d04dfb2fb2fb204d04d,0,0,0⟩
+def v7 : W := ⟨4363370752,0xfff000000fffffffff000000,0x4d04d04d04d04d04d04d04d,0xfb2000000fb2fb2fb2000000,0xfb204d04dfb2fb2fb204d04d,0x1000000000000000,0,0x1000000000000000⟩
 def v8 : W := ⟨8726495744,0xfff000fffffffff000fff,0x214214214214214214214214,0xdeb000debdebdeb000deb,0x214deb214debdebdeb214deb,0,0,0⟩
-def v9 : W := ⟨0x41043c400,0xffffffffffff000000,0x486486486486486486486486,0xb79b79b79b79000000,0x486486b79b79b79b79486486,0,0,0⟩
+def v9 : W := ⟨0x41043c400,0xffffffffffff000000,0x486486486486486486486486,0xb79b79b79b79000000,0x486486b79b79b79b79486486,0x40000000000000,0,0x40000000000000⟩
 def v10 : W := ⟨8739914240,0xffffff000000000000fff,0x23c23c23c23c23c23c23c23c,0xdc3dc3000000000000dc3,0x23cdc3dc323c23c23c23cdc3,0,0,0⟩
 def v11 : W := ⟨0x43c410400,0xffffff000fff000000000,0x5c25c25c25c25c25c25c25c2,0xa3da3d000a3d000000000,0x5c2a3da3d5c2a3d5c25c25c2,0,0,0⟩
 def v12 : W := ⟨0x30c30c300,0xffffff000000000fff000fff,0x25d25d25d25d25d25d25d25d,0xda2da2000000000da2000da2,0xda2da225d25d25dda225dda2,0,0,0⟩
 def v13 : W := ⟨0x514514500,0xfff000fff000ffffff000000,0x4cb4cb4cb4cb4cb4cb4cb4cb,0xb34000b34000b34b34000000,0xb344cbb344cbb34b344cb4cb,0,0,0⟩
 def v14 : W := ⟨0x618618600,0xffffff000fff000000fff,0x696696696696696696696696,0x969969000969000000969,0x696969969696969696696969,0,0,0⟩
 set_option maxRecDepth 100000 in
-def B0 : List St := [⟨249600,0x23821821860860,[v0,w0,w2,w3,w5,w6,w7]⟩,⟨249600,0x238618208a0860,[v0,w1,w2,w3,w5,w6,w7]⟩,⟨249600,0x23821820860860,[v0,w0,w1,w2,w3,w5,w6,w7]⟩,⟨0xf00f00,0x23821821860860,[v1,w0,w1,w3,w5,w6,w7]⟩,⟨0x3c000f00,0x23821821860860,[v2,w0,w1,w2,w5,w6,w7]⟩,⟨4363144960,0x23821821860820,[v3,w0,w5,w1,w2,w3,w6,w7]⟩,⟨8726286080,0x23821821860860,[v4,w0,w1,w2,w3,w5,w7]⟩,⟨8726286080,0x23821821860860,[v4,w0,w6,w1,w2,w3,w5,w7]⟩,⟨0xf3c000,0x238618208a0860,[v5,w1,w0,w3,w5,w6,w7]⟩,⟨0x3c03c000,0x238618208a0860,[v6,w1,w0,w2,w5,w6,w7]⟩,⟨4363370752,0x238618218a0860,[v7,w0,w2,w3,w6,w7]⟩,⟨4363370752,0x238618208a0860,[v7,w1,w0,w2,w3,w6,w7]⟩,⟨4363370752,0x238618218a0820,[v7,w5,w0,w2,w3,w6,w7]⟩,⟨4363370752,0x238618208a0820,[v7,w1,w5,w0,w2,w3,w6,w7]⟩,⟨8726495744,0x238618218a0860,[v8,w6,w0,w2,w3,w5,w7]⟩,⟨8726495744,0x238618208a0860,[v8,w1,w6,w0,w2,w3,w5,w7]⟩,⟨0x41043c400,0x238618208a0860,[v9,w1,w0,w2,w3,w5,w6]⟩,⟨8739914240,0x238618218a0860,[v10,w0,w1,w3,w5,w7]⟩,⟨8739914240,0x238618218a0860,[v10,w6,w0,w1,w3,w5,w7]⟩,⟨0x43c410400,0x238618218a0860,[v11,w0,w1,w2,w5,w6]⟩,⟨0x30c30c300,0x238618218a0820,[v12,w5,w0,w1,w2,w3,w7]⟩,⟨0x30c30c300,0x238618218a0860,[v12,w6,w0,w1,w2,w3,w7]⟩,⟨0x30c30c300,0x238618218a0820,[v12,w5,w6,w0,w1,w2,w3,w7]⟩,⟨0x514514500,0x238618218a0820,[v13,w5,w0,w1,w2,w3,w6]⟩,⟨0x618618600,0x238618218a0860,[v14,w6,w0,w1,w2,w3,w5]⟩]
+def B0 : List St := [⟨249600,0x21822862863821821860860,[v0,w0,w2,w3,w5,w6,w7]⟩,⟨249600,0x228638a18238618208a0860,[v0,w1,w2,w3,w5,w6,w7]⟩,⟨249600,0x21822861823821820860860,[v0,w0,w1,w2,w3,w5,w6,w7]⟩,⟨0xf00f00,0x21822862863821821860860,[v1,w0,w1,w3,w5,w6,w7]⟩,⟨0x3c000f00,0x21822862863821821860860,[v2,w0,w1,w2,w5,w6,w7]⟩,⟨4363144960,0x20822861863821821860820,[v3,w0,w5,w1,w2,w3,w6,w7]⟩,⟨8726286080,0x21822862863821821860860,[v4,w0,w1,w2,w3,w5,w7]⟩,⟨8726286080,0x21822862863821821860860,[v4,w0,w6,w1,w2,w3,w5,w7]⟩,⟨0xf3c000,0x228638a18238618208a0860,[v5,w1,w0,w3,w5,w6,w7]⟩,⟨0x3c03c000,0x228638a18238618208a0860,[v6,w1,w0,w2,w5,w6,w7]⟩,⟨4363370752,0x228638a28638618218a0860,[v7,w0,w2,w3,w6,w7]⟩,⟨4363370752,0x228638a18238618208a0860,[v7,w1,w0,w2,w3,w6,w7]⟩,⟨4363370752,0x218638a18638618218a0820,[v7,w5,w0,w2,w3,w6,w7]⟩,⟨4363370752,0x218638a08238618208a0820,[v7,w1,w5,w0,w2,w3,w6,w7]⟩,⟨8726495744,0x228638a28638618218a0860,[v8,w6,w0,w2,w3,w5,w7]⟩,⟨8726495744,0x228638a18238618208a0860,[v8,w1,w6,w0,w2,w3,w5,w7]⟩,⟨0x41043c400,0x228638a18238618208a0860,[v9,w1,w0,w2,w3,w5,w6]⟩,⟨8739914240,0x228638a28638618218a0860,[v10,w0,w1,w3,w5,w7]⟩,⟨8739914240,0x228638a28638618218a0860,[v10,w6,w0,w1,w3,w5,w7]⟩,⟨0x43c410400,0x228638a28638618218a0860,[v11,w0,w1,w2,w5,w6]⟩,⟨0x30c30c300,0x218638a18638618218a0820,[v12,w5,w0,w1,w2,w3,w7]⟩,⟨0x30c30c300,0x228638a28638618218a0860,[v12,w6,w0,w1,w2,w3,w7]⟩,⟨0x30c30c300,0x218638a18638618218a0820,[v12,w5,w6,w0,w1,w2,w3,w7]⟩,⟨0x514514500,0x218638a18638618218a0820,[v13,w5,w0,w1,w2,w3,w6]⟩,⟨0x618618600,0x228638a28638618218a0860,[v14,w6,w0,w1,w2,w3,w5]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem eqB0 : ([s0] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9) = B0 := rfl
+theorem eqB0 : ([s0] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9) = B0 := rfl
 set_option maxRecDepth 100000 in
-def fB0 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU0 : (([s0] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
+def fB0 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 1 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB0a0 : (((B0.drop 0).take 6).all fB0) = true := by decide +kernel
+theorem hU0 : (([s0] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB0a1 : (((B0.drop 6).take 11).all fB0) = true := by decide +kernel
+theorem cB0a0 : (((B0.drop 0).take 8).all fB0) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB0a2 : (((B0.drop 17).take 8).all fB0) = true := by decide +kernel
+theorem cB0a1 : (((B0.drop 8).take 10).all fB0) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cB0a2 : (((B0.drop 18).take 7).all fB0) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem hB0 : B0.all fB0 = true := by
   change (B0.drop 0).all fB0 = true
-  apply all_next _ _ 0 6 cB0a0
-  apply all_next _ _ 6 11 cB0a1
-  apply all_next _ _ 17 8 cB0a2
+  apply all_next _ _ 0 8 cB0a0
+  apply all_next _ _ 8 10 cB0a1
+  apply all_next _ _ 18 7 cB0a2
   rw [List.drop_eq_nil_of_le (show B0.length ≤ 25 by decide +kernel)]
   rfl
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h0 : job.reject s0 = true := by
-  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 7 1 [s0] (by decide +kernel) (eqB0.symm ▸ hB0) hU0
+  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 7 1 [s0] (by decide +kernel) (eqB0.symm ▸ hB0) hU0
   simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
-def v15 : W := ⟨0xf00000f00,0xfff000000000000000ffffff,0xe03e03e03e03e03e03e03e03,0x1fc0000000000000001fc1fc,0x1fce03e03e03e03e031fc1fc,0,0,0⟩
-def v16 : W := ⟨0xf0003c000,0xfff000000fffffffff000000,0xe04e04e04e04e04e04e04e04,0x1fb0000001fb1fb1fb000000,0x1fbe04e041fb1fb1fbe04e04,0,0,0⟩
+def v15 : W := ⟨0xf00000f00,0xfff000000000000000ffffff,0xe03e03e03e03e03e03e03e03,0x1fc0000000000000001fc1fc,0x1fce03e03e03e03e031fc1fc,0x1001000000000000000000,0,0x1001000000000000000000⟩
+def v16 : W := ⟨0xf0003c000,0xfff000000fffffffff000000,0xe04e04e04e04e04e04e04e04,0x1fb0000001fb1fb1fb000000,0x1fbe04e041fb1fb1fbe04e04,0x1000000000000000,0,0x1000000000000000⟩
 def v17 : W := ⟨4377821440,0xfff000fff000000fff000000,0x79079079079079079079079,0xf86000f86000000f86000000,0xf86079f86079079f86079079,0,0,0⟩
 def v18 : W := ⟨0xf10410400,0xfff000fff000fff000000000,0xe82e82e82e82e82e82e82e82,0x17d00017d00017d000000000,0x17de8217de8217de82e82e82,0,0,0⟩
 set_option maxRecDepth 100000 in
-def B1 : List St := [⟨249600,0x22820821861820,[v0,w0,w2,w4,w5,w6,w7]⟩,⟨249600,0x228608208a1820,[v0,w1,w2,w4,w5,w6,w7]⟩,⟨249600,0x22820820861820,[v0,w0,w1,w2,w4,w5,w6,w7]⟩,⟨0xf00f00,0x22820821861820,[v1,w0,w1,w4,w5,w6,w7]⟩,⟨0xf00000f00,0x22820821861820,[v15,w0,w1,w2,w5,w6,w7]⟩,⟨8726286080,0x228608218a1820,[v4,w1,w2,w4,w5,w7]⟩,⟨8726286080,0x22820821861820,[v4,w0,w1,w2,w4,w5,w7]⟩,⟨8726286080,0x228608218a1820,[v4,w6,w1,w2,w4,w5,w7]⟩,⟨8726286080,0x22820821861820,[v4,w0,w6,w1,w2,w4,w5,w7]⟩,⟨0xf3c000,0x228608208a1820,[v5,w1,w0,w4,w5,w6,w7]⟩,⟨0xf0003c000,0x228608208a1820,[v16,w1,w0,w2,w5,w6,w7]⟩,⟨4363370752,0x228608208a1820,[v7,w1,w0,w2,w4,w6,w7]⟩,⟨8726495744,0x228608208a1820,[v8,w1,w6,w0,w2,w4,w5,w7]⟩,⟨0x41043c400,0x228608208a1820,[v9,w1,w0,w2,w4,w5,w6]⟩,⟨4377821440,0x228608218a1820,[v17,w0,w1,w4,w6,w7]⟩,⟨0xf10410400,0x228608218a1820,[v18,w0,w1,w2,w5,w6]⟩,⟨0x30c30c300,0x228608218a1820,[v12,w6,w0,w1,w2,w4,w7]⟩,⟨0x618618600,0x228608218a1820,[v14,w6,w0,w1,w2,w4,w5]⟩]
+def B1 : List St := [⟨249600,0x20821861862820821861820,[v0,w0,w2,w4,w5,w6,w7]⟩,⟨249600,0x218628a08228608208a1820,[v0,w1,w2,w4,w5,w6,w7]⟩,⟨249600,0x20821860822820820861820,[v0,w0,w1,w2,w4,w5,w6,w7]⟩,⟨0xf00f00,0x20821861862820821861820,[v1,w0,w1,w4,w5,w6,w7]⟩,⟨0xf00000f00,0x20821861862820821861820,[v15,w0,w1,w2,w5,w6,w7]⟩,⟨8726286080,0x218628a18628608218a1820,[v4,w1,w2,w4,w5,w7]⟩,⟨8726286080,0x20821861862820821861820,[v4,w0,w1,w2,w4,w5,w7]⟩,⟨8726286080,0x218628a18628608218a1820,[v4,w6,w1,w2,w4,w5,w7]⟩,⟨8726286080,0x20821861862820821861820,[v4,w0,w6,w1,w2,w4,w5,w7]⟩,⟨0xf3c000,0x218628a08228608208a1820,[v5,w1,w0,w4,w5,w6,w7]⟩,⟨0xf0003c000,0x218628a08228608208a1820,[v16,w1,w0,w2,w5,w6,w7]⟩,⟨4363370752,0x218628a08228608208a1820,[v7,w1,w0,w2,w4,w6,w7]⟩,⟨8726495744,0x218628a08228608208a1820,[v8,w1,w6,w0,w2,w4,w5,w7]⟩,⟨0x41043c400,0x218628a08228608208a1820,[v9,w1,w0,w2,w4,w5,w6]⟩,⟨4377821440,0x218628a18628608218a1820,[v17,w0,w1,w4,w6,w7]⟩,⟨0xf10410400,0x218628a18628608218a1820,[v18,w0,w1,w2,w5,w6]⟩,⟨0x30c30c300,0x218628a18628608218a1820,[v12,w6,w0,w1,w2,w4,w7]⟩,⟨0x618618600,0x218628a18628608218a1820,[v14,w6,w0,w1,w2,w4,w5]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem eqB1 : ([s1] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9) = B1 := rfl
+theorem eqB1 : ([s1] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9) = B1 := rfl
 set_option maxRecDepth 100000 in
-def fB1 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU1 : (([s1] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
+def fB1 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 1 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB1a0 : (((B1.drop 0).take 11).all fB1) = true := by decide +kernel
+theorem hU1 : (([s1] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB1a1 : (((B1.drop 11).take 3).all fB1) = true := by decide +kernel
+theorem cB1a0 : (((B1.drop 0).take 14).all fB1) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB1a2 : (((B1.drop 14).take 4).all fB1) = true := by decide +kernel
+theorem cB1a1 : (((B1.drop 14).take 4).all fB1) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem hB1 : B1.all fB1 = true := by
   change (B1.drop 0).all fB1 = true
-  apply all_next _ _ 0 11 cB1a0
-  apply all_next _ _ 11 3 cB1a1
-  apply all_next _ _ 14 4 cB1a2
+  apply all_next _ _ 0 14 cB1a0
+  apply all_next _ _ 14 4 cB1a1
   rw [List.drop_eq_nil_of_le (show B1.length ≤ 18 by decide +kernel)]
   rfl
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h1 : job.reject s1 = true := by
-  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 7 1 [s1] (by decide +kernel) (eqB1.symm ▸ hB1) hU1
+  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 7 1 [s1] (by decide +kernel) (eqB1.symm ▸ hB1) hU1
   simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
-def v19 : W := ⟨0x410410f00,0xfff000fff000ffffff,0x483483483483483483483483,0xb7c000b7c000b7cb7c,0x483483b7c483b7c483b7cb7c,0,0,0⟩
+def v19 : W := ⟨0x410410f00,0xfff000fff000ffffff,0x483483483483483483483483,0xb7c000b7c000b7cb7c,0x483483b7c483b7c483b7cb7c,0x40000000000000000000,0,0x40000000000000000000⟩
 def v20 : W := ⟨5302665472,0xffffff000000000fff000000,0x1c91c91c91c91c91c91c91c9,0xe36e36000000000e36000000,0xe36e361c91c91c9e361c91c9,0,0,0⟩
 def v21 : W := ⟨0xf08208200,0xffffff000000000000000fff,0xe14e14e14e14e14e14e14e14,0x1eb1eb0000000000000001eb,0x1eb1ebe14e14e14e14e141eb,0,0,0⟩
 set_option maxRecDepth 100000 in
-def B2 : List St := [⟨249600,0x22820861860821,[v0,w0,w3,w4,w5,w6,w7]⟩,⟨249600,0x228608608a0821,[v0,w1,w3,w4,w5,w6,w7]⟩,⟨249600,0x22820860860821,[v0,w0,w1,w3,w4,w5,w6,w7]⟩,⟨0x3c000f00,0x22820861860821,[v2,w0,w1,w4,w5,w6,w7]⟩,⟨0xf00000f00,0x22820861860821,[v15,w0,w1,w3,w5,w6,w7]⟩,⟨8726286080,0x22820861860821,[v4,w0,w1,w3,w4,w5,w7]⟩,⟨8726286080,0x22820861860821,[v4,w0,w6,w1,w3,w4,w5,w7]⟩,⟨0x410410f00,0x22820861860820,[v19,w0,w7,w1,w3,w4,w5,w6]⟩,⟨0x3c03c000,0x228608608a0821,[v6,w1,w0,w4,w5,w6,w7]⟩,⟨0xf0003c000,0x228608608a0821,[v16,w1,w0,w3,w5,w6,w7]⟩,⟨4363370752,0x228608608a0821,[v7,w1,w0,w3,w4,w6,w7]⟩,⟨8726495744,0x228608618a0821,[v8,w6,w0,w3,w4,w5,w7]⟩,⟨8726495744,0x228608608a0821,[v8,w1,w6,w0,w3,w4,w5,w7]⟩,⟨0x41043c400,0x228608618a0821,[v9,w0,w3,w4,w5,w6]⟩,⟨0x41043c400,0x228608608a0821,[v9,w1,w0,w3,w4,w5,w6]⟩,⟨0x41043c400,0x228608618a0820,[v9,w7,w0,w3,w4,w5,w6]⟩,⟨0x41043c400,0x228608608a0820,[v9,w1,w7,w0,w3,w4,w5,w6]⟩,⟨5302665472,0x228608618a0821,[v20,w0,w1,w4,w6,w7]⟩,⟨0xf08208200,0x228608618a0821,[v21,w0,w1,w3,w5,w7]⟩,⟨0xf08208200,0x228608618a0821,[v21,w6,w0,w1,w3,w5,w7]⟩,⟨0x30c30c300,0x228608618a0821,[v12,w6,w0,w1,w3,w4,w7]⟩,⟨0x514514500,0x228608618a0820,[v13,w7,w0,w1,w3,w4,w6]⟩,⟨0x618618600,0x228608618a0821,[v14,w6,w0,w1,w3,w4,w5]⟩,⟨0x618618600,0x228608618a0820,[v14,w7,w0,w1,w3,w4,w5]⟩,⟨0x618618600,0x228608618a0820,[v14,w6,w7,w0,w1,w3,w4,w5]⟩]
+def B2 : List St := [⟨249600,0x208618a18a2820861860821,[v0,w0,w3,w4,w5,w6,w7]⟩,⟨249600,0x218a28e08628608608a0821,[v0,w1,w3,w4,w5,w6,w7]⟩,⟨249600,0x208618a0862820860860821,[v0,w0,w1,w3,w4,w5,w6,w7]⟩,⟨0x3c000f00,0x208618a18a2820861860821,[v2,w0,w1,w4,w5,w6,w7]⟩,⟨0xf00000f00,0x208618a18a2820861860821,[v15,w0,w1,w3,w5,w6,w7]⟩,⟨8726286080,0x208618a18a2820861860821,[v4,w0,w1,w3,w4,w5,w7]⟩,⟨8726286080,0x208618a18a2820861860821,[v4,w0,w6,w1,w3,w4,w5,w7]⟩,⟨0x410410f00,0x208218a1862820861860820,[v19,w0,w7,w1,w3,w4,w5,w6]⟩,⟨0x3c03c000,0x218a28e08628608608a0821,[v6,w1,w0,w4,w5,w6,w7]⟩,⟨0xf0003c000,0x218a28e08628608608a0821,[v16,w1,w0,w3,w5,w6,w7]⟩,⟨4363370752,0x218a28e08628608608a0821,[v7,w1,w0,w3,w4,w6,w7]⟩,⟨8726495744,0x218a28e18a28608618a0821,[v8,w6,w0,w3,w4,w5,w7]⟩,⟨8726495744,0x218a28e08628608608a0821,[v8,w1,w6,w0,w3,w4,w5,w7]⟩,⟨0x41043c400,0x218a28e18a28608618a0821,[v9,w0,w3,w4,w5,w6]⟩,⟨0x41043c400,0x218a28e08628608608a0821,[v9,w1,w0,w3,w4,w5,w6]⟩,⟨0x41043c400,0x218628e18628608618a0820,[v9,w7,w0,w3,w4,w5,w6]⟩,⟨0x41043c400,0x218628e08228608608a0820,[v9,w1,w7,w0,w3,w4,w5,w6]⟩,⟨5302665472,0x218a28e18a28608618a0821,[v20,w0,w1,w4,w6,w7]⟩,⟨0xf08208200,0x218a28e18a28608618a0821,[v21,w0,w1,w3,w5,w7]⟩,⟨0xf08208200,0x218a28e18a28608618a0821,[v21,w6,w0,w1,w3,w5,w7]⟩,⟨0x30c30c300,0x218a28e18a28608618a0821,[v12,w6,w0,w1,w3,w4,w7]⟩,⟨0x514514500,0x218628e18628608618a0820,[v13,w7,w0,w1,w3,w4,w6]⟩,⟨0x618618600,0x218a28e18a28608618a0821,[v14,w6,w0,w1,w3,w4,w5]⟩,⟨0x618618600,0x218628e18628608618a0820,[v14,w7,w0,w1,w3,w4,w5]⟩,⟨0x618618600,0x218628e18628608618a0820,[v14,w6,w7,w0,w1,w3,w4,w5]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem eqB2 : ([s2] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9) = B2 := rfl
+theorem eqB2 : ([s2] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9) = B2 := rfl
 set_option maxRecDepth 100000 in
-def fB2 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU2 : (([s2] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
+def fB2 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 1 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB2a0 : (((B2.drop 0).take 8).all fB2) = true := by decide +kernel
+theorem hU2 : (([s2] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB2a1 : (((B2.drop 8).take 9).all fB2) = true := by decide +kernel
+theorem cB2a0 : (((B2.drop 0).take 11).all fB2) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB2a2 : (((B2.drop 17).take 8).all fB2) = true := by decide +kernel
+theorem cB2a1 : (((B2.drop 11).take 11).all fB2) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cB2a2 : (((B2.drop 22).take 3).all fB2) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem hB2 : B2.all fB2 = true := by
   change (B2.drop 0).all fB2 = true
-  apply all_next _ _ 0 8 cB2a0
-  apply all_next _ _ 8 9 cB2a1
-  apply all_next _ _ 17 8 cB2a2
+  apply all_next _ _ 0 11 cB2a0
+  apply all_next _ _ 11 11 cB2a1
+  apply all_next _ _ 22 3 cB2a2
   rw [List.drop_eq_nil_of_le (show B2.length ≤ 25 by decide +kernel)]
   rfl
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h2 : job.reject s2 = true := by
-  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 7 1 [s2] (by decide +kernel) (eqB2.symm ▸ hB2) hU2
+  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 7 1 [s2] (by decide +kernel) (eqB2.symm ▸ hB2) hU2
   simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h3 : job.reject s3 = true := by decide +kernel
-def v22 : W := ⟨9598697984,0xfff000000000000000fff,0x3d43d43d43d43d43d43d43d4,0xc2b000000000000000c2b,0x3d4c2b3d43d43d43d43d4c2b,0,0,0⟩
-set_option maxRecDepth 100000 in
-def B4 : List St := [⟨0xf3c000,0x228a08208e0820,[v5,w1,w3,w4,w5,w6,w7]⟩,⟨0x3c03c000,0x228a08208e0820,[v6,w1,w2,w4,w5,w6,w7]⟩,⟨0xf0003c000,0x228a08208e0820,[v16,w1,w2,w3,w5,w6,w7]⟩,⟨4363370752,0x228a08208e0820,[v7,w1,w2,w3,w4,w6,w7]⟩,⟨8726495744,0x228a08208e0820,[v8,w1,w6,w2,w3,w4,w5,w7]⟩,⟨0x41043c400,0x228a08208e0820,[v9,w1,w2,w3,w4,w5,w6]⟩,⟨4377821440,0x228a08218e0820,[v17,w1,w3,w4,w6,w7]⟩,⟨5302665472,0x228a08218e0820,[v20,w1,w2,w4,w6,w7]⟩,⟨9598697984,0x228a08218e0820,[v22,w6,w1,w2,w4,w5,w7]⟩,⟨0x43c410400,0x228a08218e0820,[v11,w1,w2,w4,w5,w6]⟩,⟨0xf10410400,0x228a08218e0820,[v18,w1,w2,w3,w5,w6]⟩,⟨0x30c30c300,0x228a08218e0820,[v12,w6,w1,w2,w3,w4,w7]⟩,⟨0x618618600,0x228a08218e0820,[v14,w6,w1,w2,w3,w4,w5]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem eqB4 : ([s4] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9) = B4 := rfl
-set_option maxRecDepth 100000 in
-def fB4 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU4 : (([s4] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB4a0 : (((B4.drop 0).take 6).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB4a1 : (((B4.drop 6).take 7).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hB4 : B4.all fB4 = true := by
-  change (B4.drop 0).all fB4 = true
-  apply all_next _ _ 0 6 cB4a0
-  apply all_next _ _ 6 7 cB4a1
-  rw [List.drop_eq_nil_of_le (show B4.length ≤ 13 by decide +kernel)]
-  rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h4 : job.reject s4 = true := by
-  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 7 1 [s4] (by decide +kernel) (eqB4.symm ▸ hB4) hU4
-  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
+theorem h4 : job.reject s4 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h5 : job.reject s5 = true := by decide +kernel
-def v23 : W := ⟨0x82083c800,0xffffffffffff000,0x924924924924924924924924,0x6db6db6db6db000,0x9249249246db6db6db6db924,0,0,0⟩
-def v24 : W := ⟨0x820f20800,0xffffff000000fff000,0x938938938938938938938938,0x6c76c70000006c7000,0x9389386c76c79389386c7938,0,0,0⟩
-def v25 : W := ⟨0x83c820800,0xfff000fff000000fff000,0x9e09e09e09e09e09e09e09e0,0x61f00061f00000061f000,0x9e061f9e061f9e09e061f9e0,0,0,0⟩
-def v26 : W := ⟨0x924924900,0xfff000000fff000ffffff000,0x969969969969969969969969,0x696000000696000696696000,0x696969969696969696696969,0,0,0⟩
-def v27 : W := ⟨0xa28a28a00,0xfff000fff000000ffffff,0xb34b34b34b34b34b34b34b34,0x4cb0004cb0000004cb4cb,0xb344cbb344cbb34b344cb4cb,0,0,0⟩
+def v22 : W := ⟨0x82083c800,0xffffffffffff000,0x924924924924924924924924,0x6db6db6db6db000,0x9249249246db6db6db6db924,0,0,0⟩
+def v23 : W := ⟨0x820f20800,0xffffff000000fff000,0x938938938938938938938938,0x6c76c70000006c7000,0x9389386c76c79389386c7938,0x40000000000000000,0,0x40000000000000000⟩
+def v24 : W := ⟨0x83c820800,0xfff000fff000000fff000,0x9e09e09e09e09e09e09e09e0,0x61f00061f00000061f000,0x9e061f9e061f9e09e061f9e0,0,0,0⟩
+def v25 : W := ⟨0x924924900,0xfff000000fff000ffffff000,0x969969969969969969969969,0x696000000696000696696000,0x696969969696969696696969,0,0,0⟩
+def v26 : W := ⟨0xa28a28a00,0xfff000fff000000ffffff,0xb34b34b34b34b34b34b34b34,0x4cb0004cb0000004cb4cb,0xb344cbb344cbb34b344cb4cb,0,0,0⟩
 set_option maxRecDepth 100000 in
-def B6 : List St := [⟨249600,0x22821821820861,[v0,w0,w2,w3,w5,w6,w8]⟩,⟨249600,0x22861820860861,[v0,w1,w2,w3,w5,w6,w8]⟩,⟨249600,0x22821820820861,[v0,w0,w1,w2,w3,w5,w6,w8]⟩,⟨0xf00f00,0x22821821820861,[v1,w0,w1,w3,w5,w6,w8]⟩,⟨0x3c000f00,0x22821821820861,[v2,w0,w1,w2,w5,w6,w8]⟩,⟨4363144960,0x22821821820861,[v3,w0,w1,w2,w3,w6,w8]⟩,⟨4363144960,0x22821821820821,[v3,w0,w5,w1,w2,w3,w6,w8]⟩,⟨8726286080,0x22821821820861,[v4,w0,w6,w1,w2,w3,w5,w8]⟩,⟨0xf3c000,0x22861820860861,[v5,w1,w0,w3,w5,w6,w8]⟩,⟨0x3c03c000,0x22861820860861,[v6,w1,w0,w2,w5,w6,w8]⟩,⟨4363370752,0x22861821860861,[v7,w0,w2,w3,w6,w8]⟩,⟨4363370752,0x22861820860861,[v7,w1,w0,w2,w3,w6,w8]⟩,⟨4363370752,0x22861821860821,[v7,w5,w0,w2,w3,w6,w8]⟩,⟨4363370752,0x22861820860821,[v7,w1,w5,w0,w2,w3,w6,w8]⟩,⟨8726495744,0x22861821860861,[v8,w6,w0,w2,w3,w5,w8]⟩,⟨8726495744,0x22861820860861,[v8,w1,w6,w0,w2,w3,w5,w8]⟩,⟨0x82083c800,0x22861820860861,[v23,w1,w0,w2,w3,w5,w6]⟩,⟨0x82083c800,0x21861820820861,[v23,w1,w8,w0,w2,w3,w5,w6]⟩,⟨8739914240,0x22861821860861,[v10,w6,w0,w1,w3,w5,w8]⟩,⟨0x820f20800,0x21861821820861,[v24,w8,w0,w1,w3,w5,w6]⟩,⟨0x83c820800,0x22861821860861,[v25,w0,w1,w2,w5,w6]⟩,⟨0x83c820800,0x21861821820861,[v25,w8,w0,w1,w2,w5,w6]⟩,⟨0x30c30c300,0x22861821860821,[v12,w5,w0,w1,w2,w3,w8]⟩,⟨0x30c30c300,0x22861821860861,[v12,w6,w0,w1,w2,w3,w8]⟩,⟨0x30c30c300,0x22861821860821,[v12,w5,w6,w0,w1,w2,w3,w8]⟩,⟨0x924924900,0x22861821860821,[v26,w5,w0,w1,w2,w3,w6]⟩,⟨0x924924900,0x21861821820861,[v26,w8,w0,w1,w2,w3,w6]⟩,⟨0x924924900,0x21861821820821,[v26,w5,w8,w0,w1,w2,w3,w6]⟩,⟨0xa28a28a00,0x22861821860861,[v27,w6,w0,w1,w2,w3,w5]⟩,⟨0xa28a28a00,0x21861821820861,[v27,w8,w0,w1,w2,w3,w5]⟩,⟨0xa28a28a00,0x21861821820861,[v27,w6,w8,w0,w1,w2,w3,w5]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB6 : ([s6] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9) = B6 := rfl
-set_option maxRecDepth 100000 in
-def fB6 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 1 s.ls s.pz s.ws
+def B6 : List St := [⟨249600,0x218618228a2821821820861,[v0,w0,w2,w3,w5,w6,w8]⟩,⟨249600,0x228a2861862861820860861,[v0,w1,w2,w3,w5,w6,w8]⟩,⟨249600,0x21861821862821820820861,[v0,w0,w1,w2,w3,w5,w6,w8]⟩,⟨0xf00f00,0x218618228a2821821820861,[v1,w0,w1,w3,w5,w6,w8]⟩,⟨0x3c000f00,0x218618228a2821821820861,[v2,w0,w1,w2,w5,w6,w8]⟩,⟨4363144960,0x218618228a2821821820861,[v3,w0,w1,w2,w3,w6,w8]⟩,⟨4363144960,0x208618218a2821821820821,[v3,w0,w5,w1,w2,w3,w6,w8]⟩,⟨8726286080,0x218618228a2821821820861,[v4,w0,w6,w1,w2,w3,w5,w8]⟩,⟨0xf3c000,0x228a2861862861820860861,[v5,w1,w0,w3,w5,w6,w8]⟩,⟨0x3c03c000,0x228a2861862861820860861,[v6,w1,w0,w2,w5,w6,w8]⟩,⟨4363370752,0x228a28628a2861821860861,[v7,w0,w2,w3,w6,w8]⟩,⟨4363370752,0x228a2861862861820860861,[v7,w1,w0,w2,w3,w6,w8]⟩,⟨4363370752,0x218a28618a2861821860821,[v7,w5,w0,w2,w3,w6,w8]⟩,⟨4363370752,0x218a2860862861820860821,[v7,w1,w5,w0,w2,w3,w6,w8]⟩,⟨8726495744,0x228a28628a2861821860861,[v8,w6,w0,w2,w3,w5,w8]⟩,⟨8726495744,0x228a2861862861820860861,[v8,w1,w6,w0,w2,w3,w5,w8]⟩,⟨0x82083c800,0x228a2861862861820860861,[v22,w1,w0,w2,w3,w5,w6]⟩,⟨0x82083c800,0x228a1821861861820820861,[v22,w1,w8,w0,w2,w3,w5,w6]⟩,⟨8739914240,0x228a28628a2861821860861,[v10,w6,w0,w1,w3,w5,w8]⟩,⟨0x820f20800,0x228a18228a1861821820861,[v23,w8,w0,w1,w3,w5,w6]⟩,⟨0x83c820800,0x228a28628a2861821860861,[v24,w0,w1,w2,w5,w6]⟩,⟨0x83c820800,0x228a18228a1861821820861,[v24,w8,w0,w1,w2,w5,w6]⟩,⟨0x30c30c300,0x218a28618a2861821860821,[v12,w5,w0,w1,w2,w3,w8]⟩,⟨0x30c30c300,0x228a28628a2861821860861,[v12,w6,w0,w1,w2,w3,w8]⟩,⟨0x30c30c300,0x218a28618a2861821860821,[v12,w5,w6,w0,w1,w2,w3,w8]⟩,⟨0x924924900,0x218a28618a2861821860821,[v25,w5,w0,w1,w2,w3,w6]⟩,⟨0x924924900,0x228a18228a1861821820861,[v25,w8,w0,w1,w2,w3,w6]⟩,⟨0x924924900,0x218a18218a1861821820821,[v25,w5,w8,w0,w1,w2,w3,w6]⟩,⟨0xa28a28a00,0x228a28628a2861821860861,[v26,w6,w0,w1,w2,w3,w5]⟩,⟨0xa28a28a00,0x228a18228a1861821820861,[v26,w8,w0,w1,w2,w3,w5]⟩,⟨0xa28a28a00,0x228a18228a1861821820861,[v26,w6,w8,w0,w1,w2,w3,w5]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem hU6 : (([s6] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
+theorem eqB6 : ([s6] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9) = B6 := rfl
+set_option maxRecDepth 100000 in
+def fB6 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 1 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB6a0 : (((B6.drop 0).take 5).all fB6) = true := by decide +kernel
+theorem hU6 : (([s6] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB6a1 : (((B6.drop 5).take 13).all fB6) = true := by decide +kernel
+theorem cB6a0 : (((B6.drop 0).take 8).all fB6) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB6a2 : (((B6.drop 18).take 13).all fB6) = true := by decide +kernel
+theorem cB6a1 : (((B6.drop 8).take 13).all fB6) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cB6a2 : (((B6.drop 21).take 10).all fB6) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem hB6 : B6.all fB6 = true := by
   change (B6.drop 0).all fB6 = true
-  apply all_next _ _ 0 5 cB6a0
-  apply all_next _ _ 5 13 cB6a1
-  apply all_next _ _ 18 13 cB6a2
+  apply all_next _ _ 0 8 cB6a0
+  apply all_next _ _ 8 13 cB6a1
+  apply all_next _ _ 21 10 cB6a2
   rw [List.drop_eq_nil_of_le (show B6.length ≤ 31 by decide +kernel)]
   rfl
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h6 : job.reject s6 = true := by
-  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 7 1 [s6] (by decide +kernel) (eqB6.symm ▸ hB6) hU6
+  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 7 1 [s6] (by decide +kernel) (eqB6.symm ▸ hB6) hU6
   simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
-def v28 : W := ⟨0xf20820800,0xfff000000fff000000fff000,0xf20f20f20f20f20f20f20f20,0xdf0000000df0000000df000,0xdff20f200dff20f200dff20,0x1000000000000,0,0x1000000000000⟩
+def v27 : W := ⟨0xf20820800,0xfff000000fff000000fff000,0xf20f20f20f20f20f20f20f20,0xdf0000000df0000000df000,0xdff20f200dff20f200dff20,0x1000001000000000000,0,0x1000001000000000000⟩
 set_option maxRecDepth 100000 in
-def B7 : List St := [⟨249600,0x21820821821821,[v0,w0,w2,w4,w5,w6,w8]⟩,⟨249600,0x21860820861821,[v0,w1,w2,w4,w5,w6,w8]⟩,⟨249600,0x21820820821821,[v0,w0,w1,w2,w4,w5,w6,w8]⟩,⟨0xf00f00,0x21820821821821,[v1,w0,w1,w4,w5,w6,w8]⟩,⟨0xf00000f00,0x21820821821821,[v15,w0,w1,w2,w5,w6,w8]⟩,⟨4363144960,0x21860821861821,[v3,w1,w2,w4,w6,w8]⟩,⟨4363144960,0x21820821821821,[v3,w0,w1,w2,w4,w6,w8]⟩,⟨8726286080,0x21860821861821,[v4,w6,w1,w2,w4,w5,w8]⟩,⟨8726286080,0x21820821821821,[v4,w0,w6,w1,w2,w4,w5,w8]⟩,⟨0xf3c000,0x21860820861821,[v5,w1,w0,w4,w5,w6,w8]⟩,⟨0xf0003c000,0x21860820861821,[v16,w1,w0,w2,w5,w6,w8]⟩,⟨4363370752,0x21860820861821,[v7,w1,w0,w2,w4,w6,w8]⟩,⟨8726495744,0x21860820861821,[v8,w1,w6,w0,w2,w4,w5,w8]⟩,⟨0x82083c800,0x21860820861821,[v23,w1,w0,w2,w4,w5,w6]⟩,⟨0x82083c800,0x20860820821821,[v23,w1,w8,w0,w2,w4,w5,w6]⟩,⟨0x820f20800,0x20860821821821,[v24,w8,w0,w1,w4,w5,w6]⟩,⟨0xf20820800,0x21860821861821,[v28,w0,w1,w2,w5,w6]⟩,⟨0xf20820800,0x20860821821821,[v28,w8,w0,w1,w2,w5,w6]⟩,⟨0x30c30c300,0x21860821861821,[v12,w6,w0,w1,w2,w4,w8]⟩,⟨0x924924900,0x20860821821821,[v26,w8,w0,w1,w2,w4,w6]⟩,⟨0xa28a28a00,0x21860821861821,[v27,w6,w0,w1,w2,w4,w5]⟩,⟨0xa28a28a00,0x20860821821821,[v27,w8,w0,w1,w2,w4,w5]⟩,⟨0xa28a28a00,0x20860821821821,[v27,w6,w8,w0,w1,w2,w4,w5]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB7 : ([s7] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9) = B7 := rfl
-set_option maxRecDepth 100000 in
-def fB7 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 1 s.ls s.pz s.ws
+def B7 : List St := [⟨249600,0x208608218a1820821821821,[v0,w0,w2,w4,w5,w6,w8]⟩,⟨249600,0x218a1860861860820861821,[v0,w1,w2,w4,w5,w6,w8]⟩,⟨249600,0x20860820861820820821821,[v0,w0,w1,w2,w4,w5,w6,w8]⟩,⟨0xf00f00,0x208608218a1820821821821,[v1,w0,w1,w4,w5,w6,w8]⟩,⟨0xf00000f00,0x208608218a1820821821821,[v15,w0,w1,w2,w5,w6,w8]⟩,⟨4363144960,0x218a18618a1860821861821,[v3,w1,w2,w4,w6,w8]⟩,⟨4363144960,0x208608218a1820821821821,[v3,w0,w1,w2,w4,w6,w8]⟩,⟨8726286080,0x218a18618a1860821861821,[v4,w6,w1,w2,w4,w5,w8]⟩,⟨8726286080,0x208608218a1820821821821,[v4,w0,w6,w1,w2,w4,w5,w8]⟩,⟨0xf3c000,0x218a1860861860820861821,[v5,w1,w0,w4,w5,w6,w8]⟩,⟨0xf0003c000,0x218a1860861860820861821,[v16,w1,w0,w2,w5,w6,w8]⟩,⟨4363370752,0x218a1860861860820861821,[v7,w1,w0,w2,w4,w6,w8]⟩,⟨8726495744,0x218a1860861860820861821,[v8,w1,w6,w0,w2,w4,w5,w8]⟩,⟨0x82083c800,0x218a1860861860820861821,[v22,w1,w0,w2,w4,w5,w6]⟩,⟨0x82083c800,0x218a0820860860820821821,[v22,w1,w8,w0,w2,w4,w5,w6]⟩,⟨0x820f20800,0x218a08218a0860821821821,[v23,w8,w0,w1,w4,w5,w6]⟩,⟨0xf20820800,0x218a18618a1860821861821,[v27,w0,w1,w2,w5,w6]⟩,⟨0xf20820800,0x218a08218a0860821821821,[v27,w8,w0,w1,w2,w5,w6]⟩,⟨0x30c30c300,0x218a18618a1860821861821,[v12,w6,w0,w1,w2,w4,w8]⟩,⟨0x924924900,0x218a08218a0860821821821,[v25,w8,w0,w1,w2,w4,w6]⟩,⟨0xa28a28a00,0x218a18618a1860821861821,[v26,w6,w0,w1,w2,w4,w5]⟩,⟨0xa28a28a00,0x218a08218a0860821821821,[v26,w8,w0,w1,w2,w4,w5]⟩,⟨0xa28a28a00,0x218a08218a0860821821821,[v26,w6,w8,w0,w1,w2,w4,w5]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem hU7 : (([s7] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
+theorem eqB7 : ([s7] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9) = B7 := rfl
+set_option maxRecDepth 100000 in
+def fB7 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 1 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB7a0 : (((B7.drop 0).take 5).all fB7) = true := by decide +kernel
+theorem hU7 : (([s7] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB7a1 : (((B7.drop 5).take 6).all fB7) = true := by decide +kernel
+theorem cB7a0 : (((B7.drop 0).take 7).all fB7) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB7a2 : (((B7.drop 11).take 12).all fB7) = true := by decide +kernel
+theorem cB7a1 : (((B7.drop 7).take 16).all fB7) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem hB7 : B7.all fB7 = true := by
   change (B7.drop 0).all fB7 = true
-  apply all_next _ _ 0 5 cB7a0
-  apply all_next _ _ 5 6 cB7a1
-  apply all_next _ _ 11 12 cB7a2
+  apply all_next _ _ 0 7 cB7a0
+  apply all_next _ _ 7 16 cB7a1
   rw [List.drop_eq_nil_of_le (show B7.length ≤ 23 by decide +kernel)]
   rfl
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h7 : job.reject s7 = true := by
-  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 7 1 [s7] (by decide +kernel) (eqB7.symm ▸ hB7) hU7
+  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 7 1 [s7] (by decide +kernel) (eqB7.symm ▸ hB7) hU7
   simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
 set_option maxRecDepth 100000 in
-def B8 : List St := [⟨249600,0x21820861820822,[v0,w0,w3,w4,w5,w6,w8]⟩,⟨249600,0x21860860860822,[v0,w1,w3,w4,w5,w6,w8]⟩,⟨249600,0x21820860820822,[v0,w0,w1,w3,w4,w5,w6,w8]⟩,⟨0x3c000f00,0x21820861820822,[v2,w0,w1,w4,w5,w6,w8]⟩,⟨0xf00000f00,0x21820861820822,[v15,w0,w1,w3,w5,w6,w8]⟩,⟨4363144960,0x21860861860822,[v3,w1,w3,w4,w6,w8]⟩,⟨4363144960,0x21820861820822,[v3,w0,w1,w3,w4,w6,w8]⟩,⟨8726286080,0x21820861820822,[v4,w0,w6,w1,w3,w4,w5,w8]⟩,⟨0x3c03c000,0x21860860860822,[v6,w1,w0,w4,w5,w6,w8]⟩,⟨0xf0003c000,0x21860860860822,[v16,w1,w0,w3,w5,w6,w8]⟩,⟨4363370752,0x21860860860822,[v7,w1,w0,w3,w4,w6,w8]⟩,⟨8726495744,0x21860861860822,[v8,w6,w0,w3,w4,w5,w8]⟩,⟨8726495744,0x21860860860822,[v8,w1,w6,w0,w3,w4,w5,w8]⟩,⟨0x82083c800,0x21860860860822,[v23,w1,w0,w3,w4,w5,w6]⟩,⟨0x82083c800,0x20860860820822,[v23,w1,w8,w0,w3,w4,w5,w6]⟩,⟨5302665472,0x21860861860822,[v20,w0,w1,w4,w6,w8]⟩,⟨0x83c820800,0x21860861860822,[v25,w0,w1,w4,w5,w6]⟩,⟨0x83c820800,0x20860861820822,[v25,w8,w0,w1,w4,w5,w6]⟩,⟨0xf08208200,0x21860861860822,[v21,w0,w1,w3,w5,w8]⟩,⟨0xf08208200,0x21860861860822,[v21,w6,w0,w1,w3,w5,w8]⟩,⟨0xf20820800,0x21860861860822,[v28,w0,w1,w3,w5,w6]⟩,⟨0xf20820800,0x20860861820822,[v28,w8,w0,w1,w3,w5,w6]⟩,⟨0x30c30c300,0x21860861860822,[v12,w6,w0,w1,w3,w4,w8]⟩,⟨0x924924900,0x20860861820822,[v26,w8,w0,w1,w3,w4,w6]⟩,⟨0xa28a28a00,0x21860861860822,[v27,w6,w0,w1,w3,w4,w5]⟩,⟨0xa28a28a00,0x20860861820822,[v27,w8,w0,w1,w3,w4,w5]⟩,⟨0xa28a28a00,0x20860861820822,[v27,w6,w8,w0,w1,w3,w4,w5]⟩]
-set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem eqB8 : ([s8] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9) = B8 := rfl
-set_option maxRecDepth 100000 in
-def fB8 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU8 : (([s8] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB8a0 : (((B8.drop 0).take 3).all fB8) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB8a1 : (((B8.drop 3).take 3).all fB8) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB8a2 : (((B8.drop 6).take 5).all fB8) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB8a3 : (((B8.drop 11).take 6).all fB8) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB8a4 : (((B8.drop 17).take 10).all fB8) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hB8 : B8.all fB8 = true := by
-  change (B8.drop 0).all fB8 = true
-  apply all_next _ _ 0 3 cB8a0
-  apply all_next _ _ 3 3 cB8a1
-  apply all_next _ _ 6 5 cB8a2
-  apply all_next _ _ 11 6 cB8a3
-  apply all_next _ _ 17 10 cB8a4
-  rw [List.drop_eq_nil_of_le (show B8.length ≤ 27 by decide +kernel)]
-  rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h8 : job.reject s8 = true := by
-  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 7 1 [s8] (by decide +kernel) (eqB8.symm ▸ hB8) hU8
-  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
+theorem h8 : job.reject s8 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h9 : job.reject s9 = true := by decide +kernel
@@ -5465,117 +5559,71 @@ theorem h16 : job.reject s16 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h17 : job.reject s17 = true := by decide +kernel
-def v29 : W := ⟨0xc30c30c00,0xfffffffff000fff000,0xda2da2da2da2da2da2da2da2,0x25d25d25d00025d000,0xda2da225d25d25dda225dda2,0,0,0⟩
-set_option maxRecDepth 100000 in
-def B18 : List St := [⟨249600,0x228218218208a0,[v0,w0,w2,w3,w6,w7,w8]⟩,⟨249600,0x228618208608a0,[v0,w1,w2,w3,w6,w7,w8]⟩,⟨249600,0x228218208208a0,[v0,w0,w1,w2,w3,w6,w7,w8]⟩,⟨0xf00f00,0x228218218208a0,[v1,w0,w1,w3,w6,w7,w8]⟩,⟨0x3c000f00,0x228218218208a0,[v2,w0,w1,w2,w6,w7,w8]⟩,⟨8726286080,0x228218218208a0,[v4,w0,w6,w1,w2,w3,w7,w8]⟩,⟨0x410410f00,0x228618218608a0,[v19,w1,w2,w3,w6,w8]⟩,⟨0x410410f00,0x228218218208a0,[v19,w0,w1,w2,w3,w6,w8]⟩,⟨0xf3c000,0x228618208608a0,[v5,w1,w0,w3,w6,w7,w8]⟩,⟨0x3c03c000,0x228618208608a0,[v6,w1,w0,w2,w6,w7,w8]⟩,⟨8726495744,0x228618218608a0,[v8,w6,w0,w2,w3,w7,w8]⟩,⟨8726495744,0x228618208608a0,[v8,w1,w6,w0,w2,w3,w7,w8]⟩,⟨0x41043c400,0x228618208608a0,[v9,w1,w0,w2,w3,w6,w8]⟩,⟨0x82083c800,0x228618208608a0,[v23,w1,w0,w2,w3,w6,w7]⟩,⟨0x82083c800,0x218618208208a0,[v23,w1,w8,w0,w2,w3,w6,w7]⟩,⟨8739914240,0x228618218608a0,[v10,w0,w1,w3,w7,w8]⟩,⟨8739914240,0x228618218608a0,[v10,w6,w0,w1,w3,w7,w8]⟩,⟨0x820f20800,0x228618218608a0,[v24,w0,w1,w3,w6,w7]⟩,⟨0x820f20800,0x218618218208a0,[v24,w8,w0,w1,w3,w6,w7]⟩,⟨0x43c410400,0x228618218608a0,[v11,w0,w1,w2,w6,w8]⟩,⟨0x83c820800,0x228618218608a0,[v25,w0,w1,w2,w6,w7]⟩,⟨0x83c820800,0x218618218208a0,[v25,w8,w0,w1,w2,w6,w7]⟩,⟨0x618618600,0x228618218608a0,[v14,w6,w0,w1,w2,w3,w8]⟩,⟨0xa28a28a00,0x228618218608a0,[v27,w6,w0,w1,w2,w3,w7]⟩,⟨0xa28a28a00,0x218618218208a0,[v27,w8,w0,w1,w2,w3,w7]⟩,⟨0xa28a28a00,0x218618218208a0,[v27,w6,w8,w0,w1,w2,w3,w7]⟩,⟨0xc30c30c00,0x218618218208a0,[v29,w8,w0,w1,w2,w3,w6]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem eqB18 : ([s18] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9) = B18 := rfl
+theorem h18 : job.reject s18 = true := by decide +kernel
+def v28 : W := ⟨0xc30c30c00,0xfffffffff000fff000,0xda2da2da2da2da2da2da2da2,0x25d25d25d00025d000,0xda2da225d25d25dda225dda2,0,0,0⟩
 set_option maxRecDepth 100000 in
-def fB18 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU18 : (([s18] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
+def B19 : List St := [⟨249600,0x21820822861820821821860,[v0,w0,w2,w4,w6,w7,w8]⟩,⟨249600,0x22861861821860820861860,[v0,w1,w2,w4,w6,w7,w8]⟩,⟨249600,0x21820821821820820821860,[v0,w0,w1,w2,w4,w6,w7,w8]⟩,⟨0xf00f00,0x21820822861820821821860,[v1,w0,w1,w4,w6,w7,w8]⟩,⟨0xf00000f00,0x21820822861820821821860,[v15,w0,w1,w2,w6,w7,w8]⟩,⟨8726286080,0x22861862861860821861860,[v4,w6,w1,w2,w4,w7,w8]⟩,⟨8726286080,0x21820822861820821821860,[v4,w0,w6,w1,w2,w4,w7,w8]⟩,⟨0x410410f00,0x22861862861860821861860,[v19,w1,w2,w4,w6,w8]⟩,⟨0x410410f00,0x21820822861820821821860,[v19,w0,w1,w2,w4,w6,w8]⟩,⟨0xf3c000,0x22861861821860820861860,[v5,w1,w0,w4,w6,w7,w8]⟩,⟨0xf0003c000,0x22861861821860820861860,[v16,w1,w0,w2,w6,w7,w8]⟩,⟨8726495744,0x22861861821860820861860,[v8,w1,w6,w0,w2,w4,w7,w8]⟩,⟨0x41043c400,0x22861861821860820861860,[v9,w1,w0,w2,w4,w6,w8]⟩,⟨0x82083c800,0x22861861821860820861860,[v22,w1,w0,w2,w4,w6,w7]⟩,⟨0x82083c800,0x22860821820860820821860,[v22,w1,w8,w0,w2,w4,w6,w7]⟩,⟨0x820f20800,0x22861862861860821861860,[v23,w0,w1,w4,w6,w7]⟩,⟨0x820f20800,0x22860822860860821821860,[v23,w8,w0,w1,w4,w6,w7]⟩,⟨0xf20820800,0x22860822860860821821860,[v27,w8,w0,w1,w2,w6,w7]⟩,⟨0x618618600,0x22861862861860821861860,[v14,w6,w0,w1,w2,w4,w8]⟩,⟨0xa28a28a00,0x22861862861860821861860,[v26,w6,w0,w1,w2,w4,w7]⟩,⟨0xa28a28a00,0x22860822860860821821860,[v26,w8,w0,w1,w2,w4,w7]⟩,⟨0xa28a28a00,0x22860822860860821821860,[v26,w6,w8,w0,w1,w2,w4,w7]⟩,⟨0xc30c30c00,0x22860822860860821821860,[v28,w8,w0,w1,w2,w4,w6]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB18a0 : (((B18.drop 0).take 2).all fB18) = true := by decide +kernel
+theorem eqB19 : ([s19] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9) = B19 := rfl
+set_option maxRecDepth 100000 in
+def fB19 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 1 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB18a1 : (((B18.drop 2).take 4).all fB18) = true := by decide +kernel
+theorem hU19 : (([s19] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB18a2 : (((B18.drop 6).take 3).all fB18) = true := by decide +kernel
+theorem cB19a0 : (((B19.drop 0).take 8).all fB19) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB18a3 : (((B18.drop 9).take 6).all fB18) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB18a4 : (((B18.drop 15).take 4).all fB18) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB18a5 : (((B18.drop 19).take 8).all fB18) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hB18 : B18.all fB18 = true := by
-  change (B18.drop 0).all fB18 = true
-  apply all_next _ _ 0 2 cB18a0
-  apply all_next _ _ 2 4 cB18a1
-  apply all_next _ _ 6 3 cB18a2
-  apply all_next _ _ 9 6 cB18a3
-  apply all_next _ _ 15 4 cB18a4
-  apply all_next _ _ 19 8 cB18a5
-  rw [List.drop_eq_nil_of_le (show B18.length ≤ 27 by decide +kernel)]
-  rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h18 : job.reject s18 = true := by
-  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 7 1 [s18] (by decide +kernel) (eqB18.symm ▸ hB18) hU18
-  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
-set_option maxRecDepth 100000 in
-def B19 : List St := [⟨249600,0x21820821821860,[v0,w0,w2,w4,w6,w7,w8]⟩,⟨249600,0x21860820861860,[v0,w1,w2,w4,w6,w7,w8]⟩,⟨249600,0x21820820821860,[v0,w0,w1,w2,w4,w6,w7,w8]⟩,⟨0xf00f00,0x21820821821860,[v1,w0,w1,w4,w6,w7,w8]⟩,⟨0xf00000f00,0x21820821821860,[v15,w0,w1,w2,w6,w7,w8]⟩,⟨8726286080,0x21860821861860,[v4,w6,w1,w2,w4,w7,w8]⟩,⟨8726286080,0x21820821821860,[v4,w0,w6,w1,w2,w4,w7,w8]⟩,⟨0x410410f00,0x21860821861860,[v19,w1,w2,w4,w6,w8]⟩,⟨0x410410f00,0x21820821821860,[v19,w0,w1,w2,w4,w6,w8]⟩,⟨0xf3c000,0x21860820861860,[v5,w1,w0,w4,w6,w7,w8]⟩,⟨0xf0003c000,0x21860820861860,[v16,w1,w0,w2,w6,w7,w8]⟩,⟨8726495744,0x21860820861860,[v8,w1,w6,w0,w2,w4,w7,w8]⟩,⟨0x41043c400,0x21860820861860,[v9,w1,w0,w2,w4,w6,w8]⟩,⟨0x82083c800,0x21860820861860,[v23,w1,w0,w2,w4,w6,w7]⟩,⟨0x82083c800,0x20860820821860,[v23,w1,w8,w0,w2,w4,w6,w7]⟩,⟨0x820f20800,0x21860821861860,[v24,w0,w1,w4,w6,w7]⟩,⟨0x820f20800,0x20860821821860,[v24,w8,w0,w1,w4,w6,w7]⟩,⟨0xf20820800,0x20860821821860,[v28,w8,w0,w1,w2,w6,w7]⟩,⟨0x618618600,0x21860821861860,[v14,w6,w0,w1,w2,w4,w8]⟩,⟨0xa28a28a00,0x21860821861860,[v27,w6,w0,w1,w2,w4,w7]⟩,⟨0xa28a28a00,0x20860821821860,[v27,w8,w0,w1,w2,w4,w7]⟩,⟨0xa28a28a00,0x20860821821860,[v27,w6,w8,w0,w1,w2,w4,w7]⟩,⟨0xc30c30c00,0x20860821821860,[v29,w8,w0,w1,w2,w4,w6]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB19 : ([s19] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9) = B19 := rfl
-set_option maxRecDepth 100000 in
-def fB19 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU19 : (([s19] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB19a0 : (((B19.drop 0).take 7).all fB19) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB19a1 : (((B19.drop 7).take 5).all fB19) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB19a2 : (((B19.drop 12).take 11).all fB19) = true := by decide +kernel
+theorem cB19a1 : (((B19.drop 8).take 15).all fB19) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem hB19 : B19.all fB19 = true := by
   change (B19.drop 0).all fB19 = true
-  apply all_next _ _ 0 7 cB19a0
-  apply all_next _ _ 7 5 cB19a1
-  apply all_next _ _ 12 11 cB19a2
+  apply all_next _ _ 0 8 cB19a0
+  apply all_next _ _ 8 15 cB19a1
   rw [List.drop_eq_nil_of_le (show B19.length ≤ 23 by decide +kernel)]
   rfl
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h19 : job.reject s19 = true := by
-  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 7 1 [s19] (by decide +kernel) (eqB19.symm ▸ hB19) hU19
+  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 7 1 [s19] (by decide +kernel) (eqB19.symm ▸ hB19) hU19
   simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
 set_option maxRecDepth 100000 in
-def B20 : List St := [⟨249600,0x21820861820861,[v0,w0,w3,w4,w6,w7,w8]⟩,⟨249600,0x21860860860861,[v0,w1,w3,w4,w6,w7,w8]⟩,⟨249600,0x21820860820861,[v0,w0,w1,w3,w4,w6,w7,w8]⟩,⟨0x3c000f00,0x21820861820861,[v2,w0,w1,w4,w6,w7,w8]⟩,⟨0xf00000f00,0x21820861820861,[v15,w0,w1,w3,w6,w7,w8]⟩,⟨8726286080,0x21820861820861,[v4,w0,w6,w1,w3,w4,w7,w8]⟩,⟨0x410410f00,0x21820861820861,[v19,w0,w1,w3,w4,w6,w8]⟩,⟨0x410410f00,0x21820861820860,[v19,w0,w7,w1,w3,w4,w6,w8]⟩,⟨0x3c03c000,0x21860860860861,[v6,w1,w0,w4,w6,w7,w8]⟩,⟨0xf0003c000,0x21860860860861,[v16,w1,w0,w3,w6,w7,w8]⟩,⟨8726495744,0x21860861860861,[v8,w6,w0,w3,w4,w7,w8]⟩,⟨8726495744,0x21860860860861,[v8,w1,w6,w0,w3,w4,w7,w8]⟩,⟨0x41043c400,0x21860861860861,[v9,w0,w3,w4,w6,w8]⟩,⟨0x41043c400,0x21860860860861,[v9,w1,w0,w3,w4,w6,w8]⟩,⟨0x41043c400,0x21860861860860,[v9,w7,w0,w3,w4,w6,w8]⟩,⟨0x41043c400,0x21860860860860,[v9,w1,w7,w0,w3,w4,w6,w8]⟩,⟨0x82083c800,0x21860860860861,[v23,w1,w0,w3,w4,w6,w7]⟩,⟨0x82083c800,0x20860860820861,[v23,w1,w8,w0,w3,w4,w6,w7]⟩,⟨0x83c820800,0x21860861860861,[v25,w0,w1,w4,w6,w7]⟩,⟨0x83c820800,0x20860861820861,[v25,w8,w0,w1,w4,w6,w7]⟩,⟨0xf08208200,0x21860861860861,[v21,w6,w0,w1,w3,w7,w8]⟩,⟨0xf20820800,0x20860861820861,[v28,w8,w0,w1,w3,w6,w7]⟩,⟨0x618618600,0x21860861860861,[v14,w6,w0,w1,w3,w4,w8]⟩,⟨0x618618600,0x21860861860860,[v14,w7,w0,w1,w3,w4,w8]⟩,⟨0x618618600,0x21860861860860,[v14,w6,w7,w0,w1,w3,w4,w8]⟩,⟨0xa28a28a00,0x21860861860861,[v27,w6,w0,w1,w3,w4,w7]⟩,⟨0xa28a28a00,0x20860861820861,[v27,w8,w0,w1,w3,w4,w7]⟩,⟨0xa28a28a00,0x20860861820861,[v27,w6,w8,w0,w1,w3,w4,w7]⟩,⟨0xc30c30c00,0x21860861860860,[v29,w7,w0,w1,w3,w4,w6]⟩,⟨0xc30c30c00,0x20860861820861,[v29,w8,w0,w1,w3,w4,w6]⟩,⟨0xc30c30c00,0x20860861820860,[v29,w7,w8,w0,w1,w3,w4,w6]⟩]
+def B20 : List St := [⟨249600,0x218608628a1820861820861,[v0,w0,w3,w4,w6,w7,w8]⟩,⟨249600,0x228a18a1861860860860861,[v0,w1,w3,w4,w6,w7,w8]⟩,⟨249600,0x21860861861820860820861,[v0,w0,w1,w3,w4,w6,w7,w8]⟩,⟨0x3c000f00,0x218608628a1820861820861,[v2,w0,w1,w4,w6,w7,w8]⟩,⟨0xf00000f00,0x218608628a1820861820861,[v15,w0,w1,w3,w6,w7,w8]⟩,⟨8726286080,0x218608628a1820861820861,[v4,w0,w6,w1,w3,w4,w7,w8]⟩,⟨0x410410f00,0x218608628a1820861820861,[v19,w0,w1,w3,w4,w6,w8]⟩,⟨0x410410f00,0x21820862861820861820860,[v19,w0,w7,w1,w3,w4,w6,w8]⟩,⟨0x3c03c000,0x228a18a1861860860860861,[v6,w1,w0,w4,w6,w7,w8]⟩,⟨0xf0003c000,0x228a18a1861860860860861,[v16,w1,w0,w3,w6,w7,w8]⟩,⟨8726495744,0x228a18a28a1860861860861,[v8,w6,w0,w3,w4,w7,w8]⟩,⟨8726495744,0x228a18a1861860860860861,[v8,w1,w6,w0,w3,w4,w7,w8]⟩,⟨0x41043c400,0x228a18a28a1860861860861,[v9,w0,w3,w4,w6,w8]⟩,⟨0x41043c400,0x228a18a1861860860860861,[v9,w1,w0,w3,w4,w6,w8]⟩,⟨0x41043c400,0x228618a2861860861860860,[v9,w7,w0,w3,w4,w6,w8]⟩,⟨0x41043c400,0x228618a1821860860860860,[v9,w1,w7,w0,w3,w4,w6,w8]⟩,⟨0x82083c800,0x228a18a1861860860860861,[v22,w1,w0,w3,w4,w6,w7]⟩,⟨0x82083c800,0x228a0861860860860820861,[v22,w1,w8,w0,w3,w4,w6,w7]⟩,⟨0x83c820800,0x228a18a28a1860861860861,[v24,w0,w1,w4,w6,w7]⟩,⟨0x83c820800,0x228a08628a0860861820861,[v24,w8,w0,w1,w4,w6,w7]⟩,⟨0xf08208200,0x228a18a28a1860861860861,[v21,w6,w0,w1,w3,w7,w8]⟩,⟨0xf20820800,0x228a08628a0860861820861,[v27,w8,w0,w1,w3,w6,w7]⟩,⟨0x618618600,0x228a18a28a1860861860861,[v14,w6,w0,w1,w3,w4,w8]⟩,⟨0x618618600,0x228618a2861860861860860,[v14,w7,w0,w1,w3,w4,w8]⟩,⟨0x618618600,0x228618a2861860861860860,[v14,w6,w7,w0,w1,w3,w4,w8]⟩,⟨0xa28a28a00,0x228a18a28a1860861860861,[v26,w6,w0,w1,w3,w4,w7]⟩,⟨0xa28a28a00,0x228a08628a0860861820861,[v26,w8,w0,w1,w3,w4,w7]⟩,⟨0xa28a28a00,0x228a08628a0860861820861,[v26,w6,w8,w0,w1,w3,w4,w7]⟩,⟨0xc30c30c00,0x228618a2861860861860860,[v28,w7,w0,w1,w3,w4,w6]⟩,⟨0xc30c30c00,0x228a08628a0860861820861,[v28,w8,w0,w1,w3,w4,w6]⟩,⟨0xc30c30c00,0x22860862860860861820860,[v28,w7,w8,w0,w1,w3,w4,w6]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem eqB20 : ([s20] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9) = B20 := rfl
+theorem eqB20 : ([s20] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9) = B20 := rfl
 set_option maxRecDepth 100000 in
-def fB20 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU20 : (([s20] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
+def fB20 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 1 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB20a0 : (((B20.drop 0).take 8).all fB20) = true := by decide +kernel
+theorem hU20 : (([s20] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB20a1 : (((B20.drop 8).take 14).all fB20) = true := by decide +kernel
+theorem cB20a0 : (((B20.drop 0).take 10).all fB20) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB20a2 : (((B20.drop 22).take 9).all fB20) = true := by decide +kernel
+theorem cB20a1 : (((B20.drop 10).take 15).all fB20) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cB20a2 : (((B20.drop 25).take 6).all fB20) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem hB20 : B20.all fB20 = true := by
   change (B20.drop 0).all fB20 = true
-  apply all_next _ _ 0 8 cB20a0
-  apply all_next _ _ 8 14 cB20a1
-  apply all_next _ _ 22 9 cB20a2
+  apply all_next _ _ 0 10 cB20a0
+  apply all_next _ _ 10 15 cB20a1
+  apply all_next _ _ 25 6 cB20a2
   rw [List.drop_eq_nil_of_le (show B20.length ≤ 31 by decide +kernel)]
   rfl
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h20 : job.reject s20 = true := by
-  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 7 1 [s20] (by decide +kernel) (eqB20.symm ▸ hB20) hU20
+  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 7 1 [s20] (by decide +kernel) (eqB20.symm ▸ hB20) hU20
   simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -5601,89 +5649,86 @@ theorem h27 : job.reject s27 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h28 : job.reject s28 = true := by decide +kernel
-def v30 : W := ⟨512,4095,0,4095,4095,0x40000040000,0,0x40000040000⟩
-def v31 : W := ⟨2048,0xfff000,0,0xfff000,0xfff000,0x1040000040000,0,0x1040000040000⟩
-def v32 : W := ⟨0x820820f00,0xfff000000ffffff,0x923923923923923923923923,0x6dc0000006dc6dc,0x9239239236dc9239236dc6dc,262144,0,262144⟩
-def v33 : W := ⟨32768,0,0x4004004004004004004004,0,0x4004004004004004004004,16777216,0,16777216⟩
-def v34 : W := ⟨131072,0xfff000000000000,0,0xfff000000000000,0xfff000000000000,0x1000001040000,0,0x1000001040000⟩
-def v35 : W := ⟨0x410f10400,0xfff000fff000000000,0x4ba4ba4ba4ba4ba4ba4ba4ba,0xb45000b45000000000,0x4ba4bab454bab454ba4ba4ba,1,0,1⟩
-def v36 : W := ⟨0xf04104100,0xfff000000000000fff000000,0xe49e49e49e49e49e49e49e49,0x1b60000000000001b6000000,0x1b6e49e49e49e491b6e49e49,64,0,64⟩
+def v29 : W := ⟨512,4095,0,4095,4095,0x1041040000040000040000,0,0x1041040000040000040000⟩
+def v30 : W := ⟨2048,0xfff000,0,0xfff000,0xfff000,0x1041040001040000040000,0,0x1041040001040000040000⟩
+def v31 : W := ⟨0x820820f00,0xfff000000ffffff,0x923923923923923923923923,0x6dc0000006dc6dc,0x9239239236dc9239236dc6dc,0x1040000000000040000,0,0x1040000000000040000⟩
+def v32 : W := ⟨32768,0,0x4004004004004004004004,0,0x4004004004004004004004,0x1040000001000000,0,0x1040000001000000⟩
+def v33 : W := ⟨131072,0xfff000000000000,0,0xfff000000000000,0xfff000000000000,0x1041041000001040000,0,0x1041041000001040000⟩
+def v34 : W := ⟨0x410f10400,0xfff000fff000000000,0x4ba4ba4ba4ba4ba4ba4ba4ba,0xb45000b45000000000,0x4ba4bab454bab454ba4ba4ba,0x40000040000000000001,0,0x40000040000000000001⟩
+def v35 : W := ⟨9598697984,0xfff000000000000000fff,0x3d43d43d43d43d43d43d43d4,0xc2b000000000000000c2b,0x3d4c2b3d43d43d43d43d4c2b,0,0,0⟩
+def v36 : W := ⟨0xf04104100,0xfff000000000000fff000000,0xe49e49e49e49e49e49e49e49,0x1b60000000000001b6000000,0x1b6e49e49e49e491b6e49e49,0x1000001000000000000040,0,0x1000001000000000000040⟩
 set_option maxRecDepth 100000 in
-def B29 : List St := [⟨249600,0x21820820820820,[v0,w0,w1,w2,w3,w4,w5,w6,w7,w8]⟩,⟨0x3c000f00,0x21820821820820,[v2,w0,w1,w2,w4,w5,w6,w7,w8]⟩,⟨4363144960,0x21860821860820,[v3,w1,w2,w3,w4,w6,w7,w8]⟩,⟨4363144960,0x21820821820820,[v3,w0,w1,w2,w3,w4,w6,w7,w8]⟩,⟨512,0x21820821820820,[v30,w1,w2,w3,w4,w5,w7,w8]⟩,⟨8726286080,0x21860821860820,[v4,w1,w2,w3,w4,w5,w7,w8]⟩,⟨8726286080,0x21820821820820,[v4,w0,w1,w2,w3,w4,w5,w7,w8]⟩,⟨8726286080,0x21860821860820,[v4,w6,w1,w2,w3,w4,w5,w7,w8]⟩,⟨8726286080,0x21820821820820,[v4,w0,w6,w1,w2,w3,w4,w5,w7,w8]⟩,⟨0x410410f00,0x21860821860820,[v19,w1,w2,w3,w4,w5,w6,w8]⟩,⟨0x410410f00,0x21820821820820,[v19,w0,w1,w2,w3,w4,w5,w6,w8]⟩,⟨2048,0x20820821860820,[v31,w1,w2,w3,w4,w5,w6,w7]⟩,⟨0x820820f00,0x21860821860820,[v32,w1,w2,w3,w4,w5,w6,w7]⟩,⟨0x820820f00,0x21820821820820,[v32,w0,w1,w2,w3,w4,w5,w6,w7]⟩,⟨0x820820f00,0x20860821820820,[v32,w8,w1,w2,w3,w4,w5,w6,w7]⟩,⟨0xf3c000,0x21860820860820,[v5,w1,w0,w3,w4,w5,w6,w7,w8]⟩,⟨0xf0003c000,0x21860820860820,[v16,w1,w0,w2,w3,w5,w6,w7,w8]⟩,⟨4363370752,0x21860821860820,[v7,w0,w2,w3,w4,w6,w7,w8]⟩,⟨4363370752,0x21860820860820,[v7,w1,w0,w2,w3,w4,w6,w7,w8]⟩,⟨32768,0x21860820860820,[v33,w0,w2,w3,w4,w5,w7,w8]⟩,⟨32768,0x21860820860820,[v33,w6,w0,w2,w3,w4,w5,w7,w8]⟩,⟨8726495744,0x21860821860820,[v8,w0,w2,w3,w4,w5,w7,w8]⟩,⟨8726495744,0x21860820860820,[v8,w1,w0,w2,w3,w4,w5,w7,w8]⟩,⟨8726495744,0x21860821860820,[v8,w6,w0,w2,w3,w4,w5,w7,w8]⟩,⟨8726495744,0x21860820860820,[v8,w1,w6,w0,w2,w3,w4,w5,w7,w8]⟩,⟨0x41043c400,0x21860821860820,[v9,w0,w2,w3,w4,w5,w6,w8]⟩,⟨0x41043c400,0x21860820860820,[v9,w1,w0,w2,w3,w4,w5,w6,w8]⟩,⟨131072,0x20860820820820,[v34,w0,w2,w3,w4,w5,w6,w7]⟩,⟨0x82083c800,0x21860821860820,[v23,w0,w2,w3,w4,w5,w6,w7]⟩,⟨0x82083c800,0x21860820860820,[v23,w1,w0,w2,w3,w4,w5,w6,w7]⟩,⟨0x82083c800,0x20860821820820,[v23,w8,w0,w2,w3,w4,w5,w6,w7]⟩,⟨0x82083c800,0x20860820820820,[v23,w1,w8,w0,w2,w3,w4,w5,w6,w7]⟩,⟨4377821440,0x21860821860820,[v17,w0,w1,w3,w4,w6,w7,w8]⟩,⟨8739914240,0x21860821860820,[v10,w0,w1,w3,w4,w5,w7,w8]⟩,⟨8739914240,0x21860821860820,[v10,w6,w0,w1,w3,w4,w5,w7,w8]⟩,⟨0x410f10400,0x21860821860820,[v35,w0,w1,w3,w4,w5,w6,w8]⟩,⟨0x820f20800,0x21860821860820,[v24,w0,w1,w3,w4,w5,w6,w7]⟩,⟨0x820f20800,0x20860821820820,[v24,w8,w0,w1,w3,w4,w5,w6,w7]⟩,⟨5302665472,0x21860821860820,[v20,w0,w1,w2,w4,w6,w7,w8]⟩,⟨9598697984,0x21860821860820,[v22,w0,w1,w2,w4,w5,w7,w8]⟩,⟨9598697984,0x21860821860820,[v22,w6,w0,w1,w2,w4,w5,w7,w8]⟩,⟨0x43c410400,0x21860821860820,[v11,w0,w1,w2,w4,w5,w6,w8]⟩,⟨0x83c820800,0x21860821860820,[v25,w0,w1,w2,w4,w5,w6,w7]⟩,⟨0x83c820800,0x20860821820820,[v25,w8,w0,w1,w2,w4,w5,w6,w7]⟩,⟨0xf04104100,0x21860821860820,[v36,w0,w1,w2,w3,w6,w7,w8]⟩,⟨0xf08208200,0x21860821860820,[v21,w0,w1,w2,w3,w5,w7,w8]⟩,⟨0xf08208200,0x21860821860820,[v21,w6,w0,w1,w2,w3,w5,w7,w8]⟩,⟨0xf10410400,0x21860821860820,[v18,w0,w1,w2,w3,w5,w6,w8]⟩,⟨0xf20820800,0x21860821860820,[v28,w0,w1,w2,w3,w5,w6,w7]⟩,⟨0xf20820800,0x20860821820820,[v28,w8,w0,w1,w2,w3,w5,w6,w7]⟩,⟨0xa28a28a00,0x20860821820820,[v27,w6,w8,w0,w1,w2,w3,w4,w5,w7]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB29 : ([s29] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9) = B29 := rfl
-set_option maxRecDepth 100000 in
-def fB29 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 1 s.ls s.pz s.ws
+def B29 : List St := [⟨249600,0x20820820821820820820820,[v0,w0,w1,w2,w3,w4,w5,w6,w7,w8]⟩,⟨0x3c000f00,0x20820821861820821820820,[v2,w0,w1,w2,w4,w5,w6,w7,w8]⟩,⟨4363144960,0x21861861861860821860820,[v3,w1,w2,w3,w4,w6,w7,w8]⟩,⟨4363144960,0x20820821861820821820820,[v3,w0,w1,w2,w3,w4,w6,w7,w8]⟩,⟨512,0x20820821861820821820820,[v29,w1,w2,w3,w4,w5,w7,w8]⟩,⟨8726286080,0x21861861861860821860820,[v4,w1,w2,w3,w4,w5,w7,w8]⟩,⟨8726286080,0x20820821861820821820820,[v4,w0,w1,w2,w3,w4,w5,w7,w8]⟩,⟨8726286080,0x21861861861860821860820,[v4,w6,w1,w2,w3,w4,w5,w7,w8]⟩,⟨8726286080,0x20820821861820821820820,[v4,w0,w6,w1,w2,w3,w4,w5,w7,w8]⟩,⟨0x410410f00,0x21861861861860821860820,[v19,w1,w2,w3,w4,w5,w6,w8]⟩,⟨0x410410f00,0x20820821861820821820820,[v19,w0,w1,w2,w3,w4,w5,w6,w8]⟩,⟨2048,0x20821861860820821860820,[v30,w1,w2,w3,w4,w5,w6,w7]⟩,⟨0x820820f00,0x21861861861860821860820,[v31,w1,w2,w3,w4,w5,w6,w7]⟩,⟨0x820820f00,0x20820821861820821820820,[v31,w0,w1,w2,w3,w4,w5,w6,w7]⟩,⟨0x820820f00,0x21860821860860821820820,[v31,w8,w1,w2,w3,w4,w5,w6,w7]⟩,⟨0xf3c000,0x21861860821860820860820,[v5,w1,w0,w3,w4,w5,w6,w7,w8]⟩,⟨0xf0003c000,0x21861860821860820860820,[v16,w1,w0,w2,w3,w5,w6,w7,w8]⟩,⟨4363370752,0x21861861861860821860820,[v7,w0,w2,w3,w4,w6,w7,w8]⟩,⟨4363370752,0x21861860821860820860820,[v7,w1,w0,w2,w3,w4,w6,w7,w8]⟩,⟨32768,0x21861860821860820860820,[v32,w0,w2,w3,w4,w5,w7,w8]⟩,⟨32768,0x21861860821860820860820,[v32,w6,w0,w2,w3,w4,w5,w7,w8]⟩,⟨8726495744,0x21861861861860821860820,[v8,w0,w2,w3,w4,w5,w7,w8]⟩,⟨8726495744,0x21861860821860820860820,[v8,w1,w0,w2,w3,w4,w5,w7,w8]⟩,⟨8726495744,0x21861861861860821860820,[v8,w6,w0,w2,w3,w4,w5,w7,w8]⟩,⟨8726495744,0x21861860821860820860820,[v8,w1,w6,w0,w2,w3,w4,w5,w7,w8]⟩,⟨0x41043c400,0x21861861861860821860820,[v9,w0,w2,w3,w4,w5,w6,w8]⟩,⟨0x41043c400,0x21861860821860820860820,[v9,w1,w0,w2,w3,w4,w5,w6,w8]⟩,⟨131072,0x21860820820860820820820,[v33,w0,w2,w3,w4,w5,w6,w7]⟩,⟨0x82083c800,0x21861861861860821860820,[v22,w0,w2,w3,w4,w5,w6,w7]⟩,⟨0x82083c800,0x21861860821860820860820,[v22,w1,w0,w2,w3,w4,w5,w6,w7]⟩,⟨0x82083c800,0x21860821860860821820820,[v22,w8,w0,w2,w3,w4,w5,w6,w7]⟩,⟨0x82083c800,0x21860820820860820820820,[v22,w1,w8,w0,w2,w3,w4,w5,w6,w7]⟩,⟨4377821440,0x21861861861860821860820,[v17,w0,w1,w3,w4,w6,w7,w8]⟩,⟨8739914240,0x21861861861860821860820,[v10,w0,w1,w3,w4,w5,w7,w8]⟩,⟨8739914240,0x21861861861860821860820,[v10,w6,w0,w1,w3,w4,w5,w7,w8]⟩,⟨0x410f10400,0x21861861861860821860820,[v34,w0,w1,w3,w4,w5,w6,w8]⟩,⟨0x820f20800,0x21861861861860821860820,[v23,w0,w1,w3,w4,w5,w6,w7]⟩,⟨0x820f20800,0x21860821860860821820820,[v23,w8,w0,w1,w3,w4,w5,w6,w7]⟩,⟨5302665472,0x21861861861860821860820,[v20,w0,w1,w2,w4,w6,w7,w8]⟩,⟨9598697984,0x21861861861860821860820,[v35,w0,w1,w2,w4,w5,w7,w8]⟩,⟨9598697984,0x21861861861860821860820,[v35,w6,w0,w1,w2,w4,w5,w7,w8]⟩,⟨0x43c410400,0x21861861861860821860820,[v11,w0,w1,w2,w4,w5,w6,w8]⟩,⟨0x83c820800,0x21861861861860821860820,[v24,w0,w1,w2,w4,w5,w6,w7]⟩,⟨0x83c820800,0x21860821860860821820820,[v24,w8,w0,w1,w2,w4,w5,w6,w7]⟩,⟨0xf04104100,0x21861861861860821860820,[v36,w0,w1,w2,w3,w6,w7,w8]⟩,⟨0xf08208200,0x21861861861860821860820,[v21,w0,w1,w2,w3,w5,w7,w8]⟩,⟨0xf08208200,0x21861861861860821860820,[v21,w6,w0,w1,w2,w3,w5,w7,w8]⟩,⟨0xf10410400,0x21861861861860821860820,[v18,w0,w1,w2,w3,w5,w6,w8]⟩,⟨0xf20820800,0x21861861861860821860820,[v27,w0,w1,w2,w3,w5,w6,w7]⟩,⟨0xf20820800,0x21860821860860821820820,[v27,w8,w0,w1,w2,w3,w5,w6,w7]⟩,⟨0xa28a28a00,0x21860821860860821820820,[v26,w6,w8,w0,w1,w2,w3,w4,w5,w7]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem hU29 : (([s29] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
+theorem eqB29 : ([s29] : List St).flatMap (kidsLB 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9) = B29 := rfl
+set_option maxRecDepth 100000 in
+def fB29 (s : St) := !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 1 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB29a0 : (((B29.drop 0).take 2).all fB29) = true := by decide +kernel
+theorem hU29 : (([s29] : List St).flatMap (kidsLU 0xf3cf3cf00 0xffffffffffffffffffffffff 0x20820820820820820820820 9)).all (fun s => !noptF 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 9 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB29a1 : (((B29.drop 2).take 7).all fB29) = true := by decide +kernel
+theorem cB29a0 : (((B29.drop 0).take 3).all fB29) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB29a2 : (((B29.drop 9).take 12).all fB29) = true := by decide +kernel
+theorem cB29a1 : (((B29.drop 3).take 12).all fB29) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB29a3 : (((B29.drop 21).take 12).all fB29) = true := by decide +kernel
+theorem cB29a2 : (((B29.drop 15).take 7).all fB29) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB29a4 : (((B29.drop 33).take 6).all fB29) = true := by decide +kernel
+theorem cB29a3 : (((B29.drop 22).take 16).all fB29) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB29a5 : (((B29.drop 39).take 12).all fB29) = true := by decide +kernel
+theorem cB29a4 : (((B29.drop 38).take 13).all fB29) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem hB29 : B29.all fB29 = true := by
   change (B29.drop 0).all fB29 = true
-  apply all_next _ _ 0 2 cB29a0
-  apply all_next _ _ 2 7 cB29a1
-  apply all_next _ _ 9 12 cB29a2
-  apply all_next _ _ 21 12 cB29a3
-  apply all_next _ _ 33 6 cB29a4
-  apply all_next _ _ 39 12 cB29a5
+  apply all_next _ _ 0 3 cB29a0
+  apply all_next _ _ 3 12 cB29a1
+  apply all_next _ _ 15 7 cB29a2
+  apply all_next _ _ 22 16 cB29a3
+  apply all_next _ _ 38 13 cB29a4
   rw [List.drop_eq_nil_of_le (show B29.length ≤ 51 by decide +kernel)]
   rfl
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h29 : job.reject s29 = true := by
-  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820 7 1 [s29] (by decide +kernel) (eqB29.symm ▸ hB29) hU29
+  have e := expand_refute 0xf3cf3cf00 4433594880 0xe34b08500 0xffffffffffffffffffffffff 0x20820820820820820820820 7 1 [s29] (by decide +kernel) (eqB29.symm ▸ hB29) hU29
   simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
 private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all job.reject = true) : (s::r).all job.reject = true := by simp only [List.all_cons,a,b,Bool.true_and]
 set_option maxRecDepth 100000 in
 theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 (cell h1 (cell h2 (cell h3 (cell h4 (cell h5 (cell h6 (cell h7 (cell h8 (cell h9 (cell h10 (cell h11 (cell h12 (cell h13 (cell h14 (cell h15 (cell h16 (cell h17 (cell h18 (cell h19 (cell h20 (cell h21 (cell h22 (cell h23 (cell h24 (cell h25 (cell h26 (cell h27 (cell h28 (cell h29 rfl))))))))))))))))))))))))))))))
 end N1
-theorem g18 : SubRefute 65447120640 10 1 := N1.job.cert N1.valid (bc g1 (bc g2 (bc g4 (bc g5 (bc g8 (bc g15 (bc g16 (bc g17 (bc g11 ball_nil))))))))) N1.result
+theorem g24 : SubRefute 65447120640 10 1 := N1.job.cert N1.valid (bc g1 (bc g2 (bc g4 (bc g5 (bc g9 (bc g15 (bc g16 (bc g17 (bc g18 (bc g6 (bc g19 (bc g20 (bc g21 (bc g22 (bc g23 ball_nil))))))))))))))) N1.result
 set_option maxRecDepth 100000 in
-theorem g19 : SubRefute 988524160 8 1 := Sym605.transfer [(8,10),(14,16),(19,20),(20,24),(21,26),(22,30),(23,31),(24,32),(26,28),(28,33),(30,34),(31,32),(32,34),(34,35)] (B := 50164067200) (by decide +kernel) (by decide +kernel) (by decide +kernel) g14
+theorem g25 : SubRefute 988524160 8 1 := Sym605.transfer [(8,10),(14,16),(19,20),(20,24),(21,26),(22,30),(23,31),(24,32),(26,28),(28,33),(30,34),(31,32),(32,34),(34,35)] (B := 50164067200) (by decide +kernel) (by decide +kernel) (by decide +kernel) g14
 def j8 : Job := ⟨0xf00f3c000,4299374592,0xe00b08000,0x7ffffffff,0,0,5,[]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g20 : SubRefute 0xf00f3c000 5 1 := j8.cert (by decide +kernel) ball_nil (by decide +kernel)
+theorem g26 : SubRefute 0xf00f3c000 5 1 := j8.cert (by decide +kernel) ball_nil (by decide +kernel)
 set_option maxRecDepth 100000 in
-theorem g21 : SubRefute 57996435456 5 1 := Sym605.transfer [(13,15),(19,21),(31,33)] (B := 64440483840) (by decide +kernel) (by decide +kernel) (by decide +kernel) g20
+theorem g27 : SubRefute 57996435456 5 1 := Sym605.transfer [(13,15),(19,21),(31,33)] (B := 64440483840) (by decide +kernel) (by decide +kernel) (by decide +kernel) g26
 def j9 : Job := ⟨0xf80fbe000,4299374592,0xe80b8a000,0x3ffffffffffff,2080,2080,6,[(0xf00f3c000,6),(0xd80db6000,6)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g22 : SubRefute 0xf80fbe000 6 1 := j9.cert (by decide +kernel) (bc g20 (bc g21 ball_nil)) (by decide +kernel)
+theorem g28 : SubRefute 0xf80fbe000 6 1 := j9.cert (by decide +kernel) (bc g26 (bc g27 ball_nil)) (by decide +kernel)
 def j10 : Job := ⟨0xfbefbe000,4433592320,0xeb6b8a000,0xfffffffffffffffffffff,2080,2144,8,[(0xf3cf3c000,8),(0xf80fbe000,7)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g23 : SubRefute 0xfbefbe000 8 1 := j10.cert (by decide +kernel) (bc g17 (bc g22 ball_nil)) (by decide +kernel)
+theorem g29 : SubRefute 0xfbefbe000 8 1 := j10.cert (by decide +kernel) (bc g17 (bc g28 ball_nil)) (by decide +kernel)
 set_option maxRecDepth 100000 in
-theorem g24 : SubRefute 32212379520 6 1 := Sym605.transfer [(7,11),(8,31),(9,11),(10,13),(11,12),(12,17),(13,18),(14,32),(15,31),(16,32),(17,19),(18,20),(19,21),(20,34),(21,34),(22,32),(23,32),(24,32),(25,32),(26,33),(27,34),(28,31),(29,32),(30,33),(31,34),(32,34),(33,34)] (B := 477218560) (by decide +kernel) (by decide +kernel) (by decide +kernel) g11
+theorem g30 : SubRefute 32212379520 6 1 := Sym605.transfer [(7,32),(9,14),(10,11),(11,12),(12,17),(13,31),(14,32),(15,31),(16,18),(17,19),(18,20),(19,21),(20,22),(21,23),(22,24),(23,25),(24,26),(25,34),(26,34),(27,34),(28,34),(29,34),(30,34),(31,33)] (B := 15267324800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g12
 set_option maxRecDepth 100000 in
-theorem g25 : SubRefute 7989120 6 1 := Sym605.transfer [(7,11),(8,19),(9,11),(10,13),(11,12),(12,17),(13,18),(14,22),(15,18),(17,23),(18,24),(19,25),(21,25),(23,26),(24,27),(25,28),(26,28),(27,28)] (B := 477218560) (by decide +kernel) (by decide +kernel) (by decide +kernel) g11
+theorem g31 : SubRefute 7989120 6 1 := Sym605.transfer [(7,22),(8,10),(9,16),(10,11),(11,12),(12,17),(13,19),(14,22),(15,19),(16,18),(17,23),(18,24),(19,25),(20,26),(21,27),(22,28),(23,29),(24,30),(25,26),(26,29),(27,28),(28,31),(29,32),(30,33),(32,33)] (B := 15267324800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g12
 set_option maxRecDepth 100000 in
-theorem g26 : SubRefute 30072227584 6 1 := Sym605.transfer [(8,11),(9,12),(10,13),(11,17),(12,18),(13,19),(17,23),(18,24),(19,25),(23,26),(24,27),(25,28)] (B := 30541987840) (by decide +kernel) (by decide +kernel) (by decide +kernel) g5
+theorem g32 : SubRefute 30072227584 6 1 := Sym605.transfer [(8,11),(9,12),(10,13),(11,17),(12,18),(13,19),(17,23),(18,24),(19,25),(23,26),(24,27),(25,28)] (B := 30541987840) (by decide +kernel) (by decide +kernel) (by decide +kernel) g5
 def j11 : Job := ⟨0x78079e780,4299244160,0x68038a500,0xfffffffffffffff,133152,133152,7,[(0x78001e780,7),(7989120,7),(0x70071c700,7)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g27 : SubRefute 0x78079e780 7 1 := j11.cert (by decide +kernel) (bc g24 (bc g25 (bc g26 ball_nil))) (by decide +kernel)
+theorem g33 : SubRefute 0x78079e780 7 1 := j11.cert (by decide +kernel) (bc g30 (bc g31 (bc g32 ball_nil))) (by decide +kernel)
 namespace N2
 def job : Job := ⟨0xf80fbef80,4299377280,0xe80b8a500,0xffffffffffffffffffffffff,8521760,9054240,9,[(0xf00f3cf00,9),(0xd80db6d80,9),(0x78001e780,7),(7989120,7)]⟩
 def w0 : W := ⟨3968,0xfffffffff,0x3003003003003003003003,0xffcffcffc,0x3003003003003ffcffcffc,0,0,0⟩
@@ -5725,25 +5770,27 @@ private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all
 set_option maxRecDepth 100000 in
 theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 (cell h1 (cell h2 (cell h3 (cell h4 rfl)))))
 end N2
-theorem g28 : SubRefute 66588503936 9 1 := N2.job.cert N2.valid (bc g4 (bc g3 (bc g24 (bc g25 ball_nil)))) N2.result
+theorem g34 : SubRefute 66588503936 9 1 := N2.job.cert N2.valid (bc g4 (bc g3 (bc g30 (bc g31 ball_nil)))) N2.result
+set_option maxRecDepth 100000 in
+theorem g35 : SubRefute 443131520 6 1 := Sym605.transfer [(8,10),(14,16),(19,20),(20,23),(21,24),(22,26),(23,29),(24,30),(26,28),(28,31),(29,32),(30,33),(31,32)] (B := 15267324800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g12
 namespace N3
-def job : Job := ⟨0xfbefbef80,4433595008,0xeb6b8a500,0xffffffffffffffffffffffffffffffffffff,0x820820820820,0x8638a38a28a0,11,[(0xf3cf3cf00,11),(0xd80db6d80,9),(0xbae02eb80,9),(988524160,9),(0x79e780780,8),(0xfbefbe000,9),(0x78079e780,8),(0xf80fbef80,10)]⟩
+def job : Job := ⟨0xfbefbef80,4433595008,0xeb6b8a500,0xffffffffffffffffffffffffffffffffffff,0x820820820820820,0x9248638a38a28a0,11,[(0xf3cf3cf00,11),(0xd80db6d80,9),(0xbae02eb80,9),(988524160,9),(0x79e780780,8),(0xfbefbe000,9),(0x78079e780,8),(0xf80fbef80,10),(0x38e00e380,7),(443131520,7)]⟩
 def w0 : W := ⟨3968,0xffffffffffff,0x300030003000300030003000300030003,0xfffcfffcfffc,0x300030003000300030003fffcfffcfffc,0x40000000,0,0x40000000⟩
 def w1 : W := ⟨253952,0xffffffffffff000000000000,0xc000c000c000c000c000c000c000c000c,0xfff3fff3fff3000000000000,0xc000c000cfff3fff3fff3000c000c000c,16777216,0,16777216⟩
-def w2 : W := ⟨0xf80000,0xffff000000000000000000000000,0xf000f000f000f000f000f000f000f000f0,0xff0f000000000000000000000000,0xf000f0ff0f00f000f000f000f000f000f0,4096,0,4096⟩
+def w2 : W := ⟨0xf80000,0xffff000000000000000000000000,0xf000f000f000f000f000f000f000f000f0,0xff0f000000000000000000000000,0xf000f0ff0f00f000f000f000f000f000f0,0x1000000001000,0,0x1000000001000⟩
 def w3 : W := ⟨0x3e000000,0xffff0000000000000000000000000000,0xf000f000f000f000f000f000f000f000f00,0xf0ff0000000000000000000000000000,0xf00f0ff0f000f000f000f000f000f000f00,0x41000000040,0,0x41000000040⟩
-def w4 : W := ⟨0xf80000000,0xffff00000000000000000000000000000000,0xf000f000f000f000f000f000f000f000f000,0xfff00000000000000000000000000000000,0xffff000f000f000f000f000f000f000f000,262144,0,262144⟩
+def w4 : W := ⟨0xf80000000,0xffff00000000000000000000000000000000,0xf000f000f000f000f000f000f000f000f000,0xfff00000000000000000000000000000000,0xffff000f000f000f000f000f000f000f000,0x40000000040000,0,0x40000000040000⟩
 def w5 : W := ⟨0x82082080,65535,0x111411141114111411141114111411141114,61163,0x11141114111411141114111411141114eeeb,1,0,1⟩
-def w6 : W := ⟨4363141376,0xffff0000000000000000ffff000000000000,0x22102210221022102210221022102210221,0xfdde0000000000000000fdde000000000000,0xfdde0221022102210221fdde022102210221,262144,0,262144⟩
+def w6 : W := ⟨4363141376,0xffff0000000000000000ffff000000000000,0x22102210221022102210221022102210221,0xfdde0000000000000000fdde000000000000,0xfdde0221022102210221fdde022102210221,0x40000000040000,0,0x40000000040000⟩
 def w7 : W := ⟨8726282752,0xffff00000000000000000000ffff0000,0x204820482048204820482048204820482048,0xdfb700000000000000000000dfb70000,0x2048dfb720482048204820482048dfb72048,64,0,64⟩
-def w8 : W := ⟨0x410410400,0xffff0000ffff0000000000000000,0x440244024402440244024402440244024402,0xbbfd0000bbfd0000000000000000,0x44024402bbfd4402bbfd4402440244024402,4096,0,4096⟩
-def w9 : W := ⟨0x820820800,0xffff00000000ffff00000000,0x888088808880888088808880888088808880,0x777f00000000777f00000000,0x888088808880777f88808880777f88808880,68736253952,0,68736253952⟩
-def s0 : St := ⟨0,0x821861860820,[w0,w1,w2,w3,w6,w7,w8,w9]⟩
-def s1 : St := ⟨0,0x862861820860,[w0,w1,w2,w4,w6,w7,w8,w9]⟩
-def s2 : St := ⟨0,0x821861821820,[w0,w1,w3,w4,w6,w7,w8,w9]⟩
-def s3 : St := ⟨0,0x821862820820,[w0,w2,w3,w4,w6,w7,w8,w9]⟩
-def s4 : St := ⟨0,0x8218a1820820,[w1,w2,w3,w4,w6,w7,w8,w9]⟩
-def s5 : St := ⟨0,0x821861820820,[w0,w1,w2,w3,w4,w6,w7,w8,w9]⟩
+def w8 : W := ⟨0x410410400,0xffff0000ffff0000000000000000,0x440244024402440244024402440244024402,0xbbfd0000bbfd0000000000000000,0x44024402bbfd4402bbfd4402440244024402,0x1000000001000,0,0x1000000001000⟩
+def w9 : W := ⟨0x820820800,0xffff00000000ffff00000000,0x888088808880888088808880888088808880,0x777f00000000777f00000000,0x888088808880777f88808880777f88808880,0x41001001000000,0,0x41001001000000⟩
+def s0 : St := ⟨0,0x8a1821861860820,[w0,w1,w2,w3,w6,w7,w8,w9]⟩
+def s1 : St := ⟨0,0x861862861820860,[w0,w1,w2,w4,w6,w7,w8,w9]⟩
+def s2 : St := ⟨0,0x862821861821820,[w0,w1,w3,w4,w6,w7,w8,w9]⟩
+def s3 : St := ⟨0,0x861821862820820,[w0,w2,w3,w4,w6,w7,w8,w9]⟩
+def s4 : St := ⟨0,0x8618218a1820820,[w1,w2,w3,w4,w6,w7,w8,w9]⟩
+def s5 : St := ⟨0,0x861821861820820,[w0,w1,w2,w3,w4,w6,w7,w8,w9]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem valid : job.valid = true := by decide +kernel
@@ -5760,26 +5807,26 @@ def v6 : W := ⟨0xfbe000,0xffffffffffffffff000000000000,0xfc00fc00fc00fc00fc00f
 def v7 : W := ⟨0x3e03e000,0xffff0000ffffffffffff000000000000,0xf0c0f0c0f0c0f0c0f0c0f0c0f0c0f0c0f0c,0xf0f30000f0f3f0f3f0f3000000000000,0xf0cf0f30f0cf0f3f0f3f0f30f0c0f0c0f0c,0,0,0⟩
 def v8 : W := ⟨4363378944,0xffff00000000ffffffffffff000000000000,0x22d022d022d022d022d022d022d022d022d,0xfdd200000000fdd2fdd2fdd2000000000000,0xfdd2022d022dfdd2fdd2fdd2022d022d022d,0,0,0⟩
 def v9 : W := ⟨8726503936,0xffff0000ffffffffffff0000ffff0000,0x204c204c204c204c204c204c204c204c204c,0xdfb30000dfb3dfb3dfb30000dfb30000,0x204cdfb3204cdfb3dfb3dfb3204cdfb3204c,0,0,0⟩
-def v10 : W := ⟨131072,0xffff00000000000000000000,0,0xffff00000000000000000000,0xffff00000000000000000000,68736253952,0,68736253952⟩
+def v10 : W := ⟨131072,0xffff00000000000000000000,0,0xffff00000000000000000000,0xffff00000000000000000000,0x41001001000000,0,0x41001001000000⟩
 def v11 : W := ⟨8740438528,0xffffffff0000000000000000ffff0000,0x20f820f820f820f820f820f820f820f820f8,0xdf07df070000000000000000df070000,0x20f8df07df0720f820f820f820f8df0720f8,0,0,0⟩
-def v12 : W := ⟨0x820fa0800,0xffffffff00000000ffff00000000,0x88f088f088f088f088f088f088f088f088f0,0x770f770f00000000770f00000000,0x88f088f0770f770f88f088f0770f88f088f0,0,0,0⟩
+def v12 : W := ⟨0x820fa0800,0xffffffff00000000ffff00000000,0x88f088f088f088f088f088f088f088f088f0,0x770f770f00000000770f00000000,0x88f088f0770f770f88f088f0770f88f088f0,0x1000000000000,0,0x1000000000000⟩
 def v13 : W := ⟨0x43e410400,0xffffffff0000ffff0000000000000000,0x4f024f024f024f024f024f024f024f024f02,0xb0fdb0fd0000b0fd0000000000000000,0x4f02b0fdb0fd4f02b0fd4f024f024f024f02,0,0,0⟩
 def v14 : W := ⟨0x83e820800,0xffff0000ffff00000000ffff00000000,0x8f808f808f808f808f808f808f808f808f80,0x707f0000707f00000000707f00000000,0x8f80707f8f80707f8f808f80707f8f808f80,68719476736,0,68719476736⟩
 def v15 : W := ⟨0x30c30c300,0xffffffff000000000000ffff0000ffff0000,0x226922692269226922692269226922692269,0xdd96dd96000000000000dd960000dd960000,0xdd96dd96226922692269dd962269dd962269,0,0,0⟩
 def v16 : W := ⟨0x514514500,0xffff0000ffff0000ffffffff000000000000,0x462346234623462346234623462346234623,0xb9dc0000b9dc0000b9dcb9dc000000000000,0xb9dc4623b9dc4623b9dcb9dc462346234623,0,0,0⟩
-def v17 : W := ⟨0x924924900,0xffff00000000ffff0000ffffffff00000000,0x8aa18aa18aa18aa18aa18aa18aa18aa18aa1,0x755e00000000755e0000755e755e00000000,0x755e8aa18aa1755e8aa1755e755e8aa18aa1,0,0,0⟩
+def v17 : W := ⟨0x924924900,0xffff00000000ffff0000ffffffff00000000,0x8aa18aa18aa18aa18aa18aa18aa18aa18aa1,0x755e00000000755e0000755e755e00000000,0x755e8aa18aa1755e8aa1755e755e8aa18aa1,0x40000000000000,0,0x40000000000000⟩
 def v18 : W := ⟨0xa28a28a00,0xffff0000ffff00000000ffffffff0000,0xa8c8a8c8a8c8a8c8a8c8a8c8a8c8a8c8a8c8,0x57370000573700000000573757370000,0xa8c85737a8c85737a8c8a8c857375737a8c8,0,0,0⟩
-def v19 : W := ⟨0xc30c30c00,0xffffffffffff0000ffff00000000,0xcc82cc82cc82cc82cc82cc82cc82cc82cc82,0x337d337d337d0000337d00000000,0xcc82cc82337d337d337dcc82337dcc82cc82,0,0,0⟩
+def v19 : W := ⟨0xc30c30c00,0xffffffffffff0000ffff00000000,0xcc82cc82cc82cc82cc82cc82cc82cc82cc82,0x337d337d337d0000337d00000000,0xcc82cc82337d337d337dcc82337dcc82cc82,0x1000000000000,0,0x1000000000000⟩
 set_option maxRecDepth 100000 in
-def B0 : List St := [⟨257920,0x821821860820,[v0,w0,w2,w3,w6,w7,w8,w9]⟩,⟨257920,0x821860860820,[v0,w1,w2,w3,w6,w7,w8,w9]⟩,⟨257920,0x821820860820,[v0,w0,w1,w2,w3,w6,w7,w8,w9]⟩,⟨0xf80f80,0x821821860820,[v1,w0,w1,w3,w6,w7,w8,w9]⟩,⟨0x3e000f80,0x821821860820,[v2,w0,w1,w2,w6,w7,w8,w9]⟩,⟨4363145088,0x821821820820,[v3,w0,w6,w1,w2,w3,w7,w8,w9]⟩,⟨8726286208,0x821821860820,[v4,w0,w1,w2,w3,w6,w8,w9]⟩,⟨0x820820f80,0x821821860820,[v5,w0,w1,w2,w3,w6,w7,w8]⟩,⟨0x820820f80,0x820820860820,[v5,w0,w9,w1,w2,w3,w6,w7,w8]⟩,⟨0xfbe000,0x821860860820,[v6,w1,w0,w3,w6,w7,w8,w9]⟩,⟨0x3e03e000,0x821860860820,[v7,w1,w0,w2,w6,w7,w8,w9]⟩,⟨4363378944,0x821861820820,[v8,w6,w0,w2,w3,w7,w8,w9]⟩,⟨4363378944,0x821860820820,[v8,w1,w6,w0,w2,w3,w7,w8,w9]⟩,⟨8726503936,0x821861860820,[v9,w0,w2,w3,w6,w8,w9]⟩,⟨8726503936,0x821860860820,[v9,w1,w0,w2,w3,w6,w8,w9]⟩,⟨131072,0x820860860820,[v10,w1,w0,w2,w3,w6,w7,w8]⟩,⟨8740438528,0x821861860820,[v11,w0,w1,w3,w6,w8,w9]⟩,⟨0x820fa0800,0x821861860820,[v12,w0,w1,w3,w6,w7,w8]⟩,⟨0x820fa0800,0x820860860820,[v12,w9,w0,w1,w3,w6,w7,w8]⟩,⟨0x43e410400,0x821861860820,[v13,w0,w1,w2,w6,w7,w9]⟩,⟨0x83e820800,0x821861860820,[v14,w0,w1,w2,w6,w7,w8]⟩,⟨0x83e820800,0x820860860820,[v14,w9,w0,w1,w2,w6,w7,w8]⟩,⟨0x30c30c300,0x821861820820,[v15,w6,w0,w1,w2,w3,w8,w9]⟩,⟨0x514514500,0x821861820820,[v16,w6,w0,w1,w2,w3,w7,w9]⟩,⟨0x924924900,0x821861820820,[v17,w6,w0,w1,w2,w3,w7,w8]⟩,⟨0x924924900,0x820860860820,[v17,w9,w0,w1,w2,w3,w7,w8]⟩,⟨0x924924900,0x820860820820,[v17,w6,w9,w0,w1,w2,w3,w7,w8]⟩,⟨0xa28a28a00,0x820860860820,[v18,w9,w0,w1,w2,w3,w6,w8]⟩,⟨0xc30c30c00,0x820860860820,[v19,w9,w0,w1,w2,w3,w6,w7]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB0 : ([s0] : List St).flatMap (kidsLB 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10) = B0 := rfl
-set_option maxRecDepth 100000 in
-def fB0 (s : St) := !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 1 s.ls s.pz s.ws
+def B0 : List St := [⟨257920,0x8a1821821860820,[v0,w0,w2,w3,w6,w7,w8,w9]⟩,⟨257920,0x8a1821860860820,[v0,w1,w2,w3,w6,w7,w8,w9]⟩,⟨257920,0x8a1821820860820,[v0,w0,w1,w2,w3,w6,w7,w8,w9]⟩,⟨0xf80f80,0x8a1821821860820,[v1,w0,w1,w3,w6,w7,w8,w9]⟩,⟨0x3e000f80,0x8a1821821860820,[v2,w0,w1,w2,w6,w7,w8,w9]⟩,⟨4363145088,0x861821821820820,[v3,w0,w6,w1,w2,w3,w7,w8,w9]⟩,⟨8726286208,0x8a1821821860820,[v4,w0,w1,w2,w3,w6,w8,w9]⟩,⟨0x820820f80,0x8a1821821860820,[v5,w0,w1,w2,w3,w6,w7,w8]⟩,⟨0x820820f80,0x860820820860820,[v5,w0,w9,w1,w2,w3,w6,w7,w8]⟩,⟨0xfbe000,0x8a1821860860820,[v6,w1,w0,w3,w6,w7,w8,w9]⟩,⟨0x3e03e000,0x8a1821860860820,[v7,w1,w0,w2,w6,w7,w8,w9]⟩,⟨4363378944,0x861821861820820,[v8,w6,w0,w2,w3,w7,w8,w9]⟩,⟨4363378944,0x861821860820820,[v8,w1,w6,w0,w2,w3,w7,w8,w9]⟩,⟨8726503936,0x8a1821861860820,[v9,w0,w2,w3,w6,w8,w9]⟩,⟨8726503936,0x8a1821860860820,[v9,w1,w0,w2,w3,w6,w8,w9]⟩,⟨131072,0x860820860860820,[v10,w1,w0,w2,w3,w6,w7,w8]⟩,⟨8740438528,0x8a1821861860820,[v11,w0,w1,w3,w6,w8,w9]⟩,⟨0x820fa0800,0x8a1821861860820,[v12,w0,w1,w3,w6,w7,w8]⟩,⟨0x820fa0800,0x860820860860820,[v12,w9,w0,w1,w3,w6,w7,w8]⟩,⟨0x43e410400,0x8a1821861860820,[v13,w0,w1,w2,w6,w7,w9]⟩,⟨0x83e820800,0x8a1821861860820,[v14,w0,w1,w2,w6,w7,w8]⟩,⟨0x83e820800,0x860820860860820,[v14,w9,w0,w1,w2,w6,w7,w8]⟩,⟨0x30c30c300,0x861821861820820,[v15,w6,w0,w1,w2,w3,w8,w9]⟩,⟨0x514514500,0x861821861820820,[v16,w6,w0,w1,w2,w3,w7,w9]⟩,⟨0x924924900,0x861821861820820,[v17,w6,w0,w1,w2,w3,w7,w8]⟩,⟨0x924924900,0x860820860860820,[v17,w9,w0,w1,w2,w3,w7,w8]⟩,⟨0x924924900,0x820820860820820,[v17,w6,w9,w0,w1,w2,w3,w7,w8]⟩,⟨0xa28a28a00,0x860820860860820,[v18,w9,w0,w1,w2,w3,w6,w8]⟩,⟨0xc30c30c00,0x860820860860820,[v19,w9,w0,w1,w2,w3,w6,w7]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem hU0 : (([s0] : List St).flatMap (kidsLU 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10)).all (fun s => !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
+theorem eqB0 : ([s0] : List St).flatMap (kidsLB 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10) = B0 := rfl
+set_option maxRecDepth 100000 in
+def fB0 (s : St) := !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10 1 s.ls s.pz s.ws
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem hU0 : (([s0] : List St).flatMap (kidsLU 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10)).all (fun s => !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem cB0a0 : (((B0.drop 0).take 1).all fB0) = true := by decide +kernel
@@ -5812,10 +5859,10 @@ set_option maxHeartbeats 0 in
 theorem cB0a9 : (((B0.drop 16).take 3).all fB0) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB0a10 : (((B0.drop 19).take 4).all fB0) = true := by decide +kernel
+theorem cB0a10 : (((B0.drop 19).take 6).all fB0) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB0a11 : (((B0.drop 23).take 6).all fB0) = true := by decide +kernel
+theorem cB0a11 : (((B0.drop 25).take 4).all fB0) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem hB0 : B0.all fB0 = true := by
@@ -5830,84 +5877,76 @@ theorem hB0 : B0.all fB0 = true := by
   apply all_next _ _ 14 1 cB0a7
   apply all_next _ _ 15 1 cB0a8
   apply all_next _ _ 16 3 cB0a9
-  apply all_next _ _ 19 4 cB0a10
-  apply all_next _ _ 23 6 cB0a11
+  apply all_next _ _ 19 6 cB0a10
+  apply all_next _ _ 25 4 cB0a11
   rw [List.drop_eq_nil_of_le (show B0.length ≤ 29 by decide +kernel)]
   rfl
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h0 : job.reject s0 = true := by
-  have e := expand_refute 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 8 1 [s0] (by decide +kernel) (eqB0.symm ▸ hB0) hU0
+  have e := expand_refute 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 8 1 [s0] (by decide +kernel) (eqB0.symm ▸ hB0) hU0
   simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
 def v20 : W := ⟨0xf80000f80,0xffff00000000000000000000ffffffffffff,0xf003f003f003f003f003f003f003f003f003,0xffc000000000000000000000ffc0ffc0ffc,0xffcf003f003f003f003f0030ffc0ffc0ffc,0,0,0⟩
 def v21 : W := ⟨0xf8003e000,0xffff00000000ffffffffffff000000000000,0xf00cf00cf00cf00cf00cf00cf00cf00cf00c,0xff3000000000ff30ff30ff3000000000000,0xff3f00cf00c0ff30ff30ff3f00cf00cf00c,0,0,0⟩
 def v22 : W := ⟨4378345728,0xffff0000ffff00000000ffff000000000000,0x2f102f102f102f102f102f102f102f102f1,0xfd0e0000fd0e00000000fd0e000000000000,0xfd0e02f1fd0e02f102f1fd0e02f102f102f1,0,0,0⟩
 def v23 : W := ⟨0xf90410400,0xffff0000ffff0000ffff0000000000000000,0xf402f402f402f402f402f402f402f402f402,0xbfd00000bfd00000bfd0000000000000000,0xbfdf4020bfdf4020bfdf402f402f402f402,0,0,0⟩
-def v24 : W := ⟨0xfa0820800,0xffff00000000ffff00000000ffff00000000,0xf880f880f880f880f880f880f880f880f880,0x77f00000000077f00000000077f00000000,0x77ff880f880077ff880f880077ff880f880,0,0,0⟩
+def v24 : W := ⟨0xfa0820800,0xffff00000000ffff00000000ffff00000000,0xf880f880f880f880f880f880f880f880f880,0x77f00000000077f00000000077f00000000,0x77ff880f880077ff880f880077ff880f880,0x40000000000000,0,0x40000000000000⟩
 def v25 : W := ⟨0x618618600,0xffffffff0000ffff00000000ffff0000,0x644a644a644a644a644a644a644a644a644a,0x9bb59bb500009bb5000000009bb50000,0x644a9bb59bb5644a9bb5644a644a9bb5644a,0,0,0⟩
 set_option maxRecDepth 100000 in
-def B1 : List St := [⟨257920,0x862821820860,[v0,w0,w2,w4,w6,w7,w8,w9]⟩,⟨257920,0x862860820860,[v0,w1,w2,w4,w6,w7,w8,w9]⟩,⟨257920,0x862820820860,[v0,w0,w1,w2,w4,w6,w7,w8,w9]⟩,⟨0xf80f80,0x862821820860,[v1,w0,w1,w4,w6,w7,w8,w9]⟩,⟨0xf80000f80,0x862821820860,[v20,w0,w1,w2,w6,w7,w8,w9]⟩,⟨8726286208,0x862861820860,[v4,w1,w2,w4,w6,w8,w9]⟩,⟨8726286208,0x862821820860,[v4,w0,w1,w2,w4,w6,w8,w9]⟩,⟨8726286208,0x862861820820,[v4,w7,w1,w2,w4,w6,w8,w9]⟩,⟨8726286208,0x862821820820,[v4,w0,w7,w1,w2,w4,w6,w8,w9]⟩,⟨0x820820f80,0x862821820860,[v5,w0,w1,w2,w4,w6,w7,w8]⟩,⟨0x820820f80,0x861820820860,[v5,w0,w9,w1,w2,w4,w6,w7,w8]⟩,⟨0xfbe000,0x862860820860,[v6,w1,w0,w4,w6,w7,w8,w9]⟩,⟨0xf8003e000,0x862860820860,[v21,w1,w0,w2,w6,w7,w8,w9]⟩,⟨8726503936,0x862860820860,[v9,w1,w0,w2,w4,w6,w8,w9]⟩,⟨8726503936,0x862860820820,[v9,w1,w7,w0,w2,w4,w6,w8,w9]⟩,⟨131072,0x861860820860,[v10,w1,w0,w2,w4,w6,w7,w8]⟩,⟨4378345728,0x862861820860,[v22,w0,w1,w4,w7,w8,w9]⟩,⟨0x820fa0800,0x862861820860,[v12,w0,w1,w4,w6,w7,w8]⟩,⟨0x820fa0800,0x861860820860,[v12,w9,w0,w1,w4,w6,w7,w8]⟩,⟨0xf90410400,0x862861820860,[v23,w0,w1,w2,w6,w7,w9]⟩,⟨0xfa0820800,0x862861820860,[v24,w0,w1,w2,w6,w7,w8]⟩,⟨0xfa0820800,0x861860820860,[v24,w9,w0,w1,w2,w6,w7,w8]⟩,⟨0x30c30c300,0x862861820820,[v15,w7,w0,w1,w2,w4,w8,w9]⟩,⟨0x924924900,0x861860820860,[v17,w9,w0,w1,w2,w4,w7,w8]⟩,⟨0x618618600,0x862861820820,[v25,w7,w0,w1,w2,w4,w6,w9]⟩,⟨0xa28a28a00,0x862861820820,[v18,w7,w0,w1,w2,w4,w6,w8]⟩,⟨0xa28a28a00,0x861860820860,[v18,w9,w0,w1,w2,w4,w6,w8]⟩,⟨0xa28a28a00,0x861860820820,[v18,w7,w9,w0,w1,w2,w4,w6,w8]⟩,⟨0xc30c30c00,0x861860820860,[v19,w9,w0,w1,w2,w4,w6,w7]⟩]
+def B1 : List St := [⟨257920,0x861862821820860,[v0,w0,w2,w4,w6,w7,w8,w9]⟩,⟨257920,0x861862860820860,[v0,w1,w2,w4,w6,w7,w8,w9]⟩,⟨257920,0x861862820820860,[v0,w0,w1,w2,w4,w6,w7,w8,w9]⟩,⟨0xf80f80,0x861862821820860,[v1,w0,w1,w4,w6,w7,w8,w9]⟩,⟨0xf80000f80,0x861862821820860,[v20,w0,w1,w2,w6,w7,w8,w9]⟩,⟨8726286208,0x861862861820860,[v4,w1,w2,w4,w6,w8,w9]⟩,⟨8726286208,0x861862821820860,[v4,w0,w1,w2,w4,w6,w8,w9]⟩,⟨8726286208,0x861862861820820,[v4,w7,w1,w2,w4,w6,w8,w9]⟩,⟨8726286208,0x861862821820820,[v4,w0,w7,w1,w2,w4,w6,w8,w9]⟩,⟨0x820820f80,0x861862821820860,[v5,w0,w1,w2,w4,w6,w7,w8]⟩,⟨0x820820f80,0x820861820820860,[v5,w0,w9,w1,w2,w4,w6,w7,w8]⟩,⟨0xfbe000,0x861862860820860,[v6,w1,w0,w4,w6,w7,w8,w9]⟩,⟨0xf8003e000,0x861862860820860,[v21,w1,w0,w2,w6,w7,w8,w9]⟩,⟨8726503936,0x861862860820860,[v9,w1,w0,w2,w4,w6,w8,w9]⟩,⟨8726503936,0x861862860820820,[v9,w1,w7,w0,w2,w4,w6,w8,w9]⟩,⟨131072,0x820861860820860,[v10,w1,w0,w2,w4,w6,w7,w8]⟩,⟨4378345728,0x861862861820860,[v22,w0,w1,w4,w7,w8,w9]⟩,⟨0x820fa0800,0x861862861820860,[v12,w0,w1,w4,w6,w7,w8]⟩,⟨0x820fa0800,0x820861860820860,[v12,w9,w0,w1,w4,w6,w7,w8]⟩,⟨0xf90410400,0x861862861820860,[v23,w0,w1,w2,w6,w7,w9]⟩,⟨0xfa0820800,0x861862861820860,[v24,w0,w1,w2,w6,w7,w8]⟩,⟨0xfa0820800,0x820861860820860,[v24,w9,w0,w1,w2,w6,w7,w8]⟩,⟨0x30c30c300,0x861862861820820,[v15,w7,w0,w1,w2,w4,w8,w9]⟩,⟨0x924924900,0x820861860820860,[v17,w9,w0,w1,w2,w4,w7,w8]⟩,⟨0x618618600,0x861862861820820,[v25,w7,w0,w1,w2,w4,w6,w9]⟩,⟨0xa28a28a00,0x861862861820820,[v18,w7,w0,w1,w2,w4,w6,w8]⟩,⟨0xa28a28a00,0x820861860820860,[v18,w9,w0,w1,w2,w4,w6,w8]⟩,⟨0xa28a28a00,0x820861860820820,[v18,w7,w9,w0,w1,w2,w4,w6,w8]⟩,⟨0xc30c30c00,0x820861860820860,[v19,w9,w0,w1,w2,w4,w6,w7]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem eqB1 : ([s1] : List St).flatMap (kidsLB 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10) = B1 := rfl
+theorem eqB1 : ([s1] : List St).flatMap (kidsLB 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10) = B1 := rfl
 set_option maxRecDepth 100000 in
-def fB1 (s : St) := !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU1 : (([s1] : List St).flatMap (kidsLU 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10)).all (fun s => !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
+def fB1 (s : St) := !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10 1 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB1a0 : (((B1.drop 0).take 1).all fB1) = true := by decide +kernel
+theorem hU1 : (([s1] : List St).flatMap (kidsLU 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10)).all (fun s => !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB1a1 : (((B1.drop 1).take 5).all fB1) = true := by decide +kernel
+theorem cB1a0 : (((B1.drop 0).take 3).all fB1) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB1a2 : (((B1.drop 6).take 9).all fB1) = true := by decide +kernel
+theorem cB1a1 : (((B1.drop 3).take 10).all fB1) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB1a3 : (((B1.drop 15).take 1).all fB1) = true := by decide +kernel
+theorem cB1a2 : (((B1.drop 13).take 3).all fB1) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB1a4 : (((B1.drop 16).take 1).all fB1) = true := by decide +kernel
+theorem cB1a3 : (((B1.drop 16).take 1).all fB1) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB1a5 : (((B1.drop 17).take 9).all fB1) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB1a6 : (((B1.drop 26).take 3).all fB1) = true := by decide +kernel
+theorem cB1a4 : (((B1.drop 17).take 12).all fB1) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem hB1 : B1.all fB1 = true := by
   change (B1.drop 0).all fB1 = true
-  apply all_next _ _ 0 1 cB1a0
-  apply all_next _ _ 1 5 cB1a1
-  apply all_next _ _ 6 9 cB1a2
-  apply all_next _ _ 15 1 cB1a3
-  apply all_next _ _ 16 1 cB1a4
-  apply all_next _ _ 17 9 cB1a5
-  apply all_next _ _ 26 3 cB1a6
+  apply all_next _ _ 0 3 cB1a0
+  apply all_next _ _ 3 10 cB1a1
+  apply all_next _ _ 13 3 cB1a2
+  apply all_next _ _ 16 1 cB1a3
+  apply all_next _ _ 17 12 cB1a4
   rw [List.drop_eq_nil_of_le (show B1.length ≤ 29 by decide +kernel)]
   rfl
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h1 : job.reject s1 = true := by
-  have e := expand_refute 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 8 1 [s1] (by decide +kernel) (eqB1.symm ▸ hB1) hU1
+  have e := expand_refute 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 8 1 [s1] (by decide +kernel) (eqB1.symm ▸ hB1) hU1
   simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
 def v26 : W := ⟨0x410410f80,0xffff0000ffff0000ffffffffffff,0x440344034403440344034403440344034403,0xbbfc0000bbfc0000bbfcbbfcbbfc,0x44034403bbfc4403bbfc4403bbfcbbfcbbfc,0,0,0⟩
 def v27 : W := ⟨0x41043e400,0xffffffffffffffff000000000000,0x440e440e440e440e440e440e440e440e440e,0xbbf1bbf1bbf1bbf1000000000000,0x440e440ebbf1bbf1bbf1bbf1440e440e440e,0,0,0⟩
 def v28 : W := ⟨5336219904,0xffffffff000000000000ffff000000000000,0xf210f210f210f210f210f210f210f210f21,0xf0def0de000000000000f0de000000000000,0xf0def0de0f210f210f21f0de0f210f210f21,0,0,0⟩
 def v29 : W := ⟨0xf88208200,0xffffffff00000000000000000000ffff0000,0xf048f048f048f048f048f048f048f048f048,0xfb70fb7000000000000000000000fb70000,0xfb70fb7f048f048f048f048f0480fb7f048,0,0,0⟩
 set_option maxRecDepth 100000 in
-def B2 : List St := [⟨257920,0x821821821820,[v0,w0,w3,w4,w6,w7,w8,w9]⟩,⟨257920,0x821860821820,[v0,w1,w3,w4,w6,w7,w8,w9]⟩,⟨257920,0x821820821820,[v0,w0,w1,w3,w4,w6,w7,w8,w9]⟩,⟨0x3e000f80,0x821821821820,[v2,w0,w1,w4,w6,w7,w8,w9]⟩,⟨0xf80000f80,0x821821821820,[v20,w0,w1,w3,w6,w7,w8,w9]⟩,⟨8726286208,0x821821821820,[v4,w0,w1,w3,w4,w6,w8,w9]⟩,⟨0x410410f80,0x821821820820,[v26,w0,w8,w1,w3,w4,w6,w7,w9]⟩,⟨0x820820f80,0x821821821820,[v5,w0,w1,w3,w4,w6,w7,w8]⟩,⟨0x820820f80,0x820820821820,[v5,w0,w9,w1,w3,w4,w6,w7,w8]⟩,⟨0x3e03e000,0x821860821820,[v7,w1,w0,w4,w6,w7,w8,w9]⟩,⟨0xf8003e000,0x821860821820,[v21,w1,w0,w3,w6,w7,w8,w9]⟩,⟨8726503936,0x821861821820,[v9,w0,w3,w4,w6,w8,w9]⟩,⟨8726503936,0x821860821820,[v9,w1,w0,w3,w4,w6,w8,w9]⟩,⟨0x41043e400,0x821861820820,[v27,w8,w0,w3,w4,w6,w7,w9]⟩,⟨0x41043e400,0x821860820820,[v27,w1,w8,w0,w3,w4,w6,w7,w9]⟩,⟨131072,0x820860821820,[v10,w1,w0,w3,w4,w6,w7,w8]⟩,⟨5336219904,0x821861821820,[v28,w0,w1,w4,w7,w8,w9]⟩,⟨0x83e820800,0x821861821820,[v14,w0,w1,w4,w6,w7,w8]⟩,⟨0x83e820800,0x820860821820,[v14,w9,w0,w1,w4,w6,w7,w8]⟩,⟨0xf88208200,0x821861821820,[v29,w0,w1,w3,w6,w8,w9]⟩,⟨0xfa0820800,0x821861821820,[v24,w0,w1,w3,w6,w7,w8]⟩,⟨0xfa0820800,0x820860821820,[v24,w9,w0,w1,w3,w6,w7,w8]⟩,⟨0x514514500,0x821861820820,[v16,w8,w0,w1,w3,w4,w7,w9]⟩,⟨0x924924900,0x820860821820,[v17,w9,w0,w1,w3,w4,w7,w8]⟩,⟨0x618618600,0x821861820820,[v25,w8,w0,w1,w3,w4,w6,w9]⟩,⟨0xa28a28a00,0x820860821820,[v18,w9,w0,w1,w3,w4,w6,w8]⟩,⟨0xc30c30c00,0x821861820820,[v19,w8,w0,w1,w3,w4,w6,w7]⟩,⟨0xc30c30c00,0x820860821820,[v19,w9,w0,w1,w3,w4,w6,w7]⟩,⟨0xc30c30c00,0x820860820820,[v19,w8,w9,w0,w1,w3,w4,w6,w7]⟩]
+def B2 : List St := [⟨257920,0x862821821821820,[v0,w0,w3,w4,w6,w7,w8,w9]⟩,⟨257920,0x862821860821820,[v0,w1,w3,w4,w6,w7,w8,w9]⟩,⟨257920,0x862821820821820,[v0,w0,w1,w3,w4,w6,w7,w8,w9]⟩,⟨0x3e000f80,0x862821821821820,[v2,w0,w1,w4,w6,w7,w8,w9]⟩,⟨0xf80000f80,0x862821821821820,[v20,w0,w1,w3,w6,w7,w8,w9]⟩,⟨8726286208,0x862821821821820,[v4,w0,w1,w3,w4,w6,w8,w9]⟩,⟨0x410410f80,0x861821821820820,[v26,w0,w8,w1,w3,w4,w6,w7,w9]⟩,⟨0x820820f80,0x862821821821820,[v5,w0,w1,w3,w4,w6,w7,w8]⟩,⟨0x820820f80,0x821820820821820,[v5,w0,w9,w1,w3,w4,w6,w7,w8]⟩,⟨0x3e03e000,0x862821860821820,[v7,w1,w0,w4,w6,w7,w8,w9]⟩,⟨0xf8003e000,0x862821860821820,[v21,w1,w0,w3,w6,w7,w8,w9]⟩,⟨8726503936,0x862821861821820,[v9,w0,w3,w4,w6,w8,w9]⟩,⟨8726503936,0x862821860821820,[v9,w1,w0,w3,w4,w6,w8,w9]⟩,⟨0x41043e400,0x861821861820820,[v27,w8,w0,w3,w4,w6,w7,w9]⟩,⟨0x41043e400,0x861821860820820,[v27,w1,w8,w0,w3,w4,w6,w7,w9]⟩,⟨131072,0x821820860821820,[v10,w1,w0,w3,w4,w6,w7,w8]⟩,⟨5336219904,0x862821861821820,[v28,w0,w1,w4,w7,w8,w9]⟩,⟨0x83e820800,0x862821861821820,[v14,w0,w1,w4,w6,w7,w8]⟩,⟨0x83e820800,0x821820860821820,[v14,w9,w0,w1,w4,w6,w7,w8]⟩,⟨0xf88208200,0x862821861821820,[v29,w0,w1,w3,w6,w8,w9]⟩,⟨0xfa0820800,0x862821861821820,[v24,w0,w1,w3,w6,w7,w8]⟩,⟨0xfa0820800,0x821820860821820,[v24,w9,w0,w1,w3,w6,w7,w8]⟩,⟨0x514514500,0x861821861820820,[v16,w8,w0,w1,w3,w4,w7,w9]⟩,⟨0x924924900,0x821820860821820,[v17,w9,w0,w1,w3,w4,w7,w8]⟩,⟨0x618618600,0x861821861820820,[v25,w8,w0,w1,w3,w4,w6,w9]⟩,⟨0xa28a28a00,0x821820860821820,[v18,w9,w0,w1,w3,w4,w6,w8]⟩,⟨0xc30c30c00,0x861821861820820,[v19,w8,w0,w1,w3,w4,w6,w7]⟩,⟨0xc30c30c00,0x821820860821820,[v19,w9,w0,w1,w3,w4,w6,w7]⟩,⟨0xc30c30c00,0x820820860820820,[v19,w8,w9,w0,w1,w3,w4,w6,w7]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem eqB2 : ([s2] : List St).flatMap (kidsLB 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10) = B2 := rfl
+theorem eqB2 : ([s2] : List St).flatMap (kidsLB 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10) = B2 := rfl
 set_option maxRecDepth 100000 in
-def fB2 (s : St) := !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 1 s.ls s.pz s.ws
+def fB2 (s : St) := !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10 1 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem hU2 : (([s2] : List St).flatMap (kidsLU 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10)).all (fun s => !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
+theorem hU2 : (([s2] : List St).flatMap (kidsLU 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10)).all (fun s => !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem cB2a0 : (((B2.drop 0).take 1).all fB2) = true := by decide +kernel
@@ -5934,10 +5973,10 @@ set_option maxHeartbeats 0 in
 theorem cB2a7 : (((B2.drop 16).take 1).all fB2) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB2a8 : (((B2.drop 17).take 7).all fB2) = true := by decide +kernel
+theorem cB2a8 : (((B2.drop 17).take 9).all fB2) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB2a9 : (((B2.drop 24).take 5).all fB2) = true := by decide +kernel
+theorem cB2a9 : (((B2.drop 26).take 3).all fB2) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem hB2 : B2.all fB2 = true := by
@@ -5950,58 +5989,32 @@ theorem hB2 : B2.all fB2 = true := by
   apply all_next _ _ 12 3 cB2a5
   apply all_next _ _ 15 1 cB2a6
   apply all_next _ _ 16 1 cB2a7
-  apply all_next _ _ 17 7 cB2a8
-  apply all_next _ _ 24 5 cB2a9
+  apply all_next _ _ 17 9 cB2a8
+  apply all_next _ _ 26 3 cB2a9
   rw [List.drop_eq_nil_of_le (show B2.length ≤ 29 by decide +kernel)]
   rfl
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h2 : job.reject s2 = true := by
-  have e := expand_refute 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 8 1 [s2] (by decide +kernel) (eqB2.symm ▸ hB2) hU2
+  have e := expand_refute 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 8 1 [s2] (by decide +kernel) (eqB2.symm ▸ hB2) hU2
   simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h3 : job.reject s3 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h4 : job.reject s4 = true := by decide +kernel
 def v30 : W := ⟨0x82083e800,0xffffffffffffffff00000000,0x888c888c888c888c888c888c888c888c888c,0x777377737773777300000000,0x888c888c888c7773777377737773888c888c,16777216,0,16777216⟩
 set_option maxRecDepth 100000 in
-def B4 : List St := [⟨0xfbe000,0x8218a0820820,[v6,w1,w3,w4,w6,w7,w8,w9]⟩,⟨0x3e03e000,0x8218a0820820,[v7,w1,w2,w4,w6,w7,w8,w9]⟩,⟨0xf8003e000,0x8218a0820820,[v21,w1,w2,w3,w6,w7,w8,w9]⟩,⟨8726503936,0x8218a0820820,[v9,w1,w2,w3,w4,w6,w8,w9]⟩,⟨131072,0x8208a0820820,[v10,w1,w2,w3,w4,w6,w7,w8]⟩,⟨0x82083e800,0x8208a0820820,[v30,w9,w2,w3,w4,w6,w7,w8]⟩,⟨4378345728,0x8218a1820820,[v22,w1,w3,w4,w7,w8,w9]⟩,⟨5336219904,0x8218a1820820,[v28,w1,w2,w4,w7,w8,w9]⟩,⟨0x43e410400,0x8218a1820820,[v13,w1,w2,w4,w6,w7,w9]⟩,⟨0xf90410400,0x8218a1820820,[v23,w1,w2,w3,w6,w7,w9]⟩,⟨0x924924900,0x8208a0820820,[v17,w9,w1,w2,w3,w4,w7,w8]⟩,⟨0xa28a28a00,0x8208a0820820,[v18,w9,w1,w2,w3,w4,w6,w8]⟩,⟨0xc30c30c00,0x8208a0820820,[v19,w9,w1,w2,w3,w4,w6,w7]⟩]
+def B5 : List St := [⟨257920,0x861821821820820,[v0,w0,w2,w3,w4,w6,w7,w8,w9]⟩,⟨257920,0x861821860820820,[v0,w1,w2,w3,w4,w6,w7,w8,w9]⟩,⟨0xf80f80,0x861821821820820,[v1,w0,w1,w3,w4,w6,w7,w8,w9]⟩,⟨0x3e000f80,0x861821821820820,[v2,w0,w1,w2,w4,w6,w7,w8,w9]⟩,⟨0xf80000f80,0x861821821820820,[v20,w0,w1,w2,w3,w6,w7,w8,w9]⟩,⟨8726286208,0x861821861820820,[v4,w1,w2,w3,w4,w6,w8,w9]⟩,⟨8726286208,0x861821821820820,[v4,w0,w1,w2,w3,w4,w6,w8,w9]⟩,⟨0x820820f80,0x861821861820820,[v5,w1,w2,w3,w4,w6,w7,w8]⟩,⟨0x820820f80,0x861821821820820,[v5,w0,w1,w2,w3,w4,w6,w7,w8]⟩,⟨0x820820f80,0x820820860820820,[v5,w9,w1,w2,w3,w4,w6,w7,w8]⟩,⟨0xfbe000,0x861821860820820,[v6,w1,w0,w3,w4,w6,w7,w8,w9]⟩,⟨0x3e03e000,0x861821860820820,[v7,w1,w0,w2,w4,w6,w7,w8,w9]⟩,⟨0xf8003e000,0x861821860820820,[v21,w1,w0,w2,w3,w6,w7,w8,w9]⟩,⟨8726503936,0x861821861820820,[v9,w0,w2,w3,w4,w6,w8,w9]⟩,⟨8726503936,0x861821860820820,[v9,w1,w0,w2,w3,w4,w6,w8,w9]⟩,⟨131072,0x820820861820820,[v10,w0,w2,w3,w4,w6,w7,w8]⟩,⟨131072,0x820820860820820,[v10,w1,w0,w2,w3,w4,w6,w7,w8]⟩,⟨0x82083e800,0x820820860820820,[v30,w9,w0,w2,w3,w4,w6,w7,w8]⟩,⟨4378345728,0x861821861820820,[v22,w0,w1,w3,w4,w7,w8,w9]⟩,⟨8740438528,0x861821861820820,[v11,w0,w1,w3,w4,w6,w8,w9]⟩,⟨0x820fa0800,0x861821861820820,[v12,w0,w1,w3,w4,w6,w7,w8]⟩,⟨0x820fa0800,0x820820860820820,[v12,w9,w0,w1,w3,w4,w6,w7,w8]⟩,⟨5336219904,0x861821861820820,[v28,w0,w1,w2,w4,w7,w8,w9]⟩,⟨0x43e410400,0x861821861820820,[v13,w0,w1,w2,w4,w6,w7,w9]⟩,⟨0x83e820800,0x861821861820820,[v14,w0,w1,w2,w4,w6,w7,w8]⟩,⟨0x83e820800,0x820820860820820,[v14,w9,w0,w1,w2,w4,w6,w7,w8]⟩,⟨0xf88208200,0x861821861820820,[v29,w0,w1,w2,w3,w6,w8,w9]⟩,⟨0xf90410400,0x861821861820820,[v23,w0,w1,w2,w3,w6,w7,w9]⟩,⟨0xfa0820800,0x861821861820820,[v24,w0,w1,w2,w3,w6,w7,w8]⟩,⟨0xfa0820800,0x820820860820820,[v24,w9,w0,w1,w2,w3,w6,w7,w8]⟩,⟨0x924924900,0x820820860820820,[v17,w9,w0,w1,w2,w3,w4,w7,w8]⟩,⟨0xa28a28a00,0x820820860820820,[v18,w9,w0,w1,w2,w3,w4,w6,w8]⟩,⟨0xc30c30c00,0x820820860820820,[v19,w9,w0,w1,w2,w3,w4,w6,w7]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem eqB4 : ([s4] : List St).flatMap (kidsLB 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10) = B4 := rfl
+theorem eqB5 : ([s5] : List St).flatMap (kidsLB 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10) = B5 := rfl
 set_option maxRecDepth 100000 in
-def fB4 (s : St) := !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU4 : (([s4] : List St).flatMap (kidsLU 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10)).all (fun s => !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
+def fB5 (s : St) := !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10 1 s.ls s.pz s.ws
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB4a0 : (((B4.drop 0).take 6).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB4a1 : (((B4.drop 6).take 7).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hB4 : B4.all fB4 = true := by
-  change (B4.drop 0).all fB4 = true
-  apply all_next _ _ 0 6 cB4a0
-  apply all_next _ _ 6 7 cB4a1
-  rw [List.drop_eq_nil_of_le (show B4.length ≤ 13 by decide +kernel)]
-  rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h4 : job.reject s4 = true := by
-  have e := expand_refute 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 8 1 [s4] (by decide +kernel) (eqB4.symm ▸ hB4) hU4
-  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
-set_option maxRecDepth 100000 in
-def B5 : List St := [⟨257920,0x821821820820,[v0,w0,w2,w3,w4,w6,w7,w8,w9]⟩,⟨257920,0x821860820820,[v0,w1,w2,w3,w4,w6,w7,w8,w9]⟩,⟨0xf80f80,0x821821820820,[v1,w0,w1,w3,w4,w6,w7,w8,w9]⟩,⟨0x3e000f80,0x821821820820,[v2,w0,w1,w2,w4,w6,w7,w8,w9]⟩,⟨0xf80000f80,0x821821820820,[v20,w0,w1,w2,w3,w6,w7,w8,w9]⟩,⟨8726286208,0x821861820820,[v4,w1,w2,w3,w4,w6,w8,w9]⟩,⟨8726286208,0x821821820820,[v4,w0,w1,w2,w3,w4,w6,w8,w9]⟩,⟨0x820820f80,0x821861820820,[v5,w1,w2,w3,w4,w6,w7,w8]⟩,⟨0x820820f80,0x821821820820,[v5,w0,w1,w2,w3,w4,w6,w7,w8]⟩,⟨0x820820f80,0x820860820820,[v5,w9,w1,w2,w3,w4,w6,w7,w8]⟩,⟨0xfbe000,0x821860820820,[v6,w1,w0,w3,w4,w6,w7,w8,w9]⟩,⟨0x3e03e000,0x821860820820,[v7,w1,w0,w2,w4,w6,w7,w8,w9]⟩,⟨0xf8003e000,0x821860820820,[v21,w1,w0,w2,w3,w6,w7,w8,w9]⟩,⟨8726503936,0x821861820820,[v9,w0,w2,w3,w4,w6,w8,w9]⟩,⟨8726503936,0x821860820820,[v9,w1,w0,w2,w3,w4,w6,w8,w9]⟩,⟨131072,0x820861820820,[v10,w0,w2,w3,w4,w6,w7,w8]⟩,⟨131072,0x820860820820,[v10,w1,w0,w2,w3,w4,w6,w7,w8]⟩,⟨0x82083e800,0x820860820820,[v30,w9,w0,w2,w3,w4,w6,w7,w8]⟩,⟨4378345728,0x821861820820,[v22,w0,w1,w3,w4,w7,w8,w9]⟩,⟨8740438528,0x821861820820,[v11,w0,w1,w3,w4,w6,w8,w9]⟩,⟨0x820fa0800,0x821861820820,[v12,w0,w1,w3,w4,w6,w7,w8]⟩,⟨0x820fa0800,0x820860820820,[v12,w9,w0,w1,w3,w4,w6,w7,w8]⟩,⟨5336219904,0x821861820820,[v28,w0,w1,w2,w4,w7,w8,w9]⟩,⟨0x43e410400,0x821861820820,[v13,w0,w1,w2,w4,w6,w7,w9]⟩,⟨0x83e820800,0x821861820820,[v14,w0,w1,w2,w4,w6,w7,w8]⟩,⟨0x83e820800,0x820860820820,[v14,w9,w0,w1,w2,w4,w6,w7,w8]⟩,⟨0xf88208200,0x821861820820,[v29,w0,w1,w2,w3,w6,w8,w9]⟩,⟨0xf90410400,0x821861820820,[v23,w0,w1,w2,w3,w6,w7,w9]⟩,⟨0xfa0820800,0x821861820820,[v24,w0,w1,w2,w3,w6,w7,w8]⟩,⟨0xfa0820800,0x820860820820,[v24,w9,w0,w1,w2,w3,w6,w7,w8]⟩,⟨0x924924900,0x820860820820,[v17,w9,w0,w1,w2,w3,w4,w7,w8]⟩,⟨0xa28a28a00,0x820860820820,[v18,w9,w0,w1,w2,w3,w4,w6,w8]⟩,⟨0xc30c30c00,0x820860820820,[v19,w9,w0,w1,w2,w3,w4,w6,w7]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB5 : ([s5] : List St).flatMap (kidsLB 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10) = B5 := rfl
-set_option maxRecDepth 100000 in
-def fB5 (s : St) := !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU5 : (([s5] : List St).flatMap (kidsLU 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10)).all (fun s => !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
+theorem hU5 : (([s5] : List St).flatMap (kidsLU 0xfbefbef80 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10)).all (fun s => !noptF 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem cB5a0 : (((B5.drop 0).take 13).all fB5) = true := by decide +kernel
@@ -6027,34 +6040,239 @@ theorem hB5 : B5.all fB5 = true := by
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h5 : job.reject s5 = true := by
-  have e := expand_refute 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 8 1 [s5] (by decide +kernel) (eqB5.symm ▸ hB5) hU5
+  have e := expand_refute 0xfbefbef80 4433595008 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820 8 1 [s5] (by decide +kernel) (eqB5.symm ▸ hB5) hU5
   simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
 private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all job.reject = true) : (s::r).all job.reject = true := by simp only [List.all_cons,a,b,Bool.true_and]
 set_option maxRecDepth 100000 in
 theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 (cell h1 (cell h2 (cell h3 (cell h4 (cell h5 rfl))))))
 end N3
-theorem g29 : SubRefute 67628691328 11 1 := N3.job.cert N3.valid (bc g18 (bc g3 (bc g14 (bc g19 (bc g7 (bc g23 (bc g27 (bc g28 ball_nil)))))))) N3.result
-set_option maxRecDepth 100000 in
-theorem g30 : SubRefute 425985600 5 1 := Sym605.transfer [(6,7),(7,22),(8,21),(9,21),(10,11),(11,18),(13,18),(14,21),(15,18),(16,21),(17,22),(19,21),(20,22),(24,25),(25,26),(26,29),(27,30),(28,31),(29,32),(30,33),(32,33),(33,34),(34,35)] (B := 40802347392) (by decide +kernel) (by decide +kernel) (by decide +kernel) g13
-set_option maxRecDepth 100000 in
-theorem g31 : SubRefute 419534400 5 1 := Sym605.transfer [(6,7),(7,16),(8,15),(9,15),(10,11),(11,12),(12,13),(14,15),(16,17),(24,25),(25,26),(26,29),(27,30),(28,31),(29,32),(30,33),(32,33),(33,34),(34,35)] (B := 40802347392) (by decide +kernel) (by decide +kernel) (by decide +kernel) g13
-def j12 : Job := ⟨426088000,0x8451240,287343616,0x7ffffffff,2080,2080,6,[(425985600,6),(419534400,6)]⟩
+theorem g36 : SubRefute 67628691328 11 1 := N3.job.cert N3.valid (bc g24 (bc g3 (bc g14 (bc g25 (bc g8 (bc g29 (bc g33 (bc g34 (bc g12 (bc g35 ball_nil)))))))))) N3.result
+def j12 : Job := ⟨954207800,0x8400a38,815793152,0x7ffffffff,0,0,6,[]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g32 : SubRefute 426088000 6 1 := j12.cert (by decide +kernel) (bc g30 (bc g31 ball_nil)) (by decide +kernel)
+theorem g37 : SubRefute 954207800 6 1 := j12.cert (by decide +kernel) ball_nil (by decide +kernel)
 set_option maxRecDepth 100000 in
-theorem g33 : SubRefute 698781696 5 1 := Sym605.transfer [(7,17),(8,17),(9,12),(10,15),(11,17),(13,15),(14,17),(16,17),(18,19),(19,29),(21,24),(22,27),(23,27),(24,25),(25,27),(27,29),(28,29)] (B := 443025024) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
+theorem g38 : SubRefute 14176800781 6 1 := Sym605.transfer [(0,1),(1,4),(2,5),(3,5),(4,5),(9,14),(10,15),(11,12),(12,14),(13,15),(21,26),(22,27),(23,24),(24,26),(25,27),(27,32),(28,33),(29,30),(30,32),(31,33)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
+set_option maxRecDepth 100000 in
+theorem g39 : SubRefute 14176748365 6 1 := Sym605.transfer [(0,1),(1,4),(2,5),(4,5),(6,7),(7,10),(8,11),(10,11),(21,33),(22,32),(23,30),(24,33),(25,32),(26,30),(28,30),(29,33),(30,32),(31,32),(32,33)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
 def j13 : Job := ⟨0x9800269a6,4295116966,0x880002100,0xffffffff,0,0,6,[]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g34 : SubRefute 0x9800269a6 6 1 := j13.cert (by decide +kernel) ball_nil (by decide +kernel)
+theorem g40 : SubRefute 0x9800269a6 6 1 := j13.cert (by decide +kernel) ball_nil (by decide +kernel)
 set_option maxRecDepth 100000 in
-theorem g35 : SubRefute 15179328 6 1 := Sym605.transfer [(1,18),(2,6),(3,18),(4,6),(5,12),(6,18),(7,22),(8,10),(9,18),(10,12),(11,16),(12,22),(13,23),(14,16),(15,22),(16,23),(18,23),(21,24),(22,25),(23,26),(24,27),(25,28),(26,29),(27,30),(28,31),(29,32),(30,33),(31,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g34
-def j14 : Job := ⟨971480640,0x8471a40,832603136,0x7fffffffffffffff,0x820820820,0x8a2862860,8,[(954437120,8),(426088000,7),(698781696,6),(0xe79e40,7),(425985600,6),(419534400,6)]⟩
+theorem g41 : SubRefute 13958697805 6 1 := Sym605.transfer [(0,1),(1,3),(3,4),(4,5),(6,7),(7,9),(9,10),(10,11),(12,13),(13,15),(15,16),(16,17),(30,31),(31,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g40
+set_option maxRecDepth 100000 in
+theorem g42 : SubRefute 218157901 6 1 := Sym605.transfer [(0,1),(1,2),(2,3),(3,4),(4,5),(6,7),(7,14),(8,15),(9,10),(10,11),(11,12),(12,13),(13,15),(14,15),(15,16),(16,17),(24,25),(25,28),(26,29),(27,30),(28,31),(29,32),(30,33),(31,32),(32,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g40
+def j14 : Job := ⟨0x34d00d34d,4429206093,9747595520,0x3fffffffffffff,545392672,562436192,8,[(0x34d00d340,8),(0x34d00d00d,7),(0x34d00034d,7),(0x34000d34d,7),(0xd00d34d,7)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g36 : SubRefute 971480640 8 1 := j14.cert (by decide +kernel) (bc g2 (bc g32 (bc g33 (bc g35 (bc g30 (bc g31 ball_nil)))))) (by decide +kernel)
+theorem g43 : SubRefute 0x34d00d34d 8 1 := j14.cert (by decide +kernel) (bc g0 (bc g38 (bc g39 (bc g41 (bc g42 ball_nil))))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g44 : SubRefute 47983020844 8 1 := Sym605.transfer [(0,5),(1,5),(4,5),(6,11),(7,11),(10,11),(12,17),(13,17),(16,17),(24,29),(25,29),(28,29),(30,35),(31,35),(34,35)] (B := 14176801613) (by decide +kernel) (by decide +kernel) (by decide +kernel) g43
+set_option maxRecDepth 100000 in
+theorem g45 : SubRefute 954437176 8 1 := Sym605.transfer [(0,5),(1,5),(2,4),(4,5),(6,11),(7,11),(8,10),(10,11),(12,17),(13,17),(14,16),(16,17),(21,24),(22,25),(23,26),(24,29),(25,30),(26,28),(28,31),(29,32),(30,31),(31,33),(32,33)] (B := 14176801613) (by decide +kernel) (by decide +kernel) (by decide +kernel) g43
+set_option maxRecDepth 100000 in
+theorem g46 : SubRefute 13315250 6 1 := Sym605.transfer [(2,4),(3,4),(8,10),(9,10),(14,16),(15,16),(19,20),(20,21),(21,24),(22,25),(23,26),(24,27),(25,28),(26,29),(27,30),(28,31),(29,32),(30,33),(31,33),(32,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g40
+def j15 : Job := ⟨0xd00d34d34,4299376692,0xc00900500,0x3fffffffffffff,0,0,6,[]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g47 : SubRefute 0xd00d34d34 6 1 := j15.cert (by decide +kernel) ball_nil (by decide +kernel)
+def j16 : Job := ⟨0xd80db6db6,4299376822,0xc80982500,0x7ffffffffffffffffffffffff,8521760,9054368,9,[(0xd80db6d80,9),(0x9800269a6,7),(0xcb2cb2,7),(0xd00d34d34,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g48 : SubRefute 0xd80db6db6 9 1 := j16.cert (by decide +kernel) (bc g3 (bc g40 (bc g46 (bc g47 ball_nil)))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g49 : SubRefute 64440487740 9 1 := Sym605.transfer [(1,3),(7,9),(13,15),(19,21),(31,33)] (B := 57996438966) (by decide +kernel) (by decide +kernel) (by decide +kernel) g48
+def j17 : Job := ⟨0xf3cf00f3c,4433381948,0xe34b00500,0x7ffffffffffffffffffffffff,32,32,8,[(0xf3cf00f00,8)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g50 : SubRefute 0xf3cf00f3c 8 1 := j17.cert (by decide +kernel) (bc g9 ball_nil) (by decide +kernel)
+def j18 : Job := ⟨0x34d34d00d,4429467661,9750740992,0xffffffffffffff,0,0,7,[]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g51 : SubRefute 0x34d34d00d 7 1 := j18.cert (by decide +kernel) ball_nil (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g52 : SubRefute 30541987868 7 1 := Sym605.transfer [(0,4),(1,4),(12,16),(13,16),(18,22),(19,22),(24,28),(25,28),(30,34),(31,34)] (B := 14180208653) (by decide +kernel) (by decide +kernel) (by decide +kernel) g51
+set_option maxRecDepth 100000 in
+theorem g53 : SubRefute 15267267470 6 1 := Sym605.transfer [(1,4),(2,5),(4,5),(7,10),(8,11),(10,11),(21,33),(22,32),(23,31),(24,33),(25,32),(26,31),(28,31),(29,32),(30,33)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
+def j19 : Job := ⟨0xbae02ebae,4429335214,0xaa600a100,0x7ffffffffffffffffffffffff,8521760,9054240,9,[(0xb2c02cb2c,9),(0xbae02eb80,9),(0x38e00038e,7),(0x9800269a6,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g54 : SubRefute 0xbae02ebae 9 1 := j19.cert (by decide +kernel) (bc g44 (bc g14 (bc g53 (bc g40 ball_nil)))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g55 : SubRefute 65431392060 9 1 := Sym605.transfer [(1,4),(2,3),(7,16),(8,15),(9,14),(10,16),(11,17),(13,16),(25,34),(26,33),(27,32),(28,34),(29,35),(31,34)] (B := 50164067246) (by decide +kernel) (by decide +kernel) (by decide +kernel) g54
+set_option maxRecDepth 100000 in
+theorem g56 : SubRefute 1022611260 9 1 := Sym605.transfer [(1,2),(2,3),(3,4),(7,14),(8,15),(9,16),(10,14),(11,17),(13,15),(14,16),(15,16),(20,24),(21,25),(22,30),(23,31),(24,32),(25,32),(26,32),(27,30),(28,33),(29,31),(30,34),(31,32),(32,34),(34,35)] (B := 50164067246) (by decide +kernel) (by decide +kernel) (by decide +kernel) g54
+set_option maxRecDepth 100000 in
+theorem g57 : SubRefute 47982840620 6 1 := Sym605.transfer [(2,4),(8,10),(21,33),(22,32),(23,35),(24,33),(25,32),(26,35),(28,35),(30,33),(31,32),(32,35),(34,35)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
+set_option maxRecDepth 100000 in
+theorem g58 : SubRefute 954433592 6 1 := Sym605.transfer [(3,4),(9,16),(10,15),(11,17),(12,16),(13,15),(14,17),(15,16),(21,28),(22,27),(23,29)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
 namespace N4
+def job : Job := ⟨0xf3cf3cf3c,4433594940,0xe34b08500,0xffffffffffffffffffffffffffffffffffff,0x820820820820820820,0x9249248618e28628a0,11,[(0xf3cf3cf00,11),(0xb2c02cb2c,9),(954437176,9),(0xf00f3cf3c,10),(0xf3cf00f3c,9),(0x71c71c01c,8),(0xf3c03cf3c,10),(0x3cf3cf3c,10),(0xd00d34d34,7),(954207800,7),(0xb2c000b2c,7),(954433592,7)]⟩
+def w0 : W := ⟨60,0xffffffffffff,0,0xffffffffffff,0xffffffffffff,1,0,1⟩
+def w1 : W := ⟨3840,0xffffff000000000000,0x3003003003003003003003003003003003,0xffcffc000000000000,0x3003003003003003ffcffc003003003003,0x40000000040000000,0,0x40000000040000000⟩
+def w2 : W := ⟨245760,0xfffffffff000000000000000000,0x4004004004004004004004004004004004,0xffbffbffb000000000000000000,0x4004004ffbffbffb004004004004004004,0x1040000001000000,0,0x1040000001000000⟩
+def w3 : W := ⟨0xf00000,0xfff000000000000000000000000000,0x38038038038038038038038038038038038,0xfc7000000000000000000000000000,0x38038fc7038038038038038038038038038,0x1000001000000040,0,0x1000001000000040⟩
+def w4 : W := ⟨0x3c000000,0xfff000000000000000000000000000000,0x1c01c01c01c01c01c01c01c01c01c01c01c0,0xe3f000000000000000000000000000000,0x1c0e3f1c01c01c01c01c01c01c01c01c01c0,0x1000000040000,0,0x1000000040000⟩
+def w5 : W := ⟨0xf00000000,0xfff000000000000000000000000000000000,0xe00e00e00e00e00e00e00e00e00e00e00e00,0x1ff000000000000000000000000000000000,0x1ffe00e00e00e00e00e00e00e00e00e00e00,0x40040040000001000,0,0x40040040000001000⟩
+def w6 : W := ⟨4363141380,0xfff000000000000fff000000000000000fff,0x49049049049049049049049049049049049,0xfb6000000000000fb6000000000000000fb6,0xfb6049049049049fb6049049049049049fb6,0x40040000000001000,0,0x40040000000001000⟩
+def w7 : W := ⟨8726282760,0xfff000000000000000fff000000fff000,0x214214214214214214214214214214214214,0xdeb000000000000000deb000000deb000,0x214deb214214214214214deb214214deb214,0x1000000000000,0,0x1000000000000⟩
+def w8 : W := ⟨0x410410410,0xfff000fff000000000000fff000000,0x482482482482482482482482482482482482,0xb7d000b7d000000000000b7d000000,0x482482b7d482b7d482482482482b7d482482,0x1000000000000040,0,0x1000000000000040⟩
+def w9 : W := ⟨0x820820820,0xfff000000fff000fff000000000,0x920920920920920920920920920920920920,0x6df0000006df0006df000000000,0x9209209206df9209206df9206df920920920,0x40000000,0,0x40000000⟩
+def s0 : St := ⟨0,0x8618628208a1820820,[w1,w2,w3,w4,w5,w6,w7,w8]⟩
+def s1 : St := ⟨0,0x862862820861820860,[w1,w2,w3,w4,w5,w6,w7,w9]⟩
+def s2 : St := ⟨0,0x861863820861820820,[w1,w2,w3,w4,w5,w6,w8,w9]⟩
+def s3 : St := ⟨0,0x8a18a2820861821820,[w1,w2,w3,w4,w5,w7,w8,w9]⟩
+def s4 : St := ⟨0,0x861862820861820820,[w1,w2,w3,w4,w5,w6,w7,w8,w9]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem valid : job.valid = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem recover : job.roots = [s0,s1,s2,s3,s4] := by rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h0 : job.reject s0 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h1 : job.reject s1 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h2 : job.reject s2 = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h3 : job.reject s3 = true := by decide +kernel
+def v0 : W := ⟨249600,0xfffffffffffffff000000000000,0x7007007007007007007007007007007007,0xff8ff8ff8ff8ff8000000000000,0x7007007ff8ff8ff8ff8ff8007007007007,0,0,0⟩
+def v1 : W := ⟨0xf00f00,0xfff000000000ffffff000000000000,0x3b03b03b03b03b03b03b03b03b03b03b03b,0xfc4000000000fc4fc4000000000000,0x3b03bfc403b03b03bfc4fc403b03b03b03b,0,0,0⟩
+def v2 : W := ⟨0x3c000f00,0xfff000000000000ffffff000000000000,0x1c31c31c31c31c31c31c31c31c31c31c31c3,0xe3c000000000000e3ce3c000000000000,0x1c3e3c1c31c31c31c3e3ce3c1c31c31c31c3,0,0,0⟩
+def v3 : W := ⟨0xf00000f00,0xfff000000000000000ffffff000000000000,0xe03e03e03e03e03e03e03e03e03e03e03e03,0x1fc0000000000000001fc1fc000000000000,0x1fce03e03e03e03e031fc1fce03e03e03e03,0x40000000000000000,0,0x40000000000000000⟩
+def v4 : W := ⟨4363144964,0xfff000000000000fffffffff000000000fff,0x4b04b04b04b04b04b04b04b04b04b04b04b,0xfb4000000000000fb4fb4fb4000000000fb4,0xfb404b04b04b04bfb4fb4fb404b04b04bfb4,0x40000000000000000,0,0x40000000000000000⟩
+def v5 : W := ⟨8726286088,0xfff000000000000ffffff000000fff000,0x217217217217217217217217217217217217,0xde8000000000000de8de8000000de8000,0x217de8217217217217de8de8217217de8217,0,0,0⟩
+def v6 : W := ⟨0x410410f10,0xfff000fff000ffffff000fff000000,0x483483483483483483483483483483483483,0xb7c000b7c000b7cb7c000b7c000000,0x483483b7c483b7c483b7cb7c483b7c483483,0,0,0⟩
+def v7 : W := ⟨0x820820f20,0xfff000000fffffffff000000000,0x923923923923923923923923923923923923,0x6dc0000006dc6dc6dc000000000,0x9239239236dc9239236dc6dc6dc923923923,0x40000000,0,0x40000000⟩
+def v8 : W := ⟨0xf3c000,0xffffffffffff000000000000000000,0x3c03c03c03c03c03c03c03c03c03c03c03c,0xfc3fc3fc3fc3000000000000000000,0x3c03cfc3fc3fc3fc303c03c03c03c03c03c,0x1000000000000000,0,0x1000000000000000⟩
+def v9 : W := ⟨0x3c03c000,0xfff000fffffffff000000000000000000,0x1c41c41c41c41c41c41c41c41c41c41c41c4,0xe3b000e3be3be3b000000000000000000,0x1c4e3b1c4e3be3be3b1c41c41c41c41c41c4,0,0,0⟩
+def v10 : W := ⟨0xf0003c000,0xfff000000fffffffff000000000000000000,0xe04e04e04e04e04e04e04e04e04e04e04e04,0x1fb0000001fb1fb1fb000000000000000000,0x1fbe04e041fb1fb1fbe04e04e04e04e04e04,0x40000000000000,0,0x40000000000000⟩
+def v11 : W := ⟨4363370756,0xfff000000fffffffff000000000000000fff,0x4d04d04d04d04d04d04d04d04d04d04d04d,0xfb2000000fb2fb2fb2000000000000000fb2,0xfb204d04dfb2fb2fb204d04d04d04d04dfb2,0x40000000000000,0,0x40000000000000⟩
+def v12 : W := ⟨32768,0,0x4004004004004004004004004004004004,0,0x4004004004004004004004004004004004,0x1041000001000000,0,0x1041000001000000⟩
+def v13 : W := ⟨8726495752,0xfff000fffffffff000fff000000fff000,0x214214214214214214214214214214214214,0xdeb000debdebdeb000deb000000deb000,0x214deb214debdebdeb214deb214214deb214,0,0,0⟩
+def v14 : W := ⟨0x41043c410,0xffffffffffff000000000fff000000,0x486486486486486486486486486486486486,0xb79b79b79b79000000000b79000000,0x486486b79b79b79b79486486486b79486486,0x1000000000000000,0,0x1000000000000000⟩
+def v15 : W := ⟨0x82083c820,0xffffffffffff000fff000000000,0x924924924924924924924924924924924924,0x6db6db6db6db0006db000000000,0x9249249246db6db6db6db9246db924924924,0,0,0⟩
+def v16 : W := ⟨0x410f10410,0xfff000fff000000000000fff000000,0x4ba4ba4ba4ba4ba4ba4ba4ba4ba4ba4ba4ba,0xb45000b45000000000000b45000000,0x4ba4bab454bab454ba4ba4ba4bab454ba4ba,0x1000000000000040,0,0x1000000000000040⟩
+def v17 : W := ⟨9598697992,0xfff000000000000000fff000000fff000,0x3d43d43d43d43d43d43d43d43d43d43d43d4,0xc2b000000000000000c2b000000c2b000,0x3d4c2b3d43d43d43d43d4c2b3d43d4c2b3d4,0x1000000000000,0,0x1000000000000⟩
+def v18 : W := ⟨0xf04104104,0xfff000000000000fff000000000000000fff,0xe49e49e49e49e49e49e49e49e49e49e49e49,0x1b60000000000001b60000000000000001b6,0x1b6e49e49e49e491b6e49e49e49e49e491b6,0x40040000000001000,0,0x40040000000001000⟩
+def v19 : W := ⟨0x30c30c30c,0xffffff000000000fff000fff000000ffffff,0x25d25d25d25d25d25d25d25d25d25d25d25d,0xda2da2000000000da2000da2000000da2da2,0xda2da225d25d25dda225dda225d25dda2da2,0,0,0⟩
+def v20 : W := ⟨0x924924924,0xfff000000fff000ffffff000fff000000fff,0x969969969969969969969969969969969969,0x696000000696000696696000696000000696,0x696969969696969696696969696969969696,0,0,0⟩
+def v21 : W := ⟨0x618618618,0xffffff000fff000000fff000ffffff000,0x696696696696696696696696696696696696,0x969969000969000000969000969969000,0x696969969696969696696969696969969696,0,0,0⟩
+def v22 : W := ⟨0xa28a28a28,0xfff000fff000000fffffffff000fff000,0xb34b34b34b34b34b34b34b34b34b34b34b34,0x4cb0004cb0000004cb4cb4cb0004cb000,0xb344cbb344cbb34b344cb4cb4cbb344cbb34,0,0,0⟩
+def v23 : W := ⟨0xc30c30c30,0xfffffffff000fff000ffffff000000,0xda2da2da2da2da2da2da2da2da2da2da2da2,0x25d25d25d00025d00025d25d000000,0xda2da225d25d25dda225dda225d25dda2da2,0,0,0⟩
+set_option maxRecDepth 100000 in
+def B4 : List St := [⟨249600,0x821862820821820820,[v0,w1,w3,w4,w5,w6,w7,w8,w9]⟩,⟨249600,0x860822820860820820,[v0,w2,w3,w4,w5,w6,w7,w8,w9]⟩,⟨249600,0x820822820820820820,[v0,w1,w2,w3,w4,w5,w6,w7,w8,w9]⟩,⟨0xf00f00,0x821862820821820820,[v1,w1,w2,w4,w5,w6,w7,w8,w9]⟩,⟨0x3c000f00,0x821862820821820820,[v2,w1,w2,w3,w5,w6,w7,w8,w9]⟩,⟨0xf00000f00,0x821862820821820820,[v3,w1,w2,w3,w4,w6,w7,w8,w9]⟩,⟨4363144964,0x821862820821820820,[v4,w1,w2,w3,w4,w5,w7,w8,w9]⟩,⟨8726286088,0x861862820861820820,[v5,w2,w3,w4,w5,w6,w8,w9]⟩,⟨8726286088,0x821862820821820820,[v5,w1,w2,w3,w4,w5,w6,w8,w9]⟩,⟨8726286088,0x861861820861820820,[v5,w7,w2,w3,w4,w5,w6,w8,w9]⟩,⟨8726286088,0x821861820821820820,[v5,w1,w7,w2,w3,w4,w5,w6,w8,w9]⟩,⟨0x410410f10,0x821862820821820820,[v6,w1,w2,w3,w4,w5,w6,w7,w9]⟩,⟨0x820820f20,0x861862820861820820,[v7,w2,w3,w4,w5,w6,w7,w8]⟩,⟨0x820820f20,0x821862820821820820,[v7,w1,w2,w3,w4,w5,w6,w7,w8]⟩,⟨0x820820f20,0x861862820821820820,[v7,w9,w2,w3,w4,w5,w6,w7,w8]⟩,⟨0xf3c000,0x860822820860820820,[v8,w2,w1,w4,w5,w6,w7,w8,w9]⟩,⟨0x3c03c000,0x860822820860820820,[v9,w2,w1,w3,w5,w6,w7,w8,w9]⟩,⟨0xf0003c000,0x860822820860820820,[v10,w2,w1,w3,w4,w6,w7,w8,w9]⟩,⟨4363370756,0x861862820861820820,[v11,w1,w3,w4,w5,w7,w8,w9]⟩,⟨4363370756,0x860822820860820820,[v11,w2,w1,w3,w4,w5,w7,w8,w9]⟩,⟨32768,0x860821820860820820,[v12,w1,w3,w4,w5,w6,w8,w9]⟩,⟨32768,0x860820820860820820,[v12,w7,w1,w3,w4,w5,w6,w8,w9]⟩,⟨8726495752,0x860822820860820820,[v13,w2,w1,w3,w4,w5,w6,w8,w9]⟩,⟨8726495752,0x860821820860820820,[v13,w2,w7,w1,w3,w4,w5,w6,w8,w9]⟩,⟨0x41043c410,0x861862820861820820,[v14,w1,w3,w4,w5,w6,w7,w9]⟩,⟨0x41043c410,0x860822820860820820,[v14,w2,w1,w3,w4,w5,w6,w7,w9]⟩,⟨0x82083c820,0x861862820861820820,[v15,w1,w3,w4,w5,w6,w7,w8]⟩,⟨0x82083c820,0x860822820860820820,[v15,w2,w1,w3,w4,w5,w6,w7,w8]⟩,⟨0x82083c820,0x861862820821820820,[v15,w9,w1,w3,w4,w5,w6,w7,w8]⟩,⟨0x82083c820,0x860822820820820820,[v15,w2,w9,w1,w3,w4,w5,w6,w7,w8]⟩,⟨0x410f10410,0x861862820861820820,[v16,w1,w2,w4,w5,w6,w7,w9]⟩,⟨9598697992,0x861862820861820820,[v17,w1,w2,w3,w5,w6,w8,w9]⟩,⟨9598697992,0x861861820861820820,[v17,w7,w1,w2,w3,w5,w6,w8,w9]⟩,⟨0xf04104104,0x861862820861820820,[v18,w1,w2,w3,w4,w7,w8,w9]⟩,⟨0x30c30c30c,0x861861820861820820,[v19,w7,w1,w2,w3,w4,w5,w8,w9]⟩,⟨0x924924924,0x861862820821820820,[v20,w9,w1,w2,w3,w4,w5,w7,w8]⟩,⟨0x618618618,0x861861820861820820,[v21,w7,w1,w2,w3,w4,w5,w6,w9]⟩,⟨0xa28a28a28,0x861861820861820820,[v22,w7,w1,w2,w3,w4,w5,w6,w8]⟩,⟨0xa28a28a28,0x861862820821820820,[v22,w9,w1,w2,w3,w4,w5,w6,w8]⟩,⟨0xa28a28a28,0x861861820821820820,[v22,w7,w9,w1,w2,w3,w4,w5,w6,w8]⟩,⟨0xc30c30c30,0x861862820821820820,[v23,w9,w1,w2,w3,w4,w5,w6,w7]⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem eqB4 : ([s4] : List St).flatMap (kidsLB 0xf3cf3cf3c 0xffffffffffffffffffffffffffffffffffff 0x820820820820820820 10) = B4 := rfl
+set_option maxRecDepth 100000 in
+def fB4 (s : St) := !noptF 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820820 10 1 s.ls s.pz s.ws
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem hU4 : (([s4] : List St).flatMap (kidsLU 0xf3cf3cf3c 0xffffffffffffffffffffffffffffffffffff 0x820820820820820820 10)).all (fun s => !noptF 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cB4a0 : (((B4.drop 0).take 7).all fB4) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cB4a1 : (((B4.drop 7).take 2).all fB4) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cB4a2 : (((B4.drop 9).take 6).all fB4) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cB4a3 : (((B4.drop 15).take 6).all fB4) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cB4a4 : (((B4.drop 21).take 1).all fB4) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cB4a5 : (((B4.drop 22).take 9).all fB4) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cB4a6 : (((B4.drop 31).take 1).all fB4) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cB4a7 : (((B4.drop 32).take 9).all fB4) = true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem hB4 : B4.all fB4 = true := by
+  change (B4.drop 0).all fB4 = true
+  apply all_next _ _ 0 7 cB4a0
+  apply all_next _ _ 7 2 cB4a1
+  apply all_next _ _ 9 6 cB4a2
+  apply all_next _ _ 15 6 cB4a3
+  apply all_next _ _ 21 1 cB4a4
+  apply all_next _ _ 22 9 cB4a5
+  apply all_next _ _ 31 1 cB4a6
+  apply all_next _ _ 32 9 cB4a7
+  rw [List.drop_eq_nil_of_le (show B4.length ≤ 41 by decide +kernel)]
+  rfl
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem h4 : job.reject s4 = true := by
+  have e := expand_refute 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820820820 8 1 [s4] (by decide +kernel) (eqB4.symm ▸ hB4) hU4
+  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
+private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all job.reject = true) : (s::r).all job.reject = true := by simp only [List.all_cons,a,b,Bool.true_and]
+set_option maxRecDepth 100000 in
+theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 (cell h1 (cell h2 (cell h3 (cell h4 rfl)))))
+end N4
+theorem g59 : SubRefute 65447120700 11 1 := N4.job.cert N4.valid (bc g24 (bc g44 (bc g45 (bc g49 (bc g50 (bc g52 (bc g55 (bc g56 (bc g47 (bc g37 (bc g57 (bc g58 ball_nil)))))))))))) N4.result
+set_option maxRecDepth 100000 in
+theorem g60 : SubRefute 988524218 9 1 := Sym605.transfer [(2,4),(8,10),(14,16),(19,20),(20,24),(21,26),(22,30),(23,31),(24,32),(26,28),(28,33),(30,34),(31,32),(32,34),(34,35)] (B := 50164067246) (by decide +kernel) (by decide +kernel) (by decide +kernel) g54
+def j20 : Job := ⟨0x79e01e780,4429267584,0x69600a500,0xfffffffffffffff,0,0,7,[]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g61 : SubRefute 0x79e01e780 7 1 := j20.cert (by decide +kernel) ball_nil (by decide +kernel)
+def j21 : Job := ⟨0x79e79e780,4433461888,0x69638a500,0x7ffffffffffffffffffffff,133152,133152,8,[(0x79e780780,8),(0x78079e780,8),(0x79e01e780,8)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g62 : SubRefute 0x79e79e780 8 1 := j21.cert (by decide +kernel) (bc g8 (bc g33 (bc g61 ball_nil))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g63 : SubRefute 32723437470 8 1 := Sym605.transfer [(1,5),(7,11),(19,23),(25,29),(31,35)] (B := 65446874940) (by decide +kernel) (by decide +kernel) (by decide +kernel) g50
+set_option maxRecDepth 100000 in
+theorem g64 : SubRefute 30072227612 7 1 := Sym605.transfer [(0,4),(1,4),(8,11),(9,12),(10,13),(11,17),(12,16),(13,18),(16,19),(17,23),(18,22),(19,24),(22,25),(23,26),(24,25),(25,27),(30,34),(31,34)] (B := 14180208653) (by decide +kernel) (by decide +kernel) (by decide +kernel) g51
+set_option maxRecDepth 100000 in
+theorem g65 : SubRefute 30534649600 6 1 := Sym605.transfer [(7,16),(8,15),(9,14),(10,16),(13,16),(25,34),(26,33),(27,32),(28,34),(31,34)] (B := 15267324800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g12
+def j22 : Job := ⟨0x71c71c700,4433461760,0x614308500,0x3fffffffffffff,133152,133152,7,[(0x71c71c000,7),(0x71c01c700,7),(0x70071c700,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g66 : SubRefute 0x71c71c700 7 1 := j22.cert (by decide +kernel) (bc g5 (bc g65 (bc g32 ball_nil))) (by decide +kernel)
+def j23 : Job := ⟨0x71c71c71c,4433461788,0x614308500,0x1ffffffffffffffffffff,133152,133152,8,[(0x71c71c01c,8),(0x70071c71c,8),(0x71c71c700,8)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g67 : SubRefute 0x71c71c71c 8 1 := j23.cert (by decide +kernel) (bc g52 (bc g64 (bc g66 ball_nil))) (by decide +kernel)
+def j24 : Job := ⟨0x79e79e79e,4433461918,0x69638a500,0x7fffffffffffffffffffffffffffffffffff,133152,133152,9,[(0x79e79e780,9),(0x79e78079e,9),(0x71c71c71c,9)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g68 : SubRefute 0x79e79e79e 9 1 := j24.cert (by decide +kernel) (bc g62 (bc g63 (bc g67 ball_nil))) (by decide +kernel)
+def j25 : Job := ⟨0xfbefbefbe,4433595070,0xeb6b8a500,0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff,0x820820820,0x8a28a2820,12,[(0xfbefbef80,12),(0xf3cf3cf3c,12),(0xbae02ebae,10),(0xd80db6db6,10),(988524218,10),(0x79e79e79e,10)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g69 : SubRefute 0xfbefbefbe 12 1 := j25.cert (by decide +kernel) (bc g36 (bc g59 (bc g54 (bc g48 (bc g60 (bc g68 ball_nil)))))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g70 : SubRefute 425985600 5 1 := Sym605.transfer [(6,7),(7,22),(8,21),(9,21),(10,11),(11,18),(13,18),(14,21),(15,18),(16,21),(17,22),(19,21),(20,22),(24,25),(25,26),(26,29),(27,30),(28,31),(29,32),(30,33),(32,33),(33,34),(34,35)] (B := 40802347392) (by decide +kernel) (by decide +kernel) (by decide +kernel) g13
+set_option maxRecDepth 100000 in
+theorem g71 : SubRefute 419534400 5 1 := Sym605.transfer [(6,7),(7,16),(8,15),(9,15),(10,11),(11,12),(12,13),(14,15),(16,17),(24,25),(25,26),(26,29),(27,30),(28,31),(29,32),(30,33),(32,33),(33,34),(34,35)] (B := 40802347392) (by decide +kernel) (by decide +kernel) (by decide +kernel) g13
+def j26 : Job := ⟨426088000,0x8451240,287343616,0x7ffffffff,2080,2080,6,[(425985600,6),(419534400,6)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g72 : SubRefute 426088000 6 1 := j26.cert (by decide +kernel) (bc g70 (bc g71 ball_nil)) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g73 : SubRefute 698781696 5 1 := Sym605.transfer [(8,15),(9,12),(10,15),(11,17),(13,15),(14,17),(16,17),(18,19),(19,20),(20,22),(21,25),(22,26),(23,28),(24,30),(25,31),(26,31),(27,31),(28,32),(29,32),(30,33),(31,34),(32,34),(34,35)] (B := 47982840576) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
+set_option maxRecDepth 100000 in
+theorem g74 : SubRefute 15179328 6 1 := Sym605.transfer [(1,18),(2,6),(3,18),(4,6),(5,12),(6,18),(7,22),(8,10),(9,18),(10,12),(11,16),(12,22),(13,23),(14,16),(15,22),(16,23),(18,23),(21,24),(22,25),(23,26),(24,27),(25,28),(26,29),(27,30),(28,31),(29,32),(30,33),(31,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g40
+def j27 : Job := ⟨971480640,0x8471a40,832603136,0x7fffffffffffffff,8521760,8792160,8,[(954437120,8),(426088000,7),(698781696,6),(0xe79e40,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g75 : SubRefute 971480640 8 1 := j27.cert (by decide +kernel) (bc g2 (bc g72 (bc g73 (bc g74 ball_nil)))) (by decide +kernel)
+namespace N5
 def job : Job := ⟨0x75d740740,4433642048,0x655300500,0xfffffffffffffff,32,34,8,[(425985600,6)]⟩
 def w0 : W := ⟨1856,0xfffff,0xc0300c0300c03,0xff3fc,0xc0300c03ff3fc,0,0,0⟩
 def w1 : W := ⟨7602176,0xfffff00000,0x300c0300c0300c,0xfcff300000,0x300cfcff30300c,0,0,0⟩
@@ -6173,61 +6391,55 @@ theorem h24 : job.reject s24 = true := by decide +kernel
 private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all job.reject = true) : (s::r).all job.reject = true := by simp only [List.all_cons,a,b,Bool.true_and]
 set_option maxRecDepth 100000 in
 theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 (cell h1 (cell h2 (cell h3 (cell h4 (cell h5 (cell h6 (cell h7 (cell h8 (cell h9 (cell h10 (cell h11 (cell h12 (cell h13 (cell h14 (cell h15 (cell h16 (cell h17 (cell h18 (cell h19 (cell h20 (cell h21 (cell h22 (cell h23 (cell h24 rfl)))))))))))))))))))))))))
-end N4
-theorem g37 : SubRefute 31632656192 8 1 := N4.job.cert N4.valid (bc g30 ball_nil) N4.result
-def j15 : Job := ⟨0xe00e38e,0x800428e,0x600a100,0x7ffffffff,0,0,6,[]⟩
+end N5
+theorem g76 : SubRefute 31632656192 8 1 := N5.job.cert N5.valid (bc g70 ball_nil) N5.result
+set_option maxRecDepth 100000 in
+theorem g77 : SubRefute 22554170688 6 1 := Sym605.transfer [(3,12),(4,14),(5,16),(6,12),(7,14),(8,16),(9,18),(10,20),(11,22),(12,14),(13,18),(14,22),(15,18),(16,18),(18,19),(19,21),(20,23),(21,30),(22,32),(23,34),(27,32),(28,30),(29,34),(30,32),(31,32),(32,34),(33,34)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
+def j28 : Job := ⟨0xb40b6db40,4295383616,0xa40b08100,0xffffffffffffffff,0,0,7,[]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g38 : SubRefute 0xe00e38e 6 1 := j15.cert (by decide +kernel) ball_nil (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g39 : SubRefute 22554170688 6 1 := Sym605.transfer [(1,16),(2,14),(3,12),(4,16),(5,14),(6,12),(7,22),(8,20),(9,18),(10,16),(11,14),(12,22),(13,34),(14,32),(15,30),(16,18),(17,32),(18,34),(19,30),(20,32),(21,30),(22,30),(25,34),(26,32),(27,30),(28,34),(29,32),(31,34),(33,34)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-def j16 : Job := ⟨0xb40b6db40,4295383616,0xa40b08100,0xffffffffffffffff,0,0,7,[]⟩
+theorem g78 : SubRefute 0xb40b6db40 7 1 := j28.cert (by decide +kernel) ball_nil (by decide +kernel)
+def j29 : Job := ⟨0xf40f7df40,4299643456,0xe40b08500,0xfffffffffffffffffffffffff,8521760,8792224,9,[(0xf00f3cf00,9),(0x540555540,7),(0xe79e40,7),(0xb40b6db40,8)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g40 : SubRefute 0xb40b6db40 7 1 := j16.cert (by decide +kernel) ball_nil (by decide +kernel)
+theorem g79 : SubRefute 0xf40f7df40 9 1 := j29.cert (by decide +kernel) (bc g4 (bc g77 (bc g74 (bc g78 ball_nil)))) (by decide +kernel)
 set_option maxRecDepth 100000 in
-theorem g41 : SubRefute 31146116928 6 1 := Sym605.transfer [(6,7),(7,11),(8,12),(9,13),(10,14),(11,15),(12,16),(13,17),(14,15),(15,30),(16,18),(17,19),(18,23),(19,24),(20,30),(21,34),(23,25),(24,26),(25,27),(26,27),(27,32),(28,30),(29,30)] (B := 30541987840) (by decide +kernel) (by decide +kernel) (by decide +kernel) g5
-def j17 : Job := ⟨0xf40f7df40,4299643456,0xe40b08500,0xfffffffffffffffffffffffff,545392672,579217568,9,[(0xf00f3cf00,9),(0x540555540,7),(0xe79e40,7),(0xb40b6db40,8),(0x740740740,7)]⟩
+theorem g80 : SubRefute 39738300736 6 1 := Sym605.transfer [(3,12),(4,14),(5,17),(6,12),(7,14),(8,17),(9,12),(10,17),(12,14),(13,14),(14,17),(15,17),(16,17),(18,19),(19,21),(20,22),(21,30),(22,32),(23,35),(27,30),(28,32),(29,35),(31,32),(32,35),(33,35),(34,35)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g42 : SubRefute 0xf40f7df40 9 1 := j17.cert (by decide +kernel) (bc g4 (bc g39 (bc g35 (bc g40 (bc g41 ball_nil))))) (by decide +kernel)
+theorem g81 : SubRefute 698784320 6 1 := Sym605.transfer [(3,6),(4,9),(5,11),(7,9),(8,11),(9,12),(10,15),(11,17),(13,17),(14,15),(15,17),(16,17),(18,19),(19,20),(20,22),(21,24),(22,27),(23,29),(24,25),(25,26),(26,28)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
 set_option maxRecDepth 100000 in
-theorem g43 : SubRefute 39738300736 6 1 := Sym605.transfer [(1,17),(2,14),(3,12),(4,17),(5,14),(6,12),(7,11),(9,12),(10,17),(11,14),(12,14),(13,35),(14,32),(15,30),(16,32),(18,35),(19,30),(20,32),(21,30),(22,30),(23,30),(25,30),(26,32),(27,35),(28,30),(29,32),(30,35),(31,35),(33,35),(34,35)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
+theorem g82 : SubRefute 49085156160 7 1 := Sym605.transfer [(6,7),(7,10),(8,12),(9,13),(10,14),(11,15),(12,16),(13,17),(14,17),(15,16),(16,17),(18,19),(19,22),(20,21),(24,25),(25,28),(26,33),(27,32),(28,30),(29,35),(30,31),(31,34)] (B := 65447116800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g17
 set_option maxRecDepth 100000 in
-theorem g44 : SubRefute 698784320 6 1 := Sym605.transfer [(1,11),(2,9),(3,6),(4,11),(5,9),(7,17),(8,15),(9,12),(10,11),(11,12),(12,17),(13,29),(14,27),(15,24),(16,24),(18,29),(19,27),(20,24),(21,27),(22,24),(23,24),(24,25),(26,27),(27,29),(28,29)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-set_option maxRecDepth 100000 in
-theorem g45 : SubRefute 49085156160 7 1 := Sym605.transfer [(6,7),(7,10),(8,12),(9,13),(10,14),(11,15),(12,16),(13,17),(14,17),(15,16),(16,17),(18,19),(19,22),(20,21),(24,25),(25,28),(26,33),(27,32),(28,30),(29,35),(30,31),(31,34)] (B := 65447116800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g17
-set_option maxRecDepth 100000 in
-theorem g46 : SubRefute 49085337600 7 1 := Sym605.transfer [(12,13),(13,16),(18,19),(19,22),(24,25),(25,28),(30,31),(31,34)] (B := 65447116800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g17
-def j18 : Job := ⟨0xb6db6db40,4429601344,0xa65b08100,0x7ffffffffffffffffffffffff,0x820820820,0x8618a2861,9,[(0xb2c02cb00,8),(0x34d00d340,8),(0x940965940,7),(698784320,7),(0xb6db40b40,8),(0xb6db6d000,8)]⟩
+theorem g83 : SubRefute 49085337600 7 1 := Sym605.transfer [(12,13),(13,16),(18,19),(19,22),(24,25),(25,28),(30,31),(31,34)] (B := 65447116800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g17
+def j30 : Job := ⟨0xb6db6db40,4429601344,0xa65b08100,0x7ffffffffffffffffffffffff,0x820820820,0x8618a2861,9,[(0xb2c02cb00,8),(0x34d00d340,8),(0x940965940,7),(698784320,7),(0xb6db40b40,8),(0xb6db6d000,8)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g47 : SubRefute 0xb6db6db40 9 1 := j18.cert (by decide +kernel) (bc g1 (bc g0 (bc g43 (bc g44 (bc g45 (bc g46 ball_nil)))))) (by decide +kernel)
-def j19 : Job := ⟨0x75d740000,4433641472,0x655300000,0xffffffff,0,0,5,[]⟩
+theorem g84 : SubRefute 0xb6db6db40 9 1 := j30.cert (by decide +kernel) (bc g1 (bc g0 (bc g80 (bc g81 (bc g82 (bc g83 ball_nil)))))) (by decide +kernel)
+def j31 : Job := ⟨0x74075d000,4299509760,0x640308000,0xfffffffff,0,0,5,[]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g48 : SubRefute 0x75d740000 5 1 := j19.cert (by decide +kernel) ball_nil (by decide +kernel)
-def j20 : Job := ⟨0x74075d000,4299509760,0x640308000,0xfffffffff,0,0,5,[]⟩
+theorem g85 : SubRefute 0x74075d000 5 1 := j31.cert (by decide +kernel) ball_nil (by decide +kernel)
+def j32 : Job := ⟨0x75d740000,4433641472,0x655300000,0xffffffff,0,0,5,[]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g49 : SubRefute 0x74075d000 5 1 := j20.cert (by decide +kernel) ball_nil (by decide +kernel)
-def j21 : Job := ⟨0xf7df7d000,4433858560,0xe75b08000,0xffffffffffffffffffffffff,545392672,579479584,8,[(0xf3cf3c000,8),(0xb6db6d000,8),(0x75d740000,6),(698781696,6),(0x74075d000,6)]⟩
+theorem g86 : SubRefute 0x75d740000 5 1 := j32.cert (by decide +kernel) ball_nil (by decide +kernel)
+def j33 : Job := ⟨0xf7df7d000,4433858560,0xe75b08000,0xffffffffffffffffffffffff,545392672,579479584,8,[(0xf3cf3c000,8),(0xb6db6d000,8),(0x74075d000,6),(698781696,6),(0x75d740000,6)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g50 : SubRefute 0xf7df7d000 8 1 := j21.cert (by decide +kernel) (bc g17 (bc g46 (bc g48 (bc g33 (bc g49 ball_nil))))) (by decide +kernel)
+theorem g87 : SubRefute 0xf7df7d000 8 1 := j33.cert (by decide +kernel) (bc g17 (bc g83 (bc g85 (bc g73 (bc g86 ball_nil))))) (by decide +kernel)
 set_option maxRecDepth 100000 in
-theorem g51 : SubRefute 14913024 5 1 := Sym605.transfer [(7,9),(8,10),(13,15),(14,16),(21,24),(22,25),(23,26),(24,27),(25,28),(26,29),(27,30),(28,31),(29,32),(30,33),(31,33),(32,33),(33,34),(34,35)] (B := 40802347392) (by decide +kernel) (by decide +kernel) (by decide +kernel) g13
-def j22 : Job := ⟨0xe00038e00,199168,0xe00008400,0xfffff,0,0,4,[]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g52 : SubRefute 0xe00038e00 4 1 := j22.cert (by decide +kernel) ball_nil (by decide +kernel)
-def j23 : Job := ⟨0xe00e38e00,4393472,0xe00a08400,0x7ffffffff,2080,2144,6,[(0xe38e00,6),(0xe00038e00,5)]⟩
+theorem g88 : SubRefute 14913024 5 1 := Sym605.transfer [(7,9),(8,10),(13,15),(14,16),(21,24),(22,25),(23,26),(24,27),(25,28),(26,29),(27,30),(28,31),(29,32),(30,33),(31,33),(32,33),(33,34),(34,35)] (B := 40802347392) (by decide +kernel) (by decide +kernel) (by decide +kernel) g13
+def j34 : Job := ⟨0xe00038e00,199168,0xe00008400,0xfffff,0,0,4,[]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g53 : SubRefute 0xe00e38e00 6 1 := j23.cert (by decide +kernel) (bc g51 (bc g52 ball_nil)) (by decide +kernel)
+theorem g89 : SubRefute 0xe00038e00 4 1 := j34.cert (by decide +kernel) ball_nil (by decide +kernel)
+def j35 : Job := ⟨0xe00e38e00,4393472,0xe00a08400,0x7ffffffff,2080,2144,6,[(0xe38e00,6),(0xe00038e00,5)]⟩
 set_option maxRecDepth 100000 in
-theorem g54 : SubRefute 27269531200 6 1 := Sym605.transfer [(6,7),(7,8),(8,11),(9,22),(10,21),(11,18),(15,21),(16,22),(17,18),(18,21),(19,22),(20,21),(21,28),(22,27),(23,24),(24,27),(25,28),(26,27),(27,28),(30,31),(31,32),(32,35),(33,34)] (B := 60144455168) (by decide +kernel) (by decide +kernel) (by decide +kernel) g53
-namespace N5
+set_option maxHeartbeats 0 in
+theorem g90 : SubRefute 0xe00e38e00 6 1 := j35.cert (by decide +kernel) (bc g88 (bc g89 ball_nil)) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g91 : SubRefute 27269531200 6 1 := Sym605.transfer [(6,7),(7,8),(8,11),(9,22),(10,21),(11,18),(15,21),(16,22),(17,18),(18,21),(19,22),(20,21),(21,28),(22,27),(23,24),(24,27),(25,28),(26,27),(27,28),(30,31),(31,32),(32,35),(33,34)] (B := 60144455168) (by decide +kernel) (by decide +kernel) (by decide +kernel) g90
+namespace N6
 def job : Job := ⟨0xe79e79e40,0x8471a40,0xe71a08400,0x7ffffffffffffffffffffffff,133152,141472,9,[(971480640,9),(0xe00e38e00,7),(0x659640640,7)]⟩
 def w0 : W := ⟨3648,8589934591,0x10020040080100200400801,8585738238,0x100200400801003ffbff7fe,0,0,0⟩
 def w1 : W := ⟨233472,0x3fffffffe00000000,0x20040080100200400801002,0x3feffdffa00000000,0x200400bfeffdffa00801002,4096,0,4096⟩
@@ -6267,45 +6479,43 @@ theorem h4 : job.reject s4 = true := by decide +kernel
 private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all job.reject = true) : (s::r).all job.reject = true := by simp only [List.all_cons,a,b,Bool.true_and]
 set_option maxRecDepth 100000 in
 theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 (cell h1 (cell h2 (cell h3 (cell h4 rfl)))))
-end N5
-theorem g55 : SubRefute 62174764608 9 1 := N5.job.cert N5.valid (bc g36 (bc g53 (bc g54 ball_nil))) N5.result
-set_option maxRecDepth 100000 in
-theorem g56 : SubRefute 221564928 5 1 := Sym605.transfer [(7,14),(8,14),(9,12),(10,15),(11,14),(13,15),(18,19),(19,26),(20,22),(21,24),(22,27),(24,25),(25,27),(26,28),(27,28)] (B := 443025024) (by decide +kernel) (by decide +kernel) (by decide +kernel) g6
-namespace N6
-def job : Job := ⟨494262080,0x8455240,355501312,0xffffffffffffffff,133152,141474,8,[(7456512,6),(425985600,6),(0xd34d000,6)]⟩
-def w0 : W := ⟨1856,65535,0x303030303030303,64764,0x30303030303fcfc,4096,0,4096⟩
-def w1 : W := ⟨118784,0xffffff0000,0x404040404040404,0xfbfbfb0000,0x40404fbfbfb0404,64,0,64⟩
+end N6
+theorem g92 : SubRefute 62174764608 9 1 := N6.job.cert N6.valid (bc g75 (bc g90 (bc g91 ball_nil))) N6.result
+namespace N7
+def job : Job := ⟨494262080,0x8455240,355501312,0xffffffffffffffff,2080,2210,8,[(425985600,6),(477216768,6)]⟩
+def w0 : W := ⟨1856,65535,0x303030303030303,64764,0x30303030303fcfc,64,0,64⟩
+def w1 : W := ⟨118784,0xffffff0000,0x404040404040404,0xfbfbfb0000,0x40404fbfbfb0404,1,0,1⟩
 def w2 : W := ⟨7602176,0xffff0000000000,0x1818181818181818,0xe7e70000000000,0x18e7e71818181818,0,0,0⟩
-def w3 : W := ⟨486539264,0xff00000000000000,0xe0e0e0e0e0e0e0e0,0x1f00000000000000,0x1fe0e0e0e0e0e0e0,1,0,1⟩
-def w4 : W := ⟨17043520,0xff0000ff00ff,0x2020202020202020,0xdf0000df00df,0x2020df2020df20df,1,0,1⟩
-def w5 : W := ⟨68174080,0xff000000,0x4949494949494949,0xb6000000,0x49494949b6494949,64,0,64⟩
+def w3 : W := ⟨486539264,0xff00000000000000,0xe0e0e0e0e0e0e0e0,0x1f00000000000000,0x1fe0e0e0e0e0e0e0,0,0,0⟩
+def w4 : W := ⟨17043520,0xff0000ff00ff,0x2020202020202020,0xdf0000df00df,0x2020df2020df20df,64,0,64⟩
+def w5 : W := ⟨68174080,0xff000000,0x4949494949494949,0xb6000000,0x49494949b6494949,1,0,1⟩
 def w6 : W := ⟨0x8208200,0xff0000000000ff00,0x1414141414141414,0xeb0000000000eb00,0xeb1414141414eb14,0,0,0⟩
-def w7 : W := ⟨272696320,0xff00ff00000000,0x8282828282828282,0x7d007d00000000,0x827d827d82828282,4096,0,4096⟩
-def s0 : St := ⟨0,137249,[w0,w1,w2,w4,w5,w6]⟩
-def s1 : St := ⟨0,137248,[w0,w1,w3,w4,w5,w6]⟩
-def s2 : St := ⟨0,137312,[w0,w2,w3,w4,w5,w6]⟩
-def s3 : St := ⟨0,141344,[w1,w2,w3,w4,w5,w6]⟩
-def s4 : St := ⟨0,137248,[w0,w1,w2,w3,w4,w5,w6]⟩
-def s5 : St := ⟨0,133153,[w0,w1,w2,w4,w5,w7]⟩
-def s6 : St := ⟨0,133152,[w0,w1,w3,w4,w5,w7]⟩
-def s7 : St := ⟨0,133216,[w0,w2,w3,w4,w5,w7]⟩
-def s8 : St := ⟨0,137248,[w1,w2,w3,w4,w5,w7]⟩
-def s9 : St := ⟨0,133152,[w0,w1,w2,w3,w4,w5,w7]⟩
-def s10 : St := ⟨0,133217,[w0,w1,w2,w4,w6,w7]⟩
-def s11 : St := ⟨0,133216,[w0,w1,w3,w4,w6,w7]⟩
-def s12 : St := ⟨0,133280,[w0,w2,w3,w4,w6,w7]⟩
-def s13 : St := ⟨0,137312,[w1,w2,w3,w4,w6,w7]⟩
-def s14 : St := ⟨0,133216,[w0,w1,w2,w3,w4,w6,w7]⟩
-def s15 : St := ⟨0,133154,[w0,w1,w2,w5,w6,w7]⟩
-def s16 : St := ⟨0,133153,[w0,w1,w3,w5,w6,w7]⟩
-def s17 : St := ⟨0,133217,[w0,w2,w3,w5,w6,w7]⟩
-def s18 : St := ⟨0,137249,[w1,w2,w3,w5,w6,w7]⟩
-def s19 : St := ⟨0,133153,[w0,w1,w2,w3,w5,w6,w7]⟩
-def s20 : St := ⟨0,133153,[w0,w1,w2,w4,w5,w6,w7]⟩
-def s21 : St := ⟨0,133152,[w0,w1,w3,w4,w5,w6,w7]⟩
-def s22 : St := ⟨0,133216,[w0,w2,w3,w4,w5,w6,w7]⟩
-def s23 : St := ⟨0,137248,[w1,w2,w3,w4,w5,w6,w7]⟩
-def s24 : St := ⟨0,133152,[w0,w1,w2,w3,w4,w5,w6,w7]⟩
+def w7 : W := ⟨272696320,0xff00ff00000000,0x8282828282828282,0x7d007d00000000,0x827d827d82828282,0,0,0⟩
+def s0 : St := ⟨0,2080,[w0,w1,w2,w4,w5,w6]⟩
+def s1 : St := ⟨0,2080,[w0,w1,w3,w4,w5,w6]⟩
+def s2 : St := ⟨0,2081,[w0,w2,w3,w4,w5,w6]⟩
+def s3 : St := ⟨0,2144,[w1,w2,w3,w4,w5,w6]⟩
+def s4 : St := ⟨0,2080,[w0,w1,w2,w3,w4,w5,w6]⟩
+def s5 : St := ⟨0,2080,[w0,w1,w2,w4,w5,w7]⟩
+def s6 : St := ⟨0,2080,[w0,w1,w3,w4,w5,w7]⟩
+def s7 : St := ⟨0,2081,[w0,w2,w3,w4,w5,w7]⟩
+def s8 : St := ⟨0,2144,[w1,w2,w3,w4,w5,w7]⟩
+def s9 : St := ⟨0,2080,[w0,w1,w2,w3,w4,w5,w7]⟩
+def s10 : St := ⟨0,2081,[w0,w1,w2,w4,w6,w7]⟩
+def s11 : St := ⟨0,2081,[w0,w1,w3,w4,w6,w7]⟩
+def s12 : St := ⟨0,2082,[w0,w2,w3,w4,w6,w7]⟩
+def s13 : St := ⟨0,2145,[w1,w2,w3,w4,w6,w7]⟩
+def s14 : St := ⟨0,2081,[w0,w1,w2,w3,w4,w6,w7]⟩
+def s15 : St := ⟨0,2144,[w0,w1,w2,w5,w6,w7]⟩
+def s16 : St := ⟨0,2144,[w0,w1,w3,w5,w6,w7]⟩
+def s17 : St := ⟨0,2145,[w0,w2,w3,w5,w6,w7]⟩
+def s18 : St := ⟨0,2208,[w1,w2,w3,w5,w6,w7]⟩
+def s19 : St := ⟨0,2144,[w0,w1,w2,w3,w5,w6,w7]⟩
+def s20 : St := ⟨0,2080,[w0,w1,w2,w4,w5,w6,w7]⟩
+def s21 : St := ⟨0,2080,[w0,w1,w3,w4,w5,w6,w7]⟩
+def s22 : St := ⟨0,2081,[w0,w2,w3,w4,w5,w6,w7]⟩
+def s23 : St := ⟨0,2144,[w1,w2,w3,w4,w5,w6,w7]⟩
+def s24 : St := ⟨0,2080,[w0,w1,w2,w3,w4,w5,w6,w7]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem valid : job.valid = true := by decide +kernel
@@ -6390,9 +6600,9 @@ theorem h24 : job.reject s24 = true := by decide +kernel
 private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all job.reject = true) : (s::r).all job.reject = true := by simp only [List.all_cons,a,b,Bool.true_and]
 set_option maxRecDepth 100000 in
 theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 (cell h1 (cell h2 (cell h3 (cell h4 (cell h5 (cell h6 (cell h7 (cell h8 (cell h9 (cell h10 (cell h11 (cell h12 (cell h13 (cell h14 (cell h15 (cell h16 (cell h17 (cell h18 (cell h19 (cell h20 (cell h21 (cell h22 (cell h23 (cell h24 rfl)))))))))))))))))))))))))
-end N6
-theorem g57 : SubRefute 494262080 8 1 := N6.job.cert N6.valid (bc g10 (bc g30 (bc g56 ball_nil))) N6.result
-namespace N7
+end N7
+theorem g93 : SubRefute 494262080 8 1 := N7.job.cert N7.valid (bc g70 (bc g21 ball_nil)) N7.result
+namespace N8
 def job : Job := ⟨0xf7df7df40,4433861184,0xe75b08500,0x3ffffffffffffffffffffffffffffffffffffff,0x20820820820820,0x228628618a28e0,11,[(0xf3cf3cf00,11),(0x34d00d340,8),(971480640,9),(0x75d740740,9),(0xf40f7df40,10),(0xb6db6db40,10),(0xf7df7d000,9),(0xe79e79e40,10),(494262080,9)]⟩
 def w0 : W := ⟨3904,0x3ffffffffff,0x3000c003000c003000c003000c003000c003,0x3ffcfff3ffc,0x3000c003000c003000c003000fffcfff3ffc,68719476736,0,68719476736⟩
 def w1 : W := ⟨249856,0x3fffffffffffffc0000000000,0x400100040010004001000400100040010004,0x3ffbffefffbffec0000000000,0x400100040013ffbffefffbffec0040010004,262144,0,262144⟩
@@ -6441,20 +6651,16 @@ set_option maxHeartbeats 0 in
 theorem hU0 : (([s0] : List St).flatMap (kidsLU 0xf7df7df40 0x3ffffffffffffffffffffffffffffffffffffff 0x20820820820820 10)).all (fun s => !noptF 0xf7df7df40 4433861184 0xe75b08500 0x3ffffffffffffffffffffffffffffffffffffff 0x20820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB0a0 : (((B0.drop 0).take 6).all fB0) = true := by decide +kernel
+theorem cB0a0 : (((B0.drop 0).take 7).all fB0) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cB0a1 : (((B0.drop 6).take 5).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a2 : (((B0.drop 11).take 3).all fB0) = true := by decide +kernel
+theorem cB0a1 : (((B0.drop 7).take 7).all fB0) = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem hB0 : B0.all fB0 = true := by
   change (B0.drop 0).all fB0 = true
-  apply all_next _ _ 0 6 cB0a0
-  apply all_next _ _ 6 5 cB0a1
-  apply all_next _ _ 11 3 cB0a2
+  apply all_next _ _ 0 7 cB0a0
+  apply all_next _ _ 7 7 cB0a1
   rw [List.drop_eq_nil_of_le (show B0.length ≤ 14 by decide +kernel)]
   rfl
 set_option maxRecDepth 100000 in
@@ -6465,61 +6671,27 @@ theorem h0 : job.reject s0 = true := by
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h1 : job.reject s1 = true := by decide +kernel
-def v13 : W := ⟨0xf40000f40,0x3fff0000000000000000000000003ffffffffff,0x3c03f00fc03f00fc03f00fc03f00fc03f00fc03,0x3fc00000000000000000000000003fc0ff03fc,0x3fcf00fc03f00fc03f00fc03f00c3fc0ff03fc,0,0,0⟩
-def v14 : W := ⟨0x41043d400,0x3fff0003fffffffffffffc0000000000,0x110644191064419106441910644191064419106,0x2ef90002ef9bbe6ef9bbe40000000000,0x1106441aef9441aef9bbe6ef9bbe51064419106,0,0,0⟩
-def v15 : W := ⟨5319442688,0x3ffffffc00000000000003fff00000000000000,0x3c90f243c90f243c90f243c90f243c90f243c9,0x3c36f0d800000000000003c3600000000000000,0x3c36f0d83c90f243c90f27c360f243c90f243c9,0,0,0⟩
-def v16 : W := ⟨0xf48208200,0x3ffffffc000000000000000000000000fffc000,0x3c14f053c14f053c14f053c14f053c14f053c14,0x3eb0fac0000000000000000000000000fac000,0x3eb0fafc14f053c14f053c14f053c140fafc14,0,0,0⟩
-def v17 : W := ⟨0xf60820800,0x3fff00000000003fff00000000003fff0000000,0x3e20f883e20f883e20f883e20f883e20f883e20,0x1df000000000001df000000000001df0000000,0x1dff883e20f8801dff883e20f8801dff883e20,0x1000000000000,0,0x1000000000000⟩
-set_option maxRecDepth 100000 in
-def B2 : List St := [⟨253760,0x20820820820860,[v0,w0,w3,w4,w6,w7,w8,w9]⟩,⟨0x3d000f40,0x20820820820860,[v2,w0,w1,w4,w6,w7,w8,w9]⟩,⟨0xf40000f40,0x20820820820860,[v13,w0,w1,w3,w6,w7,w8,w9]⟩,⟨8726286144,0x20820820820860,[v3,w0,w1,w3,w4,w6,w8,w9]⟩,⟨8726286144,0x20820820820860,[v3,w0,w7,w1,w3,w4,w6,w8,w9]⟩,⟨0x820820f40,0x20820820820860,[v4,w0,w1,w3,w4,w6,w7,w8]⟩,⟨8726499840,0x20821820820860,[v6,w7,w0,w3,w4,w6,w8,w9]⟩,⟨0x41043d400,0x20821820820860,[v14,w0,w3,w4,w6,w7,w9]⟩,⟨5319442688,0x20821820820860,[v15,w0,w1,w4,w7,w8,w9]⟩,⟨0x83d820800,0x20821820820860,[v9,w0,w1,w4,w6,w7,w8]⟩,⟨0xf48208200,0x20821820820860,[v16,w0,w1,w3,w6,w8,w9]⟩,⟨0xf48208200,0x20821820820860,[v16,w7,w0,w1,w3,w6,w8,w9]⟩,⟨0xf60820800,0x20821820820860,[v17,w0,w1,w3,w6,w7,w8]⟩,⟨0x30c30c300,0x20821820820860,[v10,w7,w0,w1,w3,w4,w8,w9]⟩,⟨0x618618600,0x20821820820860,[v11,w7,w0,w1,w3,w4,w6,w9]⟩,⟨0xa28a28a00,0x20821820820860,[v12,w7,w0,w1,w3,w4,w6,w8]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem eqB2 : ([s2] : List St).flatMap (kidsLB 0xf7df7df40 0x3ffffffffffffffffffffffffffffffffffffff 0x20820820820820 10) = B2 := rfl
-set_option maxRecDepth 100000 in
-def fB2 (s : St) := !noptF 0xf7df7df40 4433861184 0xe75b08500 0x3ffffffffffffffffffffffffffffffffffffff 0x20820820820820 10 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU2 : (([s2] : List St).flatMap (kidsLU 0xf7df7df40 0x3ffffffffffffffffffffffffffffffffffffff 0x20820820820820 10)).all (fun s => !noptF 0xf7df7df40 4433861184 0xe75b08500 0x3ffffffffffffffffffffffffffffffffffffff 0x20820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB2a0 : (((B2.drop 0).take 4).all fB2) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB2a1 : (((B2.drop 4).take 4).all fB2) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB2a2 : (((B2.drop 8).take 5).all fB2) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB2a3 : (((B2.drop 13).take 3).all fB2) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hB2 : B2.all fB2 = true := by
-  change (B2.drop 0).all fB2 = true
-  apply all_next _ _ 0 4 cB2a0
-  apply all_next _ _ 4 4 cB2a1
-  apply all_next _ _ 8 5 cB2a2
-  apply all_next _ _ 13 3 cB2a3
-  rw [List.drop_eq_nil_of_le (show B2.length ≤ 16 by decide +kernel)]
-  rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h2 : job.reject s2 = true := by
-  have e := expand_refute 0xf7df7df40 4433861184 0xe75b08500 0x3ffffffffffffffffffffffffffffffffffffff 0x20820820820820 8 1 [s2] (by decide +kernel) (eqB2.symm ▸ hB2) hU2
-  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
+theorem h2 : job.reject s2 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h3 : job.reject s3 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem h4 : job.reject s4 = true := by decide +kernel
-def v18 : W := ⟨512,0xfffc000,0,0xfffc000,0xfffc000,68719476736,0,68719476736⟩
-def v19 : W := ⟨0x82083d800,0x3fffffffffffffffff0000000,0x222488922248892224889222488922248892224,0x1ddb776dddb776dddb0000000,0x222488922248891ddb776dddb776dddb8892224,262144,0,262144⟩
-def v20 : W := ⟨0x410f50400,0x3ffffffc000fffc00000000000000000,0x113a44e913a44e913a44e913a44e913a44e913a,0x2ec5bb14000bb1400000000000000000,0x113a44eaec5bb1513abb1513a44e913a44e913a,64,0,64⟩
-def v21 : W := ⟨9615475200,0xfffc000000000000000000000000fffc000,0xbd42f50bd42f50bd42f50bd42f50bd42f50bd4,0xd0ac000000000000000000000000d0ac000,0xbd4d0acbd42f50bd42f50bd42f50bd4d0acbd4,0,0,0⟩
-def v22 : W := ⟨0xf50410400,0x3fff0003fff0000000fffc00000000000000000,0x3d02f40bd02f40bd02f40bd02f40bd02f40bd02,0x2fd00002fd00000000bf400000000000000000,0x2fdf4082fdf40bd020bf7d02f40bd02f40bd02,0,0,0⟩
+def v13 : W := ⟨0xf40000f40,0x3fff0000000000000000000000003ffffffffff,0x3c03f00fc03f00fc03f00fc03f00fc03f00fc03,0x3fc00000000000000000000000003fc0ff03fc,0x3fcf00fc03f00fc03f00fc03f00c3fc0ff03fc,0,0,0⟩
+def v14 : W := ⟨512,0xfffc000,0,0xfffc000,0xfffc000,68719476736,0,68719476736⟩
+def v15 : W := ⟨0x41043d400,0x3fff0003fffffffffffffc0000000000,0x110644191064419106441910644191064419106,0x2ef90002ef9bbe6ef9bbe40000000000,0x1106441aef9441aef9bbe6ef9bbe51064419106,0,0,0⟩
+def v16 : W := ⟨0x82083d800,0x3fffffffffffffffff0000000,0x222488922248892224889222488922248892224,0x1ddb776dddb776dddb0000000,0x222488922248891ddb776dddb776dddb8892224,262144,0,262144⟩
+def v17 : W := ⟨0x410f50400,0x3ffffffc000fffc00000000000000000,0x113a44e913a44e913a44e913a44e913a44e913a,0x2ec5bb14000bb1400000000000000000,0x113a44eaec5bb1513abb1513a44e913a44e913a,64,0,64⟩
+def v18 : W := ⟨5319442688,0x3ffffffc00000000000003fff00000000000000,0x3c90f243c90f243c90f243c90f243c90f243c9,0x3c36f0d800000000000003c3600000000000000,0x3c36f0d83c90f243c90f27c360f243c90f243c9,0,0,0⟩
+def v19 : W := ⟨9615475200,0xfffc000000000000000000000000fffc000,0xbd42f50bd42f50bd42f50bd42f50bd42f50bd4,0xd0ac000000000000000000000000d0ac000,0xbd4d0acbd42f50bd42f50bd42f50bd4d0acbd4,0,0,0⟩
+def v20 : W := ⟨0xf48208200,0x3ffffffc000000000000000000000000fffc000,0x3c14f053c14f053c14f053c14f053c14f053c14,0x3eb0fac0000000000000000000000000fac000,0x3eb0fafc14f053c14f053c14f053c140fafc14,0,0,0⟩
+def v21 : W := ⟨0xf50410400,0x3fff0003fff0000000fffc00000000000000000,0x3d02f40bd02f40bd02f40bd02f40bd02f40bd02,0x2fd00002fd00000000bf400000000000000000,0x2fdf4082fdf40bd020bf7d02f40bd02f40bd02,0,0,0⟩
+def v22 : W := ⟨0xf60820800,0x3fff00000000003fff00000000003fff0000000,0x3e20f883e20f883e20f883e20f883e20f883e20,0x1df000000000001df000000000001df0000000,0x1dff883e20f8801dff883e20f8801dff883e20,0x1000000000000,0,0x1000000000000⟩
 set_option maxRecDepth 100000 in
-def B5 : List St := [⟨253760,0x20820820820820,[v0,w0,w2,w3,w4,w6,w7,w8,w9]⟩,⟨0xf40f40,0x20820820820820,[v1,w0,w1,w3,w4,w6,w7,w8,w9]⟩,⟨0x3d000f40,0x20820820820820,[v2,w0,w1,w2,w4,w6,w7,w8,w9]⟩,⟨0xf40000f40,0x20820820820820,[v13,w0,w1,w2,w3,w6,w7,w8,w9]⟩,⟨512,0x20820820820820,[v18,w7,w1,w2,w3,w4,w6,w8,w9]⟩,⟨8726286144,0x20821820820820,[v3,w1,w2,w3,w4,w6,w8,w9]⟩,⟨8726286144,0x20820820820820,[v3,w0,w1,w2,w3,w4,w6,w8,w9]⟩,⟨8726286144,0x20821820820820,[v3,w7,w1,w2,w3,w4,w6,w8,w9]⟩,⟨0x820820f40,0x20821820820820,[v4,w1,w2,w3,w4,w6,w7,w8]⟩,⟨0x820820f40,0x20820820820820,[v4,w0,w1,w2,w3,w4,w6,w7,w8]⟩,⟨4363374848,0x20821820820820,[v5,w0,w2,w3,w4,w7,w8,w9]⟩,⟨8726499840,0x20821820820820,[v6,w7,w0,w2,w3,w4,w6,w8,w9]⟩,⟨0x41043d400,0x20821820820820,[v14,w0,w2,w3,w4,w6,w7,w9]⟩,⟨0x82083d800,0x20821820820820,[v19,w0,w2,w3,w4,w6,w7,w8]⟩,⟨8740176384,0x20821820820820,[v7,w7,w0,w1,w3,w4,w6,w8,w9]⟩,⟨0x410f50400,0x20821820820820,[v20,w0,w1,w3,w4,w6,w7,w9]⟩,⟨5319442688,0x20821820820820,[v15,w0,w1,w2,w4,w7,w8,w9]⟩,⟨9615475200,0x20821820820820,[v21,w7,w0,w1,w2,w4,w6,w8,w9]⟩,⟨0x43d410400,0x20821820820820,[v8,w0,w1,w2,w4,w6,w7,w9]⟩,⟨0x83d820800,0x20821820820820,[v9,w0,w1,w2,w4,w6,w7,w8]⟩,⟨0xf48208200,0x20821820820820,[v16,w0,w1,w2,w3,w6,w8,w9]⟩,⟨0xf48208200,0x20821820820820,[v16,w7,w0,w1,w2,w3,w6,w8,w9]⟩,⟨0xf50410400,0x20821820820820,[v22,w0,w1,w2,w3,w6,w7,w9]⟩,⟨0xf60820800,0x20821820820820,[v17,w0,w1,w2,w3,w6,w7,w8]⟩,⟨0x30c30c300,0x20821820820820,[v10,w7,w0,w1,w2,w3,w4,w8,w9]⟩,⟨0x618618600,0x20821820820820,[v11,w7,w0,w1,w2,w3,w4,w6,w9]⟩,⟨0xa28a28a00,0x20821820820820,[v12,w7,w0,w1,w2,w3,w4,w6,w8]⟩]
+def B5 : List St := [⟨253760,0x20820820820820,[v0,w0,w2,w3,w4,w6,w7,w8,w9]⟩,⟨0xf40f40,0x20820820820820,[v1,w0,w1,w3,w4,w6,w7,w8,w9]⟩,⟨0x3d000f40,0x20820820820820,[v2,w0,w1,w2,w4,w6,w7,w8,w9]⟩,⟨0xf40000f40,0x20820820820820,[v13,w0,w1,w2,w3,w6,w7,w8,w9]⟩,⟨512,0x20820820820820,[v14,w7,w1,w2,w3,w4,w6,w8,w9]⟩,⟨8726286144,0x20821820820820,[v3,w1,w2,w3,w4,w6,w8,w9]⟩,⟨8726286144,0x20820820820820,[v3,w0,w1,w2,w3,w4,w6,w8,w9]⟩,⟨8726286144,0x20821820820820,[v3,w7,w1,w2,w3,w4,w6,w8,w9]⟩,⟨0x820820f40,0x20821820820820,[v4,w1,w2,w3,w4,w6,w7,w8]⟩,⟨0x820820f40,0x20820820820820,[v4,w0,w1,w2,w3,w4,w6,w7,w8]⟩,⟨4363374848,0x20821820820820,[v5,w0,w2,w3,w4,w7,w8,w9]⟩,⟨8726499840,0x20821820820820,[v6,w7,w0,w2,w3,w4,w6,w8,w9]⟩,⟨0x41043d400,0x20821820820820,[v15,w0,w2,w3,w4,w6,w7,w9]⟩,⟨0x82083d800,0x20821820820820,[v16,w0,w2,w3,w4,w6,w7,w8]⟩,⟨8740176384,0x20821820820820,[v7,w7,w0,w1,w3,w4,w6,w8,w9]⟩,⟨0x410f50400,0x20821820820820,[v17,w0,w1,w3,w4,w6,w7,w9]⟩,⟨5319442688,0x20821820820820,[v18,w0,w1,w2,w4,w7,w8,w9]⟩,⟨9615475200,0x20821820820820,[v19,w7,w0,w1,w2,w4,w6,w8,w9]⟩,⟨0x43d410400,0x20821820820820,[v8,w0,w1,w2,w4,w6,w7,w9]⟩,⟨0x83d820800,0x20821820820820,[v9,w0,w1,w2,w4,w6,w7,w8]⟩,⟨0xf48208200,0x20821820820820,[v20,w0,w1,w2,w3,w6,w8,w9]⟩,⟨0xf48208200,0x20821820820820,[v20,w7,w0,w1,w2,w3,w6,w8,w9]⟩,⟨0xf50410400,0x20821820820820,[v21,w0,w1,w2,w3,w6,w7,w9]⟩,⟨0xf60820800,0x20821820820820,[v22,w0,w1,w2,w3,w6,w7,w8]⟩,⟨0x30c30c300,0x20821820820820,[v10,w7,w0,w1,w2,w3,w4,w8,w9]⟩,⟨0x618618600,0x20821820820820,[v11,w7,w0,w1,w2,w3,w4,w6,w9]⟩,⟨0xa28a28a00,0x20821820820820,[v12,w7,w0,w1,w2,w3,w4,w6,w8]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem eqB5 : ([s5] : List St).flatMap (kidsLB 0xf7df7df40 0x3ffffffffffffffffffffffffffffffffffffff 0x20820820820820 10) = B5 := rfl
@@ -6550,591 +6722,157 @@ theorem h5 : job.reject s5 = true := by
 private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all job.reject = true) : (s::r).all job.reject = true := by simp only [List.all_cons,a,b,Bool.true_and]
 set_option maxRecDepth 100000 in
 theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 (cell h1 (cell h2 (cell h3 (cell h4 (cell h5 rfl))))))
-end N7
-theorem g58 : SubRefute 66537905984 11 1 := N7.job.cert N7.valid (bc g18 (bc g0 (bc g36 (bc g37 (bc g42 (bc g47 (bc g50 (bc g55 (bc g57 ball_nil))))))))) N7.result
-def j24 : Job := ⟨0xfffffffc0,4433861312,0xef7b8a500,0xffffffffffffffffffffffffffffffffffffffffffffffffffffff,2080,2080,12,[(0xfbefbef80,12),(0xf7df7df40,12)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g59 : SubRefute 0xfffffffc0 12 1 := j24.cert (by decide +kernel) (bc g29 (bc g58 ball_nil)) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g60 : SubRefute 47983018028 6 1 := Sym605.transfer [(1,5),(2,3),(4,5),(7,17),(8,15),(9,14),(10,17),(11,15),(12,14),(13,29),(14,27),(15,26),(16,17),(17,26),(18,27),(19,29),(20,26),(21,27),(22,29),(23,26),(24,27),(25,35),(26,33),(27,32),(28,29),(29,33),(30,32),(31,35),(32,33),(34,35)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-set_option maxRecDepth 100000 in
-theorem g61 : SubRefute 47982840620 6 1 := Sym605.transfer [(1,5),(4,5),(7,11),(10,11),(13,35),(14,32),(15,33),(16,35),(17,32),(18,33),(19,35),(20,32),(21,33),(22,35),(23,32),(24,33),(25,29),(28,35),(29,32),(30,33),(31,32),(32,35),(34,35)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-set_option maxRecDepth 100000 in
-theorem g62 : SubRefute 47244823340 6 1 := Sym605.transfer [(1,3),(7,9),(13,15),(31,33)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g34
-set_option maxRecDepth 100000 in
-theorem g63 : SubRefute 738380588 6 1 := Sym605.transfer [(1,2),(2,3),(7,14),(8,15),(9,14),(11,17),(13,15),(26,28),(27,30),(28,31),(29,32),(30,33),(32,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g34
-def j25 : Job := ⟨0xb2c02cb2c,4429335084,0xa24008100,0x3fffffffffffff,545392672,562436192,8,[(0xb2c02cb00,8),(0xb2c02c02c,7),(0xb2c000b2c,7),(0xb0002cb2c,7),(738380588,7)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g64 : SubRefute 0xb2c02cb2c 8 1 := j25.cert (by decide +kernel) (bc g1 (bc g60 (bc g61 (bc g62 (bc g63 ball_nil))))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g65 : SubRefute 954437176 8 1 := Sym605.transfer [(2,4),(8,10),(14,16),(21,24),(22,25),(23,26),(24,30),(25,31),(26,28),(28,32),(30,33),(31,34),(32,34),(34,35)] (B := 47983020844) (by decide +kernel) (by decide +kernel) (by decide +kernel) g64
-set_option maxRecDepth 100000 in
-theorem g66 : SubRefute 13315250 6 1 := Sym605.transfer [(2,4),(3,4),(8,10),(9,10),(14,16),(15,16),(19,20),(20,21),(21,24),(22,25),(23,26),(24,27),(25,28),(26,29),(27,30),(28,31),(29,32),(30,33),(31,33),(32,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g34
-def j26 : Job := ⟨0xd00d34d34,4299376692,0xc00900500,0x3fffffffffffff,0,0,6,[]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g67 : SubRefute 0xd00d34d34 6 1 := j26.cert (by decide +kernel) ball_nil (by decide +kernel)
-def j27 : Job := ⟨0xd80db6db6,4299376822,0xc80982500,0x7ffffffffffffffffffffffff,8521760,9054368,9,[(0xd80db6d80,9),(0x9800269a6,7),(0xcb2cb2,7),(0xd00d34d34,7)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g68 : SubRefute 0xd80db6db6 9 1 := j27.cert (by decide +kernel) (bc g3 (bc g34 (bc g66 (bc g67 ball_nil)))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g69 : SubRefute 64440487740 9 1 := Sym605.transfer [(1,3),(7,9),(13,15),(19,21),(31,33)] (B := 57996438966) (by decide +kernel) (by decide +kernel) (by decide +kernel) g68
-def j28 : Job := ⟨0xf3cf00f3c,4433381948,0xe34b00500,0x7ffffffffffffffffffffffff,32,32,8,[(0xf3cf00f00,8)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g70 : SubRefute 0xf3cf00f3c 8 1 := j28.cert (by decide +kernel) (bc g8 ball_nil) (by decide +kernel)
-def j29 : Job := ⟨0x71c71c01c,4433461276,0x614308000,0xffffffffffffff,0,0,7,[]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g71 : SubRefute 0x71c71c01c 7 1 := j29.cert (by decide +kernel) ball_nil (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g72 : SubRefute 15267267470 6 1 := Sym605.transfer [(13,31),(14,32),(15,33),(16,31),(17,32),(18,33),(19,31),(20,32),(21,33),(22,31),(23,32),(24,33),(28,31),(29,32),(30,33)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-def j30 : Job := ⟨0xbae02ebae,4429335214,0xaa600a100,0x7ffffffffffffffffffffffff,545392672,579479584,9,[(0xb2c02cb2c,9),(0xbae02eb80,9),(0xe00e38e,7),(0x9800269a6,7),(0x38e00038e,7)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g73 : SubRefute 0xbae02ebae 9 1 := j30.cert (by decide +kernel) (bc g64 (bc g14 (bc g38 (bc g34 (bc g72 ball_nil))))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g74 : SubRefute 65431392060 9 1 := Sym605.transfer [(1,4),(2,3),(7,16),(8,15),(9,14),(10,16),(11,17),(13,16),(25,34),(26,33),(27,32),(28,34),(29,35),(31,34)] (B := 50164067246) (by decide +kernel) (by decide +kernel) (by decide +kernel) g73
-set_option maxRecDepth 100000 in
-theorem g75 : SubRefute 1022611260 9 1 := Sym605.transfer [(1,2),(2,3),(3,4),(7,14),(8,15),(9,16),(10,14),(11,17),(13,15),(14,16),(15,16),(20,24),(21,25),(22,30),(23,31),(24,32),(25,32),(26,32),(27,30),(28,33),(29,31),(30,34),(31,32),(32,34),(34,35)] (B := 50164067246) (by decide +kernel) (by decide +kernel) (by decide +kernel) g73
-namespace N8
-def job : Job := ⟨0xf3cf3cf3c,4433594940,0xe34b08500,0xffffffffffffffffffffffffffffffffffff,0x820820820820,0x8618e28628a0,11,[(0xf3cf3cf00,11),(0xb2c02cb2c,9),(954437176,9),(0xf00f3cf3c,10),(0xf3cf00f3c,9),(0x71c71c01c,8),(0xf3c03cf3c,10),(0x3cf3cf3c,10)]⟩
-def w0 : W := ⟨60,0xffffffffffff,0,0xffffffffffff,0xffffffffffff,1,0,1⟩
-def w1 : W := ⟨3840,0xffffff000000000000,0x3003003003003003003003003003003003,0xffcffc000000000000,0x3003003003003003ffcffc003003003003,0x40000000,0,0x40000000⟩
-def w2 : W := ⟨245760,0xfffffffff000000000000000000,0x4004004004004004004004004004004004,0xffbffbffb000000000000000000,0x4004004ffbffbffb004004004004004004,16777216,0,16777216⟩
-def w3 : W := ⟨0xf00000,0xfff000000000000000000000000000,0x38038038038038038038038038038038038,0xfc7000000000000000000000000000,0x38038fc7038038038038038038038038038,68719476800,0,68719476800⟩
-def w4 : W := ⟨0x3c000000,0xfff000000000000000000000000000000,0x1c01c01c01c01c01c01c01c01c01c01c01c0,0xe3f000000000000000000000000000000,0x1c0e3f1c01c01c01c01c01c01c01c01c01c0,262144,0,262144⟩
-def w5 : W := ⟨0xf00000000,0xfff000000000000000000000000000000000,0xe00e00e00e00e00e00e00e00e00e00e00e00,0x1ff000000000000000000000000000000000,0x1ffe00e00e00e00e00e00e00e00e00e00e00,0x40000001000,0,0x40000001000⟩
-def w6 : W := ⟨4363141380,0xfff000000000000fff000000000000000fff,0x49049049049049049049049049049049049,0xfb6000000000000fb6000000000000000fb6,0xfb6049049049049fb6049049049049049fb6,4096,0,4096⟩
-def w7 : W := ⟨8726282760,0xfff000000000000000fff000000fff000,0x214214214214214214214214214214214214,0xdeb000000000000000deb000000deb000,0x214deb214214214214214deb214214deb214,0,0,0⟩
-def w8 : W := ⟨0x410410410,0xfff000fff000000000000fff000000,0x482482482482482482482482482482482482,0xb7d000b7d000000000000b7d000000,0x482482b7d482b7d482482482482b7d482482,64,0,64⟩
-def w9 : W := ⟨0x820820820,0xfff000000fff000fff000000000,0x920920920920920920920920920920920920,0x6df0000006df0006df000000000,0x9209209206df9209206df9206df920920920,0x40000000,0,0x40000000⟩
-def s0 : St := ⟨0,0x8208a1820820,[w1,w2,w3,w4,w5,w6,w7,w8]⟩
-def s1 : St := ⟨0,0x820861820860,[w1,w2,w3,w4,w5,w6,w7,w9]⟩
-def s2 : St := ⟨0,0x820861820820,[w1,w2,w3,w4,w5,w6,w8,w9]⟩
-def s3 : St := ⟨0,0x820861821820,[w1,w2,w3,w4,w5,w7,w8,w9]⟩
-def s4 : St := ⟨0,0x820861820820,[w1,w2,w3,w4,w5,w6,w7,w8,w9]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem valid : job.valid = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem recover : job.roots = [s0,s1,s2,s3,s4] := by rfl
-def v0 : W := ⟨249600,0xfffffffffffffff000000000000,0x7007007007007007007007007007007007,0xff8ff8ff8ff8ff8000000000000,0x7007007ff8ff8ff8ff8ff8007007007007,0,0,0⟩
-def v1 : W := ⟨0xf00f00,0xfff000000000ffffff000000000000,0x3b03b03b03b03b03b03b03b03b03b03b03b,0xfc4000000000fc4fc4000000000000,0x3b03bfc403b03b03bfc4fc403b03b03b03b,0,0,0⟩
-def v2 : W := ⟨0x3c000f00,0xfff000000000000ffffff000000000000,0x1c31c31c31c31c31c31c31c31c31c31c31c3,0xe3c000000000000e3ce3c000000000000,0x1c3e3c1c31c31c31c3e3ce3c1c31c31c31c3,0,0,0⟩
-def v3 : W := ⟨0xf00000f00,0xfff000000000000000ffffff000000000000,0xe03e03e03e03e03e03e03e03e03e03e03e03,0x1fc0000000000000001fc1fc000000000000,0x1fce03e03e03e03e031fc1fce03e03e03e03,0,0,0⟩
-def v4 : W := ⟨512,0xfff000000000000,0,0xfff000000000000,0xfff000000000000,0x40000000,0,0x40000000⟩
-def v5 : W := ⟨8726286088,0xfff000000000000ffffff000000fff000,0x217217217217217217217217217217217217,0xde8000000000000de8de8000000de8000,0x217de8217217217217de8de8217217de8217,0,0,0⟩
-def v6 : W := ⟨0xf3c000,0xffffffffffff000000000000000000,0x3c03c03c03c03c03c03c03c03c03c03c03c,0xfc3fc3fc3fc3000000000000000000,0x3c03cfc3fc3fc3fc303c03c03c03c03c03c,0,0,0⟩
-def v7 : W := ⟨0x3c03c000,0xfff000fffffffff000000000000000000,0x1c41c41c41c41c41c41c41c41c41c41c41c4,0xe3b000e3be3be3b000000000000000000,0x1c4e3b1c4e3be3be3b1c41c41c41c41c41c4,0,0,0⟩
-def v8 : W := ⟨0xf0003c000,0xfff000000fffffffff000000000000000000,0xe04e04e04e04e04e04e04e04e04e04e04e04,0x1fb0000001fb1fb1fb000000000000000000,0x1fbe04e041fb1fb1fbe04e04e04e04e04e04,0,0,0⟩
-def v9 : W := ⟨4363370756,0xfff000000fffffffff000000000000000fff,0x4d04d04d04d04d04d04d04d04d04d04d04d,0xfb2000000fb2fb2fb2000000000000000fb2,0xfb204d04dfb2fb2fb204d04d04d04d04dfb2,0,0,0⟩
-def v10 : W := ⟨32768,0,0x4004004004004004004004004004004004,0,0x4004004004004004004004004004004004,16777216,0,16777216⟩
-def v11 : W := ⟨8726495752,0xfff000fffffffff000fff000000fff000,0x214214214214214214214214214214214214,0xdeb000debdebdeb000deb000000deb000,0x214deb214debdebdeb214deb214214deb214,0,0,0⟩
-def v12 : W := ⟨0x41043c410,0xffffffffffff000000000fff000000,0x486486486486486486486486486486486486,0xb79b79b79b79000000000b79000000,0x486486b79b79b79b79486486486b79486486,0,0,0⟩
-def v13 : W := ⟨9598697992,0xfff000000000000000fff000000fff000,0x3d43d43d43d43d43d43d43d43d43d43d43d4,0xc2b000000000000000c2b000000c2b000,0x3d4c2b3d43d43d43d43d4c2b3d43d4c2b3d4,0,0,0⟩
-def v14 : W := ⟨0x30c30c30c,0xffffff000000000fff000fff000000ffffff,0x25d25d25d25d25d25d25d25d25d25d25d25d,0xda2da2000000000da2000da2000000da2da2,0xda2da225d25d25dda225dda225d25dda2da2,0,0,0⟩
-def v15 : W := ⟨0x618618618,0xffffff000fff000000fff000ffffff000,0x696696696696696696696696696696696696,0x969969000969000000969000969969000,0x696969969696969696696969696969969696,0,0,0⟩
-set_option maxRecDepth 100000 in
-def B0 : List St := [⟨249600,0x820861820820,[v0,w1,w3,w4,w5,w6,w7,w8]⟩,⟨249600,0x8208a0820820,[v0,w2,w3,w4,w5,w6,w7,w8]⟩,⟨249600,0x820860820820,[v0,w1,w2,w3,w4,w5,w6,w7,w8]⟩,⟨0xf00f00,0x820861820820,[v1,w1,w2,w4,w5,w6,w7,w8]⟩,⟨0x3c000f00,0x820861820820,[v2,w1,w2,w3,w5,w6,w7,w8]⟩,⟨0xf00000f00,0x820861820820,[v3,w1,w2,w3,w4,w6,w7,w8]⟩,⟨512,0x820821820820,[v4,w1,w7,w2,w3,w4,w5,w6,w8]⟩,⟨8726286088,0x8208a1820820,[v5,w2,w3,w4,w5,w6,w8]⟩,⟨8726286088,0x820861820820,[v5,w1,w2,w3,w4,w5,w6,w8]⟩,⟨8726286088,0x8208a1820820,[v5,w7,w2,w3,w4,w5,w6,w8]⟩,⟨8726286088,0x820861820820,[v5,w1,w7,w2,w3,w4,w5,w6,w8]⟩,⟨0xf3c000,0x8208a0820820,[v6,w2,w1,w4,w5,w6,w7,w8]⟩,⟨0x3c03c000,0x8208a0820820,[v7,w2,w1,w3,w5,w6,w7,w8]⟩,⟨0xf0003c000,0x8208a0820820,[v8,w2,w1,w3,w4,w6,w7,w8]⟩,⟨4363370756,0x8208a1820820,[v9,w1,w3,w4,w5,w7,w8]⟩,⟨4363370756,0x8208a0820820,[v9,w2,w1,w3,w4,w5,w7,w8]⟩,⟨32768,0x8208a0820820,[v10,w7,w1,w3,w4,w5,w6,w8]⟩,⟨8726495752,0x8208a0820820,[v11,w2,w7,w1,w3,w4,w5,w6,w8]⟩,⟨0x41043c410,0x8208a1820820,[v12,w1,w3,w4,w5,w6,w7]⟩,⟨0x41043c410,0x8208a0820820,[v12,w2,w1,w3,w4,w5,w6,w7]⟩,⟨9598697992,0x8208a1820820,[v13,w7,w1,w2,w3,w5,w6,w8]⟩,⟨0x30c30c30c,0x8208a1820820,[v14,w7,w1,w2,w3,w4,w5,w8]⟩,⟨0x618618618,0x8208a1820820,[v15,w7,w1,w2,w3,w4,w5,w6]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB0 : ([s0] : List St).flatMap (kidsLB 0xf3cf3cf3c 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10) = B0 := rfl
-set_option maxRecDepth 100000 in
-def fB0 (s : St) := !noptF 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU0 : (([s0] : List St).flatMap (kidsLU 0xf3cf3cf3c 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10)).all (fun s => !noptF 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a0 : (((B0.drop 0).take 7).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a1 : (((B0.drop 7).take 8).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a2 : (((B0.drop 15).take 8).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hB0 : B0.all fB0 = true := by
-  change (B0.drop 0).all fB0 = true
-  apply all_next _ _ 0 7 cB0a0
-  apply all_next _ _ 7 8 cB0a1
-  apply all_next _ _ 15 8 cB0a2
-  rw [List.drop_eq_nil_of_le (show B0.length ≤ 23 by decide +kernel)]
-  rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h0 : job.reject s0 = true := by
-  have e := expand_refute 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 8 1 [s0] (by decide +kernel) (eqB0.symm ▸ hB0) hU0
-  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
-def v16 : W := ⟨4363144964,0xfff000000000000fffffffff000000000fff,0x4b04b04b04b04b04b04b04b04b04b04b04b,0xfb4000000000000fb4fb4fb4000000000fb4,0xfb404b04b04b04bfb4fb4fb404b04b04bfb4,0,0,0⟩
-def v17 : W := ⟨0x820820f20,0xfff000000fffffffff000000000,0x923923923923923923923923923923923923,0x6dc0000006dc6dc6dc000000000,0x9239239236dc9239236dc6dc6dc923923923,0x40000000,0,0x40000000⟩
-def v18 : W := ⟨0x82083c820,0xffffffffffff000fff000000000,0x924924924924924924924924924924924924,0x6db6db6db6db0006db000000000,0x9249249246db6db6db6db9246db924924924,0,0,0⟩
-def v19 : W := ⟨0x924924924,0xfff000000fff000ffffff000fff000000fff,0x969969969969969969969969969969969969,0x696000000696000696696000696000000696,0x696969969696969696696969696969969696,0,0,0⟩
-def v20 : W := ⟨0xa28a28a28,0xfff000fff000000fffffffff000fff000,0xb34b34b34b34b34b34b34b34b34b34b34b34,0x4cb0004cb0000004cb4cb4cb0004cb000,0xb344cbb344cbb34b344cb4cb4cbb344cbb34,0,0,0⟩
-set_option maxRecDepth 100000 in
-def B1 : List St := [⟨249600,0x820821820860,[v0,w1,w3,w4,w5,w6,w7,w9]⟩,⟨249600,0x820860820860,[v0,w2,w3,w4,w5,w6,w7,w9]⟩,⟨249600,0x820820820860,[v0,w1,w2,w3,w4,w5,w6,w7,w9]⟩,⟨0xf00f00,0x820821820860,[v1,w1,w2,w4,w5,w6,w7,w9]⟩,⟨0x3c000f00,0x820821820860,[v2,w1,w2,w3,w5,w6,w7,w9]⟩,⟨0xf00000f00,0x820821820860,[v3,w1,w2,w3,w4,w6,w7,w9]⟩,⟨4363144964,0x820821820860,[v16,w1,w2,w3,w4,w5,w7,w9]⟩,⟨8726286088,0x820861820860,[v5,w7,w2,w3,w4,w5,w6,w9]⟩,⟨8726286088,0x820821820860,[v5,w1,w7,w2,w3,w4,w5,w6,w9]⟩,⟨0x820820f20,0x820821820860,[v17,w9,w2,w3,w4,w5,w6,w7]⟩,⟨0xf3c000,0x820860820860,[v6,w2,w1,w4,w5,w6,w7,w9]⟩,⟨0x3c03c000,0x820860820860,[v7,w2,w1,w3,w5,w6,w7,w9]⟩,⟨0xf0003c000,0x820860820860,[v8,w2,w1,w3,w4,w6,w7,w9]⟩,⟨4363370756,0x820861820860,[v9,w1,w3,w4,w5,w7,w9]⟩,⟨4363370756,0x820860820860,[v9,w2,w1,w3,w4,w5,w7,w9]⟩,⟨32768,0x820860820860,[v10,w7,w1,w3,w4,w5,w6,w9]⟩,⟨8726495752,0x820860820860,[v11,w2,w7,w1,w3,w4,w5,w6,w9]⟩,⟨0x82083c820,0x820861820860,[v18,w1,w3,w4,w5,w6,w7]⟩,⟨0x82083c820,0x820860820860,[v18,w2,w1,w3,w4,w5,w6,w7]⟩,⟨0x82083c820,0x820821820860,[v18,w9,w1,w3,w4,w5,w6,w7]⟩,⟨0x82083c820,0x820820820860,[v18,w2,w9,w1,w3,w4,w5,w6,w7]⟩,⟨9598697992,0x820861820860,[v13,w7,w1,w2,w3,w5,w6,w9]⟩,⟨0x30c30c30c,0x820861820860,[v14,w7,w1,w2,w3,w4,w5,w9]⟩,⟨0x924924924,0x820821820860,[v19,w9,w1,w2,w3,w4,w5,w7]⟩,⟨0xa28a28a28,0x820861820860,[v20,w7,w1,w2,w3,w4,w5,w6]⟩,⟨0xa28a28a28,0x820821820860,[v20,w9,w1,w2,w3,w4,w5,w6]⟩,⟨0xa28a28a28,0x820821820860,[v20,w7,w9,w1,w2,w3,w4,w5,w6]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB1 : ([s1] : List St).flatMap (kidsLB 0xf3cf3cf3c 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10) = B1 := rfl
-set_option maxRecDepth 100000 in
-def fB1 (s : St) := !noptF 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU1 : (([s1] : List St).flatMap (kidsLU 0xf3cf3cf3c 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10)).all (fun s => !noptF 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB1a0 : (((B1.drop 0).take 7).all fB1) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB1a1 : (((B1.drop 7).take 8).all fB1) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB1a2 : (((B1.drop 15).take 12).all fB1) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hB1 : B1.all fB1 = true := by
-  change (B1.drop 0).all fB1 = true
-  apply all_next _ _ 0 7 cB1a0
-  apply all_next _ _ 7 8 cB1a1
-  apply all_next _ _ 15 12 cB1a2
-  rw [List.drop_eq_nil_of_le (show B1.length ≤ 27 by decide +kernel)]
-  rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h1 : job.reject s1 = true := by
-  have e := expand_refute 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 8 1 [s1] (by decide +kernel) (eqB1.symm ▸ hB1) hU1
-  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h2 : job.reject s2 = true := by decide +kernel
-def v21 : W := ⟨0x410410f10,0xfff000fff000ffffff000fff000000,0x483483483483483483483483483483483483,0xb7c000b7c000b7cb7c000b7c000000,0x483483b7c483b7c483b7cb7c483b7c483483,0,0,0⟩
-def v22 : W := ⟨0xc30c30c30,0xfffffffff000fff000ffffff000000,0xda2da2da2da2da2da2da2da2da2da2da2da2,0x25d25d25d00025d00025d25d000000,0xda2da225d25d25dda225dda225d25dda2da2,0,0,0⟩
-set_option maxRecDepth 100000 in
-def B3 : List St := [⟨249600,0x820821821820,[v0,w1,w3,w4,w5,w7,w8,w9]⟩,⟨249600,0x820860821820,[v0,w2,w3,w4,w5,w7,w8,w9]⟩,⟨249600,0x820820821820,[v0,w1,w2,w3,w4,w5,w7,w8,w9]⟩,⟨0xf00f00,0x820821821820,[v1,w1,w2,w4,w5,w7,w8,w9]⟩,⟨0x3c000f00,0x820821821820,[v2,w1,w2,w3,w5,w7,w8,w9]⟩,⟨0xf00000f00,0x820821821820,[v3,w1,w2,w3,w4,w7,w8,w9]⟩,⟨8726286088,0x820861821820,[v5,w7,w2,w3,w4,w5,w8,w9]⟩,⟨8726286088,0x820821821820,[v5,w1,w7,w2,w3,w4,w5,w8,w9]⟩,⟨0x410410f10,0x820821821820,[v21,w1,w2,w3,w4,w5,w7,w9]⟩,⟨0x820820f20,0x820821821820,[v17,w9,w2,w3,w4,w5,w7,w8]⟩,⟨0xf3c000,0x820860821820,[v6,w2,w1,w4,w5,w7,w8,w9]⟩,⟨0x3c03c000,0x820860821820,[v7,w2,w1,w3,w5,w7,w8,w9]⟩,⟨0xf0003c000,0x820860821820,[v8,w2,w1,w3,w4,w7,w8,w9]⟩,⟨32768,0x820860821820,[v10,w7,w1,w3,w4,w5,w8,w9]⟩,⟨8726495752,0x820860821820,[v11,w2,w7,w1,w3,w4,w5,w8,w9]⟩,⟨0x41043c410,0x820861821820,[v12,w1,w3,w4,w5,w7,w9]⟩,⟨0x41043c410,0x820860821820,[v12,w2,w1,w3,w4,w5,w7,w9]⟩,⟨0x82083c820,0x820861821820,[v18,w1,w3,w4,w5,w7,w8]⟩,⟨0x82083c820,0x820860821820,[v18,w2,w1,w3,w4,w5,w7,w8]⟩,⟨0x82083c820,0x820821821820,[v18,w9,w1,w3,w4,w5,w7,w8]⟩,⟨0x82083c820,0x820820821820,[v18,w2,w9,w1,w3,w4,w5,w7,w8]⟩,⟨9598697992,0x820861821820,[v13,w7,w1,w2,w3,w5,w8,w9]⟩,⟨0x618618618,0x820861821820,[v15,w7,w1,w2,w3,w4,w5,w9]⟩,⟨0xa28a28a28,0x820861821820,[v20,w7,w1,w2,w3,w4,w5,w8]⟩,⟨0xa28a28a28,0x820821821820,[v20,w9,w1,w2,w3,w4,w5,w8]⟩,⟨0xa28a28a28,0x820821821820,[v20,w7,w9,w1,w2,w3,w4,w5,w8]⟩,⟨0xc30c30c30,0x820821821820,[v22,w9,w1,w2,w3,w4,w5,w7]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB3 : ([s3] : List St).flatMap (kidsLB 0xf3cf3cf3c 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10) = B3 := rfl
-set_option maxRecDepth 100000 in
-def fB3 (s : St) := !noptF 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU3 : (([s3] : List St).flatMap (kidsLU 0xf3cf3cf3c 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10)).all (fun s => !noptF 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB3a0 : (((B3.drop 0).take 6).all fB3) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB3a1 : (((B3.drop 6).take 9).all fB3) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB3a2 : (((B3.drop 15).take 12).all fB3) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hB3 : B3.all fB3 = true := by
-  change (B3.drop 0).all fB3 = true
-  apply all_next _ _ 0 6 cB3a0
-  apply all_next _ _ 6 9 cB3a1
-  apply all_next _ _ 15 12 cB3a2
-  rw [List.drop_eq_nil_of_le (show B3.length ≤ 27 by decide +kernel)]
-  rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h3 : job.reject s3 = true := by
-  have e := expand_refute 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 8 1 [s3] (by decide +kernel) (eqB3.symm ▸ hB3) hU3
-  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
-def v23 : W := ⟨2048,0xfff000000000000000,0,0xfff000000000000000,0xfff000000000000000,0x40000000,0,0x40000000⟩
-def v24 : W := ⟨0x410f10410,0xfff000fff000000000000fff000000,0x4ba4ba4ba4ba4ba4ba4ba4ba4ba4ba4ba4ba,0xb45000b45000000000000b45000000,0x4ba4bab454bab454ba4ba4ba4bab454ba4ba,64,0,64⟩
-def v25 : W := ⟨0xf04104104,0xfff000000000000fff000000000000000fff,0xe49e49e49e49e49e49e49e49e49e49e49e49,0x1b60000000000001b60000000000000001b6,0x1b6e49e49e49e491b6e49e49e49e49e491b6,4096,0,4096⟩
-set_option maxRecDepth 100000 in
-def B4 : List St := [⟨249600,0x820821820820,[v0,w1,w3,w4,w5,w6,w7,w8,w9]⟩,⟨249600,0x820860820820,[v0,w2,w3,w4,w5,w6,w7,w8,w9]⟩,⟨249600,0x820820820820,[v0,w1,w2,w3,w4,w5,w6,w7,w8,w9]⟩,⟨0xf00f00,0x820821820820,[v1,w1,w2,w4,w5,w6,w7,w8,w9]⟩,⟨0x3c000f00,0x820821820820,[v2,w1,w2,w3,w5,w6,w7,w8,w9]⟩,⟨0xf00000f00,0x820821820820,[v3,w1,w2,w3,w4,w6,w7,w8,w9]⟩,⟨4363144964,0x820821820820,[v16,w1,w2,w3,w4,w5,w7,w8,w9]⟩,⟨8726286088,0x820861820820,[v5,w2,w3,w4,w5,w6,w8,w9]⟩,⟨8726286088,0x820821820820,[v5,w1,w2,w3,w4,w5,w6,w8,w9]⟩,⟨8726286088,0x820861820820,[v5,w7,w2,w3,w4,w5,w6,w8,w9]⟩,⟨8726286088,0x820821820820,[v5,w1,w7,w2,w3,w4,w5,w6,w8,w9]⟩,⟨0x410410f10,0x820821820820,[v21,w1,w2,w3,w4,w5,w6,w7,w9]⟩,⟨2048,0x820821820820,[v23,w1,w2,w3,w4,w5,w6,w7,w8]⟩,⟨0x820820f20,0x820861820820,[v17,w2,w3,w4,w5,w6,w7,w8]⟩,⟨0x820820f20,0x820821820820,[v17,w1,w2,w3,w4,w5,w6,w7,w8]⟩,⟨0x820820f20,0x820821820820,[v17,w9,w2,w3,w4,w5,w6,w7,w8]⟩,⟨0xf3c000,0x820860820820,[v6,w2,w1,w4,w5,w6,w7,w8,w9]⟩,⟨0x3c03c000,0x820860820820,[v7,w2,w1,w3,w5,w6,w7,w8,w9]⟩,⟨0xf0003c000,0x820860820820,[v8,w2,w1,w3,w4,w6,w7,w8,w9]⟩,⟨4363370756,0x820861820820,[v9,w1,w3,w4,w5,w7,w8,w9]⟩,⟨4363370756,0x820860820820,[v9,w2,w1,w3,w4,w5,w7,w8,w9]⟩,⟨32768,0x820860820820,[v10,w1,w3,w4,w5,w6,w8,w9]⟩,⟨32768,0x820860820820,[v10,w7,w1,w3,w4,w5,w6,w8,w9]⟩,⟨8726495752,0x820860820820,[v11,w2,w1,w3,w4,w5,w6,w8,w9]⟩,⟨8726495752,0x820860820820,[v11,w2,w7,w1,w3,w4,w5,w6,w8,w9]⟩,⟨0x41043c410,0x820861820820,[v12,w1,w3,w4,w5,w6,w7,w9]⟩,⟨0x41043c410,0x820860820820,[v12,w2,w1,w3,w4,w5,w6,w7,w9]⟩,⟨0x82083c820,0x820861820820,[v18,w1,w3,w4,w5,w6,w7,w8]⟩,⟨0x82083c820,0x820860820820,[v18,w2,w1,w3,w4,w5,w6,w7,w8]⟩,⟨0x82083c820,0x820821820820,[v18,w9,w1,w3,w4,w5,w6,w7,w8]⟩,⟨0x82083c820,0x820820820820,[v18,w2,w9,w1,w3,w4,w5,w6,w7,w8]⟩,⟨0x410f10410,0x820861820820,[v24,w1,w2,w4,w5,w6,w7,w9]⟩,⟨9598697992,0x820861820820,[v13,w1,w2,w3,w5,w6,w8,w9]⟩,⟨9598697992,0x820861820820,[v13,w7,w1,w2,w3,w5,w6,w8,w9]⟩,⟨0xf04104104,0x820861820820,[v25,w1,w2,w3,w4,w7,w8,w9]⟩,⟨0x30c30c30c,0x820861820820,[v14,w7,w1,w2,w3,w4,w5,w8,w9]⟩,⟨0x924924924,0x820821820820,[v19,w9,w1,w2,w3,w4,w5,w7,w8]⟩,⟨0x618618618,0x820861820820,[v15,w7,w1,w2,w3,w4,w5,w6,w9]⟩,⟨0xa28a28a28,0x820861820820,[v20,w7,w1,w2,w3,w4,w5,w6,w8]⟩,⟨0xa28a28a28,0x820821820820,[v20,w9,w1,w2,w3,w4,w5,w6,w8]⟩,⟨0xa28a28a28,0x820821820820,[v20,w7,w9,w1,w2,w3,w4,w5,w6,w8]⟩,⟨0xc30c30c30,0x820821820820,[v22,w9,w1,w2,w3,w4,w5,w6,w7]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB4 : ([s4] : List St).flatMap (kidsLB 0xf3cf3cf3c 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10) = B4 := rfl
-set_option maxRecDepth 100000 in
-def fB4 (s : St) := !noptF 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU4 : (([s4] : List St).flatMap (kidsLU 0xf3cf3cf3c 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10)).all (fun s => !noptF 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 10 0 s.ls s.pz s.ws) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB4a0 : (((B4.drop 0).take 7).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB4a1 : (((B4.drop 7).take 2).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB4a2 : (((B4.drop 9).take 6).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB4a3 : (((B4.drop 15).take 5).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB4a4 : (((B4.drop 20).take 2).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB4a5 : (((B4.drop 22).take 1).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB4a6 : (((B4.drop 23).take 9).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB4a7 : (((B4.drop 32).take 1).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB4a8 : (((B4.drop 33).take 9).all fB4) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hB4 : B4.all fB4 = true := by
-  change (B4.drop 0).all fB4 = true
-  apply all_next _ _ 0 7 cB4a0
-  apply all_next _ _ 7 2 cB4a1
-  apply all_next _ _ 9 6 cB4a2
-  apply all_next _ _ 15 5 cB4a3
-  apply all_next _ _ 20 2 cB4a4
-  apply all_next _ _ 22 1 cB4a5
-  apply all_next _ _ 23 9 cB4a6
-  apply all_next _ _ 32 1 cB4a7
-  apply all_next _ _ 33 9 cB4a8
-  rw [List.drop_eq_nil_of_le (show B4.length ≤ 42 by decide +kernel)]
-  rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h4 : job.reject s4 = true := by
-  have e := expand_refute 0xf3cf3cf3c 4433594940 0xe34b08500 0xffffffffffffffffffffffffffffffffffff 0x820820820820 8 1 [s4] (by decide +kernel) (eqB4.symm ▸ hB4) hU4
-  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
-private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all job.reject = true) : (s::r).all job.reject = true := by simp only [List.all_cons,a,b,Bool.true_and]
-set_option maxRecDepth 100000 in
-theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 (cell h1 (cell h2 (cell h3 (cell h4 rfl)))))
 end N8
-theorem g76 : SubRefute 65447120700 11 1 := N8.job.cert N8.valid (bc g18 (bc g64 (bc g65 (bc g69 (bc g70 (bc g71 (bc g74 (bc g75 ball_nil)))))))) N8.result
+theorem g94 : SubRefute 66537905984 11 1 := N8.job.cert N8.valid (bc g24 (bc g0 (bc g75 (bc g76 (bc g79 (bc g84 (bc g87 (bc g92 (bc g93 ball_nil))))))))) N8.result
 set_option maxRecDepth 100000 in
-theorem g77 : SubRefute 988524218 9 1 := Sym605.transfer [(2,4),(8,10),(14,16),(19,20),(20,24),(21,26),(22,30),(23,31),(24,32),(26,28),(28,33),(30,34),(31,32),(32,34),(34,35)] (B := 50164067246) (by decide +kernel) (by decide +kernel) (by decide +kernel) g73
-def j31 : Job := ⟨0x79e01e780,4429267584,0x69600a500,0xfffffffffffffff,0,0,7,[]⟩
+theorem g95 : SubRefute 425985625 6 1 := Sym605.transfer [(0,1),(1,4),(2,3),(4,5),(6,7),(7,22),(8,21),(9,21),(10,11),(11,18),(13,18),(14,21),(15,18),(16,21),(17,22),(19,21),(20,22),(24,25),(25,26),(26,29),(27,30),(28,31),(29,32),(30,33),(32,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g40
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g78 : SubRefute 0x79e01e780 7 1 := j31.cert (by decide +kernel) ball_nil (by decide +kernel)
-def j32 : Job := ⟨0x79e79e780,4433461888,0x69638a500,0x7ffffffffffffffffffffff,133152,133152,8,[(0x79e780780,8),(0x78079e780,8),(0x79e01e780,8)]⟩
+theorem g96 : SubRefute 22554084693 6 1 := Sym605.transfer [(0,1),(1,3),(2,5),(4,5),(6,7),(7,9),(8,11),(9,18),(10,20),(11,22),(18,19),(19,21),(20,23),(21,30),(22,32),(23,34),(27,30),(28,32),(29,34),(31,32),(32,34),(33,34)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
+def j36 : Job := ⟨0x540555555,4299509845,0x440100500,0x3ffffffffffff,2080,2080,7,[(0x540555540,7),(0x540540555,7)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g79 : SubRefute 0x79e79e780 8 1 := j32.cert (by decide +kernel) (bc g7 (bc g27 (bc g78 ball_nil))) (by decide +kernel)
+theorem g97 : SubRefute 0x540555555 7 1 := j36.cert (by decide +kernel) (bc g77 (bc g96 ball_nil)) (by decide +kernel)
 set_option maxRecDepth 100000 in
-theorem g80 : SubRefute 32723437470 8 1 := Sym605.transfer [(1,5),(7,11),(19,23),(25,29),(31,35)] (B := 65446874940) (by decide +kernel) (by decide +kernel) (by decide +kernel) g70
+theorem g98 : SubRefute 698784361 7 1 := Sym605.transfer [(2,3),(4,5),(6,18),(8,21),(9,21),(10,23),(11,23),(12,18),(14,21),(15,21),(16,23),(17,23),(20,21),(22,23),(24,25),(25,26),(26,28),(27,30),(28,31),(29,32),(30,31),(31,33),(32,33),(33,34)] (B := 22554170709) (by decide +kernel) (by decide +kernel) (by decide +kernel) g97
 set_option maxRecDepth 100000 in
-theorem g81 : SubRefute 30072227612 7 1 := Sym605.transfer [(8,11),(9,12),(10,13),(11,17),(12,18),(13,19),(17,23),(18,24),(19,25),(23,26),(24,27),(25,28)] (B := 30541987868) (by decide +kernel) (by decide +kernel) (by decide +kernel) g71
-set_option maxRecDepth 100000 in
-theorem g82 : SubRefute 30534649600 6 1 := Sym605.transfer [(8,10),(14,16),(20,34),(21,33),(22,32),(23,34),(24,33),(25,32),(26,28),(29,34),(30,33),(31,32),(32,34)] (B := 477218560) (by decide +kernel) (by decide +kernel) (by decide +kernel) g11
-def j33 : Job := ⟨0x71c71c700,4433461760,0x614308500,0x3fffffffffffff,133152,133152,7,[(0x71c71c000,7),(0x71c01c700,7),(0x70071c700,7)]⟩
+theorem g99 : SubRefute 419534425 6 1 := Sym605.transfer [(0,1),(1,4),(2,3),(4,5),(6,7),(7,16),(8,15),(9,15),(10,11),(11,12),(12,13),(14,15),(16,17),(24,25),(25,26),(26,29),(27,30),(28,31),(29,32),(30,33),(32,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g40
+def j37 : Job := ⟨971480697,0x8471a79,832603136,0x7ffffffffffffffffffffff,545392672,579217440,9,[(954437176,9),(971480640,9),(425985625,7),(698784361,8),(419534425,7)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g83 : SubRefute 0x71c71c700 7 1 := j33.cert (by decide +kernel) (bc g5 (bc g82 (bc g26 ball_nil))) (by decide +kernel)
-def j34 : Job := ⟨0x71c71c71c,4433461788,0x614308500,0x1ffffffffffffffffffff,133152,133152,8,[(0x71c71c01c,8),(0x70071c71c,8),(0x71c71c700,8)]⟩
+theorem g100 : SubRefute 971480697 9 1 := j37.cert (by decide +kernel) (bc g45 (bc g75 (bc g95 (bc g98 (bc g99 ball_nil))))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g101 : SubRefute 7722816 6 1 := Sym605.transfer [(3,12),(4,6),(5,18),(6,12),(7,12),(8,18),(9,16),(11,22),(13,22),(14,22),(15,17),(16,19),(17,23),(18,24),(19,25),(20,26),(21,23),(22,25),(24,27),(25,28),(26,29),(27,28)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
+set_option maxRecDepth 100000 in
+theorem g102 : SubRefute 7456540 6 1 := Sym605.transfer [(2,5),(3,4),(8,11),(9,16),(10,15),(11,14),(14,17),(15,18),(16,19),(17,23),(18,24),(19,25),(20,26),(21,24),(22,25),(24,27),(25,28),(26,29),(27,28)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
+def j38 : Job := ⟨7722845,4543069,3179776,0x7fffffffffffff,2080,2080,7,[(7722816,7),(7456540,7)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g84 : SubRefute 0x71c71c71c 8 1 := j34.cert (by decide +kernel) (bc g71 (bc g81 (bc g83 ball_nil))) (by decide +kernel)
-def j35 : Job := ⟨0x79e79e79e,4433461918,0x69638a500,0x7fffffffffffffffffffffffffffffffffff,133152,133152,9,[(0x79e79e780,9),(0x79e78079e,9),(0x71c71c71c,9)]⟩
+theorem g103 : SubRefute 7722845 7 1 := j38.cert (by decide +kernel) (bc g101 (bc g102 ball_nil)) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g104 : SubRefute 39738300773 7 1 := Sym605.transfer [(4,5),(6,18),(8,20),(10,23),(11,23),(16,17),(22,23),(34,35)] (B := 22554170709) (by decide +kernel) (by decide +kernel) (by decide +kernel) g97
+def j39 : Job := ⟨0x74074075d,4299424349,0x640300500,0x7fffffffffffffff,0,0,7,[]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g85 : SubRefute 0x79e79e79e 9 1 := j35.cert (by decide +kernel) (bc g79 (bc g80 (bc g84 ball_nil))) (by decide +kernel)
+theorem g105 : SubRefute 0x74074075d 7 1 := j39.cert (by decide +kernel) ball_nil (by decide +kernel)
+def j40 : Job := ⟨0xf40f7df7d,4299643517,0xe40b08500,0x3fffffffffffffffffffffffffffffffffffff,545392672,579479584,10,[(0xf40f7df40,10),(0xf00f3cf3c,10),(7722845,8),(0x940965965,8),(0x74074075d,8)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g106 : SubRefute 0xf40f7df7d 10 1 := j40.cert (by decide +kernel) (bc g79 (bc g49 (bc g103 (bc g104 (bc g105 ball_nil))))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g107 : SubRefute 13962052429 6 1 := Sym605.transfer [(0,1),(1,4),(2,5),(3,4),(4,5),(6,7),(7,10),(8,11),(9,10),(10,11),(18,19),(19,22),(20,23),(21,30),(22,32),(23,33),(27,32),(28,33),(29,30),(30,32),(31,33)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
+def j41 : Job := ⟨0x75d74075d,4433642077,0x655300500,0xfffffffffffffffffffffffff,133152,141472,9,[(0x75d740740,9),(0x34034034d,7),(425985625,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g108 : SubRefute 0x75d74075d 9 1 := j41.cert (by decide +kernel) (bc g76 (bc g107 (bc g95 ball_nil))) (by decide +kernel)
+def j42 : Job := ⟨0xf7df7df7d,4433861245,0xe75b08500,0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff,0x820820820820,0x9248a18a3820,12,[(0xf7df7df40,12),(0xf3cf3cf3c,12),(0x34d00d34d,9),(971480697,10),(0xf40f7df7d,11),(0x75d74075d,10),(0x540555555,8),(0x34d34d00d,8)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g109 : SubRefute 0xf7df7df7d 12 1 := j42.cert (by decide +kernel) (bc g94 (bc g59 (bc g43 (bc g100 (bc g106 (bc g108 (bc g97 (bc g51 ball_nil)))))))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g110 : SubRefute 59070447040 9 1 := Sym605.transfer [(7,9),(13,15),(19,21),(31,33)] (B := 65514495808) (by decide +kernel) (by decide +kernel) (by decide +kernel) g79
+def j43 : Job := ⟨0xfc0ffffc0,4299643584,0xec0b8a500,0x7fffffffffffffffffffffffffffffffffff,133152,133152,10,[(0xf80fbef80,10),(0xf40f7df40,10),(0xdc0df7dc0,10)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g111 : SubRefute 0xfc0ffffc0 10 1 := j43.cert (by decide +kernel) (bc g34 (bc g79 (bc g110 ball_nil))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g112 : SubRefute 59070447095 10 1 := Sym605.transfer [(1,3),(7,9),(13,15),(19,21),(31,33)] (B := 65514495869) (by decide +kernel) (by decide +kernel) (by decide +kernel) g106
+set_option maxRecDepth 100000 in
+theorem g113 : SubRefute 5858710 6 1 := Sym605.transfer [(1,3),(2,5),(3,4),(7,9),(8,11),(9,16),(10,13),(11,14),(13,15),(14,17),(15,18),(16,21),(17,23),(18,24),(19,25),(20,26),(21,24),(22,24),(24,27),(25,28),(26,29)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
+def j44 : Job := ⟨7989150,4276894,3712256,0x7fffffffffffffff,133152,133152,7,[(7456540,7),(7989120,7),(5858710,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g114 : SubRefute 7989150 7 1 := j44.cert (by decide +kernel) (bc g102 (bc g31 (bc g113 ball_nil))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g115 : SubRefute 32212379550 7 1 := Sym605.transfer [(2,4),(8,10),(14,16),(19,31),(20,34),(21,33),(22,32),(23,31),(24,34),(25,33),(26,32),(27,31),(28,34),(29,33),(30,32),(32,34)] (B := 7989150) (by decide +kernel) (by decide +kernel) (by decide +kernel) g114
+def j45 : Job := ⟨0xf00f3c0,0x80052c0,0x700a100,0xfffffffff,0,0,6,[]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g116 : SubRefute 0xf00f3c0 6 1 := j45.cert (by decide +kernel) ball_nil (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g117 : SubRefute 15978240 6 1 := Sym605.transfer [(6,17),(7,14),(8,15),(9,16),(10,17),(11,14),(12,14),(13,15),(14,16),(15,17),(20,24),(21,25),(22,26),(23,27),(24,27),(25,27),(26,27)] (B := 251720640) (by decide +kernel) (by decide +kernel) (by decide +kernel) g116
+set_option maxRecDepth 100000 in
+theorem g118 : SubRefute 14380416 6 1 := Sym605.transfer [(6,17),(7,14),(8,13),(9,16),(10,17),(11,16),(12,16),(15,17),(19,21),(20,24),(21,25),(22,26),(23,27),(24,27),(25,27),(26,27)] (B := 251720640) (by decide +kernel) (by decide +kernel) (by decide +kernel) g116
+def j46 : Job := ⟨0xfbef80,4409984,0xb8a500,0xffffffffffffff,133152,133152,7,[(0xf3cf00,7),(7989120,7),(0xdb6d80,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g119 : SubRefute 0xfbef80 7 1 := j46.cert (by decide +kernel) (bc g117 (bc g31 (bc g118 ball_nil))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g120 : SubRefute 14913080 6 1 := Sym605.transfer [(1,3),(2,4),(7,9),(8,10),(13,15),(14,16),(21,24),(22,25),(23,26),(24,27),(25,28),(26,29),(27,30),(28,31),(29,32),(30,33),(31,33),(32,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g40
+def j47 : Job := ⟨0xf3cf3c,4409916,0xb08500,0xfffffffffffffff,133152,133152,7,[(0xf3cf00,7),(0xe38e38,7),(7456540,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g121 : SubRefute 0xf3cf3c 7 1 := j47.cert (by decide +kernel) (bc g117 (bc g120 (bc g102 ball_nil))) (by decide +kernel)
+def j48 : Job := ⟨0xfbefbe,4410046,0xb8a500,0xffffffffffffffffffffffff,133152,133152,8,[(7989150,8),(0xfbef80,8),(0xf3cf3c,8)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g122 : SubRefute 0xfbefbe 8 1 := j48.cert (by decide +kernel) (bc g114 (bc g119 (bc g121 ball_nil))) (by decide +kernel)
+def j49 : Job := ⟨0xf80fbefbe,4299377342,0xe80b8a500,0xfffffffffffffffffffffffffffffffffffffff,545392672,562694176,10,[(0xf80fbef80,10),(0xf00f3cf3c,10),(0xd80db6db6,10),(0x78001e79e,8),(0xfbefbe,9)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g123 : SubRefute 0xf80fbefbe 10 1 := j49.cert (by decide +kernel) (bc g34 (bc g49 (bc g48 (bc g115 (bc g122 ball_nil))))) (by decide +kernel)
+def j50 : Job := ⟨0xfc0ffffff,4299643647,0xec0b8a500,0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffff,133152,133152,11,[(0xfc0ffffc0,11),(0xdc0df7df7,11),(0xf80fbefbe,11)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g124 : SubRefute 0xfc0ffffff 11 1 := j50.cert (by decide +kernel) (bc g111 (bc g112 (bc g123 ball_nil))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g125 : SubRefute 31625172800 8 1 := Sym605.transfer [(6,7),(7,16),(8,15),(9,14),(10,11),(11,12),(12,13),(16,17),(24,25),(25,34),(26,33),(27,32),(28,29),(29,30),(30,31),(34,35)] (B := 50164067200) (by decide +kernel) (by decide +kernel) (by decide +kernel) g14
+set_option maxRecDepth 100000 in
+theorem g126 : SubRefute 16357848000 8 1 := Sym605.transfer [(6,10),(10,11),(12,16),(16,17),(24,28),(28,29),(30,34),(34,35)] (B := 50164067200) (by decide +kernel) (by decide +kernel) (by decide +kernel) g14
+def j51 : Job := ⟨0x7df01f7c0,4429271744,0x6d700a500,0xffffffffffffffffffffffff,2080,2080,9,[(0x75d01d740,9),(0x3cf00f3c0,9)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g127 : SubRefute 0x7df01f7c0 9 1 := j51.cert (by decide +kernel) (bc g125 (bc g126 ball_nil)) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g128 : SubRefute 1056698240 9 1 := Sym605.transfer [(6,11),(8,10),(12,17),(14,16),(19,24),(20,30),(21,31),(22,32),(23,33),(24,29),(26,28),(29,34),(30,33),(31,34),(33,34)] (B := 33806219200) (by decide +kernel) (by decide +kernel) (by decide +kernel) g127
+set_option maxRecDepth 100000 in
+theorem g129 : SubRefute 6124992 6 1 := Sym605.transfer [(3,12),(4,6),(5,18),(6,12),(7,12),(8,18),(9,16),(11,22),(12,16),(13,22),(14,15),(15,17),(16,21),(17,23),(18,24),(19,25),(20,26),(21,22),(23,25),(24,27),(25,28),(26,29),(27,28)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
+def j52 : Job := ⟨528349120,0x84552c0,389588224,0x7ffffffffffffffffffffffff,8521760,9054368,9,[(494262080,9),(443131520,7),(6124992,7),(0xf00f3c0,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g130 : SubRefute 528349120 9 1 := j52.cert (by decide +kernel) (bc g93 (bc g35 (bc g129 (bc g116 ball_nil)))) (by decide +kernel)
+def j53 : Job := ⟨0x3df7df40,0x8475a40,900760832,0xfffffffffffffffffffffffff,133152,133152,9,[(494262080,9),(0x3cf3cf00,9),(971480640,9)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g131 : SubRefute 0x3df7df40 9 1 := j53.cert (by decide +kernel) (bc g93 (bc g16 (bc g75 ball_nil))) (by decide +kernel)
+def j54 : Job := ⟨0x3fffffc0,0x8475ac0,934847744,0x7fffffffffffffffffffffffffffffffffff,133152,133152,10,[(0x3efbef80,10),(528349120,10),(0x3df7df40,10)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g132 : SubRefute 0x3fffffc0 10 1 := j54.cert (by decide +kernel) (bc g128 (bc g130 (bc g131 ball_nil))) (by decide +kernel)
+def j55 : Job := ⟨0x3befbec0,0x8471ac0,866690048,0xfffffffffffffffffffffffff,2080,2080,9,[(988524160,9),(971480640,9)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g133 : SubRefute 0x3befbec0 9 1 := j55.cert (by decide +kernel) (bc g25 (bc g75 ball_nil)) (by decide +kernel)
+def j56 : Job := ⟨0x3befbefb,0x8471afb,866690048,0x3fffffffffffffffffffffffffffffffffffff,133152,133152,10,[(0x3befbec0,10),(988524218,10),(971480697,10)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g134 : SubRefute 0x3befbefb 10 1 := j56.cert (by decide +kernel) (bc g133 (bc g60 (bc g100 ball_nil))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g135 : SubRefute 16357848015 9 1 := Sym605.transfer [(0,4),(4,5),(6,10),(10,11),(12,16),(16,17),(24,28),(28,29),(30,34),(34,35)] (B := 50164067246) (by decide +kernel) (by decide +kernel) (by decide +kernel) g54
+set_option maxRecDepth 100000 in
+theorem g136 : SubRefute 31625172829 9 1 := Sym605.transfer [(0,1),(1,4),(2,3),(4,5),(6,7),(7,16),(8,15),(9,14),(10,11),(11,12),(12,13),(16,17),(24,25),(25,34),(26,33),(27,32),(28,29),(29,30),(30,31),(34,35)] (B := 50164067246) (by decide +kernel) (by decide +kernel) (by decide +kernel) g54
+def j57 : Job := ⟨0x7df01f7df,4429271775,0x6d700a500,0xfffffffffffffffffffffffffffffffffffffff,133152,133152,10,[(0x3cf00f3cf,10),(0x75d01d75d,10),(0x7df01f7c0,10)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g137 : SubRefute 0x7df01f7df 10 1 := j57.cert (by decide +kernel) (bc g135 (bc g136 (bc g127 ball_nil))) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g138 : SubRefute 1056698302 10 1 := Sym605.transfer [(0,5),(2,4),(6,11),(8,10),(12,17),(14,16),(19,24),(20,30),(21,31),(22,32),(23,33),(24,29),(26,28),(29,34),(30,33),(31,34),(33,34)] (B := 33806219231) (by decide +kernel) (by decide +kernel) (by decide +kernel) g137
+def j58 : Job := ⟨0x3fffffff,0x8475aff,934847744,0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffff,133152,133152,11,[(0x3fffffc0,11),(0x3befbefb,11),(0x3efbefbe,11)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g139 : SubRefute 0x3fffffff 11 1 := j58.cert (by decide +kernel) (bc g132 (bc g134 (bc g138 ball_nil))) (by decide +kernel)
+def j59 : Job := ⟨392000960,4542656,387458304,0x7fffffffffffffff,32,32,7,[(6124992,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g140 : SubRefute 392000960 7 1 := j59.cert (by decide +kernel) (bc g129 ball_nil) (by decide +kernel)
+set_option maxRecDepth 100000 in
+theorem g141 : SubRefute 13581504 6 1 := Sym605.transfer [(1,18),(2,6),(3,18),(4,6),(5,12),(6,18),(7,22),(8,10),(9,18),(10,12),(11,16),(13,23),(14,16),(15,18),(19,20),(20,21),(21,24),(22,25),(23,26),(24,27),(25,28),(26,29),(27,30),(28,31),(29,32),(30,33),(31,33),(32,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g40
+set_option maxRecDepth 100000 in
+theorem g142 : SubRefute 852176000 6 1 := Sym605.transfer [(7,8),(8,9),(13,14),(14,15),(19,20),(20,21),(25,26),(26,27),(27,30),(28,31),(29,32),(30,33),(31,34),(32,35)] (B := 60144455168) (by decide +kernel) (by decide +kernel) (by decide +kernel) g90
+def j60 : Job := ⟨869219520,4659392,864560128,0xffffffffffffffff,2080,2080,7,[(0xcf3cc0,7),(852176000,7)]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem g143 : SubRefute 869219520 7 1 := j60.cert (by decide +kernel) (bc g141 (bc g142 ball_nil)) (by decide +kernel)
 namespace N9
-def job : Job := ⟨0xfbefbefbe,4433595070,0xeb6b8a500,0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff,0x820820820,0x8a28a2820,12,[(0xfbefbef80,12),(0xf3cf3cf3c,12),(0xbae02ebae,10),(0xd80db6db6,10),(988524218,10),(0x79e79e79e,10)]⟩
-def w0 : W := ⟨62,0xffffffffffffffffffff,0,0xffffffffffffffffffff,0xffffffffffffffffffff,1,0,1⟩
-def w1 : W := ⟨3968,0xffffffffffff00000000000000000000,0x30003000300030003000300030003000300030003000300030003,0xfffcfffcfffc00000000000000000000,0x300030003000300030003fffcfffcfffc00030003000300030003,0,0,0⟩
-def w2 : W := ⟨253952,0xffffffffffff00000000000000000000000000000000,0xc000c000c000c000c000c000c000c000c000c000c000c000c000c,0xfff3fff3fff300000000000000000000000000000000,0xc000c000cfff3fff3fff3000c000c000c000c000c000c000c000c,0,0,0⟩
-def w3 : W := ⟨0xf80000,0xffff00000000000000000000000000000000000000000000,0xf000f000f000f000f000f000f000f000f000f000f000f000f000f0,0xff0f00000000000000000000000000000000000000000000,0xf000f0ff0f00f000f000f000f000f000f000f000f000f000f000f0,4096,0,4096⟩
-def w4 : W := ⟨0x3e000000,0xffff000000000000000000000000000000000000000000000000,0xf000f000f000f000f000f000f000f000f000f000f000f000f000f00,0xf0ff000000000000000000000000000000000000000000000000,0xf00f0ff0f000f000f000f000f000f000f000f000f000f000f000f00,262144,0,262144⟩
-def w5 : W := ⟨0xf80000000,0xffff0000000000000000000000000000000000000000000000000000,0xf000f000f000f000f000f000f000f000f000f000f000f000f000f000,0xfff0000000000000000000000000000000000000000000000000000,0xffff000f000f000f000f000f000f000f000f000f000f000f000f000,16777216,0,16777216⟩
-def w6 : W := ⟨0x82082082,0xffff0000000000000000ffff,0x11141114111411141114111411141114111411141114111411141114,0xeeeb0000000000000000eeeb,0x11141114111411141114111411141114eeeb1114111411141114eeeb,64,0,64⟩
-def w7 : W := ⟨4363141380,0xffff0000000000000000ffff000000000000000000000000ffff0000,0x2210221022102210221022102210221022102210221022102210221,0xfdde0000000000000000fdde000000000000000000000000fdde0000,0xfdde0221022102210221fdde022102210221022102210221fdde0221,16777216,0,16777216⟩
-def w8 : W := ⟨8726282760,0xffff00000000000000000000ffff000000000000ffff00000000,0x20482048204820482048204820482048204820482048204820482048,0xdfb700000000000000000000dfb7000000000000dfb700000000,0x2048dfb720482048204820482048dfb7204820482048dfb720482048,262144,0,262144⟩
-def w9 : W := ⟨0x410410410,0xffff0000ffff00000000000000000000ffff000000000000,0x44024402440244024402440244024402440244024402440244024402,0xbbfd0000bbfd00000000000000000000bbfd000000000000,0x44024402bbfd4402bbfd44024402440244024402bbfd440244024402,4096,0,4096⟩
-def w10 : W := ⟨0x820820820,0xffff00000000ffff00000000ffff0000000000000000,0x88808880888088808880888088808880888088808880888088808880,0x777f00000000777f00000000777f0000000000000000,0x888088808880777f88808880777f88808880777f8880888088808880,0x40000000,0,0x40000000⟩
-def s0 : St := ⟨0,0x860820820,[w1,w2,w3,w4,w5,w7,w8,w9,w10]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem valid : job.valid = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem recover : job.roots = [s0] := by rfl
-def v0 : W := ⟨257920,0xffffffffffffffffffffffff00000000000000000000,0xf000f000f000f000f000f000f000f000f000f000f000f000f000f,0xfff0fff0fff0fff0fff0fff000000000000000000000,0xf000f000ffff0fff0fff0fff0fff0fff0000f000f000f000f000f,0,0,0⟩
-def v1 : W := ⟨0xf80f80,0xffff000000000000ffffffffffff00000000000000000000,0xf300f300f300f300f300f300f300f300f300f300f300f300f300f3,0xff0c000000000000ff0cff0cff0c00000000000000000000,0xf300f3ff0c00f300f300f3ff0cff0cff0c00f300f300f300f300f3,0,0,0⟩
-def v2 : W := ⟨0x3e000f80,0xffff0000000000000000ffffffffffff00000000000000000000,0xf030f030f030f030f030f030f030f030f030f030f030f030f030f03,0xf0fc0000000000000000f0fcf0fcf0fc00000000000000000000,0xf03f0fc0f030f030f030f03f0fcf0fcf0fc0f030f030f030f030f03,0,0,0⟩
-def v3 : W := ⟨0xf80000f80,0xffff00000000000000000000ffffffffffff00000000000000000000,0xf003f003f003f003f003f003f003f003f003f003f003f003f003f003,0xffc000000000000000000000ffc0ffc0ffc00000000000000000000,0xffcf003f003f003f003f0030ffc0ffc0ffcf003f003f003f003f003,0,0,0⟩
-def v4 : W := ⟨8726286216,0xffff0000000000000000ffffffffffff00000000ffff00000000,0x204b204b204b204b204b204b204b204b204b204b204b204b204b204b,0xdfb40000000000000000dfb4dfb4dfb400000000dfb400000000,0x204bdfb4204b204b204b204bdfb4dfb4dfb4204b204bdfb4204b204b,0,0,0⟩
-def v5 : W := ⟨0x820820fa0,0xffff00000000ffffffffffffffff0000000000000000,0x88838883888388838883888388838883888388838883888388838883,0x777c00000000777c777c777c777c0000000000000000,0x888388838883777c88838883777c777c777c777c8883888388838883,0,0,0⟩
-def v6 : W := ⟨0xfbe000,0xffffffffffffffff00000000000000000000000000000000,0xfc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc,0xff03ff03ff03ff0300000000000000000000000000000000,0xfc00fcff03ff03ff03ff0300fc00fc00fc00fc00fc00fc00fc00fc,0,0,0⟩
-def v7 : W := ⟨0x3e03e000,0xffff0000ffffffffffff00000000000000000000000000000000,0xf0c0f0c0f0c0f0c0f0c0f0c0f0c0f0c0f0c0f0c0f0c0f0c0f0c0f0c,0xf0f30000f0f3f0f3f0f300000000000000000000000000000000,0xf0cf0f30f0cf0f3f0f3f0f30f0c0f0c0f0c0f0c0f0c0f0c0f0c0f0c,0,0,0⟩
-def v8 : W := ⟨0xf8003e000,0xffff00000000ffffffffffff00000000000000000000000000000000,0xf00cf00cf00cf00cf00cf00cf00cf00cf00cf00cf00cf00cf00cf00c,0xff3000000000ff30ff30ff300000000000000000000000000000000,0xff3f00cf00c0ff30ff30ff3f00cf00cf00cf00cf00cf00cf00cf00c,0,0,0⟩
-def v9 : W := ⟨8726503944,0xffff0000ffffffffffff0000ffff000000000000ffff00000000,0x204c204c204c204c204c204c204c204c204c204c204c204c204c204c,0xdfb30000dfb3dfb3dfb30000dfb3000000000000dfb300000000,0x204cdfb3204cdfb3dfb3dfb3204cdfb3204c204c204cdfb3204c204c,0,0,0⟩
-def v10 : W := ⟨131072,0xffff0000000000000000000000000000000000000000,0,0xffff0000000000000000000000000000000000000000,0xffff0000000000000000000000000000000000000000,0x40000000,0,0x40000000⟩
-def v11 : W := ⟨0x82083e820,0xffffffffffffffff00000000ffff0000000000000000,0x888c888c888c888c888c888c888c888c888c888c888c888c888c888c,0x77737773777377730000000077730000000000000000,0x888c888c888c7773777377737773888c888c7773888c888c888c888c,0,0,0⟩
-def v12 : W := ⟨0x924924924,0xffff00000000ffff0000ffffffff00000000ffff00000000ffff0000,0x8aa18aa18aa18aa18aa18aa18aa18aa18aa18aa18aa18aa18aa18aa1,0x755e00000000755e0000755e755e00000000755e00000000755e0000,0x755e8aa18aa1755e8aa1755e755e8aa18aa1755e8aa18aa1755e8aa1,0,0,0⟩
-def v13 : W := ⟨0xa28a28a28,0xffff0000ffff00000000ffffffff0000ffff0000ffff00000000,0xa8c8a8c8a8c8a8c8a8c8a8c8a8c8a8c8a8c8a8c8a8c8a8c8a8c8a8c8,0x5737000057370000000057375737000057370000573700000000,0xa8c85737a8c85737a8c8a8c857375737a8c85737a8c85737a8c8a8c8,0,0,0⟩
-def v14 : W := ⟨0xc30c30c30,0xffffffffffff0000ffff00000000ffffffff000000000000,0xcc82cc82cc82cc82cc82cc82cc82cc82cc82cc82cc82cc82cc82cc82,0x337d337d337d0000337d00000000337d337d000000000000,0xcc82cc82337d337d337dcc82337dcc82cc82337d337dcc82cc82cc82,0,0,0⟩
-set_option maxRecDepth 100000 in
-def B0 : List St := [⟨257920,0x860820820,[v0,w1,w3,w4,w5,w7,w8,w9,w10]⟩,⟨257920,0x860820820,[v0,w2,w3,w4,w5,w7,w8,w9,w10]⟩,⟨257920,0x860820820,[v0,w1,w2,w3,w4,w5,w7,w8,w9,w10]⟩,⟨0xf80f80,0x860820820,[v1,w1,w2,w4,w5,w7,w8,w9,w10]⟩,⟨0x3e000f80,0x860820820,[v2,w1,w2,w3,w5,w7,w8,w9,w10]⟩,⟨0xf80000f80,0x860820820,[v3,w1,w2,w3,w4,w7,w8,w9,w10]⟩,⟨8726286216,0x860820820,[v4,w2,w3,w4,w5,w7,w9,w10]⟩,⟨8726286216,0x860820820,[v4,w1,w2,w3,w4,w5,w7,w9,w10]⟩,⟨0x820820fa0,0x860820820,[v5,w2,w3,w4,w5,w7,w8,w9]⟩,⟨0x820820fa0,0x860820820,[v5,w1,w2,w3,w4,w5,w7,w8,w9]⟩,⟨0x820820fa0,0x820820820,[v5,w10,w2,w3,w4,w5,w7,w8,w9]⟩,⟨0x820820fa0,0x820820820,[v5,w1,w10,w2,w3,w4,w5,w7,w8,w9]⟩,⟨0xfbe000,0x860820820,[v6,w2,w1,w4,w5,w7,w8,w9,w10]⟩,⟨0x3e03e000,0x860820820,[v7,w2,w1,w3,w5,w7,w8,w9,w10]⟩,⟨0xf8003e000,0x860820820,[v8,w2,w1,w3,w4,w7,w8,w9,w10]⟩,⟨8726503944,0x860820820,[v9,w2,w1,w3,w4,w5,w7,w9,w10]⟩,⟨131072,0x820820820,[v10,w2,w1,w3,w4,w5,w7,w8,w9]⟩,⟨0x82083e820,0x820820820,[v11,w10,w1,w3,w4,w5,w7,w8,w9]⟩,⟨0x82083e820,0x820820820,[v11,w2,w10,w1,w3,w4,w5,w7,w8,w9]⟩,⟨0x924924924,0x820820820,[v12,w10,w1,w2,w3,w4,w5,w8,w9]⟩,⟨0xa28a28a28,0x820820820,[v13,w10,w1,w2,w3,w4,w5,w7,w9]⟩,⟨0xc30c30c30,0x820820820,[v14,w10,w1,w2,w3,w4,w5,w7,w8]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB0 : ([s0] : List St).flatMap (kidsLB 0xfbefbefbe 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820820820 11) = B0 := rfl
-set_option maxRecDepth 100000 in
-def fB0 (s : St) := !noptF 0xfbefbefbe 4433595070 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820820820 11 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU0 : (([s0] : List St).flatMap (kidsLU 0xfbefbefbe 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820820820 11)).all (fun s => !noptF 0xfbefbefbe 4433595070 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820820820 11 0 s.ls s.pz s.ws) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a0 : (((B0.drop 0).take 6).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a1 : (((B0.drop 6).take 7).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a2 : (((B0.drop 13).take 3).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a3 : (((B0.drop 16).take 6).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hB0 : B0.all fB0 = true := by
-  change (B0.drop 0).all fB0 = true
-  apply all_next _ _ 0 6 cB0a0
-  apply all_next _ _ 6 7 cB0a1
-  apply all_next _ _ 13 3 cB0a2
-  apply all_next _ _ 16 6 cB0a3
-  rw [List.drop_eq_nil_of_le (show B0.length ≤ 22 by decide +kernel)]
-  rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h0 : job.reject s0 = true := by
-  have e := expand_refute 0xfbefbefbe 4433595070 0xeb6b8a500 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820820820 9 1 [s0] (by decide +kernel) (eqB0.symm ▸ hB0) hU0
-  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
-private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all job.reject = true) : (s::r).all job.reject = true := by simp only [List.all_cons,a,b,Bool.true_and]
-set_option maxRecDepth 100000 in
-theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 rfl)
-end N9
-theorem g86 : SubRefute 67628691390 12 1 := N9.job.cert N9.valid (bc g29 (bc g76 (bc g73 (bc g68 (bc g77 (bc g85 ball_nil)))))) N9.result
-set_option maxRecDepth 100000 in
-theorem g87 : SubRefute 59070447040 9 1 := Sym605.transfer [(7,9),(13,15),(19,21),(31,33)] (B := 65514495808) (by decide +kernel) (by decide +kernel) (by decide +kernel) g42
-def j36 : Job := ⟨0xfc0ffffc0,4299643584,0xec0b8a500,0x7fffffffffffffffffffffffffffffffffff,133152,133152,10,[(0xf80fbef80,10),(0xf40f7df40,10),(0xdc0df7dc0,10)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g88 : SubRefute 0xfc0ffffc0 10 1 := j36.cert (by decide +kernel) (bc g28 (bc g42 (bc g87 ball_nil))) (by decide +kernel)
-def j37 : Job := ⟨0x74074075d,4299424349,0x640300500,0x7fffffffffffffff,0,0,7,[]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g89 : SubRefute 0x74074075d 7 1 := j37.cert (by decide +kernel) ball_nil (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g90 : SubRefute 39738149221 6 1 := Sym605.transfer [(0,1),(1,5),(3,5),(4,5),(6,7),(7,11),(9,11),(10,11),(13,35),(14,32),(15,30),(16,35),(17,32),(18,30),(19,35),(20,32),(21,35),(22,35),(23,35),(25,35),(26,32),(27,30),(28,35),(29,32),(31,35),(33,35),(34,35)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-def j38 : Job := ⟨0x940965965,4295383141,0x840900100,0x3ffffffffffff,2080,2080,7,[(0x940965940,7),(0x940940965,7)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g91 : SubRefute 0x940965965 7 1 := j38.cert (by decide +kernel) (bc g43 (bc g90 ball_nil)) (by decide +kernel)
-def j39 : Job := ⟨0xf7df40,4676160,0xb08500,0x3fffffffffffff,0,0,7,[]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g92 : SubRefute 0xf7df40 7 1 := j39.cert (by decide +kernel) ball_nil (by decide +kernel)
-def j40 : Job := ⟨0xf00f3c0,0x80052c0,0x700a100,0xfffffffff,0,0,6,[]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g93 : SubRefute 0xf00f3c0 6 1 := j40.cert (by decide +kernel) ball_nil (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g94 : SubRefute 218157901 6 1 := Sym605.transfer [(0,1),(1,2),(2,3),(3,4),(4,5),(6,7),(7,14),(8,15),(9,10),(10,11),(11,12),(12,13),(13,15),(14,15),(15,16),(16,17),(24,25),(25,28),(26,29),(27,30),(28,31),(29,32),(30,33),(31,32),(32,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g34
-def j41 : Job := ⟨0xf00f3cf,0x80052cf,0x700a100,0xfffffffffffffff,133152,133152,7,[(0xf00f3c0,7),(0xe00e38e,7),(0xd00d34d,7)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g95 : SubRefute 0xf00f3cf 7 1 := j41.cert (by decide +kernel) (bc g93 (bc g38 (bc g94 ball_nil))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g96 : SubRefute 15978300 7 1 := Sym605.transfer [(0,5),(1,2),(2,3),(3,4),(4,5),(6,17),(7,14),(8,15),(9,16),(10,17),(11,14),(12,14),(13,15),(14,16),(15,17),(20,24),(21,25),(22,26),(23,27),(24,27),(25,27),(26,27)] (B := 251720655) (by decide +kernel) (by decide +kernel) (by decide +kernel) g95
-set_option maxRecDepth 100000 in
-theorem g97 : SubRefute 7722816 6 1 := Sym605.transfer [(1,18),(2,6),(3,12),(4,18),(5,6),(6,12),(7,22),(8,10),(9,16),(10,18),(11,12),(12,22),(13,21),(14,16),(16,22),(17,21),(18,21),(20,23),(21,24),(22,25),(23,26),(24,27),(25,26),(26,27)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-set_option maxRecDepth 100000 in
-theorem g98 : SubRefute 7456540 6 1 := Sym605.transfer [(1,2),(2,3),(3,4),(7,14),(8,15),(9,16),(10,14),(13,15),(14,16),(15,16),(20,23),(21,24),(22,25),(23,26),(24,27),(25,26),(26,27)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-def j42 : Job := ⟨7722845,4543069,3179776,0x7fffffffffffff,2080,2080,7,[(7722816,7),(7456540,7)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g99 : SubRefute 7722845 7 1 := j42.cert (by decide +kernel) (bc g97 (bc g98 ball_nil)) (by decide +kernel)
-def j43 : Job := ⟨0xf7df7d,4676221,0xb08500,0xfffffffffffffffffffff,133152,133152,8,[(0xf7df40,8),(0xf3cf3c,8),(7722845,8)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g100 : SubRefute 0xf7df7d 8 1 := j43.cert (by decide +kernel) (bc g92 (bc g96 (bc g99 ball_nil))) (by decide +kernel)
-def j44 : Job := ⟨0xf40f7df7d,4299643517,0xe40b08500,0x3fffffffffffffffffffffffffffffffffffff,545392672,562702368,10,[(0xf40f7df40,10),(0xf00f3cf3c,10),(0x74074075d,8),(0x940965965,8),(0xf7df7d,9)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g101 : SubRefute 0xf40f7df7d 10 1 := j44.cert (by decide +kernel) (bc g42 (bc g69 (bc g89 (bc g91 (bc g100 ball_nil))))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g102 : SubRefute 59070447095 10 1 := Sym605.transfer [(1,3),(7,9),(13,15),(19,21),(31,33)] (B := 65514495869) (by decide +kernel) (by decide +kernel) (by decide +kernel) g101
-set_option maxRecDepth 100000 in
-theorem g103 : SubRefute 5858710 6 1 := Sym605.transfer [(1,2),(3,4),(7,14),(8,13),(9,16),(10,16),(15,16),(19,21),(20,23),(21,24),(22,25),(23,26),(24,27),(25,26),(26,27)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-def j45 : Job := ⟨7989150,4276894,3712256,0x7fffffffffffffff,133152,133152,7,[(7989120,7),(7456540,7),(5858710,7)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g104 : SubRefute 7989150 7 1 := j45.cert (by decide +kernel) (bc g25 (bc g98 (bc g103 ball_nil))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g105 : SubRefute 32212379550 7 1 := Sym605.transfer [(2,4),(8,10),(14,16),(19,31),(20,34),(21,33),(22,32),(23,31),(24,34),(25,33),(26,32),(27,31),(28,34),(29,33),(30,32),(32,34)] (B := 7989150) (by decide +kernel) (by decide +kernel) (by decide +kernel) g104
-set_option maxRecDepth 100000 in
-theorem g106 : SubRefute 14380470 7 1 := Sym605.transfer [(0,5),(1,2),(3,4),(4,5),(6,17),(7,14),(8,13),(9,16),(10,17),(11,16),(12,16),(15,17),(19,21),(20,24),(21,25),(22,26),(23,27),(24,27),(25,27),(26,27)] (B := 251720655) (by decide +kernel) (by decide +kernel) (by decide +kernel) g95
-def j46 : Job := ⟨0xfbefbe,4410046,0xb8a500,0xffffffffffffffffffffffff,133152,133152,8,[(0xf3cf3c,8),(0xdb6db6,8),(7989150,8)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g107 : SubRefute 0xfbefbe 8 1 := j46.cert (by decide +kernel) (bc g96 (bc g106 (bc g104 ball_nil))) (by decide +kernel)
-namespace N10
-def job : Job := ⟨0xf80fbefbe,4299377342,0xe80b8a500,0xfffffffffffffffffffffffffffffffffffffff,545392672,562694176,10,[(0xf80fbef80,10),(0xf00f3cf3c,10),(0xd80db6db6,10),(0x78001e79e,8),(0xfbefbe,9)]⟩
-def w0 : W := ⟨62,0xfffffffffffffff,0,0xfffffffffffffff,0xfffffffffffffff,1,0,1⟩
-def w1 : W := ⟨3968,0xfffffffff000000000000000,0x3003003003003003003003003003003003003,0xffcffcffc000000000000000,0x3003003003003ffcffcffc003003003003003,0,0,0⟩
-def w2 : W := ⟨253952,0xfffffffff000000000000000000000000,0xc00c00c00c00c00c00c00c00c00c00c00c00c,0xff3ff3ff3000000000000000000000000,0xc00cff3ff3ff300c00c00c00c00c00c00c00c,0,0,0⟩
-def w3 : W := ⟨0xf80000,0xfff000000000000000000000000000000000,0xf00f00f00f00f00f00f00f00f00f00f00f00f0,0xf0f000000000000000000000000000000000,0xf0f0f0f00f00f00f00f00f00f00f00f00f00f0,262144,0,262144⟩
-def w4 : W := ⟨0xf80000000,0xfff000000000000000000000000000000000000,0xf00f00f00f00f00f00f00f00f00f00f00f00f00,0xff000000000000000000000000000000000000,0xfff00f00f00f00f00f00f00f00f00f00f00f00,16777216,0,16777216⟩
-def w5 : W := ⟨0x80082082,0xfff000000000000fff,0x114114114114114114114114114114114114114,0xeeb000000000000eeb,0x114114114114114114114eeb114114114114eeb,64,0,64⟩
-def w6 : W := ⟨4296032516,0xfff000000000fff000000000000000000fff000,0x21021021021021021021021021021021021021,0xfde000000000fde000000000000000000fde000,0xfde021021021fde021021021021021021fde021,0,0,0⟩
-def w7 : W := ⟨8592065032,0xfff000000000fff000000,0x248248248248248248248248248248248248248,0xdb7000000000db7000000,0x248248248248248248db7248248248db7248248,4096,0,4096⟩
-def w8 : W := ⟨0x400410410,0xfff000fff000000000000000fff000000000,0x402402402402402402402402402402402402402,0xbfd000bfd000000000000000bfd000000000,0x402bfd402bfd402402402402402bfd402402402,0,0,0⟩
-def w9 : W := ⟨0x800820820,0xfff000000fff000000fff000000000000,0x880880880880880880880880880880880880880,0x77f00000077f00000077f000000000000,0x88088077f88088077f88088077f880880880880,262144,0,262144⟩
-def s0 : St := ⟨0,545392672,[w1,w2,w3,w4,w6,w8,w9]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem valid : job.valid = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem recover : job.roots = [s0] := by rfl
-def v0 : W := ⟨257920,0xffffffffffffffffff000000000000000,0xf00f00f00f00f00f00f00f00f00f00f00f00f,0xff0ff0ff0ff0ff0ff0000000000000000,0xf00fff0ff0ff0ff0ff0ff000f00f00f00f00f,0,0,0⟩
-def v1 : W := ⟨0xf80f80,0xfff000000000fffffffff000000000000000,0xf30f30f30f30f30f30f30f30f30f30f30f30f3,0xf0c000000000f0cf0cf0c000000000000000,0xf3f0c0f30f30f3f0cf0cf0c0f30f30f30f30f3,0,0,0⟩
-def v2 : W := ⟨0xf80000f80,0xfff000000000000fffffffff000000000000000,0xf03f03f03f03f03f03f03f03f03f03f03f03f03,0xfc0000000000000fc0fc0fc000000000000000,0xfcf03f03f03f030fc0fc0fcf03f03f03f03f03,0,0,0⟩
-def v3 : W := ⟨256,0,0x1001001001001001001001001001001001001,0,0x1001001001001001001001001001001001001,0,0,0⟩
-def v4 : W := ⟨4296036228,0xfff000000000ffffffffffff000000000fff000,0x23023023023023023023023023023023023023,0xfdc000000000fdcfdcfdcfdc000000000fdc000,0xfdc023023023fdcfdcfdcfdc023023023fdc023,0,0,0⟩
-def v5 : W := ⟨1024,0,0x2002002002002002002002002002002002002,0,0x2002002002002002002002002002002002002,0,0,0⟩
-def v6 : W := ⟨0x400410f90,0xfff000fff000fffffffff000fff000000000,0x403403403403403403403403403403403403403,0xbfc000bfc000bfcbfcbfc000bfc000000000,0x403bfc403bfc403bfcbfcbfc403bfc403403403,0,0,0⟩
-def v7 : W := ⟨0x800820fa0,0xfff000000ffffffffffff000000000000,0x883883883883883883883883883883883883883,0x77c00000077c77c77c77c000000000000,0x88388377c88388377c77c77c77c883883883883,0,0,0⟩
-def v8 : W := ⟨0xfbe000,0xffffffffffff000000000000000000000000,0xfc0fc0fc0fc0fc0fc0fc0fc0fc0fc0fc0fc0fc,0xf03f03f03f03000000000000000000000000,0xfcf03f03f03f030fc0fc0fc0fc0fc0fc0fc0fc,0,0,0⟩
-def v9 : W := ⟨0xf8003e000,0xfff000fffffffff000000000000000000000000,0xf0cf0cf0cf0cf0cf0cf0cf0cf0cf0cf0cf0cf0c,0xf30000f30f30f3000000000000000000000000,0xf3f0c0f30f30f3f0cf0cf0cf0cf0cf0cf0cf0c,0,0,0⟩
-def v10 : W := ⟨16384,0xfff000000000000000000000000,0,0xfff000000000000000000000000,0xfff000000000000000000000000,0,0,0⟩
-def v11 : W := ⟨4296270084,0xfff000fffffffff000000000000000000fff000,0x2d02d02d02d02d02d02d02d02d02d02d02d02d,0xfd2000fd2fd2fd2000000000000000000fd2000,0xfd202dfd2fd2fd202d02d02d02d02d02dfd202d,0,0,0⟩
-def v12 : W := ⟨65536,0xfff000000000000000000000000000,0,0xfff000000000000000000000000000,0xfff000000000000000000000000000,0,0,0⟩
-def v13 : W := ⟨0x40043e410,0xffffffffffff000000000000fff000000000,0x40e40e40e40e40e40e40e40e40e40e40e40e40e,0xbf1bf1bf1bf1000000000000bf1000000000,0x40ebf1bf1bf1bf140e40e40e40ebf140e40e40e,0,0,0⟩
-def v14 : W := ⟨0x400f90410,0xfff000fff000000000000000fff000000000,0x4f24f24f24f24f24f24f24f24f24f24f24f24f2,0xb0d000b0d000000000000000b0d000000000,0x4f2b0d4f2b0d4f24f24f24f24f2b0d4f24f24f2,0,0,0⟩
-def v15 : W := ⟨0xf80104104,0xfff000000000fff000000000000000000fff000,0xf21f21f21f21f21f21f21f21f21f21f21f21f21,0xde0000000000de0000000000000000000de000,0xdef21f21f210def21f21f21f21f21f210def21,0,0,0⟩
-def v16 : W := ⟨0x500514514,0xffffff000ffffff000000000000fff000fff000,0x423423423423423423423423423423423423423,0xbdcbdc000bdcbdc000000000000bdc000bdc000,0xbdcbdc423bdcbdc423423423423bdc423bdc423,0,0,0⟩
-def v17 : W := ⟨0x900924924,0xfff000fff000ffffff000000fff000000fff000,0x8a18a18a18a18a18a18a18a18a18a18a18a18a1,0x75e00075e00075e75e00000075e00000075e000,0x75e8a175e8a175e75e8a18a175e8a18a175e8a1,0,0,0⟩
-def v18 : W := ⟨0xc00c30c30,0xfffffffff000fff000000ffffff000000000,0xc82c82c82c82c82c82c82c82c82c82c82c82c82,0x37d37d37d00037d00000037d37d000000000,0xc8237d37d37dc8237dc82c8237d37dc82c82c82,0,0,0⟩
-set_option maxRecDepth 100000 in
-def B0 : List St := [⟨257920,545392672,[v0,w1,w3,w4,w6,w8,w9]⟩,⟨257920,545392672,[v0,w2,w3,w4,w6,w8,w9]⟩,⟨257920,545392672,[v0,w1,w2,w3,w4,w6,w8,w9]⟩,⟨0xf80f80,545392672,[v1,w1,w2,w4,w6,w8,w9]⟩,⟨0xf80000f80,545392672,[v2,w1,w2,w3,w6,w8,w9]⟩,⟨256,545392672,[v3,w1,w6,w2,w3,w4,w8,w9]⟩,⟨4296036228,545392672,[v4,w1,w6,w2,w3,w4,w8,w9]⟩,⟨1024,545392672,[v5,w1,w8,w2,w3,w4,w6,w9]⟩,⟨0x400410f90,545392672,[v6,w1,w8,w2,w3,w4,w6,w9]⟩,⟨0x800820fa0,545392672,[v7,w2,w3,w4,w6,w8]⟩,⟨0x800820fa0,545392672,[v7,w1,w2,w3,w4,w6,w8]⟩,⟨0xfbe000,545392672,[v8,w2,w1,w4,w6,w8,w9]⟩,⟨0xf8003e000,545392672,[v9,w2,w1,w3,w6,w8,w9]⟩,⟨16384,545392672,[v10,w2,w6,w1,w3,w4,w8,w9]⟩,⟨4296270084,545392672,[v11,w6,w1,w3,w4,w8,w9]⟩,⟨4296270084,545392672,[v11,w2,w6,w1,w3,w4,w8,w9]⟩,⟨65536,545392672,[v12,w2,w8,w1,w3,w4,w6,w9]⟩,⟨0x40043e410,545392672,[v13,w8,w1,w3,w4,w6,w9]⟩,⟨0x40043e410,545392672,[v13,w2,w8,w1,w3,w4,w6,w9]⟩,⟨0x400f90410,545392672,[v14,w8,w1,w2,w4,w6,w9]⟩,⟨0xf80104104,545392672,[v15,w6,w1,w2,w3,w8,w9]⟩,⟨0x500514514,545392672,[v16,w6,w1,w2,w3,w4,w9]⟩,⟨0x500514514,545392672,[v16,w8,w1,w2,w3,w4,w9]⟩,⟨0x500514514,545392672,[v16,w6,w8,w1,w2,w3,w4,w9]⟩,⟨0x900924924,545392672,[v17,w6,w1,w2,w3,w4,w8]⟩,⟨0xc00c30c30,545392672,[v18,w8,w1,w2,w3,w4,w6]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB0 : ([s0] : List St).flatMap (kidsLB 0xf80fbefbe 0xfffffffffffffffffffffffffffffffffffffff 545392672 9) = B0 := rfl
-set_option maxRecDepth 100000 in
-def fB0 (s : St) := !noptF 0xf80fbefbe 4299377342 0xe80b8a500 0xfffffffffffffffffffffffffffffffffffffff 545392672 9 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU0 : (([s0] : List St).flatMap (kidsLU 0xf80fbefbe 0xfffffffffffffffffffffffffffffffffffffff 545392672 9)).all (fun s => !noptF 0xf80fbefbe 4299377342 0xe80b8a500 0xfffffffffffffffffffffffffffffffffffffff 545392672 9 0 s.ls s.pz s.ws) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a0 : (((B0.drop 0).take 15).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a1 : (((B0.drop 15).take 11).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hB0 : B0.all fB0 = true := by
-  change (B0.drop 0).all fB0 = true
-  apply all_next _ _ 0 15 cB0a0
-  apply all_next _ _ 15 11 cB0a1
-  rw [List.drop_eq_nil_of_le (show B0.length ≤ 26 by decide +kernel)]
-  rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h0 : job.reject s0 = true := by
-  have e := expand_refute 0xf80fbefbe 4299377342 0xe80b8a500 0xfffffffffffffffffffffffffffffffffffffff 545392672 7 1 [s0] (by decide +kernel) (eqB0.symm ▸ hB0) hU0
-  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
-private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all job.reject = true) : (s::r).all job.reject = true := by simp only [List.all_cons,a,b,Bool.true_and]
-set_option maxRecDepth 100000 in
-theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 rfl)
-end N10
-theorem g108 : SubRefute 66588503998 10 1 := N10.job.cert N10.valid (bc g28 (bc g69 (bc g68 (bc g105 (bc g107 ball_nil))))) N10.result
-def j47 : Job := ⟨0xfc0ffffff,4299643647,0xec0b8a500,0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffff,133152,133152,11,[(0xfc0ffffc0,11),(0xdc0df7df7,11),(0xf80fbefbe,11)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g109 : SubRefute 0xfc0ffffff 11 1 := j47.cert (by decide +kernel) (bc g88 (bc g102 (bc g108 ball_nil))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g110 : SubRefute 31625172800 8 1 := Sym605.transfer [(6,7),(7,16),(8,15),(9,14),(10,11),(11,12),(12,13),(16,17),(24,25),(25,34),(26,33),(27,32),(28,29),(29,30),(30,31),(34,35)] (B := 50164067200) (by decide +kernel) (by decide +kernel) (by decide +kernel) g14
-set_option maxRecDepth 100000 in
-theorem g111 : SubRefute 16357848000 8 1 := Sym605.transfer [(6,10),(10,11),(12,16),(16,17),(24,28),(28,29),(30,34),(34,35)] (B := 50164067200) (by decide +kernel) (by decide +kernel) (by decide +kernel) g14
-def j48 : Job := ⟨0x7df01f7c0,4429271744,0x6d700a500,0xffffffffffffffffffffffff,2080,2080,9,[(0x75d01d740,9),(0x3cf00f3c0,9)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g112 : SubRefute 0x7df01f7c0 9 1 := j48.cert (by decide +kernel) (bc g110 (bc g111 ball_nil)) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g113 : SubRefute 1056698240 9 1 := Sym605.transfer [(6,11),(8,10),(12,17),(14,16),(19,24),(20,30),(21,31),(22,32),(23,33),(24,29),(26,28),(29,34),(30,33),(31,34),(33,34)] (B := 33806219200) (by decide +kernel) (by decide +kernel) (by decide +kernel) g112
-set_option maxRecDepth 100000 in
-theorem g114 : SubRefute 443131520 6 1 := Sym605.transfer [(7,8),(8,13),(9,16),(10,15),(13,14),(19,20),(20,25),(21,28),(22,27),(25,26)] (B := 477218560) (by decide +kernel) (by decide +kernel) (by decide +kernel) g11
-set_option maxRecDepth 100000 in
-theorem g115 : SubRefute 6124992 6 1 := Sym605.transfer [(1,18),(2,6),(3,12),(4,18),(5,6),(6,12),(7,22),(8,10),(9,16),(10,18),(11,12),(12,16),(13,19),(14,22),(15,19),(17,19),(18,19),(19,21),(20,23),(21,24),(22,25),(23,26),(24,27),(25,26),(26,27)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-def j49 : Job := ⟨528349120,0x84552c0,389588224,0x7ffffffffffffffffffffffff,8521760,9054368,9,[(494262080,9),(443131520,7),(6124992,7),(0xf00f3c0,7)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g116 : SubRefute 528349120 9 1 := j49.cert (by decide +kernel) (bc g57 (bc g114 (bc g115 (bc g93 ball_nil)))) (by decide +kernel)
-def j50 : Job := ⟨0x3df7df40,0x8475a40,900760832,0xfffffffffffffffffffffffff,133152,133152,9,[(494262080,9),(0x3cf3cf00,9),(971480640,9)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g117 : SubRefute 0x3df7df40 9 1 := j50.cert (by decide +kernel) (bc g57 (bc g16 (bc g36 ball_nil))) (by decide +kernel)
-def j51 : Job := ⟨0x3fffffc0,0x8475ac0,934847744,0x7fffffffffffffffffffffffffffffffffff,133152,133152,10,[(0x3efbef80,10),(528349120,10),(0x3df7df40,10)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g118 : SubRefute 0x3fffffc0 10 1 := j51.cert (by decide +kernel) (bc g113 (bc g116 (bc g117 ball_nil))) (by decide +kernel)
-def j52 : Job := ⟨0x3befbec0,0x8471ac0,866690048,0xfffffffffffffffffffffffff,2080,2080,9,[(988524160,9),(971480640,9)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g119 : SubRefute 0x3befbec0 9 1 := j52.cert (by decide +kernel) (bc g19 (bc g36 ball_nil)) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g120 : SubRefute 425985625 6 1 := Sym605.transfer [(0,1),(1,4),(2,3),(4,5),(6,7),(7,22),(8,21),(9,21),(10,11),(11,18),(13,18),(14,21),(15,18),(16,21),(17,22),(19,21),(20,22),(24,25),(25,26),(26,29),(27,30),(28,31),(29,32),(30,33),(32,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g34
-set_option maxRecDepth 100000 in
-theorem g121 : SubRefute 698784361 7 1 := Sym605.transfer [(2,3),(6,12),(8,15),(9,15),(11,17),(14,15),(20,21),(24,25),(25,26),(26,28),(27,30),(28,31),(29,32),(30,31),(31,33),(32,33),(33,34),(34,35)] (B := 39738300773) (by decide +kernel) (by decide +kernel) (by decide +kernel) g91
-set_option maxRecDepth 100000 in
-theorem g122 : SubRefute 419534425 6 1 := Sym605.transfer [(0,1),(1,4),(2,3),(4,5),(6,7),(7,16),(8,15),(9,15),(10,11),(11,12),(12,13),(14,15),(16,17),(24,25),(25,26),(26,29),(27,30),(28,31),(29,32),(30,33),(32,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g34
-set_option maxRecDepth 100000 in
-theorem g123 : SubRefute 698781737 6 1 := Sym605.transfer [(0,1),(1,5),(2,3),(3,5),(4,5),(7,17),(8,15),(9,12),(10,17),(11,15),(13,29),(14,27),(15,24),(16,17),(17,24),(18,29),(19,27),(20,24),(21,27),(22,24),(23,24),(24,25),(26,27),(27,29),(28,29)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-def j53 : Job := ⟨971480697,0x8471a79,832603136,0x7ffffffffffffffffffffff,0x820820820,0x8a2862820,9,[(954437176,9),(971480640,9),(425985625,7),(698784361,8),(419534425,7),(698781737,7)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g124 : SubRefute 971480697 9 1 := j53.cert (by decide +kernel) (bc g65 (bc g36 (bc g120 (bc g121 (bc g122 (bc g123 ball_nil)))))) (by decide +kernel)
-def j54 : Job := ⟨0x3befbefb,0x8471afb,866690048,0x3fffffffffffffffffffffffffffffffffffff,133152,133152,10,[(0x3befbec0,10),(988524218,10),(971480697,10)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g125 : SubRefute 0x3befbefb 10 1 := j54.cert (by decide +kernel) (bc g119 (bc g77 (bc g124 ball_nil))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g126 : SubRefute 16357848015 9 1 := Sym605.transfer [(0,4),(4,5),(6,10),(10,11),(12,16),(16,17),(24,28),(28,29),(30,34),(34,35)] (B := 50164067246) (by decide +kernel) (by decide +kernel) (by decide +kernel) g73
-set_option maxRecDepth 100000 in
-theorem g127 : SubRefute 31625172829 9 1 := Sym605.transfer [(0,1),(1,4),(2,3),(4,5),(6,7),(7,16),(8,15),(9,14),(10,11),(11,12),(12,13),(16,17),(24,25),(25,34),(26,33),(27,32),(28,29),(29,30),(30,31),(34,35)] (B := 50164067246) (by decide +kernel) (by decide +kernel) (by decide +kernel) g73
-def j55 : Job := ⟨0x7df01f7df,4429271775,0x6d700a500,0xfffffffffffffffffffffffffffffffffffffff,133152,133152,10,[(0x3cf00f3cf,10),(0x75d01d75d,10),(0x7df01f7c0,10)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g128 : SubRefute 0x7df01f7df 10 1 := j55.cert (by decide +kernel) (bc g126 (bc g127 (bc g112 ball_nil))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g129 : SubRefute 1056698302 10 1 := Sym605.transfer [(0,5),(2,4),(6,11),(8,10),(12,17),(14,16),(19,24),(20,30),(21,31),(22,32),(23,33),(24,29),(26,28),(29,34),(30,33),(31,34),(33,34)] (B := 33806219231) (by decide +kernel) (by decide +kernel) (by decide +kernel) g128
-def j56 : Job := ⟨0x3fffffff,0x8475aff,934847744,0x1fffffffffffffffffffffffffffffffffffffffffffffffffffffff,133152,133152,11,[(0x3fffffc0,11),(0x3befbefb,11),(0x3efbefbe,11)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g130 : SubRefute 0x3fffffff 11 1 := j56.cert (by decide +kernel) (bc g118 (bc g125 (bc g129 ball_nil))) (by decide +kernel)
-def j57 : Job := ⟨0xf7df7df7d,4433861245,0xe75b08500,0xffffffffffffffffffffffffffffffffffffffffffffffffffffffff,32,31,11,[(0xf7df7df40,12)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g131 : SubRefute 0xf7df7df7d 11 1 := j57.cert (by decide +kernel) (bc g58 ball_nil) (by decide +kernel)
-def j58 : Job := ⟨392000960,4542656,387458304,0x7fffffffffffffff,32,32,7,[(6124992,7)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g132 : SubRefute 392000960 7 1 := j58.cert (by decide +kernel) (bc g115 ball_nil) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g133 : SubRefute 13581504 6 1 := Sym605.transfer [(1,18),(2,6),(3,18),(4,6),(5,12),(6,18),(7,22),(8,10),(9,18),(10,12),(11,16),(13,23),(14,16),(15,18),(19,20),(20,21),(21,24),(22,25),(23,26),(24,27),(25,28),(26,29),(27,30),(28,31),(29,32),(30,33),(31,33),(32,33),(33,34),(34,35)] (B := 40802347430) (by decide +kernel) (by decide +kernel) (by decide +kernel) g34
-set_option maxRecDepth 100000 in
-theorem g134 : SubRefute 852176000 6 1 := Sym605.transfer [(7,8),(8,9),(13,14),(14,15),(19,20),(20,21),(25,26),(26,27),(27,30),(28,31),(29,32),(30,33),(31,34),(32,35)] (B := 60144455168) (by decide +kernel) (by decide +kernel) (by decide +kernel) g53
-def j59 : Job := ⟨869219520,4659392,864560128,0xffffffffffffffff,2080,2080,7,[(0xcf3cc0,7),(852176000,7)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g135 : SubRefute 869219520 7 1 := j59.cert (by decide +kernel) (bc g133 (bc g134 ball_nil)) (by decide +kernel)
-namespace N11
 def job : Job := ⟨0xdf7df7dc0,4299643072,0xcf7982500,0x3fffffffffffffffffffffffffffffffffffff,8521760,9050272,10,[(0xdc0df7dc0,10),(392000960,8),(0xd80db6d80,9),(869219520,8)]⟩
 def w0 : W := ⟨3520,0x1fffffffffff,0x180030006000c00180030006000c0018003,0x1fff3ffe7ffc,0x180030006000c00180030007fff3ffe7ffc,0,0,0⟩
 def w1 : W := ⟨225280,0x1ffffffffffffffe00000000000,0x20004000800100020004000800100020004,0x1ffefffdfffbfff600000000000,0x200040009ffefffdfffbfff600100020004,0,0,0⟩
@@ -7242,179 +6980,66 @@ theorem h5 : job.reject s5 = true := by
 private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all job.reject = true) : (s::r).all job.reject = true := by simp only [List.all_cons,a,b,Bool.true_and]
 set_option maxRecDepth 100000 in
 theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 (cell h1 (cell h2 (cell h3 (cell h4 (cell h5 rfl))))))
-end N11
-theorem g136 : SubRefute 59993193920 10 1 := N11.job.cert N11.valid (bc g87 (bc g132 (bc g3 (bc g135 ball_nil)))) N11.result
-def j60 : Job := ⟨0xdf7df7df7,4299643127,0xcf7982500,0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffff,2080,2080,11,[(0xdf7df7dc0,11),(0xdc0df7df7,11)]⟩
+end N9
+theorem g144 : SubRefute 59993193920 10 1 := N9.job.cert N9.valid (bc g110 (bc g140 (bc g3 (bc g143 ball_nil)))) N9.result
+def j61 : Job := ⟨0xdf7df7df7,4299643127,0xcf7982500,0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffff,2080,2080,11,[(0xdf7df7dc0,11),(0xdc0df7df7,11)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g137 : SubRefute 0xdf7df7df7 11 1 := j60.cert (by decide +kernel) (bc g136 (bc g102 ball_nil)) (by decide +kernel)
+theorem g145 : SubRefute 0xdf7df7df7 11 1 := j61.cert (by decide +kernel) (bc g144 (bc g112 ball_nil)) (by decide +kernel)
 set_option maxRecDepth 100000 in
-theorem g138 : SubRefute 41886316992 7 1 := Sym605.transfer [(7,9),(13,15),(19,21),(31,33)] (B := 48330365760) (by decide +kernel) (by decide +kernel) (by decide +kernel) g40
+theorem g146 : SubRefute 41886316992 7 1 := Sym605.transfer [(7,9),(13,15),(19,21),(31,33)] (B := 48330365760) (by decide +kernel) (by decide +kernel) (by decide +kernel) g78
 set_option maxRecDepth 100000 in
-theorem g139 : SubRefute 51266908160 8 1 := Sym605.transfer [(12,16),(18,22),(24,28),(30,34)] (B := 67628687360) (by decide +kernel) (by decide +kernel) (by decide +kernel) g23
-def j61 : Job := ⟨0xbefbefbc0,4429601472,0xae7b8a100,0x3fffffffffffffffffffffffffffffffffffff,8521760,8792160,10,[(0xb6db6db40,10),(0x3cf00f3c0,9),(0x9c09e79c0,8),(0xbefbef000,9)]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem g140 : SubRefute 0xbefbefbc0 10 1 := j61.cert (by decide +kernel) (bc g47 (bc g111 (bc g138 (bc g139 ball_nil)))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g141 : SubRefute 14176801613 8 1 := Sym605.transfer [(0,1),(1,4),(4,5),(6,7),(7,10),(10,11),(12,13),(13,16),(16,17),(24,25),(25,28),(28,29),(30,31),(31,34),(34,35)] (B := 47983020844) (by decide +kernel) (by decide +kernel) (by decide +kernel) g64
-def j62 : Job := ⟨0xb6db6db6d,4429601389,0xa65b08100,0x7fffffffffffffffffffffffffffffffffff,133152,137312,10,[(0xb6db6db40,10),(0xb2c02cb2c,9),(0x34d00d34d,9)]⟩
+theorem g147 : SubRefute 51266908160 8 1 := Sym605.transfer [(12,16),(18,22),(24,28),(30,34)] (B := 67628687360) (by decide +kernel) (by decide +kernel) (by decide +kernel) g29
+def j62 : Job := ⟨0xbefbefbc0,4429601472,0xae7b8a100,0x3fffffffffffffffffffffffffffffffffffff,8521760,8792160,10,[(0xb6db6db40,10),(0x3cf00f3c0,9),(0x9c09e79c0,8),(0xbefbef000,9)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g142 : SubRefute 0xb6db6db6d 10 1 := j62.cert (by decide +kernel) (bc g47 (bc g64 (bc g141 ball_nil))) (by decide +kernel)
-def j63 : Job := ⟨0xbefbefbef,4429601519,0xae7b8a100,0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffff,133152,137248,11,[(0xbefbefbc0,11),(0xb6db6db6d,11),(0x3cf00f3cf,10)]⟩
+theorem g148 : SubRefute 0xbefbefbc0 10 1 := j62.cert (by decide +kernel) (bc g84 (bc g126 (bc g146 (bc g147 ball_nil)))) (by decide +kernel)
+def j63 : Job := ⟨0xb6db6db6d,4429601389,0xa65b08100,0x7fffffffffffffffffffffffffffffffffff,133152,137312,10,[(0xb6db6db40,10),(0x34d00d34d,9),(0xb2c02cb2c,9)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g143 : SubRefute 0xbefbefbef 11 1 := j63.cert (by decide +kernel) (bc g140 (bc g142 (bc g126 ball_nil))) (by decide +kernel)
-def j64 : Job := ⟨0x75d75d740,4433728064,0x655308500,0x7ffffffffffffffffffffffff,133152,133152,9,[(0x75d740740,9),(0x75d01d740,9),(494262080,9)]⟩
+theorem g149 : SubRefute 0xb6db6db6d 10 1 := j63.cert (by decide +kernel) (bc g84 (bc g43 (bc g44 ball_nil))) (by decide +kernel)
+def j64 : Job := ⟨0xbefbefbef,4429601519,0xae7b8a100,0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffff,133152,137248,11,[(0xbefbefbc0,11),(0xb6db6db6d,11),(0x3cf00f3cf,10)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g144 : SubRefute 0x75d75d740 9 1 := j64.cert (by decide +kernel) (bc g37 (bc g110 (bc g57 ball_nil))) (by decide +kernel)
-def j65 : Job := ⟨0x7df7df7c0,4433728192,0x6d738a500,0x3fffffffffffffffffffffffffffffffffffff,133152,133152,10,[(0x7df01f7c0,10),(528349120,10),(0x75d75d740,10)]⟩
+theorem g150 : SubRefute 0xbefbefbef 11 1 := j64.cert (by decide +kernel) (bc g148 (bc g149 (bc g135 ball_nil))) (by decide +kernel)
+def j65 : Job := ⟨0x75d75d740,4433728064,0x655308500,0x7ffffffffffffffffffffffff,133152,133152,9,[(0x75d740740,9),(0x75d01d740,9),(494262080,9)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g145 : SubRefute 0x7df7df7c0 10 1 := j65.cert (by decide +kernel) (bc g112 (bc g116 (bc g144 ball_nil))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g146 : SubRefute 22554084693 6 1 := Sym605.transfer [(0,1),(1,4),(3,4),(6,7),(7,22),(8,20),(9,18),(10,18),(13,34),(14,32),(15,30),(16,34),(17,32),(18,30),(19,34),(20,32),(21,34),(22,34),(25,30),(26,32),(27,34),(28,30),(29,32),(30,34),(31,34),(33,34)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-set_option maxRecDepth 100000 in
-theorem g147 : SubRefute 14176748365 6 1 := Sym605.transfer [(0,1),(6,7),(13,30),(14,32),(15,33),(16,30),(17,32),(18,33),(19,30),(20,32),(21,33),(22,30),(23,32),(24,33),(25,33),(28,30),(29,32),(30,33),(31,33)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-def j66 : Job := ⟨0x75d74075d,4433642077,0x655300500,0xfffffffffffffffffffffffff,8521760,9054368,9,[(0x75d740740,9),(0x540540555,7),(425985625,7),(0x34d00034d,7)]⟩
+theorem g151 : SubRefute 0x75d75d740 9 1 := j65.cert (by decide +kernel) (bc g76 (bc g125 (bc g93 ball_nil))) (by decide +kernel)
+def j66 : Job := ⟨0x7df7df7c0,4433728192,0x6d738a500,0x3fffffffffffffffffffffffffffffffffffff,133152,133152,10,[(0x7df01f7c0,10),(528349120,10),(0x75d75d740,10)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g148 : SubRefute 0x75d74075d 9 1 := j66.cert (by decide +kernel) (bc g37 (bc g146 (bc g120 (bc g147 ball_nil)))) (by decide +kernel)
-def j67 : Job := ⟨0x75d75d75d,4433728093,0x655308500,0x7fffffffffffffffffffffffffffffffffff,133152,133152,10,[(0x75d01d75d,10),(0x75d75d740,10),(0x75d74075d,10)]⟩
+theorem g152 : SubRefute 0x7df7df7c0 10 1 := j66.cert (by decide +kernel) (bc g127 (bc g130 (bc g151 ball_nil))) (by decide +kernel)
+def j67 : Job := ⟨0x75d75d75d,4433728093,0x655308500,0x7fffffffffffffffffffffffffffffffffff,133152,133152,10,[(0x75d74075d,10),(0x75d01d75d,10),(0x75d75d740,10)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g149 : SubRefute 0x75d75d75d 10 1 := j67.cert (by decide +kernel) (bc g127 (bc g144 (bc g148 ball_nil))) (by decide +kernel)
+theorem g153 : SubRefute 0x75d75d75d 10 1 := j67.cert (by decide +kernel) (bc g108 (bc g136 (bc g151 ball_nil))) (by decide +kernel)
 def j68 : Job := ⟨0x7df7df7df,4433728223,0x6d738a500,0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffff,133152,133152,11,[(0x7df7df7c0,11),(0x7df01f7df,11),(0x75d75d75d,11)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g150 : SubRefute 0x7df7df7df 11 1 := j68.cert (by decide +kernel) (bc g145 (bc g128 (bc g149 ball_nil))) (by decide +kernel)
+theorem g154 : SubRefute 0x7df7df7df 11 1 := j68.cert (by decide +kernel) (bc g152 (bc g137 (bc g153 ball_nil))) (by decide +kernel)
 set_option maxRecDepth 100000 in
-theorem g151 : SubRefute 477216796 6 1 := Sym605.transfer [(1,2),(2,3),(3,4),(7,14),(8,15),(9,16),(10,14),(11,15),(12,16),(13,26),(14,27),(15,28),(16,27),(17,28),(18,27),(19,26),(20,28),(21,27),(22,26),(25,28),(26,27)] (B := 234939278) (by decide +kernel) (by decide +kernel) (by decide +kernel) g38
-def j69 : Job := ⟨494262109,0x845525d,355501312,0xffffffffffffffffffffffff,545392672,562702496,9,[(494262080,9),(425985625,7),(477216796,7),(0xd00d34d,7),(7722845,8)]⟩
+theorem g155 : SubRefute 477216796 6 1 := Sym605.transfer [(2,5),(3,4),(9,16),(10,15),(11,14),(12,16),(13,15),(15,16),(20,23),(21,28),(22,27),(23,26),(26,29)] (B := 954207800) (by decide +kernel) (by decide +kernel) (by decide +kernel) g37
+def j69 : Job := ⟨494262109,0x845525d,355501312,0xffffffffffffffffffffffff,545392672,562702496,9,[(494262080,9),(477216796,7),(425985625,7),(0xd00d34d,7),(7722845,8)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g152 : SubRefute 494262109 9 1 := j69.cert (by decide +kernel) (bc g57 (bc g120 (bc g151 (bc g94 (bc g99 ball_nil))))) (by decide +kernel)
+theorem g156 : SubRefute 494262109 9 1 := j69.cert (by decide +kernel) (bc g93 (bc g155 (bc g95 (bc g42 (bc g103 ball_nil))))) (by decide +kernel)
 def j70 : Job := ⟨0x3df7df7d,0x8475a7d,900760832,0x3fffffffffffffffffffffffffffffffffffff,133152,133152,10,[(0x3df7df40,10),(494262109,10),(0x3cf3cf3c,10)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g153 : SubRefute 0x3df7df7d 10 1 := j70.cert (by decide +kernel) (bc g117 (bc g152 (bc g75 ball_nil))) (by decide +kernel)
-set_option maxRecDepth 100000 in
-theorem g154 : SubRefute 460064475 7 1 := Sym605.transfer [(2,4),(8,10),(12,18),(13,19),(14,22),(15,21),(16,18),(17,19),(18,22),(19,21),(20,22),(26,28)] (B := 251720655) (by decide +kernel) (by decide +kernel) (by decide +kernel) g95
-def j71 : Job := ⟨528349151,0x84552df,389588224,0x3ffffffffffffffffffffffffffffffffffffff,545392672,579479584,10,[(528349120,10),(494262109,10),(0xf00f3cf,8),(7989150,8),(460064475,8)]⟩
+theorem g157 : SubRefute 0x3df7df7d 10 1 := j70.cert (by decide +kernel) (bc g131 (bc g156 (bc g56 ball_nil))) (by decide +kernel)
+def j71 : Job := ⟨528349151,0x84552df,389588224,0x3ffffffffffffffffffffffffffffffffffffff,133152,141344,10,[(528349120,10),(494262109,10),(7989150,8)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g155 : SubRefute 528349151 10 1 := j71.cert (by decide +kernel) (bc g116 (bc g152 (bc g95 (bc g104 (bc g154 ball_nil))))) (by decide +kernel)
+theorem g158 : SubRefute 528349151 10 1 := j71.cert (by decide +kernel) (bc g130 (bc g156 (bc g114 ball_nil))) (by decide +kernel)
 def j72 : Job := ⟨0xe79e79e79,0x8471a79,0xe71a08400,0x7fffffffffffffffffffffffffffffffffff,2080,2080,10,[(971480697,10),(0xe79e79e40,10)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem g156 : SubRefute 0xe79e79e79 10 1 := j72.cert (by decide +kernel) (bc g124 (bc g55 ball_nil)) (by decide +kernel)
-namespace N12
-def job : Job := ⟨0xfffffffff,4433861375,0xef7b8a500,0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,0x820820820820820820820820,0x8a28a28a28a2861861861820,13,[(0xfffffffc0,13),(0xfbefbefbe,13),(0xfc0ffffff,12),(0x3fffffff,12),(0xf7df7df7d,12),(0xdf7df7df7,12),(0xbefbefbef,12),(0x7df7df7df,12),(0x7df01f7df,11),(0xf40f7df7d,11),(0xdc0df7df7,11),(0x3df7df7d,11),(0x3befbefb,11),(528349151,11),(0xe79e79e79,11),(0xb6db6db6d,11)]⟩
-def w0 : W := ⟨63,0xfffffffffffffffffffffffffff,0,0xfffffffffffffffffffffffffff,0xfffffffffffffffffffffffffff,1,0,1⟩
-def w1 : W := ⟨4032,0xffffffffffffffffff000000000000000000000000000,0xc00030000c00030000c00030000c00030000c00030000c00030000c00030000c00030000c0003,0xffff3fffcffff3fffc000000000000000000000000000,0xc00030000c00030000c00030000c0003ffff3fffcffff3fffc0000c00030000c00030000c0003,0,0,0⟩
-def w2 : W := ⟨258048,0xffffffffffffffffff000000000000000000000000000000000000000000000,0x30000c00030000c00030000c00030000c00030000c00030000c00030000c00030000c00030000c,0xfffcffff3fffcffff3000000000000000000000000000000000000000000000,0x30000c00030000cfffcffff3fffcffff300030000c00030000c00030000c00030000c00030000c,0,0,0⟩
-def w3 : W := ⟨0xfc0000,0xfffffffff000000000000000000000000000000000000000000000000000000000000000,0x3c000f0003c000f0003c000f0003c000f0003c000f0003c000f0003c000f0003c000f0003c000f0,0xffc3fff0f000000000000000000000000000000000000000000000000000000000000000,0x3c000f0ffc3fff0f003c000f0003c000f0003c000f0003c000f0003c000f0003c000f0003c000f0,0x1000000000000,0,0x1000000000000⟩
-def w4 : W := ⟨0x3f000000,0x3ffff000000000000000000000000000000000000000000000000000000000000000000000000,0x7c001f0007c001f0007c001f0007c001f0007c001f0007c001f0007c001f0007c001f0007c001f00,0x3e0ff000000000000000000000000000000000000000000000000000000000000000000000000,0x7c03e0ff07c001f0007c001f0007c001f0007c001f0007c001f0007c001f0007c001f0007c001f00,0x1040000000001000,0,0x1040000000001000⟩
-def w5 : W := ⟨0xfc0000000,0xffffc0000000000000000000000000000000000000000000000000000000000000000000000000000,0xf8003e000f8003e000f8003e000f8003e000f8003e000f8003e000f8003e000f8003e000f8003e000,0x7ffc0000000000000000000000000000000000000000000000000000000000000000000000000000,0x7fffe000f8003e000f8003e000f8003e000f8003e000f8003e000f8003e000f8003e000f8003e000,0x41040000000000040000,0,0x41040000000000040000⟩
-def w6 : W := ⟨0x41041041,0x3ffff00000000000003ffff00000000000003ffff00000000000000000000003ffff,0x84002100084002100084002100084002100084002100084002100084002100084002100084002100,0x3deff00000000000003deff00000000000003deff00000000000000000000003deff,0x8400210008403deff08400210008403deff08400210008403deff08400210008400210008403deff,64,0,64⟩
-def w7 : W := ⟨0x82082082,0xffffc0000000000000000000000ffffc0000,0x108504214108504214108504214108504214108504214108504214108504214108504214108504214,0xef7ac0000000000000000000000ef7ac0000,0x108504214108504214108504214108504214108504214ef7ac4214108504214108504214ef7ac4214,0x41000040040000001000000,0,0x41000040040000001000000⟩
-def w8 : W := ⟨4363141380,0xffffc0000000000000000000000ffffc000000000000000000000000000000000003ffff000000000,0x10840421010840421010840421010840421010840421010840421010840421010840421010840421,0xfef780000000000000000000000fef78000000000000000000000000000000000003fbde000000000,0xfef780421010840421010840421fef78042101084042101084042101084042101087fbde010840421,0x1001000000000000000000,0,0x1001000000000000000000⟩
-def w9 : W := ⟨8726282760,0x3ffff00000000000000000000000000000003ffff000000000000000000ffffc0000000000000,0x201208048201208048201208048201208048201208048201208048201208048201208048201208048,0x37fb7000000000000000000000000000000037fb7000000000000000000dfedc0000000000000,0x201237fb7201208048201208048201208048201237fb7201208048201208048dfedc8048201208048,0x1000000040000000,0,0x1000000040000000⟩
-def w10 : W := ⟨0x410410410,0xffffc000000003ffff00000000000000000000000000000003ffff000000000000000000,0x420090802420090802420090802420090802420090802420090802420090802420090802420090802,0xbdff4000000002f7fd00000000000000000000000000000002f7fd000000000000000000,0x420090802bdff508024200af7fd4200908024200908024200908024200af7fd420090802420090802,0x40000000000001000000000,0,0x40000000000001000000000⟩
-def w11 : W := ⟨0x820820820,0xffffc0000000000000ffffc0000000000000ffffc0000000000000000000000,0x842021080842021080842021080842021080842021080842021080842021080842021080842021080,0x7bdfc00000000000007bdfc00000000000007bdfc0000000000000000000000,0x8420210808420210807bdfe10808420210807bdfe10808420210807bdfe1080842021080842021080,0x40000001040000000000,0,0x40000001040000000000⟩
-def s0 : St := ⟨0,0x820820820820820820820820,[w1,w2,w3,w4,w5,w7,w8,w9,w10,w11]⟩
+theorem g159 : SubRefute 0xe79e79e79 10 1 := j72.cert (by decide +kernel) (bc g100 (bc g92 ball_nil)) (by decide +kernel)
+def j73 : Job := ⟨0xfffffffff,4433861375,0xef7b8a500,0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,0x20820820820820820820820,0x228a28a28a28a1861861820,13,[(0xfbefbefbe,13),(0xf7df7df7d,13),(0xfc0ffffff,12),(0x3fffffff,12),(0xdf7df7df7,12),(0xbefbefbef,12),(0x7df7df7df,12),(0x7df01f7df,11),(0xf40f7df7d,11),(0xdc0df7df7,11),(0x3df7df7d,11),(0x3befbefb,11),(528349151,11),(0xe79e79e79,11),(0xb6db6db6d,11)]⟩
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem valid : job.valid = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem recover : job.roots = [s0] := by rfl
-def v0 : W := ⟨262080,0xffffffffffffffffffffffffffffffffffff000000000000000000000000000,0x3c000f0003c000f0003c000f0003c000f0003c000f0003c000f0003c000f0003c000f0003c000f,0xfffc3fff0fffc3fff0fffc3fff0fffc3fff0000000000000000000000000000,0x3c000f0003c000ffffc3fff0fffc3fff0fffc3fff0fffc3fff00003c000f0003c000f0003c000f,0,0,0⟩
-def v1 : W := ⟨0xfc0fc0,0xfffffffff000000000000000000ffffffffffffffffff000000000000000000000000000,0x3cc00f3003cc00f3003cc00f3003cc00f3003cc00f3003cc00f3003cc00f3003cc00f3003cc00f3,0xffc33ff0c000000000000000000ffc33ff0cffc33ff0c000000000000000000000000000,0x3cc00f3ffc33ff0c003cc00f3003cc00f3ffc33ff0cffc33ff0c003cc00f3003cc00f3003cc00f3,0,0,0⟩
-def v2 : W := ⟨0x3f000fc0,0x3ffff000000000000000000000000000ffffffffffffffffff000000000000000000000000000,0x7c0c1f0307c0c1f0307c0c1f0307c0c1f0307c0c1f0307c0c1f0307c0c1f0307c0c1f0307c0c1f03,0x3e0fc000000000000000000000000000f83f3e0fcf83f3e0fc000000000000000000000000000,0x7c0fe0fc07c0c1f0307c0c1f0307c0c1f03f83f3e0fcf83f3e0fc07c0c1f0307c0c1f0307c0c1f03,0,0,0⟩
-def v3 : W := ⟨0xfc0000fc0,0xffffc0000000000000000000000000000000ffffffffffffffffff000000000000000000000000000,0xf800fe003f800fe003f800fe003f800fe003f800fe003f800fe003f800fe003f800fe003f800fe003,0x7ff0000000000000000000000000000000007ff01ffc07ff01ffc000000000000000000000000000,0x7ff3e003f800fe003f800fe003f800fe00307ff01ffc07ff01ffcf800fe003f800fe003f800fe003,0,0,0⟩
-def v4 : W := ⟨0x82082fc2,0xffffffffffffffffff000000000000000000ffffc0000,0x1085c42171085c42171085c42171085c42171085c42171085c42171085c42171085c42171085c4217,0xef7a3bde8ef7a3bde8000000000000000000ef7a00000,0x1085c42171085c42171085c42171085c4217ef7a3bde8ef7a3bde81085c42171085c4217ef7a04217,0,0,0⟩
-def v5 : W := ⟨8726286280,0x3ffff000000000000000000000000000ffffffffffffffffff000000000ffffc0000000000000,0x2012c804b2012c804b2012c804b2012c804b2012c804b2012c804b2012c804b2012c804b2012c804b,0x37fb4000000000000000000000000000dfed37fb4dfed37fb4000000000dfed00000000000000,0x2012f7fb42012c804b2012c804b2012c804bdfed37fb4dfed37fb42012c804bdfed0804b2012c804b,0,0,0⟩
-def v6 : W := ⟨0x820820fe0,0xffffc0000000000000ffffffffffffffffffffffc0000000000000000000000,0x8420e10838420e10838420e10838420e10838420e10838420e10838420e10838420e10838420e1083,0x7bdf000000000000007bdf1ef7c7bdf1ef7c7bdf00000000000000000000000,0x8420e10838420e10837bdf210838420e10837bdf1ef7c7bdf1ef7c7bdf210838420e10838420e1083,0,0,0⟩
-def v7 : W := ⟨0xfff000,0xfffffffffffffffffffffffffff000000000000000000000000000000000000000000000,0x3f000fc003f000fc003f000fc003f000fc003f000fc003f000fc003f000fc003f000fc003f000fc,0xffc0fff03ffc0fff03ffc0fff03000000000000000000000000000000000000000000000,0x3f000fcffc0fff03ffc0fff03ffc0fff03003f000fc003f000fc003f000fc003f000fc003f000fc,0,0,0⟩
-def v8 : W := ⟨0x3f03f000,0x3ffff000000000ffffffffffffffffff000000000000000000000000000000000000000000000,0x7c301f0c07c301f0c07c301f0c07c301f0c07c301f0c07c301f0c07c301f0c07c301f0c07c301f0c,0x3e0f3000000000f83cfe0f3f83cfe0f3000000000000000000000000000000000000000000000,0x7c33e0f307c301f0cf83cfe0f3f83cfe0f307c301f0c07c301f0c07c301f0c07c301f0c07c301f0c,0,0,0⟩
-def v9 : W := ⟨0xfc003f000,0xffffc0000000000000ffffffffffffffffff000000000000000000000000000000000000000000000,0xf8033e00cf8033e00cf8033e00cf8033e00cf8033e00cf8033e00cf8033e00cf8033e00cf8033e00c,0x7fcc000000000000007fcc1ff307fcc1ff3000000000000000000000000000000000000000000000,0x7fcfe00cf8033e00c07fcc1ff307fcc1ff3f8033e00cf8033e00cf8033e00cf8033e00cf8033e00c,0,0,0⟩
-def v10 : W := ⟨4363383044,0xffffc0000000000000ffffffffffffffffff00000000000000000000000000000003ffff000000000,0x10b4042d010b4042d010b4042d010b4042d010b4042d010b4042d010b4042d010b4042d010b4042d,0xfef480000000000000fef4bfbd2fef4bfbd200000000000000000000000000000003fbd2000000000,0xfef48042d010b4042dfef4bfbd2fef4bfbd2010b4042d010b4042d010b4042d010b7fbd2010b4042d,0,0,0⟩
-def v11 : W := ⟨0x41043f410,0xffffc0000ffffffffffffffffff00000000000000000000003ffff000000000000000000,0x42039080e42039080e42039080e42039080e42039080e42039080e42039080e42039080e42039080e,0xbdfc40000bdfc6f7f1bdfc6f7f100000000000000000000002f7f1000000000000000000,0x42039080ebdfc5080ebdfc6f7f1bdfc6f7f142039080e42039080e4203af7f142039080e42039080e,0,0,0⟩
-def v12 : W := ⟨0x82083f820,0xffffffffffffffffffffffc0000000000000ffffc0000000000000000000000,0x84232108c84232108c84232108c84232108c84232108c84232108c84232108c84232108c84232108c,0x7bdcdef737bdcdef737bdcc00000000000007bdcc0000000000000000000000,0x84232108c84232108c7bdcdef737bdcdef737bdce108c84232108c7bdce108c84232108c84232108c,0,0,0⟩
-def v13 : W := ⟨0x410fd0410,0xfffffffff00003ffff00000000000000000000000000000003ffff000000000000000000,0x423c908f2423c908f2423c908f2423c908f2423c908f2423c908f2423c908f2423c908f2423c908f2,0xbdc36f70d00002f70d00000000000000000000000000000002f70d000000000000000000,0x423c908f2bdc36f70d423caf70d423c908f2423c908f2423c908f2423caf70d423c908f2423c908f2,0,0,0⟩
-set_option maxRecDepth 100000 in
-def B0 : List St := [⟨262080,0x820820820820820820820820,[v0,w1,w3,w4,w5,w7,w8,w9,w10,w11]⟩,⟨262080,0x820820820820820820820820,[v0,w2,w3,w4,w5,w7,w8,w9,w10,w11]⟩,⟨262080,0x820820820820820820820820,[v0,w1,w2,w3,w4,w5,w7,w8,w9,w10,w11]⟩,⟨0xfc0fc0,0x820820820820820820820820,[v1,w1,w2,w4,w5,w7,w8,w9,w10,w11]⟩,⟨0x3f000fc0,0x820820820820820820820820,[v2,w1,w2,w3,w5,w7,w8,w9,w10,w11]⟩,⟨0xfc0000fc0,0x820820820820820820820820,[v3,w1,w2,w3,w4,w7,w8,w9,w10,w11]⟩,⟨0x82082fc2,0x820820820820820820820820,[v4,w2,w3,w4,w5,w8,w9,w10,w11]⟩,⟨0x82082fc2,0x820820820820820820820820,[v4,w1,w2,w3,w4,w5,w8,w9,w10,w11]⟩,⟨8726286280,0x820820820820820820820820,[v5,w2,w3,w4,w5,w7,w8,w10,w11]⟩,⟨8726286280,0x820820820820820820820820,[v5,w1,w2,w3,w4,w5,w7,w8,w10,w11]⟩,⟨0x820820fe0,0x820820820820820820820820,[v6,w2,w3,w4,w5,w7,w8,w9,w10]⟩,⟨0x820820fe0,0x820820820820820820820820,[v6,w1,w2,w3,w4,w5,w7,w8,w9,w10]⟩,⟨0xfff000,0x820820820820820820820820,[v7,w2,w1,w4,w5,w7,w8,w9,w10,w11]⟩,⟨0x3f03f000,0x820820820820820820820820,[v8,w2,w1,w3,w5,w7,w8,w9,w10,w11]⟩,⟨0xfc003f000,0x820820820820820820820820,[v9,w2,w1,w3,w4,w7,w8,w9,w10,w11]⟩,⟨4363383044,0x820820820820820820820820,[v10,w1,w3,w4,w5,w7,w9,w10,w11]⟩,⟨4363383044,0x820820820820820820820820,[v10,w2,w1,w3,w4,w5,w7,w9,w10,w11]⟩,⟨0x41043f410,0x820820820820820820820820,[v11,w1,w3,w4,w5,w7,w8,w9,w11]⟩,⟨0x41043f410,0x820820820820820820820820,[v11,w2,w1,w3,w4,w5,w7,w8,w9,w11]⟩,⟨0x82083f820,0x820820820820820820820820,[v12,w1,w3,w4,w5,w7,w8,w9,w10]⟩,⟨0x82083f820,0x820820820820820820820820,[v12,w2,w1,w3,w4,w5,w7,w8,w9,w10]⟩,⟨0x410fd0410,0x820820820820820820820820,[v13,w1,w2,w4,w5,w7,w8,w9,w11]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem eqB0 : ([s0] : List St).flatMap (kidsLB 0xfffffffff 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820820820820820820820820 12) = B0 := rfl
-set_option maxRecDepth 100000 in
-def fB0 (s : St) := !noptF 0xfffffffff 4433861375 0xef7b8a500 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820820820820820820820820 12 1 s.ls s.pz s.ws
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hU0 : (([s0] : List St).flatMap (kidsLU 0xfffffffff 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820820820820820820820820 12)).all (fun s => !noptF 0xfffffffff 4433861375 0xef7b8a500 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820820820820820820820820 12 0 s.ls s.pz s.ws) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a0 : (((B0.drop 0).take 3).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a1 : (((B0.drop 3).take 1).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a2 : (((B0.drop 4).take 2).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a3 : (((B0.drop 6).take 1).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a4 : (((B0.drop 7).take 1).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a5 : (((B0.drop 8).take 2).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a6 : (((B0.drop 10).take 3).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a7 : (((B0.drop 13).take 2).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a8 : (((B0.drop 15).take 1).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a9 : (((B0.drop 16).take 2).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cB0a10 : (((B0.drop 18).take 4).all fB0) = true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem hB0 : B0.all fB0 = true := by
-  change (B0.drop 0).all fB0 = true
-  apply all_next _ _ 0 3 cB0a0
-  apply all_next _ _ 3 1 cB0a1
-  apply all_next _ _ 4 2 cB0a2
-  apply all_next _ _ 6 1 cB0a3
-  apply all_next _ _ 7 1 cB0a4
-  apply all_next _ _ 8 2 cB0a5
-  apply all_next _ _ 10 3 cB0a6
-  apply all_next _ _ 13 2 cB0a7
-  apply all_next _ _ 15 1 cB0a8
-  apply all_next _ _ 16 2 cB0a9
-  apply all_next _ _ 18 4 cB0a10
-  rw [List.drop_eq_nil_of_le (show B0.length ≤ 22 by decide +kernel)]
-  rfl
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem h0 : job.reject s0 = true := by
-  have e := expand_refute 0xfffffffff 4433861375 0xef7b8a500 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff 0x820820820820820820820820 10 1 [s0] (by decide +kernel) (eqB0.symm ▸ hB0) hU0
-  simpa only [Job.reject, job, Nat.reduceAdd, List.all_cons, List.all_nil, Bool.and_true] using e
-private theorem cell {s : St} {r : List St} (a : job.reject s = true) (b : r.all job.reject = true) : (s::r).all job.reject = true := by simp only [List.all_cons,a,b,Bool.true_and]
-set_option maxRecDepth 100000 in
-theorem result : job.clear = true := (congrArg (fun l : List St => l.all job.reject) recover).trans (cell h0 rfl)
-end N12
-theorem g157 : SubRefute 68719476735 13 1 := N12.job.cert N12.valid (bc g59 (bc g86 (bc g109 (bc g130 (bc g131 (bc g137 (bc g143 (bc g150 (bc g128 (bc g101 (bc g102 (bc g153 (bc g125 (bc g155 (bc g156 (bc g142 ball_nil)))))))))))))))) N12.result
+theorem g160 : SubRefute 0xfffffffff 13 1 := j73.cert (by decide +kernel) (bc g69 (bc g109 (bc g124 (bc g139 (bc g145 (bc g150 (bc g154 (bc g137 (bc g106 (bc g112 (bc g157 (bc g134 (bc g158 (bc g159 (bc g149 ball_nil))))))))))))))) (by decide +kernel)
 end PEqualNP.Outside.V_meta_124748__k14.PorTransfer.Grid605
 
 open PEqualNP.Outside.V_meta_124748__k14.PorTransfer
@@ -7430,4 +7055,4 @@ theorem PEqualNP.Outside.V_meta_124748__k14 : (∃ C : PEqualNP.CircuitLowerBoun
   PEqualNP.MetaComplexity.NestedCover.ReadsBack 12 C →
   PEqualNP.NotBracket.notCount C ≤ 1 →
   PEqualNP.Represents.Represents (fun (i j : Fin 6) => Nat.testBit 4433861375 (6 * i.val + j.val)) C →
-  14 ≤ C.size) := finish_from_certificate g157
+  14 ≤ C.size) := finish_from_certificate g160
