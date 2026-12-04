@@ -1,0 +1,6 @@
+import PEqualNP.Defs
+
+set_option maxRecDepth 1000000
+
+theorem PEqualNP.Outside.L_lib_17249 : PEqualNP.MetaComplexity.HasCircuitSize 6 (fun x : Fin 6 → Bool => (10019158092468060296 : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) 12 := by
+  decide
