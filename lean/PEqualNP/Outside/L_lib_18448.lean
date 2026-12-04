@@ -1,7 +1,7 @@
 import Mathlib
 import PEqualNP.Defs
 
-theorem L_lib_18448 :
+theorem PEqualNP.Outside.L_lib_18448 :
     let edges : List (Nat × Nat) := [(0,6),(0,8),(1,2),(1,5),(1,6),(1,8),(2,3),(2,6),(2,9),(3,5),(3,8),(3,10),(3,12),(4,5),(4,6),(4,7),(4,10),(4,11),(4,13),(5,12),(6,8),(7,9),(7,12),(7,13),(10,11),(10,12),(10,13)]
     let x : List Nat := [0,0,1,2,0,1,2,1,1,0,1,2,0,2]
     let verts := List.range 14
