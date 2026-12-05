@@ -1,7 +1,7 @@
 import Mathlib
 import PEqualNP.Defs
 
-theorem L_lib_13318 :
+theorem PEqualNP.Outside.L_lib_13318 :
     let edges : List (Nat × Nat) := [(0,1),(0,2),(0,4),(0,6),(0,7),(1,2),(1,4),(1,7),(2,4),(2,6),(3,4),(3,6),(3,7),(4,5),(4,6),(5,7),(6,7)]
     let x : List Int := [0,0,2,-2,0,-3,3,2]
     let val := fun (i : Nat) => x.getD i 0
