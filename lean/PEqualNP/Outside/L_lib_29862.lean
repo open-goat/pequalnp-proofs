@@ -1,0 +1,217 @@
+import Mathlib
+import PEqualNP.Defs
+
+namespace PEqualNP.Outside.L_lib_29862_aux
+
+theorem walk (adj : ℕ → ℕ → Prop) (S : ℕ → Prop) (a : ℕ) (ha : S a)
+    (h : ∀ v, S v → ∃ u, adj v u ∧ S u) :
+    ∃ p : ℕ → ℕ, p 0 = a ∧ (∀ i, adj (p i) (p (i + 1))) ∧ ∀ i, S (p i) := by
+  classical
+  choose! nxt hn using h
+  have hS : ∀ i : ℕ, S (nxt^[i] a) := by
+    intro i
+    induction i with
+    | zero => simpa using ha
+    | succ k ih =>
+      rw [Function.iterate_succ_apply']
+      exact (hn _ ih).2
+  refine ⟨fun i => nxt^[i] a, rfl, ?_, hS⟩
+  intro i
+  show adj (nxt^[i] a) (nxt^[i + 1] a)
+  rw [Function.iterate_succ_apply']
+  exact (hn _ (hS i)).1
+
+def nth : List (List ℕ) → ℕ → List ℕ
+  | [], _ => []
+  | a :: _, 0 => a
+  | _ :: l, i + 1 => nth l i
+
+def addArc : List (List ℕ) → ℕ → ℕ → List (List ℕ)
+  | [], _, _ => []
+  | a :: l, 0, u => (u :: a) :: l
+  | a :: l, i + 1, u => a :: addArc l i u
+
+theorem nth_eq (l : List (List ℕ)) (i : ℕ) : nth l i = l.getD i [] := by
+  induction l generalizing i with
+  | nil => simp [nth]
+  | cons a l ih =>
+    cases i with
+    | zero => simp [nth]
+    | succ j => simp [nth, ih]
+
+theorem nth_lt (l : List (List ℕ)) (i w : ℕ) (h : w ∈ nth l i) : i < l.length := by
+  induction l generalizing i with
+  | nil => simp [nth] at h
+  | cons a l ih =>
+    cases i with
+    | zero => simp
+    | succ j =>
+      simp only [nth] at h
+      have := ih j h
+      simp only [List.length_cons]
+      omega
+
+theorem nth_addArc (K : List (List ℕ)) (v u v' w : ℕ) (h : w ∈ nth (addArc K v u) v') :
+    w ∈ nth K v' ∨ (v' = v ∧ w = u) := by
+  induction K generalizing v v' with
+  | nil => simp [addArc, nth] at h
+  | cons a l ih =>
+    cases v with
+    | zero =>
+      cases v' with
+      | zero =>
+        simp only [addArc, nth, List.mem_cons] at h
+        rcases h with h | h
+        · exact Or.inr ⟨rfl, h⟩
+        · exact Or.inl (by simpa [nth] using h)
+      | succ j => exact Or.inl (by simpa [addArc, nth] using h)
+    | succ i =>
+      cases v' with
+      | zero => exact Or.inl (by simpa [addArc, nth] using h)
+      | succ j =>
+        simp only [addArc, nth] at h
+        rcases ih i j h with h | ⟨h1, h2⟩
+        · exact Or.inl (by simpa [nth] using h)
+        · exact Or.inr ⟨by omega, h2⟩
+
+inductive Tr : Type
+  | leaf (T F : List ℕ) : Tr
+  | node (v : ℕ) (kids : Tr) : Tr
+  | cons (k : Tr) (rest : Tr) : Tr
+  | stop : Tr
+
+def leafOk (s t : ℕ) (T F : List ℕ) (K : List (List ℕ)) : Bool :=
+  T.contains s && F.contains t && T.all (fun v => !F.contains v && (nth K v).any (fun u => T.contains u)) &&
+    F.all (fun v => (nth K v).any (fun u => F.contains u))
+
+mutual
+def okT (n s t : ℕ) : Tr → List (List ℕ) → Bool
+  | .leaf T F, K => leafOk s t T F K
+  | .node v kids, K => decide (v < n) && decide ((nth K v).length < 3) && okC n s t kids K v 0
+  | .cons _ _, _ => false
+  | .stop, _ => false
+def okC (n s t : ℕ) : Tr → List (List ℕ) → ℕ → ℕ → Bool
+  | .cons k rest, K, v, u =>
+    (u == v || (nth K v).contains u || okT n s t k (addArc K v u)) && okC n s t rest K v (u + 1)
+  | .stop, _, _, u => decide (n ≤ u)
+  | .leaf _ _, _, _, _ => false
+  | .node _ _, _, _, _ => false
+end
+
+def Goal (M : List (List ℕ)) (s t : ℕ) : Prop :=
+  ∃ p q : ℕ → ℕ, p 0 = s ∧ q 0 = t ∧
+    (∀ i : ℕ, (p (i + 1) ∈ M.getD (p i) [] ∧ q (i + 1) ∈ M.getD (q i) [])) ∧
+    (∀ i j : ℕ, p i ≠ q j)
+
+theorem leaf_sound (M : List (List ℕ)) (s t : ℕ) (T F : List ℕ) (K : List (List ℕ))
+    (inv : ∀ v w, w ∈ nth K v → w ∈ M.getD v []) (h : leafOk s t T F K = true) : Goal M s t := by
+  simp only [leafOk, Bool.and_eq_true, List.all_eq_true, List.any_eq_true, List.contains_iff_mem,
+    Bool.not_eq_true'] at h
+  obtain ⟨⟨⟨hs, ht⟩, hT⟩, hF⟩ := h
+  obtain ⟨p, p0, pa, pS⟩ := walk (fun v u => u ∈ M.getD v []) (fun v => v ∈ T) s hs
+    (fun v hv => by
+      obtain ⟨_, u, hu, huT⟩ := hT v hv
+      exact ⟨u, inv v u hu, huT⟩)
+  obtain ⟨q, q0, qa, qS⟩ := walk (fun v u => u ∈ M.getD v []) (fun v => v ∈ F) t ht
+    (fun v hv => by
+      obtain ⟨u, hu, huF⟩ := hF v hv
+      exact ⟨u, inv v u hu, huF⟩)
+  refine ⟨p, q, p0, q0, fun i => ⟨pa i, qa i⟩, ?_⟩
+  intro i j hij
+  have h1 := (hT (p i) (pS i)).1
+  have h2 := qS j
+  rw [← hij] at h2
+  simp [h2] at h1
+
+theorem few (L A : List ℕ) (hL : L.length < 3) (hA : 3 ≤ A.toFinset.card) : ∃ u ∈ A, u ∉ L := by
+  by_contra hc
+  have hsub : A.toFinset ⊆ L.toFinset := by
+    intro x hx
+    simp only [List.mem_toFinset] at hx ⊢
+    by_contra hn
+    exact hc ⟨x, hx, hn⟩
+  have h1 := Finset.card_le_card hsub
+  have h2 := List.toFinset_card_le L
+  omega
+
+theorem sound (n s t : ℕ) (M : List (List ℕ))
+    (hM : ∀ v : ℕ, v < n → (∀ w ∈ M.getD v [], w < n ∧ w ≠ v) ∧ 3 ≤ (M.getD v []).toFinset.card) (tr : Tr) :
+    (∀ K, okT n s t tr K = true → (∀ v w, w ∈ nth K v → w ∈ M.getD v []) → Goal M s t) ∧
+    (∀ K v u, okC n s t tr K v u = true → (∀ v w, w ∈ nth K v → w ∈ M.getD v []) → v < n →
+      (∃ u', u ≤ u' ∧ u' ∈ M.getD v [] ∧ u' ∉ nth K v) → Goal M s t) := by
+  induction tr with
+  | leaf T F =>
+    refine ⟨fun K h inv => leaf_sound M s t T F K inv (by simpa [okT] using h), ?_⟩
+    intro K v u h
+    simp [okC] at h
+  | node v kids ih =>
+    refine ⟨?_, ?_⟩
+    · intro K h inv
+      simp only [okT, Bool.and_eq_true, decide_eq_true_eq] at h
+      obtain ⟨⟨hv, hlen⟩, hk⟩ := h
+      obtain ⟨u', hu', hnot⟩ := few (nth K v) (M.getD v []) hlen (hM v hv).2
+      exact ih.2 K v 0 hk inv hv ⟨u', Nat.zero_le _, hu', hnot⟩
+    · intro K v' u h
+      simp [okC] at h
+  | cons k rest ihk ihr =>
+    refine ⟨?_, ?_⟩
+    · intro K h
+      simp [okT] at h
+    · intro K v u h inv hv hex
+      simp only [okC, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, List.contains_iff_mem] at h
+      obtain ⟨h1, h2⟩ := h
+      obtain ⟨u', hle, hmem, hnot⟩ := hex
+      by_cases hu : u' = u
+      · subst hu
+        have hne := ((hM v hv).1 u' hmem).2
+        rcases h1 with (h1 | h1) | h1
+        · exact absurd h1 hne
+        · exact absurd h1 hnot
+        · refine ihk.1 _ h1 ?_
+          intro v'' w hw
+          rcases nth_addArc K v u' v'' w hw with hw | ⟨hw1, hw2⟩
+          · exact inv v'' w hw
+          · subst hw1
+            subst hw2
+            exact hmem
+      · exact ihr.2 K v (u + 1) h2 inv hv ⟨u', by omega, hmem, hnot⟩
+  | stop =>
+    refine ⟨?_, ?_⟩
+    · intro K h
+      simp [okT] at h
+    · intro K v u h inv hv hex
+      simp only [okC, decide_eq_true_eq] at h
+      obtain ⟨u', hle, hmem, _⟩ := hex
+      have := ((hM v hv).1 u' hmem).1
+      omega
+
+theorem main (n s t : ℕ) (N : List (List ℕ)) (tr : Tr) (hN : N.length ≤ n) (h : okT n s t tr N = true)
+    (M : List (List ℕ))
+    (hM : ∀ v : ℕ, v < n → (∀ w ∈ N.getD v [], w ∈ M.getD v []) ∧ (∀ w ∈ M.getD v [], w < n ∧ w ≠ v) ∧
+      3 ≤ (M.getD v []).toFinset.card) : Goal M s t := by
+  refine (sound n s t M (fun v hv => ⟨(hM v hv).2.1, (hM v hv).2.2⟩) tr).1 N h ?_
+  intro v w hw
+  have hlt := nth_lt N v w hw
+  rw [nth_eq] at hw
+  exact (hM v (by omega)).1 w hw
+
+set_option maxRecDepth 100000 in
+def t0 : Tr := (.node 9 (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8, 9]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 9] [10, 2, 0]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8, 9]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8, 9]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8, 9]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons .stop (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9]) (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9, 3]) (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9, 4, 5]) (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9, 5]) (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9, 6, 7]) (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9, 7]) (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8, 9]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 8, 9]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 9, 8]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8, 9]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8, 9]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8, 9]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons .stop (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9]) (.cons .stop (.cons (.node 11 (.cons (.leaf [1, 0, 8, 11] [10, 2, 9, 12, 13]) (.cons (.leaf [1, 0, 8, 11] [10, 2, 9, 12, 13]) (.cons .stop (.cons (.leaf [1, 0, 8, 11, 3] [10, 2, 9, 12, 13]) (.cons (.leaf [1, 0, 8, 11, 4] [10, 2, 9, 12, 13]) (.cons (.leaf [1, 0, 8, 11, 5, 6] [10, 2, 9, 12, 13]) (.cons (.leaf [1, 0, 8, 11, 6] [10, 2, 9, 12, 13]) (.cons (.leaf [1, 0, 8, 11, 7] [10, 2, 9, 12, 13]) (.cons (.leaf [1, 0, 8, 11] [10, 2, 9, 12, 13]) (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8, 9, 11]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 8, 9, 11]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 9, 11]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 11, 9]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8, 9, 11]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8, 9, 11]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8, 9, 11]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8, 9, 11]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 8, 9, 11]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 9, 11]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 11]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8, 9, 11]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8, 9, 11]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8, 9, 11]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons .stop (.cons .stop (.cons (.node 12 (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 9] [10, 2, 0]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons .stop (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12, 3]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12, 4, 5]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12, 5]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12, 6, 7]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12, 7]) (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 8, 9, 11, 12]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 9, 11, 12, 8]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 11, 12, 8]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 12, 8, 9]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12]) (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 8, 9, 11, 12]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 9, 11, 12]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 11, 12]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 12, 11]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons .stop (.cons .stop .stop))))))))))))))) .stop))))))))))))))) (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9, 13]) .stop)))))))))))))))
+set_option maxRecDepth 100000 in
+def t1 : Tr := (.node 0 (.cons .stop (.cons (.leaf [1, 0] [10, 2, 9, 11]) (.cons .stop (.cons (.leaf [1, 0, 3] [10, 2, 9, 11]) (.cons (.leaf [1, 0, 4] [10, 2, 9, 11]) (.cons (.leaf [1, 0, 5, 6] [10, 2, 9, 11]) (.cons (.leaf [1, 0, 6] [10, 2, 9, 11]) (.cons (.leaf [1, 0, 7] [10, 2, 9, 11]) (.cons .stop (.cons t0 (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 9] [10, 2, 0]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0]) (.cons (.leaf [1, 3, 8, 2] [10, 4, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.node 9 (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8, 9]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 9] [10, 2, 0]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8, 9]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8, 9]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8, 9]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons .stop (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9]) (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9, 3]) (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9, 4, 5]) (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9, 5]) (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9, 6, 7]) (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9, 7]) (.cons (.leaf [1, 0, 11, 12] [10, 2, 9, 8]) (.cons .stop (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9]) (.cons .stop (.cons (.node 11 (.cons (.leaf [1, 0, 8, 11] [10, 2, 9, 12, 13]) (.cons (.leaf [1, 0, 8, 11] [10, 2, 9, 12, 13]) (.cons .stop (.cons (.leaf [1, 0, 8, 11, 3] [10, 2, 9, 12, 13]) (.cons (.leaf [1, 0, 8, 11, 4] [10, 2, 9, 12, 13]) (.cons (.leaf [1, 0, 8, 11, 5, 6] [10, 2, 9, 12, 13]) (.cons (.leaf [1, 0, 8, 11, 6] [10, 2, 9, 12, 13]) (.cons (.leaf [1, 0, 8, 11, 7] [10, 2, 9, 12, 13]) (.cons (.leaf [1, 0, 8, 11] [10, 2, 9, 12, 13]) (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8, 9, 11]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 8, 9, 11]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 9, 11]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 11, 9]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8, 9, 11]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8, 9, 11]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8, 9, 11]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8, 9, 11]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 8, 9, 11]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 9, 11]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 11]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8, 9, 11]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8, 9, 11]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8, 9, 11]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons .stop (.cons .stop (.cons (.node 12 (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 9] [10, 2, 0]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons .stop (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12, 3]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12, 4, 5]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12, 5]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12, 6, 7]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12, 7]) (.cons (.leaf [1, 0, 11, 13] [10, 2, 9, 12, 8]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12]) (.cons (.leaf [1, 0, 8, 11, 13] [10, 2, 9, 12]) (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 8, 9, 11, 12]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 9, 11, 12]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 11, 12]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 12, 11]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8, 9, 11, 12]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons .stop (.cons .stop .stop))))))))))))))) .stop))))))))))))))) (.cons (.leaf [1, 0, 8, 11, 12] [10, 2, 9, 13]) .stop))))))))))))))) (.cons (.leaf [1, 0, 12] [10, 2, 9, 11]) (.cons (.leaf [1, 0, 13] [10, 2, 9, 11]) .stop)))))))))))))))
+set_option maxRecDepth 100000 in
+def t2 : Tr := (.node 8 (.cons (.leaf [1, 0, 8] [10, 2, 9, 11]) (.cons (.leaf [1, 0, 8] [10, 2, 9, 11]) (.cons .stop (.cons (.leaf [1, 0, 8, 3] [10, 2, 9, 11]) (.cons (.leaf [1, 0, 8, 4] [10, 2, 9, 11]) (.cons (.leaf [1, 0, 8, 5, 6] [10, 2, 9, 11]) (.cons (.leaf [1, 0, 8, 6] [10, 2, 9, 11]) (.cons (.leaf [1, 0, 8, 7] [10, 2, 9, 11]) (.cons .stop (.cons .stop (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0, 8]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 8]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 9] [10, 2, 0]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0, 8]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0, 8]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0, 8]) (.cons (.leaf [1, 3, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons t1 (.cons (.leaf [1, 0, 8, 12] [10, 2, 9, 11]) (.cons (.leaf [1, 0, 8, 13] [10, 2, 9, 11]) .stop)))))))))))))))
+set_option maxRecDepth 100000 in
+def tr : Tr := (.node 2 (.cons .stop (.cons .stop (.cons .stop (.cons (.leaf [1, 0, 8, 9] [10, 2, 3]) (.cons (.leaf [1, 0, 8, 9] [10, 2, 4, 5]) (.cons (.leaf [1, 0, 8, 9] [10, 2, 5]) (.cons (.leaf [1, 0, 8, 9] [10, 2, 6, 7]) (.cons (.leaf [1, 0, 8, 9] [10, 2, 7]) (.cons (.node 0 (.cons .stop (.cons (.leaf [1, 0] [10, 2, 8]) (.cons .stop (.cons (.leaf [1, 0, 3] [10, 2, 8]) (.cons (.leaf [1, 0, 4] [10, 2, 8]) (.cons (.leaf [1, 0, 5, 6] [10, 2, 8]) (.cons (.leaf [1, 0, 6] [10, 2, 8]) (.cons (.leaf [1, 0, 7] [10, 2, 8]) (.cons .stop (.cons (.leaf [1, 0, 9] [10, 2, 8]) (.cons (.node 3 (.cons .stop (.cons (.leaf [1, 3] [10, 2, 0]) (.cons (.leaf [1, 3, 2] [10, 4, 0]) (.cons .stop (.cons (.node 7 (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7, 3]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons .stop (.cons (.leaf [1, 3, 4, 5, 6, 7, 8, 9] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 9] [10, 2, 0]) (.cons (.leaf [1, 0, 2] [10, 4, 5, 6, 7]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 4, 5, 6, 7, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 3, 5, 2] [10, 4, 0]) (.cons (.leaf [1, 3, 6, 7, 2] [10, 4, 0]) (.cons (.leaf [1, 3, 7, 2] [10, 4, 0]) (.cons (.leaf [1, 3, 8, 2] [10, 4, 0]) (.cons (.leaf [1, 3, 9] [10, 2, 0]) (.cons .stop (.cons (.leaf [1, 3, 11, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 12] [10, 2, 0]) (.cons (.leaf [1, 3, 13] [10, 2, 0]) .stop))))))))))))))) (.cons (.leaf [1, 0, 11, 12] [10, 2, 8]) (.cons (.leaf [1, 0, 12] [10, 2, 8]) (.cons (.leaf [1, 0, 13] [10, 2, 8]) .stop))))))))))))))) (.cons t2 (.cons (.leaf [1, 0, 8, 9] [10, 2]) (.cons (.leaf [1, 0, 8, 9] [10, 2, 11]) (.cons (.leaf [1, 0, 8, 9] [10, 2, 12, 13]) (.cons (.leaf [1, 0, 8, 9] [10, 2, 13]) .stop)))))))))))))))
+
+end PEqualNP.Outside.L_lib_29862_aux
+
+theorem PEqualNP.Outside.L_lib_29862 : (let N : List (List ℕ) := [[2, 8], [0, 3], [0, 1], [0, 10], [0, 5], [2, 6], [0, 7], [0, 2], [2, 9], [1, 11], [2, 4], [2, 12], [1, 13], [1, 2]]
+∀ M : List (List ℕ), M.length = 14 →
+  (∀ v : ℕ, v < 14 → (∀ w ∈ N.getD v [], w ∈ M.getD v []) ∧ (∀ w ∈ M.getD v [], w < 14 ∧ w ≠ v) ∧ 3 ≤ (M.getD v []).toFinset.card) →
+  ∃ p q : ℕ → ℕ, p 0 = 1 ∧ q 0 = 10 ∧
+    (∀ i : ℕ, (p (i + 1) ∈ M.getD (p i) [] ∧ q (i + 1) ∈ M.getD (q i) [])) ∧
+    (∀ i j : ℕ, p i ≠ q j)) := by
+  dsimp only
+  intro M _ hM
+  exact PEqualNP.Outside.L_lib_29862_aux.main 14 1 10 [[2, 8], [0, 3], [0, 1], [0, 10], [0, 5], [2, 6], [0, 7], [0, 2], [2, 9], [1, 11], [2, 4], [2, 12], [1, 13], [1, 2]] PEqualNP.Outside.L_lib_29862_aux.tr (by decide) (by decide +kernel) M hM
