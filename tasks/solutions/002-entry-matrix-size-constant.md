@@ -97,6 +97,15 @@ k=1 时 4·5+5=25 ✓），故层 3 界不可再紧；4^⌊log2 m⌋ ≤ m² 的
 （m=2^t 时取等，x=1 即 m=2）。剩余松弛仅在「统一多项式系数」口径（x=1 时精确值 105，
 而 107x⁸+214x⁴+105 给 426）。
 
+## 4. 验证状态（2026-12-25 更新：收紧 A/B 均已 Lean 编译通过）
+
+- **收紧 A 已验证**：`lean/PEqualNP/Outside/T002TightA.lean`，lean.exe v4.36.0 直编
+  EXIT=0（4.7s），`entryMat_size_tight` axioms = [Quot.sound]，0 sorry。界 `(Ntd+1)*(E2+2)+1` → E2。
+- **收紧 B 已验证**：`lean/PEqualNP/Outside/T002TightB.lean`，EXIT=0（5.6s），
+  `rounds_tight`（无除法不变式 3·size+5 ≤ 20·4^k）/ `balXorNat_tight_bound`（≤ 107·L²+214·L+105）/
+  `crossEntry_size_tight`（≤ 107(rw+1)⁸+214(rw+1)⁴+105）axioms = [propext, Classical.choice, Quot.sound]，0 sorry。
+- 以下为历史记录（原「待验证」小节），保留备查：
+
 ## 4. 待验证（本机无 lake，未编译）
 
 - 收紧 A 的 Lean 化：把 `entryMat_size`（split_glue.lean:421）的结论 `(Ntd+1)*(E2+2)+1` 改为 `E2`，
