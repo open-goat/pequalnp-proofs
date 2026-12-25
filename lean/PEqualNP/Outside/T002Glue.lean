@@ -522,7 +522,7 @@ private theorem foldr_max_le (l : List ℕ) (E : ℕ) (h : ∀ x ∈ l, x ≤ E)
     exact max_le (h a (by simp)) (ih fun x hx => h x (by simp [hx]))
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 80000000 in
+set_option maxHeartbeats 1000000000 in
 theorem OG.Split.Saae9c80fa3f3f8fb920f385c28c95db4 :
     (open PEqualNP.ProofComplexity.Frege in
 ∃ K : ℕ, ∀ {V : Type} (A B C D : Formula V),
