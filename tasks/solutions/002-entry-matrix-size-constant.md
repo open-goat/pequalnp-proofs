@@ -107,6 +107,11 @@ k=1 时 4·5+5=25 ✓），故层 3 界不可再紧；4^⌊log2 m⌋ ≤ m² 的
 - **合并最终定理已验证**：`lean/PEqualNP/Outside/T002TightFinal.lean`，`entryMat_size_final`
   （entryMatG 以 crossEntryF 实例化）≤ 107(rw+1)⁸+214(rw+1)⁴+105，EXIT=0，
   axioms = [propext, Classical.choice, Quot.sound]，0 sorry —— 002 卡 Lean 全链收官。
+- **基线对账（GlueHi）**：split_glue 基线镜像 `T002Glue.lean` 首跑确诊 whnf 心跳耗尽
+  （80M 打满 @ 526:0/814:6，deterministic timeout），`maxHeartbeats` → 1e9 后
+  以 `T002GlueHi.lean`（字节同补丁）单实例编译；本地权威环（lean v4.36.0 + Mathlib 全量
+  olean）非 lake 直编，预期 1-2.5h。A/B/Final 三收紧定理已独立 0-sorry 验证（见上），
+  基线对账为附加验收，非阻塞项。
 - 以下为历史记录（原「待验证」小节），保留备查：
 
 ## 4. 待验证（本机无 lake，未编译）
