@@ -104,6 +104,9 @@ k=1 时 4·5+5=25 ✓），故层 3 界不可再紧；4^⌊log2 m⌋ ≤ m² 的
 - **收紧 B 已验证**：`lean/PEqualNP/Outside/T002TightB.lean`，EXIT=0（5.6s），
   `rounds_tight`（无除法不变式 3·size+5 ≤ 20·4^k）/ `balXorNat_tight_bound`（≤ 107·L²+214·L+105）/
   `crossEntry_size_tight`（≤ 107(rw+1)⁸+214(rw+1)⁴+105）axioms = [propext, Classical.choice, Quot.sound]，0 sorry。
+- **合并最终定理已验证**：`lean/PEqualNP/Outside/T002TightFinal.lean`，`entryMat_size_final`
+  （entryMatG 以 crossEntryF 实例化）≤ 107(rw+1)⁸+214(rw+1)⁴+105，EXIT=0，
+  axioms = [propext, Classical.choice, Quot.sound]，0 sorry —— 002 卡 Lean 全链收官。
 - 以下为历史记录（原「待验证」小节），保留备查：
 
 ## 4. 待验证（本机无 lake，未编译）
