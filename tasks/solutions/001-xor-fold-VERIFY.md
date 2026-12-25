@@ -1,6 +1,7 @@
 # 001-xor-fold.lean 编译验证记录（2026-12-25）
 
-- 命令：`J:\p=np\elan\toolchains\leanprover--lean4---v4.36.0\bin\lean.exe tasks/solutions/001-xor-fold.lean`
+- 命令（cwd=仓库根 `J:\p=np\pequalnp-proofs`）：
+  `J:\p=np\elan\toolchains\leanprover--lean4---v4.36.0\bin\lean.exe tasks\solutions\001-xor-fold.lean`
 - 结果：**EXIT=0**（ExitCode 直读），零 error 零 sorry
 - axioms：step_sum / corollaries / exact_bound 均为 [propext, Quot.sound]
 - 修改：+`notation "ℕ" => Nat`（core 兼容行）；[a] 分支删多余 `; omega`（simp 已闭）
