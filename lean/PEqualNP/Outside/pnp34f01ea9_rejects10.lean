@@ -64,4 +64,21 @@ theorem generic_branch_of_rejects10_certs
       exact ⟨w, hw, heq⟩)
     (span_top_of_certs _ E hE hcert)
 
+/-- Monotonicity: a spanning subset transfers to the 10-word set. -/
+theorem span_top_of_span_subset {S T : Finset (Fin 3 → Fin 3 → ℚ)}
+    (hsub : S ⊆ T) (hS : Submodule.span ℚ (↑S : Set (Fin 3 → Fin 3 → ℚ)) = ⊤) :
+    Submodule.span ℚ (↑T : Set (Fin 3 → Fin 3 → ℚ)) = ⊤ := by
+  have hle : Submodule.span ℚ (↑S : Set (Fin 3 → Fin 3 → ℚ))
+      ≤ Submodule.span ℚ (↑T : Set (Fin 3 → Fin 3 → ℚ)) :=
+    Submodule.span_mono (by intro x hx; exact Finset.mem_coe.mpr (hsub (Finset.mem_coe.mp hx)))
+  exact top_unique (hS ▸ hle)
+
+/-- The fit-linear instance's 10-word set also spans TOP (inherits the 9-word
+    instance certificates via monotonicity). -/
+theorem rejects10_span_top_of_rejects9
+    (A B : L → Fin 3 → Fin 3 → ℚ) (x y : Fin 3 → ℚ)
+    (h9 : Submodule.span ℚ (↑(rejects9 A B x y) : Set (Fin 3 → Fin 3 → ℚ)) = ⊤) :
+    Submodule.span ℚ (↑(rejects10 A B x y) : Set (Fin 3 → Fin 3 → ℚ)) = ⊤ :=
+  span_top_of_span_subset (rejects9_subset_rejects10 A B x y) h9
+
 end OG.SpanTop
